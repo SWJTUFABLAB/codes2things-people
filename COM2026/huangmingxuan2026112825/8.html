@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8：PCB设计</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：造你所想” 课程个人日志</h1>
+<ul class="nav">
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="7.html">上一条：7：中期创客项目</a></li>
+  <li><a href="9.html">下一条：9：激光切割</a></li>
+</ul>
+<h2>8：PCB设计</h2>
+<ul>
+  <li><b>日期：</b>2026-11-19</li>
+  <li><b>要点：</b>原理图 → 布局 → 布线 → 覆铜 → DRC；电源与信号分开，去耦电容靠近引脚。</li>
+</ul>
+<p>这周画的板子很小：CR2032 纽扣电池供电，两颗 0805 红光 LED 各串一只 100 Ω 电阻限流，SS12D00G2 拨动开关做通断。先在纸上把连接关系画清楚，再进 EDA。</p><figure>
+  <img src="assets/pcb_sketch.jpg" alt="图 8-1 手绘草图：三只电阻的位置都留了，最后只用上两只" style="max-width:520">
+  <figcaption>图 8-1 手绘草图：三只电阻的位置都留了，最后只用上两只</figcaption>
+</figure><p>画之前先算电流：红光 LED 正向压降约 2.0 V，CR2032 标称 3 V，串 100 Ω 后 (3 − 2) / 100 ≈ 10 mA；两颗就是 20 mA，这颗纽扣电池撑得住。限流电阻按“一颗 LED 一只”配，不让它们共用。</p><figure>
+  <img src="assets/pcb_schem.jpg" alt="图 8-2 EDA 里的原理图：B1 CR2032 → U2 开关 → 两路 LED + 100 Ω → 地" style="max-width:620">
+  <figcaption>图 8-2 EDA 里的原理图：B1 CR2032 → U2 开关 → 两路 LED + 100 Ω → 地</figcaption>
+</figure><table>
+  <caption>表 8-1　元件清单</caption>
+  <tr><th>位号</th><th>规格</th><th>数量</th></tr>
+  <tr><td>B1</td><td>CR2032 电池座（BS-2-1）</td><td>1</td></tr>
+  <tr><td>U2</td><td>SS12D00G2 拨动开关（1 公共 + 2 选择）</td><td>1</td></tr>
+  <tr><td>LED1 / LED2</td><td>0805 红光</td><td>2</td></tr>
+  <tr><td>R1 / R2</td><td>0805，100 Ω</td><td>2</td></tr>
+</table><p>转 PCB 先摆固定件：电池座和开关的位置由外壳和手指决定，先定死；LED 摆在能被看见的一侧、两颗对称；电阻紧挨 LED，别让同一条回路绕半块板。摆完再布线，线宽 0.25 mm 就够，电源和地尽量短、尽量宽。</p><figure>
+  <img src="assets/pcb_render.jpg" alt="图 8-3 3D 预览：电池座压在板子一侧，LED 与开关都放在正面，方便装壳" style="max-width:520">
+  <figcaption>图 8-3 3D 预览：电池座压在板子一侧，LED 与开关都放在正面，方便装壳</figcaption>
+</figure><p>画完跑 DRC：线宽、间距、短路、未连接。报错逐条看，不能只点“忽略”。</p>
+<ul>
+  <li><b>作品：</b>双 LED 开关小板：CR2032 供电 + 拨动开关 + 两颗 0805 红光 LED</li>
+  <li><b>遇到的问题与解决：</b>草图里两颗 LED 是共用一个电阻画的（R3 那个位置），转原理图时才发现并联共阻会分压、两颗亮度不一致；改成 R1、R2 各 100 Ω 之后才定稿。</li>
+  <li><b>心得：</b>先算再画，别先画后算；有机械约束的器件（电池座、开关）先定位置，布线自然短。</li>
+</ul>
+<footer>黄铭轩 · 集成电路 · COM2026 · 本页为课程个人日志，内容随课程推进更新</footer>
+</body>
+</html>
