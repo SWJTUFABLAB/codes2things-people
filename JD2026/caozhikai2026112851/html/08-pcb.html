@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8：PCB 设计 · 我的创客日志</title>
+<style>
+body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:860px;margin:0 auto;padding:32px 20px;line-height:1.8;color:#222;background:#fafafa;}
+h1{font-size:28px;margin-bottom:8px;}
+.sub{color:#888;font-size:14px;margin-bottom:24px;}
+h2{font-size:20px;margin-top:32px;border-left:4px solid #4a90d9;padding-left:10px;}
+p{margin:10px 0;}
+ul,ol{margin:10px 0;padding-left:24px;}
+li{margin:6px 0;}
+table{border-collapse:collapse;width:100%;margin:12px 0;}
+th,td{border:1px solid #e5e5e5;padding:10px;text-align:left;}
+th{background:#f0f4f9;}
+code{background:#f0f4f9;padding:2px 6px;border-radius:4px;font-size:14px;}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0;}
+.gallery figure{margin:0;}
+.gallery img{width:100%;border-radius:8px;display:block;}
+.gallery figcaption{font-size:13px;color:#888;text-align:center;margin-top:6px;}
+.topnav{margin-bottom:24px;font-size:15px;}
+.topnav a{color:#4a90d9;text-decoration:none;margin-right:18px;}
+.topnav a:hover{text-decoration:underline;}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:40px;}
+.nav a{display:block;padding:16px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#222;border:1px solid #e5e5e5;transition:.2s;}
+.nav a:hover{border-color:#4a90d9;box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px);}
+.nav .num{color:#4a90d9;font-weight:700;font-size:13px;}
+.nav .t{font-size:16px;font-weight:600;margin-top:4px;}
+.nav .d{font-size:13px;color:#888;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="topnav">
+<a href="index.html">返回首页</a>
+<a href="06-embedded.html">上一条：6：嵌入式计算</a>
+<a href="09-design-thinking.html">下一条：9：设计思维</a>
+</div>
+
+<h1>8：PCB 设计</h1>
+<p class="sub">课程：《从代码到实物：造你所想》（2026 秋） · 曹志凯</p>
+
+<h2>日期</h2>
+<p>2026 年 11 月（嘉立创 EDA 设计阶段）</p>
+
+<h2>要点</h2>
+<p>原理图绘制、元器件选型与放置、网络连接、PCB 布局布线、DRC 检查与 3D 预览。</p>
+
+<h2>设计的板子</h2>
+<p>用嘉立创 EDA（标准版）设计一块双 LED 小灯板：CR2032 纽扣电池供电，拨动开关控制，两颗 0805 贴片 LED 各串一只 100Ω 限流电阻。</p>
+<table>
+<tr><th>元器件</th><th>型号 / 封装</th><th>作用</th></tr>
+<tr><td>B1</td><td>CR2032-BS-2-1（纽扣电池座）</td><td>3V 供电</td></tr>
+<tr><td>SW1</td><td>SS-12D02-VG4（拨动开关）</td><td>电源通断控制</td></tr>
+<tr><td>R1 / R2</td><td>100Ω（0805）</td><td>两颗 LED 的限流电阻</td></tr>
+<tr><td>LED1 / LED2</td><td>LED-0805_B（0805 贴片）</td><td>两颗指示灯</td></tr>
+</table>
+<p>电路逻辑：CR2032 正极经 SW1 后分成两路，分别经 R1→LED1、R2→LED2 回到电池负极，开关拨到导通位置两颗 LED 同时点亮。</p>
+
+<div class="gallery">
+<figure>
+<img src="assets/PCB-YuanLiTu.jpg" alt="原理图">
+<figcaption>原理图：CR2032、SW1、R1/R2 100Ω、LED1/LED2 0805</figcaption>
+</figure>
+<figure>
+<img src="assets/PCB-BuXian.jpg" alt="2D 布线">
+<figcaption>2D 布线：顶层红/绿走线，元件按圆形板框布局</figcaption>
+</figure>
+<figure>
+<img src="assets/PCB-3DYuLan.jpg" alt="3D 预览">
+<figcaption>3D 预览：蓝色板、金色焊盘，LED1/LED2 与电阻位置</figcaption>
+</figure>
+</div>
+
+<h2>遇到的问题与解决</h2>
+<ul>
+<li><strong>原理图网络连接</strong>：放置元器件后要用导线把电源、开关、电阻、LED 连成完整回路，漏接或连错网络会导致后面布线没有对应飞线，画完先在原理图里核对每根线是否连通。</li>
+<li><strong>限流电阻取值</strong>：CR2032 约 3V，0805 LED 压降约 2V，取 100Ω 把电流限制在十几毫安，避免直接接电池烧坏 LED。</li>
+<li><strong>LED 极性</strong>：贴片 LED 有正负极，原理图和封装里的方向要一致，装反了不亮。</li>
+<li><strong>布局布线</strong>：先把元件摆到板框内合适位置再走线，尽量走短、走顺，避免走线交叉。</li>
+</ul>
+
+<h2>心得</h2>
+<p>PCB 设计是把面包板上的临时接线固化成一块板：先在原理图里把电路逻辑画对，再到 PCB 里把元件摆好、用走线连起来，最后用 3D 预览看实际样子。和面包板相比，PCB 对连线和极性的要求更严格，一个网络漏接、一颗 LED 装反，板子就不工作。这次只走到设计阶段，后续如果打样，还需要做 DRC 检查、下单、焊接和通电验证。</p>
+
+<div class="nav">
+<a href="06-embedded.html"><div class="num">上一条</div><div class="t">6：嵌入式计算</div><div class="d">E0–E8 实验记录</div></a>
+<a href="09-design-thinking.html"><div class="num">下一条</div><div class="t">9：设计思维</div><div class="d">待填写</div></a>
+</div>
+</body>
+</html>

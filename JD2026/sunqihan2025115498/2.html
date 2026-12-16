@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用 Git 记录每一次动手的证据">
+<meta name="author" content="孙启涵">
+<title>2：Git 项目管理 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="1.html">← 上一条：1：什么是创客</a><a class="pn next" href="3.html">下一条：3：3D 设计 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>02 Git 项目管理</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>2：Git 项目管理</h1>
+      <p class="sub">用 Git 记录每一次动手的证据</p>
+      <ul class="meta"><li><b>日期</b>2026-09 起持续更新</li><li><b>关键词</b>Git / GitHub Pages</li></ul>
+    </header>
+    <div data-toc></div>
+
+<div class="callout info">
+  <span class="t">本节状态</span>
+  <p>你正在看的这个站点，就是本节的全部成果：所有页面、图片、源码都在同一个 Git 仓库里，
+  每改一次内容就是一个提交。</p>
+</div>
+
+<h2>为什么用 Git，而不是网盘/U 盘</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>需求</th><th>网盘 / U 盘</th><th>Git</th></tr></thead>
+<tbody>
+<tr><td>保留历史版本</td><td>只能靠“最终版-改-真的最终版”命名</td><td>每次提交都有时间、说明、可对比的差异</td></tr>
+<tr><td>回退到某天的状态</td><td>基本不可行</td><td><code>git checkout &lt;提交号&gt;</code> 一步回到过去</td></tr>
+<tr><td>说明“为什么改”</td><td>没有地方写</td><td>提交信息就是决策日志</td></tr>
+<tr><td>对外展示</td><td>要发链接、要授权</td><td>GitHub Pages 直接变成网站</td></tr>
+<tr><td>多人协作</td><td>文件覆盖冲突</td><td>分支 + 合并，冲突可见可解</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>这个仓库的结构</h2>
+<pre><code>.                       ← 仓库根目录，index.html 就是网站首页
+├─ index.html            站内目录（12 个章节的入口）
+├─ 0.html … 11.html      每个章节一页，纯静态 HTML
+├─ assets/
+│  ├─ css/style.css      全站样式（含深色模式、打印样式）
+│  ├─ js/main.js         主题切换 + 自动生成页内目录
+│  └─ img/               截图、示意图、favicon
+├─ files/                可以直接下载的成品文件（固件、模型、视频）
+├─ projects/             项目源码与设计文件（按项目分目录）
+├─ README.md             仓库说明与部署步骤
+├─ TODO.md               还需要补充的内容清单
+└─ .gitignore            排除编译产物</code></pre>
+<p>刻意保持了“无构建”的形态：改一个 <code>.html</code> 文件，刷新浏览器就能看到效果，
+不需要装 Node、不需要跑打包。课程作业最怕的就是“环境挂了所以交不上”。</p>
+
+<h2>我常用的命令</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>命令</th><th>作用</th><th>我什么时候用</th></tr></thead>
+<tbody>
+<tr><td><code>git status</code></td><td>看哪些文件被改过</td><td>每次提交前，确认没有漏文件也没有误加编译产物</td></tr>
+<tr><td><code>git add -A</code></td><td>把改动放进暂存区</td><td>确认改动无误之后</td></tr>
+<tr><td><code>git commit -m "…"</code></td><td>存一个版本快照</td><td>一件事做完就提交一次，不要攒一整天</td></tr>
+<tr><td><code>git log --oneline</code></td><td>看历史</td><td>想不起“上次改了什么”的时候</td></tr>
+<tr><td><code>git diff</code></td><td>看具体改了哪几行</td><td>提交前自检；排错时找出“刚动的那个地方”</td></tr>
+<tr><td><code>git restore &lt;文件&gt;</code></td><td>撤销未提交的修改</td><td>改坏了、想回到上次提交的样子</td></tr>
+<tr><td><code>git push</code></td><td>推到 GitHub</td><td>每天结束前，保证线上是最新的</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>提交信息怎么写</h2>
+<p>格式：<code>类型: 做了什么</code>，一行说清楚，需要时再空一行写细节。</p>
+<pre><code>feat: 新增第 7 章中期创客项目记录
+fix:  修正第 6 章里的一处引脚标注错误
+docs: 补充 README 的部署步骤
+style: 调整移动端表格横向滚动
+chore: 忽略编译产物目录</code></pre>
+<p>好处是半年后翻 <code>git log</code>，能直接当成一份工作流水账读。</p>
+
+<h2>分支策略：够用就好</h2>
+<p>个人日志项目不需要复杂的分支模型，我用的是一条主线：</p>
+<ul>
+  <li><code>main</code>：始终是可发布的版本，GitHub Pages 直接从这里部署；</li>
+  <li>大改一页之前，先提交一次，改坏了直接 <code>git restore</code>；</li>
+  <li>要试点结构性改动（比如换模板）时，再开 <code>dev</code> 分支，满意了再合并回 <code>main</code>。</li>
+</ul>
+
+<h2>GitHub Pages 是怎么把仓库变成网站的</h2>
+<ol class="steps">
+  <li><h4>仓库里必须有 index.html</h4><p>放在根目录（或 <code>docs/</code> 目录），它就是访问时的默认首页。</p></li>
+  <li><h4>在 Settings → Pages 里指定来源</h4><p>选 <em>Deploy from a branch</em>，分支选 <code>main</code>、目录选 <code>/ (root)</code>。</p></li>
+  <li><h4>等一两分钟</h4><p>GitHub 会给出形如 <code>https://&lt;用户名&gt;.github.io/&lt;仓库名&gt;/</code> 的地址。</p></li>
+  <li><h4>之后每次 push 自动更新</h4><p>不需要手动上传，改完推送，刷新页面就是新的。</p></li>
+</ol>
+<div class="callout warn">
+  <span class="t">两个必须注意的点</span>
+  <p><strong>大小写敏感</strong>：Pages 跑在 Linux 上，<code>Assets/Img/UI.PNG</code> 和 <code>assets/img/ui.png</code> 是两个文件，
+  本地 Windows 能显示、线上就是 404。<strong>不要用中文文件名</strong>，URL 编码后很容易出错。</p>
+</div>
+
+<h2>整理仓库时我做的第一件事</h2>
+<p>把编译产物排除掉。不同工具的中间文件位置不一样，但它们的共同点是：
+<strong>本机生成、每次编译都变、体积很大</strong>。提交进去只会让历史变得没法看，也让别人 clone 下来一堆没用的东西。</p>
+<pre><code># .gitignore
+# 嵌入式工具链
+Objects/
+Listings/
+RTE/
+*.uvguix.*
+*.map
+*.lst
+# 通用
+__pycache__/
+*.pyc
+node_modules/
+Thumbs.db
+.DS_Store</code></pre>
+<p>只提交"人写的东西"：源码、工程文件、设计图、文档、最终成品。</p>
+
+<h2>本节自检</h2>
+<ul>
+  <li>[x] 仓库里有 <code>index.html</code>，可以直接当网站打开</li>
+  <li>[x] 图片路径全部是小写、相对路径</li>
+  <li>[x] <code>.gitignore</code> 排除了编译产物</li>
+  <li>[x] 每次改动都有独立的提交信息</li>
+  <li>[ ] 已推送到 GitHub 并开启 Pages（见 README）</li>
+</ul>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="1.html"><span class="d">← 上一条</span><span class="l">1：什么是创客</span></a><a class="next" href="3.html"><span class="d">下一条 →</span><span class="l">3：3D 设计</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

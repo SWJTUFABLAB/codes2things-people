@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>6：嵌入式计算 — 从代码到实物 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>6：嵌入式计算</h1>
+<p>本章记录 E1–E8 八个基础实验。全部使用 ESP32 开发板，代码在 <a href="Project/作业1-多任务/">Project/作业1-多任务/</a>。</p>
+
+<h2>E1：HelloWorld，让开发板先说话</h2>
+<p>把程序下载到开发板，通过串口监视器看到板子发回的文字，确认"电脑 → 开发板 → 电脑"这条链路是通的。</p>
+<p>代码：<a href="Project/作业1-多任务/01helloworld/01helloworld.ino">01helloworld.ino</a></p>
+<pre>void setup() {
+  Serial.begin(9600);   // 打开串口，波特率 9600
+}
+
+void loop() {
+  Serial.println("hello word! 2023112450张田欣");
+  delay(500);           // 每 0.5 秒发一次
+}</pre>
+<p>结果：串口监视器每 0.5 秒输出一行，学号和姓名正常显示。</p>
+<img src="Project/作业1-多任务/E1.png" alt="E1 串口监视器输出">
+<p>记录：第一次下载要在 IDE 里选对开发板型号和串口号，否则会报上传失败；串口监视器波特率必须和代码里的 9600 一致，不然是乱码。</p>
+
+<h2>E2：数字输出，让 LED 闪起来</h2>
+<p>用 digitalWrite() 控制 GPIO 输出高低电平，让板载 LED 按固定节奏亮灭。</p>
+<p>代码：<a href="Project/作业1-多任务/E2/E2.ino">E2.ino</a></p>
+<pre>#define LEDPIN 40   // 板载 LED 所在 IO
+void setup() {
+  pinMode(LEDPIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LEDPIN, HIGH);  // HIGH=3.3V，两端电压相同，不亮
+  delay(100);
+  digitalWrite(LEDPIN, LOW);   // LOW=0V，有压差，点亮
+  delay(100);
+}</pre>
+<img src="Project/作业1-多任务/E2.jpg" alt="E2 LED 点亮状态">
+<video src="Project/作业1-多任务/E2.mp4" controls preload="none"></video>
+<p>记录：最容易踩的坑是"为什么 HIGH 反而不亮"——这块板子的 LED 接在 3.3V 侧，输出高电平时两端没有压差，反而是 LOW 才亮，灯不亮不等于程序没跑。另外板载 LED 是 40 号脚，不是教程里常见的 2 号脚。</p>
+
+<h2>E3：数字输入，按键到底按没按</h2>
+<p>用 digitalRead() 读取引脚相对地的电平高低，把"人按按键"变成程序里能判断的 0 / 1。</p>
+<p>接线：按键与 3.3 kΩ 电阻串联，两端分别接 3.3V 与 GND，从两者中点引出导线接 GPIO 5。</p>
+<pre>3.3V ---- 按键 ---- 电阻 ---- GND
+                     |
+                  GPIO 5</pre>
+<p>代码：<a href="Project/作业1-多任务/E3/E3.ino">E3.ino</a></p>
+<pre>#define BUTTONPIN 5
+int in;
+
+void setup() {
+  pinMode(BUTTONPIN, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  in = digitalRead(BUTTONPIN);
+  Serial.println(in);
+  delay(100);
+}</pre>
+<video src="Project/作业1-多任务/E3.mp4" controls preload="none"></video>
+<p>问题记录：这次最困惑的是按键没有按下时，串口也一直刷出数字 1。代码读的是 GPIO 5，而按键与电阻的接线方向、引脚是否接对、输入端是否悬空，都会影响读取结果。按本实验接线，未按下应为 0、按下应为 1；如果一直为 1，先断电逐一检查 GPIO 5 是否接在按键与电阻的连接点上、3.3V 与 GND 是否接反、面包板同列是否真的导通，再确认串口监视器波特率为 9600。</p>
+<p>收获：数字输入看起来很简单的"读一个 0 或 1"，但对电路很敏感，引脚悬空时读数是不确定的，必须靠上拉或下拉电阻把电平钉死。</p>
+
+<h2>E4：模拟输出，做出呼吸的渐变</h2>
+<p>所谓模拟输出在数字芯片上其实是 PWM：靠改变占空比让 LED 呈现中间亮度。</p>
+<p>代码：<a href="Project/作业1-多任务/E4/E4.ino">E4.ino</a></p>
+<pre>#define APIN 40
+
+void setup() {
+  analogWriteResolution(APIN, 10);  // 10 位分辨率，取值 0~1023
+  analogWrite(APIN, 64);
+}
+
+void loop() {
+  analogWrite(APIN, 1023);  delay(100);
+  analogWrite(APIN, 768);   delay(100);
+  analogWrite(APIN, 512);   delay(100);
+  analogWrite(APIN, 256);   delay(100);
+  analogWrite(APIN, 128);   delay(100);
+  analogWrite(APIN, 64);    delay(100);
+}</pre>
+<video src="Project/作业1-多任务/E4.mp4" controls preload="none"></video>
+<p>记录：关键概念是分辨率——analogWriteResolution(APIN, 10) 之后写入范围是 0–1023，改 8 位就变成 0–255，同样的数字亮度完全不同。板载 LED 低电平点亮，所以数值越大反而越暗。现在只有 6 档，看起来比较跳，想更顺滑可以用 for 循环逐步加减，或用正弦函数算亮度。</p>
+
+<h2>E5：模拟输入，读取电位器的电压</h2>
+<p>前四个实验处理的是数字量，只有高和低两种状态。这个实验用 analogRead() 读连续变化的电压，把电位器转动的角度变成 0~4095 之间的数字。</p>
+
+<p>接线：</p>
+<pre>3.3V ---- 电位器右引脚
+GND  ---- 电位器左引脚
+             |
+       电位器中引脚 ---- GPIO3</pre>
+<p>电位器两端的固定引脚分别接 3.3V 和 GND，中间那个滑动端接 GPIO3。转动时中脚电压在 0~3.3V 之间连续变化。</p>
+
+<p>代码：<a href="Project/作业1-多任务/E5/E5.ino">E5.ino</a></p>
+<pre>#define APIN 3
+int in;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);   // 12 位分辨率，读数范围 0~4095
+}
+
+void loop() {
+  in = analogRead(APIN);
+  Serial.println(in);
+  delay(100);
+}</pre>
+
+<img src="Project/作业1-多任务/E5/E52.jpg" alt="E5 接线：电位器接到 S2 Mini 的 GPIO3">
+<img src="Project/作业1-多任务/E5/E51.png" alt="E5 串口输出的采样值">
+<video src="Project/作业1-多任务/E5/E5.mp4" controls preload="none"></video>
+
+<p>结果：转动电位器，串口数值从 2454 一路升到 3358、3532、3767、3940，接近 3.3V 时停在 4095 并保持，反向转回来又掉到 2878。读数连续变化，说明模拟量确实采进来了。</p>
+
+<p>问题记录：一、板子不是 ESP32-C3。课程例程按 C3 写的，实际拿到的是 LOLIN S2 Mini（ESP32-S2），两者内核和引脚编号都不同，S2 的 ADC1 只有 GPIO1~GPIO10 这一段。例程里的 GPIO4 在 S2 上虽然也能用，但为了和接线图对上，改成了 GPIO3。Arduino IDE 里板型必须选 LOLIN S2 Mini，选 C3 编出来的固件跑不起来。</p>
+<p>二、上传后端口消失了。S2 Mini 没有 USB 转串口芯片，串口走芯片自带的 USB CDC。上传时芯片复位，USB 重新枚举，端口从 COM3 变成 COM4，IDE 报 "Serial port not found. Could not connect to COM3"。端口列表里还会多出 COM5、COM6，那是同一块板子的另外两个 USB 接口，认准带板名的那个。工具里的 USB CDC On Boot 必须是 Enabled，否则 Serial.print 从 UART 引脚出去，USB 这边永远是空的。</p>
+<p>三、读数停在 4095 不是坏了。中脚电压接近 3.3V 时已超过 ADC 输入上限，读数被截到满量程，属于正常饱和。</p>
+
+<h2>E6：WiFi，用浏览器控制 LED</h2>
+<p>这一节让板子连上 WiFi 变成一个网页服务器：串口里打印出板子的 IP，在浏览器打开这个地址，点页面上的链接就能开关 5 号脚的 LED。</p>
+
+<p>代码：<a href="Project/作业1-多任务/E6/SimpleWiFiServer.ino">SimpleWiFiServer.ino</a></p>
+<pre>#include &lt;WiFi.h&gt;
+
+const char *ssid = "你的WiFi名称";
+const char *password = "********";
+
+NetworkServer server(80);
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(5, OUTPUT);          // 5 号脚接 LED
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println(WiFi.localIP());  // 把拿到的 IP 打到串口
+  server.begin();
+}
+
+void loop() {
+  NetworkClient client = server.accept();
+  // 读到 "GET /H" 就把 5 号脚置高，"GET /L" 置低
+}</pre>
+
+<p>结果：串口打印 <code>WiFi connected.</code> 和 <code>IP address: 10.88.96.168</code>。在同一网络的电脑上打开 <code>http://10.88.96.168</code>，页面出现两行链接：<code>Click here to turn the LED on pin 5 on.</code> 和 <code>... off.</code>。点第一行（GET /H）5 号脚输出高电平，点第二行（GET /L）输出低电平，串口同步把每一条请求打印出来。</p>
+
+<img src="Project/作业1-多任务/E6/E6IP.png" alt="E6 串口打印拿到的 IP 地址">
+<img src="Project/作业1-多任务/E6/E6页面.png" alt="E6 浏览器打开的网页">
+<img src="Project/作业1-多任务/E6/E6点1.png" alt="E6 访问 /H">
+<img src="Project/作业1-多任务/E6/E6点2.png" alt="E6 访问 /L">
+<img src="Project/作业1-多任务/E6/E6提示.png" alt="E6 串口里的 HTTP 请求记录">
+
+<p>问题记录：一、串口里会多出 <code>GET /favicon.ico</code> 这类请求，那是浏览器自动去要网站图标，不是程序出错。二、这一版用的是 <code>NetworkServer</code> / <code>NetworkClient</code>，ESP32 core 3.x 改了名字，网上较早的教程写 <code>WiFiServer</code> / <code>WiFiClient</code>，在这个版本里编译不过。三、板子的 IP 是 10.88.96.168，属于路由器自动分配，换个网络或重连之后会变，所以每次都要看串口打印出来的地址。四、代码里的 WiFi 名称和密码在实际仓库里做了打码，本地跑的时候填回自己的。</p>
+
+<h2>E7：控制舵机</h2>
+<p>舵机的控制信号是一段 50Hz 的方波，周期 20ms，高电平 0.5~2.5ms 分别对应 0° 和 180°。这一节做了两个版本，差别在于这段波形由谁生成：一个是 ESP32Servo 库，一个是直接操作 LEDC 硬件外设。</p>
+
+<p><strong>一、库版（ESP32Servo）</strong></p>
+<p>接线：舵机信号线（橙/黄）接 GPIO5，电源（红）接 5V，地（棕/黑）接 GND。</p>
+<p>代码：<a href="Project/作业1-多任务/E7/Sweep.ino">Sweep.ino</a></p>
+<pre>#include &lt;ESP32Servo.h&gt;
+
+Servo myservo;
+int servoPin = 5;
+
+void setup() {
+  myservo.setPeriodHertz(50);            // 舵机标准 50Hz
+  myservo.attach(servoPin, 500, 2500);   // 脉宽范围 0.5~2.5ms
+}
+
+void loop() {
+  for (int pos = 0; pos &lt;= 180; pos += 1) {
+    myservo.write(pos);
+    delay(15);
+  }
+  for (int pos = 180; pos &gt;= 0; pos -= 1) {
+    myservo.write(pos);
+    delay(15);
+  }
+}</pre>
+<p>结果：舵机从 0° 转到 180°，再原路转回，1° 一步、每步 15ms，单程约 2.7 秒，动作是连续平缓的摆动。</p>
+<img src="Project/作业1-多任务/E7/E7.1.jpg" alt="E7 库版：舵机接在 S2 Mini 的 GPIO5">
+<video src="Project/作业1-多任务/E7/E71.mp4" controls preload="none"></video>
+
+<p><strong>二、PWM 版（直接用 LEDC 发波形）</strong></p>
+<p>不用库，自己算占空比：duty = 4096 × 脉宽(ms) ÷ 20ms。12 位分辨率下 0° 是 102、90° 是 307、180° 是 512。</p>
+<p>代码：<a href="Project/作业1-多任务/E7/E7.2.ino">E7.2.ino</a></p>
+<pre>#define SERVO_PIN  5
+#define PWM_FREQ   50
+#define PWM_RES    12
+
+int angleToDuty(float angle) {
+  float pulse = 0.5 + angle / 180.0 * 2.0;
+  return (int)(4096.0 * pulse / 20.0);
+}
+
+void setup() {
+  Serial.begin(115200);
+  ledcAttach(SERVO_PIN, PWM_FREQ, PWM_RES);
+}
+
+void loop() {
+  int seq[] = {90, 0, 180, 90};
+  for (int i = 0; i &lt; 4; i++) {
+    ledcWrite(SERVO_PIN, angleToDuty(seq[i]));
+    Serial.printf("%3d 度  duty=%d\n", seq[i], angleToDuty(seq[i]));
+    delay(220);
+  }
+  delay(1200);
+}</pre>
+<p>结果：按 90° → 0° → 180° → 90° 走，每步只停 220ms，一个来回不到 1 秒，中间有明显的静止停顿。和库版的匀速慢扫放在一起，节奏差别能直接看出来。</p>
+<img src="Project/作业1-多任务/E7/E7.2.jpg" alt="E7 PWM 版：舵机与 S2 Mini 接线">
+<video src="Project/作业1-多任务/E7/E72.mp4" controls preload="none"></video>
+
+<p>两个版本的区别：库版把定时器分配、通道选择、脉宽换算都封装好了，改角度只要写 write()，代价是依赖库的版本，定时器也被库占用；PWM 版自己算占空比，频率固定 50Hz，动作节奏完全由 delay 决定，想快就改一个数，但占空比算错就会顶到限位。</p>
+<p>问题记录：一、舵机电源必须接 5V，信号线只接 3.3V 的 IO，接错会烧。二、0° 和 180° 是机械极限，顶到限位会嗡嗡响并发热，留 5° 余量更稳。三、库版里的引脚是按芯片型号分支的，S2/S3 用 5、C3 用 7、其它用 18，这块板走的正是 5 号脚。四、PWM 版如果编译报 ledcAttach 未声明，说明 ESP32 core 还是 2.x，要换成 ledcSetup + ledcAttachPin。</p>
+
+<h2>E8：WiFi 控制舵机</h2>
+<p>这一节把 E6 和 E7 接在一起：网页服务器负责收请求，LEDC 负责把占空比写给舵机。接线和 E7 相同，信号线接 GPIO5，电源接 5V，地接 GND。</p>
+
+<p>代码：<a href="Project/作业1-多任务/E8/E8.ino">E8.ino</a></p>
+<pre>#include &lt;WiFi.h&gt;
+
+const char *ssid = "你的WiFi名称";
+const char *password = "********";
+
+const int SERVO_PIN = 5;
+const int PWM_FREQ  = 50;
+const int PWM_RES   = 12;
+
+NetworkServer server(80);
+int angle = 90;                  // 当前角度，页面上要显示
+
+int angleToDuty(int a) {
+  float pulse = 0.5 + a / 180.0 * 2.0;
+  return (int)(4096.0 * pulse / 20.0);
+}
+
+void servoTo(int a) {
+  angle = a;
+  ledcWrite(SERVO_PIN, angleToDuty(a));
+  Serial.printf("servo -&gt; %d 度, duty=%d\n", a, angleToDuty(a));
+}
+
+void loop() {
+  NetworkClient client = server.accept();
+  if (!client) return;
+
+  String line = "";
+  while (client.connected()) {
+    if (!client.available()) continue;
+    char c = client.read();
+    if (c == '\n') {
+      if (line.length() == 0) {          // 请求头结束，返回页面
+        client.println("HTTP/1.1 200 OK");
+        client.println("Content-type:text/html; charset=utf-8");
+        client.println();
+        client.print("&lt;h2&gt;Servo "); client.print(angle); client.print(" 度&lt;/h2&gt;");
+        client.println("&lt;a href=\"/L\"&gt;左端 0 度&lt;/a&gt;&lt;br&gt;");
+        client.println("&lt;a href=\"/M\"&gt;中位 90 度&lt;/a&gt;&lt;br&gt;");
+        client.println("&lt;a href=\"/R\"&gt;右端 180 度&lt;/a&gt;&lt;br&gt;");
+        break;
+      }
+      line = "";
+    } else if (c != '\r') {
+      line += c;
+    }
+
+    if (line.endsWith("GET /L")) servoTo(0);
+    if (line.endsWith("GET /M")) servoTo(90);
+    if (line.endsWith("GET /R")) servoTo(180);
+  }
+  client.stop();
+}</pre>
+
+<p>结果：串口打印 <code>IP: 10.88.96.168</code>。浏览器打开这个地址，页面显示 <code>Servo 90 度</code> 和三行链接；点「右端 180 度」，地址变成 <code>/R</code>，页面刷新成 <code>Servo 180 度</code>，舵机同时转到 180°，串口打出 <code>servo -&gt; 180 度, duty=512</code> 和这条 GET 请求。</p>
+
+<img src="Project/作业1-多任务/E8/E8.jpg" alt="E8 舵机与 S2 Mini 接线">
+<img src="Project/作业1-多任务/E8/E8ip.png" alt="E8 串口打印的 IP">
+<img src="Project/作业1-多任务/E8/E8网站.png" alt="E8 网页点击右端后显示 Servo 180 度">
+<img src="Project/作业1-多任务/E8/E8log.png" alt="E8 串口里的请求与角度记录">
+<video src="Project/作业1-多任务/E8/E8.mp4" controls preload="none"></video>
+
+<p>问题记录：一、IDE 的端口下拉里会显示成 Unknown COM3 / COM5 / COM6，看不到板名。因为 S2 Mini 走芯片自带的 USB，VID/PID 是通用值，IDE 认不出型号，只能显示 Unknown。要点 Select other board and port，手动指定 LOLIN S2 Mini 再选端口，否则编译目标不对。二、每点一次链接都会重新请求一次页面，所以角度文字总是最新的；浏览器还会额外请求 /favicon.ico，串口里多出来的那条不是出错。三、/L 和 /R 是机械极限，舵机顶住会嗡嗡响并发热，演示完回到 /M。四、仓库里的 WiFi 名称和密码做了打码，本地跑要填回自己的。</p>
+
+<p><a href="index.html">返回目录</a></p>
+</body>
+</html>

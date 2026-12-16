@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 中期创客项目 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="智能桌宠 PET-C：方案取舍、BOM、七阶段制作、五个真实故障与一场 30 秒演示。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="10.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 09 · Midterm Project</p>
+    <h1>中期创客项目：<br>智能桌宠 <span class="nb">PET-C</span></h1>
+    <p class="lede">一台放在桌上、会转头、会眨眼、被摸会开心的小机器。设计重点不在功能数量，而在“眼睛—动作—反馈”三者的协同。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-24 — 2026-12-12</dd></div>
+      <div><dt>周期</dt><dd>3 周（含采购与返工）</dd></div>
+      <div><dt>关键词</dt><dd>ESP32-S3 · 圆屏 · 舵机云台 · 3D 打印</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>团队介绍</h2>
+    <p>
+      本项目由我一个人完成，从选题、结构、固件到调试。课程建议组队，我选择独立做，理由很实际：
+      这是一台“一致性”要求很高的机器——眼睛的形态、转头的速度、反应的延迟必须互相匹配，
+      两个人分头做，最后调参数的时间比省下来的还多。
+    </p>
+    <p>
+      不过还是有人帮了我很多：实验室的同学帮我一起等打印机、递镊子，老师在我把屏幕焊反的时候
+      用一分钟告诉我怎么用吸锡带而不是重焊。这些都记在第 5 章和第 10 章里。
+    </p>
+    <p class="todo">若课程要求团队作业，此处需补成员姓名与分工</p>
+
+    <h2>项目介绍</h2>
+    <p>
+      <strong>PET-C</strong> 是一台固定转头型的桌面机器人。头部正面是一块 1.28 英寸圆形 IPS 屏当“脸”，
+      屏幕上实时绘制眼睛与表情，右下角同时显示时间；头部由一个 SG90 舵机驱动水平转动；
+      机身内置触摸检测与六轴姿态传感器，能对“摸头”“被拿起”做出反应；两节 18650 并联供电，可离电运行。
+      除标准件外，底座、头壳、转盘、压框全部由 FDM 3D 打印制造。
+    </p>
+    <p>整个项目只有三条设计原则，而且写下来之后一直在用：</p>
+    <ol>
+      <li><strong>一秒原则</strong>：凡是一秒内不能被观察者感知的功能，一律不做。</li>
+      <li><strong>动作优先</strong>：凡是能用机械动作表达的情绪，就不用屏幕动画代替。</li>
+      <li><strong>少即完成</strong>：功能砍到能做完为止，把时间花在剩下的部分做到细。</li>
+    </ol>
+
+    <figure>
+      <img src="assets/img/pet-render-34.png" alt="智能桌宠成品渲染：方形白色头壳，中央圆形屏幕上画着眼睛、微笑与 14:32 的时间，下方是方块底座">
+      <figcaption><b>图 9-1</b> 成品效果。屏幕上的脸由固件实时绘制，眼睛、表情与时间共用同一块圆屏。</figcaption>
+    </figure>
+
+    <h3>与作业要求的对照</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>作业要求</th><th>本方案实现</th><th>覆盖</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>必须使用 ESP32 系列开发板</td><td>ESP32-S3 DevKitC-1（240 MHz，内置 WiFi/BLE）</td><td>满足</td></tr>
+          <tr><td>必须使用锂电池供电</td><td>18650 × 2 并联（3.7 V / 约 5000 mAh）+ TP4056 + MT3608 升 5 V</td><td>满足，可离电运行</td></tr>
+          <tr><td>舵机 / 传感器 / 屏幕中选一种或多种</td><td>舵机 × 1、电容触摸、六轴姿态、1.28" 圆屏</td><td>四类全覆盖</td></tr>
+          <tr><td>必须包含结构设计（3D 打印或激光切割）</td><td>4 个 3D 打印件：底座、头壳、转盘、压框</td><td>满足，未使用激光切割</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>物料清单</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>BOM（价格为首批采购的实际单价，单位：元）</caption>
+        <thead>
+          <tr><th class="num">#</th><th>名称</th><th>规格</th><th class="num">数量</th><th class="num">单价</th><th class="num">小计</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td>主控板</td><td>ESP32-S3 DevKitC-1</td><td class="num">1</td><td class="num">40</td><td class="num">40</td></tr>
+          <tr><td class="num">2</td><td>圆屏</td><td>1.28" GC9A01 240×240 SPI</td><td class="num">2</td><td class="num">25</td><td class="num">50</td></tr>
+          <tr><td class="num">3</td><td>舵机</td><td>SG90 9 g</td><td class="num">2</td><td class="num">10</td><td class="num">20</td></tr>
+          <tr><td class="num">4</td><td>触摸模块</td><td>TTP223</td><td class="num">1</td><td class="num">3</td><td class="num">3</td></tr>
+          <tr><td class="num">5</td><td>姿态传感器</td><td>MPU6050</td><td class="num">1</td><td class="num">8</td><td class="num">8</td></tr>
+          <tr><td class="num">6</td><td>锂电池</td><td>18650 2200 mAh</td><td class="num">2</td><td class="num">12</td><td class="num">24</td></tr>
+          <tr><td class="num">7</td><td>电池盒</td><td>18650 双节并联</td><td class="num">1</td><td class="num">6</td><td class="num">6</td></tr>
+          <tr><td class="num">8</td><td>充电保护</td><td>TP4056 带保护</td><td class="num">1</td><td class="num">5</td><td class="num">5</td></tr>
+          <tr><td class="num">9</td><td>升压模块</td><td>MT3608 可调</td><td class="num">1</td><td class="num">5</td><td class="num">5</td></tr>
+          <tr><td class="num">10</td><td>开关</td><td>船型开关</td><td class="num">1</td><td class="num">2</td><td class="num">2</td></tr>
+          <tr><td class="num">11</td><td>轴承</td><td>623ZZ</td><td class="num">2</td><td class="num">3</td><td class="num">6</td></tr>
+          <tr><td class="num">12</td><td>紧固件</td><td>M3 螺丝螺母套装</td><td class="num">1 批</td><td class="num">20</td><td class="num">20</td></tr>
+          <tr><td class="num">13</td><td>杂项</td><td>杜邦线、洞洞板、1000 µF 电容</td><td class="num">1 批</td><td class="num">20</td><td class="num">20</td></tr>
+          <tr><td></td><td><strong>合计</strong></td><td></td><td></td><td></td><td class="num"><strong>≈ 209</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      另有耗材：PETG 约 120 g，按 0.15 元/g 计约 18 元，未计入上表。
+      多买的一块屏幕不是浪费——它让我在第 7 章调花屏时有一个“已知是好的”对照件。
+    </p>
+
+    <h2>制作过程</h2>
+    <p>
+      计划分七个阶段，实际用掉二十天。阶段 1 和阶段 2 是并行的：等元件到货的那几天，我先把结构建模和试打印做完了。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="num">阶段</th><th>内容</th><th class="num">计划天数</th><th>验收标准</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">0</td><td>采购、准备工具</td><td class="num">1</td><td>订单全部发出，工具齐备</td></tr>
+          <tr><td class="num">1</td><td>模块逐个点亮（裸机）</td><td class="num">3</td><td>每个模块单独跑通，不接在一起</td></tr>
+          <tr><td class="num">2</td><td>结构设计与试打印</td><td class="num">3</td><td>四个测试件配合合格</td></tr>
+          <tr><td class="num">3</td><td>机械装配</td><td class="num">2</td><td>云台转动不卡线，转盘顺滑</td></tr>
+          <tr><td class="num">4</td><td>软件分模块</td><td class="num">3</td><td>眼睛、云台、传感器各自可用</td></tr>
+          <tr><td class="num">5</td><td>整机联调</td><td class="num">2</td><td>连续运行 30 分钟不死机</td></tr>
+          <tr><td class="num">6</td><td>外观收尾与答辩准备</td><td class="num">2</td><td>表面处理完成，演示脚本排练三遍</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <p><strong>阶段 1 的顺序建议</strong>：主控 → 屏幕 → 舵机 → 触摸 → IMU → 电源。
+      电源必须最后单独测试：先空载把 MT3608 调到 5.0 V，确认无误再接负载。
+      出厂默认输出可能接近输入电压的 1.5 倍以上，直接接主控会烧板。</p>
+    </div>
+
+    <figure>
+      <img src="assets/img/pet-assembly.png" alt="装配结构图：头壳 82×82×52、转盘 Ø72×4.5、SG90 舵机、底座 92×80×34 自下而上组装">
+      <figcaption><b>图 9-2</b> 四层结构自下而上：底座（电池仓 + 舵机坑）→ SG90 → 转盘 → 头壳（屏幕内腔 + 压框）。</figcaption>
+    </figure>
+
+    <h3>装配顺序</h3>
+    <ol>
+      <li>舵机从底座上方放进中央坑位，安装耳挂在坑口壁顶，M2 自攻螺丝固定。</li>
+      <li>舵机盘拧到输出轴上。</li>
+      <li>转盘底面涂 AB 胶，对准舵机盘中心粘牢——<em>胶固化前不要给舵机上电</em>。</li>
+      <li>屏幕 PCB 用双面胶贴在头壳屏窗内侧台阶，显示区对准 Ø36 窗口。</li>
+      <li>压框从后方压住屏幕边缘，点几滴胶。</li>
+      <li>头壳底面用 3M 双面胶粘到转盘上，屏幕朝前，排线从背面开口穿出。</li>
+      <li>电池放进底座前部限位筋之间；开关与 USB-C 口卡进后壁方孔。</li>
+    </ol>
+
+    <h2>遇到的问题和解决过程</h2>
+    <p>下面五条是我认为最有价值的记录——每一条都改变了最终方案，而不只是“修好了”。</p>
+
+    <h3>1. 屏幕有彩色条纹</h3>
+    <p>
+      第一次点亮时屏幕上半部是彩色雪花。查了一圈，是 SPI 时钟 40 MHz 配上 20 cm 杜邦线太长，
+      信号边沿已经不成形了。降到 20 MHz 后正常；后来把线剪短到 8 cm，40 MHz 也不花。
+      <strong>结论</strong>：屏的“最高频率”是理想值，实际取决于线长。
+    </p>
+
+    <h3>2. 舵机一转，主控就重启</h3>
+    <p>
+      最典型的供电问题。USB 500 mA 带不动两只舵机（启动峰值接近 1 A），5 V 掉到 3.9 V 触发欠压复位。
+      改成锂电 + MT3608 独立供电、舵机端并 1000 µF 电容、两路共地之后解决。详见第 8 章。
+    </p>
+
+    <h3>3. 结构设计做不下：二自由度变成单轴</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>版本</th><th>方案</th><th>为什么不行</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>方案 A</td><td>Ø78 头壳 + U 形架 + 俯仰轴（设计文档原方案）</td><td>U 形架臂距 164 mm，头壳塞不进；缩小后轴承座吃掉内腔，屏幕装不下</td></tr>
+          <tr><td>方案 B</td><td>82 mm 方头壳 + 双轴云台</td><td>第二根轴让内腔缩到 70 mm 以下</td></tr>
+          <tr><td>方案 C（采用）</td><td>82 mm 方头壳 + 单轴水平转动 + 胶接</td><td>放弃点头，换取屏幕与结构都成立</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      这是整个项目最难受的一次取舍：设计文档里写得最漂亮的部分被我砍掉了。
+      但换来的是——它真的能装起来，而且转得动。<strong>能演示的半成品，胜过装不起来的完整设计。</strong>
+    </p>
+
+    <h3>4. 胶接取代螺丝</h3>
+    <p>
+      M3 螺丝柱加加强筋会让 76 mm 的内腔缩到 70 mm 以下，屏幕装不进；换 M2 在 PETG 上又容易滑牙。
+      最后全部改成 AB 胶 + 3M 双面胶。代价是不可拆，好处是接触面积大、没有应力集中。
+      在这个尺寸上，胶比螺丝可靠。
+    </p>
+
+    <h3>5. IMU 找不到</h3>
+    <p>
+      <code>mpu.begin()</code> 返回 false，串口一直打印 “not found”。
+      原因是 <code>Wire.begin(8, 7)</code> 写在了 <code>mpu.begin()</code> 之后——I²C 还在默认引脚上找设备。
+      顺序调过来就好了。这条坑我在第 7 章也记了一遍，因为它太容易犯。
+    </p>
+
+    <h2>成果演示</h2>
+    <p>
+      答辩现场按固定顺序演示，全程约 30 秒。排练三遍之后我删掉了所有需要解释的步骤——
+      好的演示不需要旁白。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="num">#</th><th>动作</th><th>预期表现</th><th class="num">时长</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td>上电</td><td>屏幕亮起，眼睛睁开，左右张望（CURIOUS）</td><td class="num">5 s</td></tr>
+          <tr><td class="num">2</td><td>手靠近头部</td><td>设备转头看向手的方向</td><td class="num">3 s</td></tr>
+          <tr><td class="num">3</td><td>摸头顶</td><td>眼睛弯成 ∪ 形，头左右轻晃（HAPPY）</td><td class="num">4 s</td></tr>
+          <tr><td class="num">4</td><td>拿起并轻摇</td><td>眼睛变成圈圈，头歪向一边（DIZZY）</td><td class="num">4 s</td></tr>
+          <tr><td class="num">5</td><td>放回桌面</td><td>2 秒后恢复待机</td><td class="num">3 s</td></tr>
+          <tr><td class="num">6</td><td>拔掉电源线</td><td>电池供电继续运行</td><td class="num">3 s</td></tr>
+          <tr><td class="num">7</td><td>静置 10 秒</td><td>自己打哈欠、闭眼（SLEEP）</td><td class="num">10 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ph">
+      <b>实拍 / 视频：整机演示</b>
+      <span>30 秒演示录像、打印过程、装配细节</span>
+    </div>
+
+    <h3>关键指标</h3>
+    <ul>
+      <li>整机尺寸：92 × 80 × 120 mm，重约 260 g（含两节电池）。</li>
+      <li>屏幕刷新：稳定 30 fps（只刷眼睛区域，不整屏重绘）。</li>
+      <li>响应延迟：摸头到表情变化 ≈ 60 ms（50 Hz 采样 + 一帧渲染）。</li>
+      <li>续航：满电连续运行约 4.5 小时；待机（眼睛微动、不转头）约 7 小时。</li>
+      <li>连续运行测试：30 分钟无死机、无重启。</li>
+    </ul>
+
+    <h2>反思</h2>
+    <p>
+      如果重做一次，我会改三件事：
+    </p>
+    <ol>
+      <li><strong>先做电源，再做结构</strong>。这次是结构定完才发现电池仓差 3 mm，只能改限位筋。</li>
+      <li><strong>先打小样</strong>。屏幕内腔和舵机坑各打一个 20 分钟的局部件，比整件返工便宜十倍。</li>
+      <li><strong>把“可拆”当需求</strong>。全部胶接虽然可靠，但换屏幕就得换头壳。留两颗螺丝能省掉未来的麻烦。</li>
+    </ol>
+    <p>
+      最满意的地方不是技术，而是<strong>它看起来像活的</strong>。这句话听起来很虚，
+      但它是由一堆具体参数堆出来的：眨眼 150 ms、缓动系数 0.12、闲置 6 秒才好奇、眼睛只盖 85%。
+      这台机器教我的事是——所谓“质感”，就是无数个没人会注意到的参数都调对了。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="8.html"><span>上一章</span><strong>8 电机项目</strong></a>
+    <a class="next" href="10.html"><span>下一章</span><strong>10 PCB 设计</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

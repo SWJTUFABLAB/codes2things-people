@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实验学习日志 · 数字输入</title>
+
+  <style>
+    /* === Theme CSS variables === */
+    :root {
+      --bg: #fbfcfe;
+      --bg2: #ffffff;
+      --ink: #1b2330;
+      --muted: #5f6879;
+      --rule: #e3e8f0;
+      --accent: #2f5fd0;
+      --accent2: #0f9d8a;
+      --accent-soft: rgba(47, 95, 208, 0.08);
+      --font: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      --max: 880px;
+    }
+
+    /* === Base === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 10% -12%, rgba(47, 95, 208, 0.10), transparent 62%),
+        radial-gradient(720px 440px at 102% -4%, rgba(15, 157, 138, 0.09), transparent 58%),
+        var(--bg);
+      line-height: 1.75;
+      padding: 2.5rem 1.25rem 3.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    article.page { max-width: var(--max); margin: 0 auto; }
+
+    /* === Cover / header === */
+    .cover {
+      position: relative;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(47, 95, 208, 0.12);
+      border-radius: 20px;
+      padding: 2.4rem 2.4rem 2rem;
+      box-shadow: 0 12px 44px rgba(27, 42, 80, 0.07);
+      overflow: hidden;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .cover-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+    .cover h1 {
+      font-size: 2.15rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .cover-sub {
+      margin-top: 0.55rem;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem 1.5rem;
+      margin-top: 1.7rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+    .meta dt {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .meta dd { font-size: 0.95rem; color: var(--ink); }
+
+    /* === Placeholder markers === */
+    .ph {
+      color: var(--accent);
+      border-bottom: 1px dashed rgba(47, 95, 208, 0.42);
+    }
+    .ph-block {
+      border: 1px dashed #c9d3e4;
+      background: #f8fafd;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+
+    /* === Sections === */
+    h2 {
+      position: relative;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin: 3.1rem 0 1.15rem;
+      padding-left: 0.95rem;
+    }
+    h2::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.16em;
+      bottom: 0.16em;
+      width: 5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+    h3 { font-size: 1.04rem; font-weight: 700; line-height: 1.5; }
+    p + p { margin-top: 0.8rem; }
+    ul.plain, ol.plain { margin: 0.2rem 0 0 1.3rem; color: var(--muted); }
+    ul.plain li, ol.plain li { margin: 0.45rem 0; font-size: 0.94rem; }
+
+    /* === Step card === */
+    .step {
+      background: var(--bg2);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 1.5rem 1.5rem 1.6rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 1px 2px rgba(27, 42, 80, 0.04), 0 8px 26px rgba(27, 42, 80, 0.04);
+      break-inside: avoid;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+    .step-no {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(47, 95, 208, 0.2);
+      border-radius: 10px;
+    }
+    .field { margin-top: 1rem; }
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .field-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: currentColor;
+      margin-right: 6px;
+    }
+
+    /* === Tables === */
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 600px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--bg2);
+      margin: 1.1rem 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th {
+      text-align: left;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      background: #f2f6fc;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid #eef2f8;
+      color: var(--muted);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    td .ph { font-size: 0.9em; }
+
+    /* === Figures / screenshots === */
+    .shot { margin: 1.4rem 0 0; }
+    .shot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      overflow: hidden;
+      border: 2px dashed #ccd7e8;
+      border-radius: 14px;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(47, 95, 208, 0.035), rgba(15, 157, 138, 0.03)),
+        #f8fafd;
+    }
+    .shot-frame img { display: block; max-width: 100%; max-height: 540px; width: auto; height: auto; color: var(--muted); font-size: 0.84rem; line-height: 1.7; }
+    .shot figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* === Inline code === */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #eef3fb;
+      color: #2b4a8f;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* === Responsive === */
+    @media (max-width: 720px) {
+      body { padding: 1.5rem 0.9rem 2.5rem; }
+      .cover { padding: 1.7rem 1.4rem 1.5rem; border-radius: 16px; }
+      .cover h1 { font-size: 1.65rem; }
+      .meta { grid-template-columns: repeat(2, 1fr); gap: 0.9rem 1rem; }
+      h2 { margin-top: 2.4rem; }
+      .step { padding: 1.2rem 1.1rem 1.3rem; }
+      .shot-frame { min-height: 190px; }
+      table { min-width: 560px; }
+    }
+
+    /* === Print === */
+    @page { margin: 16mm 14mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .cover { background: #fff; box-shadow: none; backdrop-filter: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+      .step, figure, table, .table-wrap { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      .step { box-shadow: none; }
+      .shot-frame { min-height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="cover">
+      <div class="cover-kicker">从代码到实物 · 第 3 次实验</div>
+      <h1>实验学习日志</h1>
+      <p class="cover-sub">实验名称：数字输入——按键检测</p>
+
+      <dl class="meta">
+        <div><dt>姓名</dt><dd>陈旭宇</dd></div>
+        <div><dt>学号</dt><dd>2023112513</dd></div>
+        <div><dt>班级</dt><dd>软件工程2班</dd></div>
+      </dl>
+    </header>
+
+    <main>
+      <!-- ============ 一、学习目标 ============ -->
+      <section>
+        <h2>一、学习目标</h2>
+        <ol class="plain">
+          <li>理解数字输入（数字采样）的含义：读取某个引脚相对于地的电平高低，得到 1 或 0。</li>
+          <li>掌握 <code>pinMode(pin, INPUT)</code> 与 <code>digitalRead(pin)</code> 的用法，能把读到的结果存入变量。</li>
+          <li>学会搭建“按键 + 电阻”的输入电路，理解上拉电阻在按键未按下时稳定电平的作用。</li>
+          <li>通过串口监视器或串口绘图器观察按键状态，验证读数与电路状态一致。</li>
+        </ol>
+      </section>
+
+      <!-- ============ 二、实验原理 ============ -->
+      <section>
+        <h2>二、实验原理（简要）</h2>
+        <p>数字输入就是检测某一点的电平：高于判定门限记为高电平 1，接近 0 V 记为低电平 0。本实验用自恢复按键和一个 3.3K 电阻串联组成电路：一端接 GND，另一端接 3.3V，按键与电阻的连接点引出导线接到 GPIO 40。按键未按下时，连接点经电阻被拉到 3.3V，读数为 1；按下按键时，连接点直接与 GND 导通，读数变为 0。</p>
+        <p>程序先把引脚设为输入模式 <code>pinMode(BUTTONPIN, INPUT)</code>，再在循环中用 <code>digitalRead(BUTTONPIN)</code> 采样电平，把结果存入变量 <code>in</code>，并通过 <code>Serial.println(in)</code> 以 9600 波特率发送到电脑。每次采样后执行 <code>delay(100)</code>，因此电脑端大约每 100 ms 收到一个 0 或 1。</p>
+      </section>
+
+      <!-- ============ 三、实验过程 ============ -->
+      <section>
+        <h2>三、实验过程</h2>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">01</span>
+            <h3>按图连接按键与电阻</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">把自恢复按键与 3.3K 电阻串联插在面包板上，电路一端接开发板 GND，另一端接 3.3V；再从按键与电阻的连接点引出一根导线，接到编号 40 的 GPIO。连线完成后用 USB 线给开发板上电。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">按键和电阻插在面包板上，中间的连接点单独引出一根线。上电后板子上没有反应。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-1.jpg" alt="面包板上的按键与电阻电路，经杜邦线连接到开发板">
+            </div>
+            <figcaption>图 1　连线：按键与电阻串联接入开发板，连接点引至 GPIO 40</figcaption>
+          </figure>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">02</span>
+            <h3>把引脚配置为输入并初始化串口</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">程序开头用 <code>#define BUTTONPIN 40</code> 指定测量引脚，并声明一个整型全局变量 <code>int in</code> 用来保存按钮状态；在 <code>setup()</code> 中调用 <code>pinMode(BUTTONPIN, INPUT)</code> 设为输入，再用 <code>Serial.begin(9600)</code> 以 9600 波特率打开串口。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">引脚设为输入，串口打开，还没有数据输出。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">03</span>
+            <h3>循环读取电平并通过串口输出</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">在 <code>loop()</code> 中先执行 <code>in = digitalRead(BUTTONPIN)</code>，把当前电平存进变量；再用 <code>Serial.println(in)</code> 把它打印出来；最后 <code>delay(100)</code> 等待 100 ms，进入下一轮采样。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">程序运行后，串口开始输出数据，数值在 1 和 0 之间变化。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">04</span>
+            <h3>按下按键并观察数据变化</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">上传程序后打开串口绘图器，先保持按键不动，再按住按键片刻后松开，反复几次，观察曲线的变化。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">不按的时候读数是 1，按住变成 0，松手又回到 1。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-2.png" alt="串口绘图器显示按键电平，未按下为 1，按下时为 0">
+            </div>
+            <figcaption>图 2　运行效果：串口绘图器记录的按键电平，常态为 1，按下时变为 0</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ 四、结果记录与分析 ============ -->
+      <section>
+        <h2>四、结果记录与分析</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 8%;">序号</th>
+                <th style="width: 24%;">记录项</th>
+                <th style="width: 34%;">数值 / 现象</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>读取引脚</td><td>GPIO 40</td><td>由 <code>#define BUTTONPIN 40</code> 指定</td></tr>
+              <tr><td>2</td><td>引脚模式</td><td>INPUT</td><td><code>pinMode(BUTTONPIN, INPUT)</code></td></tr>
+              <tr><td>3</td><td>串口波特率</td><td>9600 bit/s</td><td><code>Serial.begin(9600)</code></td></tr>
+              <tr><td>4</td><td>按键未按下</td><td>读数 1（高电平）</td><td>连接点被电阻拉到 3.3V</td></tr>
+              <tr><td>5</td><td>按键按下</td><td>读数 0（低电平）</td><td>连接点与 GND 导通</td></tr>
+              <tr><td>6</td><td>采样间隔</td><td>约 100 ms</td><td><code>delay(100)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>从串口数据可以清楚看到：按键状态与读数一一对应，按下为 0、松开为 1，没有出现读数乱跳，说明输入电路的分压关系正确，上拉电阻让引脚在未按下时保持在确定的高电平，避免了悬空带来的干扰。同时，数据以约 100 ms 的节奏连续输出，证明 <code>digitalRead()</code> 能在循环中被反复调用。</p>
+      </section>
+    </main>
+  </article>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3：3D 设计 — 从代码到实物：造你所想</title>
+<meta name="description" content="第三周：用 Bambu Studio 的基本体、布尔运算和文本工具设计一枚戒指，记录尺寸计算与建模时踩到的坑。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">造</span>
+      <span class="brand-text">从代码到实物<small>谷志强 · 个人日志</small></span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a class="nav-text" href="index.html">目录</a>
+      <a class="nav-text" href="index.html#works">作品</a>
+      <a class="nav-text" href="0.html">简介</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <article class="article">
+    <header class="article-head">
+      <p class="crumbs"><a href="index.html">日志目录</a> / 第 3 周</p>
+      <h1>3D 设计</h1>
+      <div class="article-meta">
+        <span>第 3 周</span><span class="dot">·</span>
+        <span class="tag">Bambu Studio</span>
+        <span class="tag">参数化设计</span>
+      </div>
+    </header>
+
+    <dl class="facts">
+      <dt>日期</dt><dd>2026 年 9 月 30 日</dd>
+      <dt>要点</dt><dd>学习三维建模基本方法，完成一个零件的参数化设计。</dd>
+      <dt>使用工具</dt><dd>Bambu Studio（添加基本体、布尔运算、文本、缩放）</dd>
+      <dt>设计对象</dt><dd>戒指（外径 22 mm / 内径 18.4 mm / 宽 6 mm）</dd>
+    </dl>
+
+    <div class="prose">
+      <h2>从手指开始量</h2>
+      <p>先用纸条绕手指一圈，量得周长约 57 mm，按圆周长算出内径 18.1 mm，再加 0.3 mm 余量，取 <strong>内径 18.4 mm</strong>。外径定在 22 mm，宽度 6 mm，算下来壁厚约 1.8 mm，打印后不会太薄。</p>
+
+      <h2>在 Bambu Studio 里用两个圆柱拼出来</h2>
+      <ol>
+        <li>添加圆柱：直径 22 mm、高 6 mm；</li>
+        <li>再添加一个圆柱：直径 18.4 mm、高 10 mm，和第一个居中；</li>
+        <li>选中两个圆柱，布尔运算选“相减”；</li>
+        <li>用“缩放”核对单位是 mm，检查三个尺寸；</li>
+        <li>用“文本”工具在侧面加一圈凸起的名字缩写；</li>
+        <li>切片预览，看最薄处是否少于 1 mm。</li>
+      </ol>
+      <p>这套流程本质上就是参数化：内径、外径、宽度是三个数，改数字重新布尔一次就行。真正花时间的是<strong>确认每个数代表哪一段</strong>——软件里的“直径”和我想的“半径”混淆过一次。</p>
+
+      <figure>
+        <svg class="diagram" viewBox="0 0 720 300" role="img" aria-label="戒指尺寸示意：俯视图内径 18.4 毫米、外径 22 毫米，侧视宽度 6 毫米">
+          <defs>
+            <pattern id="ringGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" class="grid-line"/>
+            </pattern>
+          </defs>
+          <rect x="1" y="1" width="718" height="298" rx="12" fill="url(#ringGrid)" opacity=".45"/>
+          <text class="t-sm" x="190" y="34" text-anchor="middle">TOP VIEW / 俯视</text>
+          <circle class="shape" cx="190" cy="150" r="76"/>
+          <circle class="hole" cx="190" cy="150" r="64"/>
+          <g class="dim"><path d="M190 58V242M104 150H276"/></g>
+          <g class="dim"><path d="M126 112H254M126 106v12M254 106v12"/></g>
+          <text class="t" x="190" y="100" text-anchor="middle">Ø 18.4</text>
+          <g class="dim"><path d="M114 252H266M114 246v12M266 246v12"/></g>
+          <text class="t" x="190" y="276" text-anchor="middle">Ø 22</text>
+          <text class="t-sm" x="520" y="34" text-anchor="middle">SIDE / 侧视剖面</text>
+          <rect class="shape" x="502" y="84" width="36" height="10"/>
+          <rect class="shape" x="502" y="206" width="36" height="10"/>
+          <path class="ln-2" d="M502 94V206M538 94V206"/>
+          <g class="dim"><path d="M480 84V216M474 84h12M474 216h12"/></g>
+          <text class="t" x="462" y="150" text-anchor="end">Ø 22</text>
+          <g class="dim"><path d="M502 228H538M502 222v12M538 222v12"/></g>
+          <text class="t" x="520" y="252" text-anchor="middle">宽 6</text>
+          <text class="t-sm" x="604" y="112" text-anchor="middle">壁厚 ≈ 1.8</text>
+          <path class="ln-2" d="M592 122L546 90"/>
+        </svg>
+        <figcaption>戒指尺寸示意（单位 mm）：外径 22、内径 18.4、宽 6；第二版打印前把内径改到了 18.8，见第 4 周。</figcaption>
+      </figure>
+
+      <h2>问题与解决</h2>
+      <ul>
+        <li><strong>两个圆柱没对齐</strong>：布尔后戒指偏心，最薄的一侧只剩 0.6 mm。用“居中 / 对齐”重新摆了一次。</li>
+        <li><strong>内径一开始设成 18.0 mm</strong>：算下来周长只有 56.5 mm，戴不进去；回到公式上重新加了余量。</li>
+        <li><strong>想做圆角</strong>：Bambu Studio 里没找到顺手的办法，先放弃，决定打印后用砂纸打磨内圈。</li>
+        <li><strong>文本贴不上去</strong>：字的方向和圆柱表面不平行，旋转了几次才对，后来把字高降到 0.6 mm，避免太薄。</li>
+      </ul>
+
+    </div>
+
+    <nav class="pager" aria-label="上一篇与下一篇">
+      <a class="prev" href="2.html">
+        <span class="pg-label">← 上一篇</span>
+        <span class="pg-title">2：Git 项目管理</span>
+      </a>
+      <a class="next" href="4.html">
+        <span class="pg-label">下一篇 →</span>
+        <span class="pg-title">4：3D 打印</span>
+      </a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>从代码到实物：造你所想 · 个人日志</span>
+    <span>谷志强 · 软件工程 3 班 · 2026 秋</span>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

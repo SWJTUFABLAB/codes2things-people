@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 激光切割 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="把 45 mm 线稿切进 3 mm 亚克力：DXF 准备、图层与功率、焦点与吹气、功率梯度试切与常见缺陷。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="13.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 12</p>
+    <h1>激光切割</h1>
+    <p class="lede">同一份 DXF，第 10 章用来做丝印，这一章用来切亚克力。文件没变，工艺全变了。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-12-04 — 2026-12-06</dd></div>
+      <div><dt>材料</dt><dd>3 mm 透明亚克力（带保护膜）</dd></div>
+      <div><dt>设备</dt><dd>CO₂ 激光切割机（60 W）· LightBurn</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>做什么</h2>
+    <p>
+      做两样东西，都用同一张 45 mm 线稿：
+    </p>
+    <ol>
+      <li><strong>透光铭牌</strong>：45 × 45 亚克力，正面雕刻线稿，背面贴一层磨砂膜。放在桌宠旁边，屏幕的光会透出来。</li>
+      <li><strong>底座垫片</strong>：按桌宠底座 92 × 80 切一块 3 mm 亚克力，四角开 M3 孔，把机器垫高 3 mm，走线从底下过。</li>
+    </ol>
+
+    <h2>文件准备：三个必须检查的地方</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>检查项</th><th>要求</th><th>不检查会怎样</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>单位</td><td>DXF 1 单位 = 1 mm</td><td>整块图案变成 25.4 倍大或小，切出来是灾难</td></tr>
+          <tr><td>闭合</td><td>切割线必须完全闭合，无重叠、无断点</td><td>切不透，边缘有缺口，得用刀补</td></tr>
+          <tr><td>图层</td><td>切割线一个图层，雕刻线另一个图层，颜色分开</td><td>本来只该刻浅的地方被切穿</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      线稿里的 206 条闭合线全部放在「雕刻」图层，用低功率高速扫；外框 45 × 45 放在「切割」图层。
+      这两层的参数完全不同——这是激光切割和 PCB 最像的地方：<strong>层就是工艺</strong>。
+    </p>
+
+    <h2>参数：先试切，别猜</h2>
+    <p>
+      每台机器、每批材料的参数都不同。正确做法是切一块<strong>功率梯度片</strong>：同一速度下排 5 条线，
+      功率从 40% 到 80%，看哪一条刚好切透且背面不挂渣。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>本次试切结果（3 mm 透明亚克力，吹气开）</caption>
+        <thead>
+          <tr><th>用途</th><th class="num">功率</th><th class="num">速度</th><th class="num">走刀</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>切割（外框）</td><td class="num">65%</td><td class="num">9 mm/s</td><td class="num">1</td><td>切透，断面略白，无挂渣</td></tr>
+          <tr><td>雕刻（线稿）</td><td class="num">25%</td><td class="num">180 mm/s</td><td class="num">1</td><td>刻痕约 0.2 mm 深，透光均匀</td></tr>
+          <tr><td>打孔（M3）</td><td class="num">55%</td><td class="num">12 mm/s</td><td class="num">1</td><td>孔径偏小 0.15 mm，需补偿</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <p><strong>切缝补偿（kerf）</strong>：激光本身有约 0.1–0.15 mm 的切缝宽度，切出来的孔会比图纸小、外形会比图纸小。
+      装配尺寸要预留，或者直接在软件里设 kerf offset。我的 M3 孔画 Ø3.2，切出来量到 Ø3.05，正好能过 M3 螺丝。</p>
+    </div>
+
+    <h2>对焦、吹气、保护膜</h2>
+    <ul>
+      <li><strong>对焦</strong>：焦点在材料表面时切缝最窄、边缘最垂直。用焦点尺量，不要凭感觉——差 2 mm 边缘就开始发黄。</li>
+      <li><strong>吹气</strong>：切割必须开吹气，把熔融物吹走。亚克力尤其明显，不开吹气背面会挂一层白色渣。</li>
+      <li><strong>保护膜</strong>：切之前<em>不要撕膜</em>，膜能防止烟尘熏黄表面；切完再撕，边缘干净很多。</li>
+      <li><strong>排烟</strong>：亚克力的烟有刺激性，机器必须接排风，人不要站在出风口。</li>
+    </ul>
+
+    <div class="warn">
+      <p><strong>防火</strong>：亚克力是易燃材料，切割时不能离人。切完先别急着开盖，等烟排干净、确认没有阴燃的红点。
+      我第一次切完立刻开盖，边缘还在冒小火星，被老师按住了手——那次之后我改掉了这个习惯。</p>
+    </div>
+
+    <h2>排版与顺序</h2>
+    <p>
+      板材是 600 × 400，两个件排在一起，间距留 3 mm（太近会互相干扰气流，切不透）。顺序上：
+      <strong>先内孔，后外形</strong>。先切外形的话，零件会移位，内孔就对不准了。
+    </p>
+    <p>
+      另外，切割路径尽量从靠近边缘的一侧开始，减少空行程；雕刻放在最后做，避免切下来的碎屑落在刻痕上。
+    </p>
+
+    <h2>四个真实缺陷</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>边缘发黄、有焦痕</td><td>功率过高或速度过慢，热影响区变大</td><td>降功率 5–10%，或提速；检查焦点</td></tr>
+          <tr><td>背面挂白色渣</td><td>吹气不足 / 焦点偏低</td><td>开大吹气，焦点抬到表面</td></tr>
+          <tr><td>切不透，边缘有缺口</td><td>路径没闭合，或材料不平</td><td>回 CAD 检查闭合；压平材料</td></tr>
+          <tr><td>M3 孔装不进螺丝</td><td>切缝补偿没做</td><td>图纸孔径 +0.15 mm，或软件设 kerf</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ph">
+      <b>实拍：切完的亚克力</b>
+      <span>透光铭牌（正面雕刻）、底座垫片、功率梯度试切片</span>
+    </div>
+
+    <h2>心得</h2>
+    <p>
+      激光切割是我做过的“最快出结果”的工艺：画好线，两分钟就能拿到实物。也正因为快，
+      它特别容易让人跳过检查——文件没闭合、单位错了、图层放反了，机器都会照做，然后给你一块废料。
+    </p>
+    <p>
+      和 3D 打印比起来，它更像是“减法里的印刷”：2D 的限制反而让人把注意力放在排版和装配上。
+      那块垫片只有 92 × 80，但四个孔的位置差 0.3 mm 就装不上——这是我第一次对“二维公差”有实感。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="11.html"><span>上一章</span><strong>11 半导体工艺讲座与企业参观</strong></a>
+    <a class="next" href="13.html"><span>下一章</span><strong>13 期末创新项目</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

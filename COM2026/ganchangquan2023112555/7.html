@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>7：中期创客项目</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="brand" href="index.html">COM2026</a>
+      <nav><a href="6.html">← 上一章</a><a href="8.html">下一章 →</a></nav>
+    </header>
+    <main class="page wrap">
+      <div class="page-head">
+        <span class="num">07</span>
+        <h1>中期项目：DeskPet 原型</h1>
+        <p class="meta">完成核心概念验证，为期末完全体建立技术基础。</p>
+      </div>
+      <div class="content">
+        <article class="article">
+          <h2>01 · 项目需求</h2>
+          <p>
+            普通语音助手依赖唤醒词，无法区分用户是在叫设备、与别人聊天还是打电话。我们提出“对话桌宠
+            DeskPet”：用声纹判断说话者身份，用人脸朝向判断注意力，只有两个条件共同成立才响应。
+          </p>
+          <h2>02 · 中期目标</h2>
+          <p>
+            中期不追求完整产品外观，重点验证三个最关键的问题：声纹能否区分主人和他人、人脸算法能否判断用户是否正对设备、ESP32
+            摄像头能否稳定提供真实画面。三项验证共同决定项目是否具备继续集成的价值。
+          </p>
+          <h2>03 · 团队与我的分工</h2>
+          <p>
+            <strong>邹宇翔：</strong>Python 算法原型、ESP32
+            摄像头固件、数据采集和仓库维护。
+          </p>
+          <p>
+            <strong>我的分工：</strong
+            >需求场景整理、硬件与物料核对、摄像头安装和朝向检查、测试用例执行、结果记录以及中期展示。我负责组织“本人正对、本人偏转、他人正对”三组对照场景。
+          </p>
+          <h2>04 · 原型方案</h2>
+          <p>
+            <strong>身份判断：</strong>使用 CAM++ 将语音转换为 192
+            维声纹向量，通过余弦相似度与主人模板比较。
+          </p>
+          <p>
+            <strong>注意力判断：</strong>使用 MediaPipe 提取人脸关键点，再通过
+            solvePnP 计算头部 yaw 角。
+          </p>
+          <p>
+            <strong>图像采集：</strong>ESP32-S3-CAM 搭载 OV2640 摄像头，经 Wi-Fi
+            提供实时画面和 JPEG 抓拍接口。
+          </p>
+          <h2>05 · 中期成果</h2>
+          <ul>
+            <li>完成 Python 3.12 算法环境和人脸、声纹模型部署。</li>
+            <li>
+              人脸朝向实测：正对镜头 yaw 约 +2.3°，能够区分正对与左右偏转。
+            </li>
+            <li>
+              声纹实测：本人相似度 0.786，他人 0.427，以 0.5
+              为阈值完成身份区分。
+            </li>
+            <li>
+              完成 ESP32-S3-CAM 点亮与 OV2640 出图，浏览器可查看实时画面。
+            </li>
+            <li>
+              完成 5 张 640×480 JPEG 连续回传，单张约 24 KB，OpenCV 可正常解码。
+            </li>
+            <li>
+              确定 SG90 双轴云台的主动感知方案和扫视、跟随、反馈三类行为。
+            </li>
+          </ul>
+          <h2>06 · 难点与解决方案</h2>
+          <p>
+            <strong>难点一：声纹会受设备和环境影响。</strong
+            >采用本人/他人对照测试，以实际分数确定阈值，而不是只使用模型默认值。
+          </p>
+          <p>
+            <strong>难点二：仅识别人脸不能判断注意力。</strong
+            >不做人脸身份分类，而是计算头部姿态，把“是否正对”转化为可测量的 yaw
+            角。
+          </p>
+          <p>
+            <strong>难点三：算法画面需要来自真实硬件。</strong
+            >将电脑摄像头原型替换为
+            ESP32-S3-CAM，通过独立控制端口和画面端口保证抓拍与预览并行。
+          </p>
+          <h2>07 · 中期创新点</h2>
+          <div class="callout">
+            中期原型证明了“是谁在说话”与“是不是在看设备”可以形成联合判据。与只做语音识别或人脸识别相比，它关注的是用户是否真的想与设备交流。
+          </div>
+          <h2>08 · 阶段结论</h2>
+          <p>
+            中期完成了身份、注意力和硬件图像采集三项核心概念验证，形成可展示的半成品原型。期末项目在这一基础上加入
+            INMP441 实物采声、中文
+            ASR、LLM/TTS、状态机、云台接口、电池供电和整机控制台，形成完整交互系统。
+          </p>
+          <h2>09 · 中期展示材料</h2>
+          <div class="course-media-grid">
+            <figure class="course-media">
+              <img
+                src="media/figures/esp32-camera.jpg"
+                alt="ESP32-S3 主控和 OV2640 摄像头"
+              />
+              <figcaption>中期硬件：ESP32-S3 主控与 OV2640 摄像头</figcaption>
+            </figure>
+            <figure class="course-media">
+              <img src="media/figures/state-machine.png" alt="状态机设计图" />
+              <figcaption>中期软件：显式状态机设计</figcaption>
+            </figure>
+            <figure class="course-media">
+              <img src="media/figures/wiring.png" alt="整机接线原理图" />
+              <figcaption>中期硬件：整机接线原理图</figcaption>
+            </figure>
+            <figure class="course-media">
+              <img src="media/figures/servo-wiring.png" alt="双轴云台接线" />
+              <figcaption>中期结构：双轴云台与舵机接线</figcaption>
+            </figure>
+          </div>
+          <figure class="course-media">
+            <video controls preload="metadata" src="media/final-demo.mp4">
+              你的浏览器不支持 video 标签
+            </video>
+            <figcaption>
+              项目演示视频：来自团队 HTMLLog 的最终演示素材
+            </figcaption>
+          </figure>
+          <div class="pager">
+            <a href="6.html">← 06 嵌入式</a><a href="8.html">08 PCB 设计 →</a>
+          </div>
+        </article>
+        <aside class="side">
+          <h3>中期原型</h3>
+          <a class="current">项目需求</a><a>概念验证</a><a>阶段成果</a>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,457 @@
+<!-- 实验八学习日志 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实验学习日志 · 实验八 WiFi 控制舵机</title>
+
+  <style>
+    /* === Theme CSS variables === */
+    :root {
+      --bg: #fbfcfe;
+      --bg2: #ffffff;
+      --ink: #1b2330;
+      --muted: #5f6879;
+      --rule: #e3e8f0;
+      --accent: #2f5fd0;
+      --accent2: #0f9d8a;
+      --accent-soft: rgba(47, 95, 208, 0.08);
+      --font: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      --max: 880px;
+    }
+
+    /* === Base === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 10% -12%, rgba(47, 95, 208, 0.10), transparent 62%),
+        radial-gradient(720px 440px at 102% -4%, rgba(15, 157, 138, 0.09), transparent 58%),
+        var(--bg);
+      line-height: 1.75;
+      padding: 2.5rem 1.25rem 3.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    article.page { max-width: var(--max); margin: 0 auto; }
+
+    /* === Cover / header === */
+    .cover {
+      position: relative;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(47, 95, 208, 0.12);
+      border-radius: 20px;
+      padding: 2.4rem 2.4rem 2rem;
+      box-shadow: 0 12px 44px rgba(27, 42, 80, 0.07);
+      overflow: hidden;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .cover-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+    .cover h1 {
+      font-size: 2.15rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .cover-sub {
+      margin-top: 0.55rem;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .cover-desc {
+      margin-top: 0.9rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 36em;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem 1.5rem;
+      margin-top: 1.7rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+    .meta dt {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .meta dd { font-size: 0.95rem; color: var(--ink); }
+
+    /* === Placeholder markers === */
+    .ph {
+      color: var(--accent);
+      border-bottom: 1px dashed rgba(47, 95, 208, 0.42);
+    }
+
+    /* === Sections === */
+    h2 {
+      position: relative;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin: 3.1rem 0 1.15rem;
+      padding-left: 0.95rem;
+    }
+    h2::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.16em;
+      bottom: 0.16em;
+      width: 5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+    h3 { font-size: 1.04rem; font-weight: 700; line-height: 1.5; }
+    p + p { margin-top: 0.8rem; }
+    ul.plain, ol.plain { margin: 0.2rem 0 0 1.3rem; color: var(--muted); }
+    ul.plain li, ol.plain li { margin: 0.45rem 0; font-size: 0.94rem; }
+
+    /* === Step card === */
+    .step {
+      background: var(--bg2);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 1.5rem 1.5rem 1.6rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 1px 2px rgba(27, 42, 80, 0.04), 0 8px 26px rgba(27, 42, 80, 0.04);
+      break-inside: avoid;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+    .step-no {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(47, 95, 208, 0.2);
+      border-radius: 10px;
+    }
+    .field { margin-top: 1rem; }
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .field-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: currentColor;
+      margin-right: 6px;
+    }
+
+    /* === Tables === */
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 600px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--bg2);
+      margin: 1.1rem 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th {
+      text-align: left;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      background: #f2f6fc;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid #eef2f8;
+      color: var(--muted);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* === Figures / photos === */
+    .shot { margin: 1.4rem 0 0; }
+    .shot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: #fff;
+      padding: 0.6rem;
+    }
+    .shot-frame img { display: block; max-width: 100%; max-height: 540px; width: auto; height: auto; border-radius: 8px; }
+    .shot figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .figure-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.4rem;
+    }
+    .figure-row .shot { margin-top: 0; }
+    .figure-row .shot-frame img { max-height: 420px; }
+
+    /* === Inline code === */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #eef3fb;
+      color: #2b4a8f;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre.code-block {
+      margin: 1rem 0 0.2rem;
+      padding: 0.95rem 1.05rem;
+      background: #111a2b;
+      color: #dbe6f5;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.75;
+    }
+    pre.code-block code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    pre.code-block .c { color: #8296ad; }
+
+    /* === Responsive === */
+    @media (max-width: 720px) {
+      body { padding: 1.5rem 0.9rem 2.5rem; }
+      .cover { padding: 1.7rem 1.4rem 1.5rem; border-radius: 16px; }
+      .cover h1 { font-size: 1.65rem; }
+      .meta { grid-template-columns: repeat(2, 1fr); gap: 0.9rem 1rem; }
+      h2 { margin-top: 2.4rem; }
+      .step { padding: 1.2rem 1.1rem 1.3rem; }
+      .figure-row { grid-template-columns: 1fr; }
+      table { min-width: 560px; }
+    }
+
+    /* === Print === */
+    @page { margin: 16mm 14mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .cover { background: #fff; box-shadow: none; backdrop-filter: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+      .step, figure, table, .table-wrap { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      .step { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="cover">
+      <div class="cover-kicker">从代码到实物 · 实验八</div>
+      <h1>实验学习日志</h1>
+      <p class="cover-sub">实验名称：WiFi 控制舵机（ESP32 Web Server）</p>
+      <p class="cover-desc">在实验七的基础上加入 WiFi：LOLIN S2 Mini 连接 2.4 GHz 热点后作为 HTTP 服务器，在同一网络的浏览器里点击网页链接，就能让舵机转向两端。</p>
+
+      <dl class="meta">
+        <div><dt>姓名</dt><dd>陈旭宇</dd></div>
+        <div><dt>学号</dt><dd>2023112513</dd></div>
+        <div><dt>班级</dt><dd>软件工程2班</dd></div>
+      </dl>
+    </header>
+
+    <main>
+      <!-- ============ 一、学习目标 ============ -->
+      <section>
+        <h2>一、学习目标</h2>
+        <ol class="plain">
+          <li>掌握 ESP32 的 WiFi 连接流程，能通过串口确认连接结果并取得开发板 IP 地址。</li>
+          <li>理解一个最小 HTTP 服务器的组成：监听 80 端口、读取请求行、返回响应头和 HTML 正文。</li>
+          <li>学会把“改变占空比”映射成不同的 URL 路径，用浏览器远程控制舵机。</li>
+          <li>观察并解释浏览器提示“不安全”的原因，区分 HTTP 与 HTTPS。</li>
+        </ol>
+      </section>
+
+      <!-- ============ 二、实验原理 ============ -->
+      <section>
+        <h2>二、实验原理（简要）</h2>
+        <p>ESP32 连接 WiFi 后会从路由器获得一个局域网 IP。程序用 <code>NetworkServer server(80)</code> 在 80 端口监听，浏览器访问 <code>http://&lt;开发板IP&gt;/</code> 时，会发送一行 <code>GET /路径 HTTP/1.1</code> 请求。服务器逐字节读取请求内容，遇到空行表示请求头结束，随后返回一个 <code>HTTP/1.1 200 OK</code> 响应，正文是两个超链接。</p>
+        <p>控制部分沿用实验七的 LEDC：GPIO5 以 50 Hz、12 位分辨率输出 PWM。区别在于占空比不再由 <code>loop()</code> 里的延时代替，而是由 URL 决定——请求 <code>/R</code> 时调用 <code>ledcWrite</code> 写入 102（0.5 ms，对应 0°），请求 <code>/L</code> 时写入 512（2.5 ms，对应 180°）。因此浏览器的一次点击，本质上就是一次带路径的 GET 请求。</p>
+      </section>
+
+      <!-- ============ 三、实验过程 ============ -->
+      <section>
+        <h2>三、实验过程</h2>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">01</span>
+            <h3>连接舵机与开发板</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>舵机信号线接 GPIO5，电源与地分别接 S2 Mini 的 5V 和 GND；用 USB-C 数据线把开发板接到电脑，供电并用于下载和查看串口。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>接线完成，舵机经面包板接到 S2 Mini，摆臂空载。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-1.jpeg" alt="S2 Mini、面包板与舵机的连接">
+            </div>
+            <figcaption>图 1　实验接线：舵机经面包板与 S2 Mini 相连，信号线接 GPIO5</figcaption>
+          </figure>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">02</span>
+            <h3>编写 Web 服务器程序并连接 WiFi</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>程序中把热点名称和密码写成 <code>ssid</code>、<code>password</code> 两个常量，调用 <code>WiFi.begin()</code> 后循环等待 <code>WL_CONNECTED</code>，每 500 ms 向串口打印一个点。同时用 <code>ledcAttach(5, 50, 12)</code> 初始化舵机引脚，连接成功后启动 80 端口的服务器，并打印 <code>WiFi.localIP()</code>。</p>
+            <pre class="code-block"><code>WiFi.begin(ssid, password);
+while (WiFi.status() != WL_CONNECTED) {
+  delay(500);
+  Serial.print(".");
+}
+server.begin();
+
+<span class="c">// 请求路径决定舵机位置</span>
+if (currentLine.endsWith("GET /R")) {
+  int duty0 = 4096 * 0.5 / 20;      <span class="c">// 102，0°</span>
+  ledcWrite(LED_PIN, duty0);
+}
+if (currentLine.endsWith("GET /L")) {
+  int duty180 = 4096 * 2.5 / 20;    <span class="c">// 512，180°</span>
+  ledcWrite(LED_PIN, duty180);
+}</code></pre>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>串口先出现一串点，连上热点后打印“WiFi connected.”，下一行是 IP 地址 192.168.3.28。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">03</span>
+            <h3>在同一网络的浏览器中访问服务器</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>让电脑或手机连接与开发板相同的 2.4 GHz 热点，在浏览器地址栏输入 <code>http://192.168.3.28/</code> 并回车。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>浏览器显示两行英文：“Click here to turn the Servo on pin 5 right.”和“Click here to turn the Servo on pin 5 left.”，here 是超链接。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-2.png" alt="浏览器中的控制页面">
+            </div>
+            <figcaption>图 2　访问 192.168.3.28 后显示的网页，两个 here 链接分别指向 /R 与 /L</figcaption>
+          </figure>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">04</span>
+            <h3>点击链接，观察舵机转向两个方向</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>先点击 right 对应的链接（请求 <code>/R</code>），观察舵机转到一端；再点击 left 对应的链接（请求 <code>/L</code>），观察它转到另一端。每次点击后浏览器都会重新加载页面，串口同时打印 “New Client.”、请求内容和 “Client Disconnected.”。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>点击 right 链接，舵机转向一边；点击 left 链接，舵机转向另一边。</p>
+          </div>
+          <div class="figure-row">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="assets/step-3.jpeg" alt="舵机向左旋转">
+              </div>
+              <figcaption>图 3　点击链接后舵机向左旋转</figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="assets/step-4.jpeg" alt="舵机向右旋转">
+              </div>
+              <figcaption>图 4　点击另一链接后舵机向右旋转</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 四、结果记录与分析 ============ -->
+      <section>
+        <h2>四、结果记录与分析</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 8%;">序号</th>
+                <th style="width: 26%;">记录项</th>
+                <th style="width: 36%;">数值 / 现象</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>WiFi 热点</td><td>HUAWEI-UZ3HLH_HiLink（2.4 GHz）</td><td>密码在代码中配置</td></tr>
+              <tr><td>2</td><td>开发板 IP</td><td>192.168.3.28</td><td>串口打印获得</td></tr>
+              <tr><td>3</td><td>服务端口</td><td>80（HTTP）</td><td><code>NetworkServer server(80)</code></td></tr>
+              <tr><td>4</td><td>请求 /R</td><td>占空比 102（0.5 ms），舵机转到 0° 一侧</td><td>页面 right 链接</td></tr>
+              <tr><td>5</td><td>请求 /L</td><td>占空比 512（2.5 ms），舵机转到 180° 一侧</td><td>页面 left 链接</td></tr>
+              <tr><td>6</td><td>网页内容</td><td>两行英文提示 + here 超链接</td><td>响应正文为纯 HTML</td></tr>
+              <tr><td>7</td><td>串口日志</td><td>New Client → 请求行 → Client Disconnected</td><td>每访问一次打印一组</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>实验结果表明，开发板已经具备完整的“感知网络请求—执行动作”链路：浏览器发出的 GET 路径被 <code>currentLine.endsWith()</code> 识别后，直接换算成实验七验证过的两个占空比，舵机动作与点击一一对应。页面提示“不安全”只是因为使用明文 HTTP。</p>
+      </section>
+    </main>
+  </article>
+</body>
+</html>

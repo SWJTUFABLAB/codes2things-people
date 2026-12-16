@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 · PCB 设计 — 从代码到实物 · 创客日志</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="pcb" data-root="../">
+  <header class="site-head" id="site-head"></header>
+
+  <main>
+    <h2><span class="entry-no">04</span>PCB 设计</h2>
+
+    <ul class="entry-meta">
+      <li><span>日期</span>2026 年秋季学期</li>
+      <li><span>要点</span>在 45 × 45 mm 的板框里完成一张霓虹风格的手与花图案，用图层管理配色，导出 DXF 交付。</li>
+      <li><span>工具</span>AutoCAD（DWG / DXF）、实心填充 HATCH、多段线</li>
+      <li><span>产出</span>45 × 45 mm 图案 1 张，DXF / DWG 文件若干</li>
+    </ul>
+
+    <h3>45 × 45 mm 的一幅画</h3>
+    <p>这块板没有电路，只有图案：一只竖起食指的手托着一朵花，做成霓虹灯的效果。板框严格 45 × 45 mm，所有图形都收在框内，最后按图层导出 DXF，交给后续工序。</p>
+
+    <figure class="board">
+      <img src="../assets/previews/pcb-neon-hand-flower.svg" alt="45 × 45 毫米霓虹手势与花朵图案的预览，黑色底上有金色与青色的光晕">
+      <figcaption>45 × 45 mm 图案预览。颜色直接取自 DXF 里记录的真彩色，由 13 个实心填充与花瓣轮廓线按绘制顺序叠出来。</figcaption>
+    </figure>
+
+    <h3>图层就是配色表</h3>
+    <p>图案不是一张位图，而是按颜色拆成一个个图层，每个图层负责一块实心填充。想换配色，只要改图层对应的颜色，不用重新描线；想让某层光晕弱一点，直接关掉或调暗就行。</p>
+
+    <table class="files">
+      <thead>
+        <tr><th>图层</th><th>颜色</th><th>用途</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">00_BG_BLACK</td><td class="size">#050505</td><td>底色，铺满整个 45 × 45 板框</td></tr>
+        <tr><td class="name">10_GLOW_DEEP</td><td class="size">#1e0d04</td><td>光晕最外层</td></tr>
+        <tr><td class="name">11_GLOW_DARK</td><td class="size">#3b1d07</td><td>光晕第二层</td></tr>
+        <tr><td class="name">12_GLOW_WIDE</td><td class="size">#6b350d</td><td>光晕扩散层</td></tr>
+        <tr><td class="name">13_GLOW_MID</td><td class="size">#a45a18</td><td>暖光中间调</td></tr>
+        <tr><td class="name">14_GLOW_NEAR</td><td class="size">#d3822a</td><td>最靠近花瓣的一层暖光</td></tr>
+        <tr><td class="name">20_GOLD_CORE</td><td class="size">#ffc66f</td><td>花心与金色主体</td></tr>
+        <tr><td class="name">21_GOLD_HI</td><td class="size">#ffe8b8</td><td>金色高光</td></tr>
+        <tr><td class="name">22_PETAL_EDGE</td><td class="size">#ffc66f</td><td>花瓣轮廓，用多段线描边</td></tr>
+        <tr><td class="name">31_TEAL_MID</td><td class="size">#1d6662</td><td>青色暗部</td></tr>
+        <tr><td class="name">32_TEAL</td><td class="size">#2f8f8b</td><td>青色亮部</td></tr>
+        <tr><td class="name">40_HAND_FILL</td><td class="size">#000000</td><td>手部剪影</td></tr>
+        <tr><td class="name">41_HAND_GOLD</td><td class="size">#ffc66f</td><td>手部金色边线</td></tr>
+      </tbody>
+    </table>
+
+    <h3>怎么画的</h3>
+    <ol class="points">
+      <li>先在 45 × 45 的框里定构图，手和花的轮廓用多段线描出来，关键转折点对齐到整数坐标。</li>
+      <li>每块颜色单独做成闭合边界，再用 HATCH 实心填充；需要挖空的地方补一条内边界，靠奇偶规则留洞。</li>
+      <li>颜色以真彩色写进实体，不只依赖图层颜色，换一台机器打开也不会跑色。</li>
+      <li>关掉 Defpoints 等辅助图层，检查板框尺寸，按层导出 DXF。</li>
+    </ol>
+
+    <h3>导出时踩的坑</h3>
+    <ul class="points">
+      <li>填充边界必须闭合。边界一开口，HATCH 会自己往外找边界，结果填出一大块。</li>
+      <li>叠加出来的颜色靠绘制顺序决定，所以底层一定要先放整块背景色，否则光晕会透出白底。</li>
+      <li>图层名用数字开头（<code>00_</code>、<code>10_</code>、<code>20_</code>），排序后天然是从底到顶的叠色顺序，改起来不容易乱。</li>
+      <li>板框放在 0,0 → 45,45，导入其他软件时不用再找原点。</li>
+    </ul>
+
+    <h3>文件</h3>
+    <table class="files">
+      <thead>
+        <tr><th>文件</th><th>大小</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name"><a href="Neon_hand_flower_avatar_45x45mm.dxf" download>Neon_hand_flower_avatar_45x45mm.dxf</a></td>
+          <td class="size">362 KB</td><td>最终图案，含全部图层与填充</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="食指_45x45mm.dxf" download>食指_45x45mm.dxf</a></td>
+          <td class="size">362 KB</td><td>同一图案的另一份导出</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="食指_45x45mm.dwg" download>食指_45x45mm.dwg</a></td>
+          <td class="size">100 KB</td><td>AutoCAD 原生文件</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="Drawing1.dwg" download>Drawing1.dwg</a></td>
+          <td class="size">57 KB</td><td>AutoCAD 图纸文件</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="nailong_yipie.dxf" download>nailong_yipie.dxf</a></td>
+          <td class="size">95 KB</td><td>同目录留存的奶龙线稿（见 2D 图纸一页）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>原始日志全文</h3>
+    <p>以下文字保留自 PCB 目录里原有的日志页，章节编号不变，只套用了现在的版式。其中第 8 节「PCB 设计」的内容已经在本页开头补全；第 7 节的中期项目另见「05 中期 · 项目建模」。</p>
+
+    <h3>1. 个人简介</h3>
+    <ul class="points">
+      <li>我是谁？大功率半导体 04 班 沈中源</li>
+      <li>我为什么选这门课？因为想 DIY 半导体设备（因为是必修课(bushi）</li>
+      <li>这学期我想造出什么？还不太清楚要做什么行不行</li>
+    </ul>
+
+    <h3>2. 什么是创客</h3>
+    <p>「创客」（Maker）指的是那些热衷于动手实践、将创意转化为实际物品的人。他们不满足于仅仅消费产品，而是喜欢利用开源硬件、3D 打印机、激光切割机等工具，在车库或实验室里自己动手「造物」。创客文化强调开源、分享、跨学科合作以及不断试错的精神。这门课就是希望培养我们发现问题并用技术解决问题的创客思维。</p>
+
+    <h3>3. Git</h3>
+    <p>Git 是一个开源的分布式版本控制系统，主要用于管理代码和文件的修改历史。它就像游戏里的「存档」功能，允许我们在写代码时随时记录当前的状态（Commit）。如果写错了，可以随时回退到上一个版本。此外，Git 强大的分支功能让多人协作开发变得非常高效。我现在正在学习使用 Git 将我的个人日志仓库推送到 Gitee 云端，这不仅方便备份，也方便老师查看我的学习进度。</p>
+
+    <h3>4. 3D 设计、3D 打印</h3>
+    <p>3D 建模设计时发现有些汉字或字母在凹陷时，部分位置会因为没有连接而在打印时无法实现。做圆角时一直半径受限，无奈放弃凸雕的圆角。</p>
+    <p>3D 打印在学长的指导下很顺，只在连接打印机时卡了一下。我同组的小伙伴打印时甚至开了支撑，让我大开眼界，他也只是戏称「没关就是开了」。</p>
+
+    <h3>5. 电子焊接</h3>
+    <p>...</p>
+
+    <h3>6. 嵌入式计算</h3>
+    <p>...</p>
+
+    <h3>7. 中期创客项目</h3>
+    <p>...</p>
+
+    <h3>8. PCB 设计</h3>
+    <p>见本页开头「45 × 45 mm 的一幅画」。</p>
+
+    <h3>9. 设计思维</h3>
+    <p>...</p>
+
+    <h3>10. 期末创新项目</h3>
+    <p>...</p>
+  </main>
+
+  <footer class="site-foot" id="site-foot"></footer>
+
+  <script src="../assets/site-data.js"></script>
+  <script src="../assets/site.js"></script>
+</body>
+</html>

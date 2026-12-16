@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二维图形的矢量准备与切割装配">
+<meta name="author" content="孙启涵">
+<title>12：激光切割 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="11.html">← 上一条：11：半导体制造工艺讲座和企业参观</a><a class="pn next" href="13.html">下一条：13：期末创新项目 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>12 激光切割</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>12：激光切割</h1>
+      <p class="sub">二维图形的矢量准备与切割装配</p>
+      <ul class="meta"><li><b>日期</b>待补充</li><li><b>关键词</b>DXF / 割缝 / 榫卯</li></ul>
+    </header>
+    <div data-toc></div>
+
+<div class="callout warn"><span class="t">本节状态：待补充</span>
+<p>矢量准备的方法和参数表已就绪；<strong>实际切割过程与成品照片尚未填写</strong>。</p></div>
+
+<h2>本节要交付什么</h2>
+<ul>
+  <li>一份可直接切割的矢量文件（DXF / SVG），闭合、无重叠线；</li>
+  <li>切割参数记录（材料、厚度、功率、速度、次数）；</li>
+  <li>装配起来的实物照片，以及"切歪了/切穿了"的失败件。</li>
+</ul>
+
+<h2>从图形到矢量：我在这一步用的方法</h2>
+<p>激光切割/雕刻最难的不是机器，而是<strong>把一张图变成"机器能走的路径"</strong>。
+位图（JPG/PNG）不能直接切，必须先转成矢量轮廓。手工描图慢且不准，所以我用 Python 做：
+读入图片 → 二值化 → 提取轮廓 → 简化折线 → 输出 DXF。</p>
+<pre><code># 大致流程（Python + OpenCV / Pillow）
+img  = 读入图片()
+mask = 二值化(img, 阈值)              # 只留下"要切"的区域
+cont = 提取轮廓(mask)                  # 每条轮廓必须闭合
+cont = 简化(cont, 容差=0.5px)          # 点太密机器会跑很久
+写DXF(cont, 单位="mm", 比例=实际尺寸/图像尺寸)</code></pre>
+<div class="callout tip"><span class="t">关键一步：定比例</span>
+<p>代码里一定要有"一个像素等于多少毫米"的显式换算。我习惯先在图上画一条已知长度的标尺线，
+用它的像素长度反推比例，而不是假设 96 DPI —— 后者几乎是错的。</p></div>
+
+<h2>切割参数（需按机器实测）</h2>
+<p>不同机器功率差别很大，下表是<strong>起始参考值</strong>，每次新材料都要先做小块试切：</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>材料</th><th>厚度</th><th>功率</th><th>速度</th><th>次数</th></tr></thead>
+<tbody>
+<tr><td>椴木层板</td><td>3 mm</td><td>70 %</td><td>12 mm/s</td><td>1</td></tr>
+<tr><td>椴木层板</td><td>5 mm</td><td>85 %</td><td>6 mm/s</td><td>2</td></tr>
+<tr><td>亚克力（透明）</td><td>3 mm</td><td>60 %</td><td>10 mm/s</td><td>1</td></tr>
+<tr><td>瓦楞纸板（打样用）</td><td>3 mm</td><td>25 %</td><td>25 mm/s</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn"><span class="t">试切是必须的</span>
+<p>同一块材料的不同区域、镜片干净程度、气压都会影响结果。先切一个 10 mm × 10 mm 的方框，
+量一下实际尺寸，得到<strong>割缝宽度（kerf）</strong>，再用它修正所有配合尺寸 —— 这是能不能"卡进去"的关键。</p></div>
+
+<h2>设计上的几个经验</h2>
+<ul>
+  <li><strong>割缝补偿</strong>：3 mm 板通常割缝 0.1～0.2 mm。做榫卯时，凸边加半个割缝、凹槽减半个割缝，
+  或者简单点：凹槽按 3.0 mm 画、凸边按 3.15 mm 画，实测再调。</li>
+  <li><strong>最小特征</strong>：不要设计比板厚还细的悬臂，木板一切就断。</li>
+  <li><strong>圆角</strong>：内直角在切割件上会成为应力集中点，尽量改成 R1 以上圆角。</li>
+  <li><strong>排版</strong>：零件之间留 3～5 mm，太近会互相烤焦；先排大件再填小件。</li>
+  <li><strong>图层分工</strong>：切割、雕刻、划线放不同图层，机器的参数按图层设置。</li>
+</ul>
+
+<div class="todo-block">
+<span class="t">待补充的内容</span>
+<ul>
+  <li>设计文件的截图（矢量预览 + 排版）</li>
+  <li>试切方框的照片与实测尺寸（算出的割缝值）</li>
+  <li>切割过程照片、成品装配照片</li>
+  <li>失败件与原因（切不透 / 烧焦 / 尺寸偏）</li>
+</ul>
+</div>
+
+<h2>反思（待补充）</h2>
+<p class="muted">待补。</p>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="11.html"><span class="d">← 上一条</span><span class="l">11：半导体制造工艺讲座和企业参观</span></a><a class="next" href="13.html"><span class="d">下一条 →</span><span class="l">13：期末创新项目</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

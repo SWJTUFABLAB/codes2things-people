@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实验学习日志 · HelloWorld</title>
+
+  <style>
+    /* === Theme CSS variables === */
+    :root {
+      --bg: #fbfcfe;
+      --bg2: #ffffff;
+      --ink: #1b2330;
+      --muted: #5f6879;
+      --rule: #e3e8f0;
+      --accent: #2f5fd0;
+      --accent2: #0f9d8a;
+      --accent-soft: rgba(47, 95, 208, 0.08);
+      --font: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      --max: 880px;
+    }
+
+    /* === Base === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 10% -12%, rgba(47, 95, 208, 0.10), transparent 62%),
+        radial-gradient(720px 440px at 102% -4%, rgba(15, 157, 138, 0.09), transparent 58%),
+        var(--bg);
+      line-height: 1.75;
+      padding: 2.5rem 1.25rem 3.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    article.page { max-width: var(--max); margin: 0 auto; }
+
+    /* === Cover / header === */
+    .cover {
+      position: relative;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(47, 95, 208, 0.12);
+      border-radius: 20px;
+      padding: 2.4rem 2.4rem 2rem;
+      box-shadow: 0 12px 44px rgba(27, 42, 80, 0.07);
+      overflow: hidden;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .cover-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+    .cover h1 {
+      font-size: 2.15rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .cover-sub {
+      margin-top: 0.55rem;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem 1.5rem;
+      margin-top: 1.7rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+    .meta dt {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .meta dd { font-size: 0.95rem; color: var(--ink); }
+
+    /* === Placeholder markers === */
+    .ph {
+      color: var(--accent);
+      border-bottom: 1px dashed rgba(47, 95, 208, 0.42);
+    }
+    .ph-block {
+      border: 1px dashed #c9d3e4;
+      background: #f8fafd;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+
+    /* === Sections === */
+    h2 {
+      position: relative;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin: 3.1rem 0 1.15rem;
+      padding-left: 0.95rem;
+    }
+    h2::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.16em;
+      bottom: 0.16em;
+      width: 5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+    h3 { font-size: 1.04rem; font-weight: 700; line-height: 1.5; }
+    p + p { margin-top: 0.8rem; }
+    ul.plain, ol.plain { margin: 0.2rem 0 0 1.3rem; color: var(--muted); }
+    ul.plain li, ol.plain li { margin: 0.45rem 0; font-size: 0.94rem; }
+
+    /* === Step card === */
+    .step {
+      background: var(--bg2);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 1.5rem 1.5rem 1.6rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 1px 2px rgba(27, 42, 80, 0.04), 0 8px 26px rgba(27, 42, 80, 0.04);
+      break-inside: avoid;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+    .step-no {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(47, 95, 208, 0.2);
+      border-radius: 10px;
+    }
+    .field { margin-top: 1rem; }
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .field-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: currentColor;
+      margin-right: 6px;
+    }
+
+    /* === Tables === */
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 600px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--bg2);
+      margin: 1.1rem 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th {
+      text-align: left;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      background: #f2f6fc;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid #eef2f8;
+      color: var(--muted);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    td .ph { font-size: 0.9em; }
+
+    /* === Figures / screenshots === */
+    .shot { margin: 1.4rem 0 0; }
+    .shot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      overflow: hidden;
+      border: 2px dashed #ccd7e8;
+      border-radius: 14px;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(47, 95, 208, 0.035), rgba(15, 157, 138, 0.03)),
+        #f8fafd;
+    }
+    .shot-frame img { display: block; max-width: 100%; max-height: 540px; width: auto; height: auto; color: var(--muted); font-size: 0.84rem; line-height: 1.7; }
+    .shot figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* === Inline code === */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #eef3fb;
+      color: #2b4a8f;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* === Responsive === */
+    @media (max-width: 720px) {
+      body { padding: 1.5rem 0.9rem 2.5rem; }
+      .cover { padding: 1.7rem 1.4rem 1.5rem; border-radius: 16px; }
+      .cover h1 { font-size: 1.65rem; }
+      .meta { grid-template-columns: repeat(2, 1fr); gap: 0.9rem 1rem; }
+      h2 { margin-top: 2.4rem; }
+      .step { padding: 1.2rem 1.1rem 1.3rem; }
+      .shot-frame { min-height: 190px; }
+      table { min-width: 560px; }
+    }
+
+    /* === Print === */
+    @page { margin: 16mm 14mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .cover { background: #fff; box-shadow: none; backdrop-filter: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+      .step, figure, table, .table-wrap { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      .step { box-shadow: none; }
+      .shot-frame { min-height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="cover">
+      <div class="cover-kicker">从代码到实物 · 第 1 次实验</div>
+      <h1>实验学习日志</h1>
+      <p class="cover-sub">实验名称：HelloWorld 串口输出</p>
+
+      <dl class="meta">
+        <div><dt>姓名</dt><dd>陈旭宇</dd></div>
+        <div><dt>学号</dt><dd>2023112513</dd></div>
+        <div><dt>班级</dt><dd>软件工程2班</dd></div>
+      </dl>
+    </header>
+
+    <main>
+      <!-- ============ 一、学习目标 ============ -->
+      <section>
+        <h2>一、学习目标</h2>
+        <ol class="plain">
+          <li>认识 ESP32 开发板与 Arduino IDE 的配合方式，理解 <code>setup()</code> 只在开机时执行一次、<code>loop()</code> 会被反复执行的分工。</li>
+          <li>掌握串口初始化的写法 <code>Serial.begin(115200)</code>，理解波特率在串口通信中的作用。</li>
+          <li>学会使用 <code>Serial.println()</code> 向电脑发送文本，并在串口监视器中读取输出。</li>
+          <li>独立完成“连接硬件 → 选择开发板与端口 → 编译上传 → 观察串口输出”的完整流程，确认开发环境可以正常使用。</li>
+        </ol>
+      </section>
+
+      <!-- ============ 二、实验原理 ============ -->
+      <section>
+        <h2>二、实验原理（简要）</h2>
+        <p>开发板通过 USB 线与电脑相连，除了供电，USB 还虚拟出一个串口。程序中使用 <code>Serial.begin(115200)</code> 以 115200 bit/s 的波特率打开这个串口，之后每次调用 <code>Serial.println("helloworld!")</code>，开发板就会把这段文本经串口发送给电脑，电脑端在相同波特率下接收，串口监视器便会逐行显示出来。</p>
+        <p>由于这段输出写在 <code>loop()</code> 里，输出会不断重复；每次输出后执行 <code>delay(500)</code>，让程序暂停 500 ms，因此监视器上相邻两行的间隔约为 0.5 s。整个程序只有“初始化串口”和“循环输出”两件事。</p>
+      </section>
+
+      <!-- ============ 三、实验过程 ============ -->
+      <section>
+        <h2>三、实验过程</h2>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">01</span>
+            <h3>连接开发板并确认串口号</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">用 USB 线把开发板接到电脑，板上电源指示灯随之点亮；打开设备管理器，在“端口”一项中找到新增的串口，记下它的编号，本机识别为 COM3。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">插上 USB 线，板上的电源灯亮了，电脑识别到 COM3。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-1.jpg" alt="开发板通过 USB 线连接电脑，电源指示灯点亮">
+            </div>
+            <figcaption>图 1　连线：开发板经 USB 线接入电脑，板上指示灯点亮</figcaption>
+          </figure>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">02</span>
+            <h3>在 Arduino IDE 中选择开发板与端口</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">打开 Arduino IDE，新建工程并命名为 <code>01helloworld</code>；在开发板下拉列表中选择 LOLIN S2 Mini，在端口列表中选择上一步确认的 COM3。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">工程名是 01helloworld，开发板选为 LOLIN S2 Mini，端口是 COM3。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">03</span>
+            <h3>编写并上传 HelloWorld 程序</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">在 <code>setup()</code> 中写入 <code>Serial.begin(115200)</code> 完成串口初始化；在 <code>loop()</code> 中先调用 <code>Serial.println("helloworld!")</code> 输出一行文本，再用 <code>delay(500)</code> 暂停 500 ms。写完后点击“上传”，等待编译与烧写结束。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">点击上传，编译没有报错，上传完成。板子重启后程序开始运行。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">04</span>
+            <h3>打开串口监视器观察输出</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p class="ph-block">点击 IDE 右上角的串口监视器图标，确认端口为 COM3，随后观察输出区域的内容。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p class="ph-block">串口每半秒输出一行“helloworld!”，连续不断。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-2.png" alt="Arduino IDE 串口监视器中连续输出 helloworld!">
+            </div>
+            <figcaption>图 2　运行截图：串口监视器连续输出 helloworld!</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ 四、结果记录与分析 ============ -->
+      <section>
+        <h2>四、结果记录与分析</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 8%;">序号</th>
+                <th style="width: 24%;">记录项</th>
+                <th style="width: 34%;">数值 / 现象</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>使用开发板</td><td>LOLIN S2 Mini</td><td>IDE 工具栏显示</td></tr>
+              <tr><td>2</td><td>串口端口</td><td>COM3</td><td>设备管理器识别</td></tr>
+              <tr><td>3</td><td>串口波特率</td><td>115200 bit/s</td><td>由 <code>Serial.begin(115200)</code> 设定</td></tr>
+              <tr><td>4</td><td>输出内容</td><td>helloworld!</td><td>每轮循环输出一行</td></tr>
+              <tr><td>5</td><td>输出间隔</td><td>约 500 ms</td><td>由 <code>delay(500)</code> 控制</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>从监视器看到的输出内容、行数与节奏，与代码中的参数完全对应：<code>loop()</code> 每执行一轮就打印一行并等待 500 ms，因此输出会一直持续下去，直到断开连接或重新烧写程序。能够稳定看到重复的“helloworld!”，说明开发板选择、端口选择、编译下载与串口通信各环节均正常。</p>
+      </section>
+    </main>
+  </article>
+</body>
+</html>

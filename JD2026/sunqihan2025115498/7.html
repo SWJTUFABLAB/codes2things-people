@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="传感器采集、判断与执行">
+<meta name="author" content="孙启涵">
+<title>7：嵌入式计算 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="6.html">← 上一条：6：C 语言入门</a><a class="pn next" href="8.html">下一条：8：电机项目 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>07 嵌入式计算</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>7：嵌入式计算</h1>
+      <p class="sub">传感器采集、判断与执行</p>
+      <ul class="meta"><li><b>日期</b>2026-12</li><li><b>关键词</b>PlatformIO / TFT_eSPI / CST816S / WiFi</li><li><b>状态</b><span class="badge wip">进行中</span></li></ul>
+    </header>
+    <div data-toc></div>
+<div class="callout tip"><span class="t">本节状态：已跑通两个 demo</span>
+<p>这一节记录我在这块 ESP32-C3 板子上写的两段固件：<strong>一个图像滑动浏览的触摸屏 demo</strong>，
+<strong>一个 WiFi 扫描 / 连接测试</strong>。代码在仓库里，引脚表是从代码里读出来的（不是猜的）。</p>
+</div>
+
+<h2>平台与工具链</h2>
+<p>没有用 ESP-IDF，也没有用纯 Arduino IDE，而是 <strong>PlatformIO</strong>：一套配置写在一个 <code>platformio.ini</code> 里，
+库版本、烧录速度、分区表都能固定下来，换台电脑不用重新点一遍图形界面。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>项</th><th>取值</th><th>为什么</th></tr></thead>
+<tbody>
+<tr><td>框架</td><td>PlatformIO + Arduino</td><td>库生态丰富（TFT_eSPI、CST816S 都是现成的），比 ESP-IDF 上手快</td></tr>
+<tr><td>平台版本</td><td><code>espressif32@5.3.0</code></td><td><strong>锁版本</strong>，避免哪天拉新版把编译搞坏</td></tr>
+<tr><td>板型</td><td><code>esp32-c3-devkitm-1</code></td><td>与 ESP32-C3 的引脚/时钟定义匹配</td></tr>
+<tr><td>USB</td><td><code>ARDUINO_USB_MODE=1</code><br><code>ARDUINO_USB_CDC_ON_BOOT=1</code></td><td>打开 <strong>USB Serial/JTAG</strong>，一根 Type-C 线烧录 + 看串口</td></tr>
+<tr><td>Flash</td><td>4 MB / <code>dio</code> / <code>huge_app.csv</code></td><td>图片是编译进 Flash 的常量，普通分区表放不下，要换成大应用分区</td></tr>
+<tr><td>烧录速度</td><td>921600</td><td>快；不稳的话降到 460800</td></tr>
+<tr><td>串口</td><td>115200</td><td>和 <code>Serial.begin(115200)</code> 对上</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>; platformio.ini（节选）
+[env:esp32]
+platform  = espressif32@5.3.0
+board     = esp32-c3-devkitm-1
+framework = arduino
+upload_speed  = 921600
+monitor_speed = 115200
+build_flags =
+    -D ARDUINO_USB_MODE=1
+    -D ARDUINO_USB_CDC_ON_BOOT=1
+board_build.flash_mode = dio
+board_upload.flash_size = 4MB
+board_build.arduino.partitions = huge_app.csv</code></pre>
+
+<h2>两个工程分别验证什么</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>工程</th><th>验证的东西</th><th>用到的库</th></tr></thead>
+<tbody>
+<tr><td><code>esp32c3-display-128</code></td><td>屏幕能不能点亮、能不能刷整屏图、触摸手势能不能被识别 →
+四张图左右滑动切换</td><td>TFT_eSPI（显示）+ CST816S（触摸）</td></tr>
+<tr><td><code>esp32c3-wifi-test</code></td><td>Wi-Fi 能不能扫描、能不能连上、能不能拿到 IP</td><td><code>WiFi.h</code>（Arduino 自带）</td></tr>
+</tbody>
+</table>
+</div>
+<p>拆成两个工程是刻意的：<strong>屏幕和触摸是一组、无线是另一组</strong>，出问题时能立刻判断是显示链路还是网络链路，
+不用在一个 <code>main.cpp</code> 里同时怀疑五个东西。</p>
+
+<h2>引脚分配（从代码与配置里读出来的）</h2>
+<p>显示部分在 TFT_eSPI 的 <code>User_Setup.h</code> 里，触摸在 <code>main.cpp</code> 的构造函数里 —— 两处都要对，屏幕才会亮。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>功能</th><th>GPIO</th><th>来源</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td>TFT SCLK（时钟）</td><td><strong>GPIO2</strong></td><td><code>TFT_SCLK 2</code></td><td>硬件 SPI，40 MHz</td></tr>
+<tr><td>TFT MOSI（数据）</td><td><strong>GPIO3</strong></td><td><code>TFT_MOSI 3</code></td><td></td></tr>
+<tr><td>TFT DC（命令/数据）</td><td><strong>GPIO8</strong></td><td><code>TFT_DC 8</code></td><td>普通 GPIO</td></tr>
+<tr><td>TFT RST（复位）</td><td><strong>GPIO12</strong></td><td><code>TFT_RST 12</code></td><td>普通 GPIO</td></tr>
+<tr><td>TFT 背光</td><td><strong>GPIO7</strong></td><td><code>TFT_BL 7</code></td><td>高电平点亮（<code>TFT_BACKLIGHT_ON HIGH</code>）</td></tr>
+<tr><td>TFT CS（片选）</td><td><strong>未使用（-1）</strong></td><td><code>TFT_CS -1</code></td><td>单设备挂在 SPI 上，片选常接地即可</td></tr>
+<tr><td>触摸 SDA</td><td><strong>GPIO4</strong></td><td><code>CST816S touch(4,5,13,10)</code></td><td>I²C 数据</td></tr>
+<tr><td>触摸 SCL</td><td><strong>GPIO5</strong></td><td>同上</td><td>I²C 时钟</td></tr>
+<tr><td>触摸 RST</td><td><strong>GPIO13</strong></td><td>同上</td><td>触摸芯片复位</td></tr>
+<tr><td>触摸 IRQ</td><td><strong>GPIO10</strong></td><td>同上</td><td>触摸中断（上升沿）</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn"><span class="t">换板子必须改这里</span>
+<p>工程里原本的模板注释写的是 <code>CST816S touch(21, 22, 25, 26)</code> —— 那是另一块板子的引脚编号。
+放到 ESP32-C3 上必须改成 <code>(4, 5, 13, 10)</code>，否则触摸完全没反应，而报错信息不会有任何提示，
+看起来就像"触摸屏坏了"。<strong>换板第一步：先把引脚表核对一遍。</strong></p></div>
+
+<h3>屏幕 FPC 接口（14 脚）</h3>
+<p>模组排线的定义（来自课程给的 <code>引脚说明.xlsx</code>）：</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>脚位</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5-7</th><th>8</th><th>9</th><th>10-11</th><th>12</th><th>13</th><th>14</th></tr></thead>
+<tbody>
+<tr><td>定义</td><td>GND</td><td>DC</td><td>CS</td><td>SCL</td><td>NC</td><td>SDA</td><td>RST</td><td>VCC</td><td>LEDA</td><td>LEDK</td><td>GND</td></tr>
+</tbody>
+</table>
+</div>
+<p>所以这块屏是标准的 <strong>五线 SPI + 背光</strong>：SCL / SDA（MOSI）/ CS / DC / RST，
+背光正极 LEDA、负极 LEDK —— 和第 9 章原理图里的 <code>BL+</code> / <code>LEDK</code> 是一回事。</p>
+
+<h2>代码结构</h2>
+<p>Arduino 框架只有两个入口，代码很短，但每一行的位置都有讲究：</p>
+<pre><code>CST816S touch(4, 5, 13, 10);          // sda, scl, rst, irq
+TFT_eSPI tft = TFT_eSPI();
+const uint16_t *images[] = {pic_1, pic_2, pic_3, pic_4};   // 四张 RGB565 图
+
+void setup(void)
+{
+    Serial.begin(115200);             // 串口先起，后面出问题才有日志看
+    WiFi.mode(WIFI_OFF);              // 这个 demo 不用无线，关掉省电、减少干扰
+    tft.begin();                      // 屏幕初始化（内部会发一堆 ST7789 命令）
+    tft.setRotation(0);
+    tft.fillScreen(TFT_BLACK);
+    tft.pushImage(0, 0, 240, 285, images[0]);   // 整屏刷第一张
+    touch.begin();                    // 触摸初始化
+}
+
+void loop(void)
+{
+    static int index = 0;
+    if (touch.available()) {          // 有触摸事件才处理
+        if (touch.gesture() == "SWIPE RIGHT") { ... index -= 1; }
+        else if (touch.gesture() == "SWIPE LEFT") { ... index += 1; }
+        showImage(index);
+    }
+    sleep(1);                         // ← 这里有问题，见下
+}</code></pre>
+<div class="callout info"><span class="t">为什么图片是 <code>const uint16_t *</code></span>
+<p>屏幕上每个点是一个 16 位 <strong>RGB565</strong> 颜色值，整张 240×285 的图就是 68 400 个 uint16 ≈ 137 KB。
+把它们写进 <code>include/pic_1.h</code> 这种头文件，编译时就固化到 Flash 里，运行时不用读 SD 卡。
+代价是 Flash 占用大，所以必须把分区表换成 <code>huge_app.csv</code>。</p></div>
+
+<h2>编译与烧录</h2>
+<pre><code># 在工程目录下
+pio run                    # 只编译
+pio run -t upload          # 编译 + 烧录
+pio device monitor         # 打开串口（115200）</code></pre>
+<p>第一次烧录如果提示找不到串口：按住板上的 <strong>BOOT</strong> 键再插 USB，进入下载模式后重试。
+烧完之后串口会打印触摸芯片的版本号，滑动屏幕时打印手势、坐标和事件类型。</p>
+
+<h2>复查代码时发现的四个问题</h2>
+<p>代码能跑，不代表没问题。写完隔一天回头逐行读，找出下面这几处：</p>
+
+<h3>1. <code>sizeof(images)</code> 不是数组长度</h3>
+<pre><code>if (index < sizeof(images))    // sizeof(指针数组) = 4 个指针 × 4 字节 = 16
+    index += 1;</code></pre>
+<p><code>images</code> 是<strong>指针数组</strong>，<code>sizeof</code> 得到的是 16（32 位平台上每个指针 4 字节 × 4 个），
+不是 4。所以向左滑 4 次之后 <code>index</code> 会越界，<code>images[4]</code> 读到的是数组外面的内存 ——
+轻则花屏，重则死机（HardFault）。</p>
+<pre><code>/* 正确写法：元素个数 */
+const int N = sizeof(images) / sizeof(images[0]);
+if (index < N - 1) index += 1;</code></pre>
+
+<h3>2. <code>sleep(1)</code> 让主循环每秒只转一圈</h3>
+<p><code>sleep()</code> 的参数是<strong>秒</strong>，所以 <code>loop()</code> 每轮固定睡 1 秒。
+后果是触摸事件最多要等 1 秒才被处理，滑动手感发滞、容易识别错。这里应该是 <code>delay(10)</code>，或者干脆去掉 ——
+<code>touch.available()</code> 本身就不阻塞。</p>
+
+<h3>3. 图片 240×285，但屏幕配的是 240×240</h3>
+<p><code>User_Setup.h</code> 里写的是 <code>TFT_WIDTH 240 / TFT_HEIGHT 240</code>，
+而 <code>pushImage(0, 0, 240, 285, ...)</code> 一次性写了 285 行。<strong>两者必有一个是错的</strong>：
+如果屏真是 240×240，多出的 45 行会写到显示区之外（ST7789 的地址会回卷，表现为花屏或顶部被覆盖）；
+如果屏其实是 240×320，那就该把 <code>TFT_HEIGHT</code> 改成 320。</p>
+<div class="callout tip"><span class="t">怎么确认</span>
+<p>把 <code>TFT_HEIGHT</code> 设成 320、刷一张满屏纯色，看能不能铺满、有没有黑边。
+这比盯着代码猜快得多。</p></div>
+
+<h3>4. 触摸 X 坐标是手动镜像的</h3>
+<pre><code>Serial.printf("x=%d", 240 - touch.data.x);   // 为什么要 240 减？</code></pre>
+<p>说明触摸芯片的坐标系和屏幕的坐标系方向相反。<strong>可以这样"补"，但这是补在显示层，不是修在源头</strong>：
+一旦换旋转方向（<code>setRotation(1)</code>）或者换屏，这个 <code>240 - x</code> 就全错了。
+正确做法是在触摸驱动里做一次坐标映射，把"原始坐标 → 屏幕坐标"统一到一个地方。</p>
+
+<h2>另一件事：WiFi 密码写死在源码里</h2>
+<p>WiFi 测试工程里直接写了 <code>const char *id = "…"; const char *psw = "…";</code>。<strong>密码明文进了 Git</strong>，
+一旦推到公开仓库，等于公开广播。这次我在整理日志时把密码从页面里删掉了，但源码本身也要改：</p>
+<ul>
+  <li>最省事：把 SSID/密码放进 <code>.gitignore</code> 里的 <code>secrets.h</code>，源码只 <code>#include</code> 它；</li>
+  <li>更规范：第一次配网时写进 <strong>NVS</strong>（Arduino 的 <code>Preferences</code> 库），之后从 NVS 读；</li>
+  <li>已经泄露的密码：<strong>去路由器上改掉</strong>，这比改代码重要。</li>
+</ul>
+
+<h2>从 demo 到能用的东西，还差什么</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>现状</th><th>要变成</th><th>怎么做</th></tr></thead>
+<tbody>
+<tr><td>整屏刷图，不能叠东西</td><td>界面上有文字/按钮/状态</td><td>用 <code>TFT_eSprite</code> 做离屏缓冲，局部刷新</td></tr>
+<tr><td>轮询 <code>touch.available()</code></td><td>中断驱动，响应更及时</td><td>用 IRQ 脚触发中断，主循环只在有事件时处理</td></tr>
+<tr><td>四张图写死在 Flash</td><td>能换图、能存配置</td><td>图片放 SPIFFS/LittleFS；参数放 NVS</td></tr>
+<tr><td>没有无线功能</td><td>能把数据发出去</td><td>复用 WiFi 工程的连接逻辑，加 MQTT/HTTP</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>成果</h2>
+<ul>
+  <li>工程源码（已入库）：
+  <a href="projects/esp32c3-display-128/src/main.cpp">显示/触摸 demo</a> ·
+  <a href="projects/esp32c3-wifi-test/src/main.cpp">WiFi 测试</a></li>
+  <li>引脚配置：<a href="projects/esp32c3-display-128/lib/TFT_eSPI/User_Setup.h">User_Setup.h</a> ·
+  <a href="projects/esp32c3-display-128/引脚说明.xlsx">引脚说明.xlsx</a>（屏幕 FPC 定义）</li>
+  <li>四张测试图与转换参数：<code>projects/esp32c3-display-128/include/</code></li>
+</ul>
+<div class="todo-block">
+<span class="t">待补的证据</span>
+<ul>
+  <li>屏幕点亮、滑动切图的照片或短视频</li>
+  <li>串口打印截图（手势 + 坐标）</li>
+  <li>WiFi 扫描结果的串口截图（<strong>注意打码 SSID</strong>）</li>
+  <li>编译输出的 Flash / RAM 占用</li>
+</ul>
+</div>
+
+<h2>反思</h2>
+<ol>
+  <li><strong>换板第一件事是核对引脚，不是编译。</strong>模板里的 21/22/25/26 放到 C3 上，症状是"什么都没反应"，
+  而不是报错 —— 这类问题只能靠主动核对，调试器帮不上。</li>
+  <li><strong><code>sizeof</code> 只对真正的数组有效。</strong>数组传进函数就退化成指针，这条规则我记住了，
+  但"指针数组取长度"还是踩了。</li>
+  <li><strong>能跑 ≠ 正确。</strong>越界读、每秒卡一秒、图片高度比屏幕还高 —— 这些都不影响"演示时看起来能动"，
+  但会让它在你不在的时候崩掉。</li>
+  <li><strong>密钥不能进代码。</strong>这次是课程 demo，密码泄露代价很小；换成真实项目就是事故。</li>
+</ol>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="6.html"><span class="d">← 上一条</span><span class="l">6：C 语言入门</span></a><a class="next" href="8.html"><span class="d">下一条 →</span><span class="l">8：电机项目</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

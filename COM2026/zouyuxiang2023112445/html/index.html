@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邹豫翔的造物日志 · 从代码到实物</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #f7f4ee;
+    --paper: #fffdf9;
+    --ink: #2c2a26;
+    --muted: #8b857a;
+    --line: #e6e0d4;
+    --accent: #b4532b;
+    --accent-soft: #f6e7de;
+    --shadow: 0 4px 20px rgba(90, 70, 40, 0.08);
+    --serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+    --sans: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== 顶栏 ===== */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247, 244, 238, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    font-family: var(--serif); font-weight: 700; font-size: 18px;
+    color: var(--ink); letter-spacing: 1px;
+  }
+  .brand em { font-style: normal; color: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a { color: var(--ink); font-size: 14.5px; }
+  .nav-links a:hover { color: var(--accent); text-decoration: none; }
+  .btn {
+    display: inline-block; padding: 7px 18px;
+    background: var(--accent); color: #fff !important;
+    border-radius: 999px; font-size: 14px; font-weight: 500;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer; border: none; font-family: var(--sans);
+  }
+  .btn:hover { background: #96431f; transform: translateY(-1px); text-decoration: none; }
+  .btn.ghost {
+    background: transparent; color: var(--ink) !important;
+    border: 1px solid var(--line);
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent) !important; background: var(--accent-soft); }
+  .btn.small { padding: 5px 14px; font-size: 13px; }
+  .btn.danger { background: #a03a2e; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* ===== 首页 hero ===== */
+  .hero { text-align: center; padding: 40px 0 56px; }
+  .hero-kicker {
+    font-size: 13px; letter-spacing: 4px; color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(30px, 5vw, 46px);
+    font-weight: 700; letter-spacing: 2px; margin-bottom: 16px;
+  }
+  .wavy {
+    font-style: normal; color: var(--accent);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'><path d='M0 3 Q6 0 12 3 T24 3' fill='none' stroke='%23b4532b' stroke-width='2'/></svg>");
+    background-repeat: repeat-x; background-position: 0 100%;
+    background-size: 24px 6px; padding-bottom: 6px;
+  }
+  .hero-sub { color: var(--muted); font-size: 15.5px; max-width: 540px; margin: 0 auto; }
+
+  /* ===== 日志列表 ===== */
+  .section-head {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 8px;
+  }
+  .section-head h2 { font-family: var(--serif); font-size: 24px; letter-spacing: 2px; }
+  .section-head .count { color: var(--muted); font-size: 13px; }
+  .section-head .rule { flex: 1; height: 1px; background: var(--line); transform: translateY(-6px); }
+  .entry {
+    display: flex; gap: 28px; padding: 30px 8px;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.2s;
+  }
+  .entry:hover { background: rgba(255, 253, 249, 0.9); }
+  .entry-date {
+    flex-shrink: 0; width: 76px; text-align: center;
+    font-family: var(--serif); color: var(--muted);
+    border-right: 1px solid var(--line); padding-right: 20px;
+  }
+  .entry-date .d-day { display: block; font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .entry-date .d-rest { font-size: 12px; letter-spacing: 1px; }
+  .entry-main { flex: 1; min-width: 0; }
+  .entry-main h3 {
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .entry-main h3 a { color: var(--ink); }
+  .entry-main h3 a:hover { color: var(--accent); text-decoration: none; }
+  .entry-main .excerpt { color: var(--muted); font-size: 14.5px; margin-bottom: 10px; }
+  .entry-thumb {
+    flex-shrink: 0; width: 110px; height: 82px; border-radius: 8px;
+    object-fit: cover; border: 1px solid var(--line); align-self: center;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 12px; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px;
+    padding: 2px 11px;
+  }
+  .empty-hint {
+    text-align: center; color: var(--muted); padding: 60px 0;
+    font-size: 14.5px;
+  }
+  .empty-hint .big { font-family: var(--serif); font-size: 20px; color: var(--ink); margin-bottom: 8px; }
+
+  /* ===== 文章页 ===== */
+  .post-head { text-align: center; padding: 16px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 40px; }
+  .post-head h1 { font-family: var(--serif); font-size: clamp(24px, 4vw, 34px); font-weight: 700; margin: 10px 0 14px; }
+  .post-meta { color: var(--muted); font-size: 13.5px; letter-spacing: 1px; }
+  .post-meta .tags { justify-content: center; margin-top: 12px; }
+  .post-body { max-width: 680px; margin: 0 auto; }
+  .post-body h3 {
+    font-family: var(--serif); font-size: 21px; margin: 36px 0 14px;
+    padding-left: 14px; border-left: 3px solid var(--accent);
+  }
+  .post-body p { margin-bottom: 18px; font-size: 16px; }
+  .post-body ul { margin: 0 0 18px 24px; }
+  .post-body li { margin-bottom: 8px; }
+  .post-body blockquote {
+    margin: 26px 0; padding: 16px 24px;
+    background: var(--paper); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; color: #5a5348;
+    font-family: var(--serif); font-size: 16.5px;
+    box-shadow: var(--shadow);
+  }
+  .post-body figure { margin: 26px 0; text-align: center; }
+  .post-body figure img {
+    max-width: 100%; border-radius: 10px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .post-body figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .post-foot {
+    max-width: 680px; margin: 48px auto 0; padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ===== 编辑器 ===== */
+  .editor-wrap { max-width: 860px; margin: 0 auto; }
+  .editor-title-input {
+    width: 100%; border: none; outline: none; background: transparent;
+    font-family: var(--serif); font-size: 28px; font-weight: 700;
+    padding: 8px 0 14px; border-bottom: 1px solid var(--line); color: var(--ink);
+  }
+  .editor-title-input::placeholder { color: #c9c2b4; }
+  .editor-meta {
+    display: flex; gap: 14px; flex-wrap: wrap; margin: 18px 0 26px;
+  }
+  .editor-meta input {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 12px; font-size: 14px; background: var(--paper);
+    color: var(--ink); outline: none; font-family: var(--sans);
+  }
+  .editor-meta input:focus { border-color: var(--accent); }
+  .editor-meta .f-title { width: 110px; }
+  .editor-meta .f-tags { flex: 1; min-width: 200px; }
+  .eb-toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+    padding: 12px; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .eb-toolbar button {
+    padding: 6px 14px; font-size: 13.5px; border-radius: 7px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    cursor: pointer; transition: all 0.15s; font-family: var(--sans);
+  }
+  .eb-toolbar button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .eb {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .eb:hover { border-color: #d5ccba; }
+  .eb:focus-within { border-color: var(--accent); box-shadow: var(--shadow); }
+  .eb-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .eb-type { font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+  .eb-ops { display: flex; gap: 4px; }
+  .eb-ops button {
+    width: 26px; height: 26px; border-radius: 6px; border: none;
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 14px;
+    transition: all 0.15s; line-height: 1;
+  }
+  .eb-ops button:hover { background: var(--accent-soft); color: var(--accent); }
+  .eb-ops button.del:hover { background: #f7e3df; color: #a03a2e; }
+  .eb input[type=text], .eb textarea {
+    width: 100%; border: 1px solid transparent; background: transparent;
+    outline: none; color: var(--ink); font-family: var(--sans);
+  }
+  .eb input[type=text]:focus, .eb textarea:focus { border-color: var(--line); background: #fff; border-radius: 6px; }
+  .eb textarea { resize: none; overflow: hidden; font-size: 15px; line-height: 1.8; padding: 6px 8px; }
+  .eb .h-input { font-family: var(--serif); font-size: 19px; font-weight: 700; padding: 6px 8px; }
+  .eb .quote-input { font-family: var(--serif); font-style: italic; color: #5a5348; }
+  .eb-img-preview {
+    max-width: 100%; max-height: 320px; border-radius: 8px;
+    border: 1px solid var(--line); display: block; margin: 8px 0;
+  }
+  .eb-video-preview {
+    width: 100%; max-height: 360px; border-radius: 8px;
+    border: 1px solid var(--line); display: block; margin: 8px 0;
+    background: #1a1712;
+  }
+  .eb-img-empty {
+    border: 1.5px dashed #d5ccba; border-radius: 8px; padding: 26px;
+    text-align: center; color: var(--muted); font-size: 13.5px; margin: 6px 0;
+  }
+  .eb-img-ops { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .editor-actions {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px;
+    padding-top: 22px; border-top: 1px solid var(--line);
+    align-items: center;
+  }
+  .editor-note {
+    margin-top: 20px; padding: 14px 18px; border-radius: 10px;
+    background: #fdf6e8; border: 1px solid #efe2c2; color: #7a6a45;
+    font-size: 13.5px; line-height: 1.8;
+  }
+  .editor-note strong { color: #5f522f; }
+
+  /* ===== 模块索引（老师示例风格） ===== */
+  .module-index ul { margin: 0 0 24px 22px; }
+  .module-index li { margin-bottom: 2px; font-size: 15.5px; }
+  .module-index a { color: #0066cc; }
+
+  /* ===== 媒体 / 课程档案 ===== */
+  .media-pending {
+    border: 1.5px dashed #d5ccba; border-radius: 10px; padding: 28px 20px;
+    text-align: center; color: var(--muted); background: var(--paper); margin: 26px 0;
+  }
+  .media-pending .mp-icon { font-size: 24px; display: block; margin-bottom: 6px; color: var(--accent); }
+  .media-pending .mp-text { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .post-body video { max-width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 0 auto; }
+  .course-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 6px 0 44px; }
+  .cm-card {
+    display: block; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow);
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .cm-card:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
+  .cm-card .cm-k { font-size: 11px; letter-spacing: 3px; color: var(--accent); }
+  .cm-card .cm-t { font-family: var(--serif); font-size: 17px; font-weight: 700; margin: 6px 0 4px; color: var(--ink); }
+  .cm-card .cm-d { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ===== 关于页 ===== */
+  .about-card {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 12px; padding: 30px; margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .about-card h3 {
+    font-family: var(--serif); font-size: 19px; margin-bottom: 14px;
+    padding-left: 12px; border-left: 3px solid var(--accent);
+  }
+  .about-card p { color: #4d483f; font-size: 15px; margin-bottom: 10px; }
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .about-item {
+    background: var(--bg); border-radius: 10px; padding: 16px 18px;
+    border: 1px solid var(--line);
+  }
+  .about-item .k { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-bottom: 4px; }
+  .about-item .v { font-family: var(--serif); font-size: 17px; font-weight: 700; }
+  .skill-row { margin-bottom: 12px; }
+  .skill-label { display: flex; justify-content: space-between; font-size: 13.5px; color: #4d483f; margin-bottom: 5px; }
+  .skill-track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .skill-fill { height: 100%; border-radius: 3px; background: var(--accent); width: 0; transition: width 1.2s ease; }
+
+  /* ===== 页脚 / toast ===== */
+  .footer {
+    border-top: 1px solid var(--line); padding: 32px 24px;
+    text-align: center; color: var(--muted); font-size: 13px; line-height: 2.2;
+  }
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #f7f4ee; padding: 10px 24px;
+    border-radius: 999px; font-size: 14px; opacity: 0;
+    transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 99;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .entry { flex-direction: column; gap: 10px; }
+    .entry-date { width: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 0 0 8px; text-align: left; display: flex; gap: 8px; align-items: baseline; }
+    .nav-links a.hide-m { display: none; }
+  }
+  ::-webkit-scrollbar { width: 9px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #d5ccba; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #bfb49c; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#/">邹豫翔的<em>造物日志</em></a>
+    <div class="nav-links">
+      <a href="#/" class="hide-m">日志</a>
+      <a href="#/about" class="hide-m">关于</a>
+      <a class="btn" href="#/editor">＋ 写日志</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container" id="app"></div>
+
+<footer class="footer">
+  <p>邹豫翔 · 2023112445 · 软件工程 · 西南交通大学</p>
+  <p>从代码到实物 · Maker Course ·
+    <a href="https://gitee.com/poplar1949/2023112445-zouyuxiang-mylog-mygitee" target="_blank">Gitee 仓库</a>
+  </p>
+</footer>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="import-file" accept=".json" style="display:none">
+<input type="file" id="img-file" accept="image/*" style="display:none">
+<input type="file" id="video-file" accept="video/*" style="display:none">
+
+<script>
+/* ================= 数据层 ================= */
+const LS_KEY = 'zlog-overlay-v1';
+
+// 内置默认日志（file:// 直开时的兜底，与 posts.json 同步）
+const DEFAULT_POSTS = [
+  {
+    id: 'p-20261209-amp',
+    title: '功放模块短路定论：一次把“0Ω”测成可复现结论',
+    date: '2026-12-09',
+    tags: ['硬件排障', 'MAX98357A', '万用表', '电子学入门'],
+    updatedAt: 1765280000000,
+    blocks: [
+      { type: 'paragraph', text: '今天把紫色 MAX98357A 功放模块的问题定了性：DIN 与 GAIN 两孔之间确实是近 0Ω 硬短，不是表笔短，也不是读数错觉。' },
+      { type: 'heading', text: '先看这块板是什么' },
+      { type: 'list', items: ['7Pin 顺序：LRC / BCLK / DIN / GAIN / SD / GND / VIN', '板面写 Default 9db Gain：GAIN 默认悬空；板上 105 电阻是 1MΩ，用于 SD 上拉', 'DIN 是 I2S 数据输入，GAIN 是增益配置脚，两者没有正常直连关系'] },
+      { type: 'heading', text: '怎么证明不是万用表骗人' },
+      { type: 'paragraph', text: '我把一个已知阻值的电阻串进测量回路，再去测这两孔，读数基本等于电阻本身。如果两孔之间还有一个真实电阻，读数会大于串联电阻；如果是表笔自身短路，读数会接近 0。结果说明：表是好的，两孔之间就是一条近 0Ω 的通路。' },
+      { type: 'quote', text: '通断档只会叫，不告诉你为什么叫；串一个已知电阻，才能把“通路”从测量假象里分离出来。' },
+      { type: 'paragraph', text: '处置：旧模块停用、不上电；新模块已下单在路上。设备本体出声仍是演示后的升级项，本次课程视频继续用 PC 音箱——不砍功能，只把边界说清楚。' }
+    ]
+  },
+  {
+    id: 'p-20261202-l4',
+    title: 'L4 诊断会战：reset 字段会骗人，drop 指纹才诚实',
+    date: '2026-12-02',
+    tags: ['H7电源', 'L4', 'brownout', '排障方法论'],
+    updatedAt: 1765193600000,
+    blocks: [
+      { type: 'paragraph', text: '470µF 和 104 都装上了，但舵机一动，ESP32 仍复位。今天没有继续盲目换零件，而是做了对照实验，把“看起来像”逐条变成“实测是”。' },
+      { type: 'heading', text: '三个关键发现' },
+      { type: 'list', items: ['T1a 基线 30 秒不动也掉线 2 次：待机本身就不稳', '/info 的 reset 字段是“本上电周期最近一次复位原因”；真正可靠的是 mic drop 计数，RAM 累积、重启必清零：1847→158、816→163', 'T1b 每 5 度渐变 12 次也复位；T1c 单次大跳反而有一次侥幸存活：幅度不是主因，通路电阻才是'] },
+      { type: 'heading', text: '电压沿链路逐段量' },
+      { type: 'paragraph', text: '电池极片 4.02V → B+ 4.01V（很干净）→ 实际拓扑是 OUT+ 经拨动开关再进升压 VIN → VIN 3.83V 且乱跳。加输入侧 470µF 后纹波压到 4mV，但单次动作仍复位。' },
+      { type: 'quote', text: '电容能压住纹波形，救不了电阻形通路。稳态压降约 0.25V@0.3A，等效 ~0.8~1Ω；舵机浪涌 1.5A 时压降 1.5V，VIN 直接崩到 2.3V。' },
+      { type: 'paragraph', text: '收工状态：暂停 L4。下次只做两步——充电到 ≥3.9V；若仍复位就用短粗线绕过开关直连 OUT+→VIN，再跑 _l4_monitor.py 20 轮验收。通过前 --servo-cmd 保持禁用。' }
+    ]
+  },
+  {
+    id: 'p-20261124-voice',
+    title: '语音链路闭环：从一句话到多轮回答',
+    date: '2026-11-24',
+    tags: ['语音交互', 'SenseVoice', 'LLM', 'TTS', '状态机'],
+    updatedAt: 1763926400000,
+    blocks: [
+      { type: 'paragraph', text: '今天把整条 PC 语音链路跑通了：INMP441 推流 → webrtcvad 分段 → Silero 二次确认 → 声纹认主 → SenseVoice ASR → Qwen 回复 → edge-tts 播报。真机实测“讲笑话 → 追问 → 改名”多轮上下文全对。' },
+      { type: 'heading', text: '路上填的三个坑' },
+      { type: 'list', items: ['torch 与 onnxruntime 的 OpenMP 冲突：Silero 概率全 0。设 OMP_NUM_THREADS=1，模型调用改单线程串行 + 推理锁', 'SenseVoice 首次加载 15~20 秒：启动即后台预热，首句不再等', 'INMP441 灵敏度低：说话 rms 只有 60~600，被 Silero 当静音。收流入口加 MIC_GAIN=8 软件增益'] },
+      { type: 'heading', text: '能演示与不能演示的边界' },
+      { type: 'paragraph', text: '动作词已经打通到 /voicecmd，但舵机电流尖峰会触发 brownout 复位，所以 --servo-cmd 默认禁用。显式状态机也已落地：①idle / ③listen / ⑤dialog，加上 E4/E8/E11 超时出边、E9 声纹拒、E7 正脸门禁。' },
+      { type: 'quote', text: '链路闭环不是所有灯都亮，而是你知道哪盏灯为什么亮、哪盏灯暂时不该亮。' }
+    ]
+  },
+  {
+    id: 'p-welcome',
+    title: '日志开张：从这里记录「从代码到实物」的每一步',
+    date: '2026-09-19',
+    tags: ['日志说明'],
+    updatedAt: 1789900000000,
+    blocks: [
+      { type: 'paragraph', text: '这个日志会记录我这学期在「从代码到实物」课程中的全部过程：想法、草图、代码、建模、打印、失败和返工，都会如实写下来。' },
+      { type: 'quote', text: '造东西的过程比结果更值得记录——坑踩过一次，第二次就知道绕开。' },
+      { type: 'heading', text: '这个网站怎么用' },
+      { type: 'list', items: ['点右上角「写日志」进入可视化编辑器', '可以添加标题、正文、图片、引用、列表', '写完保存，再「导出数据」得到 posts.json', '把 posts.json 替换仓库里的同名文件，提交推送，就完成发布'] },
+      { type: 'paragraph', text: '之后每次更新日志都只需要：网页上编辑 → 导出 → 提交。再也不用手改 HTML 了。' }
+    ]
+  },
+  {
+    id: 'p-deskpet',
+    title: '本学期目标：造一只「对话桌宠」DeskPet',
+    date: '2026-09-19',
+    tags: ['项目构想', 'DeskPet'],
+    updatedAt: 1789900000000,
+    blocks: [
+      { type: 'paragraph', text: '这学期我想造出一个个人日常能用、高度私人化的工具——一个「对话桌宠」。' },
+      { type: 'quote', text: '不是冷冰冰的工具，而是有「性格」的小伙伴。' },
+      { type: 'heading', text: '它是什么' },
+      { type: 'paragraph', text: '一个放在桌面上的小装置，能和你对话、提醒日程、陪你聊天。累了看它一眼，它可能正在冲你眨眼。' },
+      { type: 'heading', text: '核心思路' },
+      { type: 'list', items: ['硬件：3D 打印外壳 + 嵌入式主控板 + 屏幕 / 喇叭', '软件：对话逻辑 + 个性化设定', '目标：从代码一路做到实物，完成一个日常可用的私人化装置'] },
+      { type: 'paragraph', text: '后续进展会陆续记录在这个日志里：建模草稿、打印件照片、代码结构、调试翻车现场，一个都不会少。' }
+    ]
+  }
+];
+
+// 补齐老师要求的五个板块（file:// 直开时的兜底；HTTP 打开时以 posts.json 为准）
+const EXTRA_POSTS = [{"id":"p-20261213-schematics","title":"电路图与接线图：四张图看懂整机怎么连","date":"2026-12-13","tags":["电路图","原理图","接线","硬件"],"updatedAt":1797146825745,"blocks":[{"type":"paragraph","text":"老师要求 Weblog 里有 DIY 成果的文本、图片和视频。原理图用 SchemDraw 重画并放进站点目录，浏览器直接可见；实物照片可直接替换同名图片块。"},{"type":"heading","text":"1. 整机接线总图（推荐看这张）"},{"type":"image","src":"figures/wiring_schematic.png","caption":"整机接线原理图：INMP441（SCK=GPIO14 / WS=GPIO21 / SD=GPIO38）+ OV2640 + 双轴 SG90（pan=GPIO40 / tilt=GPIO41），舵机走独立 5V、与 ESP32 共地。SVG 矢量版在 figures/wiring_schematic.svg。"},{"type":"heading","text":"2. 电池链与电压标定"},{"type":"image","src":"figures/battery_chain_calibration.png","caption":"18650 → TP4056（充电+保护）→ 拨动开关 → MT3608 升压到 5.00V；V1/V2 为链路电压测量点，GND 总线接电池负极。"},{"type":"heading","text":"3. 双轴云台舵机接线"},{"type":"image","src":"figures/h5_servo_wiring.png","caption":"H5 接线：USB 供 ESP32、外部电源只供舵机；GPIO40/41 分别驱动 pan/tilt 舵机 SIG，棕色线共地。退耦与独立供电是防 brownout 的关键。"},{"type":"heading","text":"4. 状态指示灯电路"},{"type":"image","src":"figures/status_led_schematic.png","caption":"CR2032 + 拨动开关 + 330Ω 限流电阻 + 红色 LED 的最小状态灯回路（独立参考设计，KiCad 源文件在 docs/status_led_schematic.kicad_sch）。"},{"type":"heading","text":"实物照片"},{"type":"paragraph","text":"在文章底部点「编辑这篇」，找到图片块，点「上传本地图片」即可；或先把照片放到 html/figures/ 后填 figures/xxx.jpg。建议补四张：整机正面、电池与升压模块特写、云台与摄像头、控制台演示画面。"},{"type":"image","src":"figures/ESP32-S3主控开发板、OV2640摄像头.jpg","caption":"整机正面实物照（ESP32-S3 + OV2640 + 云台 + 电池）"},{"type":"image","src":"figures/电池链路（18650电池、TP4056充电保护模块、MT3608升压模块）.jpg","caption":"电池链特写（18650 + TP4056 + 升压模块 + 开关）"},{"type":"image","src":"figures/3D打印结果（双轴云台）.jpg","caption":"云台与摄像头安装细节"},{"type":"quote","text":"图纸解决“怎么连”，照片解决“真的连了”。两类证据都留在日志里，答辩时才不用临场回忆。"}]},{"id":"p-20261213-midterm","title":"中期创客项目总结：一只只在“被叫到”时才醒的桌宠","date":"2026-12-13","tags":["中期项目","DeskPet","成果汇总","团队介绍"],"updatedAt":1797146822745,"blocks":[{"type":"paragraph","text":"中期项目交付的是「对话桌宠 DeskPet」。它不是又一个语音音箱，而是一只会判断“主人是不是在跟我说话”的桌面小装置：声音是你的、脸也正对着我，两个证据同时成立才响应。按课程要求，这里把实物成果、图片和分工一次说清。"},{"type":"heading","text":"团队 / 个人介绍"},{"type":"paragraph","text":"本项目由两人团队完成：邹豫翔（2023112445，软件工程）负责 ESP32 固件、PC 语音链路、状态机、日志与答辩文档；甘昌全（2023112555）负责云台结构设计、3D 建模打印、硬件装配与现场测试。选型与采购由两人共同决定。"},{"type":"heading","text":"实物与功能"},{"type":"list","items":["主控：ESP32-S3-WROOM-1-N16R8（16MB Flash / 8MB OPI PSRAM），四合一固件集成画面流、云台、INMP441 音频推流 TCP 8080、电池监测与 ArduinoOTA","感知：OV2640 摄像头（ESP32S3_EYE 引脚，本板关闭垂直翻转）+ INMP441 数字麦","执行：SG90 双轴云台，pan=GPIO40 / tilt=GPIO41，LEDC 50Hz，限位 pan 30~150°、tilt 60~120°","供电：单节 18650 + TP4056 + 5V 升压，GPIO1 分压测电压；H7-L4 电池整机 20 轮 PASS","交互：收流 → webrtcvad 分段 → Silero 二筛 → CAM++ 声纹 → SenseVoice ASR → Qwen 回复 → TTS 播报，显式状态机 ①idle / ③listen / ⑤dialog"]},{"type":"heading","text":"可复现的实测数字"},{"type":"list","items":["声纹：本人相似度 0.786（>0.5 判同一人），他人 0.427（<0.5 判不同人）","人脸朝向：正对镜头 yaw 约 +2.3°，偏转超阈值判“偏转”","H1/H2：OV2640 出图正常，一次抓回 5 张 640×480 JPEG，约 24KB/张","H7-L4：电池整机 20 轮 PASS，20/20 抓拍成功，pan 30/150 真动，mic drop 4437→6764 未清零","工程自恢复：WiFi 改名后串口重配凭据，不重烧固件"]},{"type":"heading","text":"图片记录"},{"type":"quote","text":"别人做的是“识别”，我做的是“判断注意力”：它不只听懂你，还知道你是不是在跟它说话。"},{"type":"paragraph","text":"整机功能演示视频见本页下方；L4 关单后的 20 轮实测数据见 docs/硬件台账.md。"},{"type":"heading","text":"中期成果演示视频"},{"type":"video","src":"video/final.mp4","caption":"中期成果演示：声纹认主 / 正脸判断 / 语音多轮对话 / 云台动作"}]},{"id":"p-20261213-final","title":"期末创新项目：给居家办公者的桌面 AI 伙伴","date":"2026-12-13","tags":["期末创新项目","设计思维","居家办公","健康提醒"],"updatedAt":1797146822746,"blocks":[{"type":"paragraph","text":"课程要求期末做“为他人 DIY 的有商业价值产品”，服务对象不建议是大学生。我把中期桌宠重新定义为面向居家办公者的健康陪伴设备：12/19–20 黑客松现场实施，本篇先把客群、依据、功能和验收口径定下来，成果随黑客松推进更新。"},{"type":"heading","text":"团队 / 个人介绍"},{"type":"paragraph","text":"团队项目：邹豫翔（2023112445）与甘昌全（2023112555）组队。邹豫翔负责需求调研、固件与语音链路、健康提醒引擎和日志答辩材料；甘昌全负责结构改造、3D 打印件与装配、演示素材拍摄。中期桌宠的全部积累——ESP32-S3 主板、OV2640、INMP441、双轴云台、18650 供电、语音链路——复用为本项目原型。"},{"type":"heading","text":"服务对象：不是大学生，是居家办公者"},{"type":"paragraph","text":"Persona：小周，29 岁远程 UI 设计师，一周 4 天在家工作。桌上有双显示器，一下午站起来不超过 2 次，颈椎每两周理疗一次。她不需要另一个效率工具，而是需要一个知道她在工作、会提醒她抬头起身的存在。"},{"type":"heading","text":"需求依据（答辩可引用）"},{"type":"list","items":["久坐：BMC Public Health 2025 系统综述与 PLOS ONE 2026 COVISTRESS 研究均指出居家办公显著加剧久坐；《中国人群身体活动指南(2021)》建议连续静坐不超过 1 小时、每 30~60 分钟起身 2~3 分钟 → 默认提醒间隔取 45 分钟。","低头：Hansraj 2014 颈椎负荷测量，0° 为 5kg、60° 升至 27kg → 低头超过阈值角度持续一段时间即提醒，抬头由云台摄像头确认。","用眼：AOA / AAO 推荐的 20-20-20 法则（每 20 分钟看 6 米外 20 秒）→ 轻提示复用同一提醒引擎。"]},{"type":"heading","text":"功能设计（按证据强度排序）"},{"type":"list","items":["久坐打断提醒：默认 45 分钟，可调，定时器 + TTS 播报","低头守护：mediapipe 检测低头姿态持续超时 → 语音提醒，抬头后由设备确认","20-20-20 用眼轻提示：20 分钟周期，复用同一提醒引擎","番茄钟 + 下班钟：网页 / 语音可设","主动问候：长时间无交互 → 设备主动开口（定时器 + LLM 链路已有）","手机留言：手机网页发文字 → 桌面 TTS 播报"]},{"type":"heading","text":"一句话卖点"},{"type":"quote","text":"市面上的提醒全靠掐表；为了管住你的颈椎，它长了一双眼睛——检测到你低头才提醒，你抬头它看得见。"},{"type":"paragraph","text":"中期被当成“隐私负担”的摄像头与云台，在这里翻转成功能必然：只看姿态不存画面。声纹认主保证“只听主人的”，开口即聊。"},{"type":"heading","text":"实物基础与后续安排"},{"type":"list","items":["可复用整机：ESP32-S3 主板 + OV2640 + INMP441 + SG90 双轴云台 + 18650 供电，H7-L4 电池整机 20 轮 PASS（20/20 抓拍，drop 4437→6764 未清零）","已通链路：声纹认主、SenseVoice ASR、Qwen 回复、edge-tts 播报、动作词驱动云台（启动时显式 --servo-cmd）","期末新增功能：久坐 / 低头 / 用眼提醒引擎、手机留言网页与人脸跟随行为（H6）在本阶段联调","已知硬件缺口：设备本体扬声器——旧 MAX98357A 模块 DIN-GAIN 0Ω 短路已停用，新模块在路上；演示期 TTS 走 PC 音箱，量产形态内置 I2S 功放 + 2W 喇叭"]},{"type":"heading","text":"成果演示"},{"type":"list","items":["实物整机在 mini makerfaire 现场可演示：开机问候 → 低头被提醒 → “向左 45 度”转云台 → 手机留言播报 → 语音对话收尾","至少一位真实居家办公者试用并反馈（问卷见 docs/商业化设计.md 第四节）","本篇下方为整机功能演示视频"]},{"type":"paragraph","text":"本篇随黑客松推进持续更新。"}]},{"id":"p-20261213-summary","title":"课程总结与思考：把“识别”做成“判断”，再把边界写清楚","date":"2026-12-13","tags":["课程总结","反思","方法论"],"updatedAt":1797146824745,"blocks":[{"type":"paragraph","text":"一学期下来，最大的收获不是“做出了一个会说话的盒子”，而是学会了一件事：把一个模糊的愿望拆成可验证的判据，再让每一次失败留下证据。"},{"type":"heading","text":"一、从想法到实物的三次转向"},{"type":"list","items":["从“识别”到“判断注意力”：别人做人脸识别或语音助手，我关心的是“这个声音是不是在叫我、这个人是不是正看着我”。声纹 + 头部朝向双模态同时成立才响应。","从“全速运行”到“分级唤醒”：五级状态机把本地音量看门、VAD、声纹、正脸检测按顺序排开，越费电的环节放得越靠后，便携供电才有可能。","从“个人工具”到“为他人设计”：中期做给自己用，期末按课程要求重定义为居家办公者的健康陪伴设备，先找真实需求依据，再谈功能。"]},{"type":"heading","text":"二、最有价值的不是成功，是失败的证据"},{"type":"paragraph","text":"L4 电池整机联调时，/info 里的 reset 字段一直显示 POWERON，看起来像没问题；后来发现真正诚实的是 mic drop 计数：掉线重启它会清零，20 轮监测里 drop 从 4437 涨到 6764、一次没归零，才确认整机真的稳了。MAX98357A 功放也是一样——把“疑似短路”测成“DIN 与 GAIN 近 0Ω”的可复现结论，才敢停用旧模块。"},{"type":"heading","text":"三、做对了什么，没做什么"},{"type":"list","items":["做对：一个模块独立跑通再串，不一次写一大坨；实测数字写进日志（本人 0.786 / 他人 0.427 / 阈值 0.5，正对 yaw +2.3°）","做对：失败如实记录——brownout 复位、模块短路、线束松动导致瞬时断电，都写了原因和处置","不足：杜邦线仍是演示态，长期可靠使用要补焊 / 压接并做应力释放","不足：设备本体扬声器缺位（旧模块短路，新模块在路上），低功耗 L5/L6 与 ≥24 小时续航未实测，主动感知 H6 尚未接入","边界：演示时 --servo-cmd 需显式开启防误触；摄像头只看姿态不存画面"]},{"type":"heading","text":"四、给下一轮自己的建议"},{"type":"list","items":["先做供电再做动作：舵机电流尖峰会拖垮整机，退耦、独立分支和电池验证要排在机械动作之前","先定判据再写代码：阈值、超时、出边写进文档，演示时才知道该不该响应、为什么没响应","先找真实用户再定功能：期末的居家办公者画像和需求依据，比“我觉得有用”更能支撑设计"]},{"type":"quote","text":"能说清“哪里没通”，比装作全通更接近工程。把边界写进日志，是这学期最值得保留的习惯。"}]}];
+DEFAULT_POSTS.unshift(...EXTRA_POSTS);
+
+let published = DEFAULT_POSTS.slice();
+// overlay = { posts: {id: post}, deleted: [id] }，本地修改记录
+let overlay = loadOverlay();
+
+function loadOverlay() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object') return { posts: o.posts || {}, deleted: o.deleted || [] };
+    }
+  } catch (e) {}
+  return { posts: {}, deleted: [] };
+}
+function persist() { localStorage.setItem(LS_KEY, JSON.stringify(overlay)); }
+
+function mergedList() {
+  const list = published
+    .filter(p => !overlay.deleted.includes(p.id))
+    .map(p => overlay.posts[p.id] || p);
+  Object.keys(overlay.posts).forEach(id => {
+    if (!published.find(p => p.id === id)) list.push(overlay.posts[id]);
+  });
+  list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0));
+  return list;
+}
+
+/* ================= 工具 ================= */
+const $ = sel => document.querySelector(sel);
+const app = $('#app');
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function excerpt(post) {
+  const b = (post.blocks || []).find(x => x.type === 'paragraph' || x.type === 'quote');
+  let text = b ? (b.text || '') : '';
+  if (!text) {
+    const l = (post.blocks || []).find(x => x.type === 'list');
+    if (l && l.items && l.items.length) text = l.items.join(' · ');
+  }
+  return text.length > 90 ? text.slice(0, 90) + '……' : text;
+}
+function firstImage(post) {
+  const b = (post.blocks || []).find(x => x.type === 'image' && x.src);
+  return b ? b.src : null;
+}
+
+/* ================= 块渲染（阅读视图） ================= */
+function renderBlock(b) {
+  switch (b.type) {
+    case 'heading': return `<h3>${esc(b.text)}</h3>`;
+    case 'paragraph': return `<p>${esc(b.text).replace(/\n/g, '<br>')}</p>`;
+    case 'quote': return `<blockquote>${esc(b.text).replace(/\n/g, '<br>')}</blockquote>`;
+    case 'list':
+      return `<ul>${(b.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    case 'image':
+      if (!b.src) return `<div class="media-pending"><span class="mp-icon">▧</span><span class="mp-text">${esc(b.caption || '图片')}</span></div>`;
+      return `<figure><img src="${esc(b.src)}" alt="${esc(b.caption || '')}" loading="lazy">${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    case 'video':
+      if (!b.src) return `<div class="media-pending"><span class="mp-icon">▶</span><span class="mp-text">${esc(b.caption || '视频')}</span></div>`;
+      return `<figure><video src="${esc(b.src)}" controls preload="metadata" playsinline>你的浏览器不支持 video 标签</video>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    default: return '';
+  }
+}
+
+/* ================= 页面：日志列表 ================= */
+function viewList() {
+  const posts = mergedList();
+  let html = `
+  <header class="hero">
+    <p class="hero-kicker">从代码到实物 · MAKER COURSE</p>
+    <h1>把想法，<em class="wavy">一步步</em>做成实物</h1>
+    <p class="hero-sub">这里是邹豫翔的造物日志——记录设计、代码、建模、打印与踩坑的全过程。</p>
+  </header>
+  <div class="module-index">
+    <ul>
+      <li><a href="0.html">0：个人简介</a></li>
+      <li><a href="1.html">1：什么是创客</a></li>
+      <li><a href="2.html">2：Git项目管理</a></li>
+      <li><a href="3.html">3：3D设计</a></li>
+      <li><a href="4.html">4：3D打印</a></li>
+      <li><a href="5.html">5：电子焊接</a></li>
+      <li><a href="6.html">6：嵌入式计算</a></li>
+      <li><a href="7.html">7：中期创客项目</a></li>
+      <li><a href="8.html">8：PCB设计</a></li>
+      <li><a href="10.html">10：设计思维</a></li>
+      <li><a href="11.html">11：期末创新项目</a></li>
+    </ul>
+  </div>
+  <div class="section-head">
+    <h2>每日日志</h2><span class="count">${posts.length} 篇</span><div class="rule"></div>
+  </div>`;
+
+  if (!posts.length) {
+    html += `<div class="empty-hint">
+      <p class="big">还没有日志</p>
+      <p>点右上角「＋ 写日志」，写下第一篇吧。</p>
+    </div>`;
+  } else {
+    html += posts.map(p => {
+      const d = (p.date || '').split('-');
+      const thumb = firstImage(p);
+      return `<article class="entry">
+        <div class="entry-date">
+          <span class="d-day">${d[2] || ''}</span>
+          <span class="d-rest">${d[0] || ''}.${d[1] || ''}</span>
+        </div>
+        <div class="entry-main">
+          <h3><a href="#/post/${p.id}">${esc(p.title)}</a></h3>
+          <p class="excerpt">${esc(excerpt(p))}</p>
+          ${(p.tags && p.tags.length) ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+        </div>
+        ${thumb ? `<img class="entry-thumb" src="${esc(thumb)}" alt="" loading="lazy">` : ''}
+      </article>`;
+    }).join('');
+  }
+  app.innerHTML = html;
+}
+
+/* ================= 页面：文章 ================= */
+function viewPost(id) {
+  const p = mergedList().find(x => x.id === id);
+  if (!p) { location.hash = '#/'; return; }
+  app.innerHTML = `
+  <article>
+    <div class="post-head">
+      <p class="post-meta">${esc(p.date)}</p>
+      <h1>${esc(p.title)}</h1>
+      ${(p.tags && p.tags.length) ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>
+    <div class="post-body">${(p.blocks || []).map(renderBlock).join('')}</div>
+    <div class="post-foot">
+      <a href="#/">← 返回列表</a>
+      <a class="btn small" href="#/editor/${p.id}">编辑这篇</a>
+    </div>
+  </article>`;
+  window.scrollTo(0, 0);
+}
+
+/* ================= 页面：编辑器 ================= */
+let editState = null; // { id, isNew, blocks, title, date, tags }
+let dirty = false;
+
+function blankBlock(type) {
+  switch (type) {
+    case 'heading': return { type, text: '' };
+    case 'paragraph': return { type, text: '' };
+    case 'quote': return { type, text: '' };
+    case 'list': return { type, items: [''] };
+    case 'image': return { type, src: '', caption: '' };
+    case 'video': return { type, src: '', caption: '' };
+  }
+}
+
+function viewEditor(id) {
+  let post;
+  const isNew = !id;
+  if (id) {
+    post = mergedList().find(x => x.id === id);
+    if (!post) { location.hash = '#/'; return; }
+  } else {
+    const today = new Date();
+    post = {
+      id: 'p-' + Date.now(),
+      title: '', date: today.toISOString().slice(0, 10),
+      tags: [], blocks: [{ type: 'paragraph', text: '' }]
+    };
+  }
+  editState = {
+    id: post.id, isNew,
+    title: post.title, date: post.date,
+    tags: (post.tags || []).join(', '),
+    blocks: JSON.parse(JSON.stringify(post.blocks || []))
+  };
+  dirty = false;
+
+  app.innerHTML = `
+  <div class="editor-wrap">
+    <input class="editor-title-input" id="f-title" placeholder="标题……" value="${esc(editState.title)}">
+    <div class="editor-meta">
+      <input type="text" class="f-title" id="f-date" title="日期" value="${esc(editState.date)}" placeholder="YYYY-MM-DD">
+      <input type="text" class="f-tags" id="f-tags" value="${esc(editState.tags)}" placeholder="标签，用逗号分隔（可选）">
+    </div>
+    <div class="eb-toolbar">
+      <button data-add="heading">标题</button>
+      <button data-add="paragraph">正文</button>
+      <button data-add="image">图片</button>
+      <button data-add="video">视频</button>
+      <button data-add="quote">引用</button>
+      <button data-add="list">列表</button>
+    </div>
+    <div id="eblocks"></div>
+    <div class="editor-actions">
+      <button class="btn" id="btn-save">保存</button>
+      <button class="btn ghost" id="btn-cancel">返回</button>
+      ${!isNew ? '<button class="btn ghost danger-text" id="btn-del" style="color:#a03a2e!important">删除这篇</button>' : ''}
+      <span style="flex:1"></span>
+      <button class="btn ghost small" id="btn-link">关联 posts.json</button>
+      <button class="btn ghost small" id="btn-export">导出数据</button>
+      <button class="btn ghost small" id="btn-import">导入数据</button>
+    </div>
+    <div class="editor-note">
+      <strong>最简单的用法：</strong>直接双击打开本网页（Chrome / Edge），编辑后点「保存」——
+      第一次会弹窗让你选一次仓库里的 <strong>html/posts.json</strong>，之后每次保存都会<strong>直接写入该文件</strong>，
+      你只需要 <strong>git add / commit / push</strong> 就发布成功了。<br>
+      也可以运行仓库根目录的 <strong>python serve.py</strong> 启动本地预览（端口 8642），效果相同；
+      其他浏览器不支持直写时，可用「导出数据」手动下载 posts.json。图片会自动压缩后存进数据文件。
+    </div>
+  </div>`;
+  window.scrollTo(0, 0);
+  bindEditor();
+  renderEditorBlocks();
+}
+
+function bindEditor() {
+  $('#f-title').addEventListener('input', e => { editState.title = e.target.value; dirty = true; });
+  $('#f-date').addEventListener('input', e => { editState.date = e.target.value; dirty = true; });
+  $('#f-tags').addEventListener('input', e => { editState.tags = e.target.value; dirty = true; });
+
+  document.querySelectorAll('.eb-toolbar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editState.blocks.push(blankBlock(btn.dataset.add));
+      dirty = true;
+      renderEditorBlocks();
+      const last = app.querySelector('.eb:last-of-type textarea, .eb:last-of-type input');
+      if (last) { last.focus(); last.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+  });
+
+  $('#btn-save').addEventListener('click', savePost);
+  $('#btn-cancel').addEventListener('click', () => { location.hash = editState.isNew ? '#/' : '#/post/' + editState.id; });
+  const del = $('#btn-del');
+  if (del) del.addEventListener('click', deletePost);
+  $('#btn-export').addEventListener('click', exportData);
+  $('#btn-import').addEventListener('click', () => $('#import-file').click());
+  $('#btn-link').addEventListener('click', async () => {
+    if (!window.showOpenFilePicker) { toast('当前浏览器不支持直写文件，请用 Chrome / Edge'); return; }
+    try {
+      postsHandle = await pickPostsFile();
+      toast('已关联 posts.json，之后保存会直接写入文件');
+    } catch (e) { /* 用户取消，忽略 */ }
+  });
+}
+
+function renderEditorBlocks() {
+  const box = $('#eblocks');
+  const typeLabel = { heading: '标题', paragraph: '正文', image: '图片', video: '视频', quote: '引用', list: '列表' };
+  box.innerHTML = editState.blocks.map((b, i) => `
+    <div class="eb" data-i="${i}">
+      <div class="eb-top">
+        <span class="eb-type">${typeLabel[b.type] || b.type}</span>
+        <div class="eb-ops">
+          <button data-op="up" data-i="${i}" title="上移">↑</button>
+          <button data-op="down" data-i="${i}" title="下移">↓</button>
+          <button data-op="del" data-i="${i}" class="del" title="删除块">✕</button>
+        </div>
+      </div>
+      ${editorBlockInner(b, i)}
+    </div>`).join('');
+  box.querySelectorAll('textarea').forEach(autoGrow);
+}
+
+function editorBlockInner(b, i) {
+  switch (b.type) {
+    case 'heading':
+      return `<input type="text" class="h-input" data-fld="text" data-i="${i}" placeholder="小标题……" value="${esc(b.text)}">`;
+    case 'paragraph':
+      return `<textarea data-fld="text" data-i="${i}" rows="2" placeholder="写点什么……">${esc(b.text)}</textarea>`;
+    case 'quote':
+      return `<textarea class="quote-input" data-fld="text" data-i="${i}" rows="2" placeholder="引用的内容……">${esc(b.text)}</textarea>`;
+    case 'list':
+      return `<textarea data-fld="items" data-i="${i}" rows="3" placeholder="每行一条……">${esc((b.items || []).join('\n'))}</textarea>`;
+    case 'image':
+      return `
+        ${b.src
+          ? `<img class="eb-img-preview" src="${esc(b.src)}" alt="">`
+          : `<div class="eb-img-empty">还没有图片——上传本地图片，或粘贴一个图片链接</div>`}
+        <div class="eb-img-ops">
+          <button class="btn ghost small" data-img="upload" data-i="${i}">上传本地图片</button>
+          <button class="btn ghost small" data-img="url" data-i="${i}">图片链接</button>
+          ${b.src ? '<button class="btn ghost small" data-img="remove" data-i="' + i + '">移除图片</button>' : ''}
+        </div>
+        <input type="text" data-fld="caption" data-i="${i}" placeholder="图片说明（可选）" value="${esc(b.caption || '')}">`;
+    case 'video':
+      return `
+        ${b.src
+          ? `<video class="eb-video-preview" src="${esc(b.src)}" controls>预览不可用</video>`
+          : `<div class="eb-img-empty">▶ 上传本地视频，或填一个视频路径 / 链接</div>`}
+        <div class="eb-img-ops">
+          <button class="btn ghost small" data-video="upload" data-i="${i}">上传本地视频</button>
+          <button class="btn ghost small" data-video="url" data-i="${i}">视频路径 / 链接</button>
+          ${b.src ? '<button class="btn ghost small" data-video="remove" data-i="' + i + '">移除视频</button>' : ''}
+        </div>
+        <input type="text" data-fld="caption" data-i="${i}" placeholder="视频说明（可选）" value="${esc(b.caption || '')}">`;
+    default: return '';
+  }
+}
+
+function autoGrow(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(60, ta.scrollHeight) + 'px';
+}
+
+// 编辑器事件委托（文本输入 / 块操作 / 图片操作）
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('#f-title, #f-date, #f-tags')) return;
+  const i = t.dataset.i, fld = t.dataset.fld;
+  if (i === undefined || !editState) return;
+  const b = editState.blocks[+i];
+  if (!b) return;
+  if (fld === 'items') b.items = t.value.split('\n');
+  else if (fld) b[fld] = t.value;
+  dirty = true;
+  if (t.tagName === 'TEXTAREA') autoGrow(t);
+});
+
+app.addEventListener('click', e => {
+  if (!location.hash.startsWith('#/editor')) return;
+  const btn = e.target.closest('button');
+  if (!btn || !editState) return;
+  const eb = btn.closest('.eb');
+  const i = btn.dataset.i !== undefined ? btn.dataset.i : (eb && eb.dataset.i);
+
+  if (btn.dataset.op && i !== undefined) {
+    const idx = +i, blocks = editState.blocks;
+    if (btn.dataset.op === 'del') blocks.splice(idx, 1);
+    if (btn.dataset.op === 'up' && idx > 0) [blocks[idx - 1], blocks[idx]] = [blocks[idx], blocks[idx - 1]];
+    if (btn.dataset.op === 'down' && idx < blocks.length - 1) [blocks[idx + 1], blocks[idx]] = [blocks[idx], blocks[idx + 1]];
+    dirty = true;
+    renderEditorBlocks();
+    return;
+  }
+
+  if (btn.dataset.img) {
+    const idx = +btn.dataset.i;
+    const b = editState.blocks[idx];
+    if (btn.dataset.img === 'upload') {
+      const fi = $('#img-file');
+      fi.value = '';
+      fi.onchange = () => {
+        const f = fi.files[0];
+        if (!f) return;
+        compressImage(f).then(src => {
+          b.src = src; dirty = true; renderEditorBlocks();
+          toast('图片已添加');
+        }).catch(() => toast('图片读取失败'));
+      };
+      fi.click();
+    } else if (btn.dataset.img === 'url') {
+      const url = prompt('输入图片链接：');
+      if (url && url.trim()) { b.src = url.trim(); dirty = true; renderEditorBlocks(); }
+    } else if (btn.dataset.img === 'remove') {
+      b.src = ''; dirty = true; renderEditorBlocks();
+    }
+  }
+
+  if (btn.dataset.video) {
+    const idx = +btn.dataset.i;
+    const b = editState.blocks[idx];
+    if (btn.dataset.video === 'upload') {
+      const vf = $('#video-file');
+      vf.value = '';
+      vf.onchange = async () => {
+        const f = vf.files[0];
+        if (!f) return;
+        const fd = new FormData();
+        fd.append('file', f);
+        try {
+          const r = await fetch('/api/upload-video', { method: 'POST', body: fd });
+          const j = await r.json();
+          if (!r.ok || !j.ok) throw new Error(j.error || '上传失败');
+          b.src = j.src; dirty = true; renderEditorBlocks();
+          toast('视频已上传到 html/video/，点「保存」写入日志');
+        } catch (e) {
+          toast('直开文件无法上传：请先运行 python serve.py，或点「视频路径 / 链接」填 video/文件名');
+        }
+      };
+      vf.click();
+    } else if (btn.dataset.video === 'url') {
+      const src = prompt('输入视频路径或链接（如 video/final.mp4）：', b.src || 'video/final.mp4');
+      if (src && src.trim()) { b.src = src.trim(); dirty = true; renderEditorBlocks(); }
+    } else if (btn.dataset.video === 'remove') {
+      b.src = ''; dirty = true; renderEditorBlocks();
+    }
+  }
+});
+
+// 图片压缩：最长边 1200px，JPEG 82%
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1200;
+        let w = img.width, h = img.height;
+        if (Math.max(w, h) > MAX) {
+          if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+          else { w = Math.round(w * MAX / h); h = MAX; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function collectPost() {
+  const tags = editState.tags.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  return {
+    id: editState.id,
+    title: editState.title.trim() || '（无标题）',
+    date: (editState.date || '').trim() || new Date().toISOString().slice(0, 10),
+    tags,
+    blocks: editState.blocks.filter(b =>
+      (b.type === 'list' ? (b.items || []).some(x => x.trim())
+        : b.type === 'image' ? (!!b.src || !!(b.caption || '').trim())
+        : b.type === 'video' ? (!!b.src || !!(b.caption || '').trim())
+        : (b.text || '').trim())
+    ),
+    updatedAt: Date.now()
+  };
+}
+
+/* ===== 写回 posts.json 的三级策略 =====
+   1. 已关联的本地文件（File System Access API，Chrome/Edge，双击 html 直开也能用）
+   2. serve.py 本地服务器的 /api/save 接口
+   3. 首次使用时弹出文件选择器，让用户选一次仓库里的 html/posts.json，之后直写
+   都不行 → 返回 null，回退到「导出数据」手动下载 */
+let postsHandle = null;
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('zlog-fs', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('handles');
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function loadStoredHandle() {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const r = db.transaction('handles').objectStore('handles').get('posts');
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => rej(r.error);
+    });
+  } catch (e) { return null; }
+}
+async function storeHandleInDB(h) {
+  try {
+    const db = await idbOpen();
+    db.transaction('handles', 'readwrite').objectStore('handles').put(h, 'posts');
+  } catch (e) {}
+}
+async function pickPostsFile() {
+  const [h] = await window.showOpenFilePicker({
+    types: [{ description: 'posts.json 日志数据', accept: { 'application/json': ['.json'] } }],
+    multiple: false
+  });
+  await storeHandleInDB(h);
+  return h;
+}
+async function writeToHandle(h) {
+  const w = await h.createWritable();
+  await w.write(JSON.stringify(mergedList(), null, 2));
+  await w.close();
+}
+
+async function saveToFile() {
+  // 1. 已关联本地文件
+  if (postsHandle) {
+    try {
+      if ((await postsHandle.queryPermission({ mode: 'readwrite' })) === 'granted' ||
+          (await postsHandle.requestPermission({ mode: 'readwrite' })) === 'granted') {
+        await writeToHandle(postsHandle);
+        return 'file';
+      }
+    } catch (e) {}
+  }
+  // 2. serve.py 服务器
+  try {
+    const r = await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mergedList())
+    });
+    if (r.ok) return 'server';
+  } catch (e) {}
+  // 3. 首次使用：选一次文件，以后直写
+  if (window.showOpenFilePicker) {
+    try {
+      toast('首次保存：请在弹窗中选择仓库里的 html/posts.json（只需选这一次）');
+      const h = await pickPostsFile();
+      postsHandle = h;
+      await writeToHandle(h);
+      return 'file';
+    } catch (e) {}
+  }
+  return null;
+}
+
+function saveToFileToast(prefix) {
+  return saveToFile().then(mode => {
+    if (mode === 'file') toast(prefix + '，已直接写入 posts.json，git 提交即可发布');
+    else if (mode === 'server') toast(prefix + '，已通过本地服务器写入 posts.json');
+    else toast(prefix + '（仅浏览器本地）。请点「导出数据」下载 posts.json 手动替换');
+  });
+}
+
+function savePost() {
+  const post = collectPost();
+  if (!post.blocks.length) { toast('内容还是空的，加点东西再保存吧'); return; }
+  overlay.posts[post.id] = post;
+  const di = overlay.deleted.indexOf(post.id);
+  if (di > -1) overlay.deleted.splice(di, 1);
+  persist();
+  dirty = false;
+  saveToFileToast('已保存');
+  location.hash = '#/post/' + post.id;
+}
+
+function deletePost() {
+  if (!confirm('确定删除这篇日志吗？')) return;
+  delete overlay.posts[editState.id];
+  if (published.find(p => p.id === editState.id)) overlay.deleted.push(editState.id);
+  persist();
+  dirty = false;
+  saveToFileToast('已删除');
+  location.hash = '#/';
+}
+
+function exportData() {
+  const data = JSON.stringify(mergedList(), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'posts.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出 posts.json，替换仓库同名文件并提交即可');
+}
+
+// 导入 posts.json（完整替换可见列表）
+$('#import-file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const arr = JSON.parse(reader.result);
+      if (!Array.isArray(arr)) throw new Error();
+      const posts = {};
+      arr.forEach(p => { if (p && p.id) posts[p.id] = p; });
+      overlay.posts = posts;
+      overlay.deleted = published.map(p => p.id).filter(id => !posts[id]);
+      persist();
+      saveToFileToast('导入成功');
+      location.hash = '#/'; route();
+    } catch (err) { toast('文件格式不对，导入失败'); }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+});
+
+// Ctrl+S 保存
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's' && location.hash.startsWith('#/editor')) {
+    e.preventDefault();
+    savePost();
+  }
+});
+window.addEventListener('beforeunload', e => {
+  if (dirty && location.hash.startsWith('#/editor')) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ================= 页面：关于 ================= */
+function viewAbout() {
+  app.innerHTML = `
+  <header class="hero" style="padding-bottom:36px">
+    <p class="hero-kicker">ABOUT</p>
+    <h1>关于<em class="wavy">我</em></h1>
+  </header>
+  <div class="about-card">
+    <h3>团队成员</h3>
+    <div class="about-grid">
+      <div class="about-item"><p class="k">成员 A</p><p class="v">邹豫翔 · 2023112445</p></div>
+      <div class="about-item"><p class="k">成员 B</p><p class="v">甘昌全 · 2023112555</p></div>
+    </div>
+  </div>
+  <div class="about-card">
+    <h3>基本信息</h3>
+    <div class="about-grid">
+      <div class="about-item"><p class="k">姓名</p><p class="v">邹豫翔</p></div>
+      <div class="about-item"><p class="k">学号</p><p class="v">2023112445</p></div>
+      <div class="about-item"><p class="k">专业</p><p class="v">软件工程</p></div>
+      <div class="about-item"><p class="k">学校</p><p class="v">西南交通大学 · 犀浦校区</p></div>
+    </div>
+  </div>
+  <div class="about-card">
+    <h3>技能面板</h3>
+    <div class="skill-row"><div class="skill-label"><span>编程 / 代码</span><span>进阶中</span></div><div class="skill-track"><div class="skill-fill" data-w="65"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>三维建模 / CAD</span><span>学习中</span></div><div class="skill-track"><div class="skill-fill" data-w="40"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>3D 打印 / 实物制造</span><span>探索中</span></div><div class="skill-track"><div class="skill-fill" data-w="30"></div></div></div>
+  </div>
+  <div class="about-card">
+    <h3>为什么选这门课</h3>
+    <p>不是一时冲动，综合了几方面考虑：培养方案里有对应的学分要求；相比纯理论课，我对「把代码变成实物」的造物过程更感兴趣；选过课的同学反馈这门课和老师都靠谱，踩雷风险低。</p>
+  </div>
+  <div class="about-card">
+    <h3>这学期想造什么</h3>
+    <p>一个「对话桌宠」DeskPet——放在桌面上的小装置，能对话、提醒日程、陪聊天。</p>
+    <p>硬件：3D 打印外壳 + 嵌入式主控板 + 屏幕 / 喇叭；软件：对话逻辑 + 个性化设定。目标是从代码一路做到实物，完成一个日常可用的高度私人化工具。进展都会写在日志里。</p>
+  </div>`;
+  setTimeout(() => {
+    app.querySelectorAll('.skill-fill').forEach(f => { f.style.width = f.dataset.w + '%'; });
+  }, 100);
+  window.scrollTo(0, 0);
+}
+
+/* ================= 路由 ================= */
+function route() {
+  const h = location.hash || '#/';
+  dirty = false;
+  if (h.startsWith('#/post/')) viewPost(h.slice(7));
+  else if (h.startsWith('#/editor')) viewEditor(h.startsWith('#/editor/') ? h.slice(9) : null);
+  else if (h === '#/about') viewAbout();
+  else viewList();
+}
+
+/* 异步操作超时兜底：file:// 下 indexedDB / fetch 可能永远不回调，
+   不能让初始化卡在 await 上，否则首页一片空白。 */
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    Promise.resolve(promise).then(
+      v => { clearTimeout(timer); resolve(v); },
+      e => { clearTimeout(timer); reject(e); }
+    );
+  });
+}
+
+// ① 先同步渲染内置日志，保证 file:// 直开一定能看到内容
+window.addEventListener('hashchange', route);
+route();
+
+// ② 再异步加载已发布的 posts.json / 已关联的文件句柄，成功后重绘
+(async function init() {
+  let changed = false;
+  try {
+    const r = await withTimeout(fetch('posts.json', { cache: 'no-store' }), 2000);
+    if (r.ok) {
+      const data = await withTimeout(r.json(), 2000);
+      if (Array.isArray(data) && data.length) { published = data; changed = true; }
+    }
+  } catch (e) { /* file:// 或离线，忽略 */ }
+
+  try {
+    postsHandle = await withTimeout(loadStoredHandle(), 2000);
+    if (postsHandle && (await withTimeout(postsHandle.queryPermission({ mode: 'readwrite' }), 2000)) === 'granted') {
+      const data = JSON.parse(await withTimeout((await postsHandle.getFile()).text(), 2000));
+      if (Array.isArray(data)) { published = data; changed = true; }
+    }
+  } catch (e) { postsHandle = null; /* 无权限或无关联，忽略 */ }
+
+  if (changed) route();
+})();
+</script>
+
+</body>
+</html>

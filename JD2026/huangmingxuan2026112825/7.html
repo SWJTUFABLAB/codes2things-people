@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：中期创客项目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：造你所想” 课程个人日志</h1>
+<ul class="nav">
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="6.html">上一条：6：嵌入式计算</a></li>
+  <li><a href="8.html">下一条：8：PCB设计</a></li>
+</ul>
+<h2>7：中期创客项目</h2>
+<ul>
+  <li><b>日期：</b>2026-12-12 至 2026-12-19</li>
+  <li><b>要点：</b>中期作业：菜鱼狗（Caiyu Dog）桌面四足机器人复刻——能装起来、能跑起来、坏了自己能修。</li>
+</ul>
+<p>中期作业我选了「菜鱼狗」：一台开源桌面四足机器狗。它不是买回来就能跑的套件——外壳要自己打印，板子要自己焊，线要一根一根接，四条腿的中位要一条一条调。目标也不是“看起来像”，而是能冷启动、能配网、能对话、动作不扫齿。</p><figure>
+  <img src="assets/hero.jpg" alt="图 7-1 整机外观：白色外壳、像素表情屏、爪印轮与心形天线（作者公开图）" style="max-width:85%">
+  <figcaption>图 7-1 整机外观：白色外壳、像素表情屏、爪印轮与心形天线（作者公开图）</figcaption>
+</figure><h3>需求与验收</h3><p>开工前先把“做成什么样算成”写死，否则做到一半会不断改目标：</p><ul>
+  <li><b>便宜：</b>整机成本控制在学生可承受范围，器件可单独替换；</li>
+  <li><b>可修：</b>舵机、屏幕、电池是易损件，必须能独立拆换，不靠整机返厂；</li>
+  <li><b>能对话：</b>语音是核心交互，断网时至少保留本地动作与表情；</li>
+  <li><b>可复刻：</b>接线、烧录、排错要留下文字，别人照做能跑通。</li>
+</ul><table>
+  <caption>表 7-1　验收项与判定</caption>
+  <tr><th>验收项</th><th>方法</th><th>判定</th></tr>
+  <tr><td>冷启动</td><td>拔电重上</td><td>3 秒内亮屏并出现表情</td></tr>
+  <tr><td>配网</td><td>浏览器打开设备 IP</td><td>控制页可开，Wi-Fi 可保存</td></tr>
+  <tr><td>语音</td><td>说唤醒词后提问</td><td>能唤醒、能听清、能作答</td></tr>
+  <tr><td>动作</td><td>逐个触发全部动作</td><td>到位、无异响、不扫齿</td></tr>
+  <tr><td>灯效</td><td>切换 5 种模式</td><td>颜色与节奏正常</td></tr>
+  <tr><td>续航</td><td>电池供电连续对话</td><td>≥ 30 分钟</td></tr>
+</table><h3>为什么是四足</h3><p>同一门课里能做的题目不少，我比较了三个方向：</p><table>
+  <caption>表 7-2　选题对比</caption>
+  <tr><th>方案</th><th>优点</th><th>问题</th><th>结论</th></tr>
+  <tr><td>轮式小车</td><td>结构最省事、调试快</td><td>只有“移动”一种交互，展示性弱</td><td>放弃</td></tr>
+  <tr><td>机械臂</td><td>动作精度要求高、有挑战</td><td>关节标定与逆解门槛高，8 天做不完</td><td>放弃</td></tr>
+  <tr><td>四足机器狗</td><td>动作类型多、交互闭环完整</td><td>四条腿要分别校准，走线多</td><td>选定</td></tr>
+</table><p>四足的好处是“机械精度要求不高，但反馈要求高”：桌面陪伴类机器人不需要亚毫米定位，却必须对语音、触摸、表情、灯效都有即时回应，正好能把课上学过的东西串起来。上游已开源外壳与固件，我的工作是把零件买对、板子焊对、参数调对。</p><h3>整机架构</h3><p>整机分四块：<b>主控与电源板</b>（ESP32-C3 SuperMini + 锂电池 + TP4056）、<b>外设模块</b>（SH1106 屏 / 数字麦克风 / MAX98357A 功放 / TTP223 触摸 / WS2812B 灯带）、<b>动力支路</b>（四只 180° 舵机独立 5 V 供电）、<b>3D 打印外壳</b>。总线上：两路 I2S（收麦克风、送功放）、I2C 驱动屏幕、单总线驱动灯带、四路 LEDC PWM 控舵机；GPIO0 分时复用于触摸与灯带数据。</p><figure>
+  <img src="assets/fig_pcb.png" alt="图 7-2 电路板双面布局：主控面（左）与模块面（右），非实拍，孔位以实物为准" style="max-width:100%">
+  <figcaption>图 7-2 电路板双面布局：主控面（左）与模块面（右），非实拍，孔位以实物为准</figcaption>
+</figure><h3>物料</h3><table>
+  <caption>表 7-3　物料清单（关键项）</caption>
+  <tr><th>类别</th><th>物料</th><th>关键规格</th><th>数量</th></tr>
+  <tr><td>主控</td><td>ESP32-C3 SuperMini</td><td>4 MB Flash，无 PSRAM，板载 USB-C</td><td>1</td></tr>
+  <tr><td>显示</td><td>SH1106 OLED</td><td>128×64，I2C 地址 0x3C</td><td>1</td></tr>
+  <tr><td>拾音</td><td>数字麦克风</td><td>INMP441 或 ICS43434（I2S）</td><td>1</td></tr>
+  <tr><td>音频</td><td>功放 + 喇叭</td><td>MAX98357A，8 Ω 2–3 W 腔体喇叭</td><td>1 套</td></tr>
+  <tr><td>输入</td><td>触摸模块</td><td>TTP223，点动模式，3.3 V</td><td>1</td></tr>
+  <tr><td>灯光</td><td>WS2812B 灯带</td><td>4 颗，5 V</td><td>2 段</td></tr>
+  <tr><td>动力</td><td>舵机</td><td>SG90 / MG90S，180°，9 g</td><td>4</td></tr>
+  <tr><td>电源</td><td>锂电池 + 充电板</td><td>3.7 V 单节带保护板 + TP4056</td><td>1 套</td></tr>
+  <tr><td>被动件</td><td>电阻与电解电容</td><td>2 kΩ 0805，220 μF</td><td>1 / 2</td></tr>
+  <tr><td>结构</td><td>3D 打印件</td><td>PLA / PETG，身体、肚、脸框、耳、腿、尾</td><td>1 套</td></tr>
+</table><h3>引脚分配</h3><p>接线前先定表，焊完照表测；这张表后来直接抄进了固件的 <code>config.h</code>：</p><table>
+  <caption>表 7-4　引脚分配</caption>
+  <tr><th>模块</th><th>信号</th><th>ESP32-C3 引脚</th><th>备注</th></tr>
+  <tr><td>SH1106 屏</td><td>SDA / SCL</td><td>GPIO8 / GPIO9</td><td>I2C，地址 0x3C</td></tr>
+  <tr><td>麦克风</td><td>WS / SCK / SD</td><td>GPIO7 / GPIO6 / GPIO5</td><td>I2S 输入，16 kHz</td></tr>
+  <tr><td>功放</td><td>DIN / BCLK / LRC</td><td>GPIO2 / GPIO3 / GPIO4</td><td>I2S 输出，24 kHz</td></tr>
+  <tr><td>触摸</td><td>OUT</td><td>GPIO0</td><td>经 2 kΩ 串阻</td></tr>
+  <tr><td>灯带</td><td>DIN</td><td>GPIO0</td><td>直连，4 颗</td></tr>
+  <tr><td>舵机 左前</td><td>PWM</td><td>GPIO1</td><td>独立 5 V</td></tr>
+  <tr><td>舵机 右前</td><td>PWM</td><td>GPIO10</td><td>独立 5 V</td></tr>
+  <tr><td>舵机 左后</td><td>PWM</td><td>GPIO20</td><td>独立 5 V</td></tr>
+  <tr><td>舵机 右后</td><td>PWM</td><td>GPIO21</td><td>独立 5 V</td></tr>
+</table><h3>几个先想清楚的取舍</h3><table>
+  <caption>表 7-5　关键决策</caption>
+  <tr><th>编号</th><th>决策</th><th>依据</th></tr>
+  <tr><td>D-01</td><td>触摸固定 3.3 V 供电</td><td>5 V 会经 IO 反灌，打穿 GPIO</td></tr>
+  <tr><td>D-02</td><td>2 kΩ 只串在触摸 OUT，灯带 DIN 直连</td><td>串阻会破坏 800 kHz 灯带时序</td></tr>
+  <tr><td>D-03</td><td>舵机独立 5 V，与主控单点共地</td><td>四舵机同时动作峰值 > 1.5 A，共电源必掉压</td></tr>
+  <tr><td>D-04</td><td>优先烧已核验的合并镜像到 0x0</td><td>省去分区与 bootloader 组合出错的可能</td></tr>
+  <tr><td>D-05</td><td>装臂在“睡觉”姿态且整机断电</td><td>90° 只是中位，不是上电姿态</td></tr>
+  <tr><td>D-06</td><td>外壳按自有打印机重新切片</td><td>别人的参数换机器就不成立</td></tr>
+</table><h3>进度</h3><table>
+  <caption>表 7-6　里程碑</caption>
+  <tr><th>编号</th><th>工作</th><th>计划时间</th><th>状态</th></tr>
+  <tr><td>M1</td><td>资料核对与方案确认</td><td>12-12</td><td>已完成</td></tr>
+  <tr><td>M2</td><td>物料采购与到货核对</td><td>12-13 至 12-14</td><td>进行中</td></tr>
+  <tr><td>M3</td><td>PCB 焊接与断电自检</td><td>12-15 至 12-16</td><td>待执行</td></tr>
+  <tr><td>M4</td><td>外设接线与上电点亮</td><td>12-17 上午</td><td>待执行</td></tr>
+  <tr><td>M5</td><td>烧录、配网与功能验证</td><td>12-17 下午</td><td>待执行</td></tr>
+  <tr><td>M6</td><td>打印件处理与结构装配</td><td>12-18</td><td>待执行</td></tr>
+  <tr><td>M7</td><td>舵机校准与整机验收</td><td>12-19</td><td>待执行</td></tr>
+</table><h3>固件结构</h3><p>固件基于 ESP-IDF v6.0.2，板级代码集中在 <code>main/boards/caiyu-c3/</code>：</p><pre><code>main/boards/caiyu-c3/
+├── config.h                  # 引脚、采样率、灯珠数、动作常量
+├── caiyu_c3_board.cc         # 板级初始化：I2C / I2S / 灯带 / 舵机
+├── caiyu_actionments.h       # 17 个动作 + 四腿封装 + 中位微调
+├── caiyu_emotion.h           # 21 种几何表情
+├── strip_controller.h        # 5 种灯效、触摸极性
+└── caiyu_web_server.cc       # 配网与控制页（WebSocket）</code></pre><p>动作层是最值得读的部分：每个动作都是“四条腿的关节角度序列 + 间隔”的组合，四条腿各有一组中位微调量，所以同一份固件在不同机器上要重新标定。上电进入待机而不是直接站立，就是为了避免未知姿态下强行输出角度把齿轮顶坏。</p><h3>风险与遗留</h3><ul>
+  <li><b>掉压：</b>四舵机同时动作峰值可能超过 1.5 A，必须独立 5 V 支路并就近加 220 μF；</li>
+  <li><b>中位差异：</b>不同批次舵机 90° 位置有偏差，得逐台校准后再锁臂；</li>
+  <li><b>待回填：</b>实测工时、待机与峰值电流，按表 7-6 做完一步填一步；</li>
+  <li><b>资料缺口：</b>上游电路图是 EDA 工程文件，需登录网盘才能下载，封装与丝印只能照实物核。</li>
+</ul><p>完整文档（物料、引脚、逐日台账与排查表）：<a href="assets/菜鱼狗项目日志_V1.2.docx">菜鱼狗项目日志 V1.2（docx，约 860 KB）</a></p><ul>
+  <li>上游固件：<a href="https://github.com/Zohlz/xiaozhi-esp32-caiyudog">Zohlz/xiaozhi-esp32-caiyudog</a></li>
+  <li>上游教程：<a href="https://github.com/zth464204365/caiyu-dog-tutorial">zth464204365/caiyu-dog-tutorial</a></li>
+  <li>外壳模型：MakerWorld 编号 3020128</li>
+</ul>
+<ul>
+  <li><b>作品：</b>整机一台 + 主控板一块 + 可下载的完整项目日志</li>
+  <li><b>遇到的问题与解决：</b>上游电路图工程文件需登录网盘才能下载，拿不到封装与丝印，只能照实物逐个孔核对；四舵机同时动作时出现过掉压重启，第一版共用一路 5 V，改独立支路并加大电容后才稳定。</li>
+  <li><b>心得：</b>先把验收标准写成表，再动烙铁；电源必须独立支路——动作再好看，掉压一次就白做。</li>
+</ul>
+<footer>黄铭轩 · 集成电路 · COM2026 · 本页为课程个人日志，内容随课程推进更新</footer>
+</body>
+</html>

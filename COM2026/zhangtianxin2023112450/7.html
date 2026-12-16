@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>7：中期创客项目 — 从代码到实物 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>7：中期创客项目</h1>
+<p>中期创客项目是两个人一组。我们做的是<strong>律动流光·桌面音乐节奏氛围灯</strong>：一台放在桌面上、按两个按键就能操作的音乐节奏灯，会跟着声音的强弱变化亮度，外壳自己建模、自己打印。</p>
+
+<h2>项目概况</h2>
+<p>小组两人：张田欣 2023112450、熊聃 2023112515。整机由 ESP32-S2 Mini 主控、LM393 声音检测模块、10 颗 WS2812B 灯带、两个轻触按键和一块一体化 5V 锂电池模组组成，上电即自动运行，不依赖电脑。灯带装在盒体顶部的凹槽里，按键和收音孔都开在外壳上。</p>
+<p>这个作品是两个人从头到尾一起做的，只是具体环节上谁动手多一点不一样：题目和整体想法由张田欣提出，程序由张田欣写、烧录也在张田欣的电脑上完成；接线和结构建模主要由熊聃动手；器件选型、方案取舍、每一步验证和最终测试都是两个人一起商量定的。程序跑不通时，两个人一起对着串口日志判断是逻辑问题还是接线问题，再把电路重新理一遍。</p>
+
+<h2>系统方案</h2>
+<p>五个环节串起来：供电环节把锂电池模组的 USB 输出变成整机能用的 5V；主控环节的 ESP32-S2 Mini 读按键和声音；感知环节的 LM393 把环境音量变成随声音起伏的电压；交互环节是两个轻触按键，一个管模式，一个管颜色和亮度；执行环节是 WS2812B 灯带，一根数据线串起 10 颗灯珠。</p>
+<p>信号是单向的：声音和按键进主控，主控出数据给灯带，没有闭环反馈。所以调试可以拆开逐段验证——先确认供电稳，再确认按键能读、声音能采，最后接灯带看效果。这个顺序后来排查问题时一直在用。</p>
+
+<h2>器件清单</h2>
+<table>
+<tr><th>序号</th><th>器件</th><th>数量</th><th>用途</th><th>关键规格</th></tr>
+<tr><td>1</td><td>ESP32-S2 Mini 开发板</td><td>1 块</td><td>主控</td><td>板载 USB，排针密集，直接插接</td></tr>
+<tr><td>2</td><td>LM393 声音检测模块</td><td>1 个</td><td>采集音量</td><td>3.3 V 供电，AO 模拟输出，带灵敏度电位器</td></tr>
+<tr><td>3</td><td>WS2812B 灯带</td><td>1 段（10 颗）</td><td>灯光输出</td><td>5 V 供电，单线串行，可单颗寻址，带宽 2 cm</td></tr>
+<tr><td>4</td><td>轻触按键</td><td>2 个</td><td>模式、颜色切换</td><td>一端接 GPIO，一端接 GND，程序内开上拉</td></tr>
+<tr><td>5</td><td>一体化 5V 锂电模组</td><td>1 套</td><td>整机电源</td><td>自带升压与保护，输出只有 USB 口</td></tr>
+<tr><td>6</td><td>杜邦线</td><td>若干</td><td>模块互联</td><td>公对母，2.54 mm 间距</td></tr>
+<tr><td>7</td><td>3D 打印外壳（PLA）</td><td>1 套</td><td>结构件</td><td>自建模，含底板、顶部灯带槽与开孔</td></tr>
+</table>
+<p>选型上有两处值得说。主控选 S2 Mini 是因为板子小、能塞进盒子，且自带 USB 可以直接烧录；代价是排针引出比常见 DevKit 少，可用引脚要提前规划。电源选一体化锂电模组而不是单节电芯加自制升压，是因为单节锂电 3.7 V、满电 4.2 V 达不到灯带工作电压，而这个模组把升压、过充过放保护和充电接口都做在一起，对外就像一块小充电宝；代价是它只能通过 USB 口对外输出，直接决定了后面怎么取电。</p>
+
+<h2>外壳：从草图到 STL</h2>
+<p>外壳一开始是按手绘草图定尺寸的：正面宽 20 cm、高 16 cm，正面下方留按键窗口，顶部沿边缘画一条 2 cm 宽的灯带槽。草图上的尺寸是纸上估算，建模时重新核对过一轮，后来受打印机成型尺寸限制，整体又压缩了一圈，最终定为 180 mm × 150 mm × 150 mm，壁厚 5 mm。</p>
+<img src="Project/中期项目/sketch.png" alt="外壳尺寸手绘草图">
+<p>动手建模前先把不能违反的约束列出来，后面所有尺寸都围着这四条调：灯带必须放顶部（顶部是唯一既能向下照又能被看见的位置）；两个按键不能被壳体挡住，手指要能按到底，所以正面开长槽而不是打小孔；麦克风不能被闷住，声音要能顺畅进拾音元件；模型要能直接打印，尽量少悬垂和支撑。</p>
+<p>第一条和第三条是冲突的：灯带要贴顶部内侧，麦克风如果也装在顶部附近，开孔会破坏灯带槽的完整性。最后的解法是把收音孔放到侧壁中段，让拾音元件正对侧壁孔，灯带槽只占顶面前缘一条，两者互不干扰。</p>
+<table>
+<tr><th>部位</th><th>尺寸</th><th>说明</th></tr>
+<tr><td>外形（长×宽×高）</td><td>180 × 150 × 150 mm</td><td>立式盒体，比最初草图压缩一圈</td></tr>
+<tr><td>壁厚</td><td>5 mm</td><td>四壁与底板同厚，兼顾强度与用料</td></tr>
+<tr><td>正面按键窗口</td><td>宽约 80 mm 的横向长槽</td><td>两个按键帽从槽内露出，手指可按到底</td></tr>
+<tr><td>顶部灯带槽</td><td>宽 20 mm、深 5 mm，沿前缘通长</td><td>与 2 cm 宽灯带等宽，灯珠朝上</td></tr>
+<tr><td>侧面收音孔</td><td>直径约 9 mm</td><td>位于侧壁高度中段，正对拾音元件</td></tr>
+<tr><td>内部容积</td><td>170 × 140 × 140 mm</td><td>扣除壁厚后容纳主控、模组与走线</td></tr>
+</table>
+<p>建模在 Bambu Studio 里完成：先按外形尺寸拉一个实体，再逐个挖出内部空腔、顶部灯带槽、正面按键长槽和侧面收音孔，各特征的位置用参数控制，改尺寸只要改数值再重新导出，不用重画整块。内部空腔按 5 mm 向内偏移，盒体本身就是能承力的壳体。顶面还刻了两个人的姓名与学号，用来标识作品。</p>
+<img src="Project/中期项目/model.png" alt="music_box 模型在 Bambu Studio 中的视图">
+<table>
+<tr><th>打印参数</th><th>取值</th><th>说明</th></tr>
+<tr><td>材料</td><td>PLA</td><td>刚性够用，尺寸稳定</td></tr>
+<tr><td>层高</td><td>0.2 mm</td><td>兼顾表面质量与打印时间</td></tr>
+<tr><td>填充率</td><td>20%</td><td>受力主要靠壁厚，填充不必偏高</td></tr>
+<tr><td>墙数</td><td>3 道</td><td>与 5 mm 壁厚对应</td></tr>
+<tr><td>支撑 / 平台附着</td><td>关闭 / Brim 或 Raft</td><td>无明显悬垂；大平面件防翘边</td></tr>
+</table>
+<p>模型文件：<a href="Project/中期项目/music_box.stl">music_box.stl</a></p>
+
+<h2>软件与接线</h2>
+<p>程序在 Arduino IDE 里写，灯带驱动用 Adafruit NeoPixel。结构很简单：setup 里初始化引脚、ADC、灯带并读回状态；loop 里先处理两个按键的事件，再按当前模式调对应的效果函数，最后统一刷新灯带。所有效果函数只往缓冲区写颜色，刷新由主循环统一做，不同模式的代码不会互相干扰。</p>
+<table>
+<tr><th>器件引脚</th><th>接到主控</th><th>说明</th></tr>
+<tr><td>灯带 DIN</td><td>GPIO4</td><td>单线数据输出</td></tr>
+<tr><td>灯带 5V</td><td>锂电模组 USB 的 VBUS</td><td>开发板没有 5V 排针，不能从板子取电</td></tr>
+<tr><td>灯带 GND</td><td>系统 GND</td><td>必须与主控共地</td></tr>
+<tr><td>按键 A</td><td>GPIO2</td><td>程序内开上拉，按下读到低电平</td></tr>
+<tr><td>按键 B</td><td>GPIO3</td><td>同上</td></tr>
+<tr><td>声音模块 AO</td><td>GPIO1</td><td>ADC1 通道，读音量强弱</td></tr>
+<tr><td>声音模块 VCC</td><td>3.3V</td><td>模块是 3.3 V 器件，禁止接 5V</td></tr>
+</table>
+<p>全部连接用杜邦线插接，没有焊接：这套主控和模块后面还要拆下来继续用，焊死会影响复用；2.54 mm 排针插接本身也够稳，改程序时拔下主控接回电脑就能烧录。接线按颜色区分——红 5V、橙 3.3V、黑 GND，其余颜色走信号，排查时看一眼颜色就知道这一路是电源还是信号。所有 GND 最后汇到一点。</p>
+<table>
+<tr><th>按键</th><th>操作</th><th>效果</th></tr>
+<tr><td>按键 A（GPIO2）</td><td>短按（&lt; 600 ms）</td><td>循环切换四种模式，切换后自动保存</td></tr>
+<tr><td>按键 A（GPIO2）</td><td>长按（≥ 600 ms）</td><td>开灯 / 关灯，关灯时程序仍在运行</td></tr>
+<tr><td>按键 B（GPIO3）</td><td>短按（&lt; 600 ms）</td><td>循环切换七档颜色（红橙暖黄绿青蓝紫白）</td></tr>
+<tr><td>按键 B（GPIO3）</td><td>长按（≥ 600 ms）</td><td>循环切换五档亮度（15 / 40 / 80 / 120 / 150）</td></tr>
+</table>
+<p>按键没有用 digitalRead 直接判断，而是写成一个小状态机：记录上次读数、稳定后的电平、最后一次变化的时间和按下起始时间；读数变化后先等 50 ms 稳定期过滤机械弹跳；稳定为低电平就记下按下时刻，松开时若没触发过长按就返回「短按」，按住超过 600 ms 先返回一次「长按」并置标志，保证长按只触发一次。</p>
+<p>律动效果的关键不是「读到一个数就映射亮度」，而是把声音的交流成分从直流偏置里分离出来。LM393 在安静时输出并不为零，而是稳定在一个偏置上（3.3 V 供电时 ADC 读数大约 1650），直接拿读数当音量，灯会一直亮着。程序里做了三层：慢速一阶滤波跟踪基线（0.995 与 0.005 混合），把稳态偏置慢慢扣掉；取当前读数与基线差值的绝对值，得到这一瞬间的交流幅度；再做自适应峰值，峰值缓慢衰减、遇到更大值立即抬上去，并设 80 的下限，避免安静时分母太小把底噪放大成满亮度。最后是峰值保持加快速衰减，做出「咚」的节奏感：亮度按 0.82 衰减，遇到更大幅度直接取该值，每个鼓点都是一次快速上冲再慢慢回落，结果除以峰值映射到 20 至 255，安静时也留一点微光。</p>
+<p>四种模式：呼吸（3.2 秒一个循环，亮度不降到零）、律动（底色为选定颜色，整体亮度随音量变）、常亮、警示（固定红色）。模式、颜色、亮度三项用 Preferences 存在芯片的 NVS 分区，每次切换立即写入、上电读回，所以演示中途断电也不会变回默认状态。</p>
+
+<h2>问题记录</h2>
+<p>这个项目花时间最多的不是写代码，是排查。我们先定了一条原则：任何时刻只怀疑一个环节——先看能不能编译，再看能不能烧录，再看串口有没有输出，最后才看灯带。串口是最好用的工具，按键和模式切换处都加了打印，每按一次打印当前模式和颜色索引，就能立刻区分「按键没读到」和「读到了但效果没变」。</p>
+<p><strong>一、FastLED 编译失败。</strong>第一次编译就报错，说 FastLED 内部的 int.h 找不到。报错位置在库文件里、不在我们写的代码里，说明问题在库和开发板平台的匹配上。查下去发现两件事叠在一起：开发板管理器里装的是「Arduino ESP32 Boards」这个包，只包含 Nano ESP32 一类板子，没有 LOLIN S2 Mini 的板定义；板包版本又选了带 alpha 字样的预发布版，平台宏和 FastLED 的识别逻辑对不上。期间还遇到板包下载中断、提示磁盘空间不足——开发板包体积很大，解压缓存在 C 盘，占满后下载就断了。两条路都试过之后，判断继续修 FastLED 性价比不高，改用 Adafruit NeoPixel：原来 fill_solid、setBrightness 的调用逐条换成 fill、show，逻辑一行没改，一次编译通过。</p>
+<p><strong>二、灯带 5V 找不到取电点。</strong>最初按 DevKit 的习惯，把灯带 5V 接到开发板的 5V 引脚，对照 S2 Mini 的引脚定义才发现板上根本没引出 5V，只有 3.3V。意味着灯带的 5V 只能从锂电模组 USB 输出取，开发板不能当 5V 电源用。这版接线当场作废。</p>
+<p><strong>三、没有共地。</strong>有一段时间灯带颜色乱跳、按模式键也不按预期变色，查出来是灯带的地没有和主控的地连通，数据信号失去参考点。补一根线把灯带、模块、按键的地全部汇到主控地之后，颜色立刻正常。这件事之后，共地被写成装配检查项，每次拆装都重新核对。</p>
+<p><strong>四、模组休眠。</strong>测试间歇发现上电后灯不亮，动一下又恢复，怀疑是模组在小负载下自动休眠。10 颗灯珠功率很小，处理办法是保证取电稳定、避免长时间空载、演示前确认电量充足。</p>
+<p><strong>五、彩虹模式锁成红色。</strong>换库之后大部分功能直接正常，只有彩虹模式不对：在这套板包和库的组合下 ColorHSV 的色相参数不生效，输出固定在红色，在彩虹模式下按颜色键也没反应。当时有两条路：继续查兼容性，或者改掉这个模式。答辩临近，而且彩虹对「氛围灯」不是必需，我们决定保留现有表现、把这一档改名为警示模式：固定红色、亮度不随声音变化、颜色键在该模式下不生效。拐杖变成了设计的一部分，代码一行不用改，用起来也好讲——常亮是静态氛围，警示是固定红色提醒。</p>
+
+<h2>现在到哪一步</h2>
+<p>功能已经在面包板上全部跑通并逐项验过：四种模式逐个切换都能稳定显示；七档颜色色差可辨；五档亮度夜里不刺眼、演示时够亮；连续通电期间反复按键、播音乐，没有重启、花屏或按键失灵；断电重上电，模式和颜色能恢复到断电前。下面这段视频就是现在的状态——灯带、按键、声音模块都接在面包板上，整机还散着。</p>
+<video src="Project/中期项目/demo.mp4" controls></video>
+<img src="Project/中期项目/prototype.jpg" alt="面包板原型联调：按键、声音模块与灯带同时接入">
+<p>外壳的打印件已经出来了，两个人各打了一个，一个橙色、一个灰色。尺寸和开孔都对得上：正面按键长槽、侧面收音孔、顶面沿前缘一条通长的灯带槽都在，顶面刻的姓名学号也能看清——「张田欣 2023112450」「熊聃 2023112515」。</p>
+<img src="Project/中期项目/box_top.jpg" alt="打印出来的外壳：灰色与橙色各一个，顶面刻有姓名学号">
+<img src="Project/中期项目/box_front.jpg" alt="正面按键长槽：橙色与灰色对照">
+<p>打印件拿到手才看清的两件事：一是壁厚够，掂起来有分量，单手拿不塌；二是顶盖那两道凸棱和灯带槽的深度关系比在软件里看着更紧，贴灯带时得把槽底擦干净、压实，不然灯珠会翘起来挡住盖。另外打印件边缘有几处轻微拉丝，用刀修一下就行，不影响装配。</p>
+<p>接下来就是装配：先把主控和锂电模组固定在底板上，再沿底板边缘走线、接头用扎带固定，然后贴灯带、合盖。合盖前先通电检查一遍——四种模式能切、按键有响应、对着收音孔说话亮度会变，确认无误再封盖复测，避免装盖时压到线。</p>
+
+<h2>完整代码与文档</h2>
+<p>工程文件：<a href="Project/中期项目/qizh.ino">qizh.ino</a>　外壳模型：<a href="Project/中期项目/music_box.stl">music_box.stl</a>　项目总结报告：<a href="Project/中期项目/项目总结报告.docx">律动流光氛围灯_项目总结报告.docx</a></p>
+<pre><code>/*
+ * 律动流光 · 桌面音乐节奏氛围灯
+ * 主控：ESP32-S2 Mini
+ * 外设：LM393 声音模块 / WS2812B 灯带(10灯) / 轻触按键 x2
+ *
+ * Arduino IDE 设置：
+ *   开发板       = LOLIN S2 Mini（没有就选 ESP32S2 Dev Module）
+ *   USB CDC On Boot = Enabled
+ *   依赖库       = Adafruit NeoPixel
+ */
+
+#include &lt;Adafruit_NeoPixel.h&gt;
+#include &lt;Preferences.h&gt;
+#include &lt;math.h&gt;
+
+// ================= 可调参数 =================
+#define LED_PIN        4
+#define NUM_LEDS       10
+#define BTN_MODE_PIN   2
+#define BTN_COLOR_PIN  3
+#define SOUND_PIN      1
+
+const uint8_t  BRIGHT_TABLE[5] = {15, 40, 80, 120, 150};
+const uint16_t DEBOUNCE_MS     = 50;
+const uint16_t LONG_MS         = 600;
+// ===========================================
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+Preferences prefs;
+
+// 7 种颜色：红 橙 暖黄 绿 青蓝 紫 白
+const uint32_t PALETTE[] = {
+  strip.Color(255,   0,   0),
+  strip.Color(255, 110,   0),
+  strip.Color(255, 210,   0),
+  strip.Color(  0, 255,  80),
+  strip.Color(  0, 170, 255),
+  strip.Color(120,   0, 255),
+  strip.Color(255, 255, 255)
+};
+const uint8_t PAL_N = sizeof(PALETTE) / sizeof(PALETTE[0]);
+
+uint8_t mode     = 0;    // 0呼吸 1律动 2常亮 3彩虹
+uint8_t colorIdx = 0;
+uint8_t brightLv = 3;
+bool    lampOn   = true;
+
+// ---------- 按键状态机 ----------
+struct Btn {
+  uint8_t  pin;
+  bool     lastRead;
+  bool     stable;
+  uint32_t lastChange;
+  uint32_t pressStart;
+  bool     longFired;
+};
+
+Btn btnMode  = {BTN_MODE_PIN,  HIGH, HIGH, 0, 0, false};
+Btn btnColor = {BTN_COLOR_PIN, HIGH, HIGH, 0, 0, false};
+
+uint8_t btnEvent(Btn &amp;b) {
+  bool r = digitalRead(b.pin);
+  uint32_t now = millis();
+
+  if (r != b.lastRead) {
+    b.lastRead = r;
+    b.lastChange = now;
+  }
+
+  if (now - b.lastChange &gt;= DEBOUNCE_MS &amp;&amp; r != b.stable) {
+    b.stable = r;
+    if (b.stable == LOW) {
+      b.pressStart = now;
+      b.longFired = false;
+    } else {
+      return b.longFired ? 0 : 1;
+    }
+  }
+
+  if (b.stable == LOW &amp;&amp; !b.longFired &amp;&amp; now - b.pressStart &gt;= LONG_MS) {
+    b.longFired = true;
+    return 2;
+  }
+  return 0;
+}
+
+// 按比例缩放颜色亮度
+uint32_t scaleColor(uint32_t color, uint8_t v) {
+  uint8_t r = (uint8_t)(((color &gt;&gt; 16) &amp; 0xFF) * v / 255);
+  uint8_t g = (uint8_t)(((color &gt;&gt; 8)  &amp; 0xFF) * v / 255);
+  uint8_t b = (uint8_t)((color &amp; 0xFF) * v / 255);
+  return strip.Color(r, g, b);
+}
+
+// ---------- 灯光效果 ----------
+void effBreath() {
+  float t = (millis() % 3200) / 3200.0f;
+  uint8_t v = (uint8_t)(127.5f * (1.0f - cosf(2 * PI * t)));
+  v = 15 + (uint16_t)v * 240 / 255;
+  uint32_t c = scaleColor(PALETTE[colorIdx], v);
+  strip.fill(c);
+}
+
+void effStatic() {
+  strip.fill(PALETTE[colorIdx]);
+}
+
+void effRainbow() {
+  static uint8_t hue = 0;
+  static uint32_t last = 0;
+  if (millis() - last &gt;= 20) {
+    last = millis();
+    hue++;
+  }
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    uint32_t c = strip.ColorHSV(hue + i * 8, 255, 255);
+    strip.setPixelColor(i, c);
+  }
+}
+
+void effRhythm() {
+  static float baseline = 1650.0f;
+  static float peak     = 200.0f;
+  static float level    = 0.0f;
+
+  int raw = analogRead(SOUND_PIN);
+  baseline = baseline * 0.995f + (float)raw * 0.005f;
+  float dev = fabsf((float)raw - baseline);
+
+  peak = peak * 0.9995f;
+  if (dev &gt; peak) peak = dev;
+  if (peak &lt; 80)  peak = 80;
+
+  level = level * 0.82f;
+  if (dev &gt; level) level = dev;
+
+  uint8_t v = (uint8_t)constrain(level / peak * 255.0f, 0, 255);
+  v = 20 + (uint16_t)v * 235 / 255;
+
+  uint32_t c = scaleColor(PALETTE[colorIdx], v);
+  strip.fill(c);
+}
+
+// ---------- 状态记忆 ----------
+void saveState() {
+  prefs.begin(&quot;lamp&quot;, false);
+  prefs.putUChar(&quot;mode&quot;,   mode);
+  prefs.putUChar(&quot;color&quot;,  colorIdx);
+  prefs.putUChar(&quot;bright&quot;, brightLv);
+  prefs.end();
+}
+
+// ---------- 初始化 ----------
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(BTN_MODE_PIN,  INPUT_PULLUP);
+  pinMode(BTN_COLOR_PIN, INPUT_PULLUP);
+
+  analogReadResolution(12);
+  analogSetAttenuation(ADC_11db);
+
+  strip.begin();
+  strip.setBrightness(0);
+  strip.clear();
+  strip.show();
+
+  prefs.begin(&quot;lamp&quot;, false);
+  mode     = prefs.getUChar(&quot;mode&quot;,   0) % 4;
+  colorIdx = prefs.getUChar(&quot;color&quot;,  0) % PAL_N;
+  uint8_t b = prefs.getUChar(&quot;bright&quot;, 3);
+  brightLv = (b &gt; 4) ? 4 : b;
+  prefs.end();
+
+  // 软启动渐亮
+  uint8_t target = BRIGHT_TABLE[brightLv];
+  for (int i = 0; i &lt;= target; i += 2) {
+    strip.setBrightness(i);
+    strip.fill(PALETTE[colorIdx]);
+    strip.show();
+    delay(6);
+  }
+  strip.setBrightness(target);
+
+  Serial.println(&quot;Ready&quot;);
+}
+
+// ---------- 主循环 ----------
+void loop() {
+  uint8_t e1 = btnEvent(btnMode);
+  if (e1 == 1) {
+    mode = (mode + 1) % 4;
+    saveState();
+    Serial.print(&quot;mode = &quot;); Serial.println(mode);
+  } else if (e1 == 2) {
+    lampOn = !lampOn;
+    Serial.print(&quot;lamp = &quot;); Serial.println(lampOn ? &quot;on&quot; : &quot;off&quot;);
+  }
+
+  uint8_t e2 = btnEvent(btnColor);
+  if (e2 == 1) {
+    colorIdx = (colorIdx + 1) % PAL_N;
+    saveState();
+    Serial.print(&quot;color = &quot;); Serial.println(colorIdx);
+  } else if (e2 == 2) {
+    brightLv = (brightLv + 1) % 5;
+    strip.setBrightness(BRIGHT_TABLE[brightLv]);
+    saveState();
+    Serial.print(&quot;bright = &quot;); Serial.println(BRIGHT_TABLE[brightLv]);
+  }
+
+  if (!lampOn) {
+    strip.clear();
+    strip.show();
+    delay(10);
+    return;
+  }
+
+  switch (mode) {
+    case 0: effBreath();  break;
+    case 1: effRhythm();  break;
+    case 2: effStatic();  break;
+    case 3: effRainbow(); break;
+  }
+  strip.show();
+  delay(10);
+}
+</code></pre>
+
+<h2>复盘</h2>
+<p>做得好的有三点。第一是把原型和成品分开推进：面包板上先跑通全部功能，再谈外壳、独立供电和整机固定，所以后期出问题能很快判断是新增环节的问题还是原有功能退化。第二是模型留了修改空间：外壳从草图的 20 cm × 16 cm 改到最终的 18 cm × 15 cm × 15 cm，改的是同一套模型，调数值重新导出即可。第三是遇到硬问题及时止损：FastLED 查了两轮之后判断继续修不划算，果断换库，把时间留给功能。</p>
+<p>不足有四点。灯带 10 颗约 33 cm，而顶部灯带槽沿 18 cm 盒宽布置，装配时需要折返或部分藏在盒内，发光面没有完全铺开，改进方向是按槽长截到匹配颗数或改双排。彩虹模式是改名规避而不是真正解决，改进方向是自己写色相查表、绕开 ColorHSV 的兼容问题。供电依赖模组的 USB 口，没有独立电源开关，断电只能拔线，改进方向是加一个拨动开关、把灯带 5V 引到独立取电端子。盒子已经打出来了，装好整机之后还要再拍一次成品照片。</p>
+<p>真正学到的不是某个灯效怎么写，而是怎么把一个想法拆成能验证的步骤，以及在卡住的时候判断继续修还是换方案。</p>
+
+<p><a href="index.html">返回目录</a></p>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验全记录 ｜ 小菜狗 · 中期创客项目</title>
+<meta name="description" content="小菜狗中期创客项目实验全记录：14 张现场图片、7 步制作过程、5 个卡点与解决办法。">
+<style>
+  :root{
+    --ink:#1b2230; --sub:#5d6678; --muted:#8b93a4;
+    --line:#e5e8ee; --bg:#f7f8fb; --paper:#fff;
+    --accent:#2f6df6; --accent-soft:#eaf0ff;
+    --warm:#f2762e; --warm-soft:#fff1e8;
+    --ok:#12856a; --ok-soft:#e6f6f1;
+    --shadow:0 1px 2px rgba(20,28,45,.06),0 8px 24px rgba(20,28,45,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{width:min(1120px,calc(100% - 48px));margin:0 auto}
+
+  .hero{position:relative;overflow:hidden;color:#eef2ff;padding:56px 0 48px;
+    background:radial-gradient(900px 400px at 10% -10%,rgba(47,109,246,.5),transparent 60%),
+               radial-gradient(700px 360px at 92% 0%,rgba(18,133,106,.35),transparent 60%),
+               linear-gradient(160deg,#101728,#151d31 55%,#101726)}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:34px 34px;mask-image:radial-gradient(700px 300px at 25% 20%,#000,transparent 75%)}
+  .hero .wrap{position:relative;z-index:1}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.16em;
+    text-transform:uppercase;color:#9fb4e6;margin:0 0 16px}
+  .kicker::before{content:"";width:26px;height:2px;background:#5b8bff;border-radius:2px}
+  h1{margin:0 0 12px;font-size:clamp(26px,3.6vw,40px);line-height:1.25;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:#ffb27a}
+  .lede{margin:0 0 24px;max-width:46em;color:#c3cce4;font-size:16.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+  .chips li{font-size:13.5px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);color:#dbe4fb}
+  .chips b{color:#fff}
+
+  .toc{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .toc .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+  .toc .wrap::-webkit-scrollbar{display:none}
+  .toc a{white-space:nowrap;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub)}
+  .toc a:hover{background:var(--accent-soft);color:var(--accent);text-decoration:none}
+  .toc .back{margin-left:auto;color:var(--accent)}
+
+  section{padding:52px 0 6px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 24px}
+  .sec-no{font:600 13px/1 ui-monospace,Consolas,monospace;color:var(--accent);background:var(--accent-soft);
+    padding:7px 10px;border-radius:8px;letter-spacing:.08em}
+  .sec-head h2{margin:0;font-size:clamp(20px,2.3vw,26px);letter-spacing:-.01em}
+  .sec-head p{margin:0 0 0 auto;color:var(--muted);font-size:13.5px}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px 26px}
+
+  /* 过程 */
+  .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .steps li{counter-increment:s;position:relative;padding:18px 22px 18px 62px;background:var(--paper);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:18px;top:17px;
+    font:700 13px/1 ui-monospace,Consolas,monospace;color:#fff;background:var(--accent);padding:6px 8px;border-radius:8px}
+  .steps h3{margin:0 0 5px;font-size:16px}
+  .steps p{margin:0;color:var(--sub);font-size:14.8px}
+  .steps .refs{margin-top:7px;font-size:13px;color:var(--muted)}
+  .steps .refs a{color:var(--accent)}
+
+  /* 图集 */
+  .grp{margin:0 0 10px;font-size:14px;color:var(--muted);letter-spacing:.06em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:30px}
+  figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+  figure:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(20,28,45,.10)}
+  figure img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in;background:#eef0f5}
+  figure.wide img{aspect-ratio:16/10}
+  figcaption{padding:11px 13px 13px;font-size:13px;color:var(--sub);line-height:1.6}
+  figcaption b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+  .tag{display:inline-block;font:700 10.5px/1 ui-monospace,Consolas,monospace;color:#fff;background:var(--accent);
+    padding:3px 6px;border-radius:5px;margin-right:6px}
+
+  /* 问题 */
+  .issues{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  .issue{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px}
+  .issue h3{margin:0 0 10px;font-size:15.5px;display:flex;gap:8px;align-items:flex-start}
+  .issue dl{margin:0;display:grid;gap:8px;font-size:14.4px;color:var(--sub)}
+  .issue dt{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:6px;
+    background:var(--bg);color:var(--sub);margin-bottom:2px}
+  .issue dd{margin:0}
+  .issue .fix dt{background:var(--ok-soft);color:var(--ok)}
+
+  /* 文件 */
+  .files{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .files a{display:flex;gap:10px;align-items:center;padding:13px 15px;border:1px solid var(--line);
+    border-radius:12px;background:var(--paper);color:var(--sub);font-size:14px}
+  .files a:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);text-decoration:none}
+  .files b{font:700 11.5px/1 ui-monospace,Consolas,monospace;color:#fff;background:var(--accent);
+    padding:3px 6px;border-radius:5px}
+  .files small{margin-left:auto;color:var(--muted);font-size:12px}
+
+  /* 灯箱 */
+  .lb{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;background:rgba(8,12,20,.94);padding:28px}
+  .lb.on{display:flex}
+  .lb img{max-width:min(1080px,92vw);max-height:74vh;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.6);background:#fff}
+  .lb .cap{color:#c8d3e8;font-size:14px;line-height:1.6;max-width:900px;text-align:center}
+  .lb .bar{display:flex;gap:14px;align-items:center;font-size:13px;color:#8ea3c8}
+  .lb .bar a{color:#8ab4ff}
+  .lb .x{position:absolute;top:16px;right:22px;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.75}
+  .lb .x:hover{opacity:1}
+  .lb .nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:40px;line-height:1;
+    padding:8px 14px;cursor:pointer;user-select:none;opacity:.55}
+  .lb .nav:hover{opacity:1}
+  .lb .prev{left:8px} .lb .next{right:8px}
+
+  footer{margin-top:56px;padding:30px 0 44px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  @media print{.toc{display:none}.hero{background:#101728!important;-webkit-print-color-adjust:exact}
+    figure{break-inside:avoid}.lb{display:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">实验全记录 · Lab Log</p>
+    <h1>小菜狗 ｜ <em>所有图片 · 完整过程 · 踩过的坑</em></h1>
+    <p class="lede">
+      这一页把整个项目摊开给你看：14 张现场图片按阶段排好，7 步制作过程逐条对应到图，
+      5 个卡点写清「现象 → 原因 → 怎么解」。图片都能点开放大，左右键翻页。
+    </p>
+    <ul class="chips">
+      <li><b>图片</b> 14 张</li>
+      <li><b>过程</b> 7 步</li>
+      <li><b>卡点</b> 5 个</li>
+      <li><b>板宽</b> 46.400 mm</li>
+      <li><b>物料</b> 21 项 · ¥139</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#process">制作过程</a>
+    <a href="#gallery">全部图片</a>
+    <a href="#issues">问题与解决</a>
+    <a href="#files">资料文件</a>
+    <a class="back" href="index.html">← 回日志首页</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 过程 -->
+  <section id="process">
+    <div class="sec-head"><span class="sec-no">01</span><h2>制作过程</h2><p>7 步，每步都有图</p></div>
+    <ol class="steps">
+      <li>
+        <h3>按清单备料，先认清每一颗</h3>
+        <p>21 项物料逐件核对：外壳、C3 核心板、INMP441 麦克风、MAX98357 功放、SH1106 屏、2828 喇叭、SG90×4、WS2812B、103048 电池、5V 充放电模块。按「结构 / 电子 / 执行 / 线材」分袋并贴编号。</p>
+        <p class="refs">对应图片：<a href="#g04">图 04 电池</a>、<a href="#g08">图 08 灯条</a>、<a href="#gbom">图 C 点料图</a></p>
+      </li>
+      <li>
+        <h3>焊「发声三件套」，先打通音频链路</h3>
+        <p>板背先贴 MAX98357（I2S 数字功放）和 INMP441（I2S 麦克风），再焊 USB-C 充放电模块与拨动开关，最后补排针和 PH2.0 座——最难对位的两颗先焊。</p>
+        <p class="refs">对应图片：<a href="#g10">图 10 主板背面</a>、<a href="#g06">图 06 主控与接口</a></p>
+      </li>
+      <li>
+        <h3>电源先空载，再插电池</h3>
+        <p>16V 220µF ×2 与 2K 电阻焊好后先不接电池：USB-C 供电量 5V 与 3.3V，确认无短路再上电池，最后才挂负载。</p>
+        <p class="refs">对应图片：<a href="#g04">图 04 电池 103048</a></p>
+      </li>
+      <li>
+        <h3>屏幕进前脸，跑通开机自检</h3>
+        <p>SH1106 走 I²C 四线（VCC/GND/SCL/SDA），装进前面板窗口时先别拧紧，留 1 mm 余量微调；烧固件后自检显示 Wi-Fi 扫描与版本号。</p>
+        <p class="refs">对应图片：<a href="#g02">图 02 开机自检</a>、<a href="#g07">图 07 屏幕装配</a></p>
+      </li>
+      <li>
+        <h3>四只舵机进腿，摇臂对中位</h3>
+        <p>SG90 先转到 90° 中位再压摇臂，否则步态一边高一边低；M2×6 螺丝固定，用力要轻，塑料齿容易滑牙。</p>
+        <p class="refs">对应图片：<a href="#g05">图 05 舵机与走线</a></p>
+      </li>
+      <li>
+        <h3>塞喇叭、理线、合壳</h3>
+        <p>2828 喇叭双面胶固定在后腔，红黑线接功放输出；PH2.0 端子线统一 80 mm，多余部分折 Z 形塞进侧壁；合壳从尾部对位，螺丝先松半圈再逐个收紧。</p>
+        <p class="refs">对应图片：<a href="#g09">图 09 喇叭</a>、<a href="#g03">图 03 合壳俯视</a></p>
+      </li>
+      <li>
+        <h3>联调：说话、亮灯、走路</h3>
+        <p>串起三条链路：说话 → C3 处理 → 喇叭回应；OLED 换表情、灯带换颜色、四条腿做站立/前进/摆尾。</p>
+        <p class="refs">对应图片：<a href="#g01">图 01 整机正面</a>、<a href="#g02">图 02 自检</a></p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 图集 -->
+  <section id="gallery">
+    <div class="sec-head"><span class="sec-no">02</span><h2>全部图片</h2><p>点开放大 · 14 张</p></div>
+
+    <p class="grp">A ／ 备料与结构</p>
+    <div class="grid">
+      <figure id="g04"><a href="images/s04_battery.jpg"><img src="images/s04_battery.jpg" alt="电池 103048"></a>
+        <figcaption><b><span class="tag">04</span>电池 103048</b>3.7 V 1700 mAh 软包，丝印比清单写的 1600 mAh 略高。</figcaption></figure>
+      <figure id="g08"><a href="images/s08_led.jpg"><img src="images/s08_led.jpg" alt="WS2812B 灯条"></a>
+        <figcaption><b><span class="tag">08</span>WS2812B 灯条</b>8 灯 + 3P 端子线，剪到壳体长度再焊。</figcaption></figure>
+      <figure id="g09"><a href="images/s09_speaker.jpg"><img src="images/s09_speaker.jpg" alt="壳内喇叭"></a>
+        <figcaption><b><span class="tag">09</span>壳内喇叭</b>2828 4Ω3W 压在后腔，红黑线接功放输出。</figcaption></figure>
+      <figure id="g03"><a href="images/s03_shell.jpg"><img src="images/s03_shell.jpg" alt="合壳俯视"></a>
+        <figcaption><b><span class="tag">03</span>合壳俯视</b>四颗蓝色螺丝锁紧，缝隙控制在 0.5 mm 内。</figcaption></figure>
+    </div>
+
+    <p class="grp">B ／ 主板与焊接</p>
+    <div class="grid">
+      <figure id="g10"><a href="images/s10_pcb.jpg"><img src="images/s10_pcb.jpg" alt="主板背面"></a>
+        <figcaption><b><span class="tag">10</span>主板背面</b>紫色 MAX98357、圆形 INMP441、右上 USB-C 充放电位。</figcaption></figure>
+      <figure id="g06"><a href="images/s06_mcu.jpg"><img src="images/s06_mcu.jpg" alt="主控与接口"></a>
+        <figcaption><b><span class="tag">06</span>主控与接口</b>C3 核心板插排针，底部露出舵机接口排。</figcaption></figure>
+      <figure id="g05"><a href="images/s05_servo.jpg"><img src="images/s05_servo.jpg" alt="舵机与走线"></a>
+        <figcaption><b><span class="tag">05</span>舵机与走线</b>左右两只舵机 + 橙红棕线束，先比长度再收线。</figcaption></figure>
+    </div>
+
+    <p class="grp">C ／ 屏幕与联调</p>
+    <div class="grid">
+      <figure id="g07"><a href="images/s07_oled.jpg"><img src="images/s07_oled.jpg" alt="屏幕装配"></a>
+        <figcaption><b><span class="tag">07</span>屏幕装配</b>屏幕进前面板窗口，四角留 0.5 mm 余量对位。</figcaption></figure>
+      <figure id="g02"><a href="images/s02_boot.jpg"><img src="images/s02_boot.jpg" alt="开机自检"></a>
+        <figcaption><b><span class="tag">02</span>开机自检</b>扫 Wi-Fi + 固件版本 <code>caiyu-c3/2.4.2</code>。</figcaption></figure>
+      <figure id="g01"><a href="images/s01_front.jpg"><img src="images/s01_front.jpg" alt="整机正面"></a>
+        <figcaption><b><span class="tag">01</span>整机正面</b>OLED 做眼睛、蓝色耳朵、四条腿着地。</figcaption></figure>
+    </div>
+
+    <p class="grp">D ／ 电路与物料</p>
+    <div class="grid">
+      <figure class="wide" id="gwire"><a href="circuit/连接框图.png"><img src="circuit/连接框图.png" alt="系统连接框图"></a>
+        <figcaption><b><span class="tag">W</span>系统连接框图</b>电源链、I2S / I²C / PWM 分路整理，非软件导出原图。</figcaption></figure>
+      <figure class="wide" id="gpcb"><a href="images/pcb.jpg"><img src="images/pcb.jpg" alt="PCB 版图预览"></a>
+        <figcaption><b><span class="tag">A</span>PCB 版图预览</b>46.400 mm 板宽，VBAT_IN → 3.3 V LDO → VCC_3.3V。</figcaption></figure>
+      <figure class="wide" id="gpcbraw"><a href="images/pcb_raw.jpg"><img src="images/pcb_raw.jpg" alt="PCB 原图"></a>
+        <figcaption><b><span class="tag">B</span>PCB 原图</b>1920×1360，可放大看走线与丝印。</figcaption></figure>
+      <figure class="wide" id="gbom"><a href="images/bom.jpg"><img src="images/bom.jpg" alt="实物点料标注"></a>
+        <figcaption><b><span class="tag">C</span>实物点料标注</b>早期按 14 项编号，正式下单以物料表为准。</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 问题 -->
+  <section id="issues">
+    <div class="sec-head"><span class="sec-no">03</span><h2>遇到的问题和解决方法</h2><p>5 个卡点 · 现象 → 原因 → 做法</p></div>
+    <div class="issues">
+
+      <article class="issue">
+        <h3><span>🔋</span>电池参数和清单对不上</h3>
+        <dl>
+          <div><dt>现象</dt><dd>清单写 1600 mAh，拆开实物丝印是 3.7V <b>1700mAh</b>。</dd></div>
+          <div><dt>原因</dt><dd>同型号软包不同批次容量有差异，卖家按接近值发货。</dd></div>
+          <div class="fix"><dt>做法</dt><dd>以实物为准更新物料表，续航按 1700 mAh 重算；日志保留差异，避免下届照着清单买错。</dd></div>
+        </dl>
+      </article>
+
+      <article class="issue">
+        <h3><span>🔥</span>I2S 小模块虚焊，声音时有时无</h3>
+        <dl>
+          <div><dt>现象</dt><dd>MAX98357 与 INMP441 初测正常，装壳后轻碰就断音。</dd></div>
+          <div><dt>原因</dt><dd>焊盘密、引脚细，尖头烙铁点焊锡量不足，典型虚焊。</dd></div>
+          <div class="fix"><dt>做法</dt><dd>刀头 + 助焊剂重焊，用镊子逐脚轻拨确认牢固；上电后做「敲击测试」，稳定出声才算过。</dd></div>
+        </dl>
+      </article>
+
+      <article class="issue">
+        <h3><span>🧵</span>线束塞不进壳，合盖压线</h3>
+        <dl>
+          <div><dt>现象</dt><dd>四路舵机 + 屏幕 + 灯带 + 喇叭的线全挤在腔体，上壳压不严。</dd></div>
+          <div><dt>原因</dt><dd>端子线统一 80 mm，比实际需要长，堆在转角处。</dd></div>
+          <div class="fix"><dt>做法</dt><dd>按走向重新分线：舵机走侧壁槽、屏幕走前腔、灯带走尾部；多余长度折 Z 形，合壳前用胶带临时固定。</dd></div>
+        </dl>
+      </article>
+
+      <article class="issue">
+        <h3><span>🖥️</span>屏幕装歪 1 毫米，前脸露黑边</h3>
+        <dl>
+          <div><dt>现象</dt><dd>屏幕装好后左右黑边不对称，肉眼可见。</dd></div>
+          <div><dt>原因</dt><dd>面板窗口比屏幕大 1 mm，螺丝一收紧就把屏幕带偏。</dd></div>
+          <div class="fix"><dt>做法</dt><dd>先松装对位，再对角逐步收紧（每颗半圈轮流），背面贴一小段双面胶定位；验收标准：黑边差 ≤ 0.5 mm。</dd></div>
+        </dl>
+      </article>
+
+      <article class="issue">
+        <h3><span>📦</span>自研工程文件打不开</h3>
+        <dl>
+          <div><dt>现象</dt><dd><code>.epro2</code> 双击没反应——本机没装立创EDA，而中期要交板图。</dd></div>
+          <div><dt>原因</dt><dd>工程包是专用格式（内部是 ZIP：project2.json + IMAGE/*.webp + .epru 日志），没软件无法渲染原理图。</dd></div>
+          <div class="fix"><dt>做法</dt><dd>先按 ZIP 解包取工程自带封面应急出图，再装免费版立创EDA 用「导出图片/PDF」出正式图。教训：交付前先确认对方环境。</dd></div>
+        </dl>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 文件 -->
+  <section id="files">
+    <div class="sec-head"><span class="sec-no">04</span><h2>资料文件</h2><p>原始文件都能点开</p></div>
+    <div class="files">
+      <a href="index.html"><b>首页</b>日志网站（七节完整版）<small>HTML</small></a>
+      <a href="circuit/连接框图.png"><b>图</b>系统连接框图<small>PNG</small></a>
+      <a href="circuit/抖音-菜鱼狗.epro2"><b>工程</b>立创EDA 原始工程（原理图 + PCB）<small>419 KB</small></a>
+      <a href="circuit/原理图说明.md"><b>说明</b>三类电路文件怎么区分、如何导出<small>MD</small></a>
+      <a href="README.md"><b>文档</b>仓库说明与物料清单<small>MD</small></a>
+    </div>
+    <p style="margin:16px 0 0;color:var(--muted);font-size:13.5px">
+      提示：<code>.epro2</code> 需要「立创EDA 专业版」才能打开；其余文件双击即可。
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>实验全记录 · 小菜狗 · 中期创客项目　·　2026-12-12</div>
+    <div><a href="index.html">日志首页</a>　·　<a href="https://effulgent-arithmetic-92fd9c.netlify.app" target="_blank" rel="noopener">在线浏览</a>　·　<a href="https://gitee.com/zaidengxianggangdexue/htmllog-xiaocaigou">仓库</a></div>
+  </div>
+</footer>
+
+<!-- 灯箱 -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="图片查看">
+  <div class="x" id="lbClose" title="关闭（Esc）">×</div>
+  <div class="nav prev" id="lbPrev" title="上一张（←）">‹</div>
+  <div class="nav next" id="lbNext" title="下一张（→）">›</div>
+  <img id="lbImg" src="" alt="">
+  <div class="cap" id="lbCap"></div>
+  <div class="bar"><span id="lbIdx">1 / 14</span><a id="lbRaw" href="#" target="_blank" rel="noopener">在新标签打开原图 ↗</a></div>
+</div>
+
+<script>
+(function () {
+  var imgs = Array.prototype.slice.call(document.querySelectorAll('#gallery figure img'));
+  if (!imgs.length) return;
+  var lb = document.getElementById('lb'), elImg = document.getElementById('lbImg'),
+      elCap = document.getElementById('lbCap'), elIdx = document.getElementById('lbIdx'),
+      elRaw = document.getElementById('lbRaw'), cur = 0;
+  function capOf(im) {
+    var f = im.closest('figure'), c = f && f.querySelector('figcaption');
+    return c ? c.textContent.replace(/\s+/g, ' ').trim() : (im.alt || '');
+  }
+  function show(i) {
+    cur = (i + imgs.length) % imgs.length;
+    elImg.src = imgs[cur].src; elImg.alt = imgs[cur].alt;
+    elCap.textContent = capOf(imgs[cur]);
+    elIdx.textContent = (cur + 1) + ' / ' + imgs.length;
+    elRaw.href = imgs[cur].src;
+    lb.classList.add('on'); document.body.style.overflow = 'hidden';
+  }
+  function hide() { lb.classList.remove('on'); document.body.style.overflow = ''; }
+  imgs.forEach(function (im, i) { im.addEventListener('click', function (e) { e.preventDefault(); show(i); }); });
+  document.getElementById('lbClose').addEventListener('click', hide);
+  document.getElementById('lbPrev').addEventListener('click', function (e) { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', function (e) { e.stopPropagation(); show(cur + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) hide(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('on')) return;
+    if (e.key === 'Escape') hide();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

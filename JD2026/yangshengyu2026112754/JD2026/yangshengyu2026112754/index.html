@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程个人日志 · 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;
+    --card:#fffdfa;
+    --ink:#1e2328;
+    --ink-soft:#5b6670;
+    --faint:#9aa4ad;
+    --line:#e2ddd4;
+    --copper:#b4561f;
+    --copper-soft:#f4e6da;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 460px at 85% -8%, #eee5d9 0%, transparent 62%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:14px;
+    padding:12px clamp(16px,4vw,48px);
+    background:rgba(246,244,240,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .topbar .badge{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.14em;
+    color:#fff;background:var(--ink);
+    padding:3px 9px;border-radius:5px;
+  }
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar .who{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;color:var(--faint);letter-spacing:.04em;
+  }
+
+  /* ===== 首屏 ===== */
+  .wrap{max-width:960px;margin:0 auto;padding:0 clamp(16px,4vw,48px);}
+  .hero{padding:clamp(44px,7vw,84px) clamp(16px,4vw,48px) clamp(24px,3vw,36px);max-width:960px;margin:0 auto;}
+  .kicker{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--copper);margin-bottom:18px;
+  }
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{
+    margin:0 0 14px;
+    font-size:clamp(30px,5vw,50px);
+    line-height:1.16;letter-spacing:-.02em;font-weight:800;
+  }
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:660px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+
+  /* ===== 个人简介 ===== */
+  h2{
+    display:flex;align-items:baseline;gap:12px;
+    font-size:clamp(18px,2.2vw,22px);
+    margin:0 0 16px;letter-spacing:-.01em;
+  }
+  h2 em{
+    font-style:normal;font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.1em;color:var(--copper);
+    border:1px solid var(--copper);border-radius:4px;
+    padding:1px 6px;transform:translateY(-2px);
+  }
+  section{margin-bottom:clamp(32px,4.5vw,52px);scroll-margin-top:80px;}
+
+  .profile{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px 26px;
+  }
+  .facts{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px 22px;margin:0 0 20px;padding:0 0 20px;
+    border-bottom:1px dashed var(--line);
+    list-style:none;
+  }
+  .facts li b{
+    display:block;font-family:ui-monospace,Consolas,monospace;
+    font-size:10.5px;letter-spacing:.14em;color:var(--faint);font-weight:500;margin-bottom:2px;
+  }
+  .facts li span{font-size:15px;}
+  .qa{margin:0;}
+  .qa dt{font-size:15px;font-weight:600;margin-top:14px;}
+  .qa dt:first-child{margin-top:0;}
+  .qa dd{margin:2px 0 0;color:var(--ink-soft);font-size:14.5px;}
+
+  /* ===== 进度 ===== */
+  .progress{
+    display:flex;align-items:center;gap:14px;
+    font-size:13px;color:var(--ink-soft);margin-bottom:20px;
+  }
+  .bar{
+    flex:1;height:6px;border-radius:99px;background:#e8e2d9;overflow:hidden;
+  }
+  .bar i{display:block;height:100%;width:7%;background:linear-gradient(90deg,#c76b26,#b4561f);border-radius:99px;}
+  .progress .num{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--faint);}
+
+  /* ===== 日志目录 ===== */
+  .logs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);}
+  .logs li{border-bottom:1px solid var(--line);}
+  .row{
+    display:grid;
+    grid-template-columns:52px minmax(0,1fr) auto;
+    align-items:center;gap:16px;
+    padding:15px 14px 15px 10px;
+    text-decoration:none;color:inherit;
+    transition:.16s;
+  }
+  .row .no{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:13px;color:#c0b8ac;letter-spacing:.06em;
+  }
+  .row .title{font-size:15.5px;}
+  .row .desc{
+    display:block;font-size:12.5px;color:var(--faint);margin-top:1px;
+  }
+  .row .status{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.08em;color:#c0b8ac;
+    border:1px solid #e6e0d6;border-radius:5px;padding:2px 8px;white-space:nowrap;
+  }
+
+  /* 已完成 */
+  li.done .row{background:var(--card);border-radius:10px;}
+  li.done .row:hover{background:#fff;box-shadow:0 2px 14px rgba(120,80,40,.08);transform:translateX(2px);}
+  li.done .no{color:var(--copper);}
+  li.done .title{font-weight:600;}
+  li.done .desc{color:var(--ink-soft);}
+  li.done .status{color:var(--copper);border-color:var(--copper);background:var(--copper-soft);}
+
+  /* 待补充 */
+  li.todo .row{cursor:default;}
+  li.todo .row:hover .status{border-color:#d8d1c6;}
+
+  .foot{
+    max-width:960px;margin:0 auto;
+    padding:26px clamp(16px,4vw,48px) 56px;
+    border-top:1px solid var(--line);
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;color:var(--faint);letter-spacing:.04em;
+    display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;
+  }
+  @media (max-width:640px){
+    .row{grid-template-columns:40px minmax(0,1fr);gap:10px;}
+    .row .status{grid-column:2;justify-self:start;margin-top:2px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <span class="who">杨胜宇 / 2026112754</span>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Personal Log / 课程个人日志</div>
+  <h1>十四节课，<br>十四件能<span>开合</span>的东西。</h1>
+  <p class="sub">这是《从代码到实物：DIY 半导体设备》的个人日志仓库。每一讲留下记录：做了什么事、踩了哪些坑、最后交出什么实物。</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== 00 个人简介 ===== -->
+  <section id="about">
+    <h2><em>00</em>个人简介</h2>
+    <div class="profile">
+      <ul class="facts">
+        <li><b>NAME</b><span>杨胜宇</span></li>
+        <li><b>STUDENT ID</b><span>2026112754</span></li>
+        <li><b>MAJOR</b><span>大功率半导体科学与工程</span></li>
+        <li><b>SCHOOL</b><span>西南交通大学</span></li>
+      </ul>
+      <dl class="qa">
+        <dt>我是谁</dt>
+        <dd>专业：大功率半导体　·　姓名：杨胜宇</dd>
+        <dt>我为什么选这门课</dt>
+        <dd>选这门课是为了提高自己的动手能力，把课堂上学的知识真正用起来。</dd>
+        <dt>这学期我想造出什么</dt>
+        <dd>这学期我想做出自己的智能小车，从零开始完成一辆能跑、能感知、能控制的小车。</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== 课程日志目录 ===== -->
+  <section id="logs">
+    <h2><em>Logs</em>课程日志</h2>
+    <div class="progress">
+      <div class="bar"><i></i></div>
+      <span class="num">1 / 14 已完成</span>
+    </div>
+
+    <ol class="logs">
+      <li class="done">
+        <a class="row" href="#about">
+          <span class="no">00</span>
+          <span class="title">个人简介<span class="desc">姓名、专业与本学期的目标</span></span>
+          <span class="status">已收录</span>
+        </a>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">01</span>
+          <span class="title">什么是创客<span class="desc">创客、开源硬件与自造文化的入门</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">02</span>
+          <span class="title">Git 项目管理<span class="desc">建仓库、提交与版本回退</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">03</span>
+          <span class="title">3D 设计<span class="desc">建模思路与尺寸标注</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">04</span>
+          <span class="title">3D 打印<span class="desc">切片参数、支撑与装配公差</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">05</span>
+          <span class="title">电子焊接<span class="desc">烙铁温度、焊点与洞洞板走线</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">06</span>
+          <span class="title">C 语言入门<span class="desc">变量、循环、函数与指针</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">07</span>
+          <span class="title">嵌入式计算<span class="desc">GPIO、PWM、ADC 与串口调试</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">08</span>
+          <span class="title">电机项目<span class="desc">舵机、直流电机与驱动电路</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="done">
+        <a class="row" href="09-midterm/index.html">
+          <span class="no">09</span>
+          <span class="title">中期创客项目<span class="desc">ESP32 密码锁机关盒 · 2026.12.12 · 万嘉辉 / 杨胜宇</span></span>
+          <span class="status">已完成 →</span>
+        </a>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">10</span>
+          <span class="title">PCB 设计<span class="desc">原理图、封装与打样</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">11</span>
+          <span class="title">半导体制造工艺讲座和企业参观<span class="desc">工艺链条与产线见闻</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">12</span>
+          <span class="title">激光切割<span class="desc">图形排版、材料与切缝补偿</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+      <li class="todo">
+        <div class="row">
+          <span class="no">13</span>
+          <span class="title">期末创新项目<span class="desc">从选题到成品的完整实现</span></span>
+          <span class="status">待补充</span>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+</div>
+
+<footer class="foot">
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+</body>
+</html>

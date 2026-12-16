@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嵌入式计算 · HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+<h1>从代码到实物：造你所想 · 个人 HTMLLog</h1>
+<p>小纸壳机器人 · 手跟随桌面伙伴（中期创客项目） &nbsp;|&nbsp; 万紫琪（2026112722，半导体1班） &nbsp;|&nbsp; 2026 秋</p>
+<nav class="top"><a href="index.html">首页</a><a href="7.html">中期创客项目</a><a href="11.html">期末创新项目</a><a href="https://gitee.com/wanziqi16/git-test">Git 仓库</a></nav>
+</div></header>
+<main class="wrap">
+<p class="meta">编号 6 · 更新于 2026-12</p>
+<h2>6：嵌入式计算</h2>
+
+<h3>日期</h3><p>2026 年秋季学期</p>
+<h3>要点</h3><p>单片机最小系统、GPIO、中断与通信接口（UART/I2C/SPI）。</p>
+<h3>开发板</h3><p>ESP32-C3 SuperMini（RISC-V，4MB Flash，USB-C）。</p>
+<h3>实验记录</h3>
+<table>
+<tr><th>实验</th><th>用到的外设</th><th>结果</th></tr>
+<tr><td>PWM 舵机</td><td>GPIO + LEDC</td><td>2 路 50Hz PWM 驱动 SG90（500~2500us）</td></tr>
+<tr><td>OLED 显示</td><td>I2C（SCL=GPIO1, SDA=GPIO0）</td><td>自写 SSD1306 驱动，显示表情</td></tr>
+<tr><td>传感器输入</td><td>GPIO 输入</td><td>左右红外 OUT、TTP223 触摸 OUT</td></tr>
+</table>
+<h3>遇到的问题与解决</h3>
+<ul>
+<li>OLED 不亮：确认 3.3V 供电、SCL/SDA 方向，固件自动探测 0x3C/0x3D；</li>
+<li>OLED 的 3.3V 一度只有 1.4V：查出是 18650 模块 3.3V 输出异常，改由开发板 3V3 供电后正常；</li>
+<li>GPIO2 是 strapping 脚，触摸模块接在上面，上电时要避免误触发。</li>
+</ul>
+<h3>代码片段</h3>
+<pre><code>// ---- 手跟随核心（hand_follow.ino 节选）----
+// 两个红外避障模块装在头部左右：哪边看到手，云台就往哪边转
+if (irL &amp;&amp; !irR)      panTgt  += PAN_TURN_LEFT_SIGN * PAN_RATE_DEG_S * dt / 1000.0f;
+else if (irR &amp;&amp; !irL) panTgt  -= PAN_TURN_LEFT_SIGN * PAN_RATE_DEG_S * dt / 1000.0f;
+if (irL &amp;&amp; irR)        tiltTgt  = TILT_LOOK_DEG;   // 手在正前方：抬头“看”手
+
+// 50Hz PWM，500~2500us 对应 0~180°
+uint32_t pulse = 500 + deg * 2000 / 180;
+ledcWrite(PIN_SERVO_PAN,  pulse * 65535 / 20000);</code></pre>
+
+<h3>心得</h3>
+<p>用串口日志和万用表代替猜测，是嵌入式调试最值钱的能力。</p>
+<div class="pager"><span><a href="5.html">← 上一条：电子焊接</a></span><span><a href="index.html">返回首页</a></span><span><a href="7.html">下一条：中期创客项目 →</a></span></div><footer>
+<p>《从代码到实物：造你所想》课程个人 HTMLLog · 2026 秋 &nbsp;|&nbsp; 万紫琪（2026112722，半导体1班）<br>
+项目源码与接线资料：<a href="https://gitee.com/wanziqi16/git-test">https://gitee.com/wanziqi16/git-test</a></p>
+</footer></main></body></html>

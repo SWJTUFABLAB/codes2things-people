@@ -1,0 +1,135 @@
+日期：12.13
+团队介绍：邹乐，李晟睿
+项目介绍：智能感应垃圾桶
+物料清单：垃圾桶一个，esp32-s2 Mini开发板，HC-SR04超声波传感器，SG90舵机
+制作过程：第一阶段：硬件准备
+购买ESP32-S2 Mini、舵机、超声波传感器及连接材料。
+         第二阶段：单独测试
+分别测试超声波测距和舵机旋转，确保两个模块正常工作。
+         第三阶段：程序编写
+使用Arduino IDE编写程序，实现距离检测和自动开盖。
+         第四阶段：结构设计
+使用Fusion 360设计桶身、桶盖和舵机支架，导出STL文件。
+         第五阶段：3D打印和组装
+打印结构件，安装传感器、舵机和开发板。
+         第六阶段：整机调试
+调整检测距离、舵机角度、开盖时间，测试稳定性。
+         第七阶段：开发日志
+将设计图、接线图、程序、测试照片和开发过程整理成HTML页面。
+遇到的问题和解决过程：1，ESP32没有正常连上 解决：检查了端口改过就好了 2，超声波传感器测距不准确 解决：将传感器固定在垃圾桶正面
+成果演示：代码：#include <ESP32Servo.h>
+
+// ========== 引脚定义 ==========
+#define TRIG_PIN 5
+#define ECHO_PIN 6
+#define SERVO_PIN 7
+
+// ========== 参数设置 ==========
+#define DETECT_DISTANCE 20   // 感应距离：20cm
+#define CLOSE_DELAY 3000     // 离开后3秒关闭
+
+#define CLOSED_ANGLE 10      // 桶盖关闭角度
+#define OPEN_ANGLE 90        // 桶盖打开角度
+
+Servo lidServo;
+
+// 当前状态
+bool lidOpen = false;
+
+// 最近一次检测到人的时间
+unsigned long lastDetectedTime = 0;
+
+// 超声波测距
+float getDistance() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(3);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(TRIG_PIN, LOW);
+
+  // 最多等待30毫秒
+  unsigned long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+
+  if (duration == 0) {
+    return -1;
+  }
+
+  float distance = duration * 0.0343 / 2.0;
+
+  return distance;
+}
+
+// 打开垃圾桶
+void openLid() {
+  lidServo.write(OPEN_ANGLE);
+  lidOpen = true;
+
+  Serial.println("垃圾桶已打开！");
+}
+
+// 关闭垃圾桶
+void closeLid() {
+  lidServo.write(CLOSED_ANGLE);
+  lidOpen = false;
+
+  Serial.println("垃圾桶已关闭！");
+}
+
+void setup() {
+
+  Serial.begin(115200);
+
+  // 初始化超声波传感器
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  // 初始化舵机
+  lidServo.setPeriodHertz(50);
+  lidServo.attach(SERVO_PIN, 500, 2400);
+
+  // 初始状态：关闭
+  lidServo.write(CLOSED_ANGLE);
+
+  delay(1000);
+
+  Serial.println("======================");
+  Serial.println("ESP32智能感应垃圾桶");
+  Serial.println("系统启动成功！");
+  Serial.println("======================");
+}
+
+void loop() {
+
+  float distance = getDistance();
+
+  // 打印距离
+  if (distance > 0) {
+    Serial.print("当前距离：");
+    Serial.print(distance);
+    Serial.println(" cm");
+  }
+
+  // 检测到有人靠近
+  if (distance > 0 && distance <= DETECT_DISTANCE) {
+
+    lastDetectedTime = millis();
+
+    // 如果桶盖关闭，则打开
+    if (!lidOpen) {
+      openLid();
+    }
+  }
+
+  // 如果桶盖已经打开
+  if (lidOpen) {
+
+    // 判断是否已经超过关闭等待时间
+    if (millis() - lastDetectedTime >= CLOSE_DELAY) {
+      closeLid();
+    }
+  }
+
+  delay(80);
+}

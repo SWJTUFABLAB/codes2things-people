@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 · 中期创客项目 · 桌面天气与番茄钟摆件</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">从代码到实物 · HTMLLog</a>
+    <nav>
+      <a href="index.html">目录</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>中期创客项目：桌面天气与番茄钟摆件</h1>
+  <p class="meta">曾子聪 · 2026112809 · JD2026 · 更新于 2026-12-09</p>
+
+  <div class="note">
+    <strong>当前状态：</strong>电子部分已完成联调——六页轮播（时钟 / 天气 / 室内 / 状态 / 番茄钟 / 日程待办）、
+    板载 BOOT 键控制番茄钟、手机浏览器网页管理待办；结构部分待实测尺寸后进入 SolidWorks 建模与打印。
+  </div>
+
+  <div class="note">
+    <strong>方案调整：</strong>原计划是"温度驱动舵机翻转标识牌"。联调之后发现两个问题：
+    ① 舵机堵转电流可达 700 mA，直接吃板载 5V 会拉低电压导致主控复位，需要额外外部供电 + 1000 µF 电容；
+    ② 翻转一小时最多触发几次，信息价值低。
+    于是把核心交互换成<b>板载按键 + 番茄钟 + 网页待办</b>：不需要大电流执行机构、不用额外接线，
+    交互频率也高得多。舵机的代码与接线仍保留（第 3.2 节），但已不是主线功能。
+  </div>
+
+  <h2>1. 项目简介</h2>
+  <p>
+    一个放在桌上的小摆件：0.96 寸 OLED 分六页轮播——时钟、室外天气、室内温湿度、系统状态、
+    番茄钟、日程待办。番茄钟用板载 BOOT 键控制（短按开始/暂停/继续，长按 1.2 秒复位），
+    待办清单用手机浏览器访问设备 IP 管理，掉电不丢。
+  </p>
+  <ul>
+    <li>主控：ESP32-C3 SuperMini，WiFi 联网</li>
+    <li>显示：0.96" OLED（SSD1306，128×64，I2C，地址 0x3C）</li>
+    <li>时间：NTP 自动对时（东八区），显示日期、星期、时分</li>
+    <li>室外天气：Open-Meteo 免费接口，10 分钟刷新，失败 60 秒重试</li>
+    <li>室内：DHT22 每 2.5 秒采样</li>
+    <li>番茄钟：25 分钟工作 / 5 分钟短休 / 每 4 轮 15 分钟长休</li>
+    <li>日程待办：内置 WebServer，手机连同一 WiFi 后访问 <code>http://&lt;设备IP&gt;</code> 增删勾选</li>
+  </ul>
+
+  <h2>2. 需求与指标</h2>
+  <table>
+    <tr><th>需求</th><th>指标</th></tr>
+    <tr><td>显示信息</td><td>六页轮播，每 6 秒切换；番茄钟运行/暂停时固定在番茄钟页</td></tr>
+    <tr><td>时间</td><td>联网后 NTP 自动对时，显示日期、星期、时分</td></tr>
+    <tr><td>室外天气</td><td>温度、湿度、天气现象；10 分钟刷新，失败 60 秒重试</td></tr>
+    <tr><td>室内温湿度</td><td>DHT22，2.5 秒采样，读数失败时屏幕提示</td></tr>
+    <tr><td>番茄钟</td><td>工作 25 min / 短休 5 min / 长休 15 min（每 4 轮）；基于 millis() 时间戳</td></tr>
+    <tr><td>按键</td><td>板载 BOOT（GPIO9）：短按开始/暂停/继续；长按 1.2 s 复位本轮</td></tr>
+    <tr><td>日程待办</td><td>最多 8 条，每条 24 字节（约 8 个汉字）；网页增删改；Preferences 掉电保存</td></tr>
+    <tr><td>可靠性</td><td>断网自动重连；刷新按 10 Hz 分时执行，不阻塞网络与计时</td></tr>
+  </table>
+
+  <h2>3. 系统方案与接线</h2>
+  <p>
+    系统由主控、显示、室内传感器、人机交互四部分组成。主控通过 I2C 驱动 OLED，
+    通过单总线读取 DHT22，通过 WiFi 对时与拉取天气，同时跑一个 WebServer 供手机管理待办；
+    板载 BOOT 键作为唯一实体输入。
+  </p>
+
+  <h3>3.1 引脚分配</h3>
+  <table>
+    <tr><th>模块</th><th>模块引脚</th><th>接到 ESP32-C3</th><th>说明</th></tr>
+    <tr><td>OLED SSD1306</td><td>VCC / GND / SDA / SCL</td><td>3V3 / GND / GPIO4 / GPIO5</td><td>I2C，地址 0x3C</td></tr>
+    <tr><td>DHT22</td><td>+ / OUT / −</td><td>3V3 / GPIO6 / GND</td><td>采样间隔 ≥ 2 s</td></tr>
+    <tr><td>板载 BOOT 键</td><td>—</td><td>GPIO9（板载）</td><td>短按/长按复用；上电时别按住</td></tr>
+    <tr><td><s>SG90 舵机</s></td><td>橙 SIG / 红 VCC / 棕 GND</td><td>GPIO7 / 外部 5V / 共地</td><td>保留代码，非主线功能</td></tr>
+  </table>
+  <p>
+    避开 GPIO2/8/9（启动模式与板载灯，BOOT 键本身就在 9）、GPIO18/19（USB）、
+    GPIO20/21（串口）、GPIO12–17（Flash）。
+  </p>
+
+  <h3>3.2 舵机方案的坑（保留记录）</h3>
+  <table>
+    <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+    <tr><td>舵机动作时主控复位</td><td>SG90 堵转电流 700 mA，板载 5V 带不动</td><td>外部 5V 供电 + 共地 + 1000 µF 电容 + 信号串 1 kΩ</td></tr>
+    <tr><td>动作完成后舵机持续发热</td><td>PWM 一直保持，电机持续堵转</td><td>动作后 <code>detach()</code> 断电</td></tr>
+  </table>
+  <p>
+    这套供电方案能用，但为了一个"翻转"动作额外加一路电源，性价比太低，所以把主线功能换成了番茄钟。
+  </p>
+
+  <figure>
+    <img src="images/prototype.jpg" alt="初版联调（含舵机）">
+    <figcaption>图 1 初版联调：OLED、DHT22、SG90 与 ESP32-C3（舵机已降级为非主线功能）</figcaption>
+  </figure>
+
+  <h3>3.3 主控选型：ESP32-S2 Mini → ESP32-C3 SuperMini</h3>
+  <p>
+    最早用的是手边现成的 <b>ESP32-S2 Mini</b>，屏幕能亮、WiFi 能连、NTP 也能跑通：
+  </p>
+  <figure class=portrait>
+    <img src="images/s2-first-try.jpg" alt="ESP32-S2 Mini 初版">
+    <figcaption>图 2 S2 Mini 初版：状态页显示 WiFi 信号 −32 dBm、IP 192.168.43.12、时间 17:28</figcaption>
+  </figure>
+  <p>
+    但接上 OLED 和 DHT22 之后问题来了：<b>3.3V 供电能力不够</b>——外设一多，电压被拉低，
+    屏幕偶尔花屏、主控偶发复位。S2 Mini 的 3V3 引脚只经过一颗小电流的 LDO，带不动多个外设。
+  </p>
+  <p>
+    换成 <b>ESP32-C3 SuperMini</b> 之后：
+  </p>
+  <ul>
+    <li>3V3 供电更稳，同时带 OLED + DHT22 不再掉压；</li>
+    <li>C3 是 RISC-V 单核 160 MHz，对这个规模的应用足够，功耗更低；</li>
+    <li>体积更小（比 S2 Mini 短一截），后面做结构件时更好塞；</li>
+    <li>USB 转串口集成在板上（CH343），烧录不用另接线。</li>
+  </ul>
+  <div class="note">
+    <b>教训：</b>选主控不能只看能不能跑起来，要看<b>供电余量</b>。
+    LDO 的输出电流、外设的峰值电流，要在选型时就算一遍；
+    等做结构件时再换主控，尺寸和孔位全都要重来。
+  </div>
+
+  <h3>3.4 屏幕页面实拍</h3>
+  <p>下面是跑起来之后的三页实拍（ESP32-C3 + OLED + DHT22 直接飞线联调）：</p>
+
+  <figure>
+    <img src="images/page-indoor.jpg" alt="室内温湿度页">
+    <figcaption>图 3 室内温湿度页：20.5 ℃ / 湿度 56%，右侧是 DHT22 模块</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/page-pomodoro.jpg" alt="番茄钟页">
+    <figcaption>图 4 番茄钟页：待开始 25:00，屏幕提示"按 BOOT 开始"</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/page-todo.jpg" alt="日程待办页">
+    <figcaption>图 5 日程待办页：0/0 条，未添加任务时显示"暂无待办"</figcaption>
+  </figure>
+
+  <div class="note">
+    <b>界面设计上的两个取舍：</b>
+    ① 大号数字用 <code>u8g2_font_fub25</code>，一米外也能看清；
+    ② 每页顶部固定一行标题 + 右上角放 WiFi 状态图标，切换页面时位置不变，减少视觉跳动。
+  </div>
+
+  <h2>4. 物料清单</h2>
+  <table>
+    <tr><th>名称</th><th>型号 / 规格</th><th>数量</th><th>备注</th></tr>
+    <tr><td>主控板</td><td>ESP32-C3 SuperMini（CH343，4MB Flash）</td><td>1</td><td>Arduino IDE 开发</td></tr>
+    <tr><td>显示屏</td><td>SSD1306 0.96" 128×64 I2C</td><td>1</td><td>地址 0x3C</td></tr>
+    <tr><td>温湿度传感器</td><td>DHT22（AM2302）模块</td><td>1</td><td>室内测量</td></tr>
+    <tr><td>按键</td><td>板载 BOOT 键</td><td>1</td><td>无需外接</td></tr>
+    <tr><td>杜邦线</td><td>母对母</td><td>若干</td><td>2.54 mm</td></tr>
+    <tr><td>供电</td><td>USB Type-C 5V</td><td>1</td><td>整机电流 &lt; 200 mA</td></tr>
+    <tr><td>（可选）舵机</td><td>SG90 9g</td><td>1</td><td>非主线功能</td></tr>
+  </table>
+
+  <h2>5. 软件设计</h2>
+  <p>
+    程序采用"任务函数 + 时间戳"的非阻塞结构：<code>wifiTask</code>、<code>dhtTask</code>、
+    <code>weatherTask</code>、<code>keyTask</code>、<code>pomoTask</code>、<code>pageTask</code>
+    各自按间隔执行，主循环按 10 Hz 刷新屏幕。中文统一用 <code>drawUTF8()</code> 配合 GB2312 字库。
+  </p>
+
+  <h3>5.1 番茄钟状态机</h3>
+  <p>
+    四个状态：<code>POMO_IDLE</code>、<code>POMO_WORK</code>、<code>POMO_BREAK</code>、<code>POMO_PAUSED</code>。
+    用"结束时刻"而不是"每秒减一"，避免刷新慢导致的累计误差。
+  </p>
+<pre><code>enum PomoState { POMO_IDLE, POMO_WORK, POMO_BREAK, POMO_PAUSED };
+
+uint32_t pomoRemainMs() {
+  if (g_pomoState == POMO_PAUSED) return g_pomoRemain;
+  int32_t d = (int32_t)(g_pomoEnd - millis());
+  return d &gt; 0 ? (uint32_t)d : 0;
+}
+
+void pomoTask() {
+  if (g_pomoState != POMO_WORK &amp;&amp; g_pomoState != POMO_BREAK) return;
+  if (pomoRemainMs() &gt; 0) return;
+
+  if (g_pomoState == POMO_WORK) {          // 工作段结束
+    g_pomoCycle++;
+    bool longBreak = (g_pomoCycle % 4 == 0);
+    g_pomoState = POMO_BREAK;
+    g_pomoEnd   = millis() + (longBreak ? LONG_MS : BREAK_MS);
+  } else {                                  // 休息结束，进入下一轮
+    g_pomoState = POMO_WORK;
+    g_pomoEnd   = millis() + WORK_MS;
+  }
+}</code></pre>
+  <p>
+    <b>为什么用时间戳：</b>屏幕每 100 ms 重绘、WiFi 要维持连接，用 <code>delay()</code> 累加计时
+    会被这些任务拖慢，25 分钟能慢出十几秒；记录"结束时刻"再和 <code>millis()</code> 相减，
+    误差只取决于 <code>millis()</code> 本身的晶振精度。
+  </p>
+
+  <h3>5.2 板载 BOOT 键：短按与长按</h3>
+<pre><code>// 短按：开始 / 暂停 / 继续；长按 1.2 s：复位本轮
+if (down &amp;&amp; !g_pressed) {
+  delay(30);                              // 去抖
+  if (digitalRead(PIN_BTN) == LOW) { g_pressed = true; g_pressAt = millis(); }
+}
+if (!down &amp;&amp; g_pressed) {
+  g_pressed = false;
+  uint32_t held = millis() - g_pressAt;
+  if (held &gt;= 1200) {                     // 长按复位
+    g_pomoState = POMO_IDLE; g_pomoRemain = WORK_MS; g_pomoCycle = 0;
+  } else {                                 // 短按切换
+    togglePomodoro();
+  }
+}</code></pre>
+  <div class="note">
+    <b>一个坑：</b>BOOT 键在 GPIO9 上，<b>上电时按住会进入下载模式</b>，程序不会运行。
+    调试时如果发现"上电没反应"，先确认是不是手压着 BOOT。
+  </div>
+
+  <h3>5.3 网页待办（WebServer + Preferences）</h3>
+  <p>
+    用 <code>WebServer</code> 起了一个小站点，手机连同一 WiFi 后打开设备 IP 即可管理待办；
+    数据用 <code>Preferences</code> 存到 NVS，掉电不丢。
+  </p>
+  <table>
+    <tr><th>路由</th><th>方法</th><th>作用</th></tr>
+    <tr><td><code>/</code></td><td>GET</td><td>待办列表页（勾选、删除、新增表单）</td></tr>
+    <tr><td><code>/add</code></td><td>POST</td><td>新增一条待办</td></tr>
+    <tr><td><code>/toggle</code></td><td>GET</td><td>切换完成状态</td></tr>
+    <tr><td><code>/del</code></td><td>GET</td><td>删除一条</td></tr>
+    <tr><td><code>/pomo</code></td><td>GET</td><td>远程开始/暂停番茄钟</td></tr>
+  </table>
+  <p>
+    容量上限：<code>MAX_TASKS = 8</code>，每条 <code>TASK_LEN = 33</code> 字节（约 8 个汉字）。
+    超长会被截断，这是余量的取舍——NVS 里给每条留固定长度，读写最简单。
+  </p>
+
+  <h3>5.4 天气解析的一个坑</h3>
+  <p>
+    Open-Meteo 返回的 JSON 中，<code>current_units</code> 在前、<code>current</code> 在后，两者含同名字段。
+    用 <code>indexOf</code> 会先命中单位（"°C"、"%"），导致温度恒为 0.0；改用 <code>lastIndexOf</code> 取真实数值。
+  </p>
+<pre><code>float readField(const String&amp; p, const String&amp; key) {
+  int i = p.lastIndexOf(key);        // 跳过 current_units 里的单位
+  if (i &lt; 0) return NAN;
+  int c = p.indexOf(':', i + key.length());
+  if (c &lt; 0) return NAN;
+  int e = c + 1;
+  while (e &lt; (int)p.length()) {
+    char ch = p[e];
+    if ((ch &gt;= '0' &amp;&amp; ch &lt;= '9') || ch == '-' || ch == '+' || ch == '.') e++;
+    else break;
+  }
+  return p.substring(c + 1, e).toFloat();
+}</code></pre>
+
+  <h2>6. 调试记录</h2>
+  <table>
+    <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+    <tr><td>编译报错找不到 U8g2lib.h</td><td>未安装库</td><td>库管理器安装 U8g2</td></tr>
+    <tr><td>编译报错 text section exceeds</td><td>分区表 APP 空间只有 1MB</td><td>分区改为 No OTA（2MB APP/2MB SPIFFS）</td></tr>
+    <tr><td>Failed to verify partition table / invalid magic 0xccdf</td><td>分区表损坏</td><td>全片擦除后重新上传</td></tr>
+    <tr><td>天气恒为 0.0℃ / 0% / code=0</td><td>JSON 单位字段在前，indexOf 命中单位</td><td>改用 lastIndexOf 取 current 数值</td></tr>
+    <tr><td>OLED 中文缺字</td><td>drawStr 不解析 UTF-8；chinese1 字库不全</td><td>统一 drawUTF8 + wqy12 gb2312 字库</td></tr>
+    <tr><td>OLED 不亮</td><td>供电或 I2C 接线问题</td><td>核对 3V3/GND/GPIO4/GPIO5，确认地址 0x3C</td></tr>
+    <tr><td>舵机动作时主控复位</td><td>板载 5V 带载不足</td><td>改外部 5V（现已降级为非主线功能）</td></tr>
+    <tr><td>上电程序不跑</td><td>按住了 BOOT（GPIO9）</td><td>松手重新上电</td></tr>
+    <tr><td>番茄钟比手机慢十几秒</td><td>用 delay 累加，被刷新拖慢</td><td>改为"结束时刻 - millis()"</td></tr>
+    <tr><td>待办重启后丢失</td><td>只存在 RAM</td><td>改用 Preferences 写 NVS</td></tr>
+  </table>
+
+  <p><b>时间线</b></p>
+  <ul>
+    <li>OLED 点亮与 I2C 扫描，跑通 NTP 时钟页</li>
+    <li>接入 Open-Meteo，定位并修复 0.0℃ 解析问题</li>
+    <li>合并 DHT22，室内页读数稳定（约 20.3℃ / 63%）</li>
+    <li>舵机翻转逻辑与外部供电方案（后降级）</li>
+    <li>方案调整：加入番茄钟，改用板载 BOOT 键控制</li>
+    <li>加入网页待办（WebServer + Preferences），页面扩展到 6 页</li>
+  </ul>
+
+  <h2>7. 当前进度与下一步</h2>
+  <table>
+    <tr><th>模块</th><th>状态</th><th>说明</th></tr>
+    <tr><td>显示 / 联网 / 天气</td><td>已完成</td><td>六页轮播正常</td></tr>
+    <tr><td>室内温湿度</td><td>已完成</td><td>DHT22 读数稳定</td></tr>
+    <tr><td>番茄钟 + BOOT 键</td><td>已完成</td><td>短按/长按、四状态切换正常</td></tr>
+    <tr><td>网页待办</td><td>已完成</td><td>增删勾选、掉电保存正常</td></tr>
+    <tr><td>结构建模</td><td>进行中</td><td>待实测尺寸后完成 SolidWorks 五模块</td></tr>
+    <tr><td>结构加工</td><td>未开始</td><td>3D 打印 / 激光切割</td></tr>
+    <tr><td>整机装配</td><td>未开始</td><td>依赖结构件</td></tr>
+  </table>
+
+  <h3>7.1 结构件尺寸（以总装为准）</h3>
+  <p>
+    最终交付的是<b>整机装配体</b>，所以尺寸按总装导出的 STL 实测（包围盒法，单位 mm）：
+  </p>
+  <table>
+    <tr><th>对象</th><th>外形尺寸</th><th>体积</th><th>说明</th></tr>
+    <tr><td><b>整机（总装0101）</b></td><td><b>120 × 70 × 38.1</b></td><td>55.9 cm³</td>
+        <td>装配体，填充率 17.5%——内部大量镂空（主控仓、OLED 位、扬声孔）</td></tr>
+    <tr><td>主底座1（单件）</td><td>80 × 100 × 4</td><td>30.1 cm³</td>
+        <td>填充率 94%，是过程版本；最终以总装为准</td></tr>
+  </table>
+
+  <p>整机设计要点：</p>
+  <ul>
+    <li><b>整机 120（宽）× 70（深）× 38（高）mm</b>，桌面占位比一张 A5 纸还小；</li>
+    <li>OLED 安装面前倾 15°，坐姿平视时不反光；</li>
+    <li>主控仓 24 × 19 mm 在主底座内侧，USB Type-C 开孔留在侧面走线；</li>
+    <li>BOOT 键开孔 Ø6 mm 放在面板右下，单手拇指可按；</li>
+    <li>底座单件 80 × 100 × 4 是早期方案，装配后整机外廓放大到 120 × 70。</li>
+  </ul>
+
+  <div class=note>
+    <b>为什么用 STL 量尺寸写文档：</b>SolidWorks 零件文件里读不出尺寸特征，
+    但导出 STL 后可以用包围盒量出外形、用有符号四面体体积算出真实材料体积。
+    <b>写进日志的数字要能被复核</b>——别人拿同一个 STL 能量出一模一样的值。
+  </div>
+
+  <h3>7.2 零件清单（BOM）</h3>
+  <p>总装由四个 3D 打印件 + 电子模块组成，全部 PLA 打印、0.2 mm 层高：</p>
+  <table>
+    <tr><th>编号</th><th>零件</th><th>数量</th><th>加工方式</th><th>作用</th></tr>
+    <tr><td>01</td><td>主底座</td><td>1</td><td>3D 打印 / PLA</td>
+        <td>承载全部元件，内侧设主控仓与走线孔，侧面留 USB-C 开孔</td></tr>
+    <tr><td>02</td><td>OLED 面板</td><td>1</td><td>3D 打印 / PLA</td>
+        <td>固定 0.96 寸屏，安装面前倾 15°</td></tr>
+    <tr><td>03</td><td>C3 压板</td><td>1</td><td>3D 打印 / PLA</td>
+        <td>压住 ESP32-C3，防止插拔 USB 时模块脱出</td></tr>
+    <tr><td>04</td><td>DHT22 卡扣</td><td>1</td><td>3D 打印 / PLA</td>
+        <td>卡住温湿度模块，并在侧面留出通风口</td></tr>
+  </table>
+
+  <div class="note">
+    <b>两个结构上的小设计：</b>
+    ① <b>C3 压板</b>解决的是"插拔 USB 时会把整块板顶出来"的问题——单靠摩擦力不够，必须机械压住；
+    ② <b>DHT22 卡扣</b>特意留了通风口，否则测到的是外壳内部温度，会比环境温度高 2~3℃。
+  </div>
+
+  <p>待补：<code>03_C3压板</code> 目前还没有独立零件文件（零件库里有 01、02、04，缺 03），
+  下一步补齐后统一按 <code>0X_零件名</code> 命名存档。</p>
+
+  <h3>7.3 打印后的问题：尺寸收缩</h3>
+  <p>第一次打印出来的实物（黄色 PLA）：</p>
+  <figure>
+    <img src="images/print-assembly.jpg" alt="打印件与 OLED 装配">
+    <figcaption>图 6 打印完成的主底座与面板，OLED 已装入，屏显室内温湿度 20.7 ℃ / 55%</figcaption>
+  </figure>
+
+  <div class="note">
+    <b>发现的问题：</b>由于<b>打印机尺寸收缩</b>，打印出来的零件比模型小了一圈，
+    预留的卡槽与仓位<b>不能完整地把所有器件都放进去</b>——器件塞到一半就卡住，
+    强行压会把卡扣压裂。
+  </div>
+
+  <p><b>当前的应对（展示方案）：</b></p>
+  <ul>
+    <li>OLED 面板改为<b>钉在或粘在靠背处</b>，不再依赖卡槽固定；</li>
+    <li>其余模块先飞线连接，保证功能演示不受影响；</li>
+    <li>结构件的配合公差留到下一版再修正。</li>
+  </ul>
+
+  <p><b>下一版的改进方向：</b></p>
+  <table>
+    <tr><th>问题</th><th>原因</th><th>改进</th></tr>
+    <tr><td>零件整体偏小</td><td>PLA 冷却收缩（约 0.3~0.5%）</td>
+        <td>建模时按 1.005 倍放大，或在切片软件里设"尺寸补偿 / XY 补偿"</td></tr>
+    <tr><td>卡槽插不进</td><td>配合间隙按 0.1 mm 设计，实际收缩后变成过盈</td>
+        <td>单边间隙改到 0.25~0.3 mm，或改成螺钉固定</td></tr>
+    <tr><td>孔位偏移</td><td>收缩沿长边累积</td>
+        <td>长尺寸件分成两段打印，或用定位销而非长槽</td></tr>
+  </table>
+
+  <div class="note">
+    <b>这条经验的通用性：</b>FDM 打印不是"模型多大就打多大"。
+    凡是<b>需要装配</b>的件，都必须给收缩和公差留余量；
+    只做外观的件可以不考虑，但一旦涉及"能不能装进去"，就要按最坏情况留。
+  </div>
+
+  <p>下一步计划：</p>
+  <ol>
+    <li>实测 C3、OLED、DHT22 的外形与孔距，更新建模参数</li>
+    <li>完成五模块建模并输出加工文件</li>
+    <li>打印/切割后装配，验证按键手感与屏幕视角</li>
+    <li>连续运行 2 小时，统计番茄钟累计误差与 WiFi 断连次数</li>
+  </ol>
+</main>
+
+<footer>
+  <div class="wrap">第 7 周 · 中期创客项目 · HTMLLog</div>
+</footer>
+
+</body>
+</html>

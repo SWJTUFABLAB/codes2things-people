@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 3D 设计 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="用 Python 参数化脚本完成桌宠四个结构件的建模：尺寸推导、装配关系、公差与四次改版。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="4.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 03</p>
+    <h1>3D 设计</h1>
+    <p class="lede">我没有在 CAD 里点鼠标，而是写了一段脚本：改几个数字，四个零件和它们的装配体就重新生成一遍。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-30 — 2026-12-08</dd></div>
+      <div><dt>工具</dt><dd>Python（参数化建模脚本）· 切片软件预览</dd></div>
+      <div><dt>成果</dt><dd>4 个打印件 + 1 个装配体</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>为什么用脚本建模</h2>
+    <p>
+      这台桌宠的结构件只有四个：底座、头壳、转盘、压框。数量少，按理说在图形界面里画最快。
+      但它有两个特点让我最后选了写脚本：
+    </p>
+    <ul>
+      <li><strong>尺寸互相牵制</strong>：屏幕是 40×40 的 PCB，头壳内腔要比它大；内腔一大，头壳外廓就变宽；
+        头壳一变重，底座和转盘又得跟着加厚。牵一发动全身。</li>
+      <li><strong>一定会改很多次</strong>：屏幕换成另一批货、电池多出 2 mm、舵机耳朵位置偏一点，都要重新出件。</li>
+    </ul>
+    <p>
+      脚本的好处是这些尺寸全在文件开头集中定义，改一个变量，四个件和装配图一起更新，
+      而且每次改了什么在 Git 里一目了然。代价是要先把几何关系想清楚——这恰好是这门课想训练的部分。
+    </p>
+
+<pre><code><span class="c"># make_stl.py 顶部：所有尺寸集中在这里（单位 mm）</span>
+BASE_W, BASE_D, BASE_H = <span class="n">92</span>, <span class="n">80</span>, <span class="n">34</span>      <span class="c"># 底座外形</span>
+SERVO_POCKET = (<span class="n">23.4</span>, <span class="n">12.4</span>)          <span class="c"># SG90 机身 + 0.9 余量</span>
+HEAD_W, HEAD_D, HEAD_H = <span class="n">82</span>, <span class="n">82</span>, <span class="n">52</span>   <span class="c"># 头壳外形</span>
+SCREEN_WINDOW_R = <span class="n">18</span>                    <span class="c"># 屏窗 Ø36</span></code></pre>
+
+    <h2>四个零件与它们的尺寸</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>最终版零件表（导出 STL 的实际数值）</caption>
+        <thead>
+          <tr><th>零件</th><th>外形尺寸</th><th>实体体积</th><th>作用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>base.stl</code></td><td>92 × 80 × 34</td><td class="num">74 cm³</td><td>电池仓 + 舵机坑 + 开关/充电口方孔</td></tr>
+          <tr><td><code>head.stl</code></td><td>82 × 82 × 52</td><td class="num">65 cm³</td><td>屏幕内腔 + Ø36 屏窗 + 背面走线开口</td></tr>
+          <tr><td><code>turntable.stl</code></td><td>Ø72 × 4.5</td><td class="num">18 cm³</td><td>过渡件：下接舵机盘，上接头壳</td></tr>
+          <tr><td><code>frame.stl</code></td><td>Ø40.5 × 3</td><td class="num">1.4 cm³</td><td>压框，从背面把屏幕边缘压住</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="assets/img/pet-parts.png" alt="四个零件的三视图与尺寸标注：底座、头壳、转盘、压框">
+      <figcaption><b>图 3-1</b> 四个打印件的正视与侧视尺寸。整机高约 120 mm，头壳 82 mm 见方，底座 92 × 80 mm。</figcaption>
+    </figure>
+
+    <h2>先想装配，再画零件</h2>
+    <p>
+      第一版我犯的错是从零件开始画：先把头壳画得好看，再去考虑怎么和底座连起来。
+      结果两个件各自都成立，凑在一起差 6 mm。第二版改成了<strong>从上往下推</strong>：
+    </p>
+    <ol>
+      <li>先定眼睛的位置：屏窗中心必须和头壳中心重合，屏幕可视区 Ø32.5，屏窗给到 Ø36，留 3.5 mm 遮挡余量。</li>
+      <li>再定头壳内腔：40×40 的屏幕 PCB + 两侧各 8 mm 走线空间 → 内腔 76×76。</li>
+      <li>头壳外廓：内腔 + 两侧 3 mm 壁厚 = 82 mm。壁厚不能再薄，否则 PETG 打印出来一捏就凹。</li>
+      <li>转盘：必须小于头壳对角线的一半，否则转头时会撞底座；定 Ø72。</li>
+      <li>底座：转盘 Ø72，四周留出 10 mm，得到 92 × 80；高度由电池（18650 直径 18 + 保护板）倒推为 34。</li>
+    </ol>
+    <p>顺序反过来，每个尺寸都有上游依据，改的时候也知道会牵连到谁。</p>
+
+    <figure>
+      <img src="assets/img/pet-assembly.png" alt="装配结构图：头壳、转盘、SG90 舵机、底座自下而上的爆炸示意，标注 120 mm 总高">
+      <figcaption><b>图 3-2</b> 装配关系：头壳（82×82×52）→ 转盘（Ø72×4.5）→ SG90 → 底座（92×80×34）。四层，胶接为主。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/img/pet-sketch.png" alt="结构草图：正视图与侧视图，标注屏幕窗口、舵机位置与底座尺寸">
+      <figcaption><b>图 3-3</b> 建模前的正视图与侧视图草图。先用手绘把“谁挡住谁”画清楚，再写脚本，返工少一半。</figcaption>
+    </figure>
+
+    <h2>四次改版</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>版本</th><th>改了什么</th><th>为什么改</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>v1</td><td>头壳内腔 70×70，M3 螺丝柱连接</td><td>屏幕 PCB 对角线 56 mm，但加上 FPC 排线弯折半径就装不进去</td></tr>
+          <tr><td>v2</td><td>内腔加到 76×76，螺丝柱改成外置耳片</td><td>耳片让外廓涨到 96 mm，头重脚轻，转起来像要倒</td></tr>
+          <tr><td>v3</td><td>去掉螺丝柱，全部改胶接；去掉俯仰轴</td><td>M3 柱会让内腔缩回 70 以下；俯仰轴的轴承座同样吃掉内腔</td></tr>
+          <tr><td>v4</td><td>加压框、改背面走线开口、舵机坑加 0.9 mm 余量</td><td>屏幕只靠双面胶会翘边；排线从侧面出会磨断；不同批次 SG90 机身有 0.5 mm 差异</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="fig-grid">
+      <figure>
+        <img src="assets/img/pet-view-side.png" alt="侧视图：头壳与底座的高度关系">
+        <figcaption><b>侧视</b> 总高 ≈120 mm，重心在底座中心偏后。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/pet-view-top.png" alt="俯视图：头壳、转盘与底座在同一轴线上的相对位置">
+        <figcaption><b>俯视</b> 三层同心，转盘直径决定了转头时不撞底座。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/pet-view-cut.png" alt="剖视图：屏幕台阶、舵机坑与电池仓的内部关系">
+        <figcaption><b>剖视</b> 屏幕贴在 z=4 的台阶面上，舵机坑在底座正中。</figcaption>
+      </figure>
+    </figure>
+
+    <h2>公差：图纸和实物之间的那道缝</h2>
+    <p>
+      设计里最反直觉的一点是：<strong>模型上正好等于实物尺寸的配合，打出来一定装不进</strong>。
+      FDM 的挤出宽度、材料收缩、以及喷头拐角的圆弧，都会让孔变小、轴变大。我按下面的经验值留的余量：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>配合</th><th>模型值</th><th>实物值</th><th>余量</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>舵机坑（宽 × 深）</td><td>23.4 × 12.4</td><td>SG90 机身 22.5 × 11.5</td><td>+0.9 mm</td></tr>
+          <tr><td>屏窗直径</td><td>Ø36</td><td>屏幕玻璃外径 Ø35</td><td>+1 mm</td></tr>
+          <tr><td>头壳内腔</td><td>76 × 76</td><td>屏幕 PCB 40 × 40</td><td>单边 18 mm（走线用）</td></tr>
+          <tr><td>电池仓净空</td><td>66 × 21 × 30</td><td>18650 带保护板 ≈ 67 × 19</td><td>需实测，会长 2–3 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <p><strong>返工风险最高的是两处</strong>：屏幕装不进、电池放不下。这两件事都不是“稍微修一下”能解决的，
+      只能重新打一件。所以正式打印前我先把屏幕和电池用卡尺量了一遍，而不是相信商品页的标称尺寸。</p>
+    </div>
+
+    <h2>心得</h2>
+    <p>
+      三维设计真正难的不是造型，是<strong>把“装配”提前到“建模”之前想清楚</strong>。
+      我前两版的所有返工，本质上都是“零件很好，关系不对”。
+    </p>
+    <p>
+      第二个心得是关于“放弃”。设计文档里写的是双自由度云台，有俯仰、有点头，演示效果更好。
+      但 82 mm 的头壳里放不下第二根轴——这不是能力问题，是几何问题。
+      把俯仰砍掉之后，剩下的水平转动反而做得更细：缓动、限位、走线都打磨过。
+      <em>功能少一个，完成度高一层。</em>
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="2.html"><span>上一章</span><strong>2 Git 项目管理</strong></a>
+    <a class="next" href="4.html"><span>下一章</span><strong>4 3D 打印</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

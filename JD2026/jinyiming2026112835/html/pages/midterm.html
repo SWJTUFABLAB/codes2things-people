@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中期创客项目：桌宠 DeskPet · 桌宠 DeskPet</title>
+<meta name="description" content="ESP32-C3 桌面桌宠：姿态感知、屏幕表情与触摸交互，含接线、固件、调试记录与演示。">
+<meta name="author" content="靳一鸣">
+<meta property="og:title" content="中期创客项目：桌宠 DeskPet · 桌宠 DeskPet">
+<meta property="og:description" content="ESP32-C3 桌面桌宠：姿态感知、屏幕表情与触摸交互，含接线、固件、调试记录与演示。">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">JYM</span>
+      <span class="brand-text">
+        <span class="brand-name">桌宠 DeskPet</span>
+        <span class="brand-sub">中期项目 · 2026</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/midterm.html" aria-current="page">完整项目</a>
+      <a href="../pages/about.html">关于我</a>
+      <a href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="../index.html">首页</a><span class="sep">/</span><span>中期项目</span></div>
+    <h1 class="display">桌宠 DeskPet</h1>
+    <p class="lead">一块 0.96 英寸的 OLED 屏幕，两颗会眨的眼睛，一颗六轴传感器。它知道你把它拿起来了，也知道你在晃它。</p>
+    <div class="meta-row">
+      <span class="chip accent">中期项目 · 团队</span>
+      <span class="chip">ESP32-C3</span>
+      <span class="chip">2026.11</span>
+      <span class="chip">v3.1</span>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="article-grid">
+      <div class="prose">
+        <h2>创意：桌面上应该有个会回应你的东西</h2>
+        <p>这个项目的出发点很小：桌面上放一个不需要屏幕、不需要手机、也不用说话的小东西，你碰它一下、晃它一下、把它拿起来，它就用屏幕上的表情回应你。</p>
+        <p>它不承担任何"功能"，只提供情绪价值。也正因为没有功能指标，设计重点全部落在<strong>反馈是否自然</strong>上：反应要快，动作要像活的，放在桌上不突兀。</p>
+
+        <h3>设计目标</h3>
+        <ul>
+          <li><strong>看得懂</strong>：用两只眼睛表达待机、好奇、惊讶、眩晕、开心等状态。</li>
+          <li><strong>有反应</strong>：拿起、放下、摇晃、左右倾斜、触摸，都有对应的表情和动作。</li>
+          <li><strong>不打扰</strong>：这个版本没有安装音频模块，放在桌上完全静音。</li>
+          <li><strong>能复现</strong>：接线、固件、烧录步骤写清楚，别人拿到包就能复刻。</li>
+        </ul>
+
+        <h2>系统方案</h2>
+        <p>主控选 ESP32-C3：RISC-V 内核、自带 WiFi/BLE、GPIO 够用，而且是单核，代码逻辑简单。显示用 SSD1306 OLED，姿态用 MPU6050，触摸用 TTP223。原方案里还有一路 MAX98357A 数字功放加小喇叭，但这次实机没有安装，所以当前版本只输出屏幕表情，不发声。</p>
+        <figure>
+          <img src="../assets/img/deskpet-wiring.svg" alt="桌宠接线框图：ESP32-C3 通过 I2C 连接 OLED 与 MPU6050，GPIO7 接触摸；音频模块标注为未安装">
+          <figcaption>接线框图。OLED 与 MPU6050 共用一条 I2C 总线（400 kHz），触摸占独立引脚；音频模块本次实机未安装，图中以虚线标出。</figcaption>
+        </figure>
+
+        <h3>接线表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模块</th><th>模块引脚</th><th>ESP32-C3</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="4">OLED SSD1306</td><td>VCC</td><td>3V3</td><td rowspan="4">I2C 地址 0x3C，128×64</td></tr>
+              <tr><td>GND</td><td>GND</td></tr>
+              <tr><td>SDA</td><td>GPIO5</td></tr>
+              <tr><td>SCL</td><td>GPIO6</td></tr>
+              <tr><td rowspan="4">MPU6050</td><td>VCC</td><td>3V3</td><td rowspan="4">I2C 地址 0x68，与 OLED 共总线</td></tr>
+              <tr><td>GND</td><td>GND</td></tr>
+              <tr><td>SDA</td><td>GPIO5</td></tr>
+              <tr><td>SCL</td><td>GPIO6</td></tr>
+              <tr><td rowspan="3">TTP223</td><td>VCC</td><td>3V3</td><td rowspan="3">OUT 高电平有效，8 ms 软件去抖</td></tr>
+              <tr><td>GND</td><td>GND</td></tr>
+              <tr><td>OUT</td><td>GPIO7</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">音频模块（MAX98357A + 8 Ω 喇叭，I2S 接 GPIO0 / GPIO1 / GPIO3）在本次实机中没有安装，当前版本不发声；固件源码里保留的音频播放代码未启用。</div>
+        <div class="note">GPIO4 在旧版本里接了模拟麦克风，这一版关闭了该功能（<code>ENABLE_ANALOG_MIC 0</code>），避免悬空引脚引入噪声误触发。</div>
+
+        <h3>硬件清单</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>器件</th><th>数量</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td>ESP32-C3-DevKitM-1</td><td>1</td><td>主控，4 MB Flash</td></tr>
+              <tr><td>SSD1306 OLED 0.96"</td><td>1</td><td>表情显示，128×64，I2C</td></tr>
+              <tr><td>MPU6050</td><td>1</td><td>加速度 + 陀螺仪，姿态检测</td></tr>
+              <tr><td>TTP223</td><td>1</td><td>电容触摸按键</td></tr>
+              <tr><td>MAX98357A</td><td>0</td><td>原方案功放，本次实机未安装</td></tr>
+              <tr><td>8 Ω 小喇叭</td><td>0</td><td>原方案发声单元，本次实机未安装</td></tr>
+              <tr><td>面包板 / 杜邦线</td><td>若干</td><td>原型搭建</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>软件：事件驱动 + 表情状态机</h2>
+        <p>固件基于 Arduino 框架，主循环里做三件事：读传感器、判断事件、更新表情。表情层用一个轻量的 RoboEyes 管理器，把"事件"翻译成眼睛的动作。源码里还保留了非阻塞音频播放器（PetVoicePlayer），但实机没有接功放和喇叭，这一版没有启用音频。</p>
+        <p>姿态检测拆成三条独立规则，互不干扰：</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>事件</th><th>判据</th><th>参数</th><th>反应</th></tr></thead>
+            <tbody>
+              <tr><td>拿起</td><td>合加速度明显小于 1g（近似失重）</td><td>&lt; 4.2，持续 420 ms</td><td>惊讶表情</td></tr>
+              <tr><td>放下</td><td>合加速度恢复到接近 1g 以上</td><td>&gt; 9.2</td><td>回到待机</td></tr>
+              <tr><td>摇晃</td><td>角速度或加速度突变，短窗口内累计命中</td><td>6.80 rad/s / Δa 5.50，窗口 560 ms，命中 ≥ 10</td><td>眩晕表情，冷却 1.4 s</td></tr>
+              <tr><td>倾斜</td><td>atan2 计算左右倾角，带迟滞</td><td>14° 触发 / 8° 复位</td><td>双眼持续跟随方向</td></tr>
+              <tr><td>触摸</td><td>TTP223 上升沿</td><td>8 ms 去抖</td><td>触摸反应</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-head"><span>src/main.cpp · 姿态检测节选</span><span>cpp</span></div>
+<pre><code>const float accelMagnitude = sqrtf(accelX*accelX + accelY*accelY + accelZ*accelZ);
+const float gyroMagnitude  = sqrtf(gyroX*gyroX + gyroY*gyroY + gyroZ*gyroZ);
+
+// 拿起：失重持续 420 ms 才确认，避免误触
+if (!isLifted &amp;&amp; accelMagnitude &lt; liftAccelThreshold) {
+  if (!liftCandidate) { liftCandidate = true; liftCandidateStart = now; }
+  else if (now - liftCandidateStart &gt;= liftConfirmTime) {
+    isLifted = true;
+    roboEyesManager.isLifted();
+  }
+}
+
+// 摇晃：角速度或加速度突变，窗口内累计命中
+if (gyroMagnitude &gt; shakeGyroThreshold || accelDelta &gt; shakeAccelDeltaThreshold) {
+  if (shakeHits &lt; 20) shakeHits++;
+}
+if (shakeHits &gt;= 10 &amp;&amp; now - lastShakeTime &gt; shakeCooldown) {
+  lastShakeTime = now; shakeHits = 0;
+  roboEyesManager.isShaken();
+}
+
+// 倾斜：把实际角度交给表情层，每帧跟随
+float yz = sqrtf(accelY*accelY + accelZ*accelZ);
+float signedTiltAngle = atan2f(accelX, yz) * 180.0f / PI;
+roboEyesManager.updateTiltFollow(signedTiltAngle, tiltSide);</code></pre>
+
+        <h2>制作过程</h2>
+        <ol class="steps">
+          <li><h4>找参考，定交互</h4><p>先看开源桌宠项目怎么做表情和姿态，确定"拿起 / 摇晃 / 倾斜 / 触摸"四种交互，砍掉语音识别等复杂功能。</p></li>
+          <li><h4>选型</h4><p>按"便宜、好买、有现成驱动"三个标准选：C3、SSD1306、MPU6050、TTP223；原方案的音频模块这次没有装。</p></li>
+          <li><h4>接线与自检</h4><p>先只接 OLED，跑 I2C 扫描确认 0x3C；再接 MPU6050 确认 0x68；最后接触摸。每加一个模块单独验证。</p></li>
+          <li><h4>表情系统</h4><p>基于 RoboEyes 做二次封装：待机眨眼、惊讶睁大、眩晕转圈、跟随倾斜。所有表情都是参数化的，方便调。</p></li>
+          <li><h4>音频（未实装）</h4><p>原固件准备了 17 段 WAV 音效（默认音量 0.15），但这次实机没有安装功放和喇叭，音频未启用，作为后续扩展保留。</p></li>
+          <li><h4>调参</h4><p>拿着板子反复拿起、摇晃、倾斜，记录误触发和漏触发，逐轮修正阈值和确认时间。</p></li>
+          <li><h4>打包</h4><p>写烧录说明、整理接线表、导出完整镜像，让别人拿到包就能复刻。</p></li>
+        </ol>
+
+        <h2>调试记录</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>I2C 扫不到设备</td><td>接线松动 / 地址不对 / 没共地</td><td>先跑扫描，再逐个排查；OLED 0x3C、MPU 0x68</td></tr>
+              <tr><td>桌面轻微震动就"眩晕"</td><td>摇晃阈值太低、窗口太短</td><td>阈值提到 6.80 rad/s，窗口 560 ms，要求命中 10 次</td></tr>
+              <tr><td>拿起没反应</td><td>失重瞬间太短</td><td>加速度阈值 4.2，并要求持续 420 ms</td></tr>
+              <tr><td>倾斜时眼睛方向反了</td><td>加速度坐标方向与屏幕坐标不一致</td><td>用 <code>TILT_DIRECTION_SIGN</code> 翻转符号</td></tr>
+              <tr><td>无缘无故触发</td><td>GPIO4 麦克风引脚悬空</td><td>关闭模拟麦克风功能</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>成果演示</h2>
+        <p>功能上，它已经能做到：待机眨眼、拿起惊讶、放下恢复、摇晃眩晕、左右倾斜跟随、触摸回应。当前版本没有安装音频模块，所有反馈都来自屏幕表情，不发声。</p>
+        <div class="video-card">
+          <span class="play" aria-hidden="true">▶</span>
+          <div>
+            <h4>桌宠实机演示</h4>
+            <p>拍摄于桌面环境，展示拿起、摇晃、倾斜与触摸的屏幕表情反应。</p>
+            <p style="margin-top:8px"><a class="btn btn-primary" href="https://xhslink.com/o/4CYiY5lFny" target="_blank" rel="noopener">在小红书观看 ↗</a></p>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:12px">短视频平台的分享链接可能过期；若无法打开，可在仓库 Issue 里留言，我会补传。</p>
+
+        <h2>团队</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>角色</th><th>成员</th><th>负责内容</th></tr></thead>
+            <tbody>
+              <tr><td>队长</td><td>曾荻杰</td><td>软件、3D 打印（外壳与结构件）</td></tr>
+              <tr><td>成员</td><td>靳一鸣</td><td>硬件选型与接线、固件调试、文档</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>复盘</h2>
+        <h3>做得好的</h3>
+        <ul>
+          <li>模块化验证：每接一个器件先单独跑通，出问题能快速定位。</li>
+          <li>阈值全部写成常量，调参时只改一处，不散落在逻辑里。</li>
+          <li>把接线、烧录、参数整理成文档，复刻成本低。</li>
+        </ul>
+        <h3>不足与改进</h3>
+        <ul>
+          <li><strong>没有外壳。</strong>现在还是"板子 + 屏幕"的状态，下一步用 3D 打印做一个能固定屏幕的壳，并给后续的音频模块留出位置。</li>
+          <li><strong>供电靠 USB。</strong>想换成锂电池 + 充电管理，做成真正能放在桌上的形态。</li>
+          <li><strong>交互还比较单一。</strong>后续可以加麦克风做音量反应，或加 WiFi 做天气 / 番茄钟。</li>
+          <li><strong>参数依赖个体。</strong>不同批次的 MPU6050 零偏不一样，最好加开机自校准。</li>
+        </ul>
+
+        <h2>开源与授权</h2>
+        <div class="note warn">
+          固件基于一个 <strong>MIT 协议</strong> 的开源桌宠项目二次开发，源码可再分发。项目内的 17 段音效仅授权用于个人测试，<strong>没有对外再分发授权</strong>，因此本仓库不包含音频文件与含音频的完整固件镜像，只保留源码与接线说明；并且本次实机并未安装音频模块，当前版本不发声。
+        </div>
+
+        <h3>仓库文件</h3>
+        <ul>
+          <li><code>projects/deskpet/src/</code>：主程序、表情管理、音频播放代码（未启用）</li>
+          <li><code>projects/deskpet/platformio.ini</code>：构建配置</li>
+          <li><code>projects/deskpet/README.md</code>：接线、构建与烧录步骤</li>
+        </ul>
+        <p><a class="btn btn-ghost" href="../../projects/deskpet/README.md">查看项目说明 →</a></p>
+      </div>
+
+      <aside class="side">
+        <div class="side-card">
+          <h4>项目卡片</h4>
+          <dl class="kv" style="grid-template-columns:70px 1fr">
+            <dt>时间</dt><dd>2026.11</dd>
+            <dt>形式</dt><dd>团队</dd>
+            <dt>主控</dt><dd>ESP32-C3</dd>
+            <dt>交互</dt><dd>姿态 + 触摸</dd>
+            <dt>输出</dt><dd>OLED 表情（无音频）</dd>
+          </dl>
+        </div>
+        <div class="side-card">
+          <h4>关键参数</h4>
+          <ul>
+            <li>摇晃：6.80 rad/s · 命中 10 次</li>
+            <li>拿起：&lt; 4.2 · 420 ms</li>
+            <li>倾斜：14° 触发 / 8° 复位</li>
+            <li>音频：未安装（不发声）</li>
+          </ul>
+        </div>
+        <div class="side-card">
+          <h4>继续看</h4>
+          <ul>
+            <li><a href="../index.html">← 返回项目首页</a></li>
+            <li><a href="../pages/about.html">关于我</a></li>
+            <li><a href="../../projects/deskpet/README.md">硬件与接线说明</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark">JYM</span>
+          <span class="brand-text">
+            <span class="brand-name">桌宠 DeskPet</span>
+            <span class="brand-sub">中期项目 · 2026</span>
+          </span>
+        </a>
+        <p>创客实践课程中期项目：一台只会用屏幕表情回应你的桌面小设备。源码、接线与调试记录都在这里。</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>项目</h4>
+          <ul>
+            <li><a href="../index.html">项目首页</a></li>
+            <li><a href="../pages/midterm.html">完整记录</a></li>
+            <li><a href="../../projects/deskpet/README.md">硬件与接线</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>更多</h4>
+          <ul>
+            <li><a href="../pages/about.html">关于我</a></li>
+            <li><a href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee 仓库</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> 靳一鸣 · 集成电路科学与工程</span>
+      <span>中期创客项目 · 非商业用途</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 电机项目 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="SG90 舵机项目：PWM 控制原理、供电与共地、抖动排查、软件限位，以及三种电机的选型对比。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="9.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 08</p>
+    <h1>电机项目</h1>
+    <p class="lede">一块 SG90 只有三根线，但它同时是电机、减速箱、位置传感器和闭环控制器。这一章从“写个角度”讲到“为什么不抖”。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-24 — 2026-12-01</dd></div>
+      <div><dt>器件</dt><dd>SG90 ×2 · MT3608 · TP4056 · 18650 ×2</dd></div>
+      <div><dt>工具</dt><dd>示波器 · 万用表 · 可调电源</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>舵机为什么“知道”自己在哪</h2>
+    <p>
+      拆开 SG90 会看到四样东西：一个直流电机、一组塑料齿轮减速、一个电位器、和一块小电路板。
+      电位器与输出轴同轴，输出电压随角度线性变化——这就是它的位置反馈。
+    </p>
+    <p>
+      控制逻辑是一个很朴素的闭环：把输入脉冲的宽度翻译成目标电压，与电位器的实际电压比较，
+      差值决定 H 桥往哪个方向转、转多快；差值为零就停。所以舵机不是一个“马达”，
+      它是一个<strong>带反馈的角位置伺服系统</strong>。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>SG90 的关键参数（实测与手册对照）</caption>
+        <thead>
+          <tr><th>项目</th><th>手册值</th><th>实测 / 实际使用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>工作电压</td><td>4.8 – 6.0 V</td><td>5.0 V（MT3608 输出，实测 4.98 V）</td></tr>
+          <tr><td>堵转扭矩</td><td>1.6 kg·cm @ 4.8 V</td><td>头壳 + 屏幕约 90 g，重心偏前，够用</td></tr>
+          <tr><td>空载电流 / 堵转电流</td><td>≈ 100 mA / ≈ 700 mA</td><td>两只同时启动时峰值接近 1 A</td></tr>
+          <tr><td>控制信号</td><td>50 Hz PWM，0.5–2.4 ms</td><td><code>attach(pin, 500, 2400)</code></td></tr>
+          <tr><td>有效角度</td><td>180°</td><td>机械限位约 175°，软件限位取 ±80°</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>一行代码背后的三件事</h2>
+
+<pre><code>servoPan.setPeriodHertz(50);          <span class="c">// 1. 周期 20 ms</span>
+servoPan.attach(PIN_SERVO_PAN, 500, 2400); <span class="c">// 2. 把 0–180° 映射到 500–2400 µs</span>
+servoPan.write(45);                   <span class="c">// 3. 写入角度</span></code></pre>
+
+    <ul>
+      <li><strong>周期必须是 50 Hz</strong>：舵机内部按 20 ms 一个周期解码脉宽，太快或太慢都会判成无效信号，表现为“乱转”或“不动”。</li>
+      <li><strong>脉宽范围要标定</strong>：不同批次的 SG90 端点差 50–100 µs。用默认 500–2400 时，写 0° 和 180° 会听到齿轮顶到限位的声音——那是在堵转，电流很大。</li>
+      <li><strong>write() 是“给目标”，不是“给电压”</strong>：舵机自己会朝目标转，转动速度由负载和内部死区决定。</li>
+    </ul>
+
+    <h3>软件限位：比机械限位更早一步</h3>
+
+<pre><code><span class="k">int</span> panServoAngle(<span class="k">float</span> a) {
+  a = constrain(a, -80.0f, 80.0f);       <span class="c">// 先夹住逻辑角度</span>
+  <span class="k">return</span> (<span class="k">int</span>)(90 + a * (170.0f / 180.0f)); <span class="c">// 再映射到 5–175°</span>
+}</code></pre>
+
+    <p>
+      为什么留 5° 余量？因为头壳转到极限时会撞到底座，撞的那一下齿轮会“咔”一声。
+      这种撞击短期看不出来，几十次之后齿轮间隙变大，回中就偏了。<em>限位不是保护舵机，是保护精度。</em>
+    </p>
+
+    <h2>供电：一个被低估的坑</h2>
+    <p>
+      一开始我把舵机的 5V 直接接在开发板的 5V 引脚上（USB 供电）。结果每次转头，屏幕就闪一下，
+      偶尔还会重启。万用表一量：静止 5.0 V，舵机启动瞬间掉到 3.9 V。
+    </p>
+    <p>三个原因叠在一起：</p>
+    <ul>
+      <li>USB 口的 500 mA 限额，两只舵机启动电流接近 1 A；</li>
+      <li>杜邦线 0.2 mm² 的线径，1 A 下有明显压降；</li>
+      <li>电机是感性负载，换向时会产生反向尖峰。</li>
+    </ul>
+    <p>
+      最后改成独立供电：两节 18650 并联 → TP4056（充电与过放保护）→ 船型开关 → MT3608 升压到 5.0 V，
+      舵机端并 1000 µF 电解电容。屏幕闪和重启同时消失。
+    </p>
+
+    <div class="warn">
+      <p><strong>共地是必须的</strong>：舵机和主控用两路电源时，信号线的 GND 必须连在一起，
+      否则 PWM 没有参考电平，舵机会随机乱跳。我第一次分开供电时忘了接地，舵机像抽风一样左右甩。</p>
+    </div>
+
+    <h2>抖动排查：四个层次</h2>
+    <p>“舵机抖”是最容易误判的故障，因为它可能来自四个完全不同的地方。我的排查顺序是从电源往上查：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>层次</th><th>表现</th><th>验证方法</th><th>处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>电源</td><td>一转头就抖，屏幕同步闪</td><td>示波器看 5V 母线纹波</td><td>加 1000 µF 电容、换粗线、独立供电</td></tr>
+          <tr><td>信号</td><td>静止时高频微抖</td><td>逻辑分析仪看脉宽是否稳定</td><td>避开中断频繁的引脚；PWM 用硬件定时器</td></tr>
+          <tr><td>机械</td><td>转到某个角度才响</td><td>断电手动转，感受是否有卡点</td><td>扩大舵机坑 0.9 mm、去掉干涉的筋</td></tr>
+          <tr><td>控制</td><td>到位后来回小幅修正</td><td>打印目标角与当前角</td><td>加死区；缓动系数别太小</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      我遇到的是第一种和第四种叠加：电源纹波让舵机误判位置，缓动系数又给得太小（0.03），
+      导致它一直在“追”目标。把系数调到 0.12、加上电容之后，抖动消失。
+    </p>
+
+    <h2>为什么最后只做了一个轴</h2>
+    <p>
+      “电机项目”这一节原本要做二自由度云台：水平转头 + 俯仰点头。我做了，但装不进 82 mm 的头壳——
+      俯仰轴的轴承座会吃掉内腔，屏幕就放不下；换成更小的 623ZZ 轴承，舵机扭矩又不够抬升 90 g 的头。
+    </p>
+    <p>
+      所以中期项目最终是<strong>单轴水平转动</strong>，固件里保留了 <code>tiltTarget</code> 与 <code>tiltCur</code> 的完整逻辑，
+      等第 13 章的期末版本换更大的头壳再启用。这不是放弃，是排期。
+    </p>
+
+    <h2>三种电机的对比</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>类型</th><th>控制方式</th><th>优点</th><th>缺点</th><th>适合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>舵机（SG90）</td><td>PWM 给角度</td><td>自带闭环、接线简单、成本低</td><td>角度有限、有齿轮间隙</td><td>云台、关节、指针</td></tr>
+          <tr><td>直流减速电机</td><td>PWM 给占空比 + 编码器</td><td>可以连续转、扭矩大</td><td>必须自己做闭环，代码量翻倍</td><td>轮子、传送</td></tr>
+          <tr><td>步进电机（28BYJ-48）</td><td>脉冲数给步数</td><td>开环定位准、无累积误差</td><td>低速、需要驱动器、发热</td><td>精确角度、3D 打印机</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      选 SG90 的理由很单纯：这台机器只需要“朝某个方向看”，不需要连续旋转，也不需要多高的绝对精度。
+      用步进是杀鸡用牛刀，用直流减速电机则是自找麻烦。
+    </p>
+
+    <h2>心得</h2>
+    <p>
+      电机是这门课里第一个“会动的东西”，也是最能把错误放大给我看的东西：代码里一个系数写错，
+      机械上就是一个撞墙的动作；电源少一个电容，屏幕上就是一次闪烁。
+    </p>
+    <p>
+      我原来以为“控制”是写代码的事，现在知道它至少一半在电和机械上。三根线的舵机教会我的，
+      比一整章控制理论都多。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="7.html"><span>上一章</span><strong>7 嵌入式计算</strong></a>
+    <a class="next" href="9.html"><span>下一章</span><strong>9 中期创客项目</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

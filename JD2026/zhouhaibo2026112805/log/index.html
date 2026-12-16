@@ -1,0 +1,395 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音乐可视化氛围灯 · 制作日志</title>
+<style>
+body{max-width:860px;margin:0 auto;padding:24px;font:16px/1.75 system-ui;color:#1f2328}
+h1{font-size:27px;margin-bottom:4px}
+h2{margin-top:38px;border-left:5px solid #3a7;padding-left:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid #dcdcdc;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}
+.tag{display:inline-block;background:#eaf3ff;border-radius:4px;padding:1px 7px;font-size:12px;margin-right:4px}
+.problem{background:#fffbe6;border-left:4px solid #e8b100;padding:8px 14px;margin:12px 0}
+.ok{background:#eef8f0;border-left:4px solid #3a7;padding:8px 14px;margin:12px 0}
+code{background:#f2f4f6;padding:1px 5px;border-radius:3px;font-size:14px}
+</style></head><body>
+
+<h1>音乐可视化氛围灯</h1>
+<p><span class="tag">单人项目</span><span class="tag">ESP32-S2</span>
+<span class="tag">WS2812 16×16</span><span class="tag">3D打印 + 激光切割</span></p>
+
+<h2>1. 目标与需求</h2>
+<p>麦克风实时频谱驱动 16×16 WS2812 灯阵；按键切换三种灯效（频谱 / 呼吸 / 固定色）；
+手机连设备热点可控制亮度与模式；结构为 3D 打印底座 + 3mm 亚克力激光切割灯箱。
+<b>离线可完整演示</b>是硬性约束（教室网络不可靠）。</p>
+
+<h2>2. 分工与排期</h2>
+<p>独立完成。三条线推进：硬件与固件 / 结构设计与加工 / 文档与演示。
+第 10 周第 2 天为<b>功能冻结点</b>，之后只修 bug 不加功能。</p>
+<table>
+<tr><th>日期</th><th>任务</th><th>结果</th></tr>
+<tr><td>9-1</td><td>建仓库、写 BOM、定需求</td><td>首个 commit</td></tr>
+<tr><td>9-2</td><td>面包板：灯阵点亮 + 麦克风出数</td><td>串口有数据</td></tr>
+<tr><td>9-3</td><td>FFT 柱状显示跑通</td><td>拍手灯会跳</td></tr>
+<tr><td>9-4</td><td>标定 dB 窗口 + 三模式 + 限流</td><td>断电重启稳定</td></tr>
+<tr><td>9-5</td><td>提交结构模型，开始打印</td><td>打印进队</td></tr>
+<tr><td>9-6</td><td>Web 控制（AP + 网页）</td><td>手机可调</td></tr>
+<tr><td>10-1</td><td>激光切割 + 试装配</td><td>结构可组装</td></tr>
+<tr><td>10-2</td><td>功能冻结 / 整机装配</td><td>独立上电运行</td></tr>
+<tr><td>10-5</td><td>录演示视频 + 补全日志</td><td>素材齐</td></tr>
+<tr><td>10-6</td><td>演示演练 ×3</td><td>3 分钟内讲完</td></tr>
+</table>
+
+<h2>3. BOM</h2>
+<table>
+<tr><th>器件</th><th>规格</th><th>来源</th><th>状态</th></tr>
+<tr><td>主控</td><td>ESP32-S2</td><td>已发放</td><td>✅</td></tr>
+<tr><td>灯阵</td><td>WS2812B 16×16</td><td>已发放</td><td>✅</td></tr>
+<tr><td>麦克风</td><td>INMP441（I2S）</td><td>已发放</td><td>⏳待确认</td></tr>
+<tr><td>电源</td><td>5V/3A + DC 座</td><td>自购</td><td>⏳</td></tr>
+<tr><td>结构</td><td>3mm 亚克力 + M3 铜柱</td><td>自购</td><td>⏳</td></tr>
+</table>
+
+<h2>4. 关键设计参数</h2>
+<p>对数分频 16 段边界（512 点 FFT @16kHz）：<br>
+<code>1,2,3,4,5,7,9,13,18,25,35,49,68,95,132,184,256</code></p>
+<p>电源限流 <code>2.5A</code>，亮度上限 110；灯阵独立 5V 供电并与主控共地；数据线串 330Ω。</p>
+
+<h2>5. 踩过的坑</h2>
+<div class="problem"><b>问题：</b>示例位，之后每天追加一条。<br>
+<b>原因：</b>…<br><b>解决：</b>…<br><b>教训：</b>…</div>
+
+<h2>6. 结构设计</h2>
+<p>底座 120×120×24，壁厚 2.4，立柱 ⌀8 高 18（M3 孔 ⌀3.2）；
+亚克力灯罩 113.2mm 见方；卡槽宽 = 实测板厚 + 0.1。</p>
+
+<h2>7. 演示方案与保底</h2>
+<div class="ok"><b>演示顺序：</b>拍手 → 放音乐 → 按键切 3 模式 → 手机改亮度 → 最后才讲 FFT / 打印 / 切割。</div>
+<p><b>保底：</b>① 按键固定灯效 ② 上电默认进频谱模式 ③ 手机存 30 秒录屏 ④ 备用数据线与电源。</p>
+<h2>设计变更记录：外壳从"灯箱"改为"3D 打印一体壳"</h2>
+
+<h3>1. 尺寸重定（原方案全部作废）</h3>
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>项目</th><th>原设计</th><th>实际/新方案</th><th>原因</th></tr>
+  <tr><td>灯阵</td><td>按 120×120 规划</td><td><b>实测 160×160mm</b></td><td>购买件与预估不一致</td></tr>
+  <tr><td>底座</td><td>120×120</td><td>作废</td><td>装不下灯阵</td></tr>
+  <tr><td>亚克力面板</td><td>113×113</td><td>作废 → 改为 172×172</td><td>尺寸过小，无法覆盖开口</td></tr>
+  <tr><td>外壳</td><td>角码 + 亚克力灯箱</td><td><b>3D 打印一体件</b></td><td>角码无法组成正方形，且亚克力来不及重切</td></tr>
+</table>
+
+<h3>2. 新外壳参数</h3>
+<ul>
+  <li>整体：<b>176 × 176 × 18 mm</b>，四角 R4</li>
+  <li>底板 3mm，侧壁 6mm，<b>内腔 164 × 164 mm，深 15mm</b></li>
+  <li>底板中心开 <b>16mm 走线孔</b>（三根灯线穿出，兼作散热口）</li>
+  <li>灯阵 160mm 装入 164mm 内腔，四周各留 2mm 余量</li>
+  <li>前盖：<b>172 × 172 × 2mm 乳白亚克力</b>，R4 圆角，泡棉双面胶固定（不用胶水，便于返修）</li>
+  <li>备件：同时切了一块直角版作备用</li>
+</ul>
+
+<h3>3. 结构取舍说明</h3>
+<p>外壳只容纳灯阵，ESP32-S2 与电源母座固定在壳外背面。原因：① 内腔被灯阵占满，无剩余空间；② 模式切换按键即板上 GPIO0（BOOT 键），封入壳内将无法操作；③ 调试期需反复烧录与查看串口。</p>
+<p>正面全封闭设计，灯阵到亚克力间距约 13mm，满足扩散要求；走线孔留空不塞满，兼顾散热。</p>
+
+<h2>调试记录与踩坑</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr>
+    <td><b>灯全灭 / 按键无反应 / 画面卡死</b></td>
+    <td><code>SIM_MODE=0</code> 且未接麦克风时，<code>i2s_read(..., portMAX_DELAY)</code> 永久阻塞，主循环卡死</td>
+    <td>置 <code>SIM_MODE=1</code> 仿真模式验证硬件链路</td>
+  </tr>
+  <tr>
+    <td>灯不亮（供电正常时）</td>
+    <td>只给灯阵接 5V、板子未供电</td>
+    <td>USB 与灯阵电源必须同时接</td>
+  </tr>
+  <tr>
+    <td>数据线信号不稳</td>
+    <td>原串接电阻损坏</td>
+    <td>跳过电阻直连，短距离可用</td>
+  </tr>
+</table>
+
+<h3>接线最终确认</h3>
+<ul>
+  <li>LED 数据：<b>GPIO16</b>（GPIO18/21 为 USB 专用，不可用）</li>
+  <li>I2S 麦克风 INMP441：SCK=4，WS=6，SD=8，VDD=3V3，<b>L/R 必须接 GND</b></li>
+  <li>按键：GPIO0（板上 BOOT，INPUT_PULLUP）</li>
+  <li>灯阵：红=5V，绿=DIN，白=GND，接 <b>DIN 组</b>；须与板子共地</li>
+  <li>数据线接头：绞接 + 电工胶带（吃到两侧线皮各 2cm）+ 扎带卸力，不焊接</li>
+</ul>
+
+<h3>代码状态</h3>
+<ul>
+  <li>当前 <code>SIM_MODE = 1</code>：无需麦克风即可产生频谱动画，按键可切 4 模式，已实测通过</li>
+  <li>四处关键修改：<code>LED_PIN 16</code>、<code>mode</code> 初值 2、按键 <code>% 4</code>、<code>mode==3</code> 全灭</li>
+  <li>亮度：<code>BRIGHT_MAX 110</code>，<code>PSU_MA 2500</code>（FastLED 功耗限制）</li>
+  <li><b>待标定</b>：<code>NOISE_DB 44</code> / <code>FULL_DB 72</code> 需接真麦克风后按现场读数调整</li>
+</ul>
+
+<h3>下一步</h3>
+<ol>
+  <li>接 INMP441，<code>SIM_MODE</code> 改回 0，串口观察频段值标定阈值</li>
+  <li>外壳打印完成后装盒（分三次通电验证：贴灯阵后 / 穿线后 / 合盖前）</li>
+  <li>更新日志并 git 提交</li>
+</ol>
+
+<hr>
+<h2>阶段二：软件重构与麦克风方案终止</h2>
+
+<h3>1. 重构原因</h3>
+<p>原程序在麦克风分支存在阻塞式读取，导致主循环卡死，按键与画面同时失效；且频段标定依赖人工调阈值，现场不可控。因此整体重写为单文件结构，重点解决稳定性与可演示性。</p >
+
+<h3>2. 新程序结构</h3>
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>模块</th><th>实现方式</th><th>作用</th></tr>
+  <tr><td>矩阵映射 <code>XY()</code></td><td>蛇形走线 + 翻转开关</td><td>二维坐标到灯珠序号，方向可调</td></tr>
+  <tr><td>频段分析</td><td><b>逐频点 DFT（Goertzel 算法）</b>，16 个对数分布频段</td><td>等价于 FFT 的幅频分析，不依赖第三方 FFT 库</td></tr>
+  <tr><td>自动增益</td><td>每频段独立跟踪峰值并缓慢回落</td><td><b>免人工标定</b>，弱信号也能起柱</td></tr>
+  <tr><td>信号源</td><td>仿真合成器 / I2S 麦克风（可切换）</td><td>演示与实物两套，互不干扰</td></tr>
+  <tr><td>显示层</td><td>频谱 / 呼吸 / 固定色 / 熄灭</td><td>按键 GPIO0 循环切换</td></tr>
+  <tr><td>无线控制</td><td>AP + Web 页面 + JSON 接口</td><td>手机调亮度、模式、颜色</td></tr>
+</table>
+
+<h3>3. 稳定性改造（关键）</h3>
+<ul>
+  <li><code>i2s_read</code> 由 <code>portMAX_DELAY</code> 改为 <b>20ms 超时</b>——彻底消除主循环卡死</li>
+  <li>连续 2 秒无音频数据时<b>自动回退仿真信号</b>——演示永不黑屏</li>
+  <li>全局亮度上限 <code>BRIGHT_MAX 110</code>，并用 FastLED 限流 <code>PSU_MA 2500</code>，防止电源被拉垮导致重启</li>
+</ul>
+
+<h3>4. 显示效果升级</h3>
+<ul>
+  <li><b>峰值帽</b>：柱顶保留白点并随重力下落，呈现专业频谱的手感</li>
+  <li><b>仿真合成器</b>：低频加权 + 随机鼓点 + 整体起伏 + 噪声底，比正弦波更接近真实音乐</li>
+  <li><b>开机动画</b>：上电时由中心向外扩散一圈，作为演示开场</li>
+</ul>
+
+<h3>5. 麦克风方案终止说明</h3>
+<p>INMP441 数字麦克风完成了完整的设计与代码实现，但<b>硬件联调未能通过</b>，在演示期限前终止，转为仿真信号源方案。</p >
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>尝试</th><th>结果</th></tr>
+  <tr><td>按 I2S 标准接法接线（SCK=4 / WS=6 / SD=8 / L/R=GND）</td><td>无音频数据</td></tr>
+  <tr><td>修复 <code>i2s_read</code> 阻塞导致的卡死</td><td>卡死解决，但仍无数据</td></tr>
+  <tr><td>串口监视器建立连接以读取实时数值</td><td>无法连接，缺少观测手段</td></tr>
+  <tr><td>写入独立测试程序，用灯阵显示原始音量</td><td>全零，判定信号未进入</td></tr>
+  <tr><td>交换 SCK/WS、切换左右声道（L/R）</td><td>仍无有效数据</td></tr>
+  <tr><td>排查 USB 线与开发板端口识别</td><td>确认烧录通路正常，排除线路故障</td></tr>
+</table>
+<p><b>结论</b>：软件侧采集与分析链路完整保留在代码中（<code>micInit()</code>、<code>goertzel()</code>），问题定位在传感器侧供电/焊接或通道配置，受时间限制未继续追查。<b>取舍理由</b>：麦克风为加分项，不能以牺牲主功能稳定性为代价。</p >
+
+<h3>6. 已知限制</h3>
+<ul>
+  <li>频谱为仿真信号，不随环境声音变化</li>
+  <li>外壳只容纳灯阵，开发板与电源母座外置（按键 GPIO0 需外露可操作）</li>
+  <li>数据线接头为绞接 + 绝缘胶带，长期使用存在氧化松动风险，故障表现为闪烁</li>
+</ul>
+
+<h3>7. 后续改进</h3>
+<ol>
+  <li>更换确认焊接良好的 INMP441 模块，直接用串口读数验证，再接入主程序</li>
+  <li>数据线改用焊接或端子连接，提升长期可靠性</li>
+  <li>增加光敏电阻实现环境亮度自适应（当前 <code>autoBright()</code> 为固定值）</li>
+</ol>
+<hr>
+<h2>阶段三：麦克风问题反转，并成功解决</h2>
+<p>上节记录终止麦克风方案后，又做了一次定位，最终成功接入。此处更正上节结论。</p >
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>排查步骤</th><th>结果</th></tr>
+  <tr><td>移除 L/R 悬空问题，与 GND 并接</td><td>无改善</td></tr>
+  <tr><td>万用表验证：VDD 电压 3.3V、各线通断、SCK/WS 电平翻转</td><td>全部正常</td></tr>
+  <tr><td>放弃串口监视，改用灯阵自检（红/紫/绿三色状态机）</td><td>确认程序可运行，但数据流为空</td></tr>
+  <tr><td><b>改用新标准 I2S 驱动（i2s_std / i2s_channel_read）替代旧版 i2s 驱动</b></td><td><b>一次通过，成功采集到音频</b></td></tr>
+</table>
+
+<p><b>根本原因</b>：旧版 <code>driver/i2s.h</code> 驱动在本项目所用核心版本上不工作，而且静默失效：不报错、不崩溃，只是采样值恒为 0。表现和“接线错误”一模一样，导致前面大量时间花在硬件上。</p >
+
+<p><b>教训</b>：当“接线全通、供电正常、引脚正确”但数据恒为零时，应优先怀疑驱动或软件栈版本，而不是继续拆线。这一次的判断顺序错了，绕了远路。</p >
+
+<p><b>结果</b>：频谱随音乐实时跳动，麦克风采集链路完整可用；旧驱动代码保留在历史提交中作为对比。</p >
+<hr>
+<h2>阶段四：整机装配与结构取舍</h2>
+
+<h3>1. 外壳打印</h3>
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>参数</th><th>值</th><th>依据</th></tr>
+  <tr><td>外形</td><td>176 × 176 × 18 mm</td><td>容纳 160 灯阵并给亚克力留 2mm 压边</td></tr>
+  <tr><td>内腔</td><td>164 × 164 mm</td><td>灯阵 160，四周各留 2mm 装配余量</td></tr>
+  <tr><td>底板 / 侧壁</td><td>3mm / 6mm</td><td>底板承托灯阵，侧壁形成 15mm 深腔体</td></tr>
+  <tr><td>中心孔</td><td>Ø16 mm</td><td>三根灯线穿出，兼作散热通道</td></tr>
+  <tr><td>圆角</td><td>R4</td><td>防止亚克力尖角应力集中开裂</td></tr>
+  <tr><td>打印参数</td><td>层高 0.2 / 填充 20% / 墙 3 圈 / <b>无支撑，关闭 brim</b></td><td>开口朝上的无悬空结构，无需支撑</td></tr>
+</table>
+
+<h3>2. 关键结构取舍</h3>
+<p><b>开发板与电源母座外置</b>，不放入壳内。三个理由：</p>
+<ol>
+  <li><b>散热</b>：灯阵满亮时整机功耗接近 12W，全封闭塑料腔体会积热，主控与电源外露可直接对流散热</li>
+  <li><b>可操作性</b>：模式切换按键即板上 GPIO0（BOOT 键），封入壳内则无法操作</li>
+  <li><b>可维护性</b>：烧录程序、插拔 USB、调整接线都在壳外完成，无需拆机</li>
+</ol>
+
+<p><b>麦克风采用手持方式</b>，不固定在壳体上。理由：手持可将麦克风直接对准声源，信噪比明显优于固定在壳内；壳体内部为封闭腔体，收音会衰减。</p>
+
+<h3>3. 装配步骤（分三次通电验证）</h3>
+<ol>
+  <li>灯阵贴入内腔底板 → <b>通电确认画面正常</b></li>
+  <li>灯阵导线经中心孔穿至背面，开发板与电源母座固定于背面 → <b>再次通电确认</b></li>
+  <li>正面覆盖亚克力柔光板 → <b>第三次通电，确认亮度与均匀度</b></li>
+</ol>
+
+<h3>4. 机械可靠性处理</h3>
+<ul>
+  <li><b>数据线接头</b>：绞接 + 电工胶带（胶带吃到两侧线皮各 2cm），不焊接；外层加扎带做应力释放，避免拉力直接作用于接头</li>
+  <li><b>手持麦克风</b>：线缆在开发板一端用胶带固定，使拉力由固定点承担，不作用于排针；麦克风端线束同样固定，弯折点落在胶带外侧而非焊点</li>
+  <li><b>亚克力固定</b>：四条边满贴泡棉双面胶，<b>不使用胶水</b>，保证可拆性以便返修</li>
+</ul>
+
+<h3>5. 演示流程</h3>
+<ol>
+  <li>上电 → 中心扩散开机动画</li>
+  <li>手机播放音乐，手持麦克风对准音箱 → 频谱柱实时响应</li>
+  <li>短按 BOOT：频谱 / 呼吸 / 固定色 / 熄灭</li>
+  <li>手机连热点 <code>MusicLight</code> → <code>192.168.4.1</code> 调节亮度与模式</li>
+  <li>讲解：频段分析（逐频点 DFT）、自动增益、峰值保持、硬件结构与走线</li>
+</ol>
+
+<style>
+.pitfalls{max-width:900px;margin:32px auto;padding:20px 24px;background:#fff;color:#222;border:1px solid #e5e5e5;border-radius:10px;font-family:system-ui,'Microsoft YaHei',sans-serif;line-height:1.7;}
+.pitfalls h2{margin:0 0 6px;font-size:20px;color:#111;}
+.pitfalls p{margin:0 0 16px;color:#666;font-size:14px;}
+.pitfalls table{width:100%;border-collapse:collapse;font-size:14px;}
+.pitfalls th,.pitfalls td{padding:8px 10px;border:1px solid #ddd;text-align:left;vertical-align:top;}
+.pitfalls th{background:#f5f6f8;}
+.pitfalls code{background:#f2f3f5;padding:1px 4px;border-radius:3px;font-size:13px;}
+</style>
+<section class="pitfalls">
+  <h2>踩过的坑（排障记录）</h2>
+  <p>以下每条都是真实发生过的故障与最终结论，可作为排障过程佐证。</p>
+  <table>
+    <thead>
+      <tr><th style="width:20%">坑</th><th style="width:32%">现象</th><th>结论 / 教训</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>旧 I2S 驱动静默失效</b></td>
+        <td>接线全通、3.3V 正常、引脚电平正确，但采样值恒为 0，不报错也不崩溃</td>
+        <td><b>根因</b>：ESP32 Arduino Core 3.x 下旧 <code>driver/i2s.h</code> 不可用。换 <code>i2s_std</code> 后一次通过。<b>教训</b>：全通但恒零，先怀疑驱动版本。</td>
+      </tr>
+      <tr>
+        <td><b>串口监视器连不上</b></td>
+        <td>能烧录，但 monitor 显示 not connected</td>
+        <td>改用灯阵做状态机替代串口观测：红 → 紫 → 绿 → 蓝 分别代表不同阶段。</td>
+      </tr>
+      <tr>
+        <td><b>Arduino IDE 粘贴丢换行</b></td>
+        <td><code>#if X</code> 与代码合并、注释与函数头合并、括号丢失、文件被截断</td>
+        <td>大段粘贴后必须 Ctrl+F 搜关键函数名，核对文件完整性。</td>
+      </tr>
+      <tr>
+        <td><b>WS2812 会锁存</b></td>
+        <td>拔电后灯还亮，容易误判“板子在跑”</td>
+        <td>判断程序是否运行要看<b>画面是否变化</b>，不能看灯亮不亮。</td>
+      </tr>
+      <tr>
+        <td><b>portMAX_DELAY 阻塞</b></td>
+        <td>无麦克风时 i2s_read 永久阻塞，主循环卡死、按键失效</td>
+        <td>一律改用 <code>pdMS_TO_TICKS(20)</code> 超时。</td>
+      </tr>
+      <tr>
+        <td><b>网页取色器失效</b></td>
+        <td>亮度可调，颜色不可调</td>
+        <td><code>&lt;input type="color"&gt;</code> 返回值带 <code>#</code>，URL 锚点被截断。改为预设色按钮（纯十六进制），另加长按 BOOT 换色。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<style>
+.stage5{max-width:900px;margin:32px auto;padding:20px 24px;background:#fff;color:#222;border:1px solid #e5e5e5;border-radius:10px;font-family:system-ui,'Microsoft YaHei',sans-serif;line-height:1.7;}
+.stage5 h2{margin:0 0 6px;font-size:20px;color:#111;}
+.stage5 h3{margin:18px 0 6px;font-size:16px;color:#111;}
+.stage5 ul{margin:0;padding-left:22px;}
+.stage5 li{margin:4px 0;}
+.stage5 code{background:#f2f3f5;padding:1px 4px;border-radius:3px;font-size:13px;}
+.stage5 .ok{color:#1a7f37;font-weight:700;}
+</style>
+<section class="stage5">
+  <h2>阶段五：亚克力安装与最终通电验证</h2>
+  <p>日期：<b>2026-__-__</b></p>
+
+  <h3>1. 前盖与灯阵安装</h3>
+  <ul>
+    <li>前盖：<b>172×172×2mm 乳白亚克力（R4）</b>，与 176 外沿、164 内腔构成尺寸链，四周各搭 4mm 壁厚承托。</li>
+    <li>固定：四边泡棉双面胶定位 + 外沿三圈胶带加固，<b>不点胶水，可拆</b>。</li>
+    <li>灯阵抬升：亚克力（172）大于灯阵（160）无法紧贴，二次打磨费时且误差难矫正；改用失败角码废料作垫块（四角 + 中偏右，共 5 处）垫高调平，缩小灯阵到柔光板间距。</li>
+    <li>柔光：保留出厂保护膜作为次级扩散层，降低直视眩光；需要更亮时可随时揭除。</li>
+  </ul>
+
+  <h3>2. 最终通电验证（5 项全过）</h3>
+  <ul>
+    <li><span class="ok">✔</span> 开机动画：蓝光自中心向外扩散</li>
+    <li><span class="ok">✔</span> 短按 BOOT：频谱 / 呼吸 / 固定色 / 熄灭 四模式循环</li>
+    <li><span class="ok">✔</span> 模式 0 拍手：真麦克风采集，柱子明显跳动</li>
+    <li><span class="ok">✔</span> 热点 <code>MusicLight</code> / <code>12345678</code>，网页拖动亮度实时生效</li>
+    <li><span class="ok">✔</span> 长按 BOOT 0.6s：切换配色</li>
+  </ul>
+
+  <h3>3. 已知小瑕疵</h3>
+  <ul>
+    <li>底边漏光已遮盖，不影响演示。</li>
+  </ul>
+
+  <h3>4. 结论</h3>
+  <p>3D 打印一体壳 + 乳白亚克力柔光板 + 16×16 WS2812B + INMP441 I2S 麦克风，<b>可现场演示</b>。</p>
+</section>
+
+</body></html>
+<h3>关键参数</h3>
+<table>
+<tr><th>项</th><th>值</th><th>依据</th></tr>
+<tr><td>卡槽宽度</td><td>2.8mm</td><td>亚克力实测厚 2.7 + 0.1 公差</td></tr>
+<tr><td>立柱孔径</td><td>2.8mm</td><td>适配 M3 自攻螺纹</td></tr>
+<tr><td>电源限流</td><td>2.5A</td><td>5V/3A 适配器留 20% 余量</td></tr>
+</table>
+<h3>6. 颜色调节方案的演变</h3>
+
+<p>颜色调节经历了三次改动，记录如下。</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr><th>阶段</th><th>方案</th><th>结果 / 问题</th></tr>
+  <tr>
+    <td>初版</td>
+    <td>网页内置取色器 <code>&lt;input type="color"&gt;</code>，任意选色</td>
+    <td>亮度与模式可调，<b>颜色调节无反应</b></td>
+  </tr>
+  <tr>
+    <td>定位</td>
+    <td>检查前端请求</td>
+    <td>取色器返回 <code>#FF0000</code> 这类带井号的字符串；<b>浏览器会把 <code>#</code> 之后的内容当作 URL 锚点，根本不发送给服务器</b>，服务端收到的参数为空</td>
+  </tr>
+  <tr>
+    <td>修正思路一</td>
+    <td>前端去掉井号后再发送</td>
+    <td>可行，但依赖前端字符串处理，其余入口若再传带井号值仍会失效</td>
+  </tr>
+  <tr>
+    <td><b>最终方案</b></td>
+    <td><b>取消自由取色，改为 8 个预设色按钮</b>（红 / 绿 / 蓝 / 紫 / 青 / 橙 / 粉 / 白），按钮直接发送纯十六进制值</td>
+    <td>彻底绕开 URL 锚点问题；同时<b>长按 BOOT 键 0.6 秒循环切换同一组预设色</b>，不依赖手机也能换色</td>
+  </tr>
+</table>
+
+<p><b>为何不做自由取色</b>：预设色在演示时更可控，不会出现选到接近黑或过暗的颜色导致“灯看起来没亮”的尴尬；同时减少了前后端参数格式的耦合。</p>
+
+<p><b>交互设计</b>：</p>
+<ul>
+  <li><b>短按 BOOT</b>：切换 4 种显示模式（频谱 / 呼吸 / 固定色 / 熄灭）</li>
+  <li><b>长按 BOOT（0.6 秒）</b>：切换配色主题</li>
+  <li><b>网页端</b>：亮度滑块 + 模式按钮 + 颜色按钮</li>
+</ul>
+
+<p><b>注意</b>：颜色仅在“固定色”与“呼吸”模式下可见；频谱模式使用按高度渐变的彩虹配色（底部绿 → 顶部红），不受预设色影响。</p>
+

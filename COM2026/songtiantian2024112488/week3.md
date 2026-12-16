@@ -1,0 +1,22 @@
+# Week3 3D打印实践
+## 上课内容
+本周使用拓竹3D打印机，打印上周在Fusion360中建模完成的戒指模型，学习拓竹切片软件的基础操作、打印机的使用流程与打印注意事项。课后自由进行三维模型创作，我设计了猫猫头模型。
+
+## 操作过程
+1. 将戒指模型导出为STL文件，导入拓竹切片软件；
+2. 设置打印参数：层高、耗材类型、支撑选项，预览切片效果；
+3. 把切片任务下发到拓竹3D打印机，启动打印；
+4. 等待打印完成，取下成品，去除多余支撑与毛边；
+5. 课后在Fusion360中自主建模，完成猫猫头造型的三维设计。
+
+![戒指建模](https://raw.giteeusercontent.com/songtiantian1/my-project/raw/master/assets/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-23%20151812.png?metadata=eyJyIjoibWFzdGVyIiwiZnAiOiJhc3NldHMv5bGP5bmV5oiq5Zu-IDIwMjYtMDktMjMgMTUxODEyLnBuZyIsInVpZCI6MTc2MTY1NjgsInBpZCI6NTA0Nzg3OTksInN0byI6ImdpdC1zaGFyZGluZy1zdG8tMTB0LTAyMyIsInJwIjoicmVwb3MvYmUvNDEvYmU0MTlmMWUzY2JjMzM2MTczYWZlZWQyM2EzOWIyMTY1MjdhODE1MjhmYzM5YjE1ODYwM2YwNmIyZDFhMDQ3NS5naXQiLCJpc3AiOnRydWUsImV4cGlyZV9hdCI6MTc5MjU3MTQwMH0&signature=AwNzdFXq4JwbjFAvx3c72NsGpHUdMm2TaRP8fZEG-GM)
+
+## 实验结果
+戒指模型顺利打印成型，实物和建模效果基本一致；完成自主创作的猫猫头三维模型，可导出STL文件，等待后续打印。
+
+![戒指打印实物](https://raw.giteeusercontent.com/songtiantian1/my-project/raw/master/assets/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261021161901_514_2.jpg?metadata=eyJyIjoibWFzdGVyIiwiZnAiOiJhc3NldHMv5b6u5L-h5Zu-54mHXzIwMjYxMDIxMTYxOTAxXzUxNF8yLmpwZyIsInVpZCI6MTc2MTY1NjgsInBpZCI6NTA0Nzg3OTksInN0byI6ImdpdC1zaGFyZGluZy1zdG8tMTB0LTAyMyIsInJwIjoicmVwb3MvYmUvNDEvYmU0MTlmMWUzY2JjMzM2MTczYWZlZWQyM2EzOWIyMTY1MjdhODE1MjhmYzM5YjE1ODYwM2YwNmIyZDFhMDQ3NS5naXQiLCJpc3AiOnRydWUsImV4cGlyZV9hdCI6MTc5MjU3MTQwMH0&signature=_hTIgZz-hENYnZaCNFhH8Gfj2q-6O_B8gsJPimaTp50)
+
+![猫猫头建模](https://raw.giteeusercontent.com/songtiantian1/my-project/raw/master/assets/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-25%20010837.png?metadata=eyJyIjoibWFzdGVyIiwiZnAiOiJhc3NldHMv5bGP5bmV5oiq5Zu-IDIwMjYtMDktMjUgMDEwODM3LnBuZyIsInVpZCI6MTc2MTY1NjgsInBpZCI6NTA0Nzg3OTksInN0byI6ImdpdC1zaGFyZGluZy1zdG8tMTB0LTAyMyIsInJwIjoicmVwb3MvYmUvNDEvYmU0MTlmMWUzY2JjMzM2MTczYWZlZWQyM2EzOWIyMTY1MjdhODE1MjhmYzM5YjE1ODYwM2YwNmIyZDFhMDQ3NS5naXQiLCJpc3AiOnRydWUsImV4cGlyZV9hdCI6MTc5MjU3MTQwMH0&signature=WAJWhW_5ht3b2PPv3ZMGKccqVlbJsR8yCldR2uOFK1M)
+
+## 踩坑记录
+一开始切片时没有合理设置支撑，部分悬空结构容易打印失败，调整支撑位置后打印效果变好。

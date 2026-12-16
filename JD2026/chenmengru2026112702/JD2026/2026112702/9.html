@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>9：中期创客项目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>"从代码到实物：DIY半导体设备" 课程个人日志网站（HTMLLog）</h1>
+<ul class="nav">
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="8.html">上一条：8：电机项目</a></li>
+  <li><a href="10.html">下一条：10：PCB设计</a></li>
+</ul>
+
+<h2>9：中期创客项目 —— 智能桌宠机器人</h2>
+
+<h3>日期</h3>
+<p>2026 年 12 月 13 日</p>
+
+<h3>团队介绍</h3>
+<ul>
+  <li>万紫琪</li>
+  <li>陈梦茹</li>
+  <li>蔡妙玉</li>
+</ul>
+<p class="note">（如有具体分工，如"结构设计 / 电路焊接 / 程序编写"，请补充到每位成员后面。）</p>
+
+<h3>项目介绍</h3>
+<p>本项目制作了一款<strong>智能桌宠机器人</strong>。它以 <strong>ESP32-C3 SuperMini</strong> 为主控，配合 INMP441 麦克风与 MAX98357A 功放实现语音输入输出，通过 TTP223 触摸模块和左右红外避障模块感知交互，用两路 SG90 舵机驱动头部做俯仰与水平转动，并以 0.96 寸 OLED 显示屏呈现表情。桌宠能够"听"、能"说"、会"看"、有表情，是一个融合数字制造、电子电路与嵌入式编程的桌面互动伙伴。项目综合运用了 3D 建模与打印、电路设计与焊接、程序编写等技术，是本学期所学知识的综合实践。</p>
+
+<h3>物料清单</h3>
+<ul>
+  <li><strong>主控：</strong>ESP32-C3 SuperMini 开发板</li>
+  <li><strong>语音输入：</strong>INMP441 麦克风模块</li>
+  <li><strong>语音输出：</strong>MAX98357A 功放模块 + 2415 扬声器（8Ω 1W）</li>
+  <li><strong>显示：</strong>OLED 显示屏 · 0.96 英寸</li>
+  <li><strong>交互传感：</strong>TTP223 触摸模块、左 / 右红外避障模块</li>
+  <li><strong>运动机构：</strong>SG90 水平舵机、SG90 俯仰舵机及舵机支架</li>
+  <li><strong>电源：</strong>18650 独立电源模块（5V / 4 × 3.3V / 4 × GND）</li>
+  <li><strong>结构件：</strong>3D 打印外壳（底座、头部、支架等）</li>
+  <li><strong>连接材料：</strong>杜邦线（单芯 / 一分二 / 一分三）、开关等</li>
+</ul>
+<p>接线设计按下图连接（不同颜色代表 5V、3.3V、GND、控制信号与音频线）：</p>
+<figure>
+  <img src="wiring-diagram.png" alt="智能桌宠机器人接线图：各模块与ESP32-C3开发板的连接">
+  <figcaption>图 1：接线图 —— 麦克风、功放、舵机、OLED、触摸与避障模块的引脚连接</figcaption>
+</figure>
+
+<h3>制作过程</h3>
+<ol>
+  <li><strong>方案设计与 3D 建模：</strong>确定桌宠的形态与功能，用 CAD 软件设计外壳各部件。</li>
+  <li><strong>3D 打印与装配验证：</strong>打印外壳结构件，打磨修整并试装，检查舵机与显示屏的安装位置。</li>
+  <li><strong>电路设计与接线：</strong>按接线图将 ESP32-C3、麦克风、功放、扬声器、OLED、触摸与避障模块、舵机连接到 18650 电源模块，注意共地与分线处理。</li>
+  <li><strong>程序编写与调试：</strong>编写语音采集与播放、表情显示、舵机动作与传感器交互逻辑，逐个模块调试后联调。</li>
+  <li><strong>整体组装与测试：</strong>将电路装入外壳，固定舵机与显示屏，通电测试语音、表情、动作与避障功能。</li>
+</ol>
+<p class="note">（以上为流程框架，请补充你自己的实际步骤、关键参数与过程照片。）</p>
+
+<h3>遇到的问题和解决过程</h3>
+<ol>
+  <li><strong>舵机不转：</strong>组装完成后上电，发现两路 SG90 舵机均没有动作。排查时先用万用表测量舵机电源线，确认 5V 供电正常；再检查信号线接线，发现舵机信号脚接到了开发板的错误引脚，与程序里配置的 GPIO 编号不一致。重新按接线图将信号线接到正确引脚、并把开发板与舵机电源共地后，舵机恢复正常转动。</li>
+  <li><strong>屏幕不亮：</strong>OLED 显示屏上电后黑屏、无显示。先检查 VCC/GND 接线是否接反、是否虚焊，确认供电正常；再用 I2C 扫描程序检测设备地址，发现是 SCL/SDA 两根信号线接反，导致通信失败。交换两根线后屏幕正常点亮，表情显示恢复。</li>
+  <li><strong>电源板被烧坏：</strong>调试过程中，18650 独立电源模块出现发烫并停止输出。原因是接线时 5V 与 GND 发生短路，瞬时电流过大烧坏了电源板。解决方法是断开电源、更换一块新的电源模块，并在重新上电前用万用表逐段测量线路通断，确认没有短路后再通电。此后每次改线都先断电检查，避免再次烧毁。</li>
+</ol>
+<p class="note">（以上为问题与解决过程记录。若实际排查细节与此不同，请按你们的真实情况修改。）</p>
+
+<h3>成果演示</h3>
+<p>成品外观与显示效果如下：</p>
+<figure>
+  <img src="product-face.jpg" alt="智能桌宠机器人正面：OLED 显示屏显示笑脸表情">
+  <figcaption>图 2：正面 OLED 显示屏呈现笑脸表情，侧面 LED 点亮</figcaption>
+</figure>
+<figure>
+  <img src="product-structure.jpg" alt="智能桌宠机器人内部与背部结构：舵机、控制板与布线">
+  <figcaption>图 3：内部结构 —— 舵机驱动机构、ESP32-C3 控制板与布线</figcaption>
+</figure>
+
+<div class="footer">半导体一班 · 学号 2026112702 · 万紫琪 / 陈梦茹 / 蔡妙玉 · 从代码到实物 HTMLLog</div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9：中期创客项目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>“从代码到实物：DIY半导体设备” 课程个人日志网站（HTMLLog）</h1>
+<nav><a href="index.html">返回首页</a></nav>
+</header>
+<h2>9：中期创客项目</h2>
+
+<div class="card">
+<dl class="fields">
+<dt>日期</dt><dd>2026 年 12 月</dd>
+<dt>团队介绍</dt><dd>张硕博：硬件选型与接线、嵌入式程序、界面设计、外壳结构。</dd>
+<dt>项目介绍</dt><dd>ESP32-S2 桌面伴侣（DeskMate）：一块 240×240 的 IPS 小屏放在桌面上，显示时间、日期、天气和室内温湿度。有人靠近自动亮起并切到信息页，人离开后逐级降低背光，晚上不刺眼。设备可通过手机热点配网，无需把 WiFi 密码写死在代码里。</dd>
+<dt>物料清单</dt><dd>
+<table>
+<tr><th>部件</th><th>型号</th><th>数量</th><th>用途</th></tr>
+<tr><td>主控</td><td>WEMOS LOLIN S2 Mini（ESP32-S2FN4R2）</td><td>1</td><td>主控，带 WiFi</td></tr>
+<tr><td>屏幕</td><td>1.5" IPS ST7789 240×240</td><td>1</td><td>显示</td></tr>
+<tr><td>温湿度</td><td>DHT11</td><td>1</td><td>室内温湿度采样</td></tr>
+<tr><td>人体感应</td><td>AM312 PIR</td><td>1</td><td>检测有人/无人</td></tr>
+<tr><td>电池</td><td>103450 3.7V 2000mAh</td><td>1</td><td>供电</td></tr>
+<tr><td>电源模块</td><td>5V 充放电一体模块</td><td>1</td><td>充电与 5V 输出</td></tr>
+<tr><td>开关</td><td>SK09 拨动开关</td><td>1</td><td>总电源</td></tr>
+</table>
+</dd>
+<dt>制作过程</dt><dd>
+<ol>
+<li><strong>硬件与接线</strong>：屏幕走 SPI，接 S2 Mini 的 GPIO35/36/34/38/37；背光接 GPIO5（PWM），DHT11 接 GPIO4，PIR 接 GPIO6。</li>
+<li><strong>点亮屏幕</strong>：先跑最小测试程序与颜色/方向自检，确认驱动和接线。</li>
+<li><strong>传感器</strong>：DHT11 手写单总线驱动，PIR 做数字输入。</li>
+<li><strong>联网</strong>：设备连不上 WiFi 时开启热点 <code>DeskMate</code>，手机访问 <code>192.168.4.1</code> 配网，保存后写入 NVS 并重启；联网后用 NTP 对时。</li>
+<li><strong>天气</strong>：Open-Meteo 免费接口，按坐标取实况，30 分钟刷新。</li>
+<li><strong>界面与状态机</strong>：三级状态——有人 100% 亮、无人 10 秒 45%、无人 5 分钟 12%；亮度每 25ms 渐变。</li>
+<li><strong>外壳</strong>：3D 打印外壳，屏幕排线走右侧，PIR 透镜朝前不被遮挡，DHT11 远离主控发热区。</li>
+</ol>
+</dd>
+<dt>遇到的问题和解决过程</dt><dd>
+<ul class="plain">
+<li><strong>屏幕背光亮但整屏白屏</strong>：程序运行正常、<code>tft.init()</code> 正常返回，说明数据没发出去。对调 SDA/SCL、CS/DC、降低频率均无效。最后在 TFT_eSPI 源码里发现：ESP32-S2 上若未定义 <code>TFT_MISO</code>，库会把 MISO 自动复用成 MOSI，同一个 GPIO 既输入又输出，MOSI 输出被顶掉。把 <code>TFT_MISO</code> 指定到空闲的 GPIO33 后恢复正常。</li>
+<li><strong>WiFi 开启后 DHT11 读数时好时坏</strong>：软件模拟时序被中断打断。读取的约 5ms 内关闭中断、连续失败 5 次才清空显示、关闭 WiFi 省电模式后稳定。</li>
+<li><strong>天气读数恒为 0</strong>：接口响应里 <code>current_units</code> 段也有同名字段，解析必须从 <code>"current":</code> 之后开始找。</li>
+<li><strong>中文不显示</strong>：TFT_eSPI 自带字库只有 ASCII，界面文字全部改为英文。</li>
+</ul>
+</dd>
+<dt>成果演示</dt><dd>
+<ul class="plain">
+<li>时间日期：开机自动 NTP 对时</li>
+<li>天气：成都实况，30 分钟刷新，失败自动重试</li>
+<li>室内温湿度：DHT11 每 2 秒采样</li>
+<li>人体感应：靠近亮屏并切换信息页</li>
+<li>自动亮度：三级平滑过渡</li>
+<li>手机配网：换 WiFi 环境无需改代码</li>
+</ul>
+<p>演示视频：（待上传后补充链接）</p>
+</dd>
+</dl>
+</div>
+<figure>
+<img src="img/concepts.png" alt="界面方案对比">
+<figcaption>界面方案对比：信息卡 / 表情角色 / 混合，最终选择信息卡</figcaption>
+</figure>
+<figure>
+<img src="img/selftest.png" alt="屏幕自检画面">
+<figcaption>屏幕自检画面（六色条 + 像素图案），用于确认颜色与方向</figcaption>
+</figure>
+
+<div class="pager"><a href="8.html">← 上一条：8：电机项目</a><a href="10.html">下一条：10：PCB设计 →</a></div>
+<footer><p>个人日志 · 张硕博 · 入口文件 <code>/html/index.html</code></p></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- 期末创新项目 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11：期末创新项目 - HTML Log</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+  <nav class="topnav">
+    <a href="index.html">← 返回首页</a>
+    <a href="10：设计思维.html">← 上一条：10：设计思维</a>
+  </nav>
+
+  <article class="card">
+    <h1>11：期末创新项目</h1>
+    <ul class="meta">
+      <li><strong>日期：</strong>2026-12-12</li>
+      <li><strong>项目名称：</strong>番茄专注旗</li>
+      <li><strong>开发板：</strong>LOLIN S2 Mini（ESP32-S2）</li>
+      <li><strong>要点：</strong>网页设定专注时长，舵机把旗子立起来表示正在专注；时间到放旗、变灯提醒休息，并把完成的番茄累计成「一罐番茄」。</li>
+    </ul>
+
+    <nav class="sectionnav">
+      <a href="#idea">创意</a>
+      <a href="#materials">物料</a>
+      <a href="#build">制作</a>
+      <a href="#problems">问题</a>
+      <a href="#demo">演示</a>
+      <a href="#thoughts">思考</a>
+    </nav>
+
+    <h2 id="idea">项目创意过程和创意介绍</h2>
+    <p>平时用番茄工作法学习时，我主要靠手机计时。问题是：每次想看还剩多久都要解锁手机，而解锁之后很容易顺手刷两条消息，专注就断了。沙漏倒是实体，但时长是固定的，不能按任务长短调整。</p>
+    <p>所以我想要一个「抬眼就能看见状态」的东西：开始专注时，一面小旗子立起来；休息时旗子放下，灯光变成呼吸的红色。这样不用碰手机，也知道现在该做什么。</p>
+    <p>最终实现的功能：</p>
+    <ul>
+      <li>网页上手动输入专注时长，或点 25 / 45 / 60 / 90 / 120 分钟快捷按钮</li>
+      <li>开始专注：舵机把旗子立起，蓝灯常亮</li>
+      <li>时间到：旗子放下，红灯呼吸，网页同步显示休息倒计时（默认 10 分钟）</li>
+      <li>专注时长超过 60 分钟时，每满 1 小时强制休息 10 分钟，休息后继续剩余时间</li>
+      <li>每完成一个番茄，网页右上角的罐子里落进一颗番茄，满 12 颗换一罐</li>
+      <li>光敏电阻检测环境光，光线偏暗时网页提示开灯</li>
+      <li>演示模式：10 秒专注 + 10 秒休息，方便现场演示</li>
+      <li>网页「停止」和板子上的按键都能取消当前计时</li>
+    </ul>
+
+    <h2 id="materials">物料清单</h2>
+    <ul>
+      <li>LOLIN S2 Mini（ESP32-S2）开发板</li>
+      <li>SG90 舵机一个（立旗 / 放旗）</li>
+      <li>红色 LED、蓝色 LED 各一个，10kΩ 限流电阻两只</li>
+      <li>光敏电阻 + 10kΩ 分压电阻</li>
+      <li>轻触按键一个（开始 / 取消）</li>
+      <li>面包板一块、杜邦线若干、USB 数据线</li>
+      <li>3D 打印外壳（绿色，正面是鹿头图案）、木棒与小布旗</li>
+    </ul>
+
+    <h2 id="build">制作的过程</h2>
+    <ol>
+      <li>先把面包板的连通关系弄清楚：中间 a–e 五列同一行连通，f–j 五列同一行连通，最外侧「+」「−」两条电源轨各自竖向连通，左右两组互不相通。</li>
+      <li>光敏与 10kΩ 组成分压，中点接 GPIO1；两只 LED 经 10kΩ 限流分别接 GPIO11（红）、GPIO12（蓝），负极回 − 轨。</li>
+      <li>按键跨中间沟槽插，一端接 GPIO7 并启用内部上拉，另一端接 − 轨；舵机信号接 GPIO5，电源用板子的 VBUS 5V。</li>
+      <li>程序用状态机组织：待机 → 专注 → 休息 → 完成，四个状态各自对应舵机角度和灯效，网页只负责发指令和读状态。</li>
+      <li>网页直接用 PROGMEM 写进固件里，板子连上 WiFi 后访问它的 IP 就能打开；前端每秒轮询一次状态 JSON，显示倒计时、模式、番茄数和环境光。</li>
+      <li>外壳用 3D 打印，舵机固定在盒子内部，旗杆从顶部伸出；装配好后把整机放到桌面上通电联调。</li>
+    </ol>
+    <img src="assets/11/breadboard-layout.svg" alt="面包板接线布局">
+    <div class="fig">面包板整体接线布局（红/蓝 LED、按键、光敏、舵机）</div>
+    <img src="assets/11/wiring.svg" alt="分模块接线示意">
+    <div class="fig">各功能模块的接线示意</div>
+
+    <h2 id="problems">遇到的问题和解决过程</h2>
+    <ul>
+      <li><strong>开始专注舵机不转，演示模式却在奇怪的时间乱动：</strong>自检程序单独测舵机能正常转，说明硬件没问题。最后定位到舵机和两只 LED 抢 LEDC 的定时器通道，把舵机初始化挪到 LED 之前，问题消失。</li>
+      <li><strong>光敏读数只有个位数、一直提示光线偏暗：</strong>分压接法检查过是对的，最后发现是面包板电源轨某一段接触不良，光敏根本没拿到 3.3V。换了一块面包板并重插电源线后，读数恢复正常（正常光下 4000 左右，遮住明显下降）。</li>
+      <li><strong>LED 亮度：</strong>手头只有 10kΩ 电阻，实测串 10kΩ 也能正常点亮，只是偏暗一些，在这个项目里够用，就没有再换。</li>
+    </ul>
+
+    <h2 id="demo">成果演示</h2>
+    <p>实物：绿色外壳 + 鹿头图案，舵机在盒内，旗子从顶部伸出；电脑浏览器打开板子的 IP 就是控制页面。</p>
+    <video class="media-narrow" src="assets/11/media/demo.mp4" controls></video>
+    <div class="fig">演示视频：设定时长 → 立旗专注 → 时间到放旗休息</div>
+    <img class="media-narrow" src="assets/11/media/device.jpg" alt="实物照片">
+    <div class="fig">实物与网页同屏：旗子立起表示正在专注</div>
+    <div class="grid2">
+      <div>
+        <img src="assets/11/media/page-focus.png" alt="专注中页面">
+        <div class="fig">专注中：圆环倒计时 + 番茄罐</div>
+      </div>
+      <div>
+        <img src="assets/11/media/page-dark.png" alt="光线偏暗提示">
+        <div class="fig">光线偏暗提示（环境光 725）</div>
+      </div>
+    </div>
+    <p>完整代码与方案文档在仓库的 <a href="assets/11/focus_flag.ino">assets/11/</a> 目录下。</p>
+
+    <h2 id="thoughts">对项目和学习的思考</h2>
+    <p>这次最大的感受是：功能「能跑」和「稳定」之间差得很远。代码写完只花了一个晚上，但后面调舵机、调光敏、换面包板花了好几倍的时间，而且这些问题没有一个是写在代码里的。</p>
+    <p>排查方法上，我学会了先确认「程序走到哪一步」：灯的状态对不对，就能判断是代码没执行还是硬件没响应，再往下分硬件和软件，比一上来就改代码有效得多。</p>
+    <p>另一个收获是做减法。噪声检测做了一半发现模块输出不可靠，如果硬留着，演示时很可能在评委面前误闪。把它砍掉之后，剩下的七个功能都能稳定复现，演示也更从容。</p>
+    <p>最后，网页不是硬件的附属品。同样的功能，换成圆环倒计时和番茄罐之后，别人第一眼就能明白这个东西在做什么，这大概也是「造你所想」里「想」的一部分。</p>
+  </article>
+
+  <nav class="bottomnav">
+    <a href="index.html">← 返回首页</a>
+    <a href="10：设计思维.html">← 上一条：10：设计思维</a>
+  </nav>
+
+</div>
+</body>
+</html>

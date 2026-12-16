@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 期末创新项目 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="期末项目计划：让桌宠会听、会看、会说——俯仰轴、麦克风阵列、联网与可拆结构。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 13 · Final Project</p>
+    <h1>期末创新项目</h1>
+    <p class="lede">中期那台只会转头。期末我想让它会听、会看、会说——并且能拆开。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-12-15 起（进行中）</dd></div>
+      <div><dt>周期</dt><dd>6 周</dd></div>
+      <div><dt>代号</dt><dd>PET-C v2</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>从哪来</h2>
+    <p>
+      中期项目交上去之后，我把它放在桌上用了两周。用得越久，越清楚它缺什么：
+    </p>
+    <ul>
+      <li><strong>只有水平一个轴</strong>：它转向我，但不会抬头看我。少了一个自由度，亲切感差了很远。</li>
+      <li><strong>只对“摸”有反应</strong>：叫它名字没有用。真正的陪伴感应该来自“被叫到”。</li>
+      <li><strong>不能拆</strong>：全部胶接，换屏幕就得换头壳。这不是产品，是模型。</li>
+      <li><strong>屏幕只在待机时好看</strong>：它没有“事情可做”，时间久了就是个会转的钟。</li>
+    </ul>
+    <p>所以 v2 的四个目标正好对应这四条缺点。</p>
+
+    <h2>目标与做法</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>目标</th><th>做法</th><th>难点</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>加俯仰轴（会点头）</td>
+            <td>头壳从 82 mm 换到 96 mm，用 U 形架 + 623ZZ 轴承；两颗 SG90 分别管水平与俯仰</td>
+            <td>96 mm 头壳重约 130 g，重心前移，舵机扭矩吃紧，需要配重</td>
+          </tr>
+          <tr>
+            <td>会听（声源方向）</td>
+            <td>INMP441（I²S 数字麦克风）× 2，左右各一，通过到达时间差估算方向</td>
+            <td>I²S 引脚与 SPI 抢资源；两个麦克风的时钟必须同步</td>
+          </tr>
+          <tr>
+            <td>会说（联网）</td>
+            <td>WiFi + NTP 对时，屏幕显示时间/天气/番茄钟；语音只做“短提示音”不做 TTS</td>
+            <td>联网会拉高功耗与发热；断网时必须优雅降级</td>
+          </tr>
+          <tr>
+            <td>可拆</td>
+            <td>头壳与转盘改用 2 颗 M3 螺丝 + 定位销；屏幕用可拆压框</td>
+            <td>螺丝柱吃掉内腔，需要重新排布屏幕与走线</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <p><strong>关于“会说”</strong>：不做语音合成。这台机器的表达方式是眼睛和动作，加一个喇叭会把它变成“会说话的音箱”，
+      反而削弱了“像活的”这一点。声音只保留三种短提示音：被叫到、低电、计时结束。</p>
+    </div>
+
+    <h2>里程碑</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="num">周</th><th>时间</th><th>任务</th><th>验收</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">W1</td><td>12-15 — 12-21</td><td>v2 结构建模与试打印（96 mm 头壳 + U 形架）</td><td>屏幕、舵机、轴承都能装进去</td></tr>
+          <tr><td class="num">W2</td><td>12-22 — 12-28</td><td>俯仰轴机械与固件，双轴联动</td><td>点头不撞壳，回中误差 &lt; 3°</td></tr>
+          <tr><td class="num">W3</td><td>12-29 — 01-04</td><td>I²S 双麦采集、声源方向估计</td><td>正面 ±60° 内，判断方向误差 &lt; 20°</td></tr>
+          <tr><td class="num">W4</td><td>01-05 — 01-11</td><td>WiFi、NTP、天气与番茄钟界面</td><td>断网 30 秒内自动降级为本地时钟</td></tr>
+          <tr><td class="num">W5</td><td>01-12 — 01-18</td><td>整机联调、功耗测试、结构收尾</td><td>连续运行 2 小时不死机，续航 ≥ 4 h</td></tr>
+          <tr><td class="num">W6</td><td>01-19 — 01-25</td><td>答辩材料、演示脚本、日志补全</td><td>5 分钟演示一遍过</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>风险</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>风险</th><th>可能性</th><th>对策</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>96 mm 头壳太重，SG90 抬不动</td><td>高</td><td>换 MG90S 金属齿；或把电池移到头壳后方做配重；实在不行退回单轴</td></tr>
+          <tr><td>I²S 与 SPI 抢引脚</td><td>中</td><td>提前画引脚表，屏幕用 SPI2，麦克风用 I²S0</td></tr>
+          <tr><td>联网导致功耗上升、发热</td><td>中</td><td>WiFi 只在需要时开启，用完关闭；实测电流再定电池容量</td></tr>
+          <tr><td>时间不够</td><td>中</td><td>四个目标按“俯仰 → 可拆 → 会听 → 会说”排序，先砍最后的</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>当前状态</h2>
+    <ul>
+      <li>结构：96 mm 头壳的第一版模型已出，正在做内腔排布（屏幕 + 麦克风 + 走线）。</li>
+      <li>固件：双轴云台的缓动与限位已完成，正在把 v1 的状态机迁移过来。</li>
+      <li>元件：INMP441 已下单，MG90S 备件已备。</li>
+      <li>日志：本章会随进度更新，每次更新在页脚记录日期。</li>
+    </ul>
+
+    <div class="ph">
+      <b>实拍 / 渲染：v2 结构</b>
+      <span>96 mm 头壳剖面、U 形架、双麦开孔位置</span>
+    </div>
+
+    <h2>想清楚的一件事</h2>
+    <p>
+      中期项目让我学会“砍功能”。期末我想学会另一半：<strong>在砍之前，先把最重要的那个做到足够好</strong>。
+      对这台机器来说，最重要的从来不是它会不会说话，而是——你叫它一声，它会不会转过来看你。
+    </p>
+    <p>
+      如果六周后只能完成一件事，我希望是这一件。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="12.html"><span>上一章</span><strong>12 激光切割</strong></a>
+    <a class="next" href="index.html"><span>返回</span><strong>目录</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中期创客项目 · 桌面温湿度时钟 · 李福星的创客日志</title>
+<meta name="description" content="中期项目实录：用 ESP32 + DHT11 + SSD1306 OLED 做一台桌面温湿度时钟，含完整代码、接线表与踩坑记录。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LBJ</span>
+      <span class="brand-text"><b>从代码到实物</b><span>HTMLLog / 李福星</span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于我</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="resources.html">资料</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="page">
+
+  <p class="eyebrow">Log 06 / 中期创客项目</p>
+  <h1>中期项目：桌面温湿度时钟</h1>
+  <p class="lede">
+    一块 ESP32、一个 DHT11、一块 128×64 的 OLED，加上 Wi-Fi 对时——
+    上电不用连电脑、不用掏手机，桌面上就有一台会自己校准时间的温湿度显示器。
+    这是我第一次把「传感器 + 屏幕 + 网络」跑在同一个循环里。
+  </p>
+
+  <div class="meta-row">
+    <span><b>主控</b> ESP32</span>
+    <span><b>传感器</b> DHT11</span>
+    <span><b>显示</b> SSD1306 128×64（I²C）</span>
+    <span><b>联网</b> Wi-Fi + NTP 校时</span>
+  </div>
+
+  <h2>01 要解决的问题</h2>
+  <p>
+    宿舍桌上的时间是靠手机看的，湿度靠猜的。想知道的其实只有三件事：
+    <strong>现在几点、多少度、多潮</strong>。所以目标很具体：
+  </p>
+  <ul class="plain">
+    <li>上电即用：插上 USB 就显示，不需要连电脑看串口。</li>
+    <li>时间准：联网自动对时，断电重启后不用手动重设。</li>
+    <li>一眼看清：1 米外能读出时间、温度、湿度三行信息。</li>
+  </ul>
+
+  <h2>02 硬件与接线</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>模块</th><th>引脚</th><th>接到 ESP32</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td rowspan="4">OLED（SSD1306）</td><td>VCC</td><td>3V3</td><td>不要接 5V</td></tr>
+        <tr><td>GND</td><td>GND</td><td>共地</td></tr>
+        <tr><td>SDA</td><td>GPIO 8</td><td>代码里 <code>Wire.begin(8, 9)</code></td></tr>
+        <tr><td>SCL</td><td>GPIO 9</td><td>与 SDA 成对指定</td></tr>
+        <tr><td rowspan="3">DHT11</td><td>VCC</td><td>3V3</td><td>模块自带上拉电阻</td></tr>
+        <tr><td>DATA</td><td>GPIO 10</td><td>代码里 <code>#define DHTPIN 10</code></td></tr>
+        <tr><td>GND</td><td>GND</td><td>共地</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p><strong>关键点：</strong>ESP32 的 I²C 引脚是<strong>可以自己指定的</strong>，但必须和 <code>Wire.begin(SDA, SCL)</code>
+    里写的完全对应。我一开始只写了 <code>Wire.begin()</code>，它用的是默认的 21/22，
+    而线插在 8/9 上——屏幕当然全黑，查了半天才发现是软件和接线没对上。</p>
+  </div>
+
+  <h2>03 代码</h2>
+  <p>需要装三个库：<code>Adafruit GFX Library</code>、<code>Adafruit SSD1306</code>、<code>DHT sensor library</code>（均为 Adafruit 出品）。</p>
+
+  <div class="code">
+<span class="c">#include &lt;WiFi.h&gt;</span>
+<span class="c">#include &lt;time.h&gt;</span>
+<span class="c">#include &lt;Wire.h&gt;</span>
+<span class="c">#include &lt;Adafruit_GFX.h&gt;</span>
+<span class="c">#include &lt;Adafruit_SSD1306.h&gt;</span>
+<span class="c">#include &lt;DHT.h&gt;</span>
+
+<span class="k">const char</span>* ssid     = <span class="s">"你的WiFi名称"</span>;
+<span class="k">const char</span>* password = <span class="s">"你的WiFi密码"</span>;
+
+<span class="c">#define DHTPIN  10</span>
+<span class="c">#define DHTTYPE DHT11</span>
+
+<span class="c">#define SCREEN_W 128</span>
+<span class="c">#define SCREEN_H 64</span>
+<span class="c">#define OLED_ADDR 0x3C      // 不显示就改成 0x3D</span>
+
+Adafruit_SSD1306 display(SCREEN_W, SCREEN_H, &amp;Wire, -1);
+DHT dht(DHTPIN, DHTTYPE);
+
+<span class="k">void</span> setup() {
+  Serial.begin(115200);
+  Wire.begin(8, 9);              <span class="c">// SDA=8，SCL=9，和接线对应</span>
+  dht.begin();
+
+  <span class="k">if</span> (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+    <span class="k">while</span> (1);                   <span class="c">// 初始化失败就停在这里</span>
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  WiFi.begin(ssid, password);
+  <span class="k">while</span> (WiFi.status() != WL_CONNECTED) {
+    delay(300);
+  }
+  configTime(8 * 3600, 0, <span class="s">"ntp.aliyun.com"</span>);   <span class="c">// 北京时间 = UTC+8</span>
+}
+
+<span class="k">void</span> loop() {
+  <span class="k">struct</span> tm t;
+  <span class="k">if</span> (!getLocalTime(&amp;t)) {       <span class="c">// 还没拿到网络时间就等下一轮</span>
+    delay(1000);
+    <span class="k">return</span>;
+  }
+
+  <span class="k">float</span> temp = dht.readTemperature();
+  <span class="k">float</span> hum  = dht.readHumidity();
+
+  display.clearDisplay();
+  <span class="k">char</span> timeStr[20];
+  strftime(timeStr, <span class="k">sizeof</span>(timeStr), <span class="s">"%H:%M:%S"</span>, &amp;t);
+
+  display.setCursor(0, 0);
+  display.print(<span class="s">"Time: "</span>);
+  display.print(timeStr);
+
+  display.setCursor(0, 22);
+  display.print(<span class="s">"Temp: "</span>);
+  <span class="k">if</span> (isnan(temp)) display.print(<span class="s">"--"</span>);
+  <span class="k">else</span>             display.print(temp, 1);
+  display.print(<span class="s">" C"</span>);
+
+  display.setCursor(0, 44);
+  display.print(<span class="s">"Humi: "</span>);
+  <span class="k">if</span> (isnan(hum)) display.print(<span class="s">"--"</span>);
+  <span class="k">else</span>            display.print(hum, 1);
+  display.print(<span class="s">" %"</span>);
+
+  display.display();
+  delay(1000);
+}
+  </div>
+
+  <p>
+    结构很直白：<strong>setup 里把屏幕、传感器、Wi-Fi 初始化好并完成一次 NTP 校时；
+    loop 里每秒取一次时间与温湿度，重画整屏。</strong>
+    读数失败时显示 <code>--</code> 而不是停下，这样偶发的传感器超时不会让整块屏幕卡死。
+  </p>
+
+  <h2>04 跑起来的样子</h2>
+
+  <figure>
+    <img src="assets/midterm-01.png" alt="面包板上的 ESP32 温湿度时钟，OLED 显示时间 17:22:32、温度 17.5 C、湿度 50.9 %" style="border-radius:12px;border:1px solid var(--line)">
+    <figcaption>实测：三行分别是 <code>Time: 17:22:32</code>、<code>Temp: 17.5 C</code>、<code>Humi: 50.9 %</code>，Wi-Fi 已连上并完成校时。</figcaption>
+  </figure>
+
+  <p>
+    照片里左下是 ESP32 开发板（红色电源灯亮），中间面包板上是 DHT11 模块，右侧竖插的是 OLED。
+    六根杜邦线把电源、地、I²C 两根信号线和 DHT11 的数据线全部接通。屏幕上时间在走、温湿度都能读，
+    说明<strong>网络、传感器、显示三条链路同时是通的</strong>——这是这个项目最重要的一次验收。
+  </p>
+
+  <h2>05 踩过的坑</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>屏幕全黑，串口也没报错</td>
+          <td>I²C 引脚与 <code>Wire.begin()</code> 不一致；或屏幕地址不是 0x3C</td>
+          <td>把引脚写进 <code>Wire.begin(8, 9)</code>；再跑个 I²C 扫描程序确认地址，改成 0x3D</td>
+        </tr>
+        <tr>
+          <td>花屏、随机出现亮线</td>
+          <td>面包板接触不良，杜邦线太长</td>
+          <td>缩短 SDA/SCL 线、换一组插孔，必要时两线各加 4.7 kΩ 上拉</td>
+        </tr>
+        <tr>
+          <td>温度偶尔显示 <code>--</code></td>
+          <td>DHT11 两次采样间隔小于 1 秒（DHT22 需要 ≥2 秒）</td>
+          <td>失败时保留上一次的值，或把采样节流到 2 秒一次</td>
+        </tr>
+        <tr>
+          <td>Wi-Fi 密码写错时屏幕一直不亮</td>
+          <td><code>while (WiFi.status() != WL_CONNECTED)</code> 里死等，卡在 setup</td>
+          <td>加超时退出：连不上也继续跑，只是先不显示时间</td>
+        </tr>
+        <tr>
+          <td>时间差 8 小时，或显示 1970 年</td>
+          <td><code>configTime</code> 时区偏移写错，或 NTP 还没同步成功</td>
+          <td>偏移量用 <code>8 * 3600</code>，并用 <code>getLocalTime()</code> 的返回值判断是否同步</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>06 还可以继续改的地方</h2>
+  <ol class="steps">
+    <li><b>把死等换成超时</b>Wi-Fi 连接加 10 秒上限，失败也让屏幕先显示温湿度，避免「整机看起来不工作」。</li>
+    <li><b>采样与刷新解耦</b><code>delay(1000)</code> 会让秒数跳得不整齐；改用 <code>millis()</code> 做非阻塞节拍，
+      屏幕每秒重画、传感器每 2 秒读一次（DHT11 官方要求两次采样间隔不少于 1 秒）。</li>
+    <li><b>把外壳做出来</b>用 Fusion 360 画个能卡住 OLED 与 DHT11 的立式外壳，把面包板上的飞线收进盒子里。</li>
+    <li><b>换更准的传感器</b>DHT11 精度只有 ±2 ℃、±5 %RH，后续打算换 SHT30——I²C 接口，正好和屏幕共用总线。</li>
+  </ol>
+
+  <h2>07 复盘</h2>
+  <p>
+    这个项目技术上不算复杂，但它第一次让我完整走了一遍「选型 → 接线 → 写固件 → 排故」。
+    最大的收获是那句被反复验证的话：<strong>软件、硬件、接线，任何一处不一致，症状都表现为「屏幕不亮」。</strong>
+    所以后来形成固定动作——先确认电源与地，再扫 I²C 地址，最后才怀疑代码。
+  </p>
+
+  <div class="todo">
+    <strong>TODO / 待补充</strong>
+    <ul>
+      <li>如果是小组项目，把成员与各自负责的模块补进本节与 <code>about.html</code></li>
+      <li>拍一张装上外壳后的成品照；有演示视频的话贴 B 站链接</li>
+      <li>把 <code>.ino</code> 源文件放进 <code>html/assets/</code>，方便复现</li>
+    </ul>
+  </div>
+
+  <nav class="pager">
+    <a href="embedded.html"><span>← PREV</span>嵌入式计算</a>
+    <a class="next" href="pcb.html"><span>NEXT →</span>PCB 设计</a>
+  </nav>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="fname">李福星 · 从代码到实物 HTMLLog</p>
+      <p class="mono">SWJTU / 2026 级 集成电路科学与工程 02 班</p>
+    </div>
+    <div>
+      <p><a href="https://gitee.com/libujin/homework" target="_blank" rel="noopener">Gitee 仓库</a> ·
+         <a href="resources.html">学习资料</a> ·
+         <a href="index.html">返回首页</a></p>
+      <p class="mono">BUILT WITH HTML · CSS · GIT</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

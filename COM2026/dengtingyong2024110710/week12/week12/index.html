@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>week12</title><style>body{font:16px/1.8 system-ui,sans-serif;background:#f7f4f0;color:#292524;margin:0}main{max-width:900px;margin:32px auto;padding:32px;background:white;border-radius:16px}h1{font-size:32px;color:#55423b}h2{border-bottom:1px solid #ddd;padding-bottom:8px;margin-top:36px}img,video{max-width:100%;height:auto;border-radius:8px}img[src$=".png"]{max-height:290px;object-fit:contain}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:10px;text-align:left}pre{background:#f3f3f3;padding:16px;overflow:auto}a{color:#875348}@media(max-width:600px){main{margin:0;padding:16px}h1{font-size:25px}}</style></head><body><main><h1>week12 — Rust 桌面宠物应用设计</h1>
+<h2>一、项目简介</h2>
+<p>本周以 Rust 桌面应用开发为主题，为同学设计一款名为“小灰”的桌面伙伴。项目以灰色外套、帽子和长发的角色形象为基础，将动画、鼠标交互、陪伴提醒和生日祝福结合起来。</p>
+<p><img src="assets/idle.png" alt="桌宠形象" /></p>
+<h2>二、开发环境与技术</h2>
+<table>
+<thead>
+<tr>
+  <th>技术</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Rust 2021 / Cargo</td>
+  <td>程序开发、依赖管理与构建</td>
+</tr>
+<tr>
+  <td>eframe 0.31 / egui</td>
+  <td>桌面窗口、交互和绘制</td>
+</tr>
+<tr>
+  <td>image 0.25</td>
+  <td>PNG 动画素材解码</td>
+</tr>
+<tr>
+  <td>serde / serde_json</td>
+  <td>宠物状态持久化</td>
+</tr>
+<tr>
+  <td>chrono 0.4</td>
+  <td>本地日期与生日判断</td>
+</tr>
+<tr>
+  <td>PowerShell</td>
+  <td>Windows 构建脚本</td>
+</tr>
+</tbody>
+</table>
+<h2>三、功能设计</h2>
+<ul>
+<li>透明、无边框、置顶窗口，支持拖动和自主水平散步。</li>
+<li>18种动作：站立、眨眼、挥手、跳跃、比心、害羞、生气、惊讶、疑惑、发呆、看书、喝奶茶、吃零食、抱猫、睡觉、伸懒腰、散步、生日祝福。</li>
+<li>8种表情状态：微笑、开心、害羞、生气、惊讶、疑惑、困倦、委屈。</li>
+<li>昵称、心情、饱食度、经验等级、自主行为开关及本地存档。</li>
+<li>1～120分钟专注计时、每小时喝水提醒、生日日期设置及祝福预览。</li>
+</ul>
+<h2>四、角色素材与动画实现</h2>
+<table>
+<thead>
+<tr>
+  <th>抱猫</th>
+  <th>睡觉</th>
+  <th>生日祝福</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="assets/cat.png" alt="抱猫" /></td>
+  <td><img src="assets/sleep.png" alt="睡觉" /></td>
+  <td><img src="assets/birthday.png" alt="生日" /></td>
+</tr>
+</tbody>
+</table>
+<p>源码内嵌50张PNG纹理，包括18种基础姿态和32张连续动作帧。挥手、跳跃、比心、生气、散步、睡觉分别使用4、6、4、6、8、4帧；其他动作使用对应姿态。通过动作开始后的经过时间计算帧索引，并保持角色宽高比例。</p>
+<h2>五、交互设计</h2>
+<table>
+<thead>
+<tr>
+  <th>操作</th>
+  <th>反馈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>单击头部 / 脸部</td>
+  <td>害羞 / 疑惑</td>
+</tr>
+<tr>
+  <td>单击身体左侧特定区域</td>
+  <td>抱猫</td>
+</tr>
+<tr>
+  <td>单击其他区域</td>
+  <td>挥手</td>
+</tr>
+<tr>
+  <td>双击 / 连续三次及以上点击</td>
+  <td>跳跃 / 生气</td>
+</tr>
+<tr>
+  <td>长按超过700毫秒</td>
+  <td>比心</td>
+</tr>
+<tr>
+  <td>拖动</td>
+  <td>移动窗口并触发惊讶</td>
+</tr>
+<tr>
+  <td>空闲时悬停超过1.4秒</td>
+  <td>疑惑</td>
+</tr>
+<tr>
+  <td>右键</td>
+  <td>设置、动作选择、退出</td>
+</tr>
+<tr>
+  <td>空闲超过18秒且开启自主行为</td>
+  <td>伪随机选择自主动作</td>
+</tr>
+</tbody>
+</table>
+<h2>六、程序实现</h2>
+<p>程序以 <code>Pet</code> 保存昵称、心情、饱食度、经验等数据，以 <code>Action</code> 枚举管理动作，以 <code>App</code> 管理纹理、计时器、窗口和交互状态。每次界面更新依次处理计时、输入、动作切换和绘制，并请求约33毫秒后重绘。动作结束后恢复站立，睡觉结束后先伸懒腰。生日按本地日期判断，并记录当天是否已触发。</p>
+<pre><code class="language-rust">let idx = match self.action {
+    Action::Wave =&gt; 18 + ((t * 5.0) as usize % 4),
+    Action::Jump =&gt; 22 + ((t * 7.0) as usize % 6),
+    Action::Heart =&gt; 28 + ((t * 4.0) as usize % 4),
+    Action::Angry =&gt; 32 + ((t * 7.0) as usize % 6),
+    Action::Walk =&gt; 38 + ((t * 9.0) as usize % 8),
+    Action::Sleep =&gt; 46 + ((t * 2.0) as usize % 4),
+    _ =&gt; self.action as usize,
+};
+</code></pre>
+<p><a href="assets/main.rs">查看完整桌宠源码</a></p>
+<h2>七、运行展示</h2>
+<p>以下截图取自实际屏幕录制，分别对应约2秒、9秒、17秒。</p>
+<p><img src="assets/run-2.jpg" alt="运行截图1" />
+<img src="assets/run-9.jpg" alt="运行截图2" />
+<img src="assets/run-17.jpg" alt="运行截图3" /></p>
+<video controls preload="metadata" src="assets/demo.mp4"></video><p><a href="assets/demo.mp4">下载演示视频</a></p>
+<h2>八、项目下载与运行</h2>
+<p><a href="RustGiftsV4.zip">下载完整 Rust 项目源码及素材</a></p>
+<p>解压后，在包含 <code>build_pet.ps1</code> 的目录打开 PowerShell（需安装 Rust 工具链）：</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\build_pet.ps1
+</code></pre>
+<p>构建成功后运行 <code>Release\miao_pet.exe</code>。右键人物可打开设置或选择动作。记账工具为独立模块，原始源码随压缩包保留。</p>
+<h2>九、项目总结</h2>
+<p>本项目将角色素材、状态管理、动画帧切换与桌面交互结合，实现具有陪伴功能的桌面应用。后续可继续完善其余姿态的连续动画、多显示器边界处理和交互区域精度，并开展更系统的功能测试。</p>
+</main></body></html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日志③ ESP32 嵌入式入门实验 | 蒋星怡</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>蒋星怡 · 创客学习日志</h1>
+    <div class="sub">日志 ③ 嵌入式计算：Arduino + ESP32 系列实验</div>
+    <nav class="nav">
+      <a href="../index.html">← 返回首页</a>
+      <a href="02-solidworks-drawer.html">← 上一篇</a>
+      <a href="04-soldering.html">下一篇 →</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <a class="back" href="../index.html">← 返回首页</a>
+
+  <section class="card">
+    <h2>③ ESP32 嵌入式入门实验</h2>
+    <div class="meta">分类：嵌入式计算　|　平台：Arduino IDE + ESP32</div>
+    <p class="lead">
+      从零开始搭建 ESP32 开发环境，依次完成数字输出、数字输入、模拟输出（PWM）、
+      模拟输入、WIFI、舵机控制等 8 个基础实验，理解单片机"读输入 → 算 → 写输出"的基本工作方式。
+    </p>
+
+    <figure>
+      <img src="../assets/esp32-qrcode.jpg" alt="ESP32 实验清单二维码" style="max-width:640px;">
+      <figcaption>图　课程提供的实验清单（E0 环境配置 ~ E8 WIFI 舵机），扫码可查看每个实验的详细教程</figcaption>
+    </figure>
+
+    <p>实验完成情况：E0–E8 大部分跑通，个别实验经过多次调试；过程中遇到的"找不到串口"问题最终通过按住 BOOT 键进入下载模式解决（详见第四节）。</p>
+
+    <h3>一、实验清单</h3>
+    <table>
+      <tr><th>编号</th><th>实验内容</th><th>知识点</th></tr>
+      <tr><td>E0</td><td>Arduino + ESP32 IDF 安装配置</td><td>开发板包安装、端口与驱动</td></tr>
+      <tr><td>E1</td><td>Helloworld</td><td>串口打印 Serial.print</td></tr>
+      <tr><td>E2</td><td>数字输出 · 闪灯</td><td>pinMode / digitalWrite / delay</td></tr>
+      <tr><td>E3</td><td>数字输入 · 按键</td><td>digitalRead、上拉电阻、消抖</td></tr>
+      <tr><td>E4</td><td>模拟输出 · 呼吸灯</td><td>PWM（analogWrite / ledc）</td></tr>
+      <tr><td>E5</td><td>模拟输入 · 光敏电阻感受光</td><td>analogRead、分压电路、ADC</td></tr>
+      <tr><td>E6</td><td>WIFI</td><td>连接热点、WiFi.h</td></tr>
+      <tr><td>E7</td><td>控制舵机</td><td>Servo 库、PWM 角度控制</td></tr>
+      <tr><td>E8</td><td>WIFI 舵机</td><td>网络控制舵机（网页/APP）</td></tr>
+    </table>
+
+    <h3>二、环境搭建（E0）</h3>
+    <ol>
+      <li>安装 Arduino IDE，在"文件 → 首选项"里附加 ESP32 开发板管理器地址。</li>
+      <li>"工具 → 开发板 → 开发板管理器"搜索 ESP32 并安装。</li>
+      <li>用 USB 线把 ESP32 接到电脑，选择对应的开发板型号和端口。</li>
+      <li>若端口识别不出来，安装 USB 转串口芯片驱动（CH340 或 CP210x），并确认用的是<b>数据线</b>而不是只能充电的线。</li>
+    </ol>
+
+    <h3>三、典型实验与代码</h3>
+
+    <h3>1) E2 闪灯（数字输出）</h3>
+    <p>让板载 LED（GPIO2）以 1 秒间隔闪烁，理解最基础的"配置引脚 → 输出高低电平"。</p>
+<pre><code>void setup() {
+  pinMode(2, OUTPUT);      // 把 GPIO2 设为输出
+}
+void loop() {
+  digitalWrite(2, HIGH);   // 点亮
+  delay(1000);             // 等 1 秒
+  digitalWrite(2, LOW);    // 熄灭
+  delay(1000);
+}
+</code></pre>
+
+    <h3>2) E4 呼吸灯（模拟输出 PWM）</h3>
+    <p>用 PWM 让 LED 亮度从暗到亮、再从亮到暗循环，视觉上像"呼吸"。</p>
+<pre><code>int led = 2;
+void setup() { pinMode(led, OUTPUT); }
+void loop() {
+  for (int i = 0; i <= 255; i++) {   // 渐亮
+    analogWrite(led, i);
+    delay(5);
+  }
+  for (int i = 255; i >= 0; i--) {   // 渐暗
+    analogWrite(led, i);
+    delay(5);
+  }
+}
+</code></pre>
+    <p style="font-size:13px;color:var(--muted)">注：ESP32 的 Arduino 核心支持 <code>analogWrite</code>；旧版本需用 <code>ledc</code> 系列函数配置通道。</p>
+
+    <h3>3) E5 光敏电阻（模拟输入）</h3>
+    <p>光敏电阻与固定电阻分压，ESP32 读取 ADC 值（0–4095），光线越弱阻值越大、读数越高，据此判断环境明暗。</p>
+<pre><code>int sensor = 34;   // ADC1 引脚
+void setup() { Serial.begin(115200); }
+void loop() {
+  int val = analogRead(sensor);
+  Serial.println(val);
+  if (val > 3000) Serial.println("光线很暗");
+  delay(200);
+}
+</code></pre>
+
+    <h3>4) E7 控制舵机</h3>
+<pre><code>#include &lt;Servo.h&gt;
+Servo myservo;
+void setup() { myservo.attach(13); }   // 舵机信号线接 GPIO13
+void loop() {
+  for (int a = 0; a <= 180; a++) { myservo.write(a); delay(15); }
+  for (int a = 180; a >= 0; a--) { myservo.write(a); delay(15); }
+}
+</code></pre>
+
+    <h3>四、最大的坑：找不到串口</h3>
+    <p>
+      实验过程中出现过"工具 → 端口"里看不到 ESP32 的情况（清单里也专门给了一个"找不到串口？"的排查码）。
+      排查思路一般按下面顺序：
+    </p>
+    <ol>
+      <li><b>换线</b>：很多线只能充电不能传数据，先换一根确认是数据线。</li>
+      <li><b>装驱动</b>：看开发板上 USB 转串口芯片的丝印，是 CH340 就装 CH340 驱动，是 CP2102 就装 CP210x 驱动。</li>
+      <li><b>换 USB 口</b>：台式机尽量用机箱后面的口，前置口有时供电/接线不稳。</li>
+      <li><b>设备管理器</b>：看有没有带黄色感叹号的未知设备，有就是驱动没装好。</li>
+      <li><b>按住 BOOT</b>：部分板子下载时需要按住 BOOT 键再点上传，进入下载模式。<b>本次"找不到串口"最终就是通过按住 BOOT 键解决的。</b></li>
+    </ol>
+
+    <h3>五、实验演示视频</h3>
+    <p>下面是三次实验的现场演示视频（直接在仓库中播放）：</p>
+    <div class="gallery">
+      <figure>
+        <video controls preload="metadata" src="../assets/embedded-demo-1.mp4"></video>
+        <figcaption>演示视频 1（课堂练习记录）</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="metadata" src="../assets/embedded-demo-2.mp4"></video>
+        <figcaption>演示视频 2（课堂练习记录）</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="metadata" src="../assets/embedded-demo-3.mp4"></video>
+        <figcaption>演示视频 3（课堂练习记录）</figcaption>
+      </figure>
+    </div>
+    <p style="color:var(--muted);font-size:13px;">
+      注：三段视频均为嵌入式课堂练习的过程记录。
+    </p>
+
+    <h3>六、收获与反思</h3>
+    <ul>
+      <li>建立了对单片机开发完整流程的认识：写代码 → 编译 → 上传 → 串口观察现象。</li>
+      <li>分清了数字量（0/1）和模拟量（连续数值），以及 GPIO 的输入/输出方向配置。</li>
+      <li>WIFI + 舵机的组合让我看到"万物互联"的雏形：一个网页就能控制物理世界的转动。</li>
+      <li>环境配置（驱动、端口）虽然琐碎，但是一切的前提，踩过一次坑以后就熟练了。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 蒋星怡 · 集成电路科学与工程 2 班 ·
+      <a href="../index.html">返回首页</a></p>
+  </footer>
+</main>
+</body>
+</html>

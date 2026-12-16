@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期创客项目 · 密码锁机关盒 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;
+    --card:#fffdfa;
+    --ink:#1e2328;
+    --ink-soft:#5b6670;
+    --line:#e2ddd4;
+    --copper:#b4561f;
+    --copper-soft:#f2e3d7;
+    --teal:#0f6b62;
+    --code-bg:#15191e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:14px;
+    padding:12px clamp(16px,4vw,48px);
+    background:rgba(246,244,240,.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .topbar .badge{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.14em;
+    color:#fff;background:var(--ink);
+    padding:3px 9px;border-radius:5px;
+  }
+  .topbar .course{color:var(--ink-soft);letter-spacing:.02em;}
+  .topbar .spacer{flex:1;}
+  .topbar a{
+    color:var(--ink);text-decoration:none;
+    border-bottom:1px solid var(--line);
+    padding-bottom:1px;
+  }
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+
+  /* ===== 首屏 ===== */
+  .hero{
+    padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);
+    max-width:1120px;margin:0 auto;
+  }
+  .kicker{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--copper);
+    margin-bottom:18px;
+  }
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{
+    margin:0 0 14px;
+    font-size:clamp(30px,5.2vw,52px);
+    line-height:1.15;
+    letter-spacing:-.02em;
+    font-weight:800;
+  }
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{
+    margin:0;max-width:640px;
+    color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px 28px;
+    list-style:none;padding:0;margin:30px 0 0;
+    font-size:14px;
+  }
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.12em;color:#9aa4ad;
+  }
+
+  /* ===== 正文布局 ===== */
+  .layout{
+    max-width:1120px;margin:0 auto;
+    padding:0 clamp(16px,4vw,48px) 80px;
+    display:grid;
+    grid-template-columns:200px minmax(0,1fr);
+    gap:clamp(24px,4vw,56px);
+    align-items:start;
+  }
+  .toc{
+    position:sticky;top:80px;
+    font-size:13px;
+    padding-top:6px;
+  }
+  .toc-title{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:10px;letter-spacing:.16em;color:#9aa4ad;
+    margin-bottom:12px;
+  }
+  .toc a{
+    display:block;
+    padding:5px 0 5px 12px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-left:2px solid var(--line);
+    transition:.18s;
+  }
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{
+    display:flex;align-items:baseline;gap:12px;
+    font-size:clamp(19px,2.3vw,23px);
+    margin:0 0 18px;
+    letter-spacing:-.01em;
+  }
+  h2 em{
+    font-style:normal;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.1em;
+    color:var(--copper);
+    border:1px solid var(--copper);
+    border-radius:4px;
+    padding:1px 6px;
+    transform:translateY(-2px);
+  }
+  p{margin:0 0 14px;}
+
+  /* ===== 团队卡片 ===== */
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  .person{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .person::after{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--copper);
+  }
+  .person:nth-child(2)::after{background:var(--teal);}
+  .person b{display:block;font-size:17px;margin-bottom:4px;}
+  .person small{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.1em;color:#9aa4ad;display:block;margin-bottom:8px;
+  }
+  .person p{margin:0;color:var(--ink-soft);font-size:14px;}
+
+  /* ===== 项目介绍 ===== */
+  .lead{
+    font-size:clamp(15px,1.7vw,16.5px);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:3px solid var(--copper);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:20px 24px;
+    margin-bottom:18px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{
+    font-size:13px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 13px;
+    color:var(--ink-soft);
+  }
+  .chips li b{color:var(--ink);font-weight:600;}
+
+  /* ===== 物料清单 ===== */
+  .bom{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    font-size:14px;
+  }
+  .bom th{
+    text-align:left;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;
+    padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    background:#fbf9f6;
+  }
+  .bom td{padding:10px 16px;border-bottom:1px solid #f0ece5;}
+  .bom tr:last-child td{border-bottom:none;}
+  .bom td:last-child,.bom th:last-child{text-align:right;font-family:ui-monospace,Consolas,monospace;color:var(--ink-soft);}
+
+  /* ===== 流程时间线 ===== */
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{
+    content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);
+  }
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{
+    position:absolute;left:3px;top:4px;
+    width:21px;height:21px;border-radius:50%;
+    background:var(--paper);
+    border:1px solid var(--copper);
+    color:var(--copper);
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;
+    display:grid;place-items:center;
+  }
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14.5px;}
+  .steps ul li{margin-bottom:4px;}
+
+  /* ===== 引脚表 ===== */
+  .pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .pin{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:13px 15px;
+  }
+  .pin b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--copper);letter-spacing:.06em;margin-bottom:3px;}
+  .pin span{font-size:14px;color:var(--ink-soft);}
+
+  .note{
+    font-size:13.5px;color:var(--ink-soft);
+    border-top:1px dashed var(--line);
+    margin-top:16px;padding-top:12px;
+  }
+
+  /* ===== 代码 ===== */
+  .libs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 16px;font-size:13px;}
+  .libs li{
+    font-family:ui-monospace,Consolas,monospace;
+    background:var(--copper-soft);color:#8a3f14;
+    border-radius:5px;padding:4px 9px;
+  }
+  details.codebox{
+    border:1px solid #2a3138;
+    border-radius:var(--radius);
+    background:var(--code-bg);
+    overflow:hidden;
+  }
+  details.codebox summary{
+    cursor:pointer;
+    list-style:none;
+    display:flex;align-items:center;gap:10px;
+    padding:14px 18px;
+    color:#c9d3dc;
+    font-size:13.5px;
+    user-select:none;
+  }
+  details.codebox summary::-webkit-details-marker{display:none;}
+  details.codebox summary::before{
+    content:"▸";color:var(--copper);font-size:12px;transition:.2s;
+  }
+  details.codebox[open] summary::before{transform:rotate(90deg);}
+  details.codebox summary .fname{
+    font-family:ui-monospace,Consolas,monospace;color:#8b98a4;font-size:12px;
+  }
+  .codebar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:8px 14px 8px 18px;
+    border-top:1px solid #232a31;
+    border-bottom:1px solid #232a31;
+    background:#11151a;
+  }
+  .codebar .dim{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#6b7885;letter-spacing:.06em;}
+  .copybtn{
+    font:inherit;font-size:12px;
+    background:transparent;color:#c9d3dc;
+    border:1px solid #333c45;border-radius:6px;
+    padding:4px 12px;cursor:pointer;transition:.18s;
+  }
+  .copybtn:hover{border-color:var(--copper);color:#fff;}
+  .copybtn.done{border-color:var(--teal);color:#7fd6ca;}
+  pre{
+    margin:0;padding:18px;
+    overflow:auto;max-height:560px;
+    font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:12.5px;line-height:1.7;
+    color:#cdd7e0;
+    tab-size:4;
+  }
+  pre code{white-space:pre;}
+
+  /* ===== 总结 ===== */
+  .summary{
+    background:linear-gradient(135deg,#fffdfa,#f7efe6);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 28px;
+  }
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{
+    position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;
+  }
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{
+    content:"";position:absolute;left:0;top:.72em;
+    width:7px;height:7px;border-radius:2px;background:var(--copper);
+  }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:26px clamp(16px,4vw,48px) 50px;
+    max-width:1120px;margin:0 auto;
+    font-size:12.5px;color:#9aa4ad;
+    display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;
+    font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;
+  }
+
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;}
+    .toc{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 09 / 中期创客项目</div>
+  <h1>ESP32 密码锁<span>机关盒</span></h1>
+  <p class="sub">一块主控板、一块小屏幕、三个按键和一只舵机，加上自己打印的盒子——把课堂上的代码，变成手上能开能关的东西。</p>
+  <ul class="meta">
+    <li><span>日期</span>2026 年 12 月 12 日</li>
+    <li><span>团队</span>万嘉辉 · 杨胜宇</li>
+    <li><span>主控</span>ESP32-S2 Mini</li>
+    <li><span>形态</span>桌面级机关盒</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#team">团队分工</a>
+    <a href="#intro">项目介绍</a>
+    <a href="#bom">物料清单</a>
+    <a href="#flow">开发流程</a>
+    <a href="#debug">硬件调试</a>
+    <a href="#code">代码实现</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <!-- ===== 团队分工 ===== -->
+    <section id="team">
+      <h2><em>01</em>团队分工</h2>
+      <div class="team">
+        <div class="person">
+          <small>CODE / MCU</small>
+          <b>万嘉辉</b>
+          <p>负责代码编写与主控部分：引脚分配、按键逻辑、舵机驱动、OLED 显示与 WiFi 网页端功能。</p>
+        </div>
+        <div class="person">
+          <small>STRUCTURE / 3D</small>
+          <b>杨胜宇</b>
+          <p>负责 3D 建模与结构设计：盒体尺寸、屏幕与按键开孔、舵机锁舌位置与电池仓布局。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 项目介绍 ===== -->
+    <section id="intro">
+      <h2><em>02</em>项目介绍</h2>
+      <p class="lead">本作品是基于 ESP32-S2 Mini 主控开发的一款密码锁机关盒。设备搭载 OLED 屏幕、三个按键与舵机，实现密码输入开锁等功能。</p>
+      <ul class="chips">
+        <li><b>显示</b> 0.96" OLED</li>
+        <li><b>输入</b> 3 × 独立按键</li>
+        <li><b>执行</b> SG90 舵机锁舌</li>
+        <li><b>配网</b> WiFi 网页改密</li>
+        <li><b>存储</b> Preferences 掉电保存</li>
+        <li><b>默认密码</b> 0620</li>
+      </ul>
+    </section>
+
+    <!-- ===== 物料清单 ===== -->
+    <section id="bom">
+      <h2><em>03</em>物料清单</h2>
+      <table class="bom">
+        <thead>
+          <tr><th>物料</th><th>规格 / 说明</th><th>数量</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>主控板</td><td>ESP32-S2 Mini</td><td>1</td></tr>
+          <tr><td>OLED 屏幕</td><td>0.96 寸，I²C，地址 0x3C</td><td>1</td></tr>
+          <tr><td>舵机</td><td>SG90</td><td>1</td></tr>
+          <tr><td>按键</td><td>6 × 6 轻触按键</td><td>3</td></tr>
+          <tr><td>电源模块</td><td>AMS1117 3.3V / 5V 降压</td><td>1</td></tr>
+          <tr><td>电池</td><td>5 号电池</td><td>6</td></tr>
+          <tr><td>电池盒</td><td>6 节装，带 DC 头</td><td>1</td></tr>
+          <tr><td>线材</td><td>杜邦线、跳线</td><td>若干</td></tr>
+          <tr><td>外壳</td><td>3D 打印机关盒</td><td>1 套</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== 开发流程 ===== -->
+    <section id="flow">
+      <h2><em>04</em>开发流程</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>基础功能</h3>
+          <p style="margin:0;color:var(--ink-soft);font-size:14.5px;">通过输入密码实现舵机的旋转，即完成开锁动作。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>优化功能</h3>
+          <ul>
+            <li>增添修改密码功能，实现密码个性化</li>
+            <li>WiFi 网页端改密，易于操作</li>
+            <li>密码输入过程中可清空密码</li>
+            <li>断电后密码不重置</li>
+            <li>长按 CLEAR 键约 0.6 秒进入改密，且改密前必须先输入旧密码校验</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== 硬件调试 ===== -->
+    <section id="debug">
+      <h2><em>05</em>硬件调试</h2>
+      <p>将各部分元件绑定到 ESP32 的对应 IO 口，实现相应功能，并逐一检查接线是否正确。</p>
+      <div class="pins">
+        <div class="pin"><b>GPIO 5</b><span>舵机信号线</span></div>
+        <div class="pin"><b>GPIO 4</b><span>按键 · 选择 / 切换数字</span></div>
+        <div class="pin"><b>GPIO 6</b><span>按键 · 确定</span></div>
+        <div class="pin"><b>GPIO 7</b><span>按键 · 清空 / 取消</span></div>
+        <div class="pin"><b>GPIO 8</b><span>I²C SDA · OLED</span></div>
+        <div class="pin"><b>GPIO 9</b><span>I²C SCL · OLED</span></div>
+        <div class="pin"><b>5V / 3.3V</b><span>AMS1117 降压供电</span></div>
+      </div>
+      <p class="note">三个按键均启用内部上拉，按下读到低电平。CLEAR 用长短按区分两种操作：短按清空输入，按住超过 600 ms 判定为长按，进入改密流程。</p>
+    </section>
+
+    <!-- ===== 代码实现 ===== -->
+    <section id="code">
+      <h2><em>06</em>代码实现</h2>
+      <p>利用 Arduino IDE 中的舵机驱动库、I²C 屏幕驱动库、OLED 显示库、网页服务库与本地存储库完成开发：调整舵机转动角度、设置 WiFi 名称及密码，最后将代码烧录至 ESP32。</p>
+      <ul class="libs">
+        <li>ESP32Servo</li><li>Wire</li><li>Adafruit_SSD1306</li>
+        <li>WiFi</li><li>WebServer</li><li>Preferences</li>
+      </ul>
+      <p>三个按键分工：<b>SEL</b> 循环切换 0~9，<b>OK</b> 录入当前一位、已开锁时再按即上锁，<b>CLEAR</b> 短按清空、长按 0.6 秒进入改密。改密必须先输对旧密码，四位新密码录满立即写入 Flash。出厂默认密码 <b>0620</b>，断电不丢。</p>
+      <details class="codebox">
+        <summary>展开完整代码 <span class="fname">password_lock.ino</span></summary>
+        <div class="codebar">
+          <span class="dim">Arduino C++ · ESP32-S2 Mini</span>
+          <button class="copybtn" id="copyBtn" type="button">复制代码</button>
+        </div>
+        <pre><code id="codeBlock">/*
+ * ============================================================
+ *  JD2026 从代码到实物：DIY 半导体设备 —— 中期创客项目
+ *  ESP32-S2 Mini 密码锁机关盒
+ *  团队：万嘉辉（代码 / 主控）  杨胜宇（3D 建模 / 结构）
+ *  日期：2026.12.12
+ *
+ *  硬件：ESP32-S2 Mini / 0.96" OLED(I2C 0x3C) / SG90 舵机
+ *        6*6 按键 x3 / AMS1117 3.3V 5V 降压 / 6 节 5 号电池
+ *  引脚：舵机 GPIO5  SEL GPIO4  OK GPIO6  CLEAR GPIO7  SDA GPIO8  SCL GPIO9
+ *
+ *  操作：
+ *    短按 SEL 切换数字 0~9，短按 OK 录入一位，短按 CLEAR 清空
+ *    四位输满自动比对，正确则舵机开锁，再按 OK 上锁
+ *    长按 CLEAR 约 0.6 秒进入改密：先输旧密码校验，再录入 4 位新密码
+ *    改密过程中长按 CLEAR 可取消
+ *  默认密码：0620（保存在 Flash 中，断电不丢失）
+ * ============================================================
+ */
+
+#include &lt;ESP32Servo.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Preferences.h&gt;
+
+// ========= WiFi（改成你自己的名称和密码） =========
+const char* ssid     = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// ========= 全局对象 =========
+WebServer   server(80);
+Preferences prefs;
+
+// ========= OLED =========
+#define SCREEN_WIDTH  128
+#define SCREEN_HEIGHT 64
+#define OLED_ADDR     0x3C
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
+
+// ========= 引脚 =========
+const int servoPin  = 5;    // 舵机信号
+const int KEY_SEL   = 4;    // 选择 / 切换数字
+const int KEY_OK    = 6;    // 确定 / 上锁
+const int KEY_CLEAR = 7;    // 清空 / 长按改密
+const int I2C_SDA   = 8;
+const int I2C_SCL   = 9;
+
+Servo myservo;
+const int lockAngle   = 90;   // 上锁角度
+const int unlockAngle = 0;    // 开锁角度
+
+// ========= 密码与状态 =========
+String correctPassword = "0620";   // 出厂默认，开机后以 Flash 中保存的为准
+String input      = "";            // 当前输入缓冲
+int    currentNum = 0;             // 正在选中的数字
+bool   unlocked   = false;
+
+#define ST_NORMAL     0            // 正常开锁
+#define ST_ENTER_OLD  1            // 改密第一步：校验旧密码
+#define ST_ENTER_NEW  2            // 改密第二步：录入新密码
+byte state = ST_NORMAL;
+
+// ========= CLEAR 长短按 =========
+unsigned long clearPressStart = 0;
+const unsigned long longPressTime = 600;   // 按住 600ms 判定为长按
+bool longPressTrigger = false;
+
+// ========= 密码读写（Flash 持久化） =========
+void loadPassword() {
+  prefs.begin("lock", true);
+  String saved = prefs.getString("pwd", "0620");
+  prefs.end();
+  if (saved.length() == 4) correctPassword = saved;
+}
+
+void savePassword(const String &amp;p) {
+  prefs.begin("lock", false);
+  prefs.putString("pwd", p);
+  prefs.end();
+  correctPassword = p;
+}
+
+// ========= 屏幕刷新 =========
+void refreshDisplay(String msg = "") {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setCursor(0, 0);
+  if (state == ST_ENTER_OLD)       display.print("Input OLD PWD");
+  else if (state == ST_ENTER_NEW)  display.print("Input NEW PWD");
+  else                             display.print(unlocked ? "Status: Unlocked" : "Status: Locked");
+
+  display.setCursor(0, 16);
+  display.print("Input: ");
+  for (int i = 0; i &lt; 4; i++) {
+    display.print(i &lt; (int)input.length() ? input[i] : '_');
+    if (i &lt; 3) display.print(' ');
+  }
+
+  display.setCursor(0, 32);
+  display.print("Current: ");
+  display.print(currentNum);
+
+  if (msg != "") {
+    display.setCursor(0, 48);
+    display.print(msg);
+  }
+  display.display();
+}
+
+// ========= 网页端改密 =========
+void handleRoot() {
+  String page = R"HTML(
+&lt;!DOCTYPE html&gt;&lt;html lang="zh-CN"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;密码锁设置&lt;/title&gt;
+&lt;style&gt;
+  body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f6f8;margin:0;padding:36px 16px;color:#222}
+  .card{max-width:340px;margin:0 auto;background:#fff;border-radius:16px;padding:26px 22px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+  h2{margin:0 0 6px;font-size:19px}
+  .tip{margin:0 0 18px;font-size:13px;color:#9098a0}
+  input{width:100%;box-sizing:border-box;font-size:24px;letter-spacing:.55em;text-align:center;
+        padding:12px 0 12px .55em;border:1px solid #dcdfe3;border-radius:12px;outline:none}
+  input:focus{border-color:#2f7de1}
+  button{width:100%;margin-top:16px;font-size:16px;padding:13px;border:0;border-radius:12px;
+         background:#2f7de1;color:#fff}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class="card"&gt;
+  &lt;h2&gt;密码锁设置&lt;/h2&gt;
+  &lt;p class="tip"&gt;输入 4 位数字新密码，保存后立即生效&lt;/p&gt;
+  &lt;form action="/set" method="GET"&gt;
+    &lt;input name="pwd" type="password" inputmode="numeric" maxlength="4" placeholder="****" required&gt;
+    &lt;button type="submit"&gt;保存新密码&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;
+)HTML";
+  server.send(200, "text/html; charset=utf-8", page);
+}
+
+void handleSet() {
+  String p = server.arg("pwd");
+  bool ok = (p.length() == 4);
+  for (int i = 0; ok &amp;&amp; i &lt; 4; i++) {
+    if (!isDigit(p[i])) ok = false;
+  }
+
+  if (!ok) {
+    server.send(400, "text/html; charset=utf-8",
+                "&lt;meta charset='utf-8'&gt;&lt;p&gt;必须输入 4 位数字&lt;/p&gt;&lt;p&gt;&lt;a href='/'&gt;返回&lt;/a&gt;&lt;/p&gt;");
+    return;
+  }
+
+  savePassword(p);
+  refreshDisplay("WEB pwd saved");
+  Serial.println("[WEB] password changed");
+  server.send(200, "text/html; charset=utf-8",
+              "&lt;meta charset='utf-8'&gt;&lt;p&gt;密码已保存&lt;/p&gt;&lt;p&gt;&lt;a href='/'&gt;返回&lt;/a&gt;&lt;/p&gt;");
+}
+
+// ========= 初始化 =========
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(KEY_SEL, INPUT_PULLUP);
+  pinMode(KEY_OK, INPUT_PULLUP);
+  pinMode(KEY_CLEAR, INPUT_PULLUP);
+
+  myservo.setPeriodHertz(50);
+  myservo.attach(servoPin, 500, 2400);
+  myservo.write(lockAngle);          // 上电先把锁舌归位
+  unlocked = false;
+
+  Wire.begin(I2C_SDA, I2C_SCL);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+    Serial.println("OLED init fail");
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  loadPassword();
+  state = ST_NORMAL;
+  refreshDisplay("Ready");
+
+  // 不阻塞等待 WiFi，上电后按键立刻可用
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  server.on("/", handleRoot);
+  server.on("/set", handleSet);
+  server.begin();
+}
+
+// ========= 主循环 =========
+void loop() {
+  server.handleClient();
+
+  // WiFi 连上后把 IP 显示两秒，方便手机浏览器输入地址
+  static bool ipShown = false;
+  if (!ipShown &amp;&amp; WiFi.status() == WL_CONNECTED) {
+    ipShown = true;
+    Serial.print("web: http://");
+    Serial.println(WiFi.localIP());
+
+    display.clearDisplay();
+    display.setCursor(0, 0);  display.print("WiFi connected");
+    display.setCursor(0, 20); display.print("IP:");
+    display.setCursor(0, 34); display.print(WiFi.localIP());
+    display.display();
+    delay(2500);
+    refreshDisplay("Ready");
+  }
+
+  unsigned long now = millis();
+
+  bool clrPin = digitalRead(KEY_CLEAR);
+  bool selPin = digitalRead(KEY_SEL);
+  bool okPin  = digitalRead(KEY_OK);
+
+  // ---- CLEAR 长短按逻辑 ----
+  if (clrPin == LOW) {
+    if (clearPressStart == 0) {
+      clearPressStart = now;
+      longPressTrigger = false;
+    }
+    // 长按：正常模式下进入改密；改密过程中则取消
+    if (!longPressTrigger &amp;&amp; (now - clearPressStart &gt;= longPressTime)) {
+      longPressTrigger = true;
+      input      = "";
+      currentNum = 0;
+      if (state == ST_NORMAL) {
+        state = ST_ENTER_OLD;
+        refreshDisplay("Enter old pwd");
+      } else {
+        state = ST_NORMAL;
+        refreshDisplay("Canceled");
+      }
+    }
+  } else {
+    // 松开按键：不是长按 → 短按清空
+    if (clearPressStart != 0 &amp;&amp; !longPressTrigger) {
+      delay(200);
+      input      = "";
+      currentNum = 0;
+      refreshDisplay("Cleared");
+    }
+    clearPressStart   = 0;
+    longPressTrigger  = false;
+  }
+
+  // ---- SEL：切换当前数字 ----
+  if (selPin == LOW) {
+    delay(200);
+    currentNum = (currentNum + 1) % 10;
+    refreshDisplay();
+    while (digitalRead(KEY_SEL) == LOW);
+  }
+
+  // ---- OK：录入 / 确认 / 上锁 ----
+  if (okPin == LOW) {
+    delay(200);
+
+    if (state == ST_ENTER_OLD) {
+      if (input.length() &lt; 4) {
+        input += String(currentNum);
+        currentNum = 0;
+      }
+      if (input.length() == 4) {
+        if (input == correctPassword) {
+          input      = "";
+          currentNum = 0;
+          state      = ST_ENTER_NEW;
+          refreshDisplay("OK, input new");
+        } else {
+          input      = "";
+          currentNum = 0;
+          state      = ST_NORMAL;
+          refreshDisplay("Old pwd wrong!");
+          delay(1200);
+          refreshDisplay("Ready");
+        }
+      } else {
+        refreshDisplay();
+      }
+    }
+    else if (state == ST_ENTER_NEW) {
+      if (input.length() &lt; 4) {
+        input += String(currentNum);
+        currentNum = 0;
+      }
+      if (input.length() == 4) {
+        savePassword(input);
+        input      = "";
+        currentNum = 0;
+        state      = ST_NORMAL;
+        refreshDisplay("PWD saved!");
+        delay(1200);
+        refreshDisplay("Ready");
+      } else {
+        refreshDisplay();
+      }
+    }
+    else {
+      if (unlocked) {                 // 已开锁：再按 OK 上锁
+        myservo.write(lockAngle);
+        unlocked   = false;
+        input      = "";
+        currentNum = 0;
+        refreshDisplay("Locked");
+      } else {
+        if (input.length() &lt; 4) {
+          input += String(currentNum);
+          currentNum = 0;
+        }
+        if (input.length() == 4) {
+          if (input == correctPassword) {
+            myservo.write(unlockAngle);
+            unlocked = true;
+            refreshDisplay("Unlocked OK");
+          } else {
+            refreshDisplay("Wrong pwd");
+          }
+          input      = "";
+          currentNum = 0;
+          delay(1000);
+          refreshDisplay("Ready");
+        } else {
+          refreshDisplay();
+        }
+      }
+    }
+
+    while (digitalRead(KEY_OK) == LOW);
+  }
+}</code></pre>
+      </details>
+      <p class="note">OLED 用的是 Adafruit_SSD1306 自带字库，只含 ASCII 字符，直接打印中文会显示成空白或乱码，因此界面文案统一改为英文；要用中文需另行取模或改用 U8g2 中文字库。另外 WiFi 连接失败时程序不会卡死，会自动进入离线模式，按键开锁照常可用。</p>
+    </section>
+
+    <!-- ===== 总结 ===== -->
+    <section id="summary">
+      <h2><em>07</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>作品兼具实用性及安全性：密码保存在本地，断电不丢；改密须先验证旧密码，也可通过网页端修改。</li>
+          <li>完成了从代码到实物的跨越——屏幕、按键、舵机与打印外壳在主控的调度下成为一个整体。</li>
+          <li>满足设计需求，也为后续加入指纹、蓝牙、多级密码等功能留出了空间。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+<script>
+  // 目录高亮
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if(el) map[id] = a;
+    });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(a){ a.classList.remove('active'); });
+          if(map[en.target.id]) map[en.target.id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+
+  // 复制代码
+  (function(){
+    var btn = document.getElementById('copyBtn');
+    var code = document.getElementById('codeBlock');
+    if(!btn || !code) return;
+    btn.addEventListener('click', function(){
+      var text = code.innerText;
+      var done = function(){
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制代码';
+          btn.classList.remove('done');
+        }, 1800);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try{ document.execCommand('copy'); done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

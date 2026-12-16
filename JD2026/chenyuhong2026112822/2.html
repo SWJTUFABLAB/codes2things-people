@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2：Git项目管理 · 个人日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="home" href="index.html">「从代码到实物」个人日志</a>
+    <span class="who">陈峪弘</span>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <p class="crumb">
+    <a href="index.html">返回首页</a>
+<span>·</span>
+    <a href="1.html">上一条：1：什么是创客</a>
+<span>·</span>
+    <a href="3.html">下一条：3：3D设计</a>
+  </p>
+  <h1><span class="n">2</span>Git项目管理</h1>
+  <p class="meta">远端仓库创建与本地初始化 · 从「文件存在电脑里」到「随时可回溯」</p>
+
+  <h2>日期</h2>
+  <p>2026 年 9 月</p>
+
+  <h2>这次做了什么</h2>
+  <p>
+    跟着课程推荐的视频（<a href="https://b23.tv/GRO981d">Git 远端仓库创建和初始化设置</a>）
+    把远程仓库建起来、本地仓库初始化好、第一次推上去。
+    从这以后，所有代码、图纸、日志都用 Git 管理，本地文件夹只是工作副本。
+  </p>
+
+  <h2>为什么要用 Git</h2>
+  <p>
+    做实物项目，文件版本比写代码时更乱：模型改了七八版、日志一天一个样、
+    照片和文档混在一起。用「文件名_最终版_真的最终版」这种办法管理，
+    早晚会搞混哪一版才是要交的。
+  </p>
+  <p>
+    Git 解决三件事：<strong>可回溯</strong>（每一版都在，随时回退）、
+    <strong>有归属</strong>（谁在什么时候改了什么）、
+    <strong>能协作</strong>（两个人改同一个仓库不会互相覆盖）。
+  </p>
+
+  <h2>六步流程</h2>
+
+  <h3>① 在远端建仓库</h3>
+  <p>
+    在 Gitee（或 GitHub）新建仓库，填名字和简介。
+    <strong>关键：不要勾选「使用 README 初始化」</strong>——如果远端先有了提交，
+    本地第一次推送会因为历史不一致被拒绝，还得先 pull 再合并，白白多一步。
+  </p>
+
+  <h3>② 配置提交身份</h3>
+  <pre><span class="c"># 只配一次，之后所有仓库都用这个身份</span>
+git config --global user.name  "你的姓名"
+git config --global user.email "你的邮箱"
+
+<span class="c"># 检查是否配好</span>
+git config --global --list</pre>
+  <p>
+    这一步不做，commit 会显示成一串乱码作者名。
+    而且<strong>提交邮箱是「个人贡献」的凭证</strong>，后面日志打分要靠它区分谁做了什么。
+  </p>
+
+  <h3>③ 本地初始化</h3>
+  <pre><span class="c"># 在项目文件夹里</span>
+git init
+git status          <span class="c"># 看当前有哪些文件被跟踪</span></pre>
+
+  <h3>④ 写 .gitignore</h3>
+  <p>先把不该进仓库的东西挡在外面，比事后删方便得多：</p>
+  <pre><span class="c"># 系统与编辑器</span>
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+<span class="c"># 临时与大文件</span>
+*.tmp
+*.log
+*.zip
+*.mp4
+build/
+dist/
+
+<span class="c"># 如果是单片机工程</span>
+.pio/
+*.elf
+*.bin</pre>
+  <p class="note">
+    <strong>宁可多写几行，不要事后再删。</strong>大文件一旦进入历史，
+    即使删掉也会留在 .git 里，仓库体积下不来。
+  </p>
+
+  <h3>⑤ 首次提交</h3>
+  <pre>git add .
+git commit -m "init: 课程日志仓库"
+
+<span class="c"># 看提交记录</span>
+git log --oneline</pre>
+
+  <h3>⑥ 关联远端并推送</h3>
+  <pre>git remote add origin https://gitee.com/用户名/仓库名.git
+git branch -M master          <span class="c"># Gitee 默认 master，GitHub 用 main</span>
+git push -u origin master</pre>
+  <p>
+    <code>-u</code> 的作用是记住「本地分支 ↔ 远端分支」的对应关系，
+    之后直接 <code>git push</code>、<code>git pull</code> 就行，不用每次带参数。
+  </p>
+
+  <h2>认证方式</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>方式</th><th>怎么做</th><th>适用</th></tr></thead>
+      <tbody>
+        <tr><td>HTTPS + 私人令牌</td><td>Gitee 设置里生成令牌，推送时用户名填账号、密码填令牌</td>
+            <td>最省事，不用配密钥；令牌要保管好</td></tr>
+        <tr><td>SSH 密钥</td><td>生成 RSA/ED25519 密钥 → 把公钥贴到平台的 SSH 公钥设置</td>
+            <td>一次配置长期免密，适合经常推</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    我一开始用 HTTPS，每次都要输令牌，后来配了 SSH 就一直免密。
+    注意：<strong>SSH 地址和 HTTPS 地址不一样</strong>，换协议时要改 <code>remote</code> 的 URL。
+  </p>
+
+  <h2>遇到的问题</h2>
+
+  <h3>问题 1：第一次推送被拒绝（rejected）</h3>
+  <p>
+    报错大意是 <code>Updates were rejected because the remote contains work that you do not have locally</code>。
+    原因就是第 ① 步勾了「初始化 README」，远端已经有一个提交，本地没有。
+  </p>
+  <p>
+    <strong>处理：</strong><code>git pull --rebase origin master</code> 把远端那次提交拉下来叠在本地之前，
+    再 push。<strong>根治办法：建仓库时不勾初始化。</strong>
+  </p>
+
+  <h3>问题 2：master 还是 main</h3>
+  <p>
+    GitHub 新仓库默认是 <code>main</code>，Gitee 还是 <code>master</code>。
+    推错了会提示分支不存在。用 <code>git branch -M main</code> 或 <code>master</code> 统一一下即可。
+  </p>
+
+  <h3>问题 3：提交里混进了不该提交的文件</h3>
+  <p>
+    第一次 <code>git add .</code> 把导出的 STL 和一段视频也加进去了，仓库一下子几十兆。
+    <strong>处理：</strong>先 <code>git rm --cached 文件名</code> 取消跟踪，
+    再补进 .gitignore，重新提交。<strong>教训是 .gitignore 要在第一次 add 之前写好。</strong>
+  </p>
+
+  <h3>问题 4：中文文件名显示成乱码 / 路径转义</h3>
+  <p>
+    Git 默认会把非 ASCII 路径显示成 <code>\344\270\255\346\226\207</code> 这种形式。
+    改一下配置就好：
+  </p>
+  <pre>git config --global core.quotepath false</pre>
+
+  <h2>我现在的用法</h2>
+  <ul>
+    <li><strong>一次改一件事，一次提交一件事</strong>：提交信息写「改了什么、为什么」，而不是「update」；</li>
+    <li><strong>每天至少一次提交</strong>：日志、代码、图纸都进仓库，评委看提交时间就能判断过程是否真实；</li>
+    <li><strong>先 pull 再 push</strong>：多人协作时避免冲突最简单的方法；</li>
+    <li><strong>分支不乱开</strong>：课程项目一支主线够用，实验性改动才开分支。</li>
+  </ul>
+
+  <h2>我的仓库</h2>
+  <ul>
+    <li>仓库地址：<a href="https://gitee.com/uwwl/gitee">gitee.com/uwwl/gitee</a></li>
+    <li>仓库结构：<code>index.html</code>、<code>log-*.html</code>、<code>style.css</code>、<code>assets/</code>（图片）、<code>doc/</code>（文档）</li>
+    <li>提交信息规范：<code>init:</code> / <code>feat:</code> / <code>fix:</code> / <code>docs:</code></li>
+  </ul>
+
+  <h2>收获</h2>
+  <ul>
+    <li><strong>Git 管的是「历史」，不是「文件」</strong>：真正价值是随时能回到任何一个版本。</li>
+    <li><strong>第一次提交最要紧</strong>：.gitignore、目录结构、README 都在这一步定型，后面改成本高。</li>
+    <li><strong>提交信息是写给未来自己的</strong>：三天后回来看「update」根本想不起来改了什么。</li>
+    <li><strong>远端仓库就是备份</strong>：本地硬盘坏了，只要推过就还在。</li>
+  </ul>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">2：Git项目管理</div>
+</footer>
+
+</body>
+</html>

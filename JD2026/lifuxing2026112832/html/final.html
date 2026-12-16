@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末创新项目 · 李福星的创客日志</title>
+<meta name="description" content="期末创新项目：创意来源、系统框图、分模块实现、测试数据与演示视频。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LBJ</span>
+      <span class="brand-text"><b>从代码到实物</b><span>HTMLLog / 李福星</span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于我</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="resources.html">资料</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="page">
+
+  <p class="eyebrow">Log 09 / 期末创新项目</p>
+  <h1>期末项目：把一学期的技能拼成一个作品</h1>
+  <p class="lede">
+    期末项目和中期最大的区别是：中期是「做出一个能演示的东西」，期末是「做出一个<strong>别人也愿意用</strong>的东西」。
+    结构、电路、固件、交互、外观，任何一环掉链子，整体就不成立。
+  </p>
+
+  <div class="callout amber">
+    <p><strong>说明：</strong>本页是期末项目的记录模板。项目名、指标与数据请替换成你们组的实际内容，
+    结构（创意 → 方案 → 制作 → 测试 → 演示 → 复盘）可以直接沿用。</p>
+  </div>
+
+  <div class="meta-row">
+    <span><b>周期</b> 4 周</span>
+    <span><b>团队</b> 3 人</span>
+    <span><b>我的角色</b> 硬件 + 固件 + 系统联调</span>
+    <span><b>状态</b> 已完成 / 持续优化</span>
+  </div>
+
+  <h2>01 创意从哪来</h2>
+  <p>
+    期末选题我们走了和中期完全不同的路：<strong>先找人聊，再想做什么。</strong>
+    我们访谈了 8 位同学和 2 位宿管，问的是同一句话：「你最近有没有哪件小事，觉得特别麻烦但又没办法？」
+  </p>
+  <p>
+    出现频率最高的一类回答是——<strong>「出门前总要回头确认一遍」</strong>：灯关了没、插座拔了没、风扇还转着没。
+    这个困扰很小、很具体，却几乎每个人都遇到过。于是我们把问题定义成：
+  </p>
+  <div class="callout">
+    <p><strong>问题陈述：</strong>经常最后一个离开宿舍的同学，在关门的一瞬间无法确认电器是否断电，
+    只能折返检查，既浪费时间又容易焦虑。</p>
+  </div>
+
+  <h2>02 方案与指标</h2>
+  <p>围绕这个定义，我们定了三条硬指标，用来判断方案是否合格：</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>指标</th><th>目标值</th><th>为什么定这个值</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>检测延迟</td><td>≤ 2 s</td><td>关门到走到楼梯口大约 3 秒，超时就来不及提醒</td></tr>
+        <tr><td>误报率</td><td>≤ 5%</td><td>误报两次以上，用户就会关掉它</td></tr>
+        <tr><td>待机功耗</td><td>≤ 0.5 W</td><td>用电池或 USB 都能长期挂机</td></tr>
+        <tr><td>安装方式</td><td>不改宿舍电路</td><td>宿舍不能动配电，必须无损安装</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>系统框图</h3>
+  <figure>
+    <svg viewBox="0 0 760 250" role="img" aria-label="系统框图：检测节点、主控、提示端" style="width:100%;height:auto">
+      <defs>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#1b5ea8"/>
+        </marker>
+      </defs>
+      <g font-family="Consolas, monospace" font-size="12.5" fill="#151b23">
+        <rect x="24" y="46" width="180" height="76" rx="10" fill="#e8eff8" stroke="#b9cbe4"/>
+        <text x="114" y="76" text-anchor="middle" font-size="14" font-weight="600">检测节点</text>
+        <text x="114" y="98" text-anchor="middle" fill="#7d8794">电流互感器 + ESP32</text>
+
+        <rect x="290" y="46" width="180" height="76" rx="10" fill="#fffdf9" stroke="#d7d0c1"/>
+        <text x="380" y="76" text-anchor="middle" font-size="14" font-weight="600">主控 / 网关</text>
+        <text x="380" y="98" text-anchor="middle" fill="#7d8794">ESP32 · Wi-Fi · 逻辑判断</text>
+
+        <rect x="556" y="46" width="180" height="76" rx="10" fill="#fdf1e3" stroke="#e6c9a6"/>
+        <text x="646" y="76" text-anchor="middle" font-size="14" font-weight="600">提示端</text>
+        <text x="646" y="98" text-anchor="middle" fill="#7d8794">门边灯 + 蜂鸣器</text>
+
+        <rect x="290" y="166" width="180" height="62" rx="10" fill="#fffdf9" stroke="#d7d0c1"/>
+        <text x="380" y="192" text-anchor="middle" font-size="14" font-weight="600">手机页面</text>
+        <text x="380" y="212" text-anchor="middle" fill="#7d8794">状态查看 / 阈值设置</text>
+
+        <line x1="204" y1="84" x2="284" y2="84" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="470" y1="84" x2="550" y2="84" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="470" y1="197" x2="550" y2="120" stroke="#d9822b" stroke-width="1.4" marker-end="url(#ar2)"/>
+        <text x="244" y="72" text-anchor="middle" fill="#1b5ea8" font-size="11.5">数据</text>
+        <text x="510" y="72" text-anchor="middle" fill="#1b5ea8" font-size="11.5">触发</text>
+      </g>
+    </svg>
+    <figcaption>检测节点负责「感知」，主控负责「判断」，提示端负责「让人知道」，手机页面只做配置与查看。</figcaption>
+  </figure>
+
+  <h2>03 分模块制作</h2>
+
+  <h3>结构：无损夹装的检测盒</h3>
+  <p>
+    因为不能在宿舍配电箱上动手，我们把检测节点做成一个「夹在插排线上」的小盒子：
+    上半部分是电流互感器的卡口，下半部分塞进电路板。外壳用 3D 打印，卡扣处留 0.3 mm 过盈量，
+    装上去不用螺丝也不会掉。
+  </p>
+  <figure>
+    <div class="shot"><span>待替换：结构爆炸图 / 装配照片（html/assets/final-01.jpg）</span></div>
+    <figcaption>结构：上下壳卡扣 + 互感器卡口，单件打印约 45 分钟。</figcaption>
+  </figure>
+
+  <h3>电路：从洞洞板到 PCB</h3>
+  <p>
+    中期项目用的是洞洞板，期末直接把电路做成了 PCB：两层板、单面布局，
+    ESP32 模组贴片座 + 电流采样前端 + 蜂鸣器驱动。打样回来先测通断、再分段上电，
+    第一版有一处铺铜把两个网络短接了，用刀片划开后正常。
+  </p>
+  <figure>
+    <div class="shot"><span>待替换：PCB 3D 预览 / 实物（html/assets/final-02.png）</span></div>
+    <figcaption>PCB：38 × 52 mm，两层，板边留 3.2 mm 安装孔。</figcaption>
+  </figure>
+
+  <h3>固件：判断逻辑比采样更重要</h3>
+  <p>
+    最难的不是「怎么采样」，而是「怎么判断人走了」。我们最终用的是三个条件的组合：
+    电流低于阈值 <strong>且</strong>持续超过 30 秒，<strong>且</strong>门磁传感器检测到门被打开过。
+    单一条件都会误报——有人只是关了个灯，电流就掉下去了。
+  </p>
+  <div class="code">
+<span class="c">// 简化后的判断逻辑</span>
+<span class="k">bool</span> shouldAlert() {
+  <span class="k">static unsigned long</span> lowSince = 0;
+  <span class="k">if</span> (current &lt; THRESHOLD_A) {
+    <span class="k">if</span> (lowSince == 0) lowSince = millis();
+  } <span class="k">else</span> {
+    lowSince = 0;
+    <span class="k">return false</span>;
+  }
+  <span class="k">bool</span> stable = (millis() - lowSince) &gt; 30000UL;   <span class="c">// 持续 30 秒</span>
+  <span class="k">return</span> stable &amp;&amp; doorWasOpened;                 <span class="c">// 且门被打开过</span>
+}
+  </div>
+
+  <h3>呈现：一个不需要看手机的手势</h3>
+  <p>
+    提示端我们做得极简：门边一颗灯，断电状态是常亮绿色，有电器还通着就变琥珀色并短促响一声。
+    设计原则来自设计思维那节课——<strong>用户关门时不会停下来读文字，只会扫一眼颜色。</strong>
+  </p>
+
+  <h2>04 测试数据</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>测试场景</th><th>次数</th><th>正确提示</th><th>误报</th><th>漏报</th><th>平均延迟</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>全部断电后离开</td><td>20</td><td>20</td><td>0</td><td>0</td><td>1.2 s</td></tr>
+        <tr><td>仅关灯（风扇仍转）</td><td>20</td><td>19</td><td>1</td><td>0</td><td>1.5 s</td></tr>
+        <tr><td>仅拔充电器（灯仍开）</td><td>20</td><td>20</td><td>0</td><td>0</td><td>1.3 s</td></tr>
+        <tr><td>正常在室内活动</td><td>60 min</td><td>无提示</td><td>0</td><td>—</td><td>—</td></tr>
+        <tr><td colspan="6"><strong>结论：</strong>误报率 1.7%，满足 ≤ 5% 的目标；延迟稳定在 2 s 以内。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>05 成果与演示</h2>
+  <figure>
+    <div class="shot"><span>待替换：成品全景照（html/assets/final-03.jpg）</span></div>
+    <figcaption>成品：左侧为夹在插排线上的检测节点，右侧为门边提示灯。</figcaption>
+  </figure>
+
+  <div class="callout">
+    <p><strong>演示视频：</strong>因仓库容量限制，视频上传至 B 站，此处放链接 →
+    <a href="https://www.bilibili.com/" target="_blank" rel="noopener">（待替换为你的演示视频链接）</a></p>
+  </div>
+
+  <h2>06 复盘与后续</h2>
+  <p>如果还有时间，我会继续改这三件事：</p>
+  <ol class="steps">
+    <li><b>把采样做得更准</b>目前用互感器 + 电阻采样，小电流（&lt; 0.3 A）识别不稳，
+      下一步换成带专用计量芯片的方案。</li>
+    <li><b>加一块小电池</b>断电后仍能维持判断与提示，避免「停电导致状态丢失」。</li>
+    <li><b>把配置搬进 Web 页面</b>现在改阈值要重新烧固件，改成设备自己开一个配置页面会好用很多。</li>
+  </ol>
+
+  <div class="callout">
+    <p><strong>最后一句话：</strong>这门课教我的不是某台设备怎么用，而是一种「把想法拆到能动手」的能力。
+    从 Git 的第一条 commit，到最后一块板子焊完上电，中间那些失败、返工和重打，
+    现在回看都变成了这个站点里的一页页记录——这大概就是日志最有价值的地方。</p>
+  </div>
+
+  <div class="todo">
+    <strong>TODO / 待补充</strong>
+    <ul>
+      <li>替换项目名称、成员、指标与测试数据为真实内容</li>
+      <li>替换三张照片，补演示视频链接（B 站）</li>
+      <li>可选：把固件源码与 PCB 工程放进仓库 <code>assets/</code> 或另建子目录</li>
+    </ul>
+  </div>
+
+  <nav class="pager">
+    <a href="design.html"><span>← PREV</span>设计思维</a>
+    <a class="next" href="resources.html"><span>NEXT →</span>学习资料</a>
+  </nav>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="fname">李福星 · 从代码到实物 HTMLLog</p>
+      <p class="mono">SWJTU / 2026 级 集成电路科学与工程 02 班</p>
+    </div>
+    <div>
+      <p><a href="https://gitee.com/libujin/homework" target="_blank" rel="noopener">Gitee 仓库</a> ·
+         <a href="resources.html">学习资料</a> ·
+         <a href="index.html">返回首页</a></p>
+      <p class="mono">BUILT WITH HTML · CSS · GIT</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

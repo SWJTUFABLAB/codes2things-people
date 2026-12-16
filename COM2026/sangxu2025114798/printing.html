@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="课程日志 04：3D 打印——切片参数、摆放方向、支撑与后处理，以及一次失败打印的记录。">
+    <meta name="theme-color" content="#0a0c0f">
+    <title>04 3D 打印 · 从代码到实物</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="printing">
+    <div class="progress"><i></i></div>
+    <div data-rail></div>
+
+    <div class="shell">
+      <div class="topbar">
+        <span><span class="dot"></span>HTML LOG</span>
+        <b>04 · 3D 打印</b>
+        <span style="margin-left:auto">WEEK 04</span>
+      </div>
+
+      <main id="main">
+        <section class="page-head wrap">
+          <nav class="crumb" aria-label="面包屑">
+            <a href="index.html">总览</a><span>/</span><a href="index.html#course">课程记录</a><span>/</span><span>04</span>
+          </nav>
+          <h1>切片那一步，其实是在替机器做决定。</h1>
+          <p class="hero__lead">
+            同样的模型，换个摆放方向就是两种结果。第一次打印我做废了两个小时的材料，
+            才明白“模型没有问题”和“打印得出来”是两件事。
+          </p>
+          <div class="page-meta">
+            <span>单元 · <b>3D 打印</b></span>
+            <span>关键词 · <b>切片 / 层高 / 支撑</b></span>
+          </div>
+        </section>
+
+        <article class="doc wrap">
+          <section>
+            <div class="doc__side"><b>01</b>setup</div>
+            <div class="doc__body">
+              <h2>打印前我会过一遍的清单</h2>
+              <ul class="check">
+                <li>模型是实体不是曲面，壁厚大于 1.2 mm 才敢打</li>
+                <li>摆放方向让受力方向与层线垂直，避免一掰就断</li>
+                <li>开孔处朝上，减少支撑接触面，后期好修</li>
+                <li>层高 0.2 mm 打外壳，0.12 mm 只用在卡扣这类配合件</li>
+                <li>填充 15%—20%，壁数 3 圈，比提高填充率更划算</li>
+                <li>首层间距和热床水平，决定这一件会不会翘边</li>
+              </ul>
+              <p>
+                我用的切片软件是 Bambu Studio。它给的默认参数其实很稳，真正需要我自己判断的是
+                方向和支持位置——这两项它会替我算，但算得对不对要我自己看。
+              </p>
+              <figure class="figure reveal">
+                <img src="assets/images/workshop-cad-print.jpg" alt="左侧笔记本显示三维模型，右侧屏幕是切片路径预览" loading="lazy" width="1600" height="900">
+                <figcaption>从 CAD 到切片。到了这一步，关注点从“形状”变成“怎么稳定地做出来”。</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>02</b>fail</div>
+            <div class="doc__body">
+              <h2>一次失败：翘边与塌陷</h2>
+              <p>
+                第一次打大件时，我为了省时间把外壳平躺放，底面接触热床面积最大。结果打到 60% 时
+                两端翘起，喷嘴把已经成型的部分蹭倒，整件报废。
+              </p>
+              <p>复盘下来有三个原因，按影响排序：</p>
+              <ol>
+                <li>底面太大，冷却收缩的应力积累得多。</li>
+                <li>热床温度比材料建议值低了 10℃，首层附着不牢。</li>
+                <li>外壳内部有悬空，没加支撑，拉丝后塌成一团。</li>
+              </ol>
+              <div class="note">
+                <strong>第二次怎么改的</strong>
+                <p>把模型立起来打，接触面积变小但更均匀；热床升温到建议值；悬空处加树状支撑，接触面只在边角。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>03</b>finish</div>
+            <div class="doc__body">
+              <h2>从打印件到能用的零件</h2>
+              <div class="figgrid">
+                <figure class="figure">
+                  <img src="assets/images/parts-layout.jpg" alt="桌面上摆放的黄色打印外壳、开发板、面包板与电子模块" loading="lazy" width="1600" height="900">
+                  <figcaption>出件后先摊开核对：外壳、主板、模块、螺丝是否齐。</figcaption>
+                </figure>
+                <figure class="figure">
+                  <img src="assets/images/midterm-assembled.jpg" alt="组装完成并点亮的机器人外壳" loading="lazy" width="1600" height="900">
+                  <figcaption>试装成功的一版。屏幕、喇叭和主板窗口都对上了孔位。</figcaption>
+                </figure>
+              </div>
+              <p>
+                后处理比想象中费时间：去支撑、修毛刺、用 400 目砂纸过一遍开孔边缘，再用镊子清掉
+                螺丝孔里的碎屑。铜螺母是用烙铁烫进去的，温度太高会把周围烫软，要压着等它冷却。
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>04</b>reflect</div>
+            <div class="doc__body">
+              <h2>反思</h2>
+              <p>
+                打印让我第一次体会到“制造约束”是什么。在软件里我可以随便改一个尺寸，
+                但在机器上，每一毫米都要用时间去换。这让建模时更谨慎，也让“先打小样”成了习惯。
+              </p>
+              <p>
+                另外一个教训是不要一次打满整个热床。后来我把外壳拆成主体 + 前盖两件打，
+                失败一次只损失一部分，装配时也更容易调整。
+              </p>
+            </div>
+          </section>
+
+          <nav class="pager" aria-label="翻页">
+            <a href="design.html"><small>上一篇 · 03</small><strong>← 3D 设计</strong></a>
+            <a class="next" href="soldering.html"><small>下一篇 · 05</small><strong>电子焊接 →</strong></a>
+          </nav>
+        </article>
+      </main>
+
+      <div data-foot></div>
+    </div>
+  </body>
+</html>

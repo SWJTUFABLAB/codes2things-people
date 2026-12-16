@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>6：嵌入式计算</title>
+    <style>
+        body {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <h1>“从代码到实物：造你所想” 课程个人日志网站（HTMLLog）</h1>
+    <ul>
+        <li><a href="index.html">返回首页</a></li>
+        <li><a href="7.html">下一条：7：中期创客项目</a></li>
+    </ul>
+
+    <h2>6：嵌入式计算</h2>
+    <p>要点：掌握 ESP32 最小系统搭建，深入理解 GPIO 输入输出控制、ADC 模拟信号采集，以及外部中断与 UART/I2C 等通信接口的工作原理。</p>
+    <p>开发板：ESP32-C3 Super Mini（基于 RISC-V 架构，支持 Wi-Fi 与 BLE，板载 Type-C 接口）</p>
+    <p>实验记录：<br>
+    基础点灯：在面包板上搭建 LED 驱动电路（串联 220Ω 限流电阻），通过编写 digitalWrite 和 analogWrite 代码，成功实现 LED 的定时闪烁与 PWM 呼吸灯效果。<br>
+    传感器数据采集：连接光敏/温湿度传感器至 ADC 引脚，编写 analogRead 函数读取模拟电压值，并通过串口监视器（Serial Monitor）实时打印环境数据变化。</p>
+    <p>遇到的问题与解决：<br>
+    GPIO 引脚误用导致无法控制：初期随意接线导致 LED 不受控或系统异常。查阅资料后发现误用了 ESP32-C3 的特殊引脚（如 GPIO8/9 关联板载 LED，GPIO18-21 关联内部 Flash）。通过重新规划，改用安全的通用 IO 口（如 GPIO0-5）解决。<br>
+    传感器读数剧烈跳动：ADC 采集到的模拟值在临界点频繁波动。通过在代码中加入简单的软件滤波（多次采样求平均值），并检查杜邦线接触是否良好，使数据输出趋于稳定。<br>
+    串口无法打印数据：烧录程序后串口监视器无输出。排查发现是波特率设置不匹配，将代码中的 Serial.begin() 波特率与监视器统一设置为 115200 后恢复正常。</p>
+    <p>心得：这次实验让我真正体会到了“软硬结合”的魅力。ESP32-C3 虽然体积小巧，但引脚复用功能极其强大。在调试过程中，我深刻认识到嵌入式开发不能仅凭经验“盲接”，必须严格对照数据手册（Datasheet）确认引脚功能。从点亮第一颗 LED 到成功读取传感器数据，看着代码逻辑转化为物理世界的电信号变化，这种掌控硬件的成就感极大地激发了我对物联网底层开发的兴趣。</p>
+    <p><img src="images/嵌入式点灯.jpg" alt="ESP32实验" style="max-width:600px;"></p>
+</body>
+</html>

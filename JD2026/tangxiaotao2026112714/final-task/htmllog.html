@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTMLog | 从代码到实物：DIY 半导体设备 · 个人日志</title>
+<meta name="description" content="课程个人日志网站 — 从代码到实物：DIY半导体设备">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+<style>
+  :root{
+    --bg:#f7f8fb;
+    --paper:#ffffff;
+    --side:#101a2c;
+    --side-soft:#1a2740;
+    --ink:#121a2b;
+    --body:#4a5568;
+    --muted:#8894a8;
+    --line:#e6eaf2;
+    --accent:#1c4fd8;
+    --accent-soft:#eaf0ff;
+    --amber:#c8871a;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-padding-top:24px;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:var(--bg);color:var(--body);line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    font-size:15.5px;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  /* ===== 布局 ===== */
+  .layout{display:grid;grid-template-columns:288px 1fr;min-height:100vh;}
+
+  /* ===== 侧边目录 ===== */
+  aside{
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+    background:var(--side);color:#cfd8e8;
+    padding:30px 20px 40px;
+  }
+  aside .brand{display:flex;align-items:center;gap:11px;margin-bottom:8px;}
+  aside .brand i{
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#2f6bff,#6ea8ff);color:#fff;font-style:normal;
+    font-size:17px;font-weight:800;flex:none;
+  }
+  aside .brand b{display:block;color:#fff;font-size:15.5px;letter-spacing:.3px;line-height:1.35;}
+  aside .brand span{display:block;font-size:11.5px;color:#7f8db0;letter-spacing:1.2px;text-transform:uppercase;}
+  aside .course{
+    font-size:12.5px;color:#8fa0c2;line-height:1.7;
+    padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.05);
+    border-left:2px solid #2f6bff;margin:18px 0 22px;
+  }
+  aside .toc-title{
+    font-size:11.5px;letter-spacing:1.6px;color:#6d7ea3;text-transform:uppercase;
+    padding:0 6px 10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px;
+  }
+  .toc{list-style:none;}
+  .toc li a{
+    display:flex;align-items:center;gap:10px;
+    padding:7px 10px;border-radius:9px;
+    color:#b9c5dc;font-size:13.6px;line-height:1.5;
+    text-decoration:none;transition:background .18s,color .18s;
+  }
+  .toc li a:hover{background:rgba(255,255,255,.07);color:#fff;}
+  .toc li a.active{background:linear-gradient(90deg,rgba(47,107,255,.32),rgba(47,107,255,.05));color:#fff;}
+  .toc li a.active .num{background:#2f6bff;color:#fff;}
+  .toc .num{
+    flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+    font-size:11.5px;font-weight:700;background:rgba(255,255,255,.08);color:#9db0d4;
+    transition:background .18s,color .18s;
+  }
+  aside .footnote{margin-top:24px;font-size:11.5px;color:#66769a;line-height:1.7;padding:0 6px;}
+
+  /* ===== 主体 ===== */
+  main{padding:44px 52px 90px;max-width:980px;}
+
+  .hero{
+    background:linear-gradient(135deg,#101a2c 0%,#1c3b77 55%,#2f6bff 100%);
+    color:#fff;border-radius:20px;padding:38px 40px;margin-bottom:38px;
+    box-shadow:0 16px 40px rgba(16,26,44,.18);position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;
+    background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);
+  }
+  .hero .kicker{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#9fc0ff;margin-bottom:10px;}
+  .hero h1{font-size:clamp(22px,3vw,31px);font-weight:800;line-height:1.4;letter-spacing:-.3px;margin-bottom:14px;}
+  .hero p{color:#c6d6f2;font-size:14.5px;max-width:640px;}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+  .hero .meta span{
+    font-size:12.5px;padding:5px 13px;border-radius:99px;
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);color:#e6eefc;
+  }
+
+  /* ===== 章节 ===== */
+  section.chapter{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 34px 32px;margin-bottom:22px;
+    scroll-margin-top:24px;
+    transition:box-shadow .25s,border-color .25s;
+  }
+  section.chapter:hover{border-color:#d3ddec;box-shadow:0 8px 24px rgba(18,26,43,.05);}
+  .ch-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;}
+  .ch-num{
+    flex:none;min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);
+    font-weight:800;font-size:16px;letter-spacing:-.5px;
+  }
+  .ch-head h2{font-size:19.5px;color:var(--ink);font-weight:800;line-height:1.5;letter-spacing:-.2px;}
+  .ch-head .date{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px;}
+  section.chapter p{margin-bottom:13px;}
+  section.chapter p:last-child{margin-bottom:0;}
+  section.chapter strong{color:var(--ink);font-weight:650;}
+
+  h3.sub{font-size:15px;color:var(--ink);font-weight:700;margin:20px 0 8px;}
+  h3.sub::before{content:"";display:inline-block;width:3px;height:14px;background:var(--accent);
+    border-radius:2px;margin-right:9px;vertical-align:-1px;}
+
+  ul.dot{padding-left:20px;margin:10px 0 14px;}
+  ul.dot li{margin-bottom:6px;}
+  ul.dot li::marker{color:#9db4e8;}
+
+  /* 代码块 */
+  pre{
+    background:#0e1626;color:#d6e2f5;border-radius:10px;
+    padding:16px 18px;overflow-x:auto;font-size:13.2px;line-height:1.75;
+    font-family:"SF Mono",Consolas,Menlo,monospace;margin:14px 0 18px;
+    border-left:3px solid var(--accent);
+  }
+  pre .c{color:#6d7d99;}
+  code.inline{
+    background:#eef2fa;color:#2a4b8d;padding:1px 6px;border-radius:5px;
+    font-size:13px;font-family:"SF Mono",Consolas,monospace;
+  }
+
+  /* 提示卡 */
+  .note{
+    display:flex;gap:12px;padding:14px 18px;border-radius:10px;
+    background:#fdf8ec;border-left:3px solid var(--amber);
+    font-size:14px;color:#6b5427;margin:16px 0;
+  }
+  .note i{font-style:normal;flex:none;}
+  .note .t{color:#8a6516;font-weight:700;}
+
+  /* 表格 */
+  .table-wrap{overflow-x:auto;margin:14px 0 18px;}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px;}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);}
+  th{background:#f2f5fb;color:var(--ink);font-weight:700;font-size:13.5px;}
+  tbody tr:hover{background:#fafbfe;}
+
+  /* 图占位 */
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0;}
+  .fig{
+    aspect-ratio:4/3;border-radius:10px;border:1.5px dashed #cdd7e8;
+    background:repeating-linear-gradient(45deg,#f9fafd,#f9fafd 10px,#f3f6fc 10px,#f3f6fc 20px);
+    display:grid;place-items:center;text-align:center;color:#93a2bb;font-size:13px;padding:12px;
+  }
+  .fig b{display:block;color:#66748e;font-size:13.5px;font-weight:600;}
+
+  /* 时间线（期末/中期项目） */
+  .timeline{list-style:none;margin:14px 0;padding-left:6px;}
+  .timeline li{position:relative;padding:0 0 18px 24px;border-left:2px solid #dde5f2;}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:0;}
+  .timeline li::before{
+    content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--accent);
+  }
+  .timeline b{display:block;color:var(--ink);font-size:14.5px;}
+  .timeline span{font-size:13.6px;color:var(--body);}
+
+  /* 页脚 */
+  footer{
+    margin-top:34px;padding-top:22px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
+  }
+
+  /* 回到顶部 */
+  .top-btn{
+    position:fixed;right:28px;bottom:28px;width:44px;height:44px;border-radius:50%;
+    background:var(--side);color:#fff;border:none;cursor:pointer;font-size:16px;
+    box-shadow:0 8px 22px rgba(16,26,44,.3);opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;
+  }
+  .top-btn.show{opacity:1;pointer-events:auto;}
+  .top-btn:hover{transform:translateY(-3px);}
+
+  /* ===== 响应式 ===== */
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr;}
+    aside{position:static;height:auto;padding:22px 18px;}
+    aside .course{margin:14px 0 16px;}
+    .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px;}
+    main{padding:26px 20px 70px;}
+    .hero{padding:28px 22px;border-radius:16px;}
+    section.chapter{padding:24px 20px;}
+  }
+  @media (max-width:520px){
+    body{font-size:15px;}
+    .ch-head{gap:11px;}
+    .ch-num{min-width:38px;height:38px;font-size:14px;border-radius:10px;}
+    .ch-head h2{font-size:17.5px;}
+    .top-btn{right:16px;bottom:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===== 侧栏目录 ===== -->
+  <aside>
+    <div class="brand">
+      <i>&lt;/&gt;</i>
+      <div>
+        <b>HTMLog 个人日志</b>
+        <span>From Code to Object</span>
+      </div>
+    </div>
+
+    <div class="course">
+      <span>课程项目</span><br>
+      <strong style="color:#dfe8fa;">“从代码到实物：DIY 半导体设备”</strong><br>
+      课程个人日志网站实例
+    </div>
+
+    <div class="toc-title">Contents · 目录</div>
+    <ul class="toc" id="toc">
+      <li><a href="#ch0"><span class="num">0</span><span>个人简介</span></a></li>
+      <li><a href="#ch1"><span class="num">1</span><span>什么是创客</span></a></li>
+      <li><a href="#ch2"><span class="num">2</span><span>Git 项目管理</span></a></li>
+      <li><a href="#ch3"><span class="num">3</span><span>3D 设计</span></a></li>
+      <li><a href="#ch4"><span class="num">4</span><span>3D 打印</span></a></li>
+      <li><a href="#ch5"><span class="num">5</span><span>电子焊接</span></a></li>
+      <li><a href="#ch6"><span class="num">6</span><span>C 语言入门</span></a></li>
+      <li><a href="#ch7"><span class="num">7</span><span>嵌入式计算</span></a></li>
+      <li><a href="#ch8"><span class="num">8</span><span>电机项目</span></a></li>
+      <li><a href="#ch9"><span class="num">9</span><span>中期创客项目</span></a></li>
+      <li><a href="#ch10"><span class="num">10</span><span>PCB 设计</span></a></li>
+      <li><a href="#ch11"><span class="num">11</span><span>半导体制造工艺讲座和企业参观</span></a></li>
+      <li><a href="#ch12"><span class="num">12</span><span>激光切割</span></a></li>
+      <li><a href="#ch13"><span class="num">13</span><span>期末创新项目</span></a></li>
+    </ul>
+
+    <p class="footnote">本页为课程日志模板，正文中的日期、图文与结论均为示例，替换成自己的记录即可。</p>
+  </aside>
+
+  <!-- ===== 正文 ===== -->
+  <main>
+    <!-- 头部 -->
+    <div class="hero">
+      <div class="kicker">Personal Log · 2026 秋季学期</div>
+      <h1>从代码到实物：DIY 半导体设备<br>课程个人日志</h1>
+      <p>从一行代码到一块能跑的板子，再到一台能用的设备。这里记录我这一学期在创客空间里的每一次试错、焊接、编译与复盘。</p>
+      <div class="meta">
+        <span>👤 姓名：唐小涛</span>
+        <span>🎓 学号：2026112714</span>
+        <span>🧑‍🏫 指导教师：DIY课程的各位老师</span>
+        <span>📅 2026.09 – 2027.01</span>
+      </div>
+    </div>
+
+    <!-- 0 个人简介 -->
+    <section class="chapter" id="ch0">
+      <div class="ch-head">
+        <div class="ch-num">0</div>
+        <h2>个人简介<span class="date">2026.09.08 · 第 1 周</span></h2>
+      </div>
+      <p>我是<strong>西南交通大学大功率半导体科学与工程专业</strong>的大一学生，这门课令我好奇：平时写的代码都在屏幕里，能不能让它变成看得见、摸得着的实物？</p>
+      <p>此前我的基础是：几乎从未接触过编程语言，而且完全没有碰过电烙铁、3D 打印机和 PCB 设计。一个学期下来，我希望能独立完成「设计 → 建模 → 打印/焊接 → 编程 → 调试」的完整链条。</p>
+      <h3 class="sub">这门课我想达成的三个目标</h3>
+      <ul class="dot">
+        <li>掌握 3D 建模与打印、电子焊接、PCB 设计的基本操作；</li>
+        <li>能用 C 语言让单片机真正驱动电机、传感器工作；</li>
+        <li>最终独立做出一台自制的小型半导体/自动化设备并跑通。</li>
+      </ul>
+    </section>
+
+    <!-- 1 什么是创客 -->
+    <section class="chapter" id="ch1">
+      <div class="ch-head">
+        <div class="ch-num">1</div>
+        <h2>什么是创客<span class="date">2026.09.15 · 第 2 周</span></h2>
+      </div>
+      <p>课上第一次听老师系统讲「创客」（Maker）：把想法通过开源硬件、数字制造工具变成实物的人。核心不在于技术多高，而在于<strong>「动手做出原型，然后不断迭代」</strong>。</p>
+      <p>我印象最深的是老师说的三句话：能自己修的就不换新的；先做出来，再做好看；分享出去的方案才有价值。这也解释了我们为什么要学 Git、要写这份公开的日志网站。</p>
+      <div class="note"><i>💡</i><div><span class="t">个人理解：</span>创客不是「动手做手工」这么简单，它更像是一种工程习惯——快速原型、公开记录、持续改进。</div></div>
+      <h3 class="sub">创客空间里常见的设备</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>设备</th><th>用途</th><th>我目前的熟练度</th></tr></thead>
+          <tbody>
+            <tr><td>FDM 3D 打印机</td><td>打印结构件、外壳</td><td>入门，会切片</td></tr>
+            <tr><td>激光切割机</td><td>亚克力/木板快速成型</td><td>入门</td></tr>
+            <tr><td>焊台、热风枪</td><td>焊接元件、贴片返修</td><td>初步掌握</td></tr>
+            <tr><td>示波器、万用表</td><td>调试电路、量信号</td><td>会用基础功能</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 Git 项目管理 -->
+    <section class="chapter" id="ch2">
+      <div class="ch-head">
+        <div class="ch-num">2</div>
+        <h2>Git 项目管理<span class="date">2026.09.22 · 第 3 周</span></h2>
+      </div>
+      <p>这门课要求所有内容都通过 Git 管理，包括硬件设计的工程文件和这份日志网站。第一次把仓库推到 Gitee 时，我把整个 <code class="inline">node_modules</code> 也提交了上去，仓库一下子膨胀到 200MB，被老师当场「点名」。</p>
+      <p>后来学会写 <code class="inline">.gitignore</code>，也理解了提交信息要写清楚「改了什么、为什么改」，而不是清一色的 <code class="inline">update</code>。</p>
+      <h3 class="sub">我常用的几条命令</h3>
+<pre><span class="c"># 初始化并关联远程仓库</span>
+git init
+git remote add origin git@gitee.com:liming/diy-semiconductor-log.git
+
+<span class="c"># 日常提交</span>
+git add .
+git commit -m "feat(week3): 完成 git 日志页面骨架"
+git push -u origin main
+
+<span class="c"># 拉取别人的更新（团队协作时）</span>
+git pull --rebase origin main</pre>
+      <div class="note"><i>⚠️</i><div><span class="t">踩坑记录：</span>不要在仓库里提交密钥、大模型文件和编译产物；误提交后光靠 <code class="inline">git rm</code> 并不能从历史里删掉，需要 <code class="inline">git filter-repo</code> 重写历史。</div></div>
+    </section>
+
+    <!-- 3 3D 设计 -->
+    <section class="chapter" id="ch3">
+      <div class="ch-head">
+        <div class="ch-num">3</div>
+        <h2>3D 设计<span class="date">2026.09.29 · 第 4 周</span></h2>
+      </div>
+      <p>我们用的是 Fusion 360。第一节课老师只让我们画一个带圆角和倒角的方块，我才发现「倒角」这件事在真实制造里有多重要：直角会割手，也会让打印件更容易翘边。</p>
+      <h3 class="sub">这周完成的练习</h3>
+      <ul class="dot">
+        <li>参数化建模一个可调节的手机支架，尺寸参数全部用变量控制；</li>
+        <li>练习拉伸、旋转、抽壳、阵列四个常用特征；</li>
+        <li>把模型导出为 <code class="inline">.step</code> 与 <code class="inline">.stl</code> 两种格式。</li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>建模截图 1</b>手机支架</span></div>
+        <div class="fig"><span><b>建模截图 2</b>剖视图</span></div>
+        <div class="fig"><span><b>导出文件</b>STL 预览</span></div>
+      </div>
+      <div class="note"><i>📌</i><div><span class="t">经验：</span>建模前先量好实物尺寸，留 0.2–0.4mm 的配合间隙，否则打印出来装不进去。</div></div>
+    </section>
+
+    <!-- 4 3D 打印 -->
+    <section class="chapter" id="ch4">
+      <div class="ch-head">
+        <div class="ch-num">4</div>
+        <h2>3D 打印<span class="date">2026.10.13 · 第 5 周</span></h2>
+      </div>
+      <p>第一次打印失败了三次：第一次喷嘴没调平，第一层就糊成一团；第二次模型悬空部分没加支撑，打到一半塌了；第三次速度调太快，表面全是振纹。</p>
+      <p>第四次终于成功，看着一层层塑料堆出实体，那种感觉和代码跑通完全不同——它是<strong>真的可以拿在手里的</strong>。</p>
+      <h3 class="sub">我的打印参数记录</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>参数</th><th>取值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>层高</td><td>0.2 mm</td><td>速度与精度折中</td></tr>
+            <tr><td>填充率</td><td>20%</td><td>结构件可提到 40%</td></tr>
+            <tr><td>喷头温度</td><td>PLA 205℃</td><td>热床 60℃</td></tr>
+            <tr><td>打印速度</td><td>50 mm/s</td><td>外层降到 30 mm/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><i>🔧</i><div><span class="t">教训：</span>打印前一定先看首层铺得平不平。首层失败，后面全白费。</div></div>
+    </section>
+
+    <!-- 5 电子焊接 -->
+    <section class="chapter" id="ch5">
+      <div class="ch-head">
+        <div class="ch-num">5</div>
+        <h2>电子焊接<span class="date">2026.10.20 · 第 6 周</span></h2>
+      </div>
+      <p>焊接是我最紧张的一节。第一次拿烙铁手抖，焊点像小山包，老师说是典型的「冷焊」——温度不够、加热时间太短，锡没有真正和焊盘结合。</p>
+      <p>练了大约 40 个焊点之后，终于能做到「光亮、呈小火山形、润湿良好」。也第一次用吸锡带拆焊，把一块练习板拆得干干净净。</p>
+      <h3 class="sub">安全与规范（贴在工位上）</h3>
+      <ul class="dot">
+        <li>烙铁用完立刻归位，绝不横放；</li>
+        <li>焊接时开抽风，头不要正对烟雾；</li>
+        <li>先加热焊盘和引脚 1–2 秒，再送锡，锡量以包住焊盘为准；</li>
+        <li>元件极性（电容、二极管、芯片 1 脚）焊前必须核对两遍。</li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>练习板焊点</b>特写</span></div>
+        <div class="fig"><span><b>工作台</b>烙铁+吸锡带</span></div>
+      </div>
+    </section>
+
+    <!-- 6 C 语言入门 -->
+    <section class="chapter" id="ch6">
+      <div class="ch-head">
+        <div class="ch-num">6</div>
+        <h2>C 语言入门<span class="date">2026.10.27 · 第 7 周</span></h2>
+      </div>
+      <p>这门课的 C 不是写算法题，而是写单片机。第一段程序是点灯：让 PA5 引脚上的 LED 以 500ms 闪一次。写惯了 Python 的我，第一次意识到「一个 <code class="inline">for</code> 循环也能把 CPU 卡死」。</p>
+<pre>#include "stm32f1xx_hal.h"
+
+int main(void) {
+  HAL_Init();
+  SystemClock_Config();
+  MX_GPIO_Init();
+
+  while (1) {
+    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+    HAL_Delay(500);          <span class="c">// 阻塞 500ms</span>
+  }
+}</pre>
+      <h3 class="sub">这一周真正搞懂的概念</h3>
+      <ul class="dot">
+        <li><strong>寄存器与库函数</strong>：HAL 库本质是帮你写寄存器；</li>
+        <li><strong>阻塞 vs 中断</strong>：<code class="inline">HAL_Delay</code> 会卡住整个循环，后面改用定时器中断；</li>
+        <li><strong>位操作</strong>：<code class="inline">GPIOA-&gt;ODR |= (1 &lt;&lt; 5)</code> 比库函数快得多。</li>
+      </ul>
+    </section>
+
+    <!-- 7 嵌入式计算 -->
+    <section class="chapter" id="ch7">
+      <div class="ch-head">
+        <div class="ch-num">7</div>
+        <h2>嵌入式计算<span class="date">2026.11.03 · 第 8 周</span></h2>
+      </div>
+      <p>从「点亮一个灯」到「读一个传感器」，中间隔着 ADC、串口、时序。这周我用 STM32 采集了一个光敏电阻的电压，并通过串口把数值打到电脑上，用 Python 画成曲线。</p>
+      <p>第一次串口收到的全是乱码，排查两小时才发现波特率写成了 115200 而终端是 9600。这个错误后来被我写进了自己的调试清单第一条。</p>
+      <h3 class="sub">调试清单（现在还贴在显示器边上）</h3>
+      <ul class="dot">
+        <li>电源是否正常？万用表量一遍 VCC / GND；</li>
+        <li>串口波特率、引脚映射是否一致；</li>
+        <li>逻辑分析仪看时序，示波器看波形；</li>
+        <li>二分法：先确认硬件，再确认驱动，最后怀疑自己的代码。</li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>串口波形</b>截图</span></div>
+        <div class="fig"><span><b>采集曲线</b>Python 绘图</span></div>
+      </div>
+    </section>
+
+    <!-- 8 电机项目 -->
+    <section class="chapter" id="ch8">
+      <div class="ch-head">
+        <div class="ch-num">8</div>
+        <h2>电机项目<span class="date">2026.11.10 · 第 9 周</span></h2>
+      </div>
+      <p>小组任务：用步进电机做一个可精确定位的旋转平台。我负责驱动部分，用 A4988 驱动模块配合 PWM 调速，通过按键控制正反转和步进角度。</p>
+      <p>最难的部分不是写代码，而是<strong>让电机不丢步</strong>。一开始加速太快，转 90° 实际只转了 87°，后来加了梯形加减速曲线才稳定下来。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模块</th><th>型号</th><th>我的分工</th></tr></thead>
+          <tbody>
+            <tr><td>主控</td><td>STM32F103</td><td>驱动程序、按键逻辑</td></tr>
+            <tr><td>驱动</td><td>A4988</td><td>细分设置、限流调节</td></tr>
+            <tr><td>电机</td><td>42 步进电机</td><td>安装、联调</td></tr>
+            <tr><td>电源</td><td>12V / 2A</td><td>供电与保护</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="figs">
+        <div class="fig"><span><b>旋转平台</b>整机</span></div>
+        <div class="fig"><span><b>驱动板</b>接线图</span></div>
+      </div>
+    </section>
+
+    <!-- 9 中期创客项目 -->
+    <section class="chapter" id="ch9">
+      <div class="ch-head">
+        <div class="ch-num">9</div>
+        <h2>中期创客项目<span class="date">2026.11.17 · 第 10 周</span></h2>
+      </div>
+      <p>中期项目我做的是一个<strong>桌面空气质量监测仪</strong>：温湿度传感器 + 粉尘传感器 + OLED 屏，外壳用 3D 打印，数据通过串口上报到电脑端小工具。</p>
+      <ul class="timeline">
+        <li><b>第 1 周 · 需求与选型</b><span>确定功能清单，选定 DHT11、GP2Y1010 与 0.96 寸 OLED。</span></li>
+        <li><b>第 2 周 · 电路与程序</b><span>面包板搭通，写好采集与显示逻辑，串口输出 JSON。</span></li>
+        <li><b>第 3 周 · 外壳与装配</b><span>Fusion 360 建模外壳，打印两版后修正开孔尺寸。</span></li>
+        <li><b>第 4 周 · 演示与复盘</b><span>课堂演示通过，老师建议加蜂鸣器做超标报警。</span></li>
+      </ul>
+      <div class="note"><i>✅</i><div><span class="t">收获：</span>功能不需要多，能稳定跑通三个核心指标，比堆十个半成品更打动评委。</div></div>
+    </section>
+
+    <!-- 10 PCB 设计 -->
+    <section class="chapter" id="ch10">
+      <div class="ch-head">
+        <div class="ch-num">10</div>
+        <h2>PCB 设计<span class="date">2026.11.24 · 第 11 周</span></h2>
+      </div>
+      <p>从面包板到 PCB，是一次真正的「工程化」。我用立创 EDA 画了中期项目的扩展板：两层板、单面布局，尺寸 60×40mm。</p>
+      <h3 class="sub">布线时反复提醒自己的几件事</h3>
+      <ul class="dot">
+        <li>电源线走宽，信号线走细，地平面尽量完整；</li>
+        <li>晶振靠近 MCU，下方不走其他线；</li>
+        <li>去耦电容紧贴芯片电源引脚，越近越好；</li>
+        <li>丝印标清元件位号和极性，方便焊接时核对。</li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>原理图</b>截图</span></div>
+        <div class="fig"><span><b>PCB 布局</b>3D 预览</span></div>
+        <div class="fig"><span><b>打样实物</b>照片</span></div>
+      </div>
+      <div class="note"><i>💰</i><div><span class="t">踩坑：</span>第一次打样忘了给安装孔加阻焊开窗，螺丝一拧就刮掉铜箔，只能重新下单。</div></div>
+    </section>
+
+    <!-- 11 讲座与企业参观 -->
+    <section class="chapter" id="ch11">
+      <div class="ch-head">
+        <div class="ch-num">11</div>
+        <h2>半导体制造工艺讲座和企业参观<span class="date">2026.12.01 · 第 12 周</span></h2>
+      </div>
+      <p>这周走出实验室。上午是企业工程师的讲座，从硅片、光刻、刻蚀、离子注入讲到封装测试；下午进洁净厂房参观（只能隔着玻璃看）。</p>
+      <p>最震撼的是<strong>洁净度要求</strong>：整层楼恒温恒湿，穿无尘服要经过风淋室，一粒灰尘落在晶圆上就可能毁掉一整片芯片。</p>
+      <h3 class="sub">讲座笔记</h3>
+      <ul class="dot">
+        <li><strong>光刻</strong>：把掩膜版图案转移到光刻胶上，是工艺里精度要求最高的一步；</li>
+        <li><strong>刻蚀</strong>：干法刻蚀各向异性好，线宽控制更精确；</li>
+        <li><strong>良率</strong>：一枚芯片要经过几百道工序，任何一道出问题整片报废；</li>
+        <li><strong>产业链</strong>：设计、制造、封测分工明确，设备与材料是最被「卡脖子」的环节。</li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>讲座现场</b>照片</span></div>
+        <div class="fig"><span><b>参观留影</b>照片</span></div>
+      </div>
+      <p>回校后我重新看自己焊的那块板子，第一次觉得「做硬件」这件事背后有一整条极其漫长的产业链。</p>
+    </section>
+
+    <!-- 12 激光切割 -->
+    <section class="chapter" id="ch12">
+      <div class="ch-head">
+        <div class="ch-num">12</div>
+        <h2>激光切割<span class="date">2026.12.08 · 第 13 周</span></h2>
+      </div>
+      <p>为期末项目的机箱做结构件时，我第一次用激光切割。相比 3D 打印，它快得多——一块 3mm 亚克力，几分钟就切出整块侧板，边缘还带着轻微焦痕。</p>
+      <h3 class="sub">参数与注意点</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>材料</th><th>厚度</th><th>功率 / 速度</th></tr></thead>
+          <tbody>
+            <tr><td>亚克力</td><td>3 mm</td><td>70% / 中速</td></tr>
+            <tr><td>椴木层板</td><td>3 mm</td><td>80% / 中速</td></tr>
+            <tr><td>瓦楞纸（打样）</td><td>5 mm</td><td>40% / 高速</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="dot">
+        <li>图纸必须用矢量格式，线宽设为 0.1mm 的「hairline」；</li>
+        <li>切之前先用纸板打样，确认卡扣松紧；</li>
+        <li>切割时人不离开，防止起火；结束后等 30 秒再开盖。</li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>切割图纸</b>DXF</span></div>
+        <div class="fig"><span><b>成品机箱</b>照片</span></div>
+      </div>
+    </section>
+
+    <!-- 13 期末创新项目 -->
+    <section class="chapter" id="ch13">
+      <div class="ch-head">
+        <div class="ch-num">13</div>
+        <h2>期末创新项目<span class="date">2026.12.15 · 第 14 周</span></h2>
+      </div>
+      <p>期末项目我把中期作品继续往前推了一步：做一台<strong>小型的自动化样品检测台</strong>——步进电机带动载物台移动，光电传感器逐点扫描，MCU 汇总数据后通过串口上传，电脑端实时绘图并判定是否合格。</p>
+      <h3 class="sub">系统构成</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>层次</th><th>内容</th><th>关键技术</th></tr></thead>
+          <tbody>
+            <tr><td>机械结构</td><td>铝型材 + 3D 打印夹具 + 亚克力面板</td><td>建模、打印、激光切割</td></tr>
+            <tr><td>电路</td><td>自绘 PCB（主控 + 驱动 + 采集）</td><td>原理图、布局布线、手焊</td></tr>
+            <tr><td>固件</td><td>运动控制 + 数据采集 + 串口协议</td><td>C / HAL 库 / 定时器中断</td></tr>
+            <tr><td>上位机</td><td>实时曲线与判定结果展示</td><td>Python + 串口</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="sub">进度与遇到的问题</h3>
+      <ul class="timeline">
+        <li><b>机械装配完成</b><span>载物台行程 120mm，重复定位精度约 ±0.1mm。</span></li>
+        <li><b>电路联调</b><span>电机干扰导致 ADC 读数跳动，加磁珠与地线隔离后改善。</span></li>
+        <li><b>固件优化</b><span>把阻塞延时改为定时器中断，扫描速度提升约 3 倍。</span></li>
+        <li><b>演示准备</b><span>整理日志与代码仓库，准备答辩 PPT 与实物演示。</span></li>
+      </ul>
+      <div class="figs">
+        <div class="fig"><span><b>整机照片</b></span></div>
+        <div class="fig"><span><b>上位机界面</b></span></div>
+        <div class="fig"><span><b>演示视频截图</b></span></div>
+      </div>
+      <div class="note"><i>🎯</i><div><span class="t">一句话总结：</span>这门课最值钱的不是学会了某个软件，而是建立了「先做出来，再打磨」的做事节奏。</div></div>
+      <h3 class="sub">参考与致谢</h3>
+      <ul class="dot">
+        <li>课程讲义与实验指导书（2026 秋季）；</li>
+        <li>STM32 HAL 库官方文档、立创 EDA 官方教程；</li>
+        <li>感谢张老师的耐心指导，以及组内同学在装配与调试上的配合。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>© <span id="year">2026</span> 李明 · 课程个人日志</span>
+      <span>Built with HTML &amp; CSS · Hosted on Gitee Pages</span>
+    </footer>
+  </main>
+</div>
+
+<button class="top-btn" id="topBtn" aria-label="回到顶部">↑</button>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // 当前章节高亮
+  const links = [...document.querySelectorAll('#toc a')];
+  const secs  = [...document.querySelectorAll('section.chapter')];
+
+  const setActive = (id) => {
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+  };
+
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (en.isIntersecting) setActive(en.target.id); });
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+  secs.forEach(s => spy.observe(s));
+  setActive('ch0');
+
+  // 回到顶部
+  const topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', () => {
+    topBtn.classList.toggle('show', window.scrollY > 400);
+  });
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // 平滑滚动（兼容旧浏览器）
+  links.forEach(a => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      window.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' });
+      history.replaceState(null, '', a.getAttribute('href'));
+    });
+  });
+</script>
+</body>
+</html>

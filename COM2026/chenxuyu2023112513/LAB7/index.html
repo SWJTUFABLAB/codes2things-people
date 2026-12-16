@@ -1,0 +1,430 @@
+<!-- 实验七学习日志 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实验学习日志 · 实验七 控制舵机</title>
+
+  <style>
+    /* === Theme CSS variables === */
+    :root {
+      --bg: #fbfcfe;
+      --bg2: #ffffff;
+      --ink: #1b2330;
+      --muted: #5f6879;
+      --rule: #e3e8f0;
+      --accent: #2f5fd0;
+      --accent2: #0f9d8a;
+      --accent-soft: rgba(47, 95, 208, 0.08);
+      --font: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      --max: 880px;
+    }
+
+    /* === Base === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 10% -12%, rgba(47, 95, 208, 0.10), transparent 62%),
+        radial-gradient(720px 440px at 102% -4%, rgba(15, 157, 138, 0.09), transparent 58%),
+        var(--bg);
+      line-height: 1.75;
+      padding: 2.5rem 1.25rem 3.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    article.page { max-width: var(--max); margin: 0 auto; }
+
+    /* === Cover / header === */
+    .cover {
+      position: relative;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(47, 95, 208, 0.12);
+      border-radius: 20px;
+      padding: 2.4rem 2.4rem 2rem;
+      box-shadow: 0 12px 44px rgba(27, 42, 80, 0.07);
+      overflow: hidden;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .cover-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+    .cover h1 {
+      font-size: 2.15rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .cover-sub {
+      margin-top: 0.55rem;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .cover-desc {
+      margin-top: 0.9rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 36em;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem 1.5rem;
+      margin-top: 1.7rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+    .meta dt {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .meta dd { font-size: 0.95rem; color: var(--ink); }
+
+    /* === Placeholder markers === */
+    .ph {
+      color: var(--accent);
+      border-bottom: 1px dashed rgba(47, 95, 208, 0.42);
+    }
+
+    /* === Sections === */
+    h2 {
+      position: relative;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin: 3.1rem 0 1.15rem;
+      padding-left: 0.95rem;
+    }
+    h2::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.16em;
+      bottom: 0.16em;
+      width: 5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+    h3 { font-size: 1.04rem; font-weight: 700; line-height: 1.5; }
+    p + p { margin-top: 0.8rem; }
+    ul.plain, ol.plain { margin: 0.2rem 0 0 1.3rem; color: var(--muted); }
+    ul.plain li, ol.plain li { margin: 0.45rem 0; font-size: 0.94rem; }
+
+    /* === Step card === */
+    .step {
+      background: var(--bg2);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 1.5rem 1.5rem 1.6rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 1px 2px rgba(27, 42, 80, 0.04), 0 8px 26px rgba(27, 42, 80, 0.04);
+      break-inside: avoid;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+    .step-no {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(47, 95, 208, 0.2);
+      border-radius: 10px;
+    }
+    .field { margin-top: 1rem; }
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .field-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: currentColor;
+      margin-right: 6px;
+    }
+
+    /* === Tables === */
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 600px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--bg2);
+      margin: 1.1rem 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th {
+      text-align: left;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      background: #f2f6fc;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid #eef2f8;
+      color: var(--muted);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* === Figures / photos === */
+    .shot { margin: 1.4rem 0 0; }
+    .shot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: #fff;
+      padding: 0.6rem;
+    }
+    .shot-frame img { display: block; max-width: 100%; max-height: 540px; width: auto; height: auto; border-radius: 8px; }
+    .shot figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .figure-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.4rem;
+    }
+    .figure-row .shot { margin-top: 0; }
+    .figure-row .shot-frame img { max-height: 420px; }
+
+    /* === Inline code === */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #eef3fb;
+      color: #2b4a8f;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre.code-block {
+      margin: 1rem 0 0.2rem;
+      padding: 0.95rem 1.05rem;
+      background: #111a2b;
+      color: #dbe6f5;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.75;
+    }
+    pre.code-block code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    pre.code-block .c { color: #8296ad; }
+
+    /* === Responsive === */
+    @media (max-width: 720px) {
+      body { padding: 1.5rem 0.9rem 2.5rem; }
+      .cover { padding: 1.7rem 1.4rem 1.5rem; border-radius: 16px; }
+      .cover h1 { font-size: 1.65rem; }
+      .meta { grid-template-columns: repeat(2, 1fr); gap: 0.9rem 1rem; }
+      h2 { margin-top: 2.4rem; }
+      .step { padding: 1.2rem 1.1rem 1.3rem; }
+      .figure-row { grid-template-columns: 1fr; }
+      table { min-width: 560px; }
+    }
+
+    /* === Print === */
+    @page { margin: 16mm 14mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .cover { background: #fff; box-shadow: none; backdrop-filter: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+      .step, figure, table, .table-wrap { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      .step { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="cover">
+      <div class="cover-kicker">从代码到实物 · 实验七</div>
+      <h1>实验学习日志</h1>
+      <p class="cover-sub">实验名称：控制舵机（LEDC 硬件 PWM 驱动）</p>
+      <p class="cover-desc">在 LOLIN S2 Mini（ESP32-S2）上不使用 Servo 库，直接调用 LEDC 外设输出 50 Hz PWM，让舵机在 0° 与 180° 之间往复摆动。</p>
+
+      <dl class="meta">
+        <div><dt>姓名</dt><dd>陈旭宇</dd></div>
+        <div><dt>学号</dt><dd>2023112513</dd></div>
+        <div><dt>班级</dt><dd>软件工程2班</dd></div>
+      </dl>
+    </header>
+
+    <main>
+      <!-- ============ 一、学习目标 ============ -->
+      <section>
+        <h2>一、学习目标</h2>
+        <ol class="plain">
+          <li>理解标准舵机的控制方式：50 Hz（20 ms 周期）PWM 信号，0.5 ms 与 2.5 ms 脉宽分别对应 0° 和 180°。</li>
+          <li>掌握 ESP32 LEDC 外设的用法，能用 <code>ledcAttach()</code> 绑定引脚、用 <code>ledcWrite()</code> 输出占空比。</li>
+          <li>会由脉宽推算 12 位分辨率下的占空比数值，并解释 102 与 512 两个取值的来历。</li>
+          <li>完成接线、下载和观察，验证舵机按程序在 0° 与 180° 之间循环摆动。</li>
+        </ol>
+      </section>
+
+      <!-- ============ 二、实验原理 ============ -->
+      <section>
+        <h2>二、实验原理（简要）</h2>
+        <p>舵机内部由直流电机、减速齿轮和位置反馈电路组成，外部只需要一路周期固定的 PWM 信号。标准舵机要求周期 20 ms（即 50 Hz），高电平宽度在 0.5 ms～2.5 ms 之间变化时，输出轴相应地从 0° 转到 180°。脉宽越宽，目标角度越大。</p>
+        <p>ESP32 的 LEDC 外设可以硬件生成 PWM，不占用 CPU。本实验把定时器设为 12 位分辨率，计数器范围为 0～4095；频率设为 50 Hz，则一个周期 20 ms。占空比按 <code>duty = 4096 × 脉宽 / 20</code> 计算：0.5 ms 约为 102，2.5 ms 约为 512。程序中把这两个值预计算成常量 <code>DUTY_0_DEG</code> 和 <code>DUTY_180_DEG</code>，运行时直接写入即可。</p>
+        <p>与常见的 Servo 库相比，这种写法不需要额外的库，时序由硬件保证，参数也完全可控；代价是要自己完成脉宽到占空比的换算。</p>
+      </section>
+
+      <!-- ============ 三、实验过程 ============ -->
+      <section>
+        <h2>三、实验过程</h2>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">01</span>
+            <h3>按信号、电源、地三线连接舵机与开发板</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>把舵机的三根线对应接到 LOLIN S2 Mini：橙色信号线接 GPIO5（程序中 <code>SERVO_PIN</code> 定义为 5），红色电源线接开发板的 5V（VBUS），棕色地线接 GND。接线完成后用 USB-C 数据线把开发板连到电脑供电。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>接线完成，上电。舵机放在桌面上，摆臂空载。</p>
+          </div>
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="assets/step-1.jpeg" alt="S2 Mini 与舵机的三线连接">
+            </div>
+            <figcaption>图 1　实验接线：S2 Mini 的 GPIO5 接舵机信号线，5V 与 GND 分别接电源和地</figcaption>
+          </figure>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">02</span>
+            <h3>编写 LEDC PWM 程序并下载到开发板</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>在 Arduino IDE 中选择 LOLIN S2 Mini 开发板，编写程序：先用 <code>ledcAttach(SERVO_PIN, 50, 12)</code> 把 GPIO5 绑定到 50 Hz、12 位的 LEDC 通道；再把 0° 和 180° 的占空比预计算为常量；<code>loop()</code> 中依次写入 102、延时 1000 ms，写入 512、延时 1000 ms，如此循环。串口部分以 115200 波特率打印启动信息和每次输出的位置。</p>
+            <pre class="code-block"><code><span class="c">// 12 位分辨率、50Hz，绑定 GPIO5</span>
+ledcAttach(SERVO_PIN, 50, 12);
+
+<span class="c">// 4096 * 0.5 / 20 = 102</span>
+ledcWrite(SERVO_PIN, DUTY_0_DEG);
+delay(1000);
+
+<span class="c">// 4096 * 2.5 / 20 = 512</span>
+ledcWrite(SERVO_PIN, DUTY_180_DEG);
+delay(1000);</code></pre>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>程序下载完成，串口以 115200 波特率输出分辨率 12 位、频率 50 Hz、占空比 102 和 512，最后是 LEDC 已绑定到 GPIO5。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-no">03</span>
+            <h3>观察舵机在 0° 与 180° 之间的往复运动</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <p>保持 USB 供电，让程序持续运行，观察舵机摆臂的动作，并在动作过程中拍照记录。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">观察与结果</span>
+            <p>上电后舵机停在 0°，约 1 秒后转到 180°，停 1 秒，再回到 0°，如此往复。</p>
+          </div>
+          <div class="figure-row">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="assets/step-2.jpeg" alt="舵机旋转过程中的照片">
+              </div>
+              <figcaption>图 2　舵机旋转过程，摆臂因运动而模糊</figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="assets/step-3.jpeg" alt="舵机转到另一端停稳后的照片">
+              </div>
+              <figcaption>图 3　舵机转到另一端后停稳的位置</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 四、结果记录与分析 ============ -->
+      <section>
+        <h2>四、结果记录与分析</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 8%;">序号</th>
+                <th style="width: 26%;">记录项</th>
+                <th style="width: 34%;">数值 / 现象</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>LEDC 分辨率</td><td>12 位，计数范围 0～4095</td><td>定时器精度</td></tr>
+              <tr><td>2</td><td>PWM 频率</td><td>50 Hz，周期 20 ms</td><td>标准舵机要求</td></tr>
+              <tr><td>3</td><td>0° 占空比</td><td>102（对应 0.5 ms 高电平）</td><td><code>DUTY_0_DEG</code></td></tr>
+              <tr><td>4</td><td>180° 占空比</td><td>512（对应 2.5 ms 高电平）</td><td><code>DUTY_180_DEG</code></td></tr>
+              <tr><td>5</td><td>动作节奏</td><td>0° 停留 1 s → 180° 停留 1 s，循环往复</td><td>两次 <code>delay(1000)</code></td></tr>
+              <tr><td>6</td><td>串口输出</td><td>启动参数与每次位置（0°/180°）的占空比</td><td>115200 波特率</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>从记录看，舵机的实际动作与程序中写入的两个占空比完全对应：写入 102 时转到 0°，写入 512 时转到 180°，中间没有额外控制，说明 LEDC 硬件 PWM 的时序满足舵机要求。设 12 位分辨率和 50 Hz 是本实验的关键，两个占空比值由 <code>4096 × 脉宽 / 20</code> 算出，实验现象与计算值一致。</p>
+      </section>
+    </main>
+  </article>
+</body>
+</html>

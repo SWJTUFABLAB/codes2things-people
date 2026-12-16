@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8：PCB设计 · 个人日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="home" href="index.html">「从代码到实物」个人日志</a>
+    <span class="who">陈峪弘</span>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <p class="crumb">
+    <a href="index.html">返回首页</a>
+<span>·</span>
+    <a href="7.html">上一条：7：中期创客项目</a>
+<span>·</span>
+    <a href="9.html">下一条：9：激光切割</a>
+  </p>
+  <h1><span class="n">8</span>PCB设计</h1>
+  <p class="meta">45 × 45 mm 头像电子徽章 · 原理图 → 转 PCB → 异形板框 → 布线 → 3D 检查</p>
+
+  <h2>日期</h2>
+  <p>2026 年 11 月</p>
+
+  <h2>这次做了什么</h2>
+  <p>
+    从零画一块可以戴在身上的电子徽章：<strong>外轮廓是自己头像的线条，板子正好 45 × 45 mm</strong>，
+    CR2032 纽扣电池供电，侧面拨动开关，两颗红色 LED 各串一颗 100 Ω 电阻。
+    工具是嘉立创 EDA 标准版（lceda.pro），全程在浏览器里完成。
+  </p>
+
+  <h2>两条红线（先记住，再动手）</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>项</th><th>要求</th><th>为什么不能错</th></tr></thead>
+      <tbody>
+        <tr><td>板框尺寸</td><td>头像外轮廓外框 <strong>45 × 45 mm</strong></td>
+            <td>导入 DXF 时缩放错就会变成别的尺寸，直接不合格</td></tr>
+        <tr><td>限流电阻</td><td><strong>每颗 LED 单独串一颗 100 Ω</strong>，两颗不能共用</td>
+            <td>共用一个电阻会让两路电流分配不均，亮度不一致甚至烧灯</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>电路结构</h2>
+  <p>样例电路就是五个元件一条主线，改不了太多，但每一步都要想清楚：</p>
+  <blockquote>
+    电池正极（CR2032）→ 三脚拨动开关（只用 COM + 一个侧脚，另一脚悬空）→
+    分成两路并联，每路「LED（0805 红）+ 100 Ω」→ 汇合回电池负极。
+  </blockquote>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>元件</th><th>数量</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>CR2032 电池座</td><td>1</td><td>供电，3 V，容量约 210–230 mAh</td></tr>
+        <tr><td>三脚拨动开关</td><td>1</td><td>COM 进电源，一个侧脚出到负载，另一个侧脚悬空</td></tr>
+        <tr><td>红色 LED（0805）</td><td>2</td><td>发光，正向压降约 1.9–2.1 V</td></tr>
+        <tr><td>100 Ω 电阻（0805）</td><td>2</td><td>各自限流，一颗配一颗，绝不共用</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>为什么每颗 LED 必须单独一颗电阻</h3>
+  <p>
+    这是这次课最容易被忽略、也最容易被判不合格的一条。两颗 LED 哪怕同型号，正向压降也有离散性
+    （同批大约差 ±0.1 V）。如果共用一个电阻再并联，Vf 小的那颗分到的电流更大、更亮、更热；
+    而 LED 温度升高会让 Vf 继续下降，电流进一步变大——这是一个正反馈，严重时会热失控烧灯。
+  </p>
+  <p>
+    各自串一颗，每路的电流由自己的电阻独立锁死，两颗亮度可控、互不影响，坏一颗也不影响另一颗。
+    <strong>多花一颗电阻的钱，换的是可控性。</strong>
+  </p>
+
+  <h3>100 Ω 怎么算出来的</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>参数</th><th>取值</th><th>依据</th></tr></thead>
+      <tbody>
+        <tr><td>电源</td><td>3.0 V</td><td>CR2032 标称电压</td></tr>
+        <tr><td>LED 正向压降</td><td>约 1.9–2.1 V</td><td>红色 0805 的典型值</td></tr>
+        <tr><td>单路电流</td><td>≈ 9–11 mA</td><td>I = (3.0 − 2.0) / 100</td></tr>
+        <tr><td>总电流</td><td>≈ 20 mA</td><td>两路并联</td></tr>
+        <tr><td>理论续航</td><td>≈ 11 小时</td><td>220 mAh ÷ 20 mA</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">
+    100 Ω 不是随便选的：阻值再小（47 Ω）单路接近 25 mA，两路 50 mA，纽扣电池内阻会把电压拉下来，
+    反而更暗还更费电；阻值再大（220 Ω）单路只有 5 mA，续航翻倍但亮度明显不够。
+    另外白光 LED 压降约 3.0 V，3 V 电池根本推不亮——所以样例指定红色。
+  </p>
+
+  <h2>三个概念：网络、绿叉、DRC</h2>
+
+  <h3>网络（Net）</h3>
+  <p>
+    网络不是 Wi-Fi，而是<strong>一组在电气上应当连通的引脚、导线和同名网络标签的集合</strong>。
+    开关输出脚和两颗 LED 上端连在同一根导线上，它们就属于同一个网络；
+    电池负极和两颗电阻下端连在一起，属于另一个网络。
+    转成 PCB 之后，EDA 会按网络生成「飞线」——只有同一网络的焊盘最终才能连在一起，不同网络绝不能短接。
+  </p>
+
+  <h3>绿色叉叉 = 非连接标志（No ERC）</h3>
+  <p>
+    三脚拨动开关只用了两个脚，第三个脚悬空。这时要给它放一个绿色的「×」，
+    意思是<strong>「我确认这个脚故意不接，不要按未连接报警」</strong>。
+    它不是导线，也不是报错本身。如果这个脚其实要接电路，就得删掉绿叉、把导线连到引脚端点。
+    我第一次看到它以为画错了，其实是正确处理。
+  </p>
+
+  <h3>DRC = Design Rule Check（设计规则检查）</h3>
+  <p>
+    软件按预设的工艺规则自动扫描整份设计，把违规的地方列出来。
+    原理图阶段看悬空引脚、单引脚网络、封装异常；PCB 阶段看线宽、间距、孔径、未连接网络、
+    走线与元件离板框的距离。
+  </p>
+  <p class="note">
+    <strong>DRC 报 0 个错误，不等于做对了。</strong>它不会替你检查「板框真的是 45 × 45 吗」
+    「两颗 LED 是不是各有一颗电阻」「LED 极性对不对」。这些只能人工核对 + 3D 预览看。
+  </p>
+
+  <h2>PCB：板框、布局、布线</h2>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>环节</th><th>做法</th><th>课堂要求</th></tr></thead>
+      <tbody>
+        <tr><td>转 PCB</td><td>先 Ctrl+S 保存，联网状态下「设计 → 原理图转 PCB」，选 2 层板</td>
+            <td>元件数、位号、封装与 BOM 一致</td></tr>
+        <tr><td>板框</td><td>导入头像 DXF，<strong>注意单位和缩放</strong>，再指定到边框层</td>
+            <td>导入后必须用测量工具确认 45.00 × 45.00 mm</td></tr>
+        <tr><td>布局</td><td>先放电池座、开关（要手动操作、换电池的），再放 LED 和电阻</td>
+            <td>元件本体离板框 ≥ 0.5 mm</td></tr>
+        <tr><td>布线</td><td>线宽 0.5 mm（约 20 mil），优先走顶层，拐弯一律 45° 折线</td>
+            <td>走线离板框 ≥ 2 mm</td></tr>
+        <tr><td>丝印</td><td>位号与轮廓放丝印层，不压焊盘和插孔</td>
+            <td>不能画在走线层或板框层</td></tr>
+        <tr><td>收尾</td><td>飞线必须清零，DRC 无红色错误</td>
+            <td>飞线 ≠ 0 就是没连完</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>为什么走线要 45°</h3>
+  <p>
+    相比 90° 或锐角，45° 过渡更平滑，能减少尖角处蚀刻积液、过蚀刻的工艺风险；
+    在高速信号里还能减小拐角处铜皮变宽带来的阻抗突变。这块徽章是低速 LED 电路，
+    90° 大概率也不会立刻失效，但按 45° 布线更规范、也更容易检查。
+    操作上是在拐弯处单击固定一个拐点，再拉出斜线段，而不是硬拖出锐角。
+  </p>
+
+  <h2>3D 预览</h2>
+  <p>
+    布局布线做完立刻生成 3D 预览，用<strong>斜 45° 视角</strong>看三件事：
+    头像外轮廓能不能看出来、两颗 LED 有没有装反、元件之间有没有重叠或伸出板框。
+    这一步能在下单打样之前，用肉眼替代一次试装配。
+  </p>
+
+  <h2>遇到的问题</h2>
+
+  <h3>问题 1：DXF 导入后尺寸不对</h3>
+  <p>
+    导入时没注意单位（mm / mil / inch），外框变成了几倍大或几十分之一。
+    <strong>处理：</strong>撤销导入，重新选正确单位再导；导入完第一件事是用测量工具量外框，
+    宽和高都必须是 45.00 mm，不对就重来，不要靠缩放去凑。
+  </p>
+
+  <h3>问题 2：转 PCB 后元件堆在画布外 / 缺元件</h3>
+  <p>
+    原因是元件没绑定 PCB 封装，或者原理图没保存就转了。
+    <strong>处理：</strong>先 Ctrl+S，再回原理图逐个检查元件的封装字段，修复后重新「更新原理图到 PCB」，
+    然后用交叉选择把元件一个个拖到板框附近。
+  </p>
+
+  <h3>问题 3：飞线怎么都消不掉</h3>
+  <p>
+    最常见的原因是导线只是「靠近」引脚，没有真正连到端点；其次是网络标签拼错，
+    或者两根线在十字交叉处没放节点、或者反过来在不该连的地方误放了节点。
+    <strong>处理：</strong>放大到能看见引脚端点，删掉那一段重连；每连一根就确认对应飞线消失。
+  </p>
+
+  <h3>问题 4：绿叉被误当成报错</h3>
+  <p>
+    一开始以为绿叉是电路画错了，其实它是「按设计悬空」的确认标记。
+    开关第三个脚不用，放绿叉是对的；但如果那个脚本来要接，就必须删掉绿叉并连线，
+    否则 DRC 不会提醒你——它会以为你是有意悬空的。
+  </p>
+
+  <h3>问题 5：3D 里元件重叠或伸出板框</h3>
+  <p>
+    异形板框最容易踩这个：头像轮廓凹进去的地方，元件本体就探出去了。
+    <strong>处理：</strong>先固定板框和接插件（电池座、开关）的位置，再微调 LED 和电阻，
+    必要时把元件转 90° 让它顺着轮廓走。
+  </p>
+
+  <h2>提交前自检清单</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>#</th><th>检查项</th><th>合格标准</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>原理图截图</td><td>含电池座、开关、<strong>2 颗 LED、2 颗 100 Ω</strong>及完整连线，能看清位号与参数</td></tr>
+        <tr><td>2</td><td>PCB 截图</td><td>能看清 <strong>45 × 45 mm</strong> 头像板框、元件布局、已布走线；飞线全部消失</td></tr>
+        <tr><td>3</td><td>3D 预览截图</td><td>斜 45° 视角，能看出头像轮廓与两颗 LED；元件不重叠、不伸出板框</td></tr>
+        <tr><td>4</td><td>DRC</td><td>无红色错误</td></tr>
+        <tr><td>5</td><td>命名</td><td><code>姓名_原理图.png</code> / <code>姓名_PCB.png</code> / <code>姓名_3D.png</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>通电前自检</h2>
+  <ul>
+    <li>CR2032 正负极、电池座引脚、开关 COM 与侧脚的连接是否正确</li>
+    <li>每颗 LED 的方向（阴极一侧有缺口或平边标记）</li>
+    <li>用万用表通断档确认电池正负极之间没有被直接短接</li>
+    <li>LED 不亮时的排查顺序：电池绝缘片 / 电量 → 开关档位 → LED 极性 → 电阻虚焊 → 飞线是否全连</li>
+  </ul>
+
+  <div class="note">
+    <strong>关于下面的截图：</strong>这三张是 <strong>3 颗 LED 的三叉形练习板</strong>，
+    每路各配一颗 100 Ω，用来熟悉「原理图 → PCB → 3D」的流程。
+    它与本次作业的两条红线（<strong>45 × 45 mm 头像板框、只有 2 颗 LED</strong>）不一致，
+    正式作业的头像徽章三张截图还需要替换。
+  </div>
+
+  <div class="gallery">
+    <figure>
+      <img src="assets/10-pcb-sch.png" alt="练习板原理图">
+      <figcaption>练习板原理图：三个 LED 支路各串 100 Ω，经拨动开关接 CR2032 电池座</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/10-pcb-layout.png" alt="练习板 PCB 布局">
+      <figcaption>练习板 PCB：三叉形板框、红色铺铜、开关居中、圆头放电池座</figcaption>
+    </figure>
+  </div>
+  <div class="gallery one">
+    <figure>
+      <img src="assets/10-pcb-3d.png" alt="练习板 3D 预览">
+      <figcaption>练习板 3D 预览：三颗红色 LED 朝三个叉尖出光</figcaption>
+    </figure>
+  </div>
+
+  <h2>收获</h2>
+  <ul>
+    <li><strong>原理图管逻辑，PCB 管物理</strong>：原理图上连对了，不代表板子上连得下、连得稳。</li>
+    <li><strong>红线要在动手前记住</strong>：45 × 45 和「一颗 LED 一颗电阻」，画错就是整块白做。</li>
+    <li><strong>DRC 通过 ≠ 做对了</strong>：尺寸、极性、元件数量只能人工核对。</li>
+    <li><strong>3D 预览是免费的试装配</strong>：重叠、越界、装反，都能在下单前发现。</li>
+    <li><strong>每颗 LED 单独限流</strong>：这是「一致性」比「省一颗电阻」更重要的典型例子。</li>
+  </ul>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">8：PCB设计</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="中期创客项目：复刻一台会说话的桌面机器人——目标、方案、材料、制作过程与问题记录。">
+    <meta name="theme-color" content="#0a0c0f">
+    <title>07 中期创客项目 · 从代码到实物</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="project">
+    <div class="progress"><i></i></div>
+    <div data-rail></div>
+
+    <div class="shell">
+      <div class="topbar">
+        <span><span class="dot"></span>HTML LOG</span>
+        <b>07 · 中期创客项目</b>
+        <span style="margin-left:auto">MIDTERM</span>
+      </div>
+
+      <main id="main">
+        <section class="page-head wrap">
+          <nav class="crumb" aria-label="面包屑">
+            <a href="index.html">总览</a><span>/</span><a href="index.html#course">课程记录</a><span>/</span><span>07</span>
+          </nav>
+          <h1>复刻一台会说话的桌面机器人</h1>
+          <p class="hero__lead">
+            目标是做一个按下就能用的小装置：说一句话，它听懂、回一句，屏幕上还会给个表情。
+            开源方案已经现成，我的工作是把这些零件真的装成一件东西。
+          </p>
+          <div class="page-meta">
+            <span>类型 · <b>中期创客项目</b></span>
+            <span>平台 · <b>ESP32-S3</b></span>
+            <span>状态 · <b>原型可用，稳定性待调</b></span>
+          </div>
+        </section>
+
+        <article class="doc wrap">
+          <section>
+            <div class="doc__side"><b>01</b>goal</div>
+            <div class="doc__body">
+              <h2>目标与边界</h2>
+              <figure class="figure">
+                <img src="assets/images/midterm-assembled.jpg" alt="完成装配的黄色外壳机器人，屏幕显示笑脸，主板指示灯亮起" width="1600" height="900">
+                <figcaption>现在的样子：3D 打印外壳 + ESP32-S3 主板 + 小屏 + 喇叭，通过 USB-C 供电。</figcaption>
+              </figure>
+              <h3>必须做到的</h3>
+              <ul>
+                <li>能录音、能识别、能用语音回一句话。</li>
+                <li>断电重启后不需要重新配置，能自己连上 Wi-Fi。</li>
+                <li>外壳能包住所有模块，能立在桌面上，不靠线撑着。</li>
+              </ul>
+              <h3>先不做的</h3>
+              <ul>
+                <li>舵机和轮子：让它动起来放到下一阶段。</li>
+                <li>摄像头视觉与 4G：都涉及额外供电和天线布局，先不碰。</li>
+                <li>外观涂装：能用之后再考虑打磨喷漆。</li>
+              </ul>
+              <div class="note">
+                <strong>边界是怎么定下来的</strong>
+                <p>时间只有两周半。我把“能动”和“能对话”摆在一起比，选了后者——因为它更能说明这门课的名字。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>02</b>system</div>
+            <div class="doc__body">
+              <h2>系统方案</h2>
+              <p>
+                整套东西分四层：最里面是芯片和固件，中间是外设（麦克风、功放、屏幕），
+                外面是电源，最外面是外壳。任何一层出问题，表现出来都一样：它不说话。
+              </p>
+              <div class="arch">
+                <div><strong>固件层</strong><span>xiaozhi-esp32 + ESP-IDF，接 DeepSeek / Qwen 模型</span></div>
+                <div><strong>外设层</strong><span>I2S 数字麦克风、I2S 功放、SPI OLED 屏</span></div>
+                <div><strong>电源层</strong><span>USB-C 5V 供电，功放峰值电流要留余量</span></div>
+                <div><strong>结构层</strong><span>SolidWorks 建模，Bambu Studio 切片，PLA 打印</span></div>
+              </div>
+              <p>
+                我负责的重点是后两层加上烧录。也就是说，代码不是我写的，
+                但“代码能不能在这块板子上跑起来、装不装得进这个壳”，是我要负责的部分。
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>03</b>plan</div>
+            <div class="doc__body">
+              <h2>原计划的四步</h2>
+              <ul class="timeline">
+                <li><b>第 1 步 · 备料</b><p>按官方文档列清单买件，重点是麦克风型号和功放板版本不能买错。</p></li>
+                <li><b>第 2 步 · 点亮</b><p>不装壳，裸板接线上电，确认屏幕能亮、串口有输出。</p></li>
+                <li><b>第 3 步 · 出声</b><p>烧录固件、配网，先让它说一句固定的话，再接模型。</p></li>
+                <li><b>第 4 步 · 装壳</b><p>按实测尺寸建模打印，试装、改孔、再装一次。</p></li>
+              </ul>
+              <p class="muted small">实际执行时，第 3 步和第 4 步来回折腾了三轮，见下面 05 节的记录。</p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>04</b>parts</div>
+            <div class="doc__body">
+              <h2>材料清单</h2>
+              <table class="table">
+                <thead>
+                  <tr><th>物料</th><th>规格</th><th>用途</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>主控板</td><td>ESP32-S3 开发板（带 PSRAM）</td><td>运行固件、联网</td></tr>
+                  <tr><td>麦克风</td><td>INMP441 数字麦</td><td>I2S 采集语音</td></tr>
+                  <tr><td>功放</td><td>MAX98357A</td><td>推动 4Ω 3W 喇叭</td></tr>
+                  <tr><td>显示屏</td><td>0.96 寸 SPI OLED</td><td>显示状态与表情</td></tr>
+                  <tr><td>耗材</td><td>PLA，1.75 mm</td><td>打印外壳，约 90 g</td></tr>
+                  <tr><td>紧固件</td><td>M2 × 6 螺丝 + 铜螺母</td><td>固定主板与前盖</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="build-process">
+            <div class="doc__side"><b>05</b>build</div>
+            <div class="doc__body">
+              <h2>制作过程记录</h2>
+
+              <h3>5.1 建模：先摆零件，再套壳</h3>
+              <p>
+                我把四个模块按实测尺寸画成方块，先摆位置。屏幕要正对前面，喇叭朝下偏左，
+                主板横放在屏幕后面，这样 USB 口能露出侧面。摆好之后才用抽壳在外面做壳体。
+              </p>
+              <div class="figgrid">
+                <figure class="figure">
+                  <img src="assets/images/3d-model-mesh.jpg" alt="SolidWorks 中的外壳模型与网格" loading="lazy" width="1600" height="1200">
+                  <figcaption>建模检查：屏幕窗口、螺丝柱位置与内部空腔。</figcaption>
+                </figure>
+                <figure class="figure">
+                  <img src="assets/images/workshop-cad-print.jpg" alt="CAD 模型与切片软件的屏幕" loading="lazy" width="1600" height="900">
+                  <figcaption>导出 STL 后进切片软件，先看支撑落在哪里。</figcaption>
+                </figure>
+              </div>
+
+              <h3>5.2 打印与试装</h3>
+              <p>
+                外壳拆成前壳和后壳两件打，各自 1 小时左右。第一件打完就发现屏幕窗口偏小，
+                硬压会把排线顶弯；第二件加大了窗口，又发现螺丝柱挡住了主板排针。
+              </p>
+              <figure class="figure">
+                <img src="assets/images/parts-layout.jpg" alt="打印外壳、主板、面包板与配件摊在桌面上" loading="lazy" width="1600" height="900">
+                <figcaption>出件后先摊开核对。这个动作帮我提前发现了两个装不进去的位置。</figcaption>
+              </figure>
+
+              <h3>5.3 接线与内部走线</h3>
+              <p>
+                内部线一共 12 根。我按电源、音频、屏幕分成三束，用不同颜色标记，
+                多余长度盘成一圈藏在主板下面，避免压到喇叭。
+              </p>
+              <div class="figgrid">
+                <figure class="figure">
+                  <img src="assets/images/wiring-test.jpg" alt="手拿机器人内部结构检查线束" loading="lazy" width="1600" height="900">
+                  <figcaption>装壳前先拿在手里弯一下，看线束会不会被夹住。</figcaption>
+                </figure>
+                <figure class="figure">
+                  <img src="assets/images/workbench-parts.jpg" alt="桌面上散落的工具、跳线与模块" loading="lazy" width="1600" height="900">
+                  <figcaption>工作台现场。线一多，先分组比先缩短更重要。</figcaption>
+                </figure>
+              </div>
+
+              <h3>5.4 编译与烧录</h3>
+              <p>
+                环境装在 Windows 上，用 ESP-IDF 5.x。第一次编译报错是路径含中文，
+                第二次是 Python 依赖版本冲突，第三次才编过。烧录时串口选错成蓝牙虚拟口，
+                又卡了半小时。
+              </p>
+              <div class="code">
+idf.py set-target esp32s3
+idf.py menuconfig        <span class="c"># 填 Wi-Fi 与模型服务地址</span>
+idf.py build
+idf.py -p COM5 flash monitor
+              </div>
+
+              <h3>5.5 组装与上电</h3>
+              <p>
+                最后一步是把主板压进卡槽、盖上后盖、上螺丝。第一次上电屏幕没反应，
+                拆开发现供电线插在了错误的引脚组上；改好之后屏亮、指示灯亮，
+                说一句“你好”能听到回应。
+              </p>
+              <figure class="figure">
+                <img src="assets/images/midterm-assembled.jpg" alt="装配完成并点亮的桌面机器人" loading="lazy" width="1600" height="900">
+                <figcaption>第一阶段完成。表情能显示、语音能回，但连续对话十分钟以上还会重启。</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>06</b>issues</div>
+            <div class="doc__body">
+              <h2>问题、判断与解决</h2>
+              <table class="table">
+                <thead>
+                  <tr><th>现象</th><th>我的判断依据</th><th>最终处理</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>上电后屏幕不亮</td><td>指示灯亮、串口有输出，说明板子活着</td><td>查到供电接错引脚组，改接后正常</td></tr>
+                  <tr><td>只有电流声没有人声</td><td>麦克风正常拾音，问题在输出端</td><td>喇叭接到了功放输入，换到输出端</td></tr>
+                  <tr><td>对话十几分钟自动重启</td><td>重启发生在说话时，怀疑电流峰值</td><td>换成 5V/2A 电源，现象消失</td></tr>
+                  <tr><td>外壳螺丝拧不紧</td><td>螺纹滑牙，材料太薄</td><td>螺丝柱加厚到 2 mm，改用铜螺母</td></tr>
+                </tbody>
+              </table>
+              <div class="note note--cool">
+                <strong>最有价值的一条经验</strong>
+                <p>先量电压、再看串口、最后才怀疑代码。硬件问题不会报错，只会沉默。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>07</b>accept</div>
+            <div class="doc__body">
+              <h2>验收清单</h2>
+              <ul class="check">
+                <li>冷启动后 30 秒内自动连上 Wi-Fi 并进入待机</li>
+                <li>正常语速说一句话，能识别并给出语音回应</li>
+                <li>屏幕状态与语音状态一致，不出现卡死</li>
+                <li>外壳可独立立在桌面，USB 线与接口不互相顶住</li>
+                <li>连续对话 10 分钟不重启</li>
+                <li>拆开重装一次，不需重新焊接</li>
+              </ul>
+              <p class="muted small">目前第 5 项刚通过，第 6 项还在验证——第三次拆装后螺丝柱出现轻微裂纹。</p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>08</b>next</div>
+            <div class="doc__body">
+              <h2>下一步打算</h2>
+              <ol>
+                <li><strong>结构加固：</strong>把螺丝柱改成嵌件结构，解决拆装几次就松的问题。</li>
+                <li><strong>散热与供电：</strong>换带开关的电池模块，做成真正能拿走的桌面摆件。</li>
+                <li><strong>动作：</strong>加两个小舵机做点头、摇头，让反馈不只靠声音。</li>
+                <li><strong>工作流：</strong>把这次踩过的坑写成检查清单，下次做类似项目直接照着走。</li>
+              </ol>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>09</b>review</div>
+            <div class="doc__body">
+              <h2>复盘</h2>
+              <p>
+                这个项目最大的收获不是“做出一台机器人”，而是学会了把一个大目标切成能被验证的小段。
+                两周半里我改了三次外壳、重焊两次线、烧了五次固件，每一次失败都留下了具体原因。
+              </p>
+              <p>
+                如果要重来一次，我会先做一个纸板模型试装，再打开电脑建模——纸板半小时能改，
+                打印要两小时。这个顺序上的差别，就是这学期最实在的一课。
+              </p>
+            </div>
+          </section>
+
+          <nav class="pager" aria-label="翻页">
+            <a href="embedded.html"><small>上一篇 · 06</small><strong>← 嵌入式计算</strong></a>
+            <a class="next" href="index.html"><small>返回</small><strong>日志首页 →</strong></a>
+          </nav>
+        </article>
+      </main>
+
+      <div data-foot></div>
+    </div>
+  </body>
+</html>

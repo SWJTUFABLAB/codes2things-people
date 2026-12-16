@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="嵌入式 C 和桌面 C 有什么不一样">
+<meta name="author" content="孙启涵">
+<title>6：C 语言入门 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="5.html">← 上一条：5：电子焊接</a><a class="pn next" href="7.html">下一条：7：嵌入式计算 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>06 C 语言入门</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>6：C 语言入门</h1>
+      <p class="sub">嵌入式 C 和桌面 C 有什么不一样</p>
+      <ul class="meta"><li><b>日期</b>待补充</li><li><b>关键词</b>C 语言 / 位运算 / volatile</li></ul>
+    </header>
+    <div data-toc></div>
+<div class="callout warn"><span class="t">本节状态：待补充</span>
+<p>语言基础的方法与要点已整理；<strong>具体的练习代码、编译结果、踩坑记录尚未填写</strong>。</p></div>
+
+<h2>本节要交付什么</h2>
+<ul>
+  <li>一个能编译、能烧录、能跑的最小工程（比如让一个 LED 按节奏闪）；</li>
+  <li>一段自己写的、不是复制粘贴的代码，能说清每一行在做什么；</li>
+  <li>至少三个编译错误 / 运行异常的记录与解决过程；</li>
+  <li>对"嵌入式 C 和桌面 C 有什么区别"的自己的理解。</li>
+</ul>
+
+<h2>先跑通，再理解</h2>
+<p>先用现成的例子点一个灯，确认工具链是通的 —— 这一步排除掉 80% 的环境问题；再去逐行读懂它。
+顺序反了会很痛苦：环境没通就啃语法，报错分不清是代码错还是配置错。</p>
+<ol class="steps">
+  <li><h4>建工程</h4><p>选对芯片型号、启动文件、时钟配置。工程模板能跑通就不要手改，先备份一份。</p></li>
+  <li><h4>点灯</h4><p>配置一个 GPIO 为推挽输出，主循环里翻转电平 + 延时。灯亮了，说明烧录链路通了。</p></li>
+  <li><h4>改行为</h4><p>把延时改成可调、把闪烁改成呼吸（PWM）。这一步开始真正写代码。</p></li>
+  <li><h4>加输入</h4><p>读一个按键，用状态机做消抖。输入 → 判断 → 输出，这是所有嵌入式程序的最小骨架。</p></li>
+</ol>
+
+<h2>嵌入式 C 和桌面 C 的差别</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>方面</th><th>桌面 C</th><th>嵌入式 C</th><th>踩坑方式</th></tr></thead>
+<tbody>
+<tr><td>数据类型宽度</td><td><code>int</code> 通常 32 位</td><td>可能 16 位，必须用 <code>stdint.h</code> 的 <code>uint8_t</code> / <code>uint32_t</code></td><td>换编译器后数值溢出，现象诡异</td></tr>
+<tr><td>内存</td><td>有几十 GB 随便用</td><td>几十 KB RAM，栈溢出直接死机（不是报错）</td><td>大数组、递归、<code>sprintf</code> 局部缓冲最容易炸</td></tr>
+<tr><td>浮点</td><td>硬件 FPU 直接用</td><td>很多型号没有 FPU，浮点靠软件模拟，慢且占空间</td><td>主循环里做浮点运算导致响应变卡</td></tr>
+<tr><td>动态内存</td><td><code>malloc</code> 是常态</td><td>尽量不用：碎片化后无法恢复</td><td>跑几小时后内存耗尽</td></tr>
+<tr><td>标准库</td><td>printf 随便用</td><td><code>printf</code> 要重定向，且很占空间</td><td>链接报错 undefined reference</td></tr>
+<tr><td>中断</td><td>没有这个概念</td><td>中断和主循环共享变量，必须 <code>volatile</code></td><td>变量被"优化掉"，中断里改了主循环看不到</td></tr>
+<tr><td>时序</td><td>慢一点没关系</td><td>微秒级时序错一点，通信就全错</td><td>I²C 无应答、单总线读不到数据</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>五个必须练到不用查资料的点</h2>
+<ol>
+  <li><strong>指针与数组。</strong>缓冲区、字符串、回调函数全靠它。要能说清 <code>*p++</code> 做了什么。</li>
+  <li><strong>位运算。</strong>寄存器操作的基本功：<code>x |= (1&lt;&lt;n)</code> 置位、<code>x &amp;= ~(1&lt;&lt;n)</code> 清零、
+  <code>x ^= (1&lt;&lt;n)</code> 翻转、<code>(x &gt;&gt; n) &amp; 1</code> 取值。</li>
+  <li><strong>结构体与 <code>.h</code> 文件。</strong>把"一组相关的数据 + 操作它的函数"封在一起，是写驱动的基础。</li>
+  <li><strong><code>static</code> 与作用域。</strong>文件内私有的变量和函数用 <code>static</code>，避免命名冲突。</li>
+  <li><strong><code>volatile</code>。</strong>中断里会改的变量必须加，否则编译器优化后主循环读到的是旧值。</li>
+</ol>
+
+<h2>一个最小但完整的例子</h2>
+<p>完整的初始化代码待补充（按实际选用的平台填写）。下面是逻辑骨架：</p>
+<pre><code>static void delay_loop(volatile uint32_t n)
+{
+    while (n--) { __NOP(); }        /* 粗暴延时，仅用于第一课 */
+}
+
+int main(void)
+{
+    gpio_init_led();                /* 把 LED 引脚配成推挽输出 */
+
+    while (1) {
+        gpio_toggle_led();
+        delay_loop(800000);
+    }
+}</code></pre>
+<div class="callout tip"><span class="t">注意 <code>volatile</code></span>
+<p>延时函数的参数加了 <code>volatile</code>，否则编译器会把空循环直接优化掉，灯就"不闪了"。
+这类问题看起来像硬件故障，其实是优化器干的。</p></div>
+
+<h2>常见错误</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>报错 / 现象</th><th>原因</th><th>解决</th></tr></thead>
+<tbody>
+<tr><td><code>undefined reference to ...</code></td><td>函数声明了但没把 <code>.c</code> 加进工程</td><td>把源文件加到工程的源文件组里，检查 Include Paths</td></tr>
+<tr><td><code>cannot open source input file "xxx.h"</code></td><td>头文件路径没配</td><td>在 Include Paths 里加上头文件所在目录</td></tr>
+<tr><td>编译通过，下载后没反应</td><td>没开外设时钟 / 引脚复用没配 / 启动文件型号不对</td><td>逐项核对：RCC、GPIO 模式、Device 型号</td></tr>
+<tr><td>程序跑一会儿就死</td><td>栈溢出（大数组放局部变量）、数组越界</td><td>把大缓冲改成全局或 <code>static</code>；检查数组下标</td></tr>
+<tr><td>中断里的变量主循环读不到</td><td>缺 <code>volatile</code></td><td>加上 <code>volatile</code></td></tr>
+<tr><td>中文注释变成乱码</td><td>文件编码与编译器设置不一致</td><td>源码统一用 ASCII 注释，或统一文件编码</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>过程记录（待补充）</h2>
+<div class="todo-block">
+<span class="t">要填的内容</span>
+<ul>
+  <li>平台与 IDE 版本、工程目录结构</li>
+  <li>练习代码（点灯、按键、PWM 各一段）</li>
+  <li>编译结果（Flash / RAM 占用、警告数）</li>
+  <li>至少三个错误的完整记录：报错原文 → 原因 → 怎么改的</li>
+</ul>
+</div>
+
+<h2>反思（待补充）</h2>
+<p class="muted">待补。</p>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="5.html"><span class="d">← 上一条</span><span class="l">5：电子焊接</span></a><a class="next" href="7.html"><span class="d">下一条 →</span><span class="l">7：嵌入式计算</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

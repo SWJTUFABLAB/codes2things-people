@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 3D 打印 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="PETG 打印桌宠四个结构件：切片参数、机时估算、首层附着与装配顺序。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="5.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 04</p>
+    <h1>3D 打印</h1>
+    <p class="lede">四个件、约 7.5 小时机时、120 g 料。切片参数不是抄来的，是三次翘边换来的。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-12-08 — 2026-12-11</dd></div>
+      <div><dt>材料</dt><dd>PETG · 1.75 mm</dd></div>
+      <div><dt>设备</dt><dd>课程实验室 FDM 打印机（0.4 mm 喷嘴）</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>切片参数</h2>
+    <p>
+      PETG 和 PLA 的脾气完全不同：它更韧、更耐摔，但也更容易粘喷嘴、更容易翘边。
+      下面这套参数是打了三次之后定下来的，其中<strong>brim 5 mm</strong> 和 <strong>首层 20 mm/s</strong> 是两个不能省的设置。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>最终切片配置（Cura / PrusaSlicer 通用）</caption>
+        <thead>
+          <tr><th>项目</th><th>取值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>材料 / 温度</td><td>PETG，喷头 240℃ / 热床 80℃</td><td>PLA 可换 210/60，但卡扣容易断</td></tr>
+          <tr><td>层高</td><td>0.2 mm（首层 0.25 mm）</td><td>厚首层更容易压平、附着更稳</td></tr>
+          <tr><td>壁厚 / 顶底</td><td>3 圈（≈1.2 mm）/ 顶 4 层、底 3 层</td><td>受力件，不能只靠填充</td></tr>
+          <tr><td>填充</td><td>底座 25%，头壳 20%，转盘与压框 30%</td><td>头壳主要是壳，填充高了只是变重</td></tr>
+          <tr><td>附着</td><td><strong>brim，5 mm</strong></td><td>底座 92×80 面积大，PETG 极易翘边</td></tr>
+          <tr><td>支撑</td><td>无</td><td>模型里已经摆成最优姿态</td></tr>
+          <tr><td>首层速度</td><td>≤ 20 mm/s</td><td>快了边角必翘</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <p><strong>关于朝向</strong>：头壳是屏窗面朝下打的。这样屏窗的圆孔边缘不需要支撑，孔壁也最圆；
+      代价是屏窗那一面会留下热床的纹理——好在它朝里，装上屏幕就看不见了。</p>
+    </div>
+
+    <h2>机时与耗材</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>零件</th><th>体积</th><th>预计机时</th><th>建议顺序</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>frame</code> 压框</td><td class="num">1.4 cm³</td><td class="num">12 min</td><td>1（先试机）</td></tr>
+          <tr><td><code>turntable</code> 转盘</td><td class="num">18 cm³</td><td class="num">35 min</td><td>2</td></tr>
+          <tr><td><code>head</code> 头壳</td><td class="num">65 cm³</td><td class="num">3.5 h</td><td>3</td></tr>
+          <tr><td><code>base</code> 底座</td><td class="num">74 cm³</td><td class="num">3.5 h</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      先打小的不只是为了省料，是为了<strong>验证机器状态</strong>：喷嘴有没有堵、首层压得平不平、料盘有没有缠。
+      压框 12 分钟就能打完，它要是打坏了，说明后面三个大件也不用打了。
+    </p>
+
+    <figure>
+      <img src="assets/img/pet-preview.png" alt="四个零件的装配预览：头壳、转盘、底座与压框按装配位置摆放">
+      <figcaption><b>图 4-1</b> 打印前的装配预览。四个件全部平躺打印，不需要支撑；整机高约 120 mm。</figcaption>
+    </figure>
+
+    <h2>第一次打印：翘边</h2>
+    <p>
+      第一次打底座，打到 8 mm 高度时前侧两个角开始离开热床，最后翘起约 3 mm，底面变成了弧形，
+      放在桌上会晃。原因有三个，我一次全犯了：
+    </p>
+    <ul>
+      <li><strong>没加 brim</strong>：92×80 的接触面积看着很大，但 PETG 冷却收缩的拉力更大。</li>
+      <li><strong>首层太快</strong>：默认 45 mm/s，熔体来不及被压进热床的微结构里。</li>
+      <li><strong>热床没擦</strong>：手指的油在 PEI 板上留下一层膜，附着直接掉一半。</li>
+    </ul>
+    <p>
+      第二次加了 5 mm brim、首层降到 20 mm/s、打之前用无水乙醇擦板，同一个模型就不再翘。
+      第四次为了保险又在 brim 上涂了一层固体胶——拆件时要拿铲刀沿边缘慢慢撬，不能硬掰。
+    </p>
+
+    <div class="ph">
+      <b>实拍：第一层与 brim</b>
+      <span>打印机里的首层、翘边的第一个底座</span>
+    </div>
+
+    <h2>装配</h2>
+    <p>打印件到手之后，装配的难点全在“胶没干之前不能动”这句话上。顺序按说明书来：</p>
+    <ol>
+      <li><strong>舵机入坑</strong>：SG90 从底座上方放进中间的坑（23.4 × 12.4），两只安装耳正好挂在坑口两侧的壁顶上，用 M2 自攻螺丝或热熔胶固定。</li>
+      <li><strong>装舵机盘</strong>：把舵机自带的十字盘拧到输出轴上。</li>
+      <li><strong>粘转盘</strong>：转盘底面涂 AB 胶，对准舵机盘中心粘牢。<em>胶没干之前绝对不要给舵机上电</em>，否则胶层会被拧开。</li>
+      <li><strong>装屏</strong>：屏幕 PCB 用双面胶贴在头壳屏窗内侧的台阶面上，显示区对准 Ø36 窗口。</li>
+      <li><strong>压框</strong>：从后方压在屏幕 PCB 边缘，点几滴胶固定。压框不承力，只防脱落。</li>
+      <li><strong>粘头壳</strong>：头壳底面用 3M 双面胶粘在转盘上，屏幕朝前，走线从背面开口穿出。</li>
+      <li><strong>电池</strong>：18650 平放在底座前半部，两条限位筋卡住，不会滚。</li>
+      <li><strong>开关与充电口</strong>：后壁已经开好两个方孔（19.4×13.4 开关孔、9.5×3.5 USB-C 孔），直接卡进去。</li>
+    </ol>
+
+    <figure>
+      <img src="assets/img/pet-render-front.png" alt="成品正面渲染：白色方形头壳，圆形屏幕上是两只眼睛和 14:32 的时间">
+      <figcaption><b>图 4-2</b> 装配完成的效果。屏幕上那张脸由固件实时绘制，时间也画在同一块圆屏上。</figcaption>
+    </figure>
+
+    <h2>为什么不用螺丝</h2>
+    <p>
+      设计文档的第一版是有 M3 螺丝柱的。但头壳内腔只有 76 mm，四根 M3 柱（含加强筋）会把内腔吃掉 6 mm 以上，
+      屏幕就放不进去；换成 M2 又会在 PETG 上滑牙。
+    </p>
+    <p>
+      最后的方案是<strong>全部胶接</strong>：转盘与头壳、屏幕与头壳、压框与屏幕，都用 AB 胶或 3M 双面胶。
+      在这个尺度上胶接反而更可靠——接触面积大、没有应力集中，也没有螺丝柱那种“一拧紧就裂”的风险。
+      代价是不可拆：要换屏幕就得连头壳一起换。这一点我认了。
+    </p>
+
+    <div class="warn">
+      <p><strong>已知限制</strong>：STL 是多实体拼出来的（壳体由若干长方体与圆柱组合）。
+      大多数切片软件会自动 union，不需要修复；如果报“非流形”，勾选 <code>union overlapping volumes</code> 即可。</p>
+    </div>
+
+    <h2>心得</h2>
+    <p>
+      3D 打印最像“做饭”的一步：配方（参数）比食材（模型）更决定成败。
+      同一个 STL，换一套附着设置，结果就是“能装”和“废件”的区别。
+    </p>
+    <p>
+      另一个体会是<strong>先打小件</strong>这个习惯。12 分钟的试机件救过我两次：一次发现喷嘴半堵，
+      一次发现料盘受潮拉丝。要是直接上 3.5 小时的大件，这两次都是整晚白打。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="3.html"><span>上一章</span><strong>3 3D 设计</strong></a>
+    <a class="next" href="5.html"><span>下一章</span><strong>5 电子焊接</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

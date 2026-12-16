@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="从代码到实物课程日志 06：嵌入式计算、ESP32-S3 固件与配网。">
+    <meta name="theme-color" content="#f3f0e7">
+    <title>06 嵌入式计算 · 从代码到实物</title>
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="courses">
+    <div data-site-header></div>
+    <main id="main">
+      <section class="page-hero container--reading container">
+        <nav class="crumb" aria-label="面包屑">
+          <a href="index.html">总览</a><span>/</span><a href="index.html#course-index">课程日志</a><span>/</span><span>06</span>
+        </nav>
+        <p class="eyebrow">Course note · 06</p>
+        <h1>代码真正进入现实，是从它开始响应硬件那一刻。</h1>
+        <p class="lead">
+          嵌入式计算把处理芯片、输入输出、网络和程序放进一个具体设备。
+          在 AI 小智项目中，ESP32-S3 负责采集语音、处理交互、连接云端模型并驱动扬声器输出。
+        </p>
+        <div class="page-hero__meta">
+          <span>单元 · 嵌入式计算</span>
+          <span>主控 · ESP32-S3</span>
+          <span>固件 · xiaozhi-esp32</span>
+        </div>
+      </section>
+
+      <article class="article container container--reading">
+        <section class="article-section">
+          <span class="section-number">01 / SYSTEM</span>
+          <h2>一套对话设备的输入—处理—输出</h2>
+          <div class="architecture" aria-label="AI 小智系统数据流">
+            <div class="architecture__box"><strong>输入</strong><span>数字麦克风采集语音<br>按键触发</span></div>
+            <span class="architecture__arrow" aria-hidden="true">→</span>
+            <div class="architecture__box architecture__box--main"><strong>ESP32-S3</strong><span>固件运行、协议连接<br>设备状态控制</span></div>
+            <span class="architecture__arrow" aria-hidden="true">→</span>
+            <div class="architecture__box"><strong>输出</strong><span>显示屏状态与表情<br>功放与扬声器</span></div>
+          </div>
+          <p>
+            语音请求还会经过网络发送到云端服务，再返回识别、模型生成和语音合成结果。因此，
+            设备端不是独立完成全部 AI 计算，而是作为可靠的“感知与交互终端”，负责实时采集、网络通信、
+            显示与播放。
+          </p>
+        </section>
+
+        <section class="article-section">
+          <span class="section-number">02 / WIRING</span>
+          <h2>接线之前先确认型号</h2>
+          <p>
+            ESP32-S3 的引脚定义会随开发板、屏幕和音频模块变化。不能只根据照片位置照接，
+            需要按照模组丝印和对应板型的固件配置逐根核对。官方基础方案采用 INMP441 数字麦克风、
+            MAX98357A 数字功放与 SSD1306 OLED，但具体扩展方式应以最终使用的版本为准。
+          </p>
+          <figure class="figure figure--contain reveal">
+            <div class="figure__frame">
+              <button class="image-button" type="button" data-caption="小智官方基础 ESP32-S3 面包板接线示意">
+                <img src="assets/images/official-s3-wiring.svg" alt="ESP32-S3 与数字麦克风、功放、扬声器和 OLED 的官方接线示意" loading="lazy" width="960" height="1133">
+              </button>
+            </div>
+            <figcaption>
+              接线示意来自 XiaoZhi documentation contributors，原图采用
+              <a href="https://docs.xiaozhi.me/zh/hardware/breadboard-esp32-s3.html" target="_blank" rel="noreferrer">官方基础 ESP32-S3 面包板教程</a>；
+              示意关系不代表开发板物理排针位置。
+            </figcaption>
+          </figure>
+          <div class="callout">
+            <strong>接线检查顺序</strong>
+            <p>断电 → 按丝印核对电源与地 → 接 I2S 音频 → 接显示 → 检查短路 → USB 上电 → 观察串口和屏幕。</p>
+          </div>
+        </section>
+
+        <section class="article-section">
+          <span class="section-number">03 / FIRMWARE</span>
+          <h2>从源码到设备</h2>
+          <ol>
+            <li><strong>准备环境：</strong>阅读项目 README，确认支持的芯片、开发板和内存配置。</li>
+            <li><strong>选择构建方式：</strong>可以使用小智控制台的在线编译，也可以在本地安装 ESP-IDF 后编译。</li>
+            <li><strong>保存构建信息：</strong>记录源码 Commit、固件版本、板型、屏幕分辨率和唤醒词等参数。</li>
+            <li><strong>烧录设备：</strong>连接正确的 USB 串口，写入固件，等待校验完成并重启。</li>
+            <li><strong>配网绑定：</strong>用 2.4 GHz Wi-Fi 或手机热点完成联网，再把六位设备验证码绑定到自己的控制台。</li>
+            <li><strong>功能测试：</strong>依次检查启动画面、按键、麦克风输入、语音回答、扬声器输出和联网稳定性。</li>
+          </ol>
+          <pre class="code-block"><code><span class="comment"># 典型本地开发入口，具体命令与版本以仓库 README 为准</span>
+git clone https://github.com/78/xiaozhi-esp32.git
+cd xiaozhi-esp32
+
+<span class="comment"># 激活 ESP-IDF 环境后，选择目标板型并编译、烧录</span>
+idf.py set-target esp32s3
+idf.py menuconfig
+idf.py build
+idf.py -p &lt;PORT&gt; flash monitor</code></pre>
+          <figure class="figure reveal">
+            <div class="figure__frame">
+              <button class="image-button" type="button" data-caption="固件代码、编译信息与实体开发板的联合调试现场">
+                <img src="assets/images/embedded-arduino-debug.jpg" alt="笔记本显示固件代码和编译信息，桌面摆放开发板、杜邦线、剪钳与面包板" loading="lazy" width="1600" height="900">
+              </button>
+            </div>
+            <figcaption>固件调试现场。编译信息只能说明一部分问题，开发板型号、串口连接和实际接线必须一起核对；出现报错时先定位环境或板型配置，再重新验证。</figcaption>
+          </figure>
+          <p class="small muted">
+            官方资料：
+            <a href="https://docs.xiaozhi.me/zh/firmware/online-builder.html" target="_blank" rel="noreferrer">在线编译与网页烧录</a>、
+            <a href="https://docs.xiaozhi.me/zh/getting-started/wifi-and-binding.html" target="_blank" rel="noreferrer">配网与绑定</a>。
+          </p>
+        </section>
+
+        <section class="article-section">
+          <span class="section-number">04 / PROJECT EVIDENCE</span>
+          <h2>设备上电后的样子</h2>
+          <figure class="figure reveal">
+            <div class="figure__frame">
+              <button class="image-button" type="button" data-caption="组装后的机器人正在通过 USB 上电">
+                <img src="assets/images/midterm-assembled.jpg" alt="USB 供电的机器人原型，屏幕显示笑脸，主板指示灯点亮" loading="lazy" width="1600" height="900">
+              </button>
+            </div>
+            <figcaption>上电测试现场。屏幕出现状态界面，主板指示灯点亮；下一阶段继续核对语音链路与稳定性。</figcaption>
+          </figure>
+        </section>
+
+        <section class="article-section">
+          <span class="section-number">05 / EXTENSION</span>
+          <h2>为什么它还值得继续做</h2>
+          <p>
+            ESP32-S3 具备较强的处理能力和丰富外设，适合作为可持续迭代的交互终端。在主要对话功能稳定后，
+            可以继续增加舵机、轮式底盘、4G 模块或摄像头。MCP 工具机制也让模型能够连接外部能力，
+            例如查询信息或控制其他设备，但新增能力必须同时考虑供电、实时性、安全和固件适配。
+          </p>
+          <div class="quote">嵌入式的难点常常不在某一行代码，而在代码、电路与真实世界之间的边界。</div>
+        </section>
+
+        <nav class="course-pagination" aria-label="课程翻页">
+          <a href="soldering.html"><small>上一篇 · 05</small><strong>← 电子焊接</strong></a>
+          <a class="next" href="project.html"><small>下一篇 · 07</small><strong>中期创客项目 →</strong></a>
+        </nav>
+      </article>
+    </main>
+    <div data-site-footer></div>
+  </body>
+</html>

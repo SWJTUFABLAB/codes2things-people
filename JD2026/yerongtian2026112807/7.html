@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 嵌入式计算 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="ESP32-S3 点亮 1.28 英寸圆屏、画眼睛、跑情绪状态机：引脚分配、非阻塞调度、缓动与眨眼。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="8.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 07</p>
+    <h1>嵌入式计算</h1>
+    <p class="lede">屏幕上那两只眼睛，是每 33 毫秒重画一次的四个圆。这一章讲它怎么被画出来，以及为什么这样画才“像活的”。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-19 — 2026-12-01</dd></div>
+      <div><dt>平台</dt><dd>ESP32-S3 DevKitC-1 · 240 MHz</dd></div>
+      <div><dt>库</dt><dd>LovyanGFX · ESP32Servo 3.x · Adafruit MPU6050</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>先解决“看得见”</h2>
+    <p>
+      嵌入式的第一步永远是点灯。这里的“灯”是一块 1.28 英寸的 GC9A01 圆屏，240×240，四线 SPI。
+      它没有 CS 之外的任何“智能”，所有像素都要靠 MCU 一颗颗推过去。
+    </p>
+    <p>
+      LovyanGFX 的配置写了一百多行，但真正会出问题的只有四个参数。我把它们和对应的现象列在一起，
+      因为调屏那两天我几乎就是靠这张表活下来的：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>圆屏调试对照表（每一条都实际遇到过）</caption>
+        <thead>
+          <tr><th>现象</th><th>参数</th><th>处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>屏幕有雪花、局部花屏</td><td><code>cfg.freq_write</code></td><td>40 MHz 降到 20 MHz；杜邦线越长越要降</td></tr>
+          <tr><td>颜色全反（黑变白）</td><td><code>cfg.invert</code></td><td>取反</td></tr>
+          <tr><td>红蓝互换</td><td><code>cfg.rgb_order</code></td><td>取反</td></tr>
+          <tr><td>图像偏移、边缘有一圈乱码</td><td><code>offset_x / offset_y</code></td><td>按面板手册补偏移（GC9A01 常见为 0）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <p><strong>接线顺序的经验</strong>：先只接电源和背光，确认屏幕亮；再接 SPI，跑一个纯色填充；
+      最后才接触摸和 IMU。一次接全，出问题时你无法判断是哪一根线。</p>
+    </div>
+
+    <h2>引脚分配：先排除禁区</h2>
+    <p>
+      ESP32-S3 的引脚不是随便挑的。有三类不能用：USB 数据线（GPIO19/20）、启动与 JTAG 配置脚（0/3/45/46）、
+      以及被 Flash 和 PSRAM 占掉的 26–37。避开这些之后，剩下的才轮到功能分配。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>功能</th><th>引脚</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>屏 SCLK / MOSI / CS / DC / RST / BL</td><td>12 / 11 / 10 / 9 / 14 / 13</td><td>SPI2_HOST，40 MHz</td></tr>
+          <tr><td>I²C SDA / SCL</td><td>8 / 7</td><td>MPU6050，地址 0x68</td></tr>
+          <tr><td>水平 / 俯仰舵机</td><td>16 / 17</td><td>PWM 50 Hz</td></tr>
+          <tr><td>触摸</td><td>21</td><td>TTP223 数字输出</td></tr>
+          <tr><td>电池采样</td><td>2</td><td>ADC1，100k/100k 分压后 ×2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>不用 delay()：一个循环干四件事</h2>
+    <p>
+      第 6 章说过，<code>loop()</code> 里一旦阻塞，整台机器就停了。但如果四件事都每轮跑，屏幕刷新又会拖慢传感器读取。
+      解决办法是<strong>时间戳调度</strong>：每件事记一个上次执行的时间，到点了才做。
+    </p>
+
+<pre><code><span class="k">void</span> loop() {
+  <span class="k">static unsigned long</span> tState = 0, tSensor = 0, tRender = 0, tServo = 0;
+  <span class="k">unsigned long</span> now = millis();
+
+  <span class="k">if</span> (now - tSensor &gt;= 20) { tSensor = now; readTouch(); readBattery(); readMotion(); }  <span class="c">// 50 Hz</span>
+  <span class="k">if</span> (now - tState  &gt;= 20) { tState  = now; updateState(); }                          <span class="c">// 50 Hz</span>
+  <span class="k">if</span> (now - tServo  &gt;= 20) { tServo  = now; updateServos(20.0f); }                    <span class="c">// 50 Hz</span>
+  <span class="k">if</span> (now - tRender &gt;= 33) { tRender = now; updateLook(); updateBlink(); renderEyes(); }<span class="c">// ~30 fps</span>
+}</code></pre>
+
+    <p>
+      <code>millis()</code> 会溢出（约 49.7 天回绕），但 <code>now - tX</code> 这种“无符号相减”的写法在溢出点仍然正确。
+      这是我第一次真正理解“为什么无符号数的减法能扛住回绕”。
+    </p>
+
+    <h2>情绪状态机</h2>
+    <p>五个状态，判断有严格优先级，顺序写错就会出现“摸着头的同事还在睡觉”：</p>
+    <figure>
+      <img src="assets/img/pet-fsm.png" alt="情绪状态机图：IDLE、CURIOUS、HAPPY、DIZZY、SLEEP 五个状态及转移条件">
+      <figcaption><b>图 7-1</b> 五状态机。低电优先进入 SLEEP；摇晃 → DIZZY；摸头 → HAPPY；闲置 6 秒 → CURIOUS 再回 IDLE。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>优先级</th><th>条件</th><th>转移</th><th>为什么在这个位置</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>电压 &lt; 3.50 V</td><td>→ SLEEP</td><td>低电必须最先处理，否则舵机一堵转就断电重启</td></tr>
+          <tr><td>2</td><td>摇晃分数 ≥ 6</td><td>→ DIZZY</td><td>被拿起是强刺激，应该盖过摸头</td></tr>
+          <tr><td>3</td><td>触摸有效</td><td>→ HAPPY</td><td>主动交互</td></tr>
+          <tr><td>4</td><td>临时状态超时（2.5 / 3 / 4.5 s）</td><td>→ IDLE</td><td>不允许卡在情绪里</td></tr>
+          <tr><td>5</td><td>闲置 6 s</td><td>→ CURIOUS</td><td>没人理的时候自己找点事做</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>眼睛是怎么画的</h2>
+    <p>
+      没有用 LVGL，也没有用图片素材。每只眼睛就是三层图形：眼白（椭圆）、瞳孔（圆）、高光（小圆）。
+      这么做的好处是任何一个参数都能实时改：瞳孔能跟着“视线”偏移，眼白能压扁成 ∪ 形表示开心。
+    </p>
+    <p>眨眼不是把眼睛缩小，而是<strong>用背景色矩形从上往下盖住</strong>，盖到 85% 再退回，全程 150 ms：</p>
+
+<pre><code><span class="k">float</span> t = (millis() - blinkStart) / 150.0f;        <span class="c">// 0 → 1</span>
+<span class="k">float</span> lid = t &lt; 0.5f ? (t * 2) : (2 - t * 2);      <span class="c">// 三角波：合上再打开</span>
+<span class="k">int</span> cover = (<span class="k">int</span>)(lid * 0.85f * eyeH);             <span class="c">// 最多盖 85%，留一条缝</span>
+gfx.fillRect(x0, y0, w, cover, COL_BG);</code></pre>
+
+    <p>
+      为什么不盖满？因为盖满会有一瞬间“眼睛完全消失”，看起来像掉帧；留一条缝反而像眼皮。
+      这个细节是我对着屏幕看了半小时调出来的，属于“说不出道理但对”的那一类。
+    </p>
+
+    <h2>让它别像机器人</h2>
+    <p>下面三行是整段代码里性价比最高的：</p>
+
+<pre><code><span class="c">// 目标角度不要直接写给舵机，让它慢慢靠近</span>
+panCur  += (panTarget  - panCur)  * 0.12f;
+tiltCur += (tiltTarget - tiltCur) * 0.12f;
+servoPan.write(panServoAngle(panCur));</code></pre>
+
+    <p>
+      没有缓动时，头像是被“拽”过去的，每一帧都到位，非常机械；
+      加了这一行之后，头会有一点惯性，看起来像在主动观察。系数 0.12 是试出来的：太小反应迟钝，太大又变回生硬。
+    </p>
+
+    <figure>
+      <img src="assets/img/pet-system.png" alt="系统框图：电池、TP4056、开关、MT3608、ESP32-S3、屏幕、IMU、触摸与两个舵机的连接关系">
+      <figcaption><b>图 7-2</b> 系统框图与接线关系。5V 母线由舵机与主控共用，舵机端并 1000 µF 电容。</figcaption>
+    </figure>
+
+    <h2>踩过的坑</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>串口一直打印 “MPU6050 not found”</td>
+            <td>先 <code>mpu.begin()</code> 后 <code>Wire.begin(8, 7)</code>，I²C 用了默认引脚</td>
+            <td>把 <code>Wire.begin()</code> 提到最前面；仍不行就查模块上拉电阻</td>
+          </tr>
+          <tr>
+            <td>舵机一动，屏幕就闪一下</td>
+            <td>舵机启动瞬间拉低 5V 母线，主控欠压</td>
+            <td>舵机电源端并 1000 µF 电解电容；电源线与信号线分开走</td>
+          </tr>
+          <tr>
+            <td>编译报 <code>Servo.h</code> 一堆错</td>
+            <td>ESP32 core 3.x 必须配 ESP32Servo 3.x，用的是旧版</td>
+            <td>库管理器里升级到 3.x</td>
+          </tr>
+          <tr>
+            <td>屏幕刷新只有 10 fps 左右</td>
+            <td>每帧 <code>fillScreen()</code> 整屏重画</td>
+            <td>只刷眼睛所在的 100×110 区域，其余保持不动</td>
+          </tr>
+          <tr>
+            <td>烧录后不断重启</td>
+            <td>用了 GPIO0/3/45/46 之一做输出</td>
+            <td>换脚；启动脚不能当普通 IO</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>心得</h2>
+    <p>
+      嵌入式和写网页最大的区别是：这里没有“撤销”。代码烧进去，硬件就按它动。所以每一次改动都要小，
+      每一次改动都要能回退——这也是我从第 2 章开始坚持把固件放进 Git 的原因。
+    </p>
+    <p>
+      第二个体会是<strong>“看起来对”比“功能对”更难</strong>。让眼睛显示出来只花了一个下午；
+      让它像眼睛，花了一个星期。多出来的时间全在参数上：眨眼的时长、缓动的系数、瞳孔的偏移量。
+      这些参数没有标准答案，只能一边看一边调。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="6.html"><span>上一章</span><strong>6 C 语言入门</strong></a>
+    <a class="next" href="8.html"><span>下一章</span><strong>8 电机项目</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

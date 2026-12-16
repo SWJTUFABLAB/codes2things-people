@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5：电子焊接 — 从代码到实物：造你所想</title>
+<meta name="description" content="第五周：焊接一块声控闪灯电路板（驻极体咪头 + 三极管 + LED），记录焊接顺序、虚焊与桥连的返修过程。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">造</span>
+      <span class="brand-text">从代码到实物<small>谷志强 · 个人日志</small></span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a class="nav-text" href="index.html">目录</a>
+      <a class="nav-text" href="index.html#works">作品</a>
+      <a class="nav-text" href="0.html">简介</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <article class="article">
+    <header class="article-head">
+      <p class="crumbs"><a href="index.html">日志目录</a> / 第 5 周</p>
+      <h1>电子焊接</h1>
+      <div class="article-meta">
+        <span>第 5 周</span><span class="dot">·</span>
+        <span class="tag">电烙铁</span>
+        <span class="tag">声控闪灯</span>
+        <span class="tag">万用表</span>
+      </div>
+    </header>
+
+    <dl class="facts">
+      <dt>日期</dt><dd>2026 年 10 月 14 日</dd>
+      <dt>要点</dt><dd>电烙铁安全使用、焊锡与助焊剂、直插与贴片焊接技巧。</dd>
+      <dt>焊接作品</dt><dd>声控闪灯电路板：4 颗 LED 随外界声音的高低、强弱闪亮</dd>
+      <dt>元件清单</dt><dd>驻极体咪头、三极管（放大）、电阻、电容、4 颗 5 mm LED、2P 电源排针</dd>
+      <dt>工具</dt><dd>电烙铁（约 330 ℃）、焊锡、助焊剂、吸锡带、万用表</dd>
+    </dl>
+
+    <div class="prose">
+      <h2>电路是怎么工作的</h2>
+      <p>咪头（驻极体麦克风）把空气里的声音振动变成很微弱的电压信号，经过三极管放大，再去驱动 4 颗 LED。声音越大、越尖，咪头输出的电压变化越快，4 颗 LED 就闪得越急。</p>
+      <p>它其实分不清音高和音量，更像一个对“声音变化”敏感的开关：拍手、吹口哨、手机放音乐时反应最明显，人正常说话只是轻微闪一下。</p>
+
+      <h2>焊接顺序：先矮后高</h2>
+      <p>老师说的原则是“先矮后高”：电阻 → 电容 → 三极管 → LED → 咪头 → 电源排针。矮的元件先焊，板子还能平放在桌上；高的焊完，板子就立不稳了。</p>
+      <p>具体动作：烙铁头同时接触焊盘和引脚约 1 秒预热，然后送锡；锡熔化后先撤锡再撤烙铁。好的焊点是一个小圆锥，表面发亮；拉尖、发灰的通常温度不对或者时间太长。</p>
+
+      <figure>
+        <svg class="diagram" viewBox="0 0 720 360" role="img" aria-label="声控闪灯板元件示意：咪头、三极管、电阻、电容、LED 组和电源排针">
+          <defs>
+            <pattern id="ledGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" class="grid-line"/>
+            </pattern>
+          </defs>
+          <rect x="1" y="1" width="718" height="358" rx="12" fill="url(#ledGrid)" opacity=".45"/>
+          <text class="t-sm" x="30" y="34">SOUND-REACTIVE LED / 声控闪灯板</text>
+          <circle class="shape" cx="300" cy="180" r="140" fill-opacity=".06"/>
+          <circle class="hole" cx="220" cy="125" r="24"/>
+          <circle class="ln-2" cx="220" cy="125" r="13"/>
+          <path class="shape" d="M314 150 A26 26 0 0 1 366 150 Z"/>
+          <path class="ln-2" d="M322 150 V176 M340 150 V176 M358 150 V176"/>
+          <rect class="shape" x="210" y="225" width="52" height="14" rx="3"/>
+          <path class="ln-2" d="M222 225 V239 M236 225 V239 M250 225 V239"/>
+          <circle class="shape" cx="300" cy="235" r="11"/>
+          <path class="ln-2" d="M300 224 V246"/>
+          <circle class="shape" cx="365" cy="230" r="14"/>
+          <path class="ln-2" d="M355 219 L375 241 M375 219 L355 241"/>
+          <rect class="shape" x="410" y="150" width="16" height="16"/>
+          <rect class="shape" x="410" y="176" width="16" height="16"/>
+          <path class="wire" d="M244 130 H280 V140 H314 M322 176 V195 H236 V225 M262 232 H289 M311 232 H351 M379 226 H432 V192 M366 140 H400 V158 H410"/>
+          <g class="dim"><path d="M62 105 L198 120 M340 78 V98 M150 268 L212 240 M462 262 L380 240 M492 134 L428 160"/></g>
+          <text class="t" x="24" y="100">咪头</text>
+          <text class="t" x="340" y="70" text-anchor="middle">三极管 9013</text>
+          <text class="t" x="110" y="276">电阻</text>
+          <text class="t" x="470" y="270">LED ×4</text>
+          <text class="t" x="500" y="124" text-anchor="middle">2P 电源</text>
+          <text class="t-sm" x="300" y="342" text-anchor="middle">声音 → 电压 → 放大 → 闪光</text>
+        </svg>
+        <figcaption>声控闪灯板元件示意：咪头在板边，LED 组居中，排针旁用丝印标了正负极。</figcaption>
+      </figure>
+
+      <h2>我焊坏的三处</h2>
+      <ul>
+        <li><strong>LED 不亮</strong>：拿万用表通断档一段段量，发现咪头一根引脚虚焊，焊盘上只有一个锡球没吃到引脚，补焊后恢复。</li>
+        <li><strong>三极管两脚桥连</strong>：锡倒多了，两个引脚连成一片。用吸锡带吸掉重新焊。</li>
+        <li><strong>咪头焊反</strong>：正负极看错，对着板子丝印才改过来；拆的时候把焊盘烫得有点发黑。</li>
+      </ul>
+      <p>万用表帮了大忙：看不清的焊点，用通断档一量就知道有没有连上；蜂鸣器响的那一下，比盯着电路图猜快得多。</p>
+
+      <h2>焊完测试</h2>
+      <p>先接上电池盒，对着板子说话，LED 有闪烁；拍手时最明显；用手机放音乐，它会跟着节奏闪。把板子拿到窗边，风吹到咪头也会让它闪几下——它其实是在“听”气流。</p>
+      <p>亮度不算高，白天看有点弱，晚上在宿舍试才明显。这也说明电路里的电阻、电容值还有调整空间。</p>
+
+      <h2>成果演示</h2>
+      <figure class="photo">
+        <video controls preload="metadata" playsinline poster="assets/soldering-demo-poster.jpg">
+          <source src="assets/soldering-demo.mp4" type="video/mp4">
+          你的浏览器不支持 HTML5 视频，可以<a href="assets/soldering-demo.mp4">直接下载观看</a>。
+        </video>
+        <figcaption>电子焊接成果演示：手机放在旁边播放音乐，声控闪灯板上的 4 颗 LED 随节奏闪烁。</figcaption>
+      </figure>
+
+      <h2>使用体会：手比软件难“撤销”</h2>
+      <p>电烙铁跟我以前用的工具都不一样：它不给你自动完成，温度、时间、角度全在手上。一开始我总想多送点锡，觉得“多一点保险”，结果全是桥连。后来才明白少而准比多而稳重要。</p>
+    </div>
+
+    <nav class="pager" aria-label="上一篇与下一篇">
+      <a class="prev" href="4.html">
+        <span class="pg-label">← 上一篇</span>
+        <span class="pg-title">4：3D 打印</span>
+      </a>
+      <a class="next" href="6.html">
+        <span class="pg-label">下一篇 →</span>
+        <span class="pg-title">6：嵌入式计算</span>
+      </a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>从代码到实物：造你所想 · 个人日志</span>
+    <span>谷志强 · 软件工程 3 班 · 2026 秋</span>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

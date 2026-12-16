@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末创新项目：瀑布卡包 + 智能背夹 · 张涛</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">从代码到实物<span>·</span>Weblog</a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="course.html">课程过程</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html" aria-current="page">期末项目</a>
+      <a href="summary.html">总结与思考</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h1>期末创新项目：给家人的瀑布卡包 + 智能背夹</h1>
+  <p class="lede" style="font-size:17px;color:var(--ink-2)">
+    一个能一眼看到所有卡的卡包，外加一个抽卡自动亮灯、卡片离开 30 秒就响的背夹。
+    这次我先找了人，再决定做什么。
+  </p>
+
+  <h2>1. 团队</h2>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>成员</th><th>角色</th><th>负责内容</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>张涛</strong>（2023112419）</td>
+          <td>独立完成</td>
+          <td>用户访谈、产品定义、结构设计、打印与装配、ESP32 固件、成本核算</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. 为谁做：一次很短的访谈</h2>
+
+  <p>
+    用户是我的家人，一位每天要带三四张卡出门的上班族——银行卡、医保卡、
+    单位门禁卡、超市会员卡。她的现状是：所有卡塞在一个旧卡包里，
+    要用的那张永远在最底下。
+  </p>
+
+  <p>我问了三个问题，得到的回答后来决定了整个方案：</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>我问</th><th>她的回答</th><th>我提取到的需求</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>你平时怎么找卡？</td>
+          <td>"全翻出来摊在收银台上，后面的人等着，很急。"</td>
+          <td><b>要"一眼看到全部"</b>，而不是一张一张抽</td>
+        </tr>
+        <tr>
+          <td>最烦的是什么？</td>
+          <td>"超市里灯光暗，卡上的字看不清。"</td>
+          <td><b>需要一点照明</b></td>
+        </tr>
+        <tr>
+          <td>丢过卡吗？</td>
+          <td>"有过一次，卡掉在车里，第二天才发现。"</td>
+          <td><b>卡离身要有提醒</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>问题定义（这一步最关键）</b>
+    不是"我要做个卡包"，而是：<b>"她在收银台前要在 3 秒内拿出指定的卡，而现在需要 8 秒以上。"</b>
+    把"想要什么"翻译成"现在卡在哪"，后面的方案才不是拍脑袋。
+  </div>
+
+  <h2>3. 方案比选</h2>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>方案</th><th>能否一眼看到全部</th><th>结构难度</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>普通对折卡包</td>
+          <td>否，要翻</td>
+          <td>低</td>
+          <td>市面上一大堆，没有做它的理由</td>
+        </tr>
+        <tr>
+          <td>弹卡盒（按压弹出一张）</td>
+          <td>否，一次只出一张</td>
+          <td>中</td>
+          <td>机构复杂，且仍然要"试"</td>
+        </tr>
+        <tr>
+          <td><b>瀑布式卡包</b></td>
+          <td><b>是，抽拉时全部错开</b></td>
+          <td>中（一体打印，无需装配）</td>
+          <td><b>选它</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    瀑布式机构的好处是：卡片分层错位叠放，一拉侧面，几张卡像瀑布一样
+    依次错开、露出各自的卡号区，不用一张张翻。
+    而且它是<b>一体打印</b>成型的，没有螺丝、没有弹簧，成本几乎只有料钱。
+  </p>
+
+  <h2>4. 结构：瀑布卡包</h2>
+
+  <div class="stats">
+    <div><div class="v">35 g</div><div class="k">耗材（PLA）</div></div>
+    <div><div class="v">1.2 h</div><div class="k">打印时间</div></div>
+    <div><div class="v">0.2 mm</div><div class="k">层高</div></div>
+    <div><div class="v">1 盘</div><div class="k">单盘成型</div></div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>参数</th><th>取值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>层高</td><td>0.2 mm</td><td>机构有滑动面，层高过高会让手感变涩</td></tr>
+        <tr><td>墙层数</td><td>2 圈</td><td>卡包不是受力件，2 圈够用且省料</td></tr>
+        <tr><td>填充</td><td>15%</td><td>再低会影响卡槽侧壁的刚性</td></tr>
+        <tr><td>支撑</td><td>无</td><td>结构本身就是为免支撑设计的</td></tr>
+        <tr><td>材料</td><td>PLA</td><td>不吸水、不软塌，卡包的滑动面靠 PLA 的刚性</td></tr>
+        <tr><td>设备</td><td>Bambu Lab A1 mini（0.4）</td><td>单件即可打印</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <img src="assets/img/final/01-product.png" alt="卡包成品全貌">
+    <figcaption>成品全貌 —— 打印完直接能用，不需要装配</figcaption>
+  </figure>
+
+  <p>
+    抽拉时几张卡像瀑布一样依次错开、露出各自的卡号区。这一瞬间是这个产品的全部意义，
+    所以演示视频比照片更有说服力（见下方视频）。
+  </p>
+
+  <video controls preload="metadata" src="assets/video/final-demo.mp4"></video>
+
+  <h2>5. 智能背夹：把"照明 + 防丢"做进去</h2>
+
+  <p>
+    卡包本体解决了"一眼看到全部"，但访谈里的另外两条需求（灯太暗、卡会丢）
+    光靠结构解决不了。所以在卡包背面加一个<b>可拆的背夹模块</b>——
+    卡包不用重打，模块坏了也能单独换。
+  </p>
+
+  <h3>5.1 功能定义</h3>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>状态</th><th>触发条件</th><th>模块行为</th></tr></thead>
+      <tbody>
+        <tr><td>待机</td><td>磁簧闭合（卡包合上、磁铁在位）</td><td>深睡，电流约 5 µA</td></tr>
+        <tr><td>亮灯</td><td>磁簧断开（抽出卡 / 打开卡包）</td><td>LED 亮 8 秒后自动熄灭</td></tr>
+        <tr><td>离位提醒</td><td>磁簧持续断开超过 30 秒</td><td>蜂鸣器响 3 声（每声 0.2 s）</td></tr>
+        <tr><td>低电</td><td>电池电压低于 3.4 V</td><td>开机时 LED 慢闪 3 次提示充电</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.2 硬件</h3>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>元件</th><th>型号 / 规格</th><th>数量</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>主控</td><td>ESP32-C3 SuperMini</td><td>1</td><td>检测 + 控制 + 深睡唤醒</td></tr>
+        <tr><td>磁簧开关</td><td>常开型 3×20 mm</td><td>1</td><td>非接触检测卡包开合</td></tr>
+        <tr><td>磁铁</td><td>φ5 × 2 mm 钕磁</td><td>1</td><td>装在卡包侧壁</td></tr>
+        <tr><td>LED</td><td>3 mm 暖白 + 220 Ω</td><td>1</td><td>照亮卡槽</td></tr>
+        <tr><td>蜂鸣器</td><td>3.3 V 有源</td><td>1</td><td>离位提醒</td></tr>
+        <tr><td>电池</td><td>3.7 V 锂聚合物 300 mAh</td><td>1</td><td>供电</td></tr>
+        <tr><td>充电板</td><td>TP4056 + Type-C</td><td>1</td><td>充电，免拆电池</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>ESP32-C3 引脚</th><th>接到</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>GPIO4</td><td>磁簧开关 → GND</td><td>内部上拉，低电平 = 磁铁在位</td></tr>
+        <tr><td>GPIO5</td><td>LED → 220 Ω → GND</td><td>高电平点亮</td></tr>
+        <tr><td>GPIO6</td><td>有源蜂鸣器 → GND</td><td>高电平鸣叫</td></tr>
+        <tr><td>GPIO0</td><td>电池分压（100k / 100k）</td><td>ADC 读电压</td></tr>
+        <tr><td>5V</td><td>TP4056 OUT+</td><td>板载 LDO 降到 3.3 V</td></tr>
+        <tr><td>GND</td><td>公共地</td><td>所有模块共地</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.3 为什么是这套方案</h3>
+
+  <ul>
+    <li><b>用磁簧而不是微动开关</b>：非接触、无磨损，而且卡包本体不用开孔，
+        磁铁直接用胶粘在侧壁上。</li>
+    <li><b>用深睡而不是一直开着</b>：300 mAh 电池 + 5 µA 待机，
+        理论上能待机几个月；只有抽卡才唤醒，这是"电池产品"的基本功。</li>
+    <li><b>不联网</b>：本可以加蓝牙做手机提醒，但会让成本和调试难度翻倍。
+        对一个期末项目来说，<b>能用、稳定、便宜</b>比"功能多"重要。</li>
+  </ul>
+
+  <div class="ok">
+    <b>固件</b>
+    完整代码在仓库的 <code>firmware/cardholder_module/cardholder_module.ino</code>，
+    用 Arduino IDE 选「ESP32C3 Dev Module」直接烧录，串口 115200。
+  </div>
+
+  <div class="gallery">
+    <figure>
+      <img src="assets/img/final/03-module.png" alt="智能背夹模块">
+      <figcaption>背夹模块装到卡包背面，抽卡时 LED 亮起</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/final/04-fair.png" alt="mini makerfaire 现场">
+      <figcaption>mini makerfaire 展位</figcaption>
+    </figure>
+  </div>
+
+  <h2>6. 商业价值</h2>
+
+  <h3>6.1 成本核算</h3>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>项目</th><th class="num">单价（元）</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>卡包本体 PLA</td><td class="num">2.1</td><td>35 g × 0.06 元/g</td></tr>
+        <tr><td>背夹 PLA</td><td class="num">0.5</td><td>约 8 g</td></tr>
+        <tr><td>打印机时</td><td class="num">2.6</td><td>1.7 h × 1.5 元/h（含设备折旧）</td></tr>
+        <tr><td>ESP32-C3 SuperMini</td><td class="num">9.0</td><td>批量更低</td></tr>
+        <tr><td>锂电 300 mAh</td><td class="num">6.0</td><td></td></tr>
+        <tr><td>TP4056 充电板</td><td class="num">2.0</td><td></td></tr>
+        <tr><td>磁簧 + 磁铁</td><td class="num">1.5</td><td></td></tr>
+        <tr><td>LED / 蜂鸣器 / 阻容</td><td class="num">1.5</td><td></td></tr>
+        <tr><td>包装</td><td class="num">3.0</td><td>牛皮纸盒 + 说明卡</td></tr>
+        <tr><td><b>合计</b></td><td class="num"><b>28.2</b></td><td>不含人工与物流</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.2 定价与竞品</h3>
+
+  <p>
+    同类产品里，普通对折卡包 20~40 元，只有机械弹卡机构的大约 50~80 元，
+    带蓝牙防丢的品牌卡包在 150 元以上。本方案定价 <b>69 元</b>：
+  </p>
+
+  <ul>
+    <li>比普通卡包贵，但多了"一眼看全 + 照明 + 防丢"三件事；</li>
+    <li>比品牌智能卡包便宜一半多，而且<b>不需要 App</b>，对中年用户更友好；</li>
+    <li>毛利率约 <b>59%</b>（(69−28.2)/69），单件结构件成本只占 7.4 元，
+        议价空间主要来自电子件。</li>
+  </ul>
+
+  <h3>6.3 目标用户与迭代路线</h3>
+
+  <p>
+    核心用户不是"所有人"，而是<b>随身带 3 张以上卡、且每天要在收银台前找卡的人</b>——
+    上班族、家里管钱的人、经常出差的人。这个人群的共性是：愿意为"少等 5 秒"付一点钱。
+  </p>
+
+  <ol>
+    <li><b>v1（现在）</b>：机械卡包 + 照明/防丢背夹，单色 PLA，手工装配；</li>
+    <li><b>v2</b>：背夹改为内置（卡包加一个电池仓），背面更薄；</li>
+    <li><b>v3</b>：加 BLE，手机能查"卡包最后一次打开时间"，用于找卡包；</li>
+    <li><b>v4</b>：多色/木纹 PLA，做礼品化包装，走"送长辈"的场景。</li>
+  </ol>
+
+  <div class="warn">
+    <b>说清楚商业上的短板</b>
+    FDM 打印的单件工时会限制产能：一台机器一天最多出十几件，
+    这决定了它更像"小批量定制礼品"，而不是走量的消费品。
+    如果要放大，卡包本体应该改注塑或 MJF，把打印留给背夹这类小件。
+  </div>
+
+  <h2>7. 参加 mini makerfaire 的准备</h2>
+
+  <ul>
+    <li><b>一句话介绍</b>：抽一下，三张卡一起露出来——给总在收银台前翻卡的人。</li>
+    <li><b>现场演示</b>：请观众自己抽一次卡包，灯亮、卡错开，体验在 3 秒内完成；</li>
+    <li><b>可触摸</b>：桌上放 3 个不同颜色的卡包，允许随便玩（PLA 不怕摸）；</li>
+    <li><b>回答"为什么不用手机"</b>：因为掏手机比掏卡更慢，而且卡包不耗电；
+        这也是我在访谈里被问倒过一次的问题，提前准备好答案。</li>
+  </ul>
+
+  <h2>8. 反思</h2>
+
+  <p>
+    期末项目最大的不同是：<b>我先有了一个具体的人，才有的方案</b>。
+    中期项目我做得更"漂亮"，但没人需要；这次东西很简单，
+    却在访谈阶段就被确认"她会用"。
+  </p>
+
+  <p>
+    另一个收获是学会了做减法。加蓝牙只要一天，但会让成本翻倍、配对变复杂、
+    电池续航腰斩——对一个"送长辈"的产品来说，<b>少一个功能往往更值钱</b>。
+    这和我一开始对"创新"的理解是相反的。
+  </p>
+
+  <div class="pager">
+    <a class="prev" href="midterm.html">
+      <div class="dir">上一页</div>
+      <div class="t">← 中期项目</div>
+    </a>
+    <a class="next" href="summary.html">
+      <div class="dir">下一页</div>
+      <div class="t">总结与思考 →</div>
+    </a>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>张涛 · 2023112419 · 从代码到实物 课程 Weblog</div>
+    <div><a href="https://gitee.com/chqdjl/from-code-to-thing">gitee.com/chqdjl/from-code-to-thing</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

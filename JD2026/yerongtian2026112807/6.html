@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 C 语言入门 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="从一行三行 C++ 到 Xtensa 汇编：看清函数调用、栈帧与寄存器，理解嵌入式里为什么还要关心汇编。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="7.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 06</p>
+    <h1>C 语言入门</h1>
+    <p class="lede">这节课的作业只有一行代码。但把它编译成汇编之后，我看见了平时完全看不到的一层。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-19</dd></div>
+      <div><dt>工具</dt><dd>xtensa-esp32-elf-g++ · objdump · 串口监视器</dd></div>
+      <div><dt>平台</dt><dd>ESP32 / ESP32-S3（Xtensa）</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>一行函数</h2>
+    <p>作业是写一个加法函数，然后把它编译成汇编，看看编译器到底做了什么。代码只有一行：</p>
+
+<pre><code><span class="c">// t.cpp</span>
+<span class="k">int</span> add(<span class="k">int</span> a, <span class="k">int</span> b) { <span class="k">return</span> a + b; }</code></pre>
+
+    <p>编译命令（ESP32 工具链）：</p>
+
+<pre><code>xtensa-esp32-elf-g++ -S -O0 t.cpp -o t.s
+cat t.s</code></pre>
+
+    <h2>编译器交出来的东西</h2>
+    <p>得到的汇编（节选，去掉伪指令）：</p>
+
+<pre><code>_Z3addii:                 <span class="c"># 函数名：add(int, int) 的 C++ 修饰名</span>
+    entry   sp, 48        <span class="c"># 建立栈帧：sp -= 48，保存返回地址</span>
+    mov.n   a7, sp        <span class="c"># a7 指向栈帧</span>
+    s32i    a2, a7, 0     <span class="c"># 参数 a 存到 [a7+0]</span>
+    s32i    a3, a7, 4     <span class="c"># 参数 b 存到 [a7+4]</span>
+    l32i    a9, a7, 0     <span class="c"># 再读回 a</span>
+    l32i    a8, a7, 4     <span class="c"># 再读回 b</span>
+    add.n   a8, a9, a8    <span class="c"># a8 = a + b</span>
+    mov.n   a2, a8        <span class="c"># 返回值放进 a2</span>
+    retw.n                <span class="c"># 返回</span></code></pre>
+
+    <p>
+      第一反应是“为什么这么啰嗦”——参数 a、b 明明已经在寄存器 a2、a3 里，编译器却先把它们存进内存，
+      再从内存读回来相加。这是 <code>-O0</code>（不优化）的典型结果：每个变量都有一个确定的“家”（栈上的地址），
+      方便单步调试。
+    </p>
+    <p>把优化打开（<code>-O2</code>），同一段代码会瘦成这样：</p>
+
+<pre><code>_Z3addii:
+    add.n   a2, a2, a3    <span class="c"># 直接用 a2+a3，返回值放回 a2</span>
+    ret.n</code></pre>
+
+    <p>两条指令。这大概是这门课里最直观的一次“优化是什么”的演示。</p>
+
+    <h2>从这段汇编里读出的四件事</h2>
+    <h3>1. 参数和返回值走寄存器，不走栈</h3>
+    <p>
+      Xtensa 的调用约定是前几个整型参数依次放在 <code>a2</code>、<code>a3</code>、<code>a4</code>…，
+      返回值放在 <code>a2</code>。所以 <code>int x = add(3, 4)</code> 编译出来是“把 3 放进 a2、4 放进 a3、call、从 a2 取结果”。
+    </p>
+    <h3>2. 栈是向下长的，而且必须自己开</h3>
+    <p>
+      <code>entry sp, 48</code> 一次做了三件事：把 sp 减去 48、把返回地址存进栈、把旧的栈指针记录下来。
+      48 不是随便取的，是 16 字节对齐后刚好够放两个参数和现场。
+      <em>在嵌入式中栈是稀缺资源</em>——每个任务（task）的栈大小在创建时就要定死，开小了就是随机崩溃。
+    </p>
+    <h3>3. 函数名被“修饰”了</h3>
+    <p>
+      <code>_Z3addii</code> 是 C++ 的名字修饰（name mangling）：<code>3add</code> 表示名字是 3 个字符的 add，
+      后面两个 <code>i</code> 表示两个 int 参数。这样 C++ 才能支持函数重载。
+      如果这段代码要用 C 调用，函数前面必须加 <code>extern "C"</code>，否则链接器找不到符号。
+    </p>
+    <h3>4. 编译器比人更懂“什么时候该省”</h3>
+    <p>
+      <code>-O0</code> 下每个变量都老老实实住内存，好处是调试时能看到值；<code>-O2</code> 下变量可能只活在寄存器里，
+      断点看变量会显示“已优化掉”。这也是为什么调中断、调时序问题时要关优化——不是玄学，是有代价的。
+    </p>
+
+    <h2>回到 C 语言本身</h2>
+    <p>
+      这门课不考语法，但有几个概念在写固件时天天遇到，我按踩坑顺序记一下：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>概念</th><th>我的理解</th><th>在哪里被坑过</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>整数宽度</td>
+            <td>ESP32 上 <code>int</code> 是 4 字节；<code>uint8_t</code> 才是真的 1 字节</td>
+            <td>用 <code>int</code> 存传感器原始值，位移时符号位把数据带歪，改用 <code>uint16_t</code> 才对</td>
+          </tr>
+          <tr>
+            <td>指针</td>
+            <td>就是地址；数组名在大多数场合等于首元素地址</td>
+            <td>把局部数组的地址传出去，函数返回后那块栈被复用，数据变成随机值</td>
+          </tr>
+          <tr>
+            <td>结构体</td>
+            <td>一组字段打包；成员顺序影响内存布局和大小</td>
+            <td>给结构体做 <code>memset</code> 清零，把里面的函数指针一起清了</td>
+          </tr>
+          <tr>
+            <td><code>volatile</code></td>
+            <td>告诉编译器“这个变量会被别人改，别缓存到寄存器”</td>
+            <td>中断里改的标志位没加 <code>volatile</code>，主循环里读到的一直是旧值</td>
+          </tr>
+          <tr>
+            <td>位运算</td>
+            <td>寄存器操作全靠 <code>|</code>、<code>&amp;</code>、<code>^</code>、<code>~</code>、<code>&lt;&lt;</code></td>
+            <td>想置位却写成了 <code>=</code>，把整个寄存器其它位全清了</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>从 C 到 Arduino</h2>
+    <p>
+      Arduino 把 <code>main()</code> 藏起来了，只留 <code>setup()</code> 和 <code>loop()</code>。
+      真实的结构大致是：
+    </p>
+
+<pre><code><span class="k">int</span> main(<span class="k">void</span>) {
+    init();            <span class="c">// 时钟、串口、ADC 等底层初始化</span>
+    setup();
+    <span class="k">for</span> (;;) {          <span class="c">// 无限循环，没有退出</span>
+        loop();
+    }
+}</code></pre>
+
+    <p>
+      所以 <code>loop()</code> 里<strong>绝对不能写死循环或长延时</strong>——一进去就再也出不来，
+      按键、串口、屏幕全都会停。这条约束直接决定了第 7 章的固件结构：用时间戳做非阻塞调度，而不是 <code>delay()</code>。
+    </p>
+
+    <h2>心得</h2>
+    <p>
+      以前写代码，我的世界止于“编译通过、输出正确”。看完这 20 行汇编之后，多了一层：
+      我知道一个函数调用要付出建立栈帧、保存现场、跳转、恢复的代价，也知道“优化”会改变你能看到什么。
+    </p>
+    <p>
+      这层认识很实用。后来桌宠的屏幕刷新只有 30 fps，我用逻辑分析仪量时序时，能大致估出“画一帧”和“刷一帧”各占多少时间——
+      不是靠猜，是靠知道底下大概在干什么。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="5.html"><span>上一章</span><strong>5 电子焊接</strong></a>
+    <a class="next" href="7.html"><span>下一章</span><strong>7 嵌入式计算</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

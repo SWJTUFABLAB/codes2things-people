@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git 与版本管理 · 李福星的创客日志</title>
+<meta name="description" content="Git 的由来、核心概念、常用命令速查，以及用 Gitee 托管这个 HTML 日志站点的完整工作流。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LBJ</span>
+      <span class="brand-text"><b>从代码到实物</b><span>HTMLLog / 李福星</span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于我</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="resources.html">资料</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="page">
+
+  <p class="eyebrow">Log 02 / Git 与版本管理</p>
+  <h1>Git：给每一次改动留一条退路</h1>
+  <p class="lede">
+    几乎每个人都经历过这种文件夹：<code>实验报告</code>、<code>实验报告-改</code>、
+    <code>实验报告-最终版</code>、<code>实验报告-最终版2-真的最终版</code>。
+    版本管理要解决的就是这件事——<strong>让文件的每一次变化都有编号、有说明、能回到过去。</strong>
+  </p>
+
+  <div class="meta-row">
+    <span><b>关键词</b> 分布式版本控制 · Gitee · 分支 · 提交</span>
+    <span><b>实操</b> 建仓库 / 克隆 / 提交 / 推送 / 解决冲突</span>
+  </div>
+
+  <h2>01 为什么需要版本管理</h2>
+  <p>
+    手动备份的问题不只是「乱」，而是<strong>信息丢失</strong>：你不知道改了什么、为什么改、哪一版是对的。
+    团队协作时更麻烦——两个人同时改同一个文件，最后只能人工比对，还常常把对方的修改覆盖掉。
+  </p>
+  <p>
+    版本管理把「文件」变成「文件的演化史」：每次提交都记录了<strong>谁、什么时候、改了什么、为什么改</strong>。
+    出了问题不需要凭记忆猜，直接回退到上一个正常状态。
+  </p>
+
+  <h2>02 Git 是怎么来的</h2>
+  <p>
+    Git 是 Linus Torvalds 在 2005 年为 Linux 内核开发写的。当时内核社区使用的商业版本控制工具停止提供免费授权，
+    他索性自己写了一个，并且给新工具定了几个硬指标：<strong>速度快、完全分布式、能处理上万个文件的大型项目、防止数据被悄悄破坏</strong>。
+    这几个目标决定了 Git 的设计——包括后面那些看起来「反直觉」的分支和暂存区。
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>对比项</th><th>集中式（SVN 等）</th><th>分布式（Git）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>完整历史存放位置</td><td>只有服务器上有</td><td>每个克隆都是一份完整仓库</td></tr>
+        <tr><td>断网时能否提交</td><td>不能</td><td>能，联网后再推送</td></tr>
+        <tr><td>分支成本</td><td>较高，通常是目录拷贝</td><td>极低，本质是一个指针</td></tr>
+        <tr><td>单点故障风险</td><td>服务器挂了就全没了</td><td>任一克隆都能恢复</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>03 四个区域，一张图看懂</h2>
+  <p>
+    Git 最容易劝退新人的地方，是「文件到底在哪」。其实只要记住四个区域和三条命令就够用了：
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 760 190" role="img" aria-label="Git 四个区域示意图：工作区、暂存区、本地仓库、远端仓库" style="width:100%;height:auto">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#1b5ea8"/>
+        </marker>
+      </defs>
+      <g font-family="Consolas, monospace" font-size="12.5" fill="#151b23">
+        <rect x="8" y="52" width="150" height="66" rx="10" fill="#fffdf9" stroke="#d7d0c1"/>
+        <text x="83" y="80" text-anchor="middle" font-size="14" font-weight="600">工作区</text>
+        <text x="83" y="100" text-anchor="middle" fill="#7d8794">Working Dir</text>
+
+        <rect x="206" y="52" width="150" height="66" rx="10" fill="#e8eff8" stroke="#b9cbe4"/>
+        <text x="281" y="80" text-anchor="middle" font-size="14" font-weight="600">暂存区</text>
+        <text x="281" y="100" text-anchor="middle" fill="#7d8794">Stage / Index</text>
+
+        <rect x="404" y="52" width="150" height="66" rx="10" fill="#fffdf9" stroke="#d7d0c1"/>
+        <text x="479" y="80" text-anchor="middle" font-size="14" font-weight="600">本地仓库</text>
+        <text x="479" y="100" text-anchor="middle" fill="#7d8794">.git / Local</text>
+
+        <rect x="602" y="52" width="150" height="66" rx="10" fill="#fdf1e3" stroke="#e6c9a6"/>
+        <text x="677" y="80" text-anchor="middle" font-size="14" font-weight="600">远端仓库</text>
+        <text x="677" y="100" text-anchor="middle" fill="#7d8794">Gitee / Remote</text>
+
+        <line x1="160" y1="85" x2="200" y2="85" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="358" y1="85" x2="398" y2="85" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="556" y1="85" x2="596" y2="85" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar)"/>
+
+        <text x="180" y="46" text-anchor="middle" fill="#1b5ea8">add</text>
+        <text x="378" y="46" text-anchor="middle" fill="#1b5ea8">commit</text>
+        <text x="576" y="46" text-anchor="middle" fill="#1b5ea8">push</text>
+
+        <text x="180" y="146" text-anchor="middle" fill="#a8663a">checkout</text>
+        <text x="576" y="146" text-anchor="middle" fill="#a8663a">pull / fetch</text>
+        <line x1="200" y1="128" x2="160" y2="128" stroke="#d9822b" stroke-width="1.4" marker-end="url(#ar)"/>
+        <line x1="596" y1="128" x2="556" y2="128" stroke="#d9822b" stroke-width="1.4" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+    <figcaption>改文件只动「工作区」，add 之后才是「暂存」，commit 才真正进入本地历史，push 才算同步到远端。</figcaption>
+  </figure>
+
+  <h2>04 常用命令速查</h2>
+  <p>下面这些是我这学期真正用到的，按场景分组：</p>
+
+  <div class="code">
+<span class="c"># 第一次：把远端仓库搬到本地</span>
+git clone https://gitee.com/libujin/homework.git
+cd homework
+
+<span class="c"># 日常：改完东西，三步提交</span>
+git status                  <span class="c"># 先看看动了哪些文件</span>
+git add html/index.html     <span class="c"># 加入暂存区（git add . 表示全部）</span>
+git commit -m "日志：补充 3D 打印参数"   <span class="c"># 写清这次做了什么</span>
+git push                    <span class="c"># 推到 Gitee</span>
+
+<span class="c"># 同步别人的改动</span>
+git pull --rebase           <span class="c"># 先拉再推，减少冲突</span>
+
+<span class="c"># 看历史</span>
+git log --oneline --graph   <span class="c"># 一行一条，带分支图</span>
+git diff                    <span class="c"># 还没 add 的改动</span>
+  </div>
+
+  <h2>05 分支：为什么它不是「高级功能」</h2>
+  <p>
+    刚接触时我以为分支是团队才用得上的东西，后来发现它其实是一个<strong>「先试试，不行就扔掉」的沙盒</strong>。
+    在 Git 里创建分支只是新建一个指向某次提交的指针，几乎零成本：
+  </p>
+
+  <div class="code">
+git switch -c feature/pcb-page   <span class="c"># 新建并切换到分支</span>
+<span class="c"># ……在这个分支上随便改、随便提交……</span>
+git switch master                <span class="c"># 回到主线，改动立刻「消失」</span>
+git merge feature/pcb-page       <span class="c"># 满意了就合并进来</span>
+git branch -d feature/pcb-page   <span class="c"># 不满意就删掉，主线一点没脏</span>
+  </div>
+
+  <p>
+    用这个方式重写一整个页面、试一套新的配色，比我以前「复制一份文件夹再改」安全得多——
+    因为源文件从头到尾没被碰过。
+  </p>
+
+  <h2>06 这个站点是这样上线的</h2>
+  <ol class="steps">
+    <li><b>建仓库</b>在 Gitee 新建仓库 <code>homework</code>，初始化 README，保持公开可读。</li>
+    <li><b>克隆到本地</b>用 <code>git clone</code> 拿到本地目录，之后所有文件都在这个目录里改。</li>
+    <li><b>搭结构</b>按课程要求建立入口文件 <code>/html/index.html</code>，样式与脚本放在 <code>/html/assets/</code>。</li>
+    <li><b>写内容</b>每节课结束补一页日志，图片放进 <code>html/assets/</code>，用相对路径引用。</li>
+    <li><b>提交推送</b>每完成一个页面就 <code>add → commit → push</code>，提交信息写清这一版加了什么。</li>
+    <li><b>持续更新</b>期末项目做完后回头补中期和期末两页的过程记录与演示视频链接。</li>
+  </ol>
+
+  <div class="code">
+homework/
+├─ README.md            <span class="c"># 仓库说明：我是谁、这个仓库是什么</span>
+├─ index.html           <span class="c"># 根目录跳转页（可选）</span>
+└─ html/
+   ├─ index.html        <span class="c"># 入口文件：站点首页</span>
+   ├─ about.html        <span class="c"># 关于我 / 团队</span>
+   ├─ maker.html  git.html  cad.html  solder.html
+   ├─ embedded.html  pcb.html  design.html
+   ├─ midterm.html  final.html  resources.html
+   └─ assets/
+      ├─ style.css      <span class="c"># 全站样式</span>
+      ├─ main.js        <span class="c"># 滚动显现、代码复制等小交互</span>
+      └─ *.jpg / *.png  <span class="c"># 作品照片、截图、图纸</span>
+  </div>
+
+  <h2>07 踩过的坑</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>提交时提示要输入账号密码，输了几次都不对</td>
+          <td>Gitee 的 HTTPS 推送用账号密码容易失败，也可能触发了二次验证</td>
+          <td>改用私人令牌（Token）当密码，或者配置 SSH 公钥后走 <code>git@gitee.com</code></td>
+        </tr>
+        <tr>
+          <td>Windows 上改完文件，<code>git status</code> 显示整个文件都被改了</td>
+          <td>换行符差异：Windows 是 CRLF，Linux 是 LF</td>
+          <td>设置 <code>git config --global core.autocrlf true</code></td>
+        </tr>
+        <tr>
+          <td>推送被拒绝，提示 non-fast-forward</td>
+          <td>远端有本地没有的提交（多半是在网页上直接改过文件）</td>
+          <td>先 <code>git pull --rebase</code> 再 push，不要用 <code>-f</code> 硬推</td>
+        </tr>
+        <tr>
+          <td>中文文件名在网页上显示成乱码</td>
+          <td>文件名编码未按 UTF-8 保存</td>
+          <td>执行 <code>git config --global core.quotepath false</code></td>
+        </tr>
+        <tr>
+          <td>图片传上去但页面不显示</td>
+          <td>路径大小写或相对路径写错（Gitee Pages 区分大小写）</td>
+          <td>统一用相对路径 <code>assets/xxx.jpg</code>，并保证文件名与引用完全一致</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p><strong>我最大的收获不是记住了命令，而是养成了一种习惯：</strong>每做完一件小事就提交一次，
+    并且把提交信息当成写给未来自己的便条。等到期末回看提交记录时，我发现它其实比我的日志更诚实——
+    它记录了我真正花时间的地方。</p>
+  </div>
+
+  <nav class="pager">
+    <a href="maker.html"><span>← PREV</span>什么是创客</a>
+    <a class="next" href="cad.html"><span>NEXT →</span>3D 设计与 3D 打印</a>
+  </nav>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="fname">李福星 · 从代码到实物 HTMLLog</p>
+      <p class="mono">SWJTU / 2026 级 集成电路科学与工程 02 班</p>
+    </div>
+    <div>
+      <p><a href="https://gitee.com/libujin/homework" target="_blank" rel="noopener">Gitee 仓库</a> ·
+         <a href="resources.html">学习资料</a> ·
+         <a href="index.html">返回首页</a></p>
+      <p class="mono">BUILT WITH HTML · CSS · GIT</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

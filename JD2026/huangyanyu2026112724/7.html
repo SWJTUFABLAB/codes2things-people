@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：嵌入式计算 — 个人日志 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：DIY半导体设备” 课程个人日志（HTMLLog）</h1>
+<ul>
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="6.html">上一条：6：C语言入门</a></li>
+  <li><a href="8.html">下一条：8：电机项目</a></li>
+</ul>
+<h2>7：嵌入式计算</h2>
+<ul>
+  <li>日期：11.11 – 11.19</li>
+  <li>要点：板子是 LOLIN S2 MINI（ESP32-S2），用 Arduino IDE 写。点灯、按键、PWM、串口、WiFi、电机——说到底都是在读一个引脚、或者写一个引脚。</li>
+  <li>关键词：Arduino IDE、ESP32-S2、点灯、PWM、串口、WiFi WebServer、舵机</li>
+  <li>心得：感觉这个一步步引导我从简单的开始一步步了解 ESP32 芯片的运作和功能，很有成就感！</li>
+</ul>
+<h2>先把环境搭起来</h2>
+<ul>
+  <li>装 Arduino IDE、加 ESP32 开发板包。教程建议选带 <code>cn</code> 的版本，是为了绕开 GitHub 访问不畅，代价是那个版本不能自动更新。</li>
+  <li>第一次打开 IDE，它自动下载了点什么，然后弹出驱动安装窗口——我第一反应是“这是病毒吗”，其实只是 Windows 在装 USB 转串口的驱动。</li>
+  <li>右下角一直显示 <code>No board selected</code>：开发板和端口都没选对；而 “Arduino ESP32 Boards” 和 “esp32 by Espressif Systems” 这两套包长得像、来源不同，很容易混。</li>
+</ul>
+<p><img src="images/esp32-board.jpg" alt="LOLIN S2 Mini 开发板，两侧印着引脚编号"></p>
+<h2>从点灯开始（E1–E3）</h2>
+<ul>
+  <li>第一个程序是点灯，接着是按键控制——板子上自带一个 0 号按钮，我担心借它来用会干扰它原本的功能。</li>
+  <li>引脚要按这块板子来：LED 不在示例默认的引脚上，换到 15 号脚才亮。</li>
+</ul>
+<h2>PWM 与呼吸灯（E4）</h2>
+<ul>
+  <li>用 <code>analogWrite</code> 一级一级调亮度，做出呼吸的效果。</li>
+  <li>卡在 <code>analogWriteResolution(10)</code>：ESP32 这边的函数要两个参数（引脚, 位数），不是示例里那个单参数版本。</li>
+  <li>还有一次烧不进去：提示 <code>PermissionError(13)</code>，原因是串口被占用——串口监视器还开着。</li>
+</ul>
+<h2>串口（E5）</h2>
+<ul>
+  <li><code>analogReadResolution(12)</code> 读模拟量、<code>Serial.begin(115200)</code> 打开串口、<code>Serial.println</code> 把值打印出来。</li>
+  <li>我一度把 <code>analogRead</code> 拼成了 <code>analogRoad</code>，编译直接不通过；串口监视器一片空白的时候，是波特率没对上。</li>
+</ul>
+<h2>WiFi 点灯（E6）</h2>
+<ul>
+  <li>让板子连上 WiFi 跑一个 WebServer，用浏览器点网页上的按钮来控制灯。</li>
+</ul>
+<h2>WiFi 控制舵机</h2>
+<ul>
+  <li>舵机只能转 180 度，所以角度映射要先把范围卡准。</li>
+  <li>上传时先后撞到两个错：<code>This chip is ESP32-S2, not ESP32-S3</code>（开发板型号选错），以及 <code>Could not open COM7</code>。</li>
+  <li>后面那个折腾了很久，最后发现是重复了很多次的同一个错误：串口监视器一直开着，端口被它占住了。</li>
+</ul>
+<p><img src="images/upload-error.jpg" alt="上传失败，提示 PermissionError 13 端口无法配置"></p>
+</body>
+</html>

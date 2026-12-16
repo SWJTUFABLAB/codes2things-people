@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="课程日志 02：Git 项目管理——用提交记录给自己留退路，并把站点部署到 Pages。">
+    <meta name="theme-color" content="#0a0c0f">
+    <title>02 Git 项目管理 · 从代码到实物</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="git">
+    <div class="progress"><i></i></div>
+    <div data-rail></div>
+
+    <div class="shell">
+      <div class="topbar">
+        <span><span class="dot"></span>HTML LOG</span>
+        <b>02 · Git 项目管理</b>
+        <span style="margin-left:auto">WEEK 02</span>
+      </div>
+
+      <main id="main">
+        <section class="page-head wrap">
+          <nav class="crumb" aria-label="面包屑">
+            <a href="index.html">总览</a><span>/</span><a href="index.html#course">课程记录</a><span>/</span><span>02</span>
+          </nav>
+          <h1>改坏了不怕，怕的是不知道改坏了哪。</h1>
+          <p class="hero__lead">
+            这节课之后，我把“最终版.docx”“最终版2.docx”全删了。仓库里每一次提交都带一句人话，
+            一个月后还能看懂当时为什么这么改。
+          </p>
+          <div class="page-meta">
+            <span>单元 · <b>Git 项目管理</b></span>
+            <span>关键词 · <b>提交 / 回退 / 部署</b></span>
+          </div>
+        </section>
+
+        <article class="doc wrap">
+          <section>
+            <div class="doc__side"><b>01</b>learn</div>
+            <div class="doc__body">
+              <h2>课上真正讲透的三件事</h2>
+              <p>
+                以前我以为 Git 只是“把代码传到网上”。这节课让我分清了三个层次：工作区里是还在改的东西，
+                暂存区是我准备提交的那一部分，版本库里是不可改的历史。想清楚这条线，才明白为什么
+                可以只提交一部分改动。
+              </p>
+              <ul>
+                <li><strong>提交是快照，不是差异：</strong>所以随时能回到任何一个提交点。</li>
+                <li><strong>分支是廉价的：</strong>不确定的做法可以开个分支试，不行就丢掉。</li>
+                <li><strong>远程只是另一份副本：</strong>本地提交完再推，断网也能继续干活。</li>
+              </ul>
+              <div class="note">
+                <strong>踩到的坑</strong>
+                <p>第一次提交把 .jpg 原图和整个 node_modules 一起塞了进去，仓库一下变成几十兆。后来才学会先写 .gitignore。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>02</b>practice</div>
+            <div class="doc__body">
+              <h2>这个站点是怎么提交上去的</h2>
+              <p>整站只有一个仓库，页面、样式和照片都放在里面。常用的一套动作如下：</p>
+              <div class="code">
+<span class="c"># 1. 先看看改了什么，别急着提交</span>
+git status
+git diff
+
+<span class="c"># 2. 只把这次要交的文件纳入暂存</span>
+git add index.html assets/style.css
+
+<span class="c"># 3. 一句话说清这次改了什么</span>
+git commit -m "feat: 新增中期项目页与外壳三版对比"
+
+<span class="c"># 4. 推之前先拉，避免冲突</span>
+git pull --rebase
+git push
+              </div>
+              <p>
+                写提交信息有个简单标准：如果这句话换成“改了改”，那你等于没写。我现在的写法是
+                <strong>动作 + 对象 + 原因</strong>，例如“修正 3D 打印页的图片路径，否则部署后 404”。
+              </p>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>提交信息</th><th>一个月后还能看懂吗</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>update</td><td>不能，完全不知道改了什么</td></tr>
+                    <tr><td>改了样式</td><td>勉强，但不知道改哪儿</td></tr>
+                    <tr><td>把首页课程列表改成行式布局，手机端改为单列</td><td>能，而且知道为什么改</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>03</b>reflect</div>
+            <div class="doc__body">
+              <h2>它改变的是我的做事顺序</h2>
+              <p>
+                有版本记录之后，我敢做实验了。以前改样式会先复制一份文件备份，改完对比半天；
+                现在直接改，不满意就 <span class="mono">git restore</span>。这个心理成本一降下来，
+                试新布局的次数明显变多。
+              </p>
+              <p>
+                还有一个隐性收获：因为它要求我把改动切成小步，我被迫把“做完一整页”拆成
+                “先结构、再内容、再样式”。这恰好也是老师一直在说的迭代方式。
+              </p>
+            </div>
+          </section>
+
+          <nav class="pager" aria-label="翻页">
+            <a href="maker.html"><small>上一篇 · 01</small><strong>← 什么是创客</strong></a>
+            <a class="next" href="design.html"><small>下一篇 · 03</small><strong>3D 设计 →</strong></a>
+          </nav>
+        </article>
+      </main>
+
+      <div data-foot></div>
+    </div>
+  </body>
+</html>

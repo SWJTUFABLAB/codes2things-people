@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从面包板到能拿在手上的电路">
+<meta name="author" content="孙启涵">
+<title>5：电子焊接 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="4.html">← 上一条：4：3D 打印</a><a class="pn next" href="6.html">下一条：6：C 语言入门 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>05 电子焊接</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>5：电子焊接</h1>
+      <p class="sub">从面包板到能拿在手上的电路</p>
+      <ul class="meta"><li><b>日期</b>2026-08-31 起</li><li><b>关键词</b>通孔 / 贴片 / LED 阵列</li><li><b>状态</b><span class="badge done">已完成</span></li></ul>
+    </header>
+    <div data-toc></div>
+<div class="callout tip"><span class="t">本节状态：已完成（板子焊通了，能点亮）</span>
+<p>焊的是一块 <strong>LED 阵列板</strong>：外圈一圈圆头 LED + 中间一个心形图案，用 CR2032 纽扣电池供电，
+拨动开关控制。这一块板同时练到了<strong>通孔焊接</strong>和<strong>贴片焊接</strong>两种工艺。</p></div>
+
+<h2>焊的是块什么板</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>部分</th><th>器件</th><th>焊接方式</th></tr></thead>
+<tbody>
+<tr><td>发光主体</td><td>外圈一圈圆头红色 LED（丝印 LED1～LED12）</td><td>通孔插件</td></tr>
+<tr><td>中间图案</td><td>心形轮廓上的小 LED（丝印 LED13～LED24）</td><td>贴片</td></tr>
+<tr><td>限流 / 偏置</td><td>贴片电阻 R13～R20（印着 <code>220</code>、<code>221</code> 等阻值标记）</td><td>贴片</td></tr>
+<tr><td>二极管</td><td>贴片二极管 D1～D12（黑色两脚封装，管体一端有标识线）</td><td>贴片</td></tr>
+<tr><td>另外一列</td><td>左右两侧的蓝色色环通孔电阻</td><td>通孔插件</td></tr>
+<tr><td>供电</td><td>CR2032 纽扣电池座（板上有 <code>+</code> 极性标记）</td><td>通孔插件</td></tr>
+<tr><td>开关</td><td>拨动开关 SW1</td><td>通孔插件</td></tr>
+<tr><td>接口</td><td>两组排针：<code>U27</code>（10 9 11 8 12 7）、<code>P1</code>（1 2 3 4 5 6 GND）</td><td>通孔插件</td></tr>
+</tbody>
+</table>
+</div>
+<p>板子丝印上印着 <code>1126759?A_P1_260831</code>，末尾的 <code>260831</code> 看着像日期（2026-08-31），
+应该是这块板的版本/批次标识。</p>
+
+<h2>通电效果</h2>
+<div class="gallery">
+  <figure>
+    <img src="assets/img/solder-01.jpg" alt="焊接完成、通电点亮的 LED 阵列板" loading="lazy">
+    <figcaption>通电点亮：外圈一圈 + 中间心形，整体亮度比较均匀</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/solder-02.jpg" alt="同上的俯视照片，可见各 LED 丝印编号" loading="lazy">
+    <figcaption>俯视：能看清 LED1～LED24、D1～D12、R13～R20 的丝印</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/solder-03.jpg" alt="灯光较暗时的同块板，可看清器件布局与丝印" loading="lazy">
+    <figcaption>灯暗下来时：器件布局、贴片电阻的位置一目了然</figcaption>
+  </figure>
+</div>
+<p>能点亮这件事本身就说明了几件事：</p>
+<ul>
+  <li><strong>没有主干短路</strong>：否则一上电电池就发烫、LED 全灭；</li>
+  <li><strong>极性没接反</strong>：LED 和贴片二极管都有方向，接反了对应的那几颗就不亮；</li>
+  <li><strong>限流电阻选得合适</strong>：整板亮度均匀，没有"某几颗特别亮/特别暗"的迹象。</li>
+</ul>
+
+<h2>一块板，两种焊法</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>环节</th><th>通孔（LED / 电阻 / 开关 / 电池座 / 排针）</th><th>贴片（D1–D12 / R13–R20 / 心形 LED）</th></tr></thead>
+<tbody>
+<tr><td>先怎么固定</td><td>引脚穿过去，元件本体自己就待住了</td><td>必须先固定一端，否则一碰就跑</td></tr>
+<tr><td>焊哪一面</td><td>焊<strong>背面</strong>，正面是元件面</td><td>焊<strong>同一面</strong>（元件所在面）</td></tr>
+<tr><td>怎样算合格</td><td>锡从焊盘爬到引脚上，<strong>孔被填满</strong>，呈小锥形</td><td>两端各形成<strong>小丘</strong>，能看到元件端头轮廓，不球不尖</td></tr>
+<tr><td>典型废品</td><td>虚焊（锡只挂在引脚上没润湿焊盘）、剪脚后松脱</td><td>立碑（一端翘起）、连锡（两端被一坨锡连起来）、偏移</td></tr>
+<tr><td>顺序</td><td>先焊矮的、再焊高的；排针最后焊</td><td>先小后大；先焊两端中有散热焊盘的一侧</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout tip"><span class="t">我自己的操作顺序</span>
+<p>贴片先只点一端（锡量少一点，能压住就行）→ 检查位置对齐 → 再焊另一端 → 最后回头把第一端补满。
+这样即使对歪了，也只用一个烙铁头就能调，不会两头都被锡锁死。</p></div>
+
+<h2>从照片能看出的焊点情况</h2>
+<p>放大看两块区域（这点很关键，合格与不合格往往差在细节）：</p>
+<ul>
+  <li><strong>贴片电阻（R13～R20）</strong>：两端都有锡，边缘能看到润湿形成的小丘，没有明显的立碑；
+  个别点锡量偏多、略高，但不影响导通；</li>
+  <li><strong>排针（U27 / P1）</strong>：孔基本被锡填满，引脚与焊盘之间能看到锥形过渡，
+  个别针锡量偏多、略显鼓；</li>
+  <li><strong>通孔 LED</strong>：引脚根部被锡包住，说明焊接温度和时间够。</li>
+</ul>
+<div class="callout warn"><span class="t">但这还不能算"焊点验收"</span>
+<p>手机照片放大后细节会糊，<strong>只能看出"锡量够不够"，看不出"润湿好不好"</strong>（有没有冷焊、有没有虚焊的暗环）。
+严格的验收要用微距或放大镜逐点拍，或者干脆用万用表量通断。这一项我还没做，下面列成待补。</p></div>
+
+<h2>遇到的问题和解决过程</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>现象</th><th>真正的原因</th><th>怎么处理 / 改进</th></tr></thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td><strong>贴片元件太小，很容易弄丢。</strong>镊子一夹就弹飞，掉在桌上就找不到了</td>
+  <td>0603 / 0805 封装只有 1～2 mm，重量不到 10 mg；镊子夹在<strong>端头</strong>用力过猛会像弹簧一样弹出去；
+  元件本体是深色，掉在深色桌面上几乎看不见</td>
+  <td>① 换<strong>尖头镊子</strong>，夹元件<strong>侧面</strong>而不是两端的焊端；
+  ② 在<strong>白纸或浅色垫</strong>上操作，掉了一目了然；
+  ③ 按位号<strong>分装</strong>：胶带分段贴好，一次只倒出这一处要用的数量；
+  ④ 备件多买 10%，丢一颗不至于停工</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><strong>锡膏很容易涂多</strong>，手涂控制不住量</td>
+  <td>锡膏的用量本该由<strong>钢网开窗 + 刮刀</strong>决定，手涂等于凭手感；
+  锡膏有黏度，涂多不会自己流走，回流后会摊成锡珠，或者把相邻焊盘连起来</td>
+  <td>① 用量以<strong>覆盖焊盘约 2/3</strong> 为准，不要铺满；
+  ② 用针筒点涂，比用牙签抹稳定得多；
+  ③ 涂完<strong>先目检</strong>：相邻焊盘之间不能有锡桥，再放元件；
+  ④ 涂多了用吸锡带或干棉签带走，不要用烙铁硬拖（越拖越糊）</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>锡膏偏多时，回流后出现<strong>连锡</strong>，或者元件一端翘起（立碑 / 曼哈顿现象）</td>
+  <td>两端锡量不相等 → 熔融锡的表面张力把元件一端拉起来；
+  锡量过多 → 相邻两个焊盘的熔锡直接连成一片</td>
+  <td>两端锡量尽量<strong>对称</strong>；贴装后轻压一下让元件贴平；
+  发现连锡优先用<strong>吸锡带 + 助焊剂</strong>处理，不要反复加热同一处</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout tip"><span class="t">这两件事其实是同一个问题</span>
+<p>"元件跑了"和"锡膏多了"，本质都是<strong>在用手的精度去替代工艺的精度</strong>。
+工业上，锡膏的量由钢网厚度和开窗尺寸决定，元件的位置由贴片机的视觉定位决定 —— 都不靠手感。
+手焊能做的只有两件事：<strong>把单次操作的难度降下来</strong>（分装、少倒、浅色台面），
+以及<strong>每一步都目检</strong>（涂完看锡桥、贴完看偏移、焊完看润湿）。</p></div>
+<p class="small muted">"排查过程"这一栏我留白，是因为这两个问题靠肉眼就能定位，不需要拿万用表去量。
+如果是"某颗灯不亮""电池座接触不良"这类，就必须写清量了哪两点、读数多少。</p>
+
+<h2>安全与注意事项</h2>
+<ul>
+  <li><strong>电池极性</strong>：装 CR2032 前先看板上的 <code>+</code> 标记，反装可能烧器件；</li>
+  <li><strong>烙铁温度</strong>：有铅 330～360 ℃、无铅 360～380 ℃；单点加热不超过 3～5 秒，否则烧盘；</li>
+  <li><strong>剪脚</strong>：剪下的引脚尖会飞，戴护目镜、别对着脸；</li>
+  <li><strong>排针最后焊</strong>：先焊排针容易挡住别的焊点。</li>
+</ul>
+
+<h2>成果</h2>
+<ul>
+  <li>实物照片 3 张（点亮 / 俯视 / 暗光）</li>
+  <li>通断验证：通电后整板点亮，未见短路</li>
+</ul>
+<div class="todo-block">
+<span class="t">还能补的证据</span>
+<ul>
+  <li><strong>微距焊点特写</strong>：贴片一个、通孔一个、排针一个，合格与可疑各标注出来</li>
+  <li>万用表排错记录：量了哪两点、读数多少、结论</li>
+  <li>如果这块板有灯序（流水灯/呼吸灯），录 5 秒视频 —— 那就说明不只是"亮"，而是在"跑程序"</li>
+</ul>
+</div>
+
+<h2>反思</h2>
+<ol>
+  <li><strong>贴片最怕"手抖"，不是怕"不会"。</strong>真正的难点是固定：只要一端先稳住，剩下就是重复动作；
+  反过来，两端都没固定就动烙铁，元件一定会跑。</li>
+  <li><strong>"亮"不等于"焊好"。</strong>虚焊的接点可能接触电阻大但暂时导通，用一段时间氧化后就断。
+  验收要靠万用表量通断，不能只靠眼睛和"它亮了"。</li>
+  <li><strong>顺序就是效率。</strong>先矮后高、先小后大、排针最后 —— 顺序错了不是做不成，是返工。</li>
+  <li><strong>锡膏是"印刷"工艺，不是"涂抹"工艺。</strong>它的量应该由钢网厚度和开窗决定，
+  手涂就一定会忽多忽少。理解了这一点，就不会再纠结"怎么涂得刚刚好"，
+  而是去想"怎么让工具替我把量定住"。</li>
+</ol>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="4.html"><span class="d">← 上一条</span><span class="l">4：3D 打印</span></a><a class="next" href="6.html"><span class="d">下一条 →</span><span class="l">6：C 语言入门</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

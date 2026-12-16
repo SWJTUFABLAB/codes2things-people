@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 电子焊接 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="电子焊接练习记录：直插件与 0805 贴片的焊接顺序、温度、虚焊与连锡的处理，以及通断测试。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="6.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 05</p>
+    <h1>电子焊接</h1>
+    <p class="lede">焊锡不是“粘上去”，是让两种金属在界面处生成一层合金。理解这句话之后，我的手才稳下来。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-10 — 2026-11-17</dd></div>
+      <div><dt>工具</dt><dd>恒温焊台 · 0.8 mm 焊锡丝 · 助焊剂 · 吸锡带 · 万用表</dd></div>
+      <div><dt>对象</dt><dd>45×45 徽章的直插件与 0805 贴片</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>先练手，再上板</h2>
+    <p>
+      第一次课发的是一块废弃洞洞板。任务很简单：把二十个引脚焊满，要求焊点呈小火山状、发亮、不拉尖。
+      前五个焊点全是“锡球”——锡堆在引脚上，根本没润湿焊盘，一拉就掉。
+    </p>
+    <p>老师指出的三个错误，我一条条改：</p>
+    <ul>
+      <li><strong>温度太低</strong>：350℃ 是这节课的设定值。低了锡不化、助焊剂也不活，只能靠“堆”来假装焊上了。</li>
+      <li><strong>烙铁头太小</strong>：用尖头焊直插件，接触面积不够，热量传不进去。换成刀头之后一下就好。</li>
+      <li><strong>只加热引脚</strong>：正确顺序是<em>烙铁同时贴住焊盘和引脚</em>，等 1 秒让两者都热，再送锡，锡会自己爬满焊盘。</li>
+    </ul>
+    <p>
+      再加上一条我自己的体会：<strong>送锡的位置在烙铁的对侧</strong>，不是把锡丝按在烙铁头上。锡丝碰到的是已经热起来的工件，
+      助焊剂才能在当时就起作用。
+    </p>
+
+    <div class="ph">
+      <b>实拍：练习板与焊点</b>
+      <span>洞洞板的二十个焊点、第一块焊完的徽章</span>
+    </div>
+
+    <h2>徽章的 BOM 与顺序</h2>
+    <p>徽章一共六个元件，两种工艺混在同一块板上：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>位号</th><th>元件</th><th>封装</th><th>工艺</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>B1</td><td>CR2032 电池座</td><td>BAT-TH_BS-2-1（Ø20）</td><td>直插</td></tr>
+          <tr><td>SW1</td><td>SS12D00G 三脚拨动开关</td><td>SW-TH_SS12D00</td><td>直插</td></tr>
+          <tr><td>LED1 / LED2</td><td>红色 LED</td><td>0805</td><td>贴片</td></tr>
+          <tr><td>R1 / R2</td><td>100 Ω</td><td>0805</td><td>贴片</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      顺序按“先矮后高、先贴片后直插”：先焊 0805 的电阻和 LED，再焊开关，最后焊电池座。
+      电池座最高，先焊它的话，后面贴片时板子放不平。
+    </p>
+
+    <h2>0805 贴片：手抖与镊子</h2>
+    <p>
+      0805 只有 2.0 × 1.25 mm，比米粒还小。我的做法是：
+    </p>
+    <ol>
+      <li>先在一个焊盘上点一小滴锡，用镊子夹住元件固定位置，烙铁把那滴锡重新熔化，元件就“点焊”住了。</li>
+      <li>调整位置，确认两端都对齐焊盘。</li>
+      <li>再焊另一端，最后回头补第一端的锡量。</li>
+    </ol>
+    <p>
+      这里最容易翻车的是<strong>立碑</strong>（一端翘起）。原因是一端先焊、冷却时把元件拉起来。
+      避免的办法是两端交替加热、每端不超过 2 秒，别让一端先彻底凉透。
+    </p>
+
+    <div class="warn">
+      <p><strong>LED 有极性</strong>：0805 LED 的背面通常有一个绿色或白色的标记，指示阴极。
+      焊反了不会烧，但不会亮——而拆下来重焊，焊盘八成会一起掉。所以上板前先用万用表的二极管档点一下，
+      确认哪边是阳极。</p>
+    </div>
+
+    <h2>三个真实故障与排查</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>现象</th><th>我的错误</th><th>怎么找到的 / 怎么修</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>装上电池，两颗 LED 都不亮</td>
+            <td>拨动开关的 COM 与 NO 接反，开关拨到 ON 时其实是断的</td>
+            <td>万用表通断档量开关两脚，拨动前后都响 → 脚位接错，飞线改接</td>
+          </tr>
+          <tr>
+            <td>只有一颗 LED 亮，另一颗很暗</td>
+            <td>两颗 LED 共用了同一颗 100 Ω，电流被分走</td>
+            <td>量两颗的压降，发现并在一起；按施工单改成<strong>各自串一颗 100 Ω</strong></td>
+          </tr>
+          <tr>
+            <td>偶尔亮、拍一下才亮</td>
+            <td>电池座引脚虚焊，焊点表面看着圆，实际没润湿</td>
+            <td>通断档一边量一边轻拨引脚，读数跳变 → 补焊，加助焊剂重新润湿</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      第三条给我的印象最深：<strong>虚焊是看不出来的</strong>。焊点外表光洁、形状漂亮，但内部只有一点点接触。
+      判断方法是“拨一拨 + 量通断”，而不是用眼睛看。
+    </p>
+
+    <h2>连锡与吸锡带</h2>
+    <p>
+      0805 的两个焊盘间距只有 0.6 mm，我第一次焊的时候锡一多就桥接了。吸锡带是好东西：
+      涂一点助焊剂，把带子压在连锡处，烙铁在带子上加热，锡会被毛细作用吸走，焊盘还是平的。
+    </p>
+    <p>
+      更省事的其实是<strong>一开始就别给太多锡</strong>。焊贴片用的锡量，大约是焊盘面积的 1/3；
+      多了不是“更牢”，是“更难修”。
+    </p>
+
+    <h2>心得</h2>
+    <p>
+      焊接是我这门课里最“手工艺”的一环，也是最诚实的一环：焊得好不好，通电就知道，没有中间地带。
+    </p>
+    <p>
+      三周练下来，我从“把锡堆上去”变成了“让锡自己流过去”。这两件事的差别不在手上，在理解上——
+      前者是把焊锡当胶水，后者是把它当金属。理解对了，手自然就稳了。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="4.html"><span>上一章</span><strong>4 3D 打印</strong></a>
+    <a class="next" href="6.html"><span>下一章</span><strong>6 C 语言入门</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

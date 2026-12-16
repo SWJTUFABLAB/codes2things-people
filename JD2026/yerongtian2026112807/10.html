@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 PCB 设计 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="45×45 mm 电子徽章：把一张手绘线稿变成板框与丝印，原理图、网表、布局、布线与 DRC 的完整记录。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="11.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 10</p>
+    <h1>PCB 设计</h1>
+    <p class="lede">一块 45 × 45 mm 的徽章：正面是手绘少女与玫瑰的丝印，两颗 LED 藏在眼睛的位置，CR2032 从背面供电。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-11-17 — 2026-11-24</dd></div>
+      <div><dt>工具</dt><dd>EasyEDA（立创 EDA）· Python 矢量化脚本</dd></div>
+      <div><dt>板子</dt><dd>2 层 · 45 × 45 mm · 1.6 mm 厚</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>先有图，再有板</h2>
+    <p>
+      项目起点不是原理图，是一张铅笔稿。我希望徽章上印的是自己画的角色，而不是现成的图案，
+      于是先把图变成矢量：灰度 → 阈值分割 → 轮廓提取 → 曲线简化，最后导出 DXF。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>矢量化结果（脚本的实际输出）</caption>
+        <thead>
+          <tr><th>文件</th><th>内容</th><th>规模</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>badge_frame_45x45.dxf</code></td><td>45 × 45 圆角 2 mm 闭合方框</td><td class="num">1 条多段线，44 点</td><td>板框</td></tr>
+          <tr><td><code>avatar_silk_45x45.dxf</code></td><td>人物线稿，缩到 43 mm，四周留 1 mm</td><td class="num">206 条闭合线，4611 点</td><td>顶层丝印</td></tr>
+          <tr><td><code>avatar_outline_45x45.dxf</code></td><td>剪影外轮廓，高 45 mm、宽 36.5 mm</td><td class="num">1 条闭合线，195 点</td><td>备选：异形板框</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="assets/img/badge-silk.png" alt="45 毫米见方的线稿：手执玫瑰的少女，线条为黑色，准备作为 PCB 顶层丝印">
+      <figcaption><b>图 10-1</b> 最终丝印层：43 mm 见方，四周留 1 mm 边距。线宽按丝印工艺最小 0.15 mm 处理。</figcaption>
+    </figure>
+
+    <h2>最大的坑：把线稿当成了板框</h2>
+    <p>
+      第一次导入时，我把整张线稿导进了「板框层」。结果是：软件识别出 <strong>1 个板框 + 200 多个挖槽</strong>，
+      板子会被切成碎片——每一根线条都变成一个镂空。
+    </p>
+    <div class="warn">
+      <p><strong>正确做法</strong>：板框用一个干净的 45 × 45 圆角方框；线稿导入「顶层丝印」（或「顶层铜」）。
+      如果老师明确要求异形剪影板，才用 <code>avatar_outline</code> 那条唯一的闭合轮廓转板框，
+      且导入后<strong>不要多选其它线一起转</strong>。</p>
+    </div>
+    <p>
+      这件事教会我一个通用规则：<strong>CAD 里的“层”不是显示开关，是工艺指令</strong>。
+      同一堆线条放在丝印层是印花，放在板框层就是切割。文件没问题，放错层就全错。
+    </p>
+
+    <h2>原理图：六个元件</h2>
+    <p>电路简单到可以背下来：一个电池座、一个拨动开关、两颗 LED 各串一颗限流电阻。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>位号</th><th>元件</th><th>封装</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>B1</td><td>CR2032 电池座</td><td>BAT-TH_BS-2-1（Ø20）</td><td>直插，放背面</td></tr>
+          <tr><td>SW1</td><td>SS12D00G 三脚拨动开关</td><td>SW-TH_SS12D00</td><td>直插，第三个脚空置</td></tr>
+          <tr><td>LED1 / LED2</td><td>红色 LED</td><td>0805</td><td>对准角色的双眼</td></tr>
+          <tr><td>R1 / R2</td><td>100 Ω</td><td>0805</td><td>各串一颗，不能共用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>网表（照着连，没有第二条路）：</p>
+<pre><code>B1.+  →  SW1.COM(2)
+SW1.NO(1) → 节点 → LED1.A
+                 → LED2.A
+LED1.K → R1.1      R1.2 → B1.−
+LED2.K → R2.1      R2.2 → B1.−
+SW1.NO(3) → 空脚，放绿色 No-ERC 叉号</code></pre>
+
+    <div class="note">
+      <p><strong>为什么两颗 LED 要各串一颗 100 Ω</strong>：3 V 电池、红灯压降约 1.9 V，单颗 100 Ω 时电流约 11 mA。
+      共用一颗电阻的话，两颗并联电流翻倍、亮度互相牵制，而且一颗坏了另一颗会变亮。
+      这是我在第 5 章实际踩过的坑。</p>
+    </div>
+
+    <h2>布局：让灯长在眼睛上</h2>
+    <p>
+      布局的全部难度在于“位置要对得上图案”。LED 必须落在角色的双眼处，否则点亮之后像脸上有两颗痣。
+      坐标原点在板框左下角：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>元件</th><th class="num">X (mm)</th><th class="num">Y (mm)</th><th>考量的理由</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>B1 电池座</td><td class="num">21.5</td><td class="num">13.0</td><td>背面居中偏下，重心低</td></tr>
+          <tr><td>SW1 开关</td><td class="num">9.5</td><td class="num">4.0</td><td>靠边，手指够得到</td></tr>
+          <tr><td>LED1</td><td class="num">15.3</td><td class="num">31.2</td><td>对准左眼</td></tr>
+          <tr><td>LED2</td><td class="num">22.1</td><td class="num">31.5</td><td>对准右眼</td></tr>
+          <tr><td>R1</td><td class="num">13.0</td><td class="num">27.6</td><td>靠近 LED1，缩短走线</td></tr>
+          <tr><td>R2</td><td class="num">24.4</td><td class="num">27.8</td><td>靠近 LED2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>规则四条：元件离板框 ≥ 0.5 mm；走线离板框 ≥ 2 mm；元件不伸出板框；元件之间不重叠。</p>
+
+    <figure>
+      <img src="assets/img/badge-layout.png" alt="45×45 板上的元件摆放建议：电池座在下方居中，两颗 LED 在上方对准双眼">
+      <figcaption><b>图 10-2</b> 布局建议：两颗 LED 对准双眼，电阻紧邻，电池座在背面居中。</figcaption>
+    </figure>
+
+    <h2>布线</h2>
+    <p>
+      只有五根线，但因为板面被丝印占满，走线必须“贴着元件走、避开图案”。我的约束是：
+    </p>
+    <ul>
+      <li>全部走顶层，线宽 <strong>0.5 mm（20 mil）</strong>；</li>
+      <li>一律 45° 折线，横平竖直加斜切，不拖锐角；</li>
+      <li>走线不穿过丝印文字，丝印不画在走线层；</li>
+      <li>完成时飞线必须全部消失。</li>
+    </ul>
+    <p>
+      0.5 mm 的线宽在这块板上偏粗，好处是手工焊接和返修都耐折腾；代价是绕行空间小。
+      我先用 0.25 mm 布通，再整体加宽到 0.5 mm 重布一遍——这是从老师那里学来的技巧：
+      <em>先求通，再求好</em>。
+    </p>
+
+    <h2>DRC 与 3D 预览</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>检查项</th><th>结果</th><th>处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DRC 错误（红色）</td><td>2 处：走线间距 &lt; 0.2 mm</td><td>改道绕开，清零</td></tr>
+          <tr><td>DRC 警告（黄色）</td><td>丝印压焊盘 若干</td><td>保留：丝印只是提示，不影响焊接</td></tr>
+          <tr><td>飞线</td><td>全部消失</td><td>—</td></tr>
+          <tr><td>3D 预览</td><td>元件不重叠、不出框</td><td>斜 45° 视角截图</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="fig-grid">
+      <figure>
+        <img src="assets/img/badge-outline.png" alt="头像剪影的闭合外轮廓，用作异形板框备选">
+        <figcaption><b>剪影轮廓</b> 备选的异形板框：单条闭合线，高 45 mm。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/badge-rose.png" alt="原始线稿预览：45 毫米见方的人物与玫瑰">
+        <figcaption><b>原始线稿</b> 未缩放的 45 mm 版本，可复用到其它尺寸。</figcaption>
+      </figure>
+    </figure>
+
+    <h2>提交与自查</h2>
+    <p>交作业要求三张截图：<code>姓名_原理图.png</code>、<code>姓名_PCB.png</code>、<code>姓名_3D.png</code>。我的自查清单：</p>
+    <ul>
+      <li>6 个元件齐全，位号自动编号正常（LED1/LED2/R1/R2/SW1/B1）；</li>
+      <li>参数与封装可见（100 Ω / 0805）；</li>
+      <li>开关空脚有绿色叉号，网络清单没有孤立引脚；</li>
+      <li>板框 45 × 45，每颗 LED 单独一颗 100 Ω；</li>
+      <li>飞线清零，DRC 无红色错误，3D 不重叠不出框。</li>
+    </ul>
+
+    <div class="ph">
+      <b>实拍：打样回来的徽章</b>
+      <span>正面丝印、背面电池座、通电后两颗 LED</span>
+    </div>
+
+    <h2>心得</h2>
+    <p>
+      PCB 设计里最反直觉的一点是：<strong>电路越简单，布局越难</strong>。
+      六个元件没有布线难度，难点全在“位置要有意义”——灯必须长在眼睛上，开关必须在手指够得到的地方。
+    </p>
+    <p>
+      另一个收获是对“层”的理解。板框层、丝印层、走线层、阻焊层，每一层都对应一道真实的工序。
+      我在软件里点错一次，工厂就会切错一次。这种“所见即所造”的严格，
+      和 3D 打印、激光切割是一样的——<em>数字文件不是草稿，是生产指令</em>。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="9.html"><span>上一章</span><strong>9 中期创客项目</strong></a>
+    <a class="next" href="11.html"><span>下一章</span><strong>11 半导体工艺讲座与企业参观</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

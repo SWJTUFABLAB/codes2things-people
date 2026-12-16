@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-S3 桌面气象站 · 开发调试报告</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --green:#4ade80; --red:#f87171; --yellow:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+  header { background:linear-gradient(135deg,#0ea5e9,#6366f1); padding:52px 24px; text-align:center; }
+  header h1 { margin:0 0 10px; font-size:30px; }
+  header p { margin:0; opacity:.9; }
+  main { max-width:980px; margin:0 auto; padding:34px 20px 90px; }
+  section { background:var(--card); border-radius:12px; padding:26px 30px; margin-bottom:26px; box-shadow:0 4px 16px rgba(0,0,0,.25); }
+  h2 { color:var(--accent); margin-top:0; border-bottom:1px solid #334155; padding-bottom:10px; font-size:22px; }
+  h3 { color:#cbd5e1; margin-top:26px; font-size:17px; }
+  p { margin:10px 0; }
+  code { font-family:"JetBrains Mono","Consolas",monospace; background:#0b1220; padding:2px 6px; border-radius:4px; font-size:.9em; color:#7dd3fc; }
+  pre { background:#0b1220; border:1px solid #1e293b; border-radius:8px; padding:16px; overflow-x:auto; font-size:13px; font-family:"JetBrains Mono","Consolas",monospace; line-height:1.5; }
+  ul, ol { padding-left:24px; }
+  li { margin:7px 0; }
+  .tag { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; margin-right:6px; }
+  .tag.ok { background:rgba(74,222,128,.15); color:var(--green); }
+  .tag.err { background:rgba(248,113,113,.15); color:var(--red); }
+  .tag.warn { background:rgba(251,191,36,.15); color:var(--yellow); }
+  .problem { border-left:3px solid var(--red); padding:4px 0 4px 14px; margin:14px 0; background:rgba(248,113,113,.06); border-radius:0 6px 6px 0; }
+  .solution { border-left:3px solid var(--green); padding:4px 0 4px 14px; margin:14px 0; background:rgba(74,222,128,.06); border-radius:0 6px 6px 0; }
+  .timeline { border-left:3px solid var(--accent); margin-left:10px; padding-left:22px; }
+  .timeline .item { margin-bottom:30px; position:relative; }
+  .timeline .item::before { content:""; position:absolute; left:-28px; top:8px; width:11px; height:11px; border-radius:50%; background:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px; }
+  th,td { border:1px solid #334155; padding:8px 10px; text-align:left; }
+  th { background:#0b1220; color:#cbd5e1; }
+  figure { margin:18px 0; text-align:center; }
+  figure img { max-width:100%; border-radius:8px; border:1px solid #334155; }
+  figcaption { color:var(--muted); font-size:13px; margin-top:6px; }
+  .muted { color:var(--muted); font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ESP32-S3 桌面气象站</h1>
+  <p>开发与调试全过程记录 · 2026-10-28</p>
+</header>
+<main>
+
+<!-- ================= 项目介绍 ================= -->
+<section>
+  <h2>一、项目介绍</h2>
+  <p>本项目是一台基于 ESP32-S3（N16R8，16MB Flash + 8MB PSRAM）的桌面气象站。整机由开发板、TFT 彩屏和温湿度传感器组成，能够显示时间、日期、星期、城市以及室内温湿度，并可通过按键把当前数据发送到指定邮箱。</p>
+
+  <h3>1.1 功能清单</h3>
+  <ul>
+    <li>240×320 的 ILI9341 彩色屏，SPI 接口，分区显示：左上时间、右上温湿度、下方城市与日期</li>
+    <li>Wi-Fi 连接手机热点，NTP 网络对时，保证时间准确</li>
+    <li>DHT11 传感器采集室内温度与湿度</li>
+    <li>BOOT 键作为交互按键，按下后通过 QQ 邮箱 SMTP 把数据发送到指定收件人</li>
+  </ul>
+
+  <h3>1.2 硬件组成</h3>
+  <table>
+    <tr><th>部件</th><th>型号/规格</th><th>作用</th></tr>
+    <tr><td>主控</td><td>ESP32-S3 N16R8</td><td>主控、Wi-Fi、计算</td></tr>
+    <tr><td>显示屏</td><td>2.4 寸 ILI9341，240×320，SPI</td><td>信息显示</td></tr>
+    <tr><td>温湿度传感器</td><td>DHT11（三排针 + / out / -）</td><td>采集室内温湿度</td></tr>
+    <tr><td>交互按键</td><td>板载 BOOT 键（GPIO0）</td><td>触发发送邮件</td></tr>
+    <tr><td>供电</td><td>5V 2A 充电头 / 充电宝</td><td>稳定供电</td></tr>
+  </table>
+
+  <h3>1.3 接线说明</h3>
+  <table>
+    <tr><th>屏 ILI9341</th><th>ESP32-S3</th></tr>
+    <tr><td>CS</td><td>GPIO10</td></tr>
+    <tr><td>DC</td><td>GPIO13</td></tr>
+    <tr><td>SCK</td><td>GPIO12</td></tr>
+    <tr><td>MOSI</td><td>GPIO11</td></tr>
+    <tr><td>RST</td><td>GPIO14</td></tr>
+    <tr><td>BL（背光）</td><td>GPIO15（不可接 3.3V）</td></tr>
+    <tr><td>VCC / GND</td><td>3.3V / GND</td></tr>
+  </table>
+  <table>
+    <tr><th>DHT11</th><th>ESP32-S3</th></tr>
+    <tr><td>+</td><td>3.3V</td></tr>
+    <tr><td>out</td><td>GPIO4</td></tr>
+    <tr><td>-</td><td>GND</td></tr>
+  </table>
+</section>
+
+<!-- ================= 二、硬件调试 ================= -->
+<section>
+  <h2>二、硬件调试过程（按时间顺序，以问题串联）</h2>
+  <p>硬件调试从“屏幕完全不亮”开始，一步步定位到接线错误、传感器损坏、供电不足等问题。下面按时间顺序记录每个问题的呈现形式与解决措施。</p>
+
+  <div class="timeline">
+
+    <div class="item">
+      <h3>问题 1：屏幕完全不亮，或显示纯白</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>点屏程序上传成功、串口也无报错，但屏幕完全不亮或常白，没有任何图像。</p>
+        <p><strong>初判：</strong>先怀疑是程序问题，反复换代码无果。用手电筒斜照屏幕，确认背光是否点亮是关键分界。</p>
+      </div>
+      <div class="solution">
+        <p><strong>排查与解决：</strong></p>
+        <ul>
+          <li>把屏的 LED/背光脚从 GPIO15 拔下，直接接 3.3V：屏变白，说明背光常亮会盖住图像或干扰逻辑，<strong>背光必须由 GPIO15 控制，不能直连 3.3V</strong>。</li>
+          <li>改回 GPIO15，并在程序里 <code>pinMode(15,OUTPUT); digitalWrite(15,HIGH);</code> 后，屏幕亮度恢复正常。</li>
+          <li>核对接线发现 <strong>DC 与 CS 接反</strong>，正确接法应为 <strong>CS 接 GPIO10、DC 接 GPIO13</strong>，对调后纯色显示正常。</li>
+        </ul>
+        <p><strong>结论：</strong><span class="tag err">DC/CS 接反</span><span class="tag err">背光误接 3.3V</span> 是屏幕不显示的主要原因。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <h3>问题 2：传感器能被扫描到，但初始化失败、读数为 0</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>I2C 扫描能看到 AHT20 的 0x38 与 BMP280 的 0x77 地址，但 <code>begin()</code> 失败；读芯片寄存器返回 0 字节，校准数据全为 0；温湿度恒为 -50℃/100% 等异常值。</p>
+      </div>
+      <div class="solution">
+        <p><strong>排查与解决：</strong></p>
+        <ul>
+          <li>确认传感器一度被误接到 <strong>5V</strong> 供电。BMP280 绝对最大 VDD 仅 3.6V，接 5V 后 I2C 接口电路尚能应答，内部寄存器与测量电路已击穿。</li>
+          <li>把供电改回 <strong>3.3V</strong>，读芯片 ID（BMP280 的 0xD0 应返回 0x58）验证：仍返回 0 字节，确认已损坏。</li>
+          <li>更换新传感器，<strong>VDD/VCC 一律接 3.3V</strong>。</li>
+        </ul>
+        <p><strong>结论：</strong><span class="tag err">5V 误接击穿传感器</span>。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <h3>问题 3：Wi-Fi 一启动就 Brownout 复位</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>串口打印 <code>Brownout detector was triggered</code>，芯片反复重启。Wi-Fi 一开就掉电。</p>
+      </div>
+      <div class="solution">
+        <p><strong>排查与解决：</strong></p>
+        <ul>
+          <li>先做<strong>软件错峰</strong>：启动顺序改为“先连 Wi-Fi、再开背光与屏”，发邮件时临时关背光，并 <code>WiFi.setTxPower()</code> 降低发射功率。</li>
+          <li>根本原因是<strong>电脑 USB 供电不足</strong>。改用 <strong>充电宝 / 5V 2A 充电头</strong>后 Brownout 消失。</li>
+          <li>建议在 3.3V 与 GND 间并 <strong>100µF 电解电容</strong>，抑制 WiFi 脉冲电流的电压跌落。</li>
+        </ul>
+        <p><strong>结论：</strong><span class="tag err">USB 供电不足</span>。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <h3>问题 4：接触不良，拿起设备就黑屏</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>屏幕能显示，但轻轻拿起或移动设备就黑屏，供电时有时无。</p>
+      </div>
+      <div class="solution">
+        <p><strong>排查与解决：</strong>反复拔插后杜邦线插头变松，尤其 VCC/GND 接触不良会导致屏瞬间掉电。把全部线重新插到底，更换新杜邦线，并固定线束减少晃动。</p>
+        <p><strong>结论：</strong><span class="tag err">杜邦线接触不良</span>。</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= 三、软件调试 ================= -->
+<section>
+  <h2>三、软件调试过程（按时间顺序，以问题串联）</h2>
+  <p>软件调试围绕“让屏点亮 → 让传感器读数 → 让网络与邮件工作 → 让界面稳定”逐步推进。每个问题都附上当时的调试代码。</p>
+
+  <div class="timeline">
+
+    <div class="item">
+      <h3>问题 1：TFT_eSPI 的 init 崩溃（StoreProhibited）</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>程序跑到 <code>tft.init()</code> 时出现 <code>Guru Meditation Error: StoreProhibited</code>，PC 落在 0x42002dxx 附近，反复重启。</p>
+        <p><strong>排查：</strong>注释 TFT_MOSI/SCLK、修改 User_Setup.h、核对 User_Setup_Select.h 均无效，排除配置未生效，判定为库与 core 3.3.3 在 S3 上的兼容问题。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>弃用 TFT_eSPI，改用 <strong>Adafruit_ILI9341 + Adafruit_GFX</strong>，并显式创建 SPI 实例指定引脚。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_ILI9341.h&gt;
+#include &lt;SPI.h&gt;
+
+#define TFT_CS   10
+#define TFT_DC   13
+#define TFT_RST  14
+
+SPIClass spi(FSPI);
+Adafruit_ILI9341 tft(&amp;spi, TFT_CS, TFT_DC, TFT_RST);
+
+void setup() {
+  Serial.begin(115200);
+  delay(2000);
+  pinMode(15, OUTPUT);
+  digitalWrite(15, HIGH);
+
+  spi.begin(12, -1, 11, TFT_CS);
+  tft.begin();
+  tft.setRotation(0);
+  tft.fillScreen(ILI9341_RED);
+  Serial.println("RED done");
+}
+void loop() {}</code></pre>
+    </div>
+
+    <div class="item">
+      <h3>问题 2：SPI 引脚错位，屏有背光但无图</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>换库后串口正常打印，但屏仍黑/白。定位发现 Adafruit 库在 ESP32 上默认用 VSPI（18/23），与实际接线（11/12）不符。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>显式创建 <code>SPIClass spi(FSPI)</code>，用 <code>spi.begin(12,-1,11,CS)</code> 指定引脚。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>SPIClass spi(FSPI);
+Adafruit_ILI9341 tft(&amp;spi, 10, 13, 14);
+
+void setup() {
+  ...
+  spi.begin(12, -1, 11, 10);
+  tft.begin();
+  ...
+}</code></pre>
+    </div>
+
+    <div class="item">
+      <h3>问题 3：颜色错乱（黄/紫/蓝/白）</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>全屏纯色测试时颜色错位，红显示成黄、黑显示成白等。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>确认根因是 DC/CS 接反。接线与代码都改为 <strong>CS=10、DC=13</strong>，单色测试纯红正常。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>// 正确接法：CS=10, DC=13
+SPIClass spi(FSPI);
+Adafruit_ILI9341 tft(&amp;spi, 10, 13, 14);
+
+void setup() {
+  ...
+  tft.fillScreen(ILI9341_RED);
+  ...
+}</code></pre>
+    </div>
+
+    <div class="item">
+      <h3>问题 4：串口在 Wi-Fi 连上后不再输出</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>连 Wi-Fi 之前串口正常，连上之后无任何输出。屏幕时间在跳（loop 在跑），但串口哑掉。</p>
+        <p><strong>排查：</strong>独立最小程序能打印，说明串口通道正常；问题出在 ESP32-S3 的 USB CDC 在 Wi-Fi 启动后受干扰，或大库抢占 Serial 缓冲。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>调试时改用板载 COM（转串）口看串口；打印后加 <code>Serial.flush()</code>，关键位置加 <code>[LOOP]</code> 心跳确认运行状态。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>void loop() {
+  Serial.println("[LOOP] 一圈");
+  Serial.flush();
+
+  bool btn = digitalRead(0);
+  Serial.print("[LVL] btn=");
+  Serial.println(btn);
+  Serial.flush();
+  ...
+  delay(50);
+}</code></pre>
+    </div>
+
+    <div class="item">
+      <h3>问题 5：按 BOOT 键无反应</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>BOOT 键按下后串口没有 <code>[BTN]</code> 输出，邮件也不发。</p>
+        <p><strong>排查：</strong>独立按键测试确认 GPIO0 随按键正常变化（HIGH→LOW）；大程序里按键检测位于 loop 靠后，且 <code>delay(1000)</code> 漏掉按下瞬间；触发条件里 <code>timeOk</code> 可能为 false。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>把按键检测移到 loop 最前，加入 <code>[LVL]</code> 电平打印和 <code>[BTN]</code> 触发打印，调小延时，确认触发后再判断 <code>timeOk</code>。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>void loop() {
+  struct tm t;
+  bool timeOk = getLocalTime(&amp;t);
+
+  bool btn = digitalRead(0);
+  if (lastBtn == HIGH &amp;&amp; btn == LOW) {
+    Serial.println("[BTN] 按下");
+    Serial.flush();
+    delay(50);
+    if (timeOk) sendMail(t);
+    else Serial.println("[WARN] 时间没对上");
+  }
+  lastBtn = btn;
+  ...
+  delay(200);
+}</code></pre>
+    </div>
+
+    <div class="item">
+      <h3>问题 6：屏幕闪烁</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>屏上数字频繁闪烁，远快于 1 秒一次。定位是 loop 末尾 <code>delay(200)</code>，每 200ms 就整屏重绘一次。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>把 loop 末尾改为 <code>delay(1000)</code>，并把“日期/城市”等几乎不变的区域改成“变化才重画”。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>static int lastDay = -1;
+if (timeOk &amp;&amp; t.tm_mday != lastDay) {
+  lastDay = t.tm_mday;
+  // 只有日期变化才重画日期区
+}
+...
+delay(1000);</code></pre>
+    </div>
+
+    <div class="item">
+      <h3>问题 7：中文字体乱码</h3>
+      <div class="problem">
+        <p><strong>现象：</strong>屏上“成都”“周3”的汉字显示乱码，数字正常。原因是默认字体不含中文。</p>
+      </div>
+      <div class="solution">
+        <p><strong>解决：</strong>采用“屏上英文化”：城市显示 <code>Chengdu</code>、星期显示 <code>W3</code>；邮件正文继续用中文（UTF-8 不会乱码）。</p>
+      </div>
+      <h3>当时调试代码</h3>
+      <pre><code>const char* cityName = "Chengdu";
+...
+tft.print(datebuf);
+tft.print(" W");
+tft.print(wnum);</code></pre>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= 四、最终版代码 ================= -->
+<section>
+  <h2>四、最终版完整代码</h2>
+  <p>最终程序集成了：ILI9341 屏幕驱动、DHT11 温湿度读取、Wi-Fi 联网与 NTP 对时、BOOT 键触发 QQ 邮件发送。分区显示：左上时间、右上温湿度、下方城市与日期。</p>
+
+  <pre><code>#include &lt;WiFi.h&gt;
+#include &lt;time.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_ILI9341.h&gt;
+#include &lt;SPI.h&gt;
+#include &lt;ESP_Mail_Client.h&gt;
+#include &lt;DHT.h&gt;
+
+#define TFT_CS   10
+#define TFT_DC   13
+#define TFT_RST  14
+#define BL_PIN   15
+#define BUTTON   0
+#define DHTPIN   4
+#define DHTTYPE  DHT11
+
+SPIClass spi(FSPI);
+Adafruit_ILI9341 tft(&amp;spi, TFT_CS, TFT_DC, TFT_RST);
+DHT dht(DHTPIN, DHTTYPE);
+
+const char* ssid     = "iPhone";
+const char* password = "20080309";
+const char* cityName = "Chengdu";
+
+float inTemp = 0, inHum = 0;
+
+#define SMTP_HOST "smtp.qq.com"
+#define SMTP_PORT 465
+#define AUTHOR_EMAIL   "你的QQ邮箱@qq.com"
+#define AUTHOR_PASSWORD "你的授权码"
+#define MAIL_TO        "2457253872@qq.com"
+
+SMTPSession smtp;
+bool lastBtn = HIGH;
+
+void sendMail(struct tm t) {
+  Serial.println("[MAIL] 开始发送...");
+  digitalWrite(BL_PIN, LOW);
+
+  Session_Config config;
+  config.server.host_name = SMTP_HOST;
+  config.server.port = SMTP_PORT;
+  config.login.email = AUTHOR_EMAIL;
+  config.login.password = AUTHOR_PASSWORD;
+
+  SMTP_Message message;
+  message.sender.name = "ESP32气象站";
+  message.sender.email = AUTHOR_EMAIL;
+  message.subject = "气象站数据";
+  message.addRecipient("me", MAIL_TO);
+
+  char body[512];
+  snprintf(body, sizeof(body),
+           "城市: 成都\n日期: %d-%02d-%02d\n时间: %02d:%02d:%02d\n"
+           "温度: %.1f ℃\n湿度: %.1f %%",
+           t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
+           t.tm_hour, t.tm_min, t.tm_sec,
+           inTemp, inHum);
+  message.text.content = body;
+  message.text.charSet = "utf-8";
+
+  smtp.debug(0);
+  if (!smtp.connect(&amp;config)) {
+    Serial.println("[MAIL] XX 连接失败");
+    digitalWrite(BL_PIN, HIGH);
+    return;
+  }
+  Serial.println("[MAIL] SMTP 已连接");
+  if (!MailClient.sendMail(&amp;smtp, &amp;message)) {
+    Serial.println("[MAIL] XX 发送失败");
+  } else {
+    Serial.println("[MAIL] OK 发送成功 -> " + String(MAIL_TO));
+  }
+  smtp.closeSession();
+  digitalWrite(BL_PIN, HIGH);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(3000);
+
+  pinMode(BL_PIN, OUTPUT);
+  digitalWrite(BL_PIN, HIGH);
+  pinMode(BUTTON, INPUT_PULLUP);
+
+  dht.begin();
+
+  spi.begin(12, -1, 11, TFT_CS);
+  tft.begin();
+  tft.setRotation(0);
+  tft.fillScreen(ILI9341_BLACK);
+
+  WiFi.begin(ssid, password);
+  unsigned long t0 = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - t0 &lt; 15000) {
+    delay(500);
+  }
+
+  configTime(8 * 3600, 0, "ntp.aliyun.com", "pool.ntp.org");
+}
+
+void loop() {
+  struct tm t;
+  bool timeOk = getLocalTime(&amp;t);
+
+  bool btn = digitalRead(BUTTON);
+  if (lastBtn == HIGH &amp;&amp; btn == LOW) {
+    Serial.println("[BTN] 按下");
+    delay(50);
+    if (timeOk) sendMail(t);
+  }
+  lastBtn = btn;
+
+  static unsigned long lastDht = 0;
+  if (millis() - lastDht &gt; 2000) {
+    float tt = dht.readTemperature();
+    float hh = dht.readHumidity();
+    if (!isnan(tt) &amp;&amp; !isnan(hh)) { inTemp = tt; inHum = hh; }
+    lastDht = millis();
+  }
+
+  if (timeOk) {
+    char timebuf[16];
+    strftime(timebuf, sizeof(timebuf), "%H:%M:%S", &amp;t);
+    tft.fillRect(0, 0, 150, 40, ILI9341_BLACK);
+    tft.setTextColor(ILI9341_WHITE, ILI9341_BLACK);
+    tft.setTextSize(3);
+    tft.setCursor(4, 8);
+    tft.print(timebuf);
+  }
+
+  tft.fillRect(150, 0, 90, 100, ILI9341_BLACK);
+  tft.setTextColor(ILI9341_YELLOW, ILI9341_BLACK);
+  tft.setTextSize(1);
+  tft.setCursor(152, 4);  tft.print("T:"); tft.print(inTemp, 1); tft.print("C");
+  tft.setCursor(152, 40); tft.print("H:"); tft.print(inHum, 1); tft.print("%");
+
+  tft.fillRect(0, 120, 240, 90, ILI9341_BLACK);
+  tft.setTextColor(ILI9341_CYAN, ILI9341_BLACK);
+  tft.setTextSize(3);
+  tft.setCursor(10, 128);
+  tft.print(cityName);
+
+  if (timeOk) {
+    char datebuf[16];
+    strftime(datebuf, sizeof(datebuf), "%Y-%m-%d", &amp;t);
+    int wnum = (t.tm_wday == 0) ? 7 : t.tm_wday;
+    tft.setTextSize(2);
+    tft.setTextColor(ILI9341_GREEN, ILI9341_BLACK);
+    tft.setCursor(10, 165);
+    tft.print(datebuf);
+    tft.print(" W");
+    tft.print(wnum);
+    tft.setTextColor(ILI9341_WHITE, ILI9341_BLACK);
+    tft.setCursor(10, 195);
+    tft.print(t.tm_year + 1900);
+  }
+
+  delay(1000);
+}</code></pre>
+</section>
+
+<!-- ================= 五、调试图（按时间顺序，隐藏文件名） ================= -->
+<section>
+  <h2>五、调试图附录</h2>
+
+  <figure>
+    <img src="images/hw-01-white.jpg" alt="白屏现象">
+    <figcaption>图 1：硬件调试初期，屏幕显示白屏（背光直连 3.3V 时图像被盖住）</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/sw-01-red.jpg" alt="点屏纯红">
+    <figcaption>图 2：软件调试阶段，改用 Adafruit 库后屏幕成功显示纯红</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/sw-06-mail.jpg" alt="收到邮件">
+    <figcaption>图 3：按 BOOT 后，手机邮箱收到多收件人的中文邮件</figcaption>
+</｜DSML｜ parameter>
+</response>

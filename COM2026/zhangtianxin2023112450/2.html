@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>2：Git项目管理 — 从代码到实物 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>2：Git项目管理</h1>
+<p>这一章的作业本身就是一个 Git 仓库：整学期的记录放在同一个仓库里，每次改动写一条提交说明，推到 Gitee。仓库地址：<a href="https://gitee.com/xingxingxingxingxingxing11/2023112450-zhangtianxin">2023112450-zhangtianxin</a>。现在有 21 次提交、70 个文件，只用一个 master 分支。</p>
+
+<h2>仓库结构</h2>
+<p>根目录就是站点本身，素材按实验分目录放在 Project 下：</p>
+<pre>2023112450-zhangtianxin/
+├── index.html              目录页
+├── 0.html ~ 11.html        各章独立页面
+├── style.css               页面样式
+├── README.md
+└── Project/
+    ├── 作业1-多任务/         E1~E8 的 .ino 代码、图片、视频
+    ├── 3D/                  戒指模型图、两次打印失败的照片
+    ├── 焊接/                声控 LED 灯套件与成品
+    ├── 中期项目/            氛围灯的草图、模型、代码、演示视频
+    ├── PCB/                 嘉立创 EDA 截图、3D 预览、打样实物
+    ├── 激光切割/            xTool 工程文件与预览
+    └── 设计思维/            方案文档</pre>
+
+<h2>每次改完就这四步</h2>
+<pre>git status
+git add -A
+git commit -m "这次改了什么"
+git push origin master</pre>
+<p>提交说明一律用中文一句话写清楚这次动了哪一章、加了什么，比如「补充第5章电子焊接：声控 LED 旋转灯套件与成品」。事后要找某次改动，看 git log 就够了，不用逐个文件翻。</p>
+
+<h2>提交记录</h2>
+<p>下面是仓库里 <code>git log --oneline</code> 的原样输出，最新的一次在最上面：</p>
+<pre>da114c2 第7章分工表述改为共同完成，去掉代词
+76aa3d4 补充第7章中期创客项目：律动流光氛围灯（器件、外壳、代码、排查、演示视频）
+33f670b 补充第10章设计思维：Rust 日历联动待办闹钟方案
+8a07e51 第9章补充：两只狐狸为《现在就出发》胡先煦动物塑，写实版与Q版
+cee5d4c 补充第9章激光切割：xTool 雕刻与挂件切割文件（未打样）
+0eebdd7 第8章改为京剧猫白糖，两颗LED分别在眼睛和念珠处
+f2efe74 补充第8章PCB设计：嘉立创EDA异形板、3D预览与打样实物
+0ef8e79 补充第5章电子焊接：声控 LED 旋转灯套件与成品
+8e26940 补充第1章创客、第3章3D设计（名字戒指）、第4章3D打印（两次失败）
+fade83c 补充 E8 WiFi 控制舵机：网页请求驱动 LEDC 输出
+df59610 补充 E7 舵机：ESP32Servo 库版与 LEDC 直驱 PWM 版
+565432d 补充 E6 WiFi 实验：网页控制 LED，素材与请求记录
+3aeb0bb 补充 E5 模拟输入实验：接线、代码、串口读数与 S2 板应对记录
+7943c6f 补充个人简介：我是谁、选课原因、已有基础、学期目标、创客目标
+0a6785f 清理占位提示：未写章节只保留标题
+7c4c427 按课程模板重建: index 目录页 + 0-11 章独立页面 + style.css
+707cbde 修正目录条目标题与描述换行
+640eb4b 重构 HTMLLog 为目录式站点: index 目录页 + 各内容独立页面(E1-E8/中期项目/Hackathon 四模块)
+d9b2339 提交E1-E4实验代码和结果
+b8481ca add index.html. 一个总的小目标
+f39c8d3 add LICENSE. 添加 MIT 开源许可证
+ce45080 Initial commit</pre>
+<p>从这串记录能看出站点是重来过一次的：先是 640eb4b 把日志改成「目录页 + 独立页面」，后来发现和老师的模板差别太大，7c4c427 又按模板重建了一遍。中间 0a6785f 把没写内容的占位提示全清掉了。</p>
+
+<h2>实际遇到的四个问题</h2>
+<p><strong>一、网页在 Gitee 上打不开，只能看到源码。</strong> 点仓库里的 .html，打开的是代码而不是渲染后的页面。本来想用 Gitee Pages 解决，查了才知道这项服务 2024 年 5 月已经下线，仓库的 pages 入口是 404。所以平时检查效果就在本地起一个静态服务器看（自己写了个 serve.py，跑在 127.0.0.1:8000；它会把 .html、.css、.md 都按 utf-8 返回，不然 README 里的中文在浏览器里是乱码）。提交交的仍然是仓库链接。</p>
+<p><strong>二、中文文件名显示成一串八进制。</strong> 推送成功后终端里每条新建文件都打印成 <code>Project/\347\204\212\346\216\245/board.jpg</code> 这种样子，一开始以为文件名被改坏了，到仓库里看是正常的「焊接」两个目录名。这只是 git 在终端里的转义显示，仓库里的内容没有变。</p>
+<p><strong>三、每次提交都刷一屏 LF/CRLF 警告。</strong> Windows 的换行是 CRLF、仓库里存的是 LF，git 会提示 <code>LF will be replaced by CRLF</code>。这些是提示不是错误，提交照常成功，所以没有去改 core.autocrlf。</p>
+<p><strong>四、118 MB 的视频推不上去。</strong> 中期项目的演示视频原片是 1080p、118 MB，超过单个文件的上限，直接 add 会被拒。压到 540p、5.2 MB 之后再入库，页面里用 video 标签直接播。这也是后面再往里放素材时要先看一眼体积的原因。</p>
+
+<h2>没做的地方</h2>
+<p>仓库里没有 .gitignore，因为进去的都是要交的东西；转换脚本、预览截图这类临时文件放在另一个目录，不往仓库里塞。分支只用了 master，没有开 feature 分支——一个人写文档，开分支只是多一步合并，收益不大。</p>
+
+<p><a href="index.html">返回目录</a></p>
+</body>
+</html>

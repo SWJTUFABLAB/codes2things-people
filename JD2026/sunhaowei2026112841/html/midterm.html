@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期创客项目 · 孙浩玮的 HTMLLog</title>
+<link rel="stylesheet" href="css/style.css"></head>
+<body><header class="site"><span class="brand">孙浩玮的 HTMLLog</span>
+<span class="course">2026 秋 · 从代码到实物 / 造你所想 · 课程学习日志</span></header>
+<div class="layout"><nav class="side"><div class="nav-title">学习日志目录</div>
+<a href="index.html">首页</a>
+<a href="about.html">关于我</a>
+<a href="maker.html">什么是创客</a>
+<a href="git.html">Git 版本控制</a>
+<a href="cad-3dprint.html">3D 设计与打印</a>
+<a href="soldering.html">电子焊接</a>
+<a href="embedded.html">嵌入式计算</a>
+<a href="pcb.html">PCB 设计</a>
+<a href="midterm.html" class=active>中期创客项目</a>
+<a href="design-thinking.html">设计思维</a>
+<a href="final.html">期末创新项目</a>
+<a href="other.html">其它与建议</a>
+</nav><main>
+<div class="page-head"><h1>中期创客项目</h1><div class="meta">中期创客项目 · ESP32 屏幕动画</div></div>
+<section class="block"><h2>中期创客项目</h2><div class="hint"><span class="hint-tag">说明</span>本项目为 <b>ESP32 联网温湿度时钟</b>：ESP32 通过 WiFi 连接 NTP 服务器获取北京时间，读取 DHT11 温湿度传感器，并在 SSD1306 OLED 上每秒刷新显示时间、温度和湿度。</div>
+<h3>一、项目简介</h3>
+<p>项目目标：用 ESP32 驱动 OLED 屏幕，实现一个可联网对时、实时显示环境温湿度的桌面时钟。屏幕内容每秒更新，时间来自 NTP 网络授时（UTC+8 北京时间），温湿度来自 DHT11 传感器；当传感器读取失败时，对应位置显示 “--”，避免出现乱码或错误数值。</p>
+<table><tr><th>项目信息</th><th>内容</th></tr><tr><td>项目名称</td><td>ESP32 联网温湿度时钟</td></tr><tr><td>主控</td><td>ESP32 开发板</td></tr><tr><td>屏幕</td><td>MKQ2281Q 模块，SSD1306 驱动，128×64，I2C 接口，地址 0x3C（不显示时可尝试 0x3D）</td></tr><tr><td>传感器</td><td>DHT11 温湿度传感器，数据脚接 GPIO10</td></tr><tr><td>网络</td><td>WiFi + NTP（ntp.aliyun.com，时区 UTC+8）</td></tr><tr><td>开发环境</td><td>Arduino IDE，依赖 Adafruit_GFX、Adafruit_SSD1306、DHT sensor library</td></tr><tr><td>显示内容</td><td>Time 时间、Temp 温度（℃）、Humi 湿度（%），每秒刷新</td></tr></table>
+<h3>二、硬件接线</h3>
+<p>接线前确认屏幕与传感器工作电压（多为 3.3V/5V，按模块标注），电源与地不要接反。本项目使用自定义 I2C 引脚，在代码中通过 <code>Wire.begin(8, 9)</code> 指定 SDA=GPIO8、SCL=GPIO9，因此接线要与代码一致：</p>
+<table><tr><th>模块引脚</th><th>ESP32 引脚</th><th>说明</th></tr><tr><td>OLED VCC</td><td>3.3V（或按模块标注）</td><td>电源</td></tr><tr><td>OLED GND</td><td>GND</td><td>公共地</td></tr><tr><td>OLED SDA</td><td>GPIO8</td><td>I2C 数据</td></tr><tr><td>OLED SCL</td><td>GPIO9</td><td>I2C 时钟</td></tr><tr><td>DHT11 VCC</td><td>3.3V / 5V（按模块标注）</td><td>电源</td></tr><tr><td>DHT11 GND</td><td>GND</td><td>公共地</td></tr><tr><td>DHT11 DATA</td><td>GPIO10</td><td>单总线数据</td></tr></table>
+<p>实物接线如图（ESP32、面包板、DHT11 与 OLED 通过杜邦线连接，DHT11 指示灯点亮表示已通电）：</p>
+<figure class="fig"><img src="images/midterm-setup.png" alt="ESP32 温湿度时钟实物接线"><figcaption>ESP32 + DHT11 + SSD1306 OLED 实物接线与运行画面</figcaption></figure>
+<h3>三、制作过程</h3>
+<ul class="timeline">
+<li><div class="t-date">阶段 1 · 环境与库</div><div><p>安装 Arduino IDE 与 ESP32 板级支持包，安装 Adafruit_GFX、Adafruit_SSD1306、DHT sensor library 等依赖。</p></div></li>
+<li><div class="t-date">阶段 2 · 接线与点亮</div><div><p>按 SDA=8、SCL=9、DHT11=10 接好线，先运行 OLED 示例确认屏幕能显示；不显示时检查供电、I2C 地址（0x3C/0x3D）和接线。</p></div></li>
+<li><div class="t-date">阶段 3 · WiFi 与 NTP 对时</div><div><p>连接 WiFi，用 configTime 设置 UTC+8 时区和 NTP 服务器，通过 getLocalTime 获取北京时间。</p></div></li>
+<li><div class="t-date">阶段 4 · 温湿度读取与显示</div><div><p>用 DHT 库读取温度、湿度，在屏幕上分三行显示时间、温度、湿度；读取失败时显示 “--”。</p></div></li>
+<li><div class="t-date">阶段 5 · 联调与稳定运行</div><div><p>每秒刷新一次，检查时间是否准确、温湿度是否稳定、长时间运行是否掉线或乱码。</p></div></li>
+</ul>
+<h3>四、定时刷新与数据显示原理</h3>
+<p>屏幕上的时间和温湿度并非静态文字，而是每隔约 1 秒重新读取并刷新一次：主循环先清空屏幕，再依次绘制时间、温度、湿度，最后调用 display() 把缓冲区内容送到 OLED。时间来自 NTP 网络授时，温湿度来自 DHT11；当传感器暂时读不到数据时，代码用 isnan() 判断并显示 “--”，避免显示错误数值。</p>
+<h3>五、完整代码</h3>
+<div class="hint"><span class="hint-tag">说明</span>下面是实际使用的代码。WiFi 名称和密码保留为占位符；<b>不要把真实 WiFi 密码直接提交到公开的 Gitee 仓库</b>，建议使用占位符、环境变量或在本地填写后不提交该文件。</div>
+<pre><code>#include &lt;WiFi.h&gt;
+#include &lt;time.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* ssid     = "你的WiFi名称";
+const char* password = "你的WiFi密码";
+
+#define DHTPIN 10
+#define DHTTYPE DHT11
+
+#define SCREEN_W 128
+#define SCREEN_H 64
+#define OLED_ADDR 0x3C   // 不显示就改成 0x3D
+
+Adafruit_SSD1306 display(SCREEN_W, SCREEN_H, &amp;Wire, -1);
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(8, 9);  // SDA=8，SCL=9，和接线对应
+  dht.begin();
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+    while (1);
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(300);
+  }
+  // 北京时间
+  configTime(8 * 3600, 0, "ntp.aliyun.com");
+}
+
+void loop() {
+  struct tm t;
+  if (!getLocalTime(&amp;t)) {
+    delay(1000);
+    return;
+  }
+
+  float temp = dht.readTemperature();
+  float hum  = dht.readHumidity();
+
+  display.clearDisplay();
+  char timeStr[20];
+  strftime(timeStr, sizeof(timeStr), "%H:%M:%S", &amp;t);
+
+  display.setCursor(0, 0);
+  display.print("Time: ");
+  display.print(timeStr);
+
+  display.setCursor(0, 22);
+  display.print("Temp: ");
+  if (isnan(temp)) display.print("--");
+  else display.print(temp, 1);
+  display.print(" C");
+
+  display.setCursor(0, 44);
+  display.print("Humi: ");
+  if (isnan(hum)) display.print("--");
+  else display.print(hum, 1);
+  display.print(" %");
+
+  display.display();
+  delay(1000);
+}</code></pre>
+<h3>六、常见问题排查</h3>
+<table><tr><th>现象</th><th>可能原因</th><th>处理</th></tr><tr><td>屏幕完全不亮</td><td>供电/接线错误、I2C 地址不对</td><td>测电压与地，核对 SDA=8/SCL=9，把地址在 0x3C 与 0x3D 间切换</td></tr><tr><td>时间不更新或显示异常</td><td>WiFi 未连上、NTP 未同步</td><td>确认 WiFi 名称密码与网络可联网，检查 configTime 时区和 NTP 服务器</td></tr><tr><td>温湿度显示 --</td><td>DHT11 接线或读取失败</td><td>检查 DATA=GPIO10、供电与接触；DHT11 采样间隔不宜过短</td></tr><tr><td>花屏/乱码</td><td>接线松动、库或分辨率不匹配</td><td>重新接线，确认使用 SSD1306 库与 128×64 分辨率</td></tr><tr><td>上传失败</td><td>USB 驱动/端口/启动模式</td><td>安装驱动、选择正确端口，必要时按住 BOOT 进入下载模式</td></tr></table>
+<h3>七、成果演示</h3>
+<p>实物运行时，OLED 分三行显示当前时间、温度和湿度（拍摄时约为 Time 17:22:32、Temp 17.5 C、Humi 50.9 %），DHT11 模块指示灯点亮，数据每秒刷新。</p>
+<div class="video-card"><div class="vt">ESP32 温湿度时钟演示视频（B 站链接，可选）</div><p>视频上传 B 站后把链接贴在这里，例如 <code>https://www.bilibili.com/video/BVxxxxxxxx</code>；需要内嵌播放时用 B 站的“嵌入代码”替换本卡片。</p></div>
+<h3>八、团队分工与复盘</h3>
+<table><tr><th>成员</th><th>分工（建议，可按实际调整）</th></tr><tr><td>孙浩玮</td><td>ESP32 程序、WiFi/NTP 对时、OLED 显示与接线联调</td></tr><tr><td>李福星</td><td>硬件接线、测试与过程记录</td></tr></table>
+<table><tr><th>遇到的问题</th><th>原因分析</th><th>解决/改进</th></tr><tr><td>________</td><td>________</td><td>________</td></tr><tr><td>________</td><td>________</td><td>________</td></tr></table>
+<p>中期总结与下一步：________</p></section><div class="pager">
+<a class="prev" href="pcb.html">← PCB 设计</a>
+<a class="next" href="design-thinking.html">设计思维 →</a>
+</div>
+<footer>本页面为课程学习记录 · 用 Git 持续更新 · 最后更新：____年__月__日</footer>
+</main></div></body></html>

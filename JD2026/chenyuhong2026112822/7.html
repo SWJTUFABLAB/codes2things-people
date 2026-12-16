@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：中期创客项目 · 个人日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="home" href="index.html">「从代码到实物」个人日志</a>
+    <span class="who">陈峪弘</span>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <p class="crumb">
+    <a href="index.html">返回首页</a>
+<span>·</span>
+    <a href="6.html">上一条：6：嵌入式计算</a>
+<span>·</span>
+    <a href="8.html">下一条：8：PCB设计</a>
+  </p>
+  <h1><span class="n">7</span>中期创客项目</h1>
+  <p class="meta">琛光 E1 MINI 微型四轴无人机 · 手掌大小、整机自制｜集成电路 2026（B2713）</p>
+
+  <p class="note">
+    原始资料见仓库 <a href="https://gitee.com/uwwl/gitee">uwwl/gitee</a>，
+    本页由其中的 <code>log-7.html</code> 与项目 README 整理而来。
+  </p>
+
+  <h2>日期</h2>
+  <p>2026 年 12 月 12 日</p>
+
+  <h2>团队介绍</h2>
+  <p><strong>陈峪弘（2026112822）　徐有恒</strong></p>
+  <p>两人共同完成 PCB 打样、焊接装配、固件烧写与试飞调试。</p>
+
+  <h2>项目介绍</h2>
+  <p>
+    项目做的是 <strong>琛光 E1 MINI 微型四轴无人机</strong>：手掌大小、整机自制的四轴飞行器。
+    目标不是买套件拼装，而是把「飞控」这一层自己跑起来——从底层传感器读取、姿态解算、
+    串级 PID、电机混控，到上层定高、定点、WiFi 遥控与网页调参，全部跑在一块 ESP32 上。
+  </p>
+  <p>
+    做这个项目的想法是从 B 站来的。刷到这类开源微型四轴的组装与试飞视频，
+    看到一块 PCB 既能当机架又能当主控板、手机连上 WiFi 就能操控，才有了自己动手复刻的念头。
+    开源作者那几条视频（组装教程、网页遥控操控手动定高、漂移问题的分析和处理）
+    基本上就是整个复刻过程最直接的参考。
+  </p>
+  <p>选这个题目，是因为四轴能把课程里的东西全串起来：</p>
+  <ul>
+    <li><strong>结构</strong>：机架、电机座、电池仓要自己建模打印，涉及装配公差和强度；</li>
+    <li><strong>电路</strong>：主控板要自己画 PCB，处理电源、IMU、电调信号；</li>
+    <li><strong>代码</strong>：飞控固件是实时系统，几百赫兹的控制环，错一步就翻；</li>
+    <li><strong>调试</strong>：出了问题要能定位到是硬件、参数还是算法——这是最难也最有意思的部分。</li>
+  </ul>
+
+  <h2>物料清单</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>类别</th><th>物料</th><th>数量</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>主控</td><td>ESP32 模组（30 PIN）</td><td>1</td><td>双核，自带 WiFi，跑飞控主循环 + Web 服务</td></tr>
+        <tr><td>姿态</td><td>MPU-6500 / MPU-9250</td><td>1</td><td>六轴 IMU，SPI 读取，用于姿态解算</td></tr>
+        <tr><td>罗盘</td><td>QMC5883 系列</td><td>1</td><td>磁力计，定点模式下的航向保持</td></tr>
+        <tr><td>测高</td><td>气压计 + ToF 激光测距</td><td>各 1</td><td>定高闭环，室内靠 ToF、室外靠气压</td></tr>
+        <tr><td>定位</td><td>光流传感器</td><td>1</td><td>无 GPS 环境下的水平位置保持</td></tr>
+        <tr><td>动力</td><td>空心杯电机 + 桨</td><td>4 套</td><td>PWM 驱动，X 型布局</td></tr>
+        <tr><td>电源</td><td>1S 航模电池（3.7–4.2 V）</td><td>1</td><td>需要高放电倍率，不能用普通锂电池</td></tr>
+        <tr><td>结构</td><td>3D 打印件</td><td>若干</td><td>电机座、支架、桨叶保护罩</td></tr>
+        <tr><td>PCB</td><td>自制主控板</td><td>1</td><td>立创 EDA 设计、打样，1.6 mm 板厚</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>单套实际用料成本约 45 元；算上运费与起购量，实际采购会高一些。</p>
+
+  <h2>制作过程</h2>
+
+  <h3>阶段一：方案与选型</h3>
+  <p>
+    先定尺寸和重量预算，再反推电机和桨。四轴的总推力至少要达到整机重量的 2 倍，
+    否则姿态修正没有余量——这一条在后面调试时直接踩了坑。
+  </p>
+
+  <h3>阶段二：结构与 PCB</h3>
+  <p>
+    机架与电机座用 3D 打印，重点控制孔位和轴距对称性；主控板在立创 EDA 里画，
+    把 IMU 尽量放在板子几何中心，减少旋转带来的线加速度干扰。打样回来是一整块拼版
+    （板号 <code>琛光E1_MINI_V1.3Y</code>），四角是电机座与支架，中间是主控板，需要沿丝印手工拆开。
+  </p>
+
+  <div class="gallery">
+    <figure>
+      <img src="assets/02-裸板正面.jpg" alt="裸板正面">
+      <figcaption>裸板正面：中间是 MPU 焊盘位，四角是电机座</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/03-裸板俯视.jpg" alt="裸板俯视">
+      <figcaption>拼版整体俯视，丝印标出了电机转向与线色</figcaption>
+    </figure>
+  </div>
+
+  <h3>阶段三：焊接与装配</h3>
+  <p>
+    焊接顺序按元件尺寸从小到大：先贴片、再插接件、最后排针。板上有两个 470 µF 电容，
+    用来缓解电池瞬态压力；LED 属非必要件。陀螺仪模块贴着主控板焊，可以减小安装偏差。
+    焊完先用万用表查虚焊与短路，确认没问题再通电。
+  </p>
+  <p>
+    电机座和支架沿拼版分割线剪开，用焊锡加固焊盘后装电机。
+    <strong>电机转向必须按丝印</strong>，且对角的两个电机方向一致；用黑白线和红蓝线两种电机，
+    装的时候不用看标记就能区分对角。
+  </p>
+
+  <div class="gallery">
+    <figure>
+      <img src="assets/05-电机安装.jpg" alt="电机安装">
+      <figcaption>四只电机装到电机座上，黑白线与红蓝线区分对角</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/06-背面焊点.jpg" alt="背面焊点">
+      <figcaption>主控板背面：排针、电容与供电焊点</figcaption>
+    </figure>
+  </div>
+
+  <h3>阶段四：固件刷写</h3>
+  <p>
+    用 Flash Download Tool 把整片 4 MB 镜像烧进 ESP32。固件按固定频率拆成若干循环：
+    读 IMU → 姿态解算 → 读遥控 → 控制环 → 混控输出 → 遥测。控制上是串级结构，
+    外环角度、内环角速度，输出归一化推力，再按 X 型混控分配到四个电机。
+  </p>
+  <blockquote>
+    基础推力 + 横滚分量 + 俯仰分量 ± 偏航分量，最后统一钳到 0~1 再映射成 PWM 脉宽。
+  </blockquote>
+  <p>
+    固件里有一套参数系统：所有可调量（PID、滤波、限幅、配平）都有名字，能在串口命令行里
+    <code>p 参数名 值</code> 直接改，改完自动存 Flash，不用每次重新烧录。
+  </p>
+
+  <h3>阶段五：校准与试飞</h3>
+  <p>
+    手机连飞机热点 <code>Drone_WIFI</code>，浏览器打开 <code>192.168.4.1</code> 就是网页遥控器。
+    调试前先摘桨，输入 <code>ca</code> 按提示做六面 IMU 校准，再用 <code>ps</code> 查看结果——
+    roll / pitch 接近 0 即成功。之后卸桨逐个测试四个电机，最后装桨起飞。
+  </p>
+
+  <h2>遇到的问题和解决过程</h2>
+
+  <h3>问题 1：一侧飞不起来，一起飞就往左翻</h3>
+  <p><strong>现象：</strong>自稳模式推油门，左侧两个电机（MFL、MRL）明显推力不足，
+     飞机一离地就向左翻，完全无法悬停。</p>
+  <p><strong>排查顺序：</strong></p>
+  <ol>
+    <li>卸桨、逐个电机测试，四个电机都能正常转、声音接近——排除电机与电调损坏；</li>
+    <li>检查转向，确认「对角同向、相邻反向」，转向正确；</li>
+    <li>检查桨的正反，确认左侧两片桨与右侧是相反的型号，且风是往下吹的；</li>
+    <li>核对固件里的电机引脚映射，确认 <code>mfl</code> 转的确实是物理上的前左电机；</li>
+    <li>确认 IMU 安装方向参数与实际板子朝向一致。</li>
+  </ol>
+  <p><strong>结论：左侧两片桨装反了。</strong></p>
+  <p>
+    正桨和反桨外形非常接近，只有桨叶的鼓面方向相反。装的时候没核对「较高的一侧朝前」，
+    左侧两片都装成了相反的那种，于是电机正转时这两片桨不是往下吹风，而是<strong>往上吸风</strong>——
+    左侧推力方向整个反了，飞机当然一起飞就往左翻。
+  </p>
+  <p>
+    <strong>怎么确认的：</strong>解锁后只给一点点油门，手掌放到桨的下方（注意别碰到桨），
+    右侧两片明显往下吹，左侧两片是往上吸的，风向直接能摸出来。换了两片方向正确的桨，
+    再推油门，四个桨全部向下吹风，飞机立刻正常离地，<strong>参数一个都没改</strong>。
+  </p>
+  <p>
+    <strong>教训：</strong>之后每次装桨都按这个顺序核对——先看桨叶标记（正 / 反），
+    再确认「桨叶高的一侧朝前」，最后上电用手感受四片桨是不是都往下吹。
+    这一步花不到一分钟，但省掉的是一次炸机和一堆毫无意义的参数排查。
+  </p>
+
+  <h3>问题 2：固件没有单电机推力补偿</h3>
+  <p>
+    一开始想「把弱的那两个电机调大一点」，翻完固件参数表才发现：电机相关参数只有引脚、
+    PWM 频率/分辨率/脉宽上下限和总油门上下限，<strong>四个电机共用一套限幅</strong>，
+    没有任何单电机的增益或配平项；混控矩阵是编译进固件的，改不了。
+  </p>
+  <p>
+    最后的处理思路是：单侧推力异常属于硬件问题，应该用换桨、换线、查焊点解决；
+    软件层面能做的只有横滚配平（<code>CTL_TRIM_ROLL</code>）和总推力上限，
+    后者不能拿来掩盖硬件缺陷。
+  </p>
+
+  <h3>问题 3：参数越调越乱</h3>
+  <p>调参初期一次改好几个值，飞崩了完全不知道是哪个参数导致的。</p>
+  <p>
+    <strong>改法：</strong>定规矩——一次只改一个参数、每次只动 10%、飞一轮记录一次，
+    改之前先把参数表整体抄一份备份，出事直接用 <code>preset</code> 恢复默认。
+  </p>
+
+  <h2>成果演示</h2>
+  <div class="gallery">
+    <figure>
+      <img src="assets/01-整机装配.jpg" alt="整机装配完成">
+      <figcaption>装好四个电机与桨、装上保护罩的整机</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/04-上电点亮.jpg" alt="上电点亮">
+      <figcaption>上电自检，板载 LED 点亮</figcaption>
+    </figure>
+  </div>
+  <div class="gallery">
+    <figure>
+      <img src="assets/07-试飞现场.jpg" alt="试飞现场">
+      <figcaption>手机连上飞机热点，用网页遥控器推油门起飞</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/08-低空悬停.jpg" alt="低空悬停">
+      <figcaption>离地约半米稳定悬停，左翻现象消失</figcaption>
+    </figure>
+  </div>
+
+  <ul>
+    <li>实现功能：自稳、定高、定点（光流 + ToF）、WiFi 网页遥控与实时调参、ESP-NOW 手柄</li>
+    <li>整机重量：约 <strong>46 g</strong>（含 1S 300 mAh 电池）</li>
+    <li>悬停油门：约 <strong>50%</strong>（室内无风，满电起飞）</li>
+    <li>续航：约 <strong>3.5 分钟</strong>悬停；超过 4 分钟后电压掉到 3.5 V 以下，姿态开始变迟钝</li>
+  </ul>
+
+  <p class="note">
+    整机重量直接决定了这架飞机好不好飞：总推力只有机重的 2 倍左右，意味着姿态修正余量很小。
+    这也是为什么「一侧桨装反」这类问题会立刻表现为「一起飞就往左翻」——
+    本来就没有多余的推力去对抗一个方向的力损失。
+  </p>
+
+  <h2>复盘</h2>
+  <p>
+    最花时间的不是写代码，是<strong>排查「一起飞就往左翻」</strong>。前后折腾了近两个小时：
+    先怀疑电机、再怀疑转向、再怀疑固件里的引脚映射，最后是手上摸出来的——左侧两片桨装反了，
+    风是往上吸的。换桨之后参数一个都没改，飞机直接就能悬停。
+  </p>
+  <p>
+    如果重做，我会把「装完桨先用手感受四片桨的风向」变成一条死规矩，并且拍一张照存档。
+    这一步不到一分钟，但能省掉一晚上的参数排查。<strong>硬件问题永远先用硬件手段验证，
+    不要一开始就怀疑代码。</strong>
+  </p>
+  <p>
+    下一步想做的是把这套飞控接上光流和 ToF 做室内定点，或者干脆把机架重新设计一遍，
+    用 3D 打印做一个更轻的结构——这样正好能把 3D 设计和 PCB 两门课的东西合在一起用。
+  </p>
+
+  <h2>演示视频</h2>
+  <p>
+    试飞过程以本页「成果演示」中的 4 张实拍记录为主（整机、上电、试飞现场、低空悬停），
+    完整的起飞—悬停—降落视频，以及调试时的串口日志截图，整理在附件报告中。
+  </p>
+
+  <h2>附件</h2>
+  <ul>
+    <li><a href="doc/琛光E1Mini无人机复刻总结报告.docx">琛光 E1 Mini 复刻与制作总结报告（Word，含 BOM 与排查表）</a></li>
+    <li>原始仓库：<a href="https://gitee.com/uwwl/gitee">gitee.com/uwwl/gitee</a></li>
+    <li>代码仓库（本日志）：<a href="https://gitee.com/uwwl/gitee/tree/html-log">gitee.com/uwwl/gitee/tree/html-log</a></li>
+  </ul>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">7：中期创客项目</div>
+</footer>
+
+</body>
+</html>

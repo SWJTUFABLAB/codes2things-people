@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8：电机项目 — 个人日志 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：DIY半导体设备” 课程个人日志（HTMLLog）</h1>
+<ul>
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="7.html">上一条：7：嵌入式计算</a></li>
+  <li><a href="9.html">下一条：9：中期创客项目</a></li>
+</ul>
+<h2>8：电机项目</h2>
+<ul>
+  <li>日期：11.19</li>
+  <li>要点：步进电机不自己“懂”角度，是驱动器把脉冲翻译成步数——发一个脉冲走一步，方向由 DIR 决定。而 SLP、RST、EN 这几个脚是开关，接错了电机纹丝不动，还不报错。</li>
+  <li>关键词：步进电机、驱动器、DIR、STEP、细分、使能、接线</li>
+</ul>
+<h2>老师给的驱动代码</h2>
+<ul>
+  <li>八个引脚各有分工：<code>DIR</code> 控方向、<code>STEP</code> 每来一个上升沿走一步、<code>SLP</code> 和 <code>RST</code> 必须拉高、<code>EN</code> 要拉低才使能输出、<code>M0/M1/M2</code> 决定细分倍数。</li>
+  <li>全步进模式下电机一圈 200 步（1.8° 一步），所以连发 200 个脉冲正好转一圈。脉冲高、低各保持 2ms，太窄驱动器认不出来。</li>
+</ul>
+<pre><code>void loop() {
+  digitalWrite(DIR_PIN, HIGH);            // 方向：顺时针
+  for (int i = 0; i &lt; stepsPerRevolution; i++) {
+    digitalWrite(STEP_PIN, HIGH);          // 上升沿，走一步
+    delayMicroseconds(2000);
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(2000);
+  }
+  delay(1000);
+  digitalWrite(DIR_PIN, LOW);             // 换方向，再来一圈
+}</code></pre>
+<h2>现象：按一下 RESET 才转一下</h2>
+<ul>
+  <li>接上线之后的表现是：按下 RESET，电机才动一下，而且每次只转一点点，不是完整的一圈。</li>
+  <li>当时先把它放了一放，转去做最后一个 WiFi 控制舵机。</li>
+</ul>
+<h2>解决：问题不在程序，在接线</h2>
+<ul>
+  <li>询问老师之后得到的答复是：这个问题不大，不是程序什么的问题，调整接线就好了。</li>
+  <li>改完接线，电机就按代码该有的样子一圈一圈转起来了——代码一行没动。</li>
+</ul>
+</body>
+</html>

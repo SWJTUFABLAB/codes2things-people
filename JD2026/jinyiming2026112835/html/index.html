@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌宠 DeskPet · 中期创客项目</title>
+<meta name="description" content="ESP32-C3 桌面桌宠：姿态感知、屏幕表情与触摸交互。中期创客项目记录，含接线、固件、调试与演示。">
+<meta name="author" content="靳一鸣">
+<meta property="og:title" content="桌宠 DeskPet · 中期创客项目">
+<meta property="og:description" content="ESP32-C3 桌面桌宠：姿态感知、屏幕表情与触摸交互。中期创客项目记录，含接线、固件、调试与演示。">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">JYM</span>
+      <span class="brand-text">
+        <span class="brand-name">桌宠 DeskPet</span>
+        <span class="brand-sub">中期项目 · 2026</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="index.html" aria-current="page">首页</a>
+      <a href="pages/midterm.html">完整项目</a>
+      <a href="pages/about.html">关于我</a>
+      <a href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">中期创客项目 · 2026 秋</span>
+        <h1 class="display">桌面上的<br><em>小东西</em>。</h1>
+        <p class="lead">一块 0.96 英寸的 OLED，两颗会眨的眼睛，一颗六轴传感器。拿起它、晃一晃、左右倾斜，它都用屏幕表情回应你。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="pages/midterm.html">看完整项目记录</a>
+          <a class="btn btn-ghost" href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+        </div>
+        <dl class="hero-meta">
+          <div><dt>主控</dt><dd>ESP32-C3</dd></div>
+          <div><dt>交互</dt><dd>5 <small>种</small></dd></div>
+          <div><dt>屏幕</dt><dd>0.96<small> 英寸</small></dd></div>
+          <div><dt>团队</dt><dd>2 <small>人</small></dd></div>
+        </dl>
+      </div>
+      <div class="device-wrap" aria-hidden="true">
+        <div class="device">
+          <span class="device-tag">v3.1 · ESP32-C3</span>
+          <div class="device-screen">
+            <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+          </div>
+          <div class="device-face"><span>RoboEyes</span><span>0.96" OLED</span></div>
+          <div class="device-pins"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">它会什么</span>
+      <h2>不是功能设备，是桌面上的情绪反馈。</h2>
+      <p>没有 App、没有菜单、也不需要联网。所有反应都由传感器读数加一套表情状态机在本地完成，反应要快，屏幕上的表情要像活的。</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card reveal">
+        <span class="num">01 · 姿态</span>
+        <h3>拿起来会惊讶</h3>
+        <p>合加速度突然变小，判定为失重；要持续 420 ms 才确认，避免手碰到就乱叫。</p>
+      </div>
+      <div class="card reveal">
+        <span class="num">02 · 摇晃</span>
+        <h3>晃一晃会晕</h3>
+        <p>角速度或加速度突变，560 ms 窗口内命中 10 次才触发眩晕，冷却 1.4 秒。</p>
+      </div>
+      <div class="card reveal">
+        <span class="num">03 · 倾斜</span>
+        <h3>歪头会看你</h3>
+        <p>用 atan2 算左右倾角，14° 触发、8° 复位，眼睛持续跟随手的角度。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tight" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="grid grid-2" style="gap:52px;align-items:center">
+      <figure style="margin:0">
+        <img src="assets/img/deskpet-wiring.svg" alt="桌宠接线框图：ESP32-C3 通过 I2C 连接 OLED 与 MPU6050，GPIO7 接触摸；音频模块标注为未安装">
+        <figcaption>接线框图（实机接线：音频模块未安装，以虚线标出）。OLED 与 MPU6050 共用一条 I2C 总线（400 kHz），触摸占独立引脚。</figcaption>
+      </figure>
+      <div>
+        <span class="eyebrow">硬件</span>
+        <h2 style="font-size:clamp(26px,3vw,34px);margin:12px 0 16px">一根 I2C 总线，接起屏幕和姿态。</h2>
+        <p class="muted">主控选 ESP32-C3：单核 RISC-V，自带 WiFi/BLE 但项目里不用，GPIO 数量刚好够。屏幕和陀螺仪共用 SDA/SCL，触摸占一个独立引脚。这一版没有安装功放和喇叭，所以不发声。</p>
+        <ul class="prose" style="padding-left:20px;margin:18px 0 22px">
+          <li>SSD1306 OLED · 128×64 · 地址 <code>0x3C</code></li>
+          <li>MPU6050 六轴 · 地址 <code>0x68</code> · 400 kHz</li>
+          <li>TTP223 触摸 · GPIO7 · 8 ms 去抖</li>
+          <li>音频模块未安装 · 当前不发声</li>
+        </ul>
+        <a class="btn btn-ghost" href="pages/midterm.html">看接线表与固件 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="grid grid-2" style="gap:20px">
+      <div class="card dark" style="padding:36px">
+        <span class="eyebrow" style="color:#9fb5ae">成果演示</span>
+        <h3 style="font-size:24px;margin:12px 0 10px;color:#f7f9f7">拿起、摇晃、倾斜、触摸。</h3>
+        <p style="color:#b9c6c2;margin:0 0 20px">拍摄于桌面环境，展示完整的反应链条。视频放在小红书，点开即可看。</p>
+        <a class="btn btn-primary" href="https://xhslink.com/o/4CYiY5lFny" target="_blank" rel="noopener">观看演示 ↗</a>
+      </div>
+      <div class="card" style="padding:36px">
+        <span class="eyebrow">团队</span>
+        <h3 style="font-size:24px;margin:12px 0 10px">两个人，两周。</h3>
+        <p class="muted" style="margin:0 0 14px">曾荻杰任队长，负责软件与 3D 打印；靳一鸣负责硬件选型、接线、固件调试与文档。</p>
+        <a class="btn btn-ghost" href="pages/about.html">关于我 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">继续看</span>
+      <h2>完整的制作过程在项目记录里。</h2>
+      <p>创意、系统方案、接线表、固件参数、调试记录、复盘与授权说明，都放在同一页。</p>
+    </div>
+    <p><a class="btn btn-primary" href="pages/midterm.html">进入项目记录 →</a></p>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">JYM</span>
+          <span class="brand-text">
+            <span class="brand-name">桌宠 DeskPet</span>
+            <span class="brand-sub">中期项目 · 2026</span>
+          </span>
+        </a>
+        <p>创客实践课程中期项目：一台只会用屏幕表情回应你的桌面小设备。源码、接线与调试记录都在这里。</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>项目</h4>
+          <ul>
+            <li><a href="index.html">项目首页</a></li>
+            <li><a href="pages/midterm.html">完整记录</a></li>
+            <li><a href="../projects/deskpet/README.md">硬件与接线</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>更多</h4>
+          <ul>
+            <li><a href="pages/about.html">关于我</a></li>
+            <li><a href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee 仓库</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> 靳一鸣 · 集成电路科学与工程</span>
+      <span>中期创客项目 · 非商业用途</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

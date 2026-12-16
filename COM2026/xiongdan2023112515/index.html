@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熊聃 · 从代码到实物 · 个人日志</title>
+<meta name="description" content="熊聃的个人制造日志：软件工程 2023 级，从代码到实物课程的八个讲次、DIY 成果，以及期中「律动流光」音乐节奏氛围灯与期末「时序阶梯光唤醒器」项目。">
+<style>
+  :root{
+    --ink:#15181d;
+    --ink-soft:#3c424b;
+    --muted:#787d86;
+    --paper:#f7f5f0;
+    --paper-2:#fffefb;
+    --line:#dcd7cc;
+    --accent:#d9553a;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+  }
+
+  *{box-sizing:border-box}
+
+  html{-webkit-text-size-adjust:100%}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.75;
+    letter-spacing:.01em;
+  }
+
+  /* 淡蓝图纸网格，制造课的背景感 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(to right,rgba(21,24,29,.045) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(21,24,29,.045) 1px,transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 78%);
+    z-index:0;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:780px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- 顶部信息条 ---------- */
+  .sitehead{
+    position:sticky;
+    top:0;
+    z-index:5;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    background:rgba(247,245,240,.82);
+    border-bottom:1px solid var(--line);
+  }
+
+  .sitehead .wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding-top:12px;
+    padding-bottom:12px;
+  }
+
+  .sitehead .course{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+
+  .sitehead .sid{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.06em;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+
+  /* ---------- 首屏 ---------- */
+  .hero{
+    padding:clamp(56px,12vh,110px) 0 clamp(30px,5vh,48px);
+  }
+
+  .eyebrow{
+    margin:0 0 22px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .eyebrow::before{
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--accent);
+    flex:none;
+  }
+
+  h1{
+    margin:0;
+    font-size:clamp(56px,13vw,104px);
+    line-height:.95;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+
+  .meta{
+    margin:26px 0 0;
+    font-size:15px;
+    color:var(--ink-soft);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    align-items:center;
+  }
+
+  .meta span.dot{
+    color:var(--line);
+  }
+
+  .tagline{
+    margin:30px 0 0;
+    max-width:34em;
+    font-size:clamp(19px,2.6vw,23px);
+    line-height:1.6;
+    font-weight:600;
+    letter-spacing:0;
+  }
+
+  .tagline em{
+    font-style:normal;
+    background:linear-gradient(to top,rgba(217,85,58,.22) 0 38%,transparent 38%);
+    padding:0 2px;
+  }
+
+  /* ---------- 目录 ---------- */
+  .toc{
+    margin:34px 0 0;
+    padding:16px 0 0;
+    border-top:1px solid var(--line);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 18px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.03em;
+  }
+
+  .toc a{border-bottom:1px solid transparent}
+
+  /* ---------- 章节 ---------- */
+  section{
+    padding:clamp(34px,6vh,52px) 0;
+    border-top:1px solid var(--line);
+  }
+
+  h2{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin:0 0 22px;
+    font-size:24px;
+    font-weight:700;
+    letter-spacing:0;
+  }
+
+  h2 .num{
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:500;
+    letter-spacing:.12em;
+    color:var(--accent);
+  }
+
+  p{margin:0 0 16px}
+  p:last-child{margin-bottom:0}
+
+  .muted{color:var(--muted)}
+
+  strong{font-weight:700}
+
+  /* ---------- 引用式开场句 ---------- */
+  .pull{
+    margin:0 0 22px;
+    padding-left:18px;
+    border-left:2px solid var(--accent);
+    font-size:19px;
+    line-height:1.65;
+    color:var(--ink);
+  }
+
+  /* ---------- 列表 ---------- */
+  ul.plain{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+
+  ul.plain li{
+    position:relative;
+    padding:14px 0 14px 26px;
+    border-bottom:1px dashed var(--line);
+  }
+
+  ul.plain li:last-child{border-bottom:0}
+
+  ul.plain li::before{
+    content:"";
+    position:absolute;
+    left:6px;
+    top:26px;
+    width:6px;
+    height:6px;
+    border:1.5px solid var(--accent);
+    border-radius:1px;
+  }
+
+  ul.plain li b{
+    font-weight:700;
+    margin-right:2px;
+  }
+
+  /* ---------- 技能标签 ---------- */
+  .pills{
+    list-style:none;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:20px 0 0;
+    padding:0;
+  }
+
+  .pills li{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.03em;
+    color:var(--ink-soft);
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:4px 9px;
+  }
+
+  /* ---------- 主项目卡片 ---------- */
+  .project{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:clamp(20px,4vw,30px);
+    margin:0 0 20px;
+  }
+
+  .project .label{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 10px;
+  }
+
+  .project h3{
+    margin:0 0 16px;
+    font-size:clamp(20px,3vw,24px);
+    font-weight:700;
+    line-height:1.45;
+  }
+
+  .specs{
+    margin:0;
+    display:grid;
+    gap:12px;
+  }
+
+  .specs div{
+    display:grid;
+    grid-template-columns:72px 1fr;
+    gap:12px;
+    align-items:start;
+    font-size:15.5px;
+  }
+
+  .specs dt{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.08em;
+    color:var(--muted);
+    padding-top:3px;
+  }
+
+  .specs dd{margin:0;color:var(--ink-soft)}
+
+  /* ---------- 课程过程：每一讲 ---------- */
+  .week{
+    padding:28px 0;
+    border-top:1px dashed var(--line);
+  }
+
+  .week:first-of-type{border-top:0;padding-top:6px}
+
+  .week .label{
+    margin:0 0 8px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+
+  .week h3{
+    margin:0 0 14px;
+    font-size:clamp(19px,2.6vw,22px);
+    font-weight:700;
+    line-height:1.45;
+  }
+
+  figure{margin:20px 0 0}
+
+  figure img{
+    display:block;
+    width:100%;
+    height:auto;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper-2);
+  }
+
+  figcaption{
+    margin-top:9px;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--muted);
+  }
+
+  .shots{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:20px 0 0;
+  }
+
+  .shots figure{margin:0}
+
+  /* 竖版手机照片单独放，居中限宽，不要和横图并排拉扯 */
+  figure.narrow{
+    max-width:330px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  /* 两张并排时统一高度，整图可见不裁切，避免横竖图互相拉扯 */
+  .shots img{
+    height:300px;
+    object-fit:contain;
+    background:var(--paper-2);
+  }
+
+  video{
+    display:block;
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#000;
+  }
+
+  code{
+    font-family:var(--mono);
+    font-size:.92em;
+    background:rgba(21,24,29,.05);
+    padding:1px 5px;
+    border-radius:2px;
+  }
+
+  pre{
+    margin:18px 0 0;
+    padding:16px 18px;
+    overflow-x:auto;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-left:2px solid var(--accent);
+    border-radius:3px;
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.7;
+    color:var(--ink-soft);
+  }
+
+  pre code{background:none;padding:0;font-size:inherit}
+
+  .more{
+    margin:16px 0 0;
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.03em;
+  }
+
+  /* ---------- 日志表 ---------- */
+  .log{
+    width:100%;
+    border-collapse:collapse;
+    font-size:15px;
+  }
+
+  .log th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-weight:500;
+    padding:0 0 12px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .log td{
+    padding:14px 0;
+    border-bottom:1px dashed var(--line);
+    vertical-align:top;
+    color:var(--ink-soft);
+  }
+
+  .log tr:last-child td{border-bottom:0}
+
+  .log td:first-child{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--ink);
+    white-space:nowrap;
+    padding-right:18px;
+  }
+
+  .badge{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.06em;
+    padding:2px 8px;
+    border-radius:2px;
+    border:1px solid var(--line);
+    color:var(--muted);
+    white-space:nowrap;
+  }
+
+  .badge.done{
+    border-color:rgba(46,125,86,.35);
+    color:#2e7d56;
+    background:rgba(46,125,86,.07);
+  }
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:32px 0 56px;
+    font-size:14px;
+    color:var(--muted);
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 24px;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  a{
+    color:var(--ink);
+    text-decoration:none;
+    border-bottom:1px solid rgba(21,24,29,.28);
+    padding-bottom:1px;
+    transition:border-color .18s ease,color .18s ease;
+  }
+
+  a:hover{
+    color:var(--accent);
+    border-bottom-color:var(--accent);
+  }
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+
+  /* ---------- 入场（只动位移，不做透明度，保证任何时候都能读到标题） ---------- */
+  .reveal{
+    animation:rise .7s cubic-bezier(.22,.7,.3,1) both;
+  }
+
+  .reveal.d1{animation-delay:.06s}
+  .reveal.d2{animation-delay:.12s}
+  .reveal.d3{animation-delay:.2s}
+  .reveal.d4{animation-delay:.28s}
+
+  @keyframes rise{
+    from{transform:translateY(12px)}
+    to{transform:translateY(0)}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .reveal{animation:none}
+  }
+
+  @media (max-width:560px){
+    body{font-size:16px}
+    .specs div{grid-template-columns:1fr;gap:2px}
+    .specs dt{padding-top:0}
+    .shots{grid-template-columns:1fr}
+    footer{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<header class="sitehead">
+  <div class="wrap">
+    <span class="course">从代码到实物 · 个人日志</span>
+    <span class="sid">2023112515</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow reveal">Software Engineering / 2023</p>
+    <h1 class="reveal d1">熊聃</h1>
+    <p class="meta reveal d2">
+      <span>软件工程专业</span><span class="dot">/</span>
+      <span>2023 级</span><span class="dot">/</span>
+      <span>学号 2023112515</span><span class="dot">/</span>
+      <span>西南交通大学</span>
+    </p>
+    <p class="tagline reveal d3">写了三年代码，这学期想让它们<em>落到桌子上</em>。</p>
+
+    <nav class="toc reveal d4" aria-label="目录">
+      <a href="#who">01 个人介绍</a>
+      <a href="#why">02 为什么选这门课</a>
+      <a href="#works">03 课程过程与 DIY 成果</a>
+      <a href="#review">04 课程总结与思考</a>
+      <a href="#mid">05 中期项目</a>
+      <a href="#final">06 期末项目</a>
+    </nav>
+  </div>
+
+  <section id="who">
+    <h2><span class="num">01</span>个人介绍</h2>
+    <p>我是熊聃，软件工程专业 2023 级学生，学号 2023112515。写代码的时间比动手的时间长，这门课对我来说就是把这两半接起来。</p>
+    <p>平时写的东西大多看不见：Java Web 后端、检索增强（RAG）那一套、一些 Rust，还有跑在 ESP32 上的固件。也因为做项目，被迫摸过 PCB 布线、激光雕刻软件的路径设置、Arduino 的一堆传感器——但一直停在「能用就行」的程度。</p>
+
+    <ul class="pills">
+      <li>Java / Spring Boot</li>
+      <li>RAG / 向量检索</li>
+      <li>Rust</li>
+      <li>Arduino / ESP32</li>
+      <li>嘉立创 EDA</li>
+      <li>三维建模与切片</li>
+      <li>xTool 激光雕刻</li>
+      <li>焊接（手焊 0603）</li>
+    </ul>
+
+    <p style="margin-top:24px">这学期同时在做的还有两件事：毕业设计里的乡村直播助农设备，以及期末那个唤醒系统。前者缺一个能固定补光灯和手机的小支架，后者要一整套外壳与支架——正好都能用上这门课学过的东西。</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="num">02</span>我为什么选这门课</h2>
+    <p class="pull">因为我做的东西，几乎都停在「能跑」这一步。</p>
+    <ul class="plain">
+      <li><b>之前那盏氛围灯焊在洞洞板上，外壳是纸盒挖的洞。</b>功能是通的，但没人愿意把它摆在桌上。</li>
+      <li><b>我缺的是「收尾」的能力。</b>建模、选材、制造、装配、公差——这些环节我一直靠将就，从来没正经走完一遍。</li>
+      <li><b>软硬件的错误成本完全不同。</b>我想学会在动手之前就把事情想清楚，而不是靠第 N 版 PCB 试错。</li>
+      <li><b>我需要一个硬性的 deadline。</b>课程每周的作业，比我自己立的 flag 管用。</li>
+    </ul>
+  </section>
+
+  <section id="works">
+    <h2><span class="num">03</span>课程过程与 DIY 成果</h2>
+    <p>八个讲次，从建仓库、建模打印一路做到激光雕刻与设计思维。每一件都有实物或文档，也都有翻车的地方；下面按讲的顺序摆开，配图和视频都在仓库对应目录里。</p>
+
+    <article class="week">
+      <p class="label">第 1 讲 · 版本管理与日志</p>
+      <h3>先把日志仓库建起来</h3>
+      <p>装 Git、把提交身份改成真名和学校邮箱、在 Gitee 建一个开源仓库，再把这份自我介绍写成 <code>index.html</code> 推上去。第二周发现首页标题在入场动画播完之前看不见，又补了一次提交，改成只做位移不做透明度。</p>
+      <p>踩的坑在这里：Gitee 提示账号安全评级低、不让发布公开内容，要先开 2FA 或者绑第三方账号——最后扫码绑了微信才放行。另外本来想配 SSH，结果网页上加公钥还要再输一遍密码，索性改回 HTTPS 加凭据管理器。</p>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业1-建立自己的仓库">仓库里这一讲 →</a></p>
+    </article>
+
+    <article class="week">
+      <p class="label">第 2 讲 · 建模 ／ 第 3 讲 · 打印</p>
+      <h3>姓名戒指：把名字刻在一圈塑料上</h3>
+      <p>先建一圈外径 22 mm 的短圆管，挖出 15.6 mm 的内孔、留 3 mm 壁厚；再在环外圆柱面的切平面上写「熊聃」和「XIONGDAN」，用矩形阵列把字沿圆周排开，和主体做布尔，做成环绕一圈的浮雕。</p>
+      <p>打印时的关键决定有两个：把环立起来、孔朝上摆放，每层切出来都是完整圆环，整个零件没有悬空面，可以直接关掉支撑；层高压到 0.08 mm，铭文的笔画才不会被台阶糊掉——代价是 7 mm 高就有 88 层。</p>
+      <div class="shots">
+        <figure>
+          <img src="作业2-3-3D打印姓名戒指/照片/04-打印实物.jpg" alt="打印出来的姓名戒指，白色 PLA，侧面有浮雕字">
+          <figcaption>实物：白色 PLA，外径 22 mm，侧面的浮雕字要侧着光才看得清。</figcaption>
+        </figure>
+        <figure>
+          <img src="作业2-3-3D打印姓名戒指/照片/03-BambuStudio-摆放与参数.png" alt="Bambu Studio 切片界面，环立着摆放，层高 0.08 mm">
+          <figcaption>切片：孔朝上立着放，层高 0.08 mm、首层 0.3 mm，关支撑、加 5 mm brim。</figcaption>
+        </figure>
+      </div>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业2-3-3D打印姓名戒指">仓库里这一讲 →</a></p>
+    </article>
+
+    <article class="week">
+      <p class="label">第 4 讲 · 焊接</p>
+      <h3>YX-1722 声控灯：声音越大，它越亮</h3>
+      <p>板上是一条最小链路：驻极体话筒拾音，两只 S9014 三极管做两级放大，推亮 5 颗红色 LED。1 µF 电容隔直耦合，把话筒的直流工作点挡在外面；47 µF 电容储能加延时，所以灯不是硬闪，而是带一点渐亮渐暗的呼吸感。电位器拧灵敏度。</p>
+      <p>焊接按由矮到高排：电阻、小电容、三极管、电位器、电解电容、话筒，最后才是 LED——它最高也最怕热，引脚留 1.5–2 mm 让五颗灯排齐。TO-92 是半圆加平面的形状，平面朝丝印平边，插反了整块板一点反应都没有。</p>
+      <figure>
+        <video controls preload="metadata" playsinline
+               poster="作业4-焊接/照片/03-视频截帧-声音大时.png">
+          <source src="作业4-焊接/视频/声控呼吸灯-焊接演示.mp4" type="video/mp4">
+          浏览器不支持内嵌视频，可以到仓库的 作业4-焊接/视频 目录里看。
+        </video>
+        <figcaption>演示：关灯对着板子出声，安静时全灭，声音一起来四五颗一起暴亮。</figcaption>
+      </figure>
+      <figure class="narrow">
+        <img src="作业4-焊接/照片/01-焊好的声控灯板.jpg" alt="焊好的声控灯板，五颗红色 LED 转向一致">
+        <figcaption>成品：元件高度整齐，两根电源线从 3V 焊盘引出去。</figcaption>
+      </figure>
+      <figure>
+        <img src="作业4-焊接/照片/04-元件与丝印放大.png" alt="声控灯板放大，能看到 S9014、RP1 电位器与各元件位号">
+        <figcaption>放大能看到位号：两颗 S9014、RP1 电位器、C1 47µF、C2 1µF、MIC。</figcaption>
+      </figure>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业4-焊接">仓库里这一讲 →</a></p>
+    </article>
+
+    <article class="week">
+      <p class="label">第 5 讲 · 嵌入式计算机</p>
+      <h3>ESP32-S2 Mini：八个小实验，和一盏会自己亮的灯</h3>
+      <p>E1 到 E8，从串口打印 hello world 一路做到用 WIFI 网页控制舵机，八个示例全部跑通，代码都收在仓库里。板子是课上的 Wemos Lolin S2 Mini，进 DFU 要按住 0 键再点一下 RST。</p>
+      <p>综合作业做成一盏光控小夜灯，把「模拟读 + 数字读 + 模拟写」串起来：光敏电阻和 10k 分压读环境亮度，暗到阈值以下开始点灯、越暗越亮，亮度用 10 位 PWM 平滑过渡；微动开关短按在「自动 / 常亮 / 关闭」三档之间切换。</p>
+      <pre><code>if (light &lt;= TH_DARK) {
+  target = PWM_MAX;                        // 很暗：满亮
+} else if (light &gt;= TH_BRIGHT) {
+  target = 0;                              // 够亮：熄灭
+} else {
+  target = map(light, TH_DARK, TH_BRIGHT, PWM_MAX, 0);
+}
+brightness += (target - brightness) / 4;   // 一阶平滑，避免亮度跳变
+analogWrite(PIN_LED, brightness);</code></pre>
+      <p>这一盏是课上的综合作业：光敏电阻是它的眼睛。真正会跟着声音亮的那盏，是期中做的律动流光，见 <a href="#mid">05 中期项目</a>。</p>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业5-嵌入式esp32">仓库里这一讲 →</a></p>
+    </article>
+
+    <article class="week">
+      <p class="label">第 6 讲 · PCB 设计</p>
+      <h3>人像异形板：板子本身就是图形</h3>
+      <p>用嘉立创 EDA 从原理图画到 PCB。电路很朴素：CR1220 纽扣电池、拨动开关、两条并联的 LED 支路，每条串 1 kΩ 限流——3 V 减掉 LED 的约 2 V，剩 1 V 落在 1 kΩ 上就是约 1 mA，一颗 0603 红灯夜里已经够亮，而这颗电池只能撑三十多小时，宁可暗一点也要久一点。</p>
+      <p>真正花时间的是外形和布局：板框没用矩形，而是沿人像侧脸勾了一圈闭合轮廓；电池座放在额头，两颗 LED 正好落在瞳孔，拨动开关在下巴，电阻贴在脸颊。走线全放顶层按单面板做，1.0 mm 粗线、45° 拐角，正反面铺铜按异形板框自动裁出人形。现在已经打样回板，元件还没贴。</p>
+      <figure>
+        <img src="作业6-PCB板制作/照片/02-PCB-异形板框与丝印.png" alt="PCB 设计界面，人像轮廓做成的板框与丝印线稿">
+        <figcaption>板框与丝印：紫色是异形板边，黄色是人物线稿和「我的聪明／你／难以想象」。</figcaption>
+      </figure>
+      <figure class="narrow">
+        <img src="作业6-PCB板制作/照片/05-打样实物（空板）.jpg" alt="打样回来的绿色空板，异形轮廓">
+        <figcaption>打样回来的空板，轮廓铣得挺准，边缘还有一点毛刺。</figcaption>
+      </figure>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业6-PCB板制作">仓库里这一讲 →</a></p>
+    </article>
+
+    <article class="week">
+      <p class="label">第 7 讲 · 激光雕刻</p>
+      <h3>「类鱼」：3 mm 椴木上的一个 Q 版脑袋</h3>
+      <p>图形是《世界计划》里神代类的 Q 版脑袋——因为自己喜欢这个角色，干脆就拿他交作业；工程名叫「类鱼」，是「类」加「鱼」的谐音，也正好对上这颗扁扁圆圆的头。成品 122 × 80 mm，用的是 xTool Studio 配 P2S，材料 3 mm 椴木胶合板，加工模式选刀条平面——切透的件会落进刀条缝里，不会挡住后面的激光。</p>
+      <p>工艺上是一条切割加三档填充：15% 功率 500 mm/s 先给整块脸铺一层淡底，20% 400 mm/s 和 25% 300 mm/s 再刻五官和头发。深浅靠功率和速度拉开，不用颜料——这也是这次最有用的一条经验：填充是功率驱动的，在软件里把图形涂黑没用。</p>
+      <p class="muted">角色版权属于 SEGA / Colorful Palette，这里只是个人作业的同人二创，不作商业使用。</p>
+      <div class="shots">
+        <figure>
+          <img src="作业7-激光雕刻/照片/02-成品实物.jpg" alt="切好的木牌，拿在手里，背后是电脑上的设计界面">
+          <figcaption>成品：边缘一圈焦褐色是切透留下的碳化带，木纹还在。</figcaption>
+        </figure>
+        <figure>
+          <img src="作业7-激光雕刻/照片/01-xToolStudio-加工设置.png" alt="xTool Studio 加工界面，紫色切割路径与灰色填充区">
+          <figcaption>加工设置：紫色走切割，灰色面走填充，右侧四组功率与速度。</figcaption>
+        </figure>
+      </div>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业7-激光雕刻">仓库里这一讲 →</a></p>
+    </article>
+
+    <article class="week">
+      <p class="label">第 8 讲 · 设计思维</p>
+      <h3>从一个真实的人开始：张田欣为什么起不来</h3>
+      <p>这一讲要求先找一个真实用户、先访谈，再谈方案。访谈对象是同组同学张田欣（2023112450），趁上课前的课间在教室简单聊了十分钟，问的只有一句：早上起床这件事，卡在哪里。</p>
+      <table class="log">
+        <thead>
+          <tr><th>项目</th><th>内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>对象</td><td>张田欣（2023112450），同班同学、期中项目同组，住四人间，室友起床时间各不相同。</td></tr>
+          <tr><td>场景</td><td>工作日最早一节课在 8:00，需 7:00 前起床；没有早课的上午通常睡到 9:00 之后。</td></tr>
+          <tr><td>形式</td><td>课间在教室面谈，约十分钟，记要点，当天整理；课上不便展开的问题课后线上补问。</td></tr>
+        </tbody>
+      </table>
+      <p>她的回答很短，但把两件事同时摆上了桌面——<strong>「会没有起床的动力，而且闹钟会吵醒室友。」</strong>前者是动机问题，后者是场景约束：宿舍里，任何以声音为手段的方案都走不通。</p>
+      <p>往下追问，细节比结论更有用。三个闹钟（6:45、6:50、7:00）都放在枕头边，闭着眼按掉，有时事后想不起来按过；那种要算一道题才能关的闹钟，她闭着眼乱按几下，程序自己就关了；把手机放到桌上逼自己下床，冬天光脚踩着地去关，再爬回去。她自己的总结是<strong>「只要关掉这件事很容易，我就会失败。」</strong>所以方案里任何可被一次点击终止的环节，等于没有。</p>
+      <p>关于怎么叫醒，她的经验与常见的「模拟日出」相反：<strong>「渐亮我会继续睡，得有点闪烁、有点刺。」</strong>她唯一主动提到的成功体验，是夏天早上被太阳晒醒——「醒了也不烦」。醒后真正的失败点是躺回去刷手机：「本来只看两眼，一刷就是半小时。」</p>
+      <p>还有一条边界必须记下来：她能接受娱乐被锁、接受做完动作才解锁，但要保留紧急通话和能真正停下来的入口，否则「我早上会砸手机」；摄像头可以开，前提是「别拍到我室友，拍到我也不行」。</p>
+      <p>她自己也给了一版设想：强光闪烁（初步唤醒）→ 自动跳转感兴趣的视频（精神清醒）→ 锁定娱乐功能（强制起床）→ 动作识别后解锁（身体唤醒）。十二条问答与由此归并的八条需求，见<a href="作业8-设计思维/访谈记录-张田欣.md">访谈整理稿</a>；原始记录在<a href="作业8-设计思维/访谈记录-张田欣.docx">Word 版</a>。</p>
+      <p>把这段话拆开，问题就清楚了：目标不是「叫醒」，而是「让人愿意起，并且不吵到别人」。前者要正向激励，后者把声音、亮度、震动全部变成约束条件。</p>
+      <p>构思阶段把她的四个步骤落到时间上，以目标起床时刻 T0 为零点，每一段都有触发条件与失败处理：</p>
+      <table class="log">
+        <thead>
+          <tr><th>距 T0</th><th>阶段</th><th>做什么</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>10:00</td>
+            <td>光唤醒</td>
+            <td>亮度爬升的同时叠加低频慢闪，全程静音；设备失联则切备用光源。</td>
+          </tr>
+          <tr>
+            <td>08:30</td>
+            <td>内容唤醒</td>
+            <td>关闭光源，播放当日兴趣视频，静音加字幕；切后台记一次逃离。</td>
+          </tr>
+          <tr>
+            <td>02:00</td>
+            <td>锁定与静止检测</td>
+            <td>暂停视频、锁定娱乐；检测到持续躺卧则间歇震动。</td>
+          </tr>
+          <tr>
+            <td>01:00</td>
+            <td>动作校验</td>
+            <td>停止震动，要求站立 3 s 或深蹲 3 次；翻身抬手不算通过。</td>
+          </tr>
+          <tr>
+            <td>00:00</td>
+            <td>解锁与打卡</td>
+            <td>统一解锁，记录结果与作弊标记；是否再走一轮可配置。</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>访谈还暴露了三处原先没预料到的边界：她对「渐亮」明确不买账，要闪烁成分；她接受被锁定，但要求保留紧急通话与能真正停下的入口，否则会直接弃用；她对断签惩罚反感，奖励只能做加法。把十二条问答归并成需求条目，共八条，每条都能追溯到某一句原话：</p>
+      <table class="log">
+        <thead>
+          <tr><th>编号</th><th>需求</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>R1</td><td>不得使用外放声音，震动需可控。</td><td>「闹钟会吵醒室友」</td></tr>
+          <tr><td>R2</td><td>唤醒应提前于必须起床的时刻开始，提前量约十分钟。</td><td>「太早我会烦」</td></tr>
+          <tr><td>R3</td><td>光源要有闪烁成分，不能只是匀速渐亮。</td><td>「渐亮我会继续睡」</td></tr>
+          <tr><td>R4</td><td>醒后立即给到她感兴趣的内容，且不可被随手换成别的应用。</td><td>「一刷就是半小时」</td></tr>
+          <tr><td>R5</td><td>关闭与绕过路径必须阻断：一键关闭、切后台、躺卧都不终止流程。</td><td>「关掉很容易，我就会失败」</td></tr>
+          <tr><td>R6</td><td>解锁以身体动作为条件，且动作在床上无法完成。</td><td>四步设想第四步</td></tr>
+          <tr><td>R7</td><td>保留紧急通话与强制退出；光照范围、床架共振、摄像头取景不得影响他人。</td><td>「我早上会砸手机」「别拍到我室友」</td></tr>
+          <tr><td>R8</td><td>激励以长期成长为主，断签不惩罚。</td><td>「扣我东西，第二天就不想开了」</td></tr>
+        </tbody>
+      </table>
+      <p>初稿到这里只是一条流程，还缺三块。一是<strong>动力</strong>：原方案只有「不动就震动」这类惩罚，没有正反馈，于是补了按阶段发币的养成机制——见光、抬头看、守住不切后台、完成起身动作、准时解锁各有币值，半路起身看了会儿视频也有收益，不必「全有或全无」。二是<strong>室友</strong>：全程静音、视频强制字幕、震动改间歇（震 0.8 s、停 2 s）、光源亮度设上限，另留一个安静模式总开关。三是<strong>防作弊</strong>：静止检测与动作校验用两套阈值，切后台、断连、强行退出全部记进打卡日志；提前通过校验也不提前解锁，一律等到 T0。</p>
+      <p>这一讲的产出不是实物，是一份需求底稿：用户、约束、时间轴、失败分支、激励规则都写清楚了。期末项目直接按它开工，名字定为<strong>时序阶梯光唤醒器</strong>。</p>
+      <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业8-设计思维">仓库里这一讲 →</a></p>
+    </article>
+
+    <h3 style="margin:36px 0 14px;font-size:19px">八讲一览</h3>
+    <table class="log">
+      <thead>
+        <tr><th>讲次</th><th>做了些什么</th><th>状态</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>第 1 讲</td>
+          <td>建 Git 仓库与本页，学会了把一次改动写清楚成一条提交。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 2 讲</td>
+          <td>建模：姓名戒指，外径 22 mm、内孔 15.6 mm，矩形阵列排铭文。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 3 讲</td>
+          <td>打印：0.08 mm 层高、孔朝上立着摆，打出来实物到手。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 4 讲</td>
+          <td>焊接：YX-1722 声控灯，含一段跟着音量闪的演示视频。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 5 讲</td>
+          <td>嵌入式：ESP32 跑通 E1–E8，综合作业做光控小夜灯。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 6 讲</td>
+          <td>PCB：人像异形板，双面铺铜、单面贴件，已打样回板。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 7 讲</td>
+          <td>激光雕刻：「类鱼」木牌，一条切割加三档填充。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+        <tr>
+          <td>第 8 讲</td>
+          <td>设计思维：访谈张田欣，把「起不来、怕吵室友」整理成一条 T0 时间轴，作为期末需求底稿。</td>
+          <td><span class="badge done">已完成</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="review">
+    <h2><span class="num">04</span>课程总结与思考</h2>
+    <p class="pull">这门课把我的错误成本重新标了一遍价。</p>
+    <p>软件里改一行、重跑一次，最多丢几分钟；这里改一个尺寸，等的是快递。第 6 讲那块板投出去之前，我把板框放大到三倍看了两遍闭合——异形轮廓断一处，厂里就按矩形板切，那才是最贵的失误。<strong>动手之前把参数想清楚，不是谨慎，是省钱。</strong></p>
+    <p>第二个体会是「完成度是有代价的」。戒指要想字清楚就得压到 0.08 mm 层高，可 7 mm 高就变成了 88 层，打印时间翻了几倍；声控灯要想不翘边就得加 5 mm brim，可拆件的时候就得拿刀沿根部划一圈。以前总觉得做精致一点没什么成本，现在知道每一处体面都是拿时间或工序换来的，值不值得要自己判断。</p>
+    <p>第三个是判断力的变化。参数不是试出来的，是算出来的：LED 串 1 kΩ 还是 220 Ω，取决于电池容量和想亮多久；层高定 0.08 还是 0.12，取决于字高和笔画宽度。会算之后，试错次数明显变少——这大概是这门课给我最实用的东西。</p>
+    <p>最后一条有点哭笑不得：<strong>别太信屏幕。</strong>3D 预览里丝印压焊盘看不出来，实物上白字断成两截一眼就看见；切片预览看着挺好，实物边缘的毛刺只有手摸到才知道。预览能省掉一部分错，但拿在手里那一次才算检查。</p>
+
+    <h3 style="margin:32px 0 10px;font-size:19px">三条留下继续用</h3>
+    <ul class="plain">
+      <li><b>先算再动手。</b>电流、尺寸、层数、阈值，能算的先算，算不了的就做一个最小验证件。</li>
+      <li><b>一次只改一个变量。</b>调灵敏度就只拧电位器，改层高就只动层高，否则出了问题说不出是哪一步的错。</li>
+      <li><b>留证据。</b>每一步截图、拍视频、把踩的坑写下来——这页网站本身就是这么攒出来的。</li>
+    </ul>
+  </section>
+
+  <section id="mid">
+    <h2><span class="num">05</span>中期创客项目 · 律动流光</h2>
+    <p>「律动流光」是一款依据环境声压实时调节亮度的桌面氛围灯，由熊聃（2023112515）与张田欣（2023112450）合作完成。项目在内容上接续第 5 讲的嵌入式开发与第 2–3 讲的建模、打印，目标是形成一套包含固件、电路与外壳的完整方案。</p>
+    <p>受课时与器材条件限制，本项目的电路部分目前仍为面包板原型：<strong>未进行焊接，也未完成整机装配</strong>。外壳作为独立结构件单独打印完成，用于验证外形尺寸、出光窗口与灯带槽位。以下按验收口径分别说明已实现的功能与尚待完成的环节。</p>
+
+    <div class="project">
+      <p class="label">Project / 中期交付</p>
+      <h3>律动流光 · 音乐节奏氛围灯</h3>
+      <dl class="specs">
+        <div><dt>成员</dt><dd>熊聃 2023112515：固件开发、电路搭建与调试、外壳建模与切片；张田欣 2023112450：外观方案与尺寸草图、打印与后处理、演示拍摄与素材整理。</dd></div>
+        <div><dt>状态</dt><dd>功能验证通过（面包板原型）；焊接与整机装配未进行；外壳已打印，尺寸与开窗经实物核对。</dd></div>
+        <div><dt>硬件</dt><dd>ESP32-S2 Mini 主控、LM393 声音模块、WS2812B 灯带（10 颗）、轻触按键 ×2，5 V 移动电源供电。</dd></div>
+        <div><dt>交互</dt><dd>按键 A 切换四种工作模式、长按控制开关；按键 B 切换七种颜色、长按切换五档亮度。</dd></div>
+        <div><dt>记忆</dt><dd>模式、颜色、亮度写入 Preferences（命名空间 <code>lamp</code>），重新上电后恢复上次设置。</dd></div>
+        <div><dt>结构</dt><dd>前低后高斜切盒体，外形 200 × 116 × 150 mm，正面 80 × 50 mm 出光窗，顶面 18 × 10 mm 灯带槽；两件分别以橙色、灰色 PLA 打印，侧面压印姓名与学号。</dd></div>
+      </dl>
+    </div>
+
+    <h3 style="margin:32px 0 12px;font-size:19px">工作模式</h3>
+    <table class="log">
+      <thead>
+        <tr><th>模式</th><th>表现</th><th>参数</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0 呼吸</td>
+          <td>单一颜色亮度由暗渐亮再渐暗，周期 3.2 s。</td>
+          <td>余弦曲线，最低亮度保留 15/255，避免完全熄灭。</td>
+        </tr>
+        <tr>
+          <td>1 律动</td>
+          <td>亮度随环境声压变化，声音停止后平滑回落。</td>
+          <td>基线系数 0.005，峰值衰减 0.9995，回落系数 0.82。</td>
+        </tr>
+        <tr>
+          <td>2 常亮</td>
+          <td>固定颜色常亮，可用于一般照明。</td>
+          <td>五档全局亮度 15 / 40 / 80 / 120 / 150。</td>
+        </tr>
+        <tr>
+          <td>3 红光警示</td>
+          <td>整条灯带红色常亮，用于夜间提示或异常状态指示。</td>
+          <td>固定 RGB(255, 0, 0)，不随颜色键改变。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin:36px 0 12px;font-size:19px">律动模式的实现</h3>
+    <p>律动模式是本项目的核心功能。声音模块输出的是持续漂移的模拟量，若直接以固定阈值判断，会因供电波动与环境底噪产生误触发，表现为白天不亮、夜间常亮。固件采用自适应基线加峰值归一化的方式处理：</p>
+    <pre><code>int raw = analogRead(SOUND_PIN);
+
+baseline = baseline * 0.995f + raw * 0.005f;   // 基线：缓慢跟踪底噪
+float dev = fabsf(raw - baseline);             // 当前偏离基线的幅度
+
+peak = peak * 0.9995f;                          // 峰值缓慢衰减
+if (dev &gt; peak) peak = dev;                     // 被超过时立即抬升
+if (peak &lt; 80)  peak = 80;                      // 设下限，防止噪声被放大为满亮
+
+level = level * 0.82f;                          // 亮度包络：上升快、下降慢
+if (dev &gt; level) level = dev;
+
+uint8_t v = constrain(level / peak * 255.0f, 0, 255);
+v = 20 + v * 235 / 255;                         // 保留 20 的基础亮度</code></pre>
+    <p>三个系数分别控制不同的时间尺度：<code>0.005</code> 决定基线跟踪速度，取值过大将把语音误判为底噪；<code>0.9995</code> 决定峰值记忆长度，约 2 s 衰减一半；<code>0.82</code> 决定亮度包络的下降速度，使点亮响应快于熄灭，避免逐帧闪烁。峰值归一化保证低声压条件下仍有可见响应：安静环境中 <code>dev</code> 通常只有数十个计数，若不归一化，亮度变化几乎不可辨识。</p>
+    <p>按键未采用中断，而由软件状态机实现 50 ms 消抖与 600 ms 长按判定：引脚电平变化后等待稳定，稳定按下时记录起始时刻，超过 600 ms 仍未释放判定为长按，释放时若未触发长按则判定为短按。仓库提供两份固件（Adafruit_NeoPixel 与 FastLED），引脚定义、参数与功能一致，仅灯带库与颜色缩放函数不同，便于在未安装 FastLED 的环境中直接编译。</p>
+
+    <h3 style="margin:36px 0 12px;font-size:19px">结构设计</h3>
+    <p>外壳采用前低后高的斜切造型：顶面进深 150 mm，底面进深 60 mm，前面板因此向后倾斜，出光方向朝上，避免直射人眼。出光窗位于正面偏下，两侧各留 60 mm，窗口尺寸 80 × 50 mm，兼顾光斑扩散与灯珠遮挡。</p>
+    <figure>
+      <img src="期中-音乐节奏氛围灯/照片/01-尺寸草图.jpg" alt="A4 纸上的手绘尺寸草图，标着宽 200、高 116、顶深 150、底深 60 与 80×50 的出光窗">
+      <figcaption>尺寸草图：宽 200、高 116，顶面进深 150、底面 60，正面 80 × 50 出光窗，顶面 18 × 10 灯带槽。</figcaption>
+    </figure>
+    <div class="shots">
+      <figure>
+        <img src="期中-音乐节奏氛围灯/照片/02-打印外壳-橙灰两件.jpg" alt="橙色和灰色的两件打印外壳，灰色那件侧面刻着熊聃 2023112515、张田欣 2023112450">
+        <figcaption>两件外壳分别以橙色与灰色 PLA 打印，侧面压印姓名与学号，深度 0.6 mm。</figcaption>
+      </figure>
+      <figure>
+        <img src="期中-音乐节奏氛围灯/照片/03-出光窗特写.jpg" alt="正面出光窗特写，橙色与灰色两件并排，窗口边缘没有倒角">
+        <figcaption>出光窗为壁面直开方孔，未作倒角，层纹在侧面清晰可见。</figcaption>
+      </figure>
+    </div>
+    <p>建模文件为 <code>模型/music_box_Bambu_mm.stl</code>（单位 mm，包络 180 × 150 × 150）。姓名与学号并非建模所得，而是在切片软件中以负零件方式压入侧面。打印参数为 0.2 mm 层高、三道墙、15% 填充，正面朝下贴板打印，窗口与灯带槽均在同一切层内成形，无需支撑。</p>
+
+    <h3 style="margin:36px 0 12px;font-size:19px">演示与验证</h3>
+    <p>演示视频录制于面包板调试阶段，时长 1 分 06 秒，用于记录功能验证过程：依次演示声压响应、模式切换、长按开关、颜色与亮度切换，以及重新上电后的参数恢复。由于电路尚未焊接、外壳尚未与电路装配，视频中不包含整机成品画面。</p>
+    <figure>
+      <video controls preload="metadata" playsinline
+             poster="期中-音乐节奏氛围灯/照片/04-视频截帧.jpg">
+        <source src="期中-音乐节奏氛围灯/视频/律动流光-演示.mp4" type="video/mp4">
+        浏览器不支持内嵌视频，可到仓库的 期中-音乐节奏氛围灯/视频 目录查看。
+      </video>
+      <figcaption>面包板原型演示：声压升高时亮度上升并缓慢回落；按键 A 切换模式，按键 B 切换颜色与亮度；重新上电后恢复上次设置。</figcaption>
+    </figure>
+
+    <h3 style="margin:36px 0 10px;font-size:19px">问题与改进</h3>
+    <ul class="plain">
+      <li><b>阈值判定不可靠。</b>固定阈值在供电波动与环境底噪下会误触发；改用自适应基线加峰值归一化后，触发一致性明显改善。</li>
+      <li><b>峰值需设下限。</b>安静环境中 <code>dev</code> 仅数十个计数，<code>level/peak</code> 会被放大至满亮，导致灯带自闪；将 <code>peak</code> 下限设为 80 后消除。</li>
+      <li><b>亮度上限需限制。</b>满亮 255 在夜间过强，最终以 150/255 为最高档；五档间距非等分，低档间隔小、高档间隔大，便于细调。</li>
+      <li><b>关闭须清屏。</b>仅将亮度置 0 会残留上一帧，须先 <code>clear()</code> 再 <code>show()</code>。</li>
+      <li><b>整机尚未装配。</b>外壳未预留调试开口；若后续装配，需在底板增设走线孔与按键孔，并重新核对接线长度。</li>
+    </ul>
+    <p>期末的唤醒项目将复用本项目的三部分成果：灯带的日出亮度曲线、按键状态机（用作 Snooze 与安静开关）、Preferences 参数持久化。中期解决的是「如何把灯点亮并调好」，期末需要解决「何时点亮、亮到什么程度」。</p>
+    <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/期中-音乐节奏氛围灯">仓库里这个项目 →</a></p>
+  </section>
+
+  <section id="final">
+    <h2><span class="num">06</span>期末创新项目 · 时序阶梯光唤醒器</h2>
+    <p>期末项目不是另起一题，它直接来自第 8 讲那次访谈：张田欣提出的两个约束——起不来、不能吵醒室友——被整理成一条以起床时刻 T0 为基准的时间轴。中期那盏灯回答的是「灯怎么亮」，期末要回答的是「什么时候亮、亮多久、不亮之后靠什么把人留在清醒状态」。</p>
+    <p>方案把唤醒拆成五级阶梯，每级只解决一件事，上一级达成才进入下一级；某一级被拖延时由下一级接手，而不是回到原点重来。这样即使某一环失效（比如视频没播、手机被拿走），流程仍会向 T0 收敛。</p>
+    <table class="log">
+      <thead>
+        <tr><th>距 T0</th><th>阶段</th><th>手段</th><th>进入下一级的判定</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>10:00</td>
+          <td>光唤醒</td>
+          <td>光源由 0 渐变至上限、低频慢闪，全程静音。</td>
+          <td>检测到体动或睁眼，或时长耗尽自动推进。</td>
+        </tr>
+        <tr>
+          <td>08:30</td>
+          <td>内容唤醒</td>
+          <td>关闭光源，播放当日兴趣视频，静音加字幕，屏幕常亮并前台锁定。</td>
+          <td>连续注视屏幕超过设定时长。</td>
+        </tr>
+        <tr>
+          <td>02:00</td>
+          <td>锁定与静止检测</td>
+          <td>暂停视频，系统级锁定娱乐功能；检测到持续躺卧则间歇震动（震 0.8 s、停 2 s）。</td>
+          <td>躺卧状态持续，转入动作校验。</td>
+        </tr>
+        <tr>
+          <td>01:00</td>
+          <td>动作校验</td>
+          <td>停止震动，要求站立 3 s 或完成深蹲 3 次，阈值高于静止检测。</td>
+          <td>姿态关键点连续满足标准动作。</td>
+        </tr>
+        <tr>
+          <td>00:00</td>
+          <td>解锁与打卡</td>
+          <td>统一解锁，写入当日打卡记录并结算晨光币。</td>
+          <td>到点即执行，提前通过也不提前解锁。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="project">
+      <p class="label">Project / 期末目标</p>
+      <h3>时序阶梯光唤醒器</h3>
+      <dl class="specs">
+        <div><dt>问题</dt><dd>闹钟只会响，人闭着眼按掉继续睡；而在宿舍里，任何以声音为手段的方案都会影响他人。</dd></div>
+        <div><dt>用户</dt><dd>宿舍场景下的使用者本人：缺起床动机，且不能以声音唤醒（需求来自第 8 讲的访谈）。</dd></div>
+        <div><dt>团队</dt><dd>个人项目，独立完成设计与开发。</dd></div>
+        <div><dt>主控</dt><dd>电脑端 Rust 程序：tokio 负责计时与状态机，axum 提供局域网 WebSocket，egui 作配置面板，MediaPipe 做人体姿态识别。</dd></div>
+        <div><dt>受控端</dt><dd>手机：手电筒渐变、视频播放、间歇震动、屏幕固定；先以浏览器网页做原型，稳定后封装为安卓壳应用。</dd></div>
+        <div><dt>光源</dt><dd>优先使用手机手电筒；iPhone 无法由网页控制手电时降级到中期「律动流光」灯带，亮度上限沿用 150/255。</dd></div>
+        <div><dt>激励</dt><dd>按阶段发放晨光币（见光、抬头、不逃离、完成动作、准时解锁），用以养成宠物；断签只重置连击，不扣币、不死亡。</dd></div>
+        <div><dt>约束</dt><dd>全程静音、视频强制字幕、震动间歇且可整体关闭、亮度设上限；提供安静模式总开关。</dd></div>
+        <div><dt>隐私</dt><dd>摄像头仅在唤醒时段开启，姿态推理在本地完成，不录像、不上传。</dd></div>
+        <div><dt>进度</dt><dd>需求、时间轴与失败分支已完成（第 8 讲）；主控骨架与手机端原型的联调为本学期剩余阶段的主要工作。</dd></div>
+      </dl>
+    </div>
+
+    <h3 style="margin:32px 0 10px;font-size:19px">接下来要解决的三件事</h3>
+    <ul class="plain">
+      <li><b>跨设备的时序一致性。</b>电脑主控与手机受控端存在网络延迟，若各段以本地计时推进，累计误差会让 T0 偏移；方案是主控下发绝对时间戳，受控端只做本地插值。</li>
+      <li><b>锁定能力的边界。</b>网页端无法真正阻止用户切走，只能记录逃离并在回前台时拉回；真正的系统级锁定要等安卓壳应用接入屏幕固定与无障碍权限。</li>
+      <li><b>识别的鲁棒性。</b>夜间逆光、被子遮挡、只露半个身子都会影响关键点检测；目前以「多帧连续通过」替代单帧判定，并要求动作幅度超过阈值。</li>
+    </ul>
+    <p class="more"><a href="https://gitee.com/Xdan-dan/2023112515-xiongdan/tree/master/作业8-设计思维">设计依据：第 8 讲设计思维 →</a></p>
+  </section>
+
+  <footer>
+    <span>熊聃 · 软件工程 2023 级 · 从代码到实物</span>
+    <span><a href="mailto:3440143774@qq.com">3440143774@qq.com</a></span>
+  </footer>
+
+</main>
+
+</body>
+</html>

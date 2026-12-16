@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB 设计 · 李福星的创客日志</title>
+<meta name="description" content="从原理图到 Gerber：嘉立创 EDA 画板流程、布局布线原则、DRC 检查与打样参数，以及第一块自制 PCB 的调试记录。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LBJ</span>
+      <span class="brand-text"><b>从代码到实物</b><span>HTMLLog / 李福星</span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于我</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="resources.html">资料</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="page">
+
+  <p class="eyebrow">Log 07 / PCB 设计</p>
+  <h1>PCB 设计：把电路从「飞线」变成「产品」</h1>
+  <p class="lede">
+    洞洞板上的作品永远带着「实验品」的气质：线是飞的、板子是剪的、碰一下就可能断。
+    PCB 设计要解决的是另一类问题——<strong>让同一块电路可以被复制、被装配、被折叠进一个外壳里。</strong>
+  </p>
+
+  <div class="meta-row">
+    <span><b>工具</b> 嘉立创 EDA（专业版）</span>
+    <span><b>层数</b> 2 层 · 1.6 mm · FR4</span>
+    <span><b>打样</b> 5 片 · 约 ¥5 起（含基础工艺优惠）</span>
+  </div>
+
+  <h2>01 全流程：六个阶段</h2>
+  <ol class="steps">
+    <li><b>需求与选型</b>确定主控、传感器、接口，列出网络连接关系（谁和谁相连）。
+      这一步偷懒，后面布线会还回来。</li>
+    <li><b>原理图</b>用符号画出电气连接，每个元件必须有封装（Footprint），
+      否则「转 PCB」时会报「未分配封装」。</li>
+    <li><b>布局</b>先放连接器与按键（受结构限制的位置），再放主控，最后放阻容。
+      布局决定了 70% 的布线难度。</li>
+    <li><b>布线</b>先走电源与地，再走关键信号（时钟、差分、I²C），最后走普通的低速信号。</li>
+    <li><b>检查</b>DRC（设计规则检查）+ 人工核对：丝印是否压焊盘、封装方向是否正确、过孔是否落在焊盘上。</li>
+    <li><b>导出与打样</b>导出 Gerber + 钻孔文件，压缩上传；下单时确认层数、板厚、表面处理。</li>
+  </ol>
+
+  <h2>02 工具选择</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>软件</th><th>特点</th><th>适合</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>嘉立创 EDA</td><td>国产、在线、元件库直连商城与打样，中文界面</td><td>课程作业、快速打样</td></tr>
+        <tr><td>KiCad</td><td>开源免费、跨平台、生态成熟、脚本能力强</td><td>想长期深入、需要版本管理</td></tr>
+        <tr><td>Altium Designer</td><td>工业级、功能全面、规则体系完善</td><td>企业项目，学习成本高</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    我选嘉立创 EDA 的原因很直接：<strong>元件库和打样是一条链</strong>。
+    选完元件直接看到库存和价格，画完一键下单，对第一次画板的人来说少了很多「封装找不到」的折磨。
+  </p>
+
+  <h2>03 布局的几条原则</h2>
+  <ul class="plain">
+    <li><strong>先定「不能动」的：</strong>USB 接口、按键、屏幕开窗的位置由外壳决定，先锁死，其他元件围着它们排。</li>
+    <li><strong>电源靠边、靠近入口：</strong>稳压电路紧挨着电源输入，减少大电流走线长度与压降。</li>
+    <li><strong>去耦电容贴着芯片电源脚：</strong>0.1 µF 越近越好（1–2 mm），回路面积越小抗干扰越好。</li>
+    <li><strong>晶振远离走线与板边：</strong>下面不要走线，周围留出禁布区。</li>
+    <li><strong>接口朝向一致：</strong>所有对外接口放在同侧或相邻边，装配时线束才不会打架。</li>
+    <li><strong>留测试点：</strong>VCC、GND、关键信号各留一个焊盘，调试时表笔有地方放。</li>
+  </ul>
+
+  <h2>04 布线规则（我用的参数）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>项目</th><th>取值</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>信号线宽</td><td>0.25 mm</td><td>普通低速信号，工艺稳定不挑厂</td></tr>
+        <tr><td>电源线宽</td><td>0.5–0.8 mm</td><td>按电流估算，1 A 以上再考虑铺铜</td></tr>
+        <tr><td>线间距</td><td>≥ 0.2 mm</td><td>常规工艺最小 6 mil，留余量更保险</td></tr>
+        <tr><td>过孔</td><td>0.3 / 0.6 mm（孔径/焊盘）</td><td>信号孔；电源孔用 0.4 / 0.8 mm</td></tr>
+        <tr><td>焊盘孔径</td><td>标称 + 0.2 mm</td><td>M3 螺丝孔 3.2 mm，排针 1.0 mm</td></tr>
+        <tr><td>铺铜</td><td>双层 GND，网格/实心</td><td>提高抗干扰，也减少蚀刻量</td></tr>
+        <tr><td>丝印</td><td>线宽 0.15 mm，字高 ≥ 1 mm</td><td>不要压在焊盘上，装配后仍可读</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>05 打样参数</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>参数</th><th>我的选择</th><th>备注</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>板材 / 层数</td><td>FR4 / 2 层</td><td>双面板足够，成本最低</td></tr>
+        <tr><td>尺寸</td><td>按外壳内腔留 0.5 mm 单边余量</td><td>板边不平整，别做「刚好」</td></tr>
+        <tr><td>板厚</td><td>1.6 mm</td><td>标准值，结构强度够</td></tr>
+        <tr><td>铜厚</td><td>1 oz</td><td>常规</td></tr>
+        <tr><td>阻焊 / 丝印</td><td>绿色 / 白色</td><td>绿色最便宜也最容易看线路</td></tr>
+        <tr><td>表面处理</td><td>喷锡（有铅/无铅）</td><td>好焊、便宜；沉金更平整但贵</td></tr>
+        <tr><td>数量</td><td>5 片</td><td>打样起步量，够焊坏两块</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>06 我的第一块板</h2>
+  <figure>
+    <div class="shot"><span>待替换：PCB 布局布线截图（html/assets/pcb-01.png）</span></div>
+    <figcaption>布局：USB 与按键按外壳定位放在左侧，主控居中，传感器通过排针座上抬，避免被外壳遮挡。</figcaption>
+  </figure>
+
+  <figure>
+    <div class="shot"><span>待替换：打样回来的实物照（html/assets/pcb-02.jpg）</span></div>
+    <figcaption>实物：板子到手第一件事不是焊，而是用万用表测 VCC 与 GND 是否短路。</figcaption>
+  </figure>
+
+  <h2>07 调试顺序</h2>
+  <ol class="steps">
+    <li><b>不通电测通断</b>万用表通断档：VCC–GND 不能响；每个网络的起止点要响。</li>
+    <li><b>先焊电源部分</b>只焊稳压与滤波，上电测输出电压是否准确，再往下焊。</li>
+    <li><b>分段上电</b>每焊一个模块测一次，出问题能立刻定位到刚焊的那一块。</li>
+    <li><b>最后插主控</b>确认 3.3 V 正常后再插 ESP32，避免一次烧掉整块板。</li>
+  </ol>
+
+  <h2>08 踩过的坑</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>现象</th><th>原因</th><th>教训</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>元件封装比实物大一圈，装不进去</td><td>选封装时按「大概」挑的</td><td>封装一定要对着实物尺寸或手册核对，尤其是连接器</td></tr>
+        <tr><td>DRC 报了几十个错误，改到崩溃</td><td>规则一开始就设得太严</td><td>先按厂家能力设「可制造」的规则，再逐步收紧</td></tr>
+        <tr><td>丝印压在焊盘上，焊完字看不清</td><td>布局时没检查丝印层</td><td>出图前单独打开丝印层看一眼</td></tr>
+        <tr><td>板子装不进外壳</td><td>忘了算板边公差与螺丝柱位置</td><td>外壳与 PCB 用同一套坐标基准，先定螺丝孔再画板框</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p><strong>感受：</strong>画板最像「提前把所有错误都犯一遍」——在屏幕上犯错不要钱，
+    在板子上犯错要等一周。所以 DRC 和多看两眼，是这门课里性价比最高的两个动作。</p>
+  </div>
+
+  <div class="todo">
+    <strong>TODO / 待补充</strong>
+    <ul>
+      <li>替换布线截图与实物照片</li>
+      <li>把 Gerber 压缩包或工程文件放进仓库（如 <code>assets/pcb/</code>），方便复现</li>
+      <li>补上打样订单截图与实际花费</li>
+    </ul>
+  </div>
+
+  <nav class="pager">
+    <a href="midterm.html"><span>← PREV</span>中期创客项目</a>
+    <a class="next" href="design.html"><span>NEXT →</span>设计思维</a>
+  </nav>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="fname">李福星 · 从代码到实物 HTMLLog</p>
+      <p class="mono">SWJTU / 2026 级 集成电路科学与工程 02 班</p>
+    </div>
+    <div>
+      <p><a href="https://gitee.com/libujin/homework" target="_blank" rel="noopener">Gitee 仓库</a> ·
+         <a href="resources.html">学习资料</a> ·
+         <a href="index.html">返回首页</a></p>
+      <p class="mono">BUILT WITH HTML · CSS · GIT</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

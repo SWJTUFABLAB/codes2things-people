@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>乔鹏博 · 从代码到实物｜HTMLLog</title>
+<link rel="stylesheet" href="log.css">
+<header>
+ <a class="logo" href="./index.html">HTML<b>LOG</b></a>
+ <nav><a href="#course">课程作业</a><button data-page="mid">中期项目</button><a href="final/index.html">期末创新项目</a><button data-page="me">关于我</button></nav>
+</header>
+<section class="cover">
+ <div class="hero">
+  <div class="copy">
+   <b class="tag">中期创客项目</b>
+   <h1>想<span>你</span>信箱</h1>
+   <p>用手遮住光，盒子里就会冒出一颗心。</p>
+   <button class="cta" data-page="mid">查看制作过程　↗</button>
+  </div>
+  <canvas width="1440" height="1050" role="img" aria-label="想你信箱概念插画，爱心从盖板开口升起"></canvas>
+ </div>
+</section>
+<a class="final-link" href="final/index.html"><strong>期末创新项目</strong><span>项目记录　↗</span></a>
+<main id="course">
+ <div class="heading"><h2>课程作业 <em>× 8</em></h2><button class="author" data-page="me">乔鹏博 · 软件工程 ↗</button></div>
+ <div id="lessons"></div>
+</main>
+<footer><span>从代码到实物 · 2026 秋</span><a href="https://gitee.com/heavens10086/3-dprint">Gitee ↗</a></footer>
+<dialog aria-labelledby="title"><div class="bar"><b id="category"></b><button aria-label="关闭" onclick="this.closest('dialog').close()">×</button></div><article></article></dialog>
+<template id="mid">
+ <h2 id="title">想你信箱</h2>
+ <b>乔鹏博、黄瑀</b>
+ <p>我们想把一句“想你”做成一个小动作。手挡住光敏电阻，舵机就把爱心举起来。手移开后，它再停留 3 秒才收回。按键也能触发同一个动作。</p>
+ <h3>01　把爱心藏进盒子</h3>
+ <p>盒体、盖板和爱心分开打印。盒体外尺寸 70 × 55 × 45 mm，壁厚 2 mm。盖板留出 60 × 14 mm 的摆动口，旁边的 6 mm 圆孔装光敏电阻。</p>
+ <p>盒底朝下，盖板翻过来让平面贴着打印板，爱心平放。装舵盘前先让舵机回到起点，试好爱心的摆动范围，再把底部圆片固定到舵盘上。</p>
+ <div id="assembly"></div>
+ <h3>02　接线与校准</h3>
+ <p>LOLIN S2 Mini 的 IO3 读光敏电阻和 10 kΩ 电阻的分压，IO7 接按键，IO5 控制 9 g 舵机。接通电源后的前 3 秒保持光敏电阻无遮挡，程序取 120 次读数的平均值作为基准。</p>
+ <div id="wiring"></div>
+ <h3>03　让爱心稳稳停住</h3>
+ <p>手影掠过时，光照读数容易在临界值附近来回波动。低于基准的 50% 才算遮住，高于 70% 才算松开。一直遮住，爱心就一直停在外面。</p>
+ <pre>darkThreshold = lightValue * 50 / 100;
+releaseThreshold = lightValue * 70 / 100;
+
+if (showing &amp;&amp; !covered &amp;&amp; now - lastActivity &gt;= HOLD_MS) {
+  showing = false;
+  target = CLOSED_ANGLE;
+}</pre>
+ <h3>04　打印件与舵机测试</h3>
+ <div id="test"></div>
+ <p>装配时最值得先试的是舵机转轴的位置。程序里写的是 0° 到 180°，爱心能否顺利穿过盖板，还取决于转轴与开口的距离。</p>
+ <div id="files"></div>
+</template>
+<template id="me">
+ <h2 id="title">乔鹏博</h2>
+ <p>我学软件工程，选这门课是因为对 3D 打印很好奇。开学时，我想做一只会自己动的奶龙。到了中期，我和黄瑀做了一只会举起爱心的信箱。</p>
+ <h3>学到中期</h3>
+ <p>第 5 次作业里，传感器的输出是串口里的一串数字。第 7 次作业里，舵机按固定节奏转动。把它们用在信箱里，就得想清楚两件事，手遮到什么程度才算触发，移开后爱心要停多久。</p>
+ <p>下次再做类似的东西，我会先看串口读数，再试舵机行程，最后才固定零件。这样更容易分清问题出在代码、接线，还是盒子里留的空间。</p>
+ <button class="tag" data-page="mid">想你信箱 ↗</button>
+</template>
+<script src="log.js"></script>
+</html>
+

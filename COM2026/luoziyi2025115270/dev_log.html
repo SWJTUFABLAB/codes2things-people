@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-S3 智能垃圾桶 开发日志</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #333;
+    line-height: 1.8;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: #fff;
+    padding: 50px 40px;
+    text-align: center;
+  }
+  .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+  .header p { font-size: 1.1em; opacity: 0.95; }
+  .header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    margin-top: 15px;
+  }
+  .content { padding: 40px; }
+
+  .section { margin-bottom: 50px; }
+  .section-title {
+    font-size: 1.4em;
+    color: #f5576c;
+    border-left: 5px solid #f5576c;
+    padding-left: 15px;
+    margin-bottom: 25px;
+    font-weight: 700;
+  }
+
+  .phase {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-left: 4px solid #667eea;
+  }
+  .phase-title {
+    font-size: 1.15em;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-title .num {
+    background: #667eea;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85em;
+    flex-shrink: 0;
+  }
+
+  .phase .problem {
+    background: #fff0f0;
+    border-left: 3px solid #ff4757;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 10px 0;
+  }
+  .phase .problem::before { content: "❌ 问题："; font-weight: 700; color: #ff4757; }
+  .phase .solution {
+    background: #f0fff4;
+    border-left: 3px solid #2ed573;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 10px 0;
+  }
+  .phase .solution::before { content: "✅ 解决："; font-weight: 700; color: #2ed573; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 0.95em;
+  }
+  th, td {
+    border: 1px solid #e0e0e0;
+    padding: 10px 14px;
+    text-align: left;
+  }
+  th { background: #667eea; color: #fff; }
+  tr:nth-child(even) { background: #f8f9ff; }
+  .warn { color: #ff4757; font-weight: 600; }
+  .ok { color: #2ed573; font-weight: 600; }
+
+  code {
+    background: #2d3436;
+    color: #ffeaa7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Menlo", monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #2d3436;
+    color: #dfe6e9;
+    padding: 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 0.88em;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    margin: 2px 4px 2px 0;
+    font-weight: 600;
+  }
+  .tag-red { background: #ffe0e0; color: #ff4757; }
+  .tag-green { background: #e0ffe8; color: #2ed573; }
+  .tag-blue { background: #e0ecff; color: #667eea; }
+  .tag-yellow { background: #fff3e0; color: #ff9f43; }
+
+  .hw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+  }
+  .hw-card {
+    background: #fff;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+  }
+  .hw-card .icon { font-size: 2em; margin-bottom: 8px; }
+  .hw-card .name { font-weight: 700; color: #333; }
+  .hw-card .spec { font-size: 0.85em; color: #888; margin-top: 4px; }
+
+  .summary-box {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 20px;
+  }
+  .summary-box h3 { color: #555; margin-bottom: 15px; }
+  .summary-box ul { padding-left: 20px; }
+  .summary-box li { margin-bottom: 8px; }
+
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #667eea;
+    border-radius: 2px;
+  }
+  .timeline-item { position: relative; margin-bottom: 25px; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    background: #f5576c;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #f5576c;
+  }
+  .timeline-item.ok::before { background: #2ed573; box-shadow: 0 0 0 2px #2ed573; }
+  .timeline-item h4 { color: #333; margin-bottom: 5px; }
+  .timeline-item p { color: #666; font-size: 0.92em; }
+
+  .footer {
+    background: #2d3436;
+    color: #b2bec3;
+    text-align: center;
+    padding: 25px;
+    font-size: 0.9em;
+  }
+  .footer strong { color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>🗑️ ESP32-S3 智能垃圾桶</h1>
+    <p>超声波自动开盖 · 开发过程完整记录</p>
+    <div class="badge">📅 2026-11-19 &nbsp;|&nbsp; 🔧 v4.0 最终版</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ============ 硬件清单 ============ -->
+    <div class="section">
+      <h2 class="section-title">📦 硬件清单</h2>
+      <div class="hw-grid">
+        <div class="hw-card">
+          <div class="icon">🔲</div>
+          <div class="name">ESP32-S3-N16R8</div>
+          <div class="spec">开发板 · WiFi/BLE · 16MB Flash</div>
+        </div>
+        <div class="hw-card">
+          <div class="icon">📡</div>
+          <div class="name">HC-SR04</div>
+          <div class="spec">超声波测距 · 2-400cm · 5V</div>
+        </div>
+        <div class="hw-card">
+          <div class="icon">🤖</div>
+          <div class="name">SG90 舵机</div>
+          <div class="spec">9g 迷你 · 50Hz PWM · 5V</div>
+        </div>
+        <div class="hw-card">
+          <div class="icon">🔋</div>
+          <div class="name">稳压电源</div>
+          <div class="spec">5V 输出 · 舵机单独供电</div>
+        </div>
+        <div class="hw-card">
+          <div class="icon">🔌</div>
+          <div class="name">电阻</div>
+          <div class="spec">1kΩ × 1, 2kΩ × 1（分压）</div>
+        </div>
+        <div class="hw-card">
+          <div class="icon">⚡</div>
+          <div class="name">电解电容</div>
+          <div class="spec">100μF × 1（退耦抗干扰）</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 接线图 ============ -->
+    <div class="section">
+      <h2 class="section-title">🔌 最终接线</h2>
+      <table>
+        <tr><th>元件引脚</th><th>接到 ESP32-S3</th><th>备注</th></tr>
+        <tr><td>HC-SR04 VCC</td><td>5V</td><td class="warn">别接6V电池！会烧！</td></tr>
+        <tr><td>HC-SR04 GND</td><td>GND</td><td>必须共地！</td></tr>
+        <tr><td>HC-SR04 Trig</td><td>GPIO4</td><td>干净IO</td></tr>
+        <tr><td>HC-SR04 Echo</td><td>1kΩ → 中间节点 → GPIO5</td><td rowspan="2">分压电路，1kΩ靠Echo / 2kΩ靠GND</td></tr>
+        <tr><td>中间节点 → GND</td><td>2kΩ</td></tr>
+        <tr><td>SG90 橙（信号）</td><td>GPIO21</td><td>避开PSRAM和strapping</td></tr>
+        <tr><td>SG90 红（电源）</td><td>稳压电源 5V</td><td>舵机电流大，单独供电</td></tr>
+        <tr><td>SG90 棕（地）</td><td>稳压电源GND + ESP32 GND</td><td class="warn">三路共地！</td></tr>
+        <tr><td>100μF电容</td><td>HC-SR04 VCC ↔ GND 之间</td><td class="ok">强烈建议，抗干扰</td></tr>
+      </table>
+    </div>
+
+    <!-- ============ 开发时间线 ============ -->
+    <div class="section">
+      <h2 class="section-title">🕐 开发时间线 & 踩坑记录</h2>
+      <div class="timeline">
+
+        <div class="timeline-item">
+          <h4>💡 初始需求</h4>
+          <p>ESP32-S3 智能垃圾桶：测距传感器检测手靠近 → 舵机开盖 → 2秒后自动关盖。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑1：GPIO6 被 PSRAM 占用</h4>
+          <p>ESP32-S3-N16R8 的 GPIO6~10 被硬件 SPI PSRAM 占用，软件无法控制。舵机接GPIO6 → 完全不动。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑2：GPIO2 是 strapping 引脚</h4>
+          <p>GPIO2 上电时决定启动模式，舵机内部上拉导致板子启动异常，反复重启。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4 class="ok">✅ 解决：舵机改接 GPIO21</h4>
+          <p>GPIO21 是干净的通用IO，避开了 PSRAM (6-10) 和 strapping (0,45,46)。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑3：HC-SR04 被 6V 电池烧坏</h4>
+          <p>用户用4节干电池(6V)直接给 HC-SR04 供电，超出标称 4.8-5.5V。30次测距仅11次成功(37%)，Echo永远0cm。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4 class="ok">✅ 解决：换传感器 + ESP32 5V 供电</h4>
+          <p>HC-SR04 VCC 改接 ESP32 的 5V 引脚（USB供电），电流仅15-20mA，完全够用。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑4：Echo 没分压 / 分压接反</h4>
+          <p>HC-SR04 Echo 输出 5V，ESP32 GPIO 是 3.3V，直接接可能烧GPIO。分压接法：<br><code>Echo→1kΩ→中间→GPIO5，中间→2kΩ→GND</code>。接反会导致 GPIO 只收到 1.67V，永远读不到 HIGH。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑5：没共地 (Common GND)</h4>
+          <p>ESP32 (USB供电) 和 HC-SR04 (电池供电) 两组电源负极未连 → Echo 无参考地，pulseIn 永远返回 0。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4 class="ok">✅ 解决：三路共地</h4>
+          <p>ESP32 GND + HC-SR04 GND + 稳压电源 GND（舵机地）三者物理连接在一起。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑6：舵机 PWM 干扰 HC-SR04</h4>
+          <p>舵机 50Hz PWM + 启动电流 500mA + 稳压电源纹波 → 直接淹没 HC-SR04 的微弱超声波回波。表现：偶尔读到85cm/0.02cm，大部分 -1cm。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4 class="ok">✅ 解决：测距时 detach 舵机 PWM</h4>
+          <p>测距前 <code>trashServo.detach()</code> 关掉 GPIO21 的 PWM → 测5次取有效平均 → 测完 <code>trashServo.attach()</code> 恢复。外加 100μF 电容退耦。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑7：关盖后立刻再靠近没反应</h4>
+          <p>v3.0 冷却期 1500ms 太长，用户连续扔垃圾时卡住。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4>❌ 坑8：开盖后手还在，2秒就关</h4>
+          <p>旧逻辑：开盖→不管手在不在→到点就关。手还在扔垃圾时盖子砸下来。</p>
+        </div>
+
+        <div class="timeline-item">
+          <h4 class="ok">✅ 解决：v4.0 智能关盖 + 短冷却</h4>
+          <p>冷却期缩到 500ms；关盖逻辑改成「手离开后才开始计时」，手一直停着就一直不关。</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ 代码版本演进 ============ -->
+    <div class="section">
+      <h2 class="section-title">📝 代码版本演进</h2>
+
+      <div class="phase">
+        <div class="phase-title"><span class="num">1</span> 极简手动 PWM 测试版</div>
+        <span class="tag tag-yellow">测试</span>
+        <span class="tag tag-blue">不用库</span>
+        <p>完全不用 ESP32Servo 库，纯软件手动发 50Hz PWM 脉冲。目的：彻底排除 Servo 库问题，直接验证 GPIO 能否驱动舵机。</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title"><span class="num">2</span> HC-SR04 纯测距测试版</div>
+        <span class="tag tag-yellow">测试</span>
+        <p>只接 HC-SR04，用 <code>pulseIn()</code> 读 Echo，串口打印距离。诊断每个环节：Trig 有没有发？Echo 有没有收？分压有没有接反？</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title"><span class="num">3</span> v1.0 完整版（有缺陷）</div>
+        <span class="tag tag-red">有缺陷</span>
+        <p>初版状态机：手靠近→开盖→固定2秒→关盖。问题：舵机干扰导致测距乱跳、关盖冷却期太长、手在就硬关。</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title"><span class="num">4</span> v2.0 抗干扰修复</div>
+        <span class="tag tag-green">稳定</span>
+        <p>🔧 关键修复：测距前 detach 舵机 PWM + 5次采样取有效值平均。乱跳率从 80% 降到 20%。</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title"><span class="num">5</span> v3.0 三重防抖</div>
+        <span class="tag tag-green">稳定</span>
+        <p>加了三重防抖：① 触发持续时间 ≥300ms ② 关盖冷却期 1.5秒 ③ 多次采样。但冷却期太长影响连续使用。</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title"><span class="num">6</span> v4.0 最终版 ✅</div>
+        <span class="tag tag-green">最终</span>
+        <p>🔧 三大修复：① 冷却期缩到 500ms ② 智能关盖（手离开才计时）③ 舵机方向反转。</p>
+      </div>
+
+    </div>
+
+    <!-- ============ 最终参数 ============ -->
+    <div class="section">
+      <h2 class="section-title">⚙️ 最终参数配置</h2>
+      <table>
+        <tr><th>参数</th><th>默认值</th><th>说明</th><th>调优方向</th></tr>
+        <tr><td><code>OPEN_ANGLE</code></td><td>0°</td><td>开盖角度</td><td>不够大→改 30/45</td></tr>
+        <tr><td><code>CLOSE_ANGLE</code></td><td>90°</td><td>关盖角度</td><td>反了→和 OPEN 对调</td></tr>
+        <tr><td><code>TRIGGER_DIST</code></td><td>25cm</td><td>触发距离</td><td>灵敏→30；不想误触→15</td></tr>
+        <tr><td><code>WAIT_TIME</code></td><td>2000ms</td><td>手离开后关盖等待</td><td>多留点时间→3000</td></tr>
+        <tr><td><code>MIN_TRIG_HOLD</code></td><td>200ms</td><td>触发防抖持续时间</td><td>还误触→300-500</td></tr>
+        <tr><td><code>COOLDOWN_TIME</code></td><td>500ms</td><td>关盖后冷却期</td><td>连续用→300</td></tr>
+        <tr><td><code>SAMPLE_COUNT</code></td><td>5</td><td>每次测距采样次数</td><td>更稳→7</td></tr>
+      </table>
+    </div>
+
+    <!-- ============ 最终代码 ============ -->
+    <div class="section">
+      <h2 class="section-title">💻 最终核心代码片段</h2>
+
+      <p><strong>智能关盖逻辑</strong>（v4.0 最大改进）：</p>
+      <pre><code>// 开着的时候：
+if (dist > 0 && dist <= TRIGGER_DIST) {
+  // 手还在！重置离开计时 → 保持开着
+  handLeftAt = 0;
+} else {
+  // 手离开了 → 开始计时
+  if (handLeftAt == 0) handLeftAt = now;
+  // 离开够久才关
+  if (now - handLeftAt >= WAIT_TIME) closeLid();
+}</code></pre>
+
+      <p><strong>抗干扰测距</strong>（v2.0 加的，一直保留）：</p>
+      <pre><code>float measureDistanceRobust() {
+  trashServo.detach();              // ① 先关舵机PWM！
+  // ② 测5次，只留2-400cm有效值
+  for (int i=0; i<5; i++) { ... }
+  trashServo.attach(SERVO_PIN, 500, 2500); // ③ 立刻恢复
+  return 有效值平均;
+}</code></pre>
+    </div>
+
+    <!-- ============ 经验总结 ============ -->
+    <div class="summary-box">
+      <h3>📚 经验总结</h3>
+      <ul>
+        <li><strong>ESP32-S3 引脚分配</strong>：GPIO6-10 被 PSRAM 占用不能用；GPIO0/45/46 是 strapping 上电不能拉低；选 GPIO1/3/4/5/21/47 安全。</li>
+        <li><strong>三路共地是铁律</strong>：任何时候 ESP32 GND、传感器 GND、外部电源 GND 必须物理连在一起，否则通信全废。</li>
+        <li><strong>HC-SR04 安全电压</strong>：只能 4.8-5.5V，4节干电池(6V)直接烧。长期稳定供电请用 ESP32 的 5V 引脚。</li>
+        <li><strong>舵机单独供电</strong>：舵机启动电流 300-500mA，ESP32 板载 LDO 扛不住会重启，必须外部稳压电源。</li>
+        <li><strong>舵机 PWM 干扰</strong>：舵机 50Hz PWM 会在电源/地线产生纹波，干掉 HC-SR04 微弱回波。测距时 detach 舵机 PWM + 100μF 退耦电容是标配。</li>
+        <li><strong>Echo 必须分压</strong>：HC-SR04 输出 5V → ESP32 GPIO 只能 3.3V。1kΩ 靠 Echo + 2kΩ 靠 GND，接反无效。</li>
+        <li><strong>Arduino IDE 设置</strong>：ESP32-S3 必须 USB CDC On Boot = Enabled 才能看到串口输出；Upload Speed 115200 最稳。</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <strong>ESP32-S3 智能垃圾桶 · 开发日志</strong><br>
+    v4.0 最终版 · 2026-11-19 · 踩坑无数，最终成型 🎉
+  </div>
+
+</div>
+</body>
+</html>

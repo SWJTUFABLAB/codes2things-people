@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>嵌入式计算 | 赵辉的创客日志</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-header">
+    <a class="back" href="index.html">← 主页</a>
+    <h1>6. 嵌入式计算</h1>
+</div>
+
+<div class="page-content">
+
+    <h2>🎛️ 什么是嵌入式？</h2>
+    <p>
+        "嵌入式系统"就是那种你天天在用但看不见的小电脑——
+        手机、智能手表、路由器、洗衣机、微波炉里都有。
+        它们和普通电脑不一样，是<strong>专门做一件事</strong>的，而且体积小、省电。
+    </p>
+
+    <div class="figure">
+        <img src="images/esp32_wiring.jpg" alt="ESP32 mini 接线图">
+        <figcaption>ESP32 mini 就是一款小巧的嵌入式开发板</figcaption>
+    </div>
+
+    <h2>🧰 我用的平台：ESP32 mini + PlatformIO</h2>
+    <p>
+        <strong>ESP32</strong> 是乐鑫（Espressif）出的芯片，自带 WiFi 和蓝牙，价格只要几块钱，
+        是创客圈最火的嵌入式平台。<strong>ESP32 mini</strong> 是简化版，25×51mm 特别小巧，
+        非常适合做小项目。
+    </p>
+    <p>
+        开发工具我用的是 <strong>PlatformIO</strong>——一个 VS Code 的插件，
+        比 Arduino IDE 强大太多：多库管理、自动依赖、串口监视器……强烈推荐！
+    </p>
+
+    <h2>🎯 练习项目：蓝牙遥控小车</h2>
+    <p>
+        课程中期练手项目是做一辆<strong>手机蓝牙遥控的小车</strong>。
+        需要准备：
+    </p>
+    <table>
+        <thead>
+            <tr><th>组件</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>ESP32 mini</td><td>主控，负责接蓝牙指令 + 控制电机</td></tr>
+            <tr><td>TB6612 电机驱动</td><td>驱动 L298N 的升级版，体积更小</td></tr>
+            <tr><td>TT 马达 × 2</td><td>带减速箱的直流马达</td></tr>
+            <tr><td>亚克力底板 + 轮子 × 4</td><td>淘宝 15 块钱一套</td></tr>
+            <tr><td>18650 电池 × 2</td><td>串联 7.4V 给马达供电</td></tr>
+        </tbody>
+    </table>
+
+    <h3>核心代码（电机控制 + 蓝牙）</h3>
+    <pre><code>#include &lt;BluetoothSerial.h&gt;
+
+BluetoothSerial SerialBT;
+
+#define AIN1 4    // 左电机 A
+#define AIN2 5
+#define BIN1 16   // 右电机 B
+#define BIN2 17
+#define PWMA 14
+#define PWMB 15
+
+void setMotors(int l, int r) {
+    // l, r 范围 -255 到 255
+    if (l >= 0) { digitalWrite(AIN1, HIGH); digitalWrite(AIN2, LOW); ledcWrite(0, l); }
+    else        { digitalWrite(AIN1, LOW);  digitalWrite(AIN2, HIGH); ledcWrite(0, -l); }
+    if (r >= 0) { digitalWrite(BIN1, HIGH); digitalWrite(BIN2, LOW); ledcWrite(1, r); }
+    else        { digitalWrite(BIN1, LOW);  digitalWrite(BIN2, HIGH); ledcWrite(1, -r); }
+}
+
+void setup() {
+    Serial.begin(115200);
+    SerialBT.begin("Car-Remote");  // 蓝牙设备名
+    Serial.println("蓝牙已开启，等待连接...");
+}
+
+void loop() {
+    if (SerialBT.available()) {
+        char cmd = SerialBT.read();
+        switch (cmd) {
+            case 'F': setMotors(200, 200); break;  // 前进
+            case 'B': setMotors(-200, -200); break; // 后退
+            case 'L': setMotors(0, 200); break;    // 左转
+            case 'R': setMotors(200, 0); break;    // 右转
+            case 'S': setMotors(0, 0); break;      // 停
+        }
+    }
+    delay(20);
+}</code></pre>
+
+    <h2>📱 手机端 APP</h2>
+    <p>
+        用<strong>蓝牙串口调试助手</strong>APP 就行——连上 ESP32 的蓝牙，
+        分别发送 F/B/L/R/S 五个字符控制小车方向。想要界面好看一点，也可以用 Blynk 做可视化界面。
+    </p>
+
+    <h2>✅ 我的收获</h2>
+    <ul>
+        <li>搞清楚了<strong>PWM（脉宽调制）</strong>——控制电机速度和 LED 亮度的原理</li>
+        <li>学会了<strong>I²C</strong> 和 <strong>SPI</strong> 两种常见的传感器通信协议</li>
+        <li>理解了"嵌入式"和"写普通代码"最大的区别：<strong>硬件也是程序的一部分</strong>——
+        一个引脚接错代码再对也没用</li>
+    </ul>
+
+</div>
+
+<div class="footer">
+    <p>← <a href="4.html">上一页：电子焊接</a> | <a href="6.html">下一页：中期项目 →</a></p>
+</div>
+
+</body>
+</html>

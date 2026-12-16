@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="原理图 → 布线 → 打样">
+<meta name="author" content="孙启涵">
+<title>10：PCB 设计 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="9.html">← 上一条：9：中期创客项目</a><a class="pn next" href="11.html">下一条：11：半导体制造工艺讲座和企业参观 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>10 PCB 设计</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>10：PCB 设计</h1>
+      <p class="sub">原理图 → 布线 → 打样</p>
+      <ul class="meta"><li><b>日期</b>待补充</li><li><b>关键词</b>KiCad / DRC / Gerber</li></ul>
+    </header>
+    <div data-toc></div>
+
+<div class="callout warn"><span class="t">本节状态：待补充</span>
+<p>中期项目的<strong>原理图已经画到 V2</strong>（模块划分与自查见<a href="9.html">第 9 章</a>）；
+<strong>PCB 布局布线、打样、焊接调试尚未开始</strong>。下面先整理设计规则与流程，动手后替换成真实记录。</p></div>
+
+<h2>本节要交付什么</h2>
+<ul>
+  <li>一张能通过 DRC 的原理图 + PCB（Gerber 文件）；</li>
+  <li>布局/布线截图，能说明"为什么这样摆"；</li>
+  <li>打样回来的实板照片 + 上电测试记录。</li>
+</ul>
+
+<h2>从原理图到实物：流程</h2>
+<ol class="steps">
+  <li><h4>原理图（Schematic）</h4><p>先画功能块，再画连线。每个网络都命名（<code>PUMP_EN</code>、<code>I2C_SCL</code>），
+  不要留 <code>NetC1_1</code> 这种自动名 —— 布线时你会找不到自己在接什么。</p></li>
+  <li><h4>选封装</h4><p>封装错了，板子回来就是废的。电阻电容优先 0805（手焊友好），
+  排针间距 2.54 mm，模块接口用排母而不是直接焊线。</p></li>
+  <li><h4>布局</h4><p>先放"位置被机械结构决定"的器件：接插件、屏幕排针、按键。
+  再放主控，最后放阻容。去耦电容必须紧贴芯片电源脚。</p></li>
+  <li><h4>布线</h4><p>先走电源和地，再走高速/敏感信号（DS18B20 单总线、软件 I²C），最后走普通 IO。</p></li>
+  <li><h4>DRC + Gerber</h4><p>DRC 全绿再导出；Gerber 用 Gerber Viewer 反查一遍，确认层和钻孔没漏。</p></li>
+  <li><h4>打样与验证</h4><p>板子到手先目检、量电源对地电阻，再上电、再烧程序。</p></li>
+</ol>
+
+<h2>这块板子会遇到的特殊问题</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>问题</th><th>为什么</th><th>怎么做</th></tr></thead>
+<tbody>
+<tr><td>220 V 与低压共存</td><td>继电器触点侧要接市电</td><td>强弱电分区，爬电距离 ≥ 3 mm（加强绝缘建议 6 mm），开槽隔离，外壳接地</td></tr>
+<tr><td>继电器线圈干扰</td><td>吸合瞬间反向电动势会打 MCU</td><td>线圈两端加续流二极管，触点侧加 RC 吸收</td></tr>
+<tr><td>5 V 与 3.3 V 混用</td><td>传感器模块多为 5 V，MCU 是 3.3 V</td><td>模拟输出不超过 3.3 V，必要时电阻分压；电平不匹配处加电平转换</td></tr>
+<tr><td>大电流路径</td><td>水泵启动电流可能是额定的 2～3 倍</td><td>电源线加宽（≥ 1 mm），GND 铺铜，电源入口加大电容</td></tr>
+<tr><td>JTAG 引脚被占用</td><td>PA15/PB3/PB4 给了屏幕和 I²C</td><td>板上保留 SWD 的四根测试点，不要只留 JTAG 座</td></tr>
+<tr><td>去耦不足</td><td>长走线 + 数字开关噪声</td><td>每个电源脚一颗 0.1 µF，电源入口一颗 10 µF</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>常用设计规则（打样厂的通用能力）</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>项目</th><th>保守取值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>最小线宽</td><td>0.25 mm（信号）/ 0.5 mm（电源）</td><td>多数厂能做 0.15 mm，但没必要为难自己</td></tr>
+<tr><td>最小间距</td><td>0.2 mm</td><td>高压区另行加宽</td></tr>
+<tr><td>过孔</td><td>0.3 mm 钻孔 / 0.6 mm 外径</td><td>手焊不需要过多过孔</td></tr>
+<tr><td>焊盘环宽</td><td>≥ 0.15 mm</td><td>太窄容易在钻孔时破环</td></tr>
+<tr><td>丝印</td><td>≥ 0.15 mm 线宽、≥ 1 mm 字高</td><td>极性标记一定要印</td></tr>
+<tr><td>板厚 / 铜厚</td><td>1.6 mm / 1 oz</td><td>默认值，最便宜</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="todo-block">
+<span class="t">待补充的内容</span>
+<ul>
+  <li>原理图截图（分功能块标注）</li>
+  <li>PCB 布局/布线截图（2D + 3D 预览）</li>
+  <li>DRC 报告、Gerber 预览</li>
+  <li>打样回来的实板照片与上电测试记录</li>
+</ul>
+</div>
+
+<h2>反思（待补充）</h2>
+<p class="muted">待补。</p>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="9.html"><span class="d">← 上一条</span><span class="l">9：中期创客项目</span></a><a class="next" href="11.html"><span class="d">下一条 →</span><span class="l">11：半导体制造工艺讲座和企业参观</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6：嵌入式计算 — 从代码到实物：造你所想</title>
+<meta name="description" content="第六周：用 Arduino IDE 读取声音传感器模拟量，通过 PWM 控制 LED 亮度，记录上传失败与串口调试的过程。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">造</span>
+      <span class="brand-text">从代码到实物<small>谷志强 · 个人日志</small></span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a class="nav-text" href="index.html">目录</a>
+      <a class="nav-text" href="index.html#works">作品</a>
+      <a class="nav-text" href="0.html">简介</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <article class="article">
+    <header class="article-head">
+      <p class="crumbs"><a href="index.html">日志目录</a> / 第 6 周</p>
+      <h1>嵌入式计算</h1>
+      <div class="article-meta">
+        <span>第 6 周</span><span class="dot">·</span>
+        <span class="tag">Arduino IDE</span>
+        <span class="tag">PWM</span>
+        <span class="tag">串口监视器</span>
+      </div>
+    </header>
+
+    <dl class="facts">
+      <dt>日期</dt><dd>2026 年 10 月 21 日</dd>
+      <dt>要点</dt><dd>单片机最小系统、GPIO、中断与通信接口（UART / I2C / SPI）。</dd>
+      <dt>开发板</dt><dd>Arduino UNO 兼容板</dd>
+      <dt>开发环境</dt><dd>Arduino IDE 2.x</dd>
+      <dt>实验</dt><dd>读声音传感器模拟量，用 PWM 驱动 LED 随声音变化</dd>
+    </dl>
+
+    <div class="prose">
+      <h2>第一件事：把 Blink 跑起来</h2>
+      <p>装好 Arduino IDE，插上开发板，在“工具”里选对开发板和端口，上传自带示例 Blink。灯闪起来的时候我松了一口气——至少线没接反、驱动没装错。</p>
+      <p>为了避免拆坏第 5 周焊好的板子，这次在实验板上重新搭了一遍电路：咪头模块的模拟输出接 A0，LED 串一个电阻接 9 号脚。</p>
+
+      <h2>读声音，写亮度</h2>
+      <p><code>analogRead</code> 读进来的是 0–1023 的原始值，用 <code>map</code> 压到 0–255，再用 <code>analogWrite</code> 调亮度。代码如下：</p>
+      <div class="code">
+        <div class="code-head"><span>C++</span><span>sound_led.ino</span></div>
+<pre>const int MIC_PIN = A0;   // 咪头模块的模拟输出
+const int LED_PIN = 9;    // 支持 PWM 的引脚
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  int raw = analogRead(MIC_PIN);          // 0 ~ 1023
+  int level = constrain(map(raw, 220, 700, 0, 255), 0, 255);
+  analogWrite(LED_PIN, level);            // 亮度跟着声音变化
+  Serial.println(raw);                    // 串口绘图器里看波形
+  delay(20);
+}</pre>
+      </div>
+
+      <h2>上传失败的几个坑</h2>
+      <ul>
+        <li><code>avrdude: ser_open(): can't open "COM3"</code>：换 USB 口、装 CH340 驱动、关掉占用串口的程序，三件事做完才好。</li>
+        <li><strong>开发板选错</strong>：工具里选成 Nano 后一直上传失败，改回 UNO 才行。</li>
+        <li><strong>串口监视器乱码</strong>：波特率不一致，代码里 <code>Serial.begin(115200)</code>，监视器也要选 115200。</li>
+        <li><strong>改了代码但没上传</strong>：盯着板子看了十分钟，才想起来按上传键。</li>
+      </ul>
+
+      <h2>使用体会：串口打印是最便宜的示波器</h2>
+      <p>写单片机代码最不习惯的是：程序不在电脑里跑，而是在一块小板上跑。我看不到变量，只能靠 <code>Serial.println</code> 把值一行行送出来；串口绘图器那条曲线，比任何文字说明都直观。</p>
+      <p>还有一点是“软硬不分家”。程序出了问题，可能是代码写错，也可能是线接松、传感器方向不对。这周我学会先量电压再看代码，顺序反了会浪费很多时间。</p>
+
+      <h2>下一步</h2>
+      <p>现在的灯只会跟着声音的<strong>幅度</strong>变亮，还分不出音高。要真的跟着音调高低变化，得采一段波形做频率分析（FFT），这已经超出目前这个简单电路的能力了。我把这个想法记下来，看期末有没有机会试。</p>
+    </div>
+
+    <nav class="pager" aria-label="上一篇与下一篇">
+      <a class="prev" href="5.html">
+        <span class="pg-label">← 上一篇</span>
+        <span class="pg-title">5：电子焊接</span>
+      </a>
+      <a class="next" href="7.html">
+        <span class="pg-label">下一篇 →</span>
+        <span class="pg-title">7：中期创客项目</span>
+      </a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>从代码到实物：造你所想 · 个人日志</span>
+    <span>谷志强 · 软件工程 3 班 · 2026 秋</span>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

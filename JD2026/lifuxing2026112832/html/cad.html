@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 设计与 3D 打印 · 李福星的创客日志</title>
+<meta name="description" content="Fusion 360 参数化建模流程、Bambu Studio 切片参数、打印失败排查，以及我的第一个 3D 打印作品。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LBJ</span>
+      <span class="brand-text"><b>从代码到实物</b><span>HTMLLog / 李福星</span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于我</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="resources.html">资料</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="page">
+
+  <p class="eyebrow">Log 03 / 3D 设计与 3D 打印</p>
+  <h1>从想法到实物：3D 设计与 3D 打印</h1>
+  <p class="lede">
+    这是整门课里反馈最快的一节：上午画完的东西，下午就能拿在手上转一圈。
+    也正因为快，它让我第一次真切体会到——<strong>设计与制造之间，只隔着一层「公差」。</strong>
+  </p>
+
+  <div class="meta-row">
+    <span><b>工具</b> Fusion 360 · Bambu Studio</span>
+    <span><b>设备</b> Bambu Lab P1S</span>
+    <span><b>材料</b> PLA / PETG</span>
+    <span><b>耗时</b> 建模 2h + 打印 1.5h</span>
+  </div>
+
+  <h2>01 两种建模思路，先选对再动手</h2>
+  <p>
+    3D 建模不是一个软件的事，而是两套完全不同的思维方式。选错了，后面每一步都会别扭。
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>类型</th><th>代表软件</th><th>适合做什么</th><th>核心思路</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>参数化 / 实体建模</td>
+          <td>Fusion 360、SolidWorks、FreeCAD</td>
+          <td>零件、外壳、夹具、有配合关系的装配体</td>
+          <td>画草图 + 加约束，再拉伸/旋转/切除，尺寸随时可改</td>
+        </tr>
+        <tr>
+          <td>多边形建模</td>
+          <td>Blender、ZBrush、Rhino（曲面）</td>
+          <td>造型、角色、有机曲面、艺术化外观</td>
+          <td>推拉顶点与面，靠细分曲面获得形状，尺寸不精确</td>
+        </tr>
+        <tr>
+          <td>代码建模</td>
+          <td>OpenSCAD、CadQuery</td>
+          <td>参数化零件族、批量生成、可版本管理的模型</td>
+          <td>用变量和函数描述几何，改一个数字就换一个型号</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    我的选择是 Fusion 360：结构件几乎都是「有尺寸要求的长方体加加减减」，
+    参数化建模能保证孔距、壁厚、配合面是准确的，而且后期改尺寸不用重画。
+  </p>
+
+  <h2>02 建模流程：我的第一个零件</h2>
+  <ol class="steps">
+    <li><b>先量后画</b>拿卡尺量清楚要配合的东西：板厚 1.6 mm、螺丝孔 M3、元件最高处 12 mm。
+      这几个数字决定了整个零件的骨架，画错一个后面全废。</li>
+    <li><b>草图 + 全约束</b>在 XY 平面画底板轮廓，用尺寸标注和重合/相切约束把草图「锁死」（草图变成黑色而不是蓝色）。
+      全约束是后面能改参数的前提。</li>
+    <li><b>拉伸成体</b>底板拉伸 3 mm，侧壁用「抽壳」做出 2 mm 壁厚，比一层层画更稳。</li>
+    <li><b>开孔与倒角</b>用「孔」命令打 M3 通孔（直径 3.2 mm，留 0.2 mm 装配间隙），
+      外角加 R2 圆角，减少打印时的翘边与应力集中。</li>
+    <li><b>检查干涉</b>把电路板和元件当参照体放进去，用「干涉检查」确认没有穿模，再检查装配间隙。</li>
+    <li><b>导出 STL</b>导出为 STL（网格精度选「高」），注意单位是毫米，检查模型是否封闭（水密）。</li>
+  </ol>
+
+  <div class="callout">
+    <p><strong>血泪经验：</strong>第一次我忘了给螺丝孔留间隙，按 3.0 mm 精确打孔，结果打印出来螺丝根本拧不进去——
+    喷头挤出时材料会向外膨胀（俗称「象腿」与孔径收缩），实际孔径通常比模型小 0.1~0.2 mm。
+    现在我统一按「标称 + 0.2 mm」留余量。</p>
+  </div>
+
+  <h2>03 切片：把模型翻译成机器听得懂的话</h2>
+  <p>
+    STL 只是几何，切片软件负责决定喷头怎么走。下面是我目前用的两套参数，够应付大部分结构件：
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>参数</th><th>PLA（结构件）</th><th>PETG（耐温/承力件）</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>喷嘴温度</td><td>210 ℃</td><td>240 ℃</td><td>PLA 过高会拉丝，PETG 过低会分层</td></tr>
+        <tr><td>热床温度</td><td>60 ℃</td><td>80 ℃</td><td>PETG 需要更高附着</td></tr>
+        <tr><td>层高</td><td>0.20 mm</td><td>0.24 mm</td><td>0.2 是精度与速度的平衡点</td></tr>
+        <tr><td>墙层数</td><td>3 层</td><td>3 层</td><td>强度主要来自外壁，不是填充</td></tr>
+        <tr><td>填充</td><td>15% 螺旋/网格</td><td>20% 螺旋</td><td>受力件适当提高</td></tr>
+        <tr><td>支撑</td><td>树状支撑，仅接触热床</td><td>同上</td><td>树状省料、好拆</td></tr>
+        <tr><td>打印速度</td><td>150 mm/s</td><td>100 mm/s</td><td>PETG 慢一点更稳</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>几条实用的设计规则</h3>
+  <ul class="plain">
+    <li><strong>45° 法则：</strong>悬垂角度小于 45° 基本不用支撑；超过就要考虑改结构（加倒角、把悬空面转向）而不是硬加支撑。</li>
+    <li><strong>最小壁厚：</strong>0.4 mm 喷嘴下，壁厚至少 1.2 mm（3 条挤出线），否则薄壁会破。</li>
+    <li><strong>桥接：</strong>跨度 20 mm 以内的水平桥接一般能打出来，再长就会下垂，中间加一道加强筋。</li>
+    <li><strong>底面越大越容易翘边：</strong>大平板零件用 brim，或者把底角做成 R1 以上圆角。</li>
+    <li><strong>文字与细节：</strong>凸起文字比凹陷文字好打，字高至少 0.6 mm（3 层）。</li>
+  </ul>
+
+  <h2>04 作品</h2>
+
+  <figure>
+    <div class="shot"><span>待替换：作品正面照片（html/assets/print-01.jpg）</span></div>
+    <figcaption>作品一：为电路板做的外壳——抽壳壁厚 2 mm，四角 M3 沉头孔，侧边留 USB 开孔。</figcaption>
+  </figure>
+
+  <figure>
+    <div class="shot"><span>待替换：切片预览截图（html/assets/slice-01.png）</span></div>
+    <figcaption>作品二：Bambu Studio 切片预览。树状支撑只在悬空处生长，拆起来比普通支撑省事得多。</figcaption>
+  </figure>
+
+  <h2>05 打废过的那些件</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>现象</th><th>原因</th><th>怎么改的</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>首层不粘，整片被喷头带走</td><td>热床有油污 / 调平不准</td><td>酒精擦拭热床 + 重新自动调平，首层速度降到 30 mm/s</td></tr>
+        <tr><td>四角翘起，底面变香蕉形</td><td>大平面冷却收缩不均</td><td>加 brim、关闭前 3 层风扇、热床 60 ℃ 打完后缓冷</td></tr>
+        <tr><td>打印中途「炒面」</td><td>模型局部脱离 + 支撑倒塌</td><td>减小悬垂、降低该区域速度、加 z-hop</td></tr>
+        <tr><td>螺丝孔拧不进</td><td>孔径收缩 + 未留公差</td><td>孔径按标称 +0.2 mm，或改用自攻螺丝</td></tr>
+        <tr><td>层间容易掰断</td><td>温度偏低 / 层高过大</td><td>PLA 提到 210 ℃，层高从 0.28 降到 0.2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="todo">
+    <strong>TODO / 待补充</strong>
+    <ul>
+      <li>把两张占位图替换成自己拍的照片，文件名与 <code>src</code> 保持一致</li>
+      <li>补上模型源文件（.f3d）或 Thingiverse / 立创开源链接</li>
+    </ul>
+  </div>
+
+  <nav class="pager">
+    <a href="git.html"><span>← PREV</span>Git 与版本管理</a>
+    <a class="next" href="solder.html"><span>NEXT →</span>电子焊接</a>
+  </nav>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="fname">李福星 · 从代码到实物 HTMLLog</p>
+      <p class="mono">SWJTU / 2026 级 集成电路科学与工程 02 班</p>
+    </div>
+    <div>
+      <p><a href="https://gitee.com/libujin/homework" target="_blank" rel="noopener">Gitee 仓库</a> ·
+         <a href="resources.html">学习资料</a> ·
+         <a href="index.html">返回首页</a></p>
+      <p class="mono">BUILT WITH HTML · CSS · GIT</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

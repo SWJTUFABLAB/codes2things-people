@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3：3D设计 · 个人日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="home" href="index.html">「从代码到实物」个人日志</a>
+    <span class="who">陈峪弘</span>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <p class="crumb">
+    <a href="index.html">返回首页</a>
+<span>·</span>
+    <a href="2.html">上一条：2：Git项目管理</a>
+<span>·</span>
+    <a href="4.html">下一条：4：3D打印</a>
+  </p>
+  <h1><span class="n">3</span>3D设计</h1>
+  <p class="meta">可折叠阅读架 · 蜂窝镂空背板 + 一体式折叠脚</p>
+
+  <h2>日期</h2>
+  <p>2026 年 10 月</p>
+
+  <h2>这次做的是什么</h2>
+  <p>
+    一个可折叠的阅读架：背板做成六边形蜂窝镂空，中间是夹持手机或平板的卡槽，
+    两条支撑腿可以和背板一体打印、直接折出来使用。
+    工程文件是 <code>ReadingStand_70pct.3mf</code>，按原模型的 <strong>70% 缩放</strong>打印。
+  </p>
+  <p>
+    比起自己从零画一个方块，这次更有价值的是<strong>把它拆开来读懂</strong>：
+    为什么这里要镂空、为什么腿要这样折、为什么壁厚不能再薄。
+    这些判断标准，后面做旋涂机的结构件时全部用上了。
+  </p>
+
+  <h2>结构拆解</h2>
+
+  <h3>① 蜂窝镂空背板</h3>
+  <p>
+    背板原本可以做成一块实心平板，但设计成了正六边形阵列。这样做有三个原因：
+  </p>
+  <ul>
+    <li><strong>省料省时间</strong>：镂空把背板面积去掉了大半，打印时间和耗材直接下降；</li>
+    <li><strong>刚度不降反升</strong>：六边形单元互相支撑，等于在薄板上加了一圈加强筋，
+        抗弯比同样厚度的实心板更好；</li>
+    <li><strong>好看且能看见背面</strong>：放在桌上不挡视线，也不至于像一块塑料板。</li>
+  </ul>
+  <p class="note">
+    这里有个关键点：<strong>蜂窝的筋宽必须大于等于两倍喷嘴直径</strong>。
+    0.4 mm 喷嘴至少要有 0.8 mm 实心宽度，否则切片软件会把它当成一条单线，
+    打出来软塌塌、一掰就断。
+  </p>
+
+  <h3>② 一体式折叠脚</h3>
+  <p>
+    两条腿和背板是<strong>一次打印出来的</strong>，没有螺丝、没有铰链五金，
+    靠的是打印件之间的预留间隙（print-in-place）。折出来之后靠腿上的凸起卡在背板的槽里定位。
+  </p>
+  <p>
+    这种结构的成败全在间隙：太小会和背板粘死掰不开，太大会松垮垮立不住。
+    一般层高 0.2 mm 时，预留 <strong>0.2–0.3 mm</strong> 的间隙比较可靠。
+  </p>
+
+  <h3>③ 中间的卡槽与齿形托</h3>
+  <p>
+    中间开了一个方形缺口，下方是一排阶梯状的齿。书或平板放进去以后，
+    底边刚好卡在某一级齿上，可以选不同的倾角。这种「用几何形状代替活动部件」的做法，
+    在 3D 打印件里很常见——能不装就不装。
+  </p>
+
+  <h2>建模时真正要守的几条</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>项目</th><th>取值</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td>最小壁厚</td><td>≥ 0.8 mm（结构件 1.2–1.6 mm）</td>
+            <td>FDM 靠挤出线宽成型，薄于两倍喷嘴直径就只剩一条线</td></tr>
+        <tr><td>悬垂角度</td><td>≤ 45°</td><td>超过 45° 就必须加支撑，底面会变粗糙</td></tr>
+        <tr><td>铰链间隙</td><td>0.2–0.3 mm</td><td>小了粘死，大了松垮</td></tr>
+        <tr><td>孔径补偿</td><td>+0.15–0.2 mm</td><td>打印孔一律偏小，按名义尺寸画装不进去</td></tr>
+        <tr><td>圆角</td><td>内角 ≥ 1 mm</td><td>尖角处应力集中，受力时先裂这里</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>70% 缩放带来的问题</h2>
+  <p>
+    缩放是整体等比缩小的，<strong>但喷嘴的线宽不会跟着缩</strong>。原模型 1.2 mm 的壁缩到 70% 只剩 0.84 mm，
+    刚好卡在「两倍线宽」的边界上；原本 0.2 mm 的铰链间隙缩成 0.14 mm，几乎要粘死。
+  </p>
+  <p>
+    所以切片软件会做一次「线宽重算」：它宁愿把薄壁打成一条单线，也不会凭空变细喷嘴。
+    结果是尺寸对了，但强度下降了。<strong>缩放的代价不是尺寸，是壁厚余量。</strong>
+    这也是我后来做旋涂机结构件时，坚持不小于 1.2 mm 壁厚的原因。
+  </p>
+
+  <div class="gallery">
+    <figure>
+      <img src="assets/3d-print-01.jpg" alt="阅读架正面">
+      <figcaption>正面：蜂窝镂空背板、中间卡槽与齿形托、两条支撑腿</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/3d-print-02.jpg" alt="阅读架侧面">
+      <figcaption>侧面：腿部斜撑的角度与背板的倾角，折出后能自立</figcaption>
+    </figure>
+  </div>
+
+  <h2>收获</h2>
+  <ul>
+    <li><strong>设计的边界是工艺</strong>：再好看的结构，壁厚低于两倍线宽就打不出来。</li>
+    <li><strong>能一体就不装配</strong>：折叠脚省掉了铰链、螺丝和装配工时，代价只是 0.2 mm 的间隙控制。</li>
+    <li><strong>镂空不等于偷工减料</strong>：六边形阵列是「减轻重量同时提高刚度」的经典做法。</li>
+    <li><strong>缩放的坑在壁厚</strong>：70% 之后尺寸对了，但强度余量一起缩水了。</li>
+  </ul>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">3：3D设计</div>
+</footer>
+
+</body>
+</html>

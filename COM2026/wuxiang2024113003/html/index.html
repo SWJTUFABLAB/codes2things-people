@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高速公路特长隧道出口松懈效应试验 — 可视化精读</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #0d1b2a;
+    color: #e0e6ed;
+    min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+  /* 顶部标题 */
+  .header {
+    text-align: center;
+    padding: 30px 0 20px;
+    border-bottom: 2px solid #e87a1e;
+    margin-bottom: 30px;
+  }
+  .header h1 {
+    font-size: 28px;
+    color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: #8aa4be;
+  }
+  .header .meta {
+    font-size: 12px;
+    color: #5a7a9a;
+    margin-top: 6px;
+  }
+
+  /* 导航标签 */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: #152238;
+    border-radius: 8px;
+    padding: 4px;
+    overflow-x: auto;
+  }
+  .tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 16px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #8aa4be;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: #c0d4e8; background: #1a2d45; }
+  .tab.active {
+    background: linear-gradient(135deg, #1a6b6b, #145050);
+    color: #fff;
+    font-weight: bold;
+  }
+
+  /* 内容面板 */
+  .panel { display: none; animation: fadeIn 0.4s; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 卡片 */
+  .card {
+    background: #152238;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #1e3550;
+  }
+  .card h2 {
+    font-size: 20px;
+    color: #e87a1e;
+    margin-bottom: 16px;
+    padding-left: 12px;
+    border-left: 4px solid #e87a1e;
+  }
+  .card h3 {
+    font-size: 16px;
+    color: #5bc0be;
+    margin: 16px 0 10px;
+  }
+  .card p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #b0c4d8;
+    margin-bottom: 10px;
+  }
+
+  /* 问题-反常现象高亮 */
+  .paradox-box {
+    background: linear-gradient(135deg, #2a1a0a, #1a1520);
+    border: 1px solid #e87a1e;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .paradox-box .label {
+    font-size: 12px;
+    color: #e87a1e;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  .paradox-box .text {
+    font-size: 17px;
+    color: #ffd8a0;
+    line-height: 1.6;
+    font-weight: bold;
+  }
+
+  /* 隧道SVG容器 */
+  .tunnel-svg-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #0a1520;
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  /* 机制流程图 */
+  .mechanism-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 20px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .mech-node {
+    flex: 1;
+    min-width: 140px;
+    max-width: 200px;
+    background: #1a2d45;
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    position: relative;
+    border: 2px solid #2a4a6a;
+    transition: transform 0.3s;
+  }
+  .mech-node:hover { transform: translateY(-4px); }
+  .mech-node .icon { font-size: 28px; margin-bottom: 8px; }
+  .mech-node .title { font-size: 14px; color: #5bc0be; font-weight: bold; margin-bottom: 6px; }
+  .mech-node .desc { font-size: 11px; color: #8aa4be; line-height: 1.5; }
+  .mech-node.danger { border-color: #e87a1e; background: #2a1a0a; }
+  .mech-node.danger .title { color: #e87a1e; }
+  .mech-arrow {
+    display: flex;
+    align-items: center;
+    color: #e87a1e;
+    font-size: 24px;
+    padding: 0 4px;
+    min-width: 30px;
+    justify-content: center;
+  }
+
+  /* 数据图表 */
+  .chart-container {
+    width: 100%;
+    height: 380px;
+    background: #0a1520;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+
+  /* 数据高亮卡片 */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .stat-card {
+    background: #1a2d45;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    border-top: 3px solid #5bc0be;
+  }
+  .stat-card.danger { border-top-color: #e87a1e; }
+  .stat-card .value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #fff;
+    font-family: Arial;
+  }
+  .stat-card.danger .value { color: #ffb060; }
+  .stat-card .label {
+    font-size: 12px;
+    color: #8aa4be;
+    margin-top: 6px;
+  }
+
+  /* 结论列表 */
+  .conclusion-list { list-style: none; }
+  .conclusion-list li {
+    padding: 14px 16px 14px 50px;
+    margin-bottom: 10px;
+    background: #1a2d45;
+    border-radius: 8px;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #b0c4d8;
+    border-left: 3px solid #5bc0be;
+  }
+  .conclusion-list li .num {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 26px;
+    height: 26px;
+    background: #1a6b6b;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+  }
+  .conclusion-list li strong { color: #5bc0be; }
+
+  /* 双栏对比 */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 768px) { .compare-row { grid-template-columns: 1fr; } }
+  .compare-box {
+    padding: 16px;
+    border-radius: 8px;
+  }
+  .compare-box.h0 { background: #0a2a1a; border: 1px solid #2d8a55; }
+  .compare-box.h1 { background: #2a1a0a; border: 1px solid #e87a1e; }
+  .compare-box .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .compare-box.h0 .tag { background: #2d8a55; color: #fff; }
+  .compare-box.h1 .tag { background: #e87a1e; color: #fff; }
+  .compare-box p { font-size: 13px; margin-bottom: 6px; }
+
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: #4a6a8a;
+    font-size: 12px;
+    border-top: 1px solid #1e3550;
+    margin-top: 30px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 标题 -->
+  <div class="header">
+    <h1>高速公路特长隧道出口松懈效应试验</h1>
+    <div class="subtitle">Slack Effect Test at Exit of Extra-long Highway Tunnels</div>
+    <div class="meta">杨永正 · 杜志刚 · 余亮 · 麦晶 ｜ 交通运输工程学报 2025, 25(3): 380-392 ｜ 国家自然科学基金(52072291)</div>
+  </div>
+
+  <!-- 导航 -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">研究问题</div>
+    <div class="tab" onclick="switchTab(1)">实验设计</div>
+    <div class="tab" onclick="switchTab(2)">松懈效应机制</div>
+    <div class="tab" onclick="switchTab(3)">实验数据</div>
+    <div class="tab" onclick="switchTab(4)">模拟验证</div>
+    <div class="tab" onclick="switchTab(5)">研究结论</div>
+  </div>
+
+  <!-- ========== Panel 0: 研究问题 ========== -->
+  <div class="panel active">
+    <div class="card">
+      <h2>一句话核心贡献</h2>
+      <p style="font-size:16px; color:#ffd8a0; text-align:center; padding:10px 0; line-height:1.8;">
+        本文通过实车试验与驾驶模拟试验，首次发现并系统解析了高速公路特长隧道出口的<strong style="color:#e87a1e;">"松懈效应"</strong>——驾驶人在接近隧道出口时因心理预期乐观而放松警惕，导致注意力降低、车速异常提升，并与白洞效应视觉障碍共同作用，严重威胁出口交通安全。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>研究背景与反常现象</h2>
+      <p>隧道出口区域里程占比虽低，却有着极高的事故比例。多项研究表明：</p>
+      <div class="stat-grid">
+        <div class="stat-card danger"><div class="value">3.3倍</div><div class="label">上海水下隧道出口事故率是中间段</div></div>
+        <div class="stat-card danger"><div class="value">5倍</div><div class="label">挪威隧道出入口区域事故率是中间区域</div></div>
+        <div class="stat-card danger"><div class="value">1.6倍</div><div class="label">中国公路隧道事故率是同期其他事故</div></div>
+        <div class="stat-card danger"><div class="value">1.1倍</div><div class="label">湖南高速单位长度驶离段事故率是出口段</div></div>
+      </div>
+
+      <div class="paradox-box">
+        <div class="label">核心矛盾 · PARADOX</div>
+        <div class="text">出口过渡段与驶离段的交通环境相对较好（照明良好、视野开阔），<br>但交通事故率却频发——这一反常现象无法用传统"白洞效应"完全解释</div>
+      </div>
+
+      <h3>传统解释的缺口</h3>
+      <p>既往研究多将隧道出口交通事故归因于<strong>白洞效应</strong>（光照剧烈变化导致的视觉障碍），但白洞效应主要发生在出口过渡段，无法解释<strong>驶离段</strong>（光照已恢复正常）事故率仍然偏高的现象。本文从<strong>驾驶心理</strong>角度出发，提出"松懈效应"概念，填补了这一解释缺口。</p>
+    </div>
+
+    <div class="card">
+      <h2>研究假设</h2>
+      <div class="compare-row">
+        <div class="compare-box h0">
+          <span class="tag">原假设 H₀</span>
+          <p>特长隧道出口光环境剧烈变化<strong style="color:#5bc0be;">不会</strong>导致驾驶人注意力降低、车速异常提升</p>
+          <p>即隧道出口不存在"松懈效应"</p>
+          <p style="font-size:12px; color:#5a7a9a; margin-top:10px;">▸ 各区域注意力分布无显著差异<br>▸ 驶出前后车速变化符合正常习惯<br>▸ 瞳孔变化仅为生理适应</p>
+        </div>
+        <div class="compare-box h1">
+          <span class="tag">备择假设 H₁</span>
+          <p>特长隧道出口光环境剧烈变化<strong style="color:#e87a1e;">会</strong>导致驾驶人注意力降低、车速异常提升</p>
+          <p>即存在"松懈效应"，且在驶出后隧道段仍有滞后影响</p>
+          <p style="font-size:12px; color:#8a6a4a; margin-top:10px;">▸ 出口段注意力显著低于其他区域<br>▸ 驶出过程中车速持续异常增长<br>▸ 后隧道段仍受滞后影响</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Panel 1: 实验设计 ========== -->
+  <div class="panel">
+    <div class="card">
+      <h2>试验隧道与区段划分</h2>
+      <p>试验在<strong>江罗高速</strong>（广东，双向六车道，设计限速100-120 km/h）的<strong>三岔顶隧道</strong>（3191m）和<strong>王北凹隧道</strong>（3713m）开展，均为典型高速公路特长隧道。</p>
+
+      <div class="tunnel-svg-container">
+        <svg viewBox="0 0 1100 280" xmlns="http://www.w3.org/2000/svg" style="width:100%; min-width:900px;">
+          <!-- 山体 -->
+          <path d="M0,120 Q100,40 250,60 Q400,20 550,50 Q700,10 850,45 Q1000,30 1100,70 L1100,120 Z" fill="#1a3a2a" opacity="0.6"/>
+          <!-- 隧道管体 -->
+          <rect x="80" y="110" width="940" height="50" fill="#0a0a15" rx="4"/>
+          <!-- 隧道入口 -->
+          <rect x="70" y="100" width="20" height="70" fill="#2a2a3a" rx="2"/>
+          <text x="80" y="95" fill="#8aa4be" font-size="12" text-anchor="middle">入口</text>
+          <!-- 车辆 -->
+          <g transform="translate(200,125)">
+            <rect x="0" y="0" width="30" height="18" rx="3" fill="#e87a1e"/>
+            <rect x="5" y="-5" width="18" height="8" rx="2" fill="#c06510"/>
+            <circle cx="8" cy="20" r="4" fill="#333"/>
+            <circle cx="22" cy="20" r="4" fill="#333"/>
+          </g>
+          <!-- 箭头 -->
+          <path d="M240,134 L280,134" stroke="#e87a1e" stroke-width="2" marker-end="url(#arrowhead)"/>
+          <defs><marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e87a1e"/></marker></defs>
+
+          <!-- 区段标注 -->
+          <!-- 中间区域 -->
+          <rect x="100" y="175" width="420" height="30" fill="#1a2d45" rx="4" stroke="#2a4a6a"/>
+          <text x="310" y="195" fill="#5bc0be" font-size="14" text-anchor="middle" font-weight="bold">中间区域（昏暗、单调、压抑）</text>
+          <line x1="520" y1="110" x2="520" y2="175" stroke="#4a6a8a" stroke-dasharray="3,3"/>
+
+          <!-- 过渡段 300m -->
+          <rect x="520" y="175" width="120" height="30" fill="#2a2a1a" rx="4" stroke="#6a6a2a"/>
+          <text x="580" y="195" fill="#d0c050" font-size="12" text-anchor="middle">过渡段 300m</text>
+          <line x1="640" y1="110" x2="640" y2="175" stroke="#4a6a8a" stroke-dasharray="3,3"/>
+
+          <!-- 出口段 100m -->
+          <rect x="640" y="175" width="60" height="30" fill="#3a2a1a" rx="4" stroke="#8a5a2a"/>
+          <text x="670" y="195" fill="#e8a050" font-size="11" text-anchor="middle">出口段100m</text>
+          <line x1="700" y1="110" x2="700" y2="175" stroke="#4a6a8a" stroke-dasharray="3,3"/>
+
+          <!-- 驶离段 100m -->
+          <rect x="700" y="175" width="60" height="30" fill="#1a3a2a" rx="4" stroke="#2a6a4a"/>
+          <text x="730" y="195" fill="#5bc080" font-size="11" text-anchor="middle">驶离段100m</text>
+          <line x1="760" y1="110" x2="760" y2="175" stroke="#4a6a8a" stroke-dasharray="3,3"/>
+
+          <!-- 后隧道段 400m -->
+          <rect x="760" y="175" width="180" height="30" fill="#2a1a3a" rx="4" stroke="#5a3a7a"/>
+          <text x="850" y="195" fill="#b080e0" font-size="12" text-anchor="middle">后隧道段 400m（本文新增）</text>
+
+          <!-- 出口亮光 -->
+          <radialGradient id="lightGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" style="stop-color:#fff8e0;stop-opacity:0.9"/>
+            <stop offset="40%" style="stop-color:#f0d080;stop-opacity:0.5"/>
+            <stop offset="100%" style="stop-color:#f0d080;stop-opacity:0"/>
+          </radialGradient>
+          <ellipse cx="700" cy="135" rx="50" ry="35" fill="url(#lightGlow)"/>
+
+          <!-- 底部总标注 -->
+          <rect x="100" y="225" width="600" height="25" fill="#142D4E" rx="4"/>
+          <text x="400" y="242" fill="#8aa4be" font-size="12" text-anchor="middle">隧道出口区域（过渡段+出口段+驶离段+后隧道段）</text>
+          <rect x="100" y="225" width="420" height="25" fill="none" stroke="#5bc0be" stroke-width="1" stroke-dasharray="4,2" rx="4"/>
+          <text x="310" y="265" fill="#5bc0be" font-size="11" text-anchor="middle">隧道内部区域</text>
+
+          <!-- 关键现象标注 -->
+          <g transform="translate(640,60)">
+            <rect x="0" y="0" width="180" height="45" rx="6" fill="#2a1a0a" stroke="#e87a1e" stroke-width="1.5"/>
+            <text x="90" y="18" fill="#e87a1e" font-size="12" text-anchor="middle" font-weight="bold">白洞效应 + 松懈效应</text>
+            <text x="90" y="35" fill="#ffb060" font-size="10" text-anchor="middle">视觉障碍 + 注意力降低 + 车速提升</text>
+            <line x1="90" y1="45" x2="70" y2="65" stroke="#e87a1e" stroke-width="1.5"/>
+          </g>
+        </svg>
+      </div>
+      <p style="font-size:12px; color:#5a7a9a; margin-top:8px;">▲ 本文创新点：在传统隧道出口三区划分（过渡段、出口段、驶离段）基础上，新增<strong style="color:#b080e0;">"后隧道段"</strong>（驶出后400m），用于探究松懈效应的滞后影响距离与危害。</p>
+    </div>
+
+    <div class="card">
+      <h2>被试与设备</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="value">48</div><div class="label">有效被试（共51次试验）</div></div>
+        <div class="stat-card"><div class="value">30/18</div><div class="label">男/女（均值34.4/32.9岁）</div></div>
+        <div class="stat-card"><div class="value">5类</div><div class="label">职业（教师/研究生/居民/司机/管理人员）</div></div>
+        <div class="stat-card"><div class="value">60Hz</div><div class="label">眼动仪采样频率</div></div>
+      </div>
+      <h3>实验设备</h3>
+      <p><strong style="color:#5bc0be;">眼动仪</strong>：瞳孔追踪精度0.05°，视线追踪0.1°，D-Lab软件存储分析 ｜ <strong style="color:#5bc0be;">照度计</strong> TES-1339R 测量光环境 ｜ <strong style="color:#5bc0be;">OBD</strong> 采集车速/加速度/油门/刹车 ｜ <strong style="color:#5bc0be;">录像机</strong> 记录周围环境 ｜ <strong style="color:#5bc0be;">试验车辆</strong> 小型私家车</p>
+      <h3>实验设计类型</h3>
+      <p><strong style="color:#e87a1e;">被试内单因素设计</strong>：同一被试在隧道不同区域均接受测量，以区域类型为自变量，照度变化率、瞳孔面积变化率、注意力分布、车速为因变量。驾驶模拟试验另设6组对照方案（隧道+道路 vs 全程露天道路），分离松懈效应影响。</p>
+    </div>
+  </div>
+
+  <!-- ========== Panel 2: 松懈效应机制 ========== -->
+  <div class="panel">
+    <div class="card">
+      <h2>松懈效应的发生机理</h2>
+      <p>松懈效应是人体的一种自我调节机制。当驾驶环境由差向好过渡时，受驾驶人心理预期与生理负荷变化的影响，驾驶人可能会感到松懈、密闭。</p>
+
+      <div class="mechanism-flow">
+        <div class="mech-node">
+          <div class="icon">🕳️</div>
+          <div class="title">隧道内部</div>
+          <div class="desc">昏暗、单调、封闭<br>心理压抑紧张<br>驾驶负荷高</div>
+        </div>
+        <div class="mech-arrow">→</div>
+        <div class="mech-node">
+          <div class="icon">👁️</div>
+          <div class="title">接近出口</div>
+          <div class="desc">意识到即将离开隧道<br>预期进入更好的露天道路<br>心理预期乐观</div>
+        </div>
+        <div class="mech-arrow">→</div>
+        <div class="mech-node danger">
+          <div class="icon">😌</div>
+          <div class="title">心理放松</div>
+          <div class="desc">产生"隧道逃离心理"<br>放松心态，无意识提速<br>警惕性降低</div>
+        </div>
+        <div class="mech-arrow">→</div>
+        <div class="mech-node danger">
+          <div class="icon">⚠️</div>
+          <div class="title">松懈效应</div>
+          <div class="desc">注意力分散（降低4.2%~9.0%）<br>车速异常提升<br>反应迟缓、操控下降</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>松懈效应 × 白洞效应：双重威胁</h2>
+      <p>在隧道出口段，松懈效应并非单独作用，而是与<strong style="color:#e87a1e;">白洞效应</strong>耦合，形成视觉与心理的双重障碍：</p>
+
+      <div class="compare-row">
+        <div class="compare-box" style="background:#1a2a3a; border:1px solid #3a6a8a;">
+          <h3 style="color:#5ba0d0; margin-top:0;">白洞效应（视觉层面）</h3>
+          <p>▸ 出口照度快速增长（变化率从10%→70%）</p>
+          <p>▸ 瞳孔面积剧烈变化（变化率从10%→60%）</p>
+          <p>▸ 视觉震荡，短时间无法看清前方道路</p>
+          <p>▸ 正常情况下：驾驶人应集中注意力、降低车速、谨慎通过</p>
+        </div>
+        <div class="compare-box" style="background:#2a1a0a; border:1px solid #8a5a2a;">
+          <h3 style="color:#e8a050; margin-top:0;">松懈效应（心理层面）</h3>
+          <p>▸ 心理预期乐观，产生"隧道逃离心理"</p>
+          <p>▸ 注意力异常降低（出口段仅58.35%）</p>
+          <p>▸ 车速持续异常提升（80→101 km/h）</p>
+          <p>▸ 与白洞效应方向<strong style="color:#e87a1e;">完全相反</strong>：该减速时反而加速</p>
+        </div>
+      </div>
+
+      <div class="paradox-box">
+        <div class="label">耦合危害 · COUPLING EFFECT</div>
+        <div class="text">白洞效应要求"集中注意+减速谨慎"，松懈效应却导致"注意力分散+车速提升"<br>两者方向完全相反，共同作用 → 隧道出口段驾驶风险被极大放大</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>滞后效应：后隧道段仍受影响</h2>
+      <p>松懈效应并非在驶出隧道后立即消失，而是具有明显的<strong style="color:#e87a1e;">滞后性</strong>。本文新增的"后隧道段"（驶出后400m）研究发现：</p>
+      <div class="stat-grid">
+        <div class="stat-card danger"><div class="value">50.23%</div><div class="label">后隧道段注意力分布（全场最低）</div></div>
+        <div class="stat-card danger"><div class="value">101.36</div><div class="label">后隧道段平均车速 km/h（全场最高）</div></div>
+        <div class="stat-card danger"><div class="value">4.2~9.0%</div><div class="label">较普通道路注意力降低幅度</div></div>
+        <div class="stat-card"><div class="value">>400m</div><div class="label">松懈效应影响距离（至少持续）</div></div>
+      </div>
+      <p>这解释了为什么驶离段（光照已恢复正常）事故率仍然偏高——白洞效应已消退，但松懈效应的心理滞后影响仍在持续。</p>
+    </div>
+  </div>
+
+  <!-- ========== Panel 3: 实验数据 ========== -->
+  <div class="panel">
+    <div class="card">
+      <h2>四项评价指标随隧道区域的变化</h2>
+      <p>实车试验在隧道五个区域（中间区域→过渡段→出口段→驶离段→后隧道段）分别测量四项指标，揭示松懈效应的发生规律。</p>
+      <div class="chart-row">
+        <div class="chart-container" id="chart1"></div>
+        <div class="chart-container" id="chart2"></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-container" id="chart3"></div>
+        <div class="chart-container" id="chart4"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>多指标综合对比：揭示松懈效应发生节点</h2>
+      <div class="chart-container" id="chart5" style="height:420px;"></div>
+      <p style="margin-top:12px;">从综合对比图可清晰看到：在<strong style="color:#e87a1e;">出口过渡段</strong>，照度变化率和瞳孔面积变化率较小（白洞效应高峰已过），但驾驶人注意力异常降低、车速异常增长——这正是松懈效应的核心发生区域。</p>
+    </div>
+
+    <div class="card">
+      <h2>相关性分析</h2>
+      <div class="chart-row">
+        <div class="chart-container" id="chart6" style="height:320px;"></div>
+        <div style="padding:10px;">
+          <h3>关键发现</h3>
+          <p><strong style="color:#5bc0be;">中间区域/过渡段</strong>：照度与瞳孔面积显著正相关（r=0.32* / 0.51**），注意力与车速无显著相关——无明显松懈效应。</p>
+          <p><strong style="color:#e87a1e;">出口段/驶离段/后隧道段</strong>：</p>
+          <p>▸ 照度 ↔ 瞳孔面积：r = <strong style="color:#e87a1e;">0.79**</strong>（显著正相关）</p>
+          <p>▸ 注意力 ↔ 车速：r = <strong style="color:#e87a1e;">-0.41*</strong>（显著负相关）</p>
+          <p style="margin-top:10px; color:#ffb060;">注意力越低，车速越高——这是松懈效应的直接统计证据。</p>
+          <p style="font-size:12px; color:#5a7a9a; margin-top:8px;">* P&lt;0.05 &nbsp;&nbsp; ** P&lt;0.01</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Panel 4: 模拟验证 ========== -->
+  <div class="panel">
+    <div class="card">
+      <h2>驾驶模拟试验：6组对照方案</h2>
+      <p>为进一步探究松懈效应的影响距离与危害，基于实车试验场景参数，运用3Ds Max与UC-win/Road搭建仿真模型，通过驾驶模拟平台开展6组对照试验。</p>
+
+      <div class="tunnel-svg-container">
+        <svg viewBox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg" style="width:100%; min-width:800px;">
+          <!-- 方案1: 隧道+直线路段 -->
+          <g transform="translate(20,20)">
+            <text x="0" y="0" fill="#5bc0be" font-size="13" font-weight="bold">方案1：隧道+直线</text>
+            <rect x="0" y="10" width="120" height="25" fill="#1a1a2a" rx="2"/>
+            <text x="60" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">隧道3191m</text>
+            <rect x="120" y="10" width="200" height="25" fill="#1a3a2a" rx="2"/>
+            <text x="220" y="27" fill="#5bc080" font-size="10" text-anchor="middle">露天道路500m</text>
+            <rect x="320" y="10" width="100" height="25" fill="#2a3a4a" rx="2"/>
+            <text x="370" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">直线路段</text>
+          </g>
+          <!-- 方案2: 露天道路+直线 -->
+          <g transform="translate(20,70)">
+            <text x="0" y="0" fill="#8aa4be" font-size="13" font-weight="bold">方案2：露天+直线（对照）</text>
+            <rect x="0" y="10" width="320" height="25" fill="#1a3a2a" rx="2"/>
+            <text x="160" y="27" fill="#5bc080" font-size="10" text-anchor="middle">露天道路3191m+500m</text>
+            <rect x="320" y="10" width="100" height="25" fill="#2a3a4a" rx="2"/>
+            <text x="370" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">直线路段</text>
+          </g>
+          <!-- 方案3: 隧道+弯道路段 -->
+          <g transform="translate(20,120)">
+            <text x="0" y="0" fill="#e8a050" font-size="13" font-weight="bold">方案3：隧道+弯道</text>
+            <rect x="0" y="10" width="120" height="25" fill="#1a1a2a" rx="2"/>
+            <text x="60" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">隧道3191m</text>
+            <rect x="120" y="10" width="80" height="25" fill="#1a3a2a" rx="2"/>
+            <text x="160" y="27" fill="#5bc080" font-size="9" text-anchor="middle">露天200m</text>
+            <rect x="200" y="10" width="120" height="25" fill="#3a2a1a" rx="2"/>
+            <text x="260" y="27" fill="#e8a050" font-size="10" text-anchor="middle">弯道路段300m</text>
+            <rect x="320" y="10" width="100" height="25" fill="#2a3a4a" rx="2"/>
+            <text x="370" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">直线路段</text>
+          </g>
+          <!-- 方案4: 露天+弯道 -->
+          <g transform="translate(20,170)">
+            <text x="0" y="0" fill="#8aa4be" font-size="13" font-weight="bold">方案4：露天+弯道（对照）</text>
+            <rect x="0" y="10" width="200" height="25" fill="#1a3a2a" rx="2"/>
+            <text x="100" y="27" fill="#5bc080" font-size="10" text-anchor="middle">露天道路3191m+500m</text>
+            <rect x="200" y="10" width="120" height="25" fill="#3a2a1a" rx="2"/>
+            <text x="260" y="27" fill="#e8a050" font-size="10" text-anchor="middle">弯道路段300m</text>
+            <rect x="320" y="10" width="100" height="25" fill="#2a3a4a" rx="2"/>
+            <text x="370" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">直线路段</text>
+          </g>
+          <!-- 方案5: 隧道+下坡 -->
+          <g transform="translate(500,20)">
+            <text x="0" y="0" fill="#b080e0" font-size="13" font-weight="bold">方案5：隧道+下坡</text>
+            <rect x="0" y="10" width="120" height="25" fill="#1a1a2a" rx="2"/>
+            <text x="60" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">隧道3191m</text>
+            <rect x="120" y="10" width="80" height="25" fill="#1a3a2a" rx="2"/>
+            <text x="160" y="27" fill="#5bc080" font-size="9" text-anchor="middle">露天200m</text>
+            <rect x="200" y="10" width="120" height="25" fill="#2a1a3a" rx="2"/>
+            <text x="260" y="27" fill="#b080e0" font-size="10" text-anchor="middle">下坡路段300m(2%)</text>
+            <rect x="320" y="10" width="100" height="25" fill="#2a3a4a" rx="2"/>
+            <text x="370" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">直线路段</text>
+          </g>
+          <!-- 方案6: 露天+下坡 -->
+          <g transform="translate(500,70)">
+            <text x="0" y="0" fill="#8aa4be" font-size="13" font-weight="bold">方案6：露天+下坡（对照）</text>
+            <rect x="0" y="10" width="200" height="25" fill="#1a3a2a" rx="2"/>
+            <text x="100" y="27" fill="#5bc080" font-size="10" text-anchor="middle">露天道路3191m+500m</text>
+            <rect x="200" y="10" width="120" height="25" fill="#2a1a3a" rx="2"/>
+            <text x="260" y="27" fill="#b080e0" font-size="10" text-anchor="middle">下坡路段300m(2%)</text>
+            <rect x="320" y="10" width="100" height="25" fill="#2a3a4a" rx="2"/>
+            <text x="370" y="27" fill="#8aa4be" font-size="10" text-anchor="middle">直线路段</text>
+          </g>
+
+          <!-- 图例 -->
+          <g transform="translate(500,140)">
+            <rect x="0" y="0" width="420" height="100" rx="6" fill="#0a1520" stroke="#1e3550"/>
+            <text x="15" y="22" fill="#8aa4be" font-size="12" font-weight="bold">图例</text>
+            <rect x="15" y="32" width="30" height="15" fill="#1a1a2a"/><text x="52" y="44" fill="#8aa4be" font-size="11">隧道段</text>
+            <rect x="120" y="32" width="30" height="15" fill="#1a3a2a"/><text x="157" y="44" fill="#8aa4be" font-size="11">露天道路</text>
+            <rect x="230" y="32" width="30" height="15" fill="#3a2a1a"/><text x="267" y="44" fill="#8aa4be" font-size="11">弯道路段</text>
+            <rect x="340" y="32" width="30" height="15" fill="#2a1a3a"/><text x="377" y="44" fill="#8aa4be" font-size="11">下坡路段</text>
+            <text x="15" y="72" fill="#5bc0be" font-size="11">▸ 方案1/3/5 = 隧道出口衔接（实验组）</text>
+            <text x="15" y="90" fill="#8aa4be" font-size="11">▸ 方案2/4/6 = 全程露天（对照组），用于分离松懈效应</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>弯道场景：松懈效应放大驾驶风险</h2>
+      <div class="stat-grid">
+        <div class="stat-card danger"><div class="value">80m</div><div class="label">减速位置滞后（应减速时未减速）</div></div>
+        <div class="stat-card danger"><div class="value">+5.7</div><div class="label">过弯平均车速增长 km/h</div></div>
+        <div class="stat-card danger"><div class="value">50m</div><div class="label">进弯前变轨位置滞后</div></div>
+        <div class="stat-card danger"><div class="value">+7.1cm</div><div class="label">过弯平均轨迹偏移增长</div></div>
+      </div>
+      <p>隧道出口衔接弯道时，松懈效应使得驾驶人<strong style="color:#e87a1e;">减速/变轨位置后移、过弯速度更高、变轨更剧烈、偏移量更大</strong>。方案3（隧道+弯道）比方案4（露天+弯道）平均轨迹偏移多7.1cm，且距离路边线更近，发生碰撞护栏等事故的概率更大。</p>
+    </div>
+
+    <div class="card">
+      <h2>纵坡场景：松懈效应导致车速失控</h2>
+      <div class="stat-grid">
+        <div class="stat-card danger"><div class="value">35m</div><div class="label">加速距离延后（进入纵坡后才加速）</div></div>
+        <div class="stat-card danger"><div class="value">+7.0</div><div class="label">过纵坡平均车速增长 km/h</div></div>
+        <div class="stat-card"><div class="value">100.9→113.6</div><div class="label">方案5车速变化 km/h（隧道+下坡）</div></div>
+        <div class="stat-card"><div class="value">99.1→108.2</div><div class="label">方案6车速变化 km/h（露天+下坡）</div></div>
+      </div>
+      <p>隧道出口衔接下坡路段时，松懈效应使得<strong style="color:#e87a1e;">车速增长幅度更大、平均车速更高</strong>。在驶出段与后隧道段，松懈效应会使得驾驶人反应迟缓，对车辆的操控能力变差，而隧道出口衔接弯道、纵坡等复杂路线形会放大松懈效应的风险。</p>
+    </div>
+  </div>
+
+  <!-- ========== Panel 5: 研究结论 ========== -->
+  <div class="panel">
+    <div class="card">
+      <h2>五项核心结论</h2>
+      <ul class="conclusion-list">
+        <li><span class="num">1</span><strong>松懈效应的发生机理：</strong>隧道内部昏暗密闭使驾驶人感到压抑且紧张，驾驶负荷较高；当驾驶人接近隧道出口时，会意识到即将离开隧道并进入交通环境更好的露天道路，因此产生心理预期乐观并感到放松，诱发松懈效应。</li>
+        <li><span class="num">2</span><strong>出口段双重威胁：</strong>在出口过渡段，光照度快速增长，发生白洞效应，驾驶人瞳孔面积剧烈变化；同时松懈效应导致驾驶人注意力分散、车速异常提升，并与白洞效应造成的视觉障碍共同作用，严重威胁隧道出口交通安全。</li>
+        <li><span class="num">3</span><strong>后隧道段滞后影响：</strong>在驶离段与后隧道段，光照充足且稳定，受松懈效应的影响，驾驶人注意力分散，车速持续提升。相较于普通道路，后隧道段的驾驶人注意力减小了<strong>4.2%~9.0%</strong>，驾驶人反应迟缓，对车辆的操控能力下降。</li>
+        <li><span class="num">4</span><strong>复杂线形放大危害：</strong>隧道出口衔接弯道与纵坡会放大松懈效应的影响。弯道路段：减速位置滞后80m、过弯车速增长5.7km/h、变轨位置滞后50m、轨迹偏移增长7.1cm；下坡路段：加速距离延后35m、平均车速增长7.0km/h。因此特长隧道出口衔接区域应尽可能避免弯道、纵坡等复杂道路线形。</li>
+        <li><span class="num">5</span><strong>研究局限与展望：</strong>松懈效应是隧道行驶过程中心理负荷累积的体现，可能与暴露时间、上游交通环境的优劣密切相关。中短隧道在长度、空间开阔度与光环境等方面与特长隧道存在差异；城市隧道在照明条件、限速标准与车流量等方面与高速公路隧道存在较大差异，其出口是否存在松懈效应还需进一步探究。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>工程应用建议</h2>
+      <div class="stat-grid">
+        <div class="stat-card" style="border-top-color:#e87a1e;"><div class="value" style="font-size:20px;">线形设计</div><div class="label">特长隧道出口衔接区域尽可能避免弯道、纵坡等复杂道路线形</div></div>
+        <div class="stat-card" style="border-top-color:#e87a1e;"><div class="value" style="font-size:20px;">照明优化</div><div class="label">出口段设置加强照明，缓和光环境变化，减轻白洞效应与视觉震荡</div></div>
+        <div class="stat-card" style="border-top-color:#e87a1e;"><div class="value" style="font-size:20px;">警示干预</div><div class="label">后隧道段（驶出后400m内）设置减速警示、视觉引导设施，对抗松懈效应滞后影响</div></div>
+        <div class="stat-card" style="border-top-color:#e87a1e;"><div class="value" style="font-size:20px;">后续研究</div><div class="label">中短隧道、城市隧道出口是否存在松懈效应；不同暴露时间、交通环境下的差异</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center; background:linear-gradient(135deg,#1a2d45,#0d1b2a);">
+      <h2 style="text-align:center; border:none; padding:0;">论文价值总结</h2>
+      <p style="font-size:15px; color:#c0d4e8; max-width:800px; margin:0 auto; line-height:2;">
+        本文首次从<strong style="color:#e87a1e;">驾驶心理</strong>角度提出"松懈效应"概念，<br>
+        解释了隧道出口"交通环境好但事故率高"的反常现象，<br>
+        通过实车试验与模拟试验双重验证了松懈效应的发生机理、滞后影响与放大条件，<br>
+        为特长隧道出口的线形设计、照明优化与安全设施设置提供了理论依据。
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    论文来源：交通运输工程学报 2025, 25(3): 380-392 ｜ DOI: 10.19818/j.cnki.1671-1637.2025.03.025<br>
+    可视化精读由 武祥（2024-安全2班）整理
+  </div>
+</div>
+
+<script>
+// 标签切换
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  // 延迟初始化图表（确保容器可见）
+  if (idx === 3) setTimeout(initCharts, 100);
+}
+
+// 图表初始化
+const zones = ['中间区域', '过渡段', '出口段', '驶离段', '后隧道段'];
+const baseOption = {
+  backgroundColor: 'transparent',
+  grid: { left: 60, right: 30, top: 50, bottom: 40 },
+  tooltip: { trigger: 'axis', backgroundColor: '#152238', borderColor: '#2a4a6a', textStyle: {color: '#e0e6ed'} },
+  xAxis: { type: 'category', data: zones, axisLine: {lineStyle: {color: '#3a5a7a'}}, axisLabel: {color: '#8aa4be', fontSize: 11} },
+  yAxis: { type: 'value', axisLine: {lineStyle: {color: '#3a5a7a'}}, axisLabel: {color: '#8aa4be'}, splitLine: {lineStyle: {color: '#1a2d45'}} },
+};
+
+let chartsInited = false;
+function initCharts() {
+  if (chartsInited) return;
+  chartsInited = true;
+
+  // 图1: 照度变化率
+  echarts.init(document.getElementById('chart1')).setOption({
+    ...baseOption,
+    title: { text: '照度变化率 ΔE (%)', left: 'center', textStyle: {color: '#5bc0be', fontSize: 14} },
+    series: [{
+      type: 'bar', data: [3.59, 94.06, 40.06, 10.39, 3.70],
+      itemStyle: { color: function(p) { return p.dataIndex===1 ? '#e87a1e' : '#1a6b6b'; }, borderRadius: [4,4,0,0] },
+      label: { show: true, position: 'top', color: '#8aa4be', fontSize: 11, formatter: '{c}%' }
+    }]
+  });
+
+  // 图2: 瞳孔面积变化率
+  echarts.init(document.getElementById('chart2')).setOption({
+    ...baseOption,
+    title: { text: '瞳孔面积变化率 M (%)', left: 'center', textStyle: {color: '#5bc0be', fontSize: 14} },
+    series: [{
+      type: 'bar', data: [8.84, 105.95, 34.62, 20.55, 5.84],
+      itemStyle: { color: function(p) { return p.dataIndex===1 ? '#e87a1e' : '#2a7a8a'; }, borderRadius: [4,4,0,0] },
+      label: { show: true, position: 'top', color: '#8aa4be', fontSize: 11, formatter: '{c}%' }
+    }]
+  });
+
+  // 图3: 注意力分布
+  echarts.init(document.getElementById('chart3')).setOption({
+    ...baseOption,
+    title: { text: '注意力分布 p (%) — 安全区注视频率', left: 'center', textStyle: {color: '#5bc0be', fontSize: 14} },
+    yAxis: {...baseOption.yAxis, min: 40, max: 80},
+    series: [{
+      type: 'line', data: [70.54, 60.22, 58.35, 71.47, 50.23],
+      smooth: true, symbol: 'circle', symbolSize: 10,
+      lineStyle: {color: '#e87a1e', width: 3},
+      itemStyle: {color: function(p) { return (p.dataIndex===2||p.dataIndex===4) ? '#ff4040' : '#e87a1e'; }},
+      areaStyle: {color: {type:'linear', x:0,y:0,x2:0,y2:1, colorStops:[{offset:0,color:'rgba(232,122,30,0.3)'},{offset:1,color:'rgba(232,122,30,0)'}]}},
+      label: { show: true, position: 'top', color: '#ffb060', fontSize: 11, formatter: '{c}%' },
+      markPoint: { data: [{type:'min', name:'最低'}], itemStyle:{color:'#ff4040'} }
+    }]
+  });
+
+  // 图4: 车速
+  echarts.init(document.getElementById('chart4')).setOption({
+    ...baseOption,
+    title: { text: '平均车速 (km/h)', left: 'center', textStyle: {color: '#5bc0be', fontSize: 14} },
+    yAxis: {...baseOption.yAxis, min: 70, max: 110},
+    series: [{
+      type: 'line', data: [80.21, 86.28, 89.58, 93.91, 101.36],
+      smooth: true, symbol: 'circle', symbolSize: 10,
+      lineStyle: {color: '#5bc0be', width: 3},
+      itemStyle: {color: '#5bc0be'},
+      areaStyle: {color: {type:'linear', x:0,y:0,x2:0,y2:1, colorStops:[{offset:0,color:'rgba(91,192,190,0.3)'},{offset:1,color:'rgba(91,192,190,0)'}]}},
+      label: { show: true, position: 'top', color: '#8ae0e0', fontSize: 11, formatter: '{c}' },
+      markLine: { data: [{type:'average', name:'均值'}], lineStyle:{color:'#e87a1e'}, label:{color:'#e87a1e'} }
+    }]
+  });
+
+  // 图5: 综合对比（双Y轴）
+  echarts.init(document.getElementById('chart5')).setOption({
+    ...baseOption,
+    title: { text: '多指标综合对比 — 松懈效应发生节点', left: 'center', textStyle: {color: '#e87a1e', fontSize: 15} },
+    legend: { data: ['照度变化率','瞳孔面积变化率','注意力分布','车速'], top: 30, textStyle: {color: '#8aa4be'} },
+    grid: { left: 60, right: 60, top: 80, bottom: 40 },
+    yAxis: [
+      {...baseOption.yAxis, name: '变化率/注意力 (%)', nameTextStyle:{color:'#8aa4be'}, max: 120},
+      {...baseOption.yAxis, name: '车速 (km/h)', nameTextStyle:{color:'#8aa4be'}, min: 70, max: 110, splitLine:{show:false}}
+    ],
+    series: [
+      { name:'照度变化率', type:'line', data:[3.59,94.06,40.06,10.39,3.70], smooth:true, lineStyle:{color:'#5bc0be',width:2}, itemStyle:{color:'#5bc0be'}, symbol:'circle', symbolSize:8 },
+      { name:'瞳孔面积变化率', type:'line', data:[8.84,105.95,34.62,20.55,5.84], smooth:true, lineStyle:{color:'#b080e0',width:2}, itemStyle:{color:'#b080e0'}, symbol:'diamond', symbolSize:8 },
+      { name:'注意力分布', type:'line', data:[70.54,60.22,58.35,71.47,50.23], smooth:true, lineStyle:{color:'#e87a1e',width:3}, itemStyle:{color:'#e87a1e'}, symbol:'circle', symbolSize:10,
+        markArea: { itemStyle:{color:'rgba(232,122,30,0.08)'}, data:[[{xAxis:'出口段'},{xAxis:'后隧道段'}]] }
+      },
+      { name:'车速', type:'line', yAxisIndex:1, data:[80.21,86.28,89.58,93.91,101.36], smooth:true, lineStyle:{color:'#ff6060',width:3,type:'dashed'}, itemStyle:{color:'#ff6060'}, symbol:'triangle', symbolSize:10 }
+    ]
+  });
+
+  // 图6: 相关性热力图
+  const corrVars = ['照度','瞳孔','注意力','车速'];
+  const corrData = [
+    [0,0,1.00],[0,1,0.79],[0,2,0.19],[0,3,-0.35],
+    [1,0,0.79],[1,1,1.00],[1,2,0.28],[1,3,0.40],
+    [2,0,0.19],[2,1,0.28],[2,2,1.00],[2,3,-0.41],
+    [3,0,-0.35],[3,1,0.40],[3,2,-0.41],[3,3,1.00]
+  ];
+  echarts.init(document.getElementById('chart6')).setOption({
+    backgroundColor: 'transparent',
+    title: { text: '出口段及以后区域相关性矩阵', left: 'center', textStyle: {color: '#5bc0be', fontSize: 14} },
+    tooltip: { position:'top', formatter: function(p) { return corrVars[p.value[0]] + ' ↔ ' + corrVars[p.value[1]] + '<br>r = ' + p.value[2].toFixed(2); }, backgroundColor:'#152238',borderColor:'#2a4a6a',textStyle:{color:'#e0e6ed'} },
+    grid: { left: 70, right: 30, top: 50, bottom: 50 },
+    xAxis: { type:'category', data: corrVars, axisLabel:{color:'#8aa4be'}, axisLine:{lineStyle:{color:'#3a5a7a'}} },
+    yAxis: { type:'category', data: corrVars, axisLabel:{color:'#8aa4be'}, axisLine:{lineStyle:{color:'#3a5a7a'}} },
+    visualMap: { min:-0.5, max:1, calculable:true, orient:'horizontal', left:'center', bottom:5, textStyle:{color:'#8aa4be'}, inRange:{color:['#1a4a6a','#1a6b6b','#e87a1e','#ff4040']} },
+    series: [{ type:'heatmap', data: corrData, label:{show:true, color:'#fff', fontSize:12, formatter:function(p){return p.value[2].toFixed(2);}}, itemStyle:{borderColor:'#0a1520', borderWidth:2} }]
+  });
+}
+</script>
+</body>
+</html>

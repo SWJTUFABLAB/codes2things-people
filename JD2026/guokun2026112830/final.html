@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期末项目 · 半导体晶圆传输机械臂 | Azathothex</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top">
+    <div class="brand"><a href="index.html">Azathothex</a> <span>/ 期末项目</span></div>
+    <div class="links">
+      <a href="index.html">首页</a>
+      <a href="midterm.html">中期日志</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>WaferHand · 半导体晶圆传输机械臂</h1>
+    <div class="sub">期末 Hackathon 项目｜B2712 半导体班｜2026-12-19 → 12-20</div>
+    <p class="lead">
+      一条产线里，晶圆要在几十台设备之间被反复搬运、对准、检测，而人是最主要的污染源。
+      我用中期那台 3 轴机械臂做骨架，加上晶圆叉爪、对射传感器和 AI 视觉，做一台
+      能演示“取片—传输—检测—放回”的桌面级晶圆传输设备原型。
+    </p>
+  </header>
+
+  <div class="grid">
+    <div class="card"><b>一句话 POV</b><div class="v">让机械臂替人完成晶圆搬运与外观检测，减少污染与破片</div></div>
+    <div class="card"><b>课程落点</b><div class="v">晶圆传输、洁净度、对准、封装前检测</div></div>
+    <div class="card"><b>复用中期</b><div class="v">底座、关节、网页控制、供电框架</div></div>
+    <div class="card"><b>双赛道</b><div class="v">课程 Hackathon + TRAE AI 硬件</div></div>
+  </div>
+
+  <h2>一、为什么它是“半导体设备”</h2>
+  <table>
+    <tr><th>产线环节</th><th>真实设备</th><th>我的原型怎么对应</th></tr>
+    <tr><td>晶圆盒到设备之间搬运</td><td>EFEM / 晶圆传输机械臂</td><td>三轴臂 + 3D 打印叉爪，取放亚克力“晶圆”</td></tr>
+    <tr><td>片位检测</td><td>光电 / 映射传感器</td><td>红外对射判断槽位有无片</td></tr>
+    <tr><td>对准</td><td>预对准机（Aligner）</td><td>步进转盘旋转 + 缺口检测</td></tr>
+    <tr><td>外观检测</td><td>AOI 光学检测</td><td>摄像头 + AI 识别划痕/污点</td></tr>
+    <tr><td>洁净要求</td><td>洁净室 / 防静电</td><td>少胶水、走线隐藏、结构件全打印</td></tr>
+  </table>
+  <div class="note">
+    课程要求“能讲清半导体工艺原理”。这个项目的讲法是：晶圆为什么必须机械搬运（人因污染与破片），
+    搬运中如何保证不碰伤（叉爪支撑面、限位、速度曲线），以及检测如何前移到封装之前。
+  </div>
+
+  <h2>二、系统架构</h2>
+  <pre><code>┌─────────────── 手机 / 电脑浏览器 ───────────────┐
+│  控制面板：取片 / 放片 / 开始检测 / 急停          │
+└───────────────────┬─────────────────────────────┘
+                    │ WiFi (AP 或 STA)
+                    ▼
+        ESP32-S2 Mini（主控 / Web 服务 / PWM）
+        ├─ GPIO1/2/3 → 3 × 舵机（底座、肩、夹爪）
+        ├─ GPIO4/5   → 步进驱动器（转盘 / 第四轴）
+        ├─ GPIO6     → 红外对射（有片 / 无片）
+        └─ GPIO7     → 限位 / 归零
+                    │
+                    ▼
+        12V 3S 锂电 → 5V 降压 → 舵机与主控（共地）
+                    │
+                    ▼
+        可选：PC / ESP32-S3-CAM → AI 缺陷检测 → 结果回传网页</code></pre>
+
+  <h2>三、硬件清单</h2>
+  <table>
+    <tr><th>模块</th><th>型号 / 规格</th><th>数量</th><th>状态</th></tr>
+    <tr><td>主控</td><td>ESP32-S2 Mini</td><td>1</td><td class="ok">已有</td></tr>
+    <tr><td>关节舵机</td><td>9g 模拟舵机</td><td>3</td><td class="ok">已有</td></tr>
+    <tr><td>转盘 / 第四轴</td><td>42 步进 + DRV8825</td><td>1 套</td><td class="ok">已有</td></tr>
+    <tr><td>晶圆叉爪</td><td>3D 打印 + 硅胶垫</td><td>1</td><td class="dim">待设计</td></tr>
+    <tr><td>片位检测</td><td>红外对射 / TCRT5000</td><td>2</td><td class="dim">待采购</td></tr>
+    <tr><td>视觉</td><td>ESP32-S3-CAM 或手机</td><td>1</td><td class="dim">可选</td></tr>
+    <tr><td>显示</td><td>0.96 寸 OLED（I2C）</td><td>1</td><td class="dim">可选</td></tr>
+    <tr><td>“晶圆”</td><td>直径 100mm 亚克力圆片</td><td>3</td><td class="dim">待加工</td></tr>
+  </table>
+
+  <h2>四、软件架构</h2>
+  <table>
+    <tr><th>层</th><th>内容</th></tr>
+    <tr><td>固件</td><td>ESP32 Arduino：Web 服务、舵机/步进控制、传感器读取、状态机（取片→搬运→放片）</td></tr>
+    <tr><td>网页</td><td>单页控制台：手动滑杆、自动流程、实时状态、检测结果</td></tr>
+    <tr><td>AI 服务</td><td>PC 端 Python：摄像头取图 → 预处理 → 模型/边缘检测 → 返回“合格/划痕/污点”</td></tr>
+    <tr><td>通信</td><td>HTTP / WebSocket；AI 结果以 JSON 回传网页</td></tr>
+  </table>
+
+  <h2>五、里程碑</h2>
+  <table>
+    <tr><th>时间</th><th>目标</th><th>验收</th></tr>
+    <tr><td>12-15 ~ 12-18</td><td>中期机械臂装配完成、三轴联调</td><td>网页能完成夹取移动</td></tr>
+    <tr><td>12-19 上午</td><td>Hackathon 里程碑 1：项目介绍 + 硬件展示</td><td>能现场演示一个完整动作</td></tr>
+    <tr><td>12-19 下午 ~ 12-20</td><td>里程碑 2/3：加装叉爪与传感器，联调自动流程</td><td>取片—放片可一键完成</td></tr>
+    <tr><td>12-21 ~ 12-25</td><td>接入 AI 检测，录制演示视频</td><td>检测结果能显示在网页</td></tr>
+  </table>
+
+  <h2>六、风险与降级</h2>
+  <table>
+    <tr><th>风险</th><th>降级方案</th></tr>
+    <tr><td>舵机扭矩不足以带叉爪</td><td>换 MG90S 金属齿轮；缩短力臂；减重叉爪</td></tr>
+    <tr><td>步进转盘同轴度差</td><td>先直驱低速，不加齿轮</td></tr>
+    <tr><td>AI 检测来不及</td><td>先用 OpenCV 边缘/阈值做“污点检测”，不上模型</td></tr>
+    <tr><td>传感器不够</td><td>用限位开关 + 按钮替代，仍满足“≥2 个联动”</td></tr>
+    <tr><td>现场 WiFi 干扰</td><td>AP 模式直连，不依赖路由器</td></tr>
+  </table>
+
+  <h2>七、开发记录</h2>
+
+  <div class="entry">
+    <div class="date">2026-12-15 · 立项</div>
+    <h3>从“机械臂”转向“半导体设备”</h3>
+    <p>课程期末要求作品必须是半导体设备实物原型，因此把中期的三轴臂重新定义为
+    <b>晶圆传输机械臂（EFEM 简化版）</b>：结构复用，末端改成晶圆叉爪，增加片位检测与视觉检测。</p>
+    <ul>
+      <li>保留：底座旋转、肩关节、网页控制、12V→5V 供电</li>
+      <li>新增：叉爪、对射传感器、步进转盘、可选摄像头</li>
+      <li>叙事：人因污染 → 机械搬运 → 片位检测 → 外观检测</li>
+    </ul>
+    <div class="ph">照片位：概念草图 / 叉爪设计</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">待更新</div>
+    <h3>叉爪设计与打印</h3>
+    <p class="dim">记录叉爪的尺寸、支撑面、硅胶垫，以及第一次取片测试的结果。</p>
+  </div>
+
+  <div class="entry">
+    <div class="date">待更新</div>
+    <h3>传感器与自动流程</h3>
+    <p class="dim">记录对射传感器的安装位置、阈值调试、取放状态机。</p>
+  </div>
+
+  <div class="entry">
+    <div class="date">待更新</div>
+    <h3>AI 检测联调</h3>
+    <p class="dim">记录取图、预处理、判定逻辑与网页展示。</p>
+  </div>
+
+  <footer>
+    <div>© 2026 Azathothex · 期末项目</div>
+    <div><a href="index.html">返回首页</a></div>
+  </footer>
+
+</div>
+</body>
+</html>

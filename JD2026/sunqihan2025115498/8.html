@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="直流 / 步进 / 舵机怎么选、怎么驱动">
+<meta name="author" content="孙启涵">
+<title>8：电机项目 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="7.html">← 上一条：7：嵌入式计算</a><a class="pn next" href="9.html">下一条：9：中期创客项目 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>08 电机项目</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>8：电机项目</h1>
+      <p class="sub">直流 / 步进 / 舵机怎么选、怎么驱动</p>
+      <ul class="meta"><li><b>日期</b>待补充</li><li><b>关键词</b>步进电机 / 驱动 / 丢步</li></ul>
+    </header>
+    <div data-toc></div>
+<div class="callout warn"><span class="t">本节状态：待补充</span>
+<p>选型、驱动原理与计算已整理；<strong>实际接线、程序、实测数据尚未填写</strong>。</p></div>
+
+<h2>本节要交付什么</h2>
+<ul>
+  <li>一个能被程序控制的电机（正转 / 反转 / 调速至少做到两项）；</li>
+  <li>驱动电路的接线图与照片（为什么用这个驱动芯片，要能说清）；</li>
+  <li>实测数据：转速、步数误差、电流；</li>
+  <li>一次"丢步 / 抖动 / 发热"的排查记录。</li>
+</ul>
+
+<h2>先选电机：不同电机解决不同问题</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>类型</th><th>怎么控制</th><th>优点</th><th>代价 / 局限</th><th>典型用途</th></tr></thead>
+<tbody>
+<tr><td>直流有刷电机</td><td>H 桥，PWM 调速</td><td>便宜、扭矩大、控制简单</td><td>无位置反馈，低速不稳</td><td>风扇、泵、轮子</td></tr>
+<tr><td>步进电机（28BYJ-48）</td><td>ULN2003 四相脉冲</td><td>不用闭环就能定位，便宜</td><td>转速低、会丢步、发热明显</td><td>小转台、阀门、指针</td></tr>
+<tr><td>舵机</td><td>50 Hz PWM，脉宽定角度</td><td>自带闭环，给角度就到位</td><td>行程只有 0~180°，不能连续转</td><td>机械臂关节、挡板</td></tr>
+<tr><td>无刷电机（BLDC）</td><td>需要 ESC / FOC 驱动</td><td>效率高、寿命长</td><td>驱动复杂、成本高</td><td>高速泵、无人机</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout tip"><span class="t">选型的一句话原则</span>
+<p>需要"转到某个位置停住"→ 步进或舵机；需要"一直转"→ 直流有刷；需要"又轻又猛"→ 无刷。
+选错类型，后面怎么调都别扭。</p></div>
+
+<h2>驱动：MCU 的 IO 绝对不能直接带电机</h2>
+<p>一个 GPIO 通常只能输出十几毫安，而电机启动电流可能是安培级。直接接的结果是烧 IO 或者电机不转。
+必须经过驱动级：</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>方案</th><th>能带什么</th><th>关键点</th></tr></thead>
+<tbody>
+<tr><td>三极管 / MOS 管 + 继电器</td><td>通断类负载</td><td>线圈两端必须加续流二极管</td></tr>
+<tr><td>ULN2003（达林顿阵列）</td><td>步进电机（单极性）、小电流负载</td><td>共地；输出是集电极开路，接负载到电源</td></tr>
+<tr><td>L298N / TB6612（H 桥）</td><td>直流电机正反转</td><td>要有使能 PWM 脚；注意电机电源与逻辑电源分开</td></tr>
+<tr><td>专用步进驱动（A4988 / DRV8825）</td><td>双极性步进</td><td>细分设置、电流限流电位器必须调</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>让步进电机"转得准"：算一遍再写代码</h2>
+<p>28BYJ-48 的常见参数：步距角 5.625°/64（内部减速比 1:64），四相八拍。转一圈需要的脉冲数：</p>
+<pre><code>一圈步数 = 360 / 5.625 × 64 = 4096 步（四相八拍驱动）</code></pre>
+<p>于是"转 90°"就是 1024 步，"每分钟 10 转"就是 40960 步/分 ≈ 683 Hz 的脉冲频率。
+<strong>先把这几个数算出来再写代码</strong>，比"先跑起来再试参数"快得多。</p>
+<pre><code>/* 四相八拍励磁表，1 = 该相通电 */
+static const uint8_t seq[8] = {
+    0x01, 0x03, 0x02, 0x06, 0x04, 0x0C, 0x08, 0x09
+};
+
+void step_once(void)
+{
+    static uint8_t i = 0;
+    out_bus(seq[i]);          /* 把四相输出到驱动芯片 */
+    i = (i + 1) &amp; 7;           /* 0..7 循环 */
+}</code></pre>
+
+<h2>开环不够用的时候</h2>
+<ul>
+  <li><strong>丢步</strong>：负载突变或加速太快，电机没跟上，位置就永久偏了 —— 开环系统自己不知道。</li>
+  <li><strong>闭环</strong>：加编码器（或霍尔）读实际位置，偏差大了就补步、报警或重新回零。</li>
+  <li><strong>回零</strong>：加一个限位开关，每次上电先回到机械零点。这是最便宜、最有效的"绝对定位"。</li>
+</ul>
+
+<h2>常见问题</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+<tbody>
+<tr><td>电机只抖不转</td><td>相序错 / 只给了一相通电 / 脉冲太快</td><td>先用最低频率单步测试，确认相序表正确</td></tr>
+<tr><td>转起来但方向反</td><td>相序顺序反了</td><td>把励磁表的顺序倒过来，或交换其中两相</td></tr>
+<tr><td>丢步、位置越走越偏</td><td>加速太猛、负载超过扭矩、驱动电流不足</td><td>加加减速曲线；调驱动限流；换更大扭矩电机</td></tr>
+<tr><td>电机发烫</td><td>长时间通电保持、电流设置过大</td><td>不动时关闭使能；调低限流</td></tr>
+<tr><td>一启动单片机就复位</td><td>电机启动拉低电源，或干扰窜进 MCU</td><td>电机电源与逻辑电源分开，加大电容，共地但走线分开</td></tr>
+<tr><td>PWM 调速时噪音大 / 有啸叫</td><td>PWM 频率落在人耳可听范围</td><td>把频率提到 20 kHz 以上</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout danger"><span class="t">安全</span>
+<p>电机是感性负载，断电瞬间会产生反向高压，必须加续流二极管（大部分驱动芯片已内置，用分立 MOS 时要自己加）。
+调试大电流电机时不要用手去捏转轴。</p></div>
+
+<h2>过程记录（待补充）</h2>
+<div class="todo-block">
+<span class="t">要填的内容</span>
+<ul>
+  <li>电机型号、驱动方案、供电电压与电流</li>
+  <li>接线图 + 实物照片</li>
+  <li>控制代码（相序表 / PWM 配置 / 加减速）</li>
+  <li>实测数据：转速、走 1000 步的实际误差、温升</li>
+  <li>一个真实问题的排查记录</li>
+</ul>
+</div>
+
+<h2>反思（待补充）</h2>
+<p class="muted">待补。</p>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="7.html"><span class="d">← 上一条</span><span class="l">7：嵌入式计算</span></a><a class="next" href="9.html"><span class="d">下一条 →</span><span class="l">9：中期创客项目</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

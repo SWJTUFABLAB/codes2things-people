@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6：嵌入式计算</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：造你所想” 课程个人日志</h1>
+<ul class="nav">
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="5.html">上一条：5：电子焊接</a></li>
+  <li><a href="7.html">下一条：7：中期创客项目</a></li>
+</ul>
+<h2>6：嵌入式计算</h2>
+<ul>
+  <li><b>日期：</b>2026-11-05</li>
+  <li><b>要点：</b>单片机最小系统、GPIO、串口与常见总线（I2C / SPI / PWM），先点灯再联调。</li>
+</ul>
+<p>先搭最小系统：开发板插在面包板上，USB 一线供电兼串口，再接一个按键到 GPIO40。这一步只验证三件事——能下载、能读引脚、能通过串口把结果打出来。</p><figure>
+  <img src="assets/mcu_wiring.jpg" alt="图 6-1 最小系统：笔记本连开发板，面包板上只留按键和跳线，其余全拔掉" style="max-width:560">
+  <figcaption>图 6-1 最小系统：笔记本连开发板，面包板上只留按键和跳线，其余全拔掉</figcaption>
+</figure><p>读按键的程序只有几行：<code>pinMode(40, INPUT)</code> 打开输入，<code>Serial.begin(9600)</code> 起串口，主循环里 <code>Serial.println(digitalRead(BUTTONPIN))</code> 把电平打出来。</p><pre><code>#define BUTTONPIN 40
+int in;
+
+void setup() {
+    pinMode(BUTTONPIN, INPUT);
+    Serial.begin(9600);
+}
+
+void loop() {
+    in = digitalRead(BUTTONPIN);
+    Serial.println(in);
+    delay(100);
+}</code></pre><figure>
+  <img src="assets/mcu_button.jpg" alt="图 6-2 串口监视器里一串 0：松开时读到低电平，按住按键跳到 1" style="max-width:420">
+  <figcaption>图 6-2 串口监视器里一串 0：松开时读到低电平，按住按键跳到 1</figcaption>
+</figure><p>串口监视器一开始全是 0，按住按键才跳到 1。这样就同时验证了引脚号、输入方向和串口三件事，不用万用表也能判断接线对不对。</p><table>
+  <caption>表 6-1　常用外设与总线</caption>
+  <tr><th>外设 / 接口</th><th>总线</th><th>要点</th></tr>
+  <tr><td>LED / 按键</td><td>GPIO</td><td>注意上下拉；按键要消抖</td></tr>
+  <tr><td>传感器</td><td>I2C</td><td>SDA/SCL 上拉 4.7 kΩ，先读设备 ID</td></tr>
+  <tr><td>屏幕 / 存储</td><td>SPI</td><td>速率可调，片选要独占</td></tr>
+  <tr><td>舵机 / 电机</td><td>PWM</td><td>频率与占空比分开算，别用软件延时</td></tr>
+  <tr><td>调试打印</td><td>UART</td><td>TX/RX 交叉连接、必须共地</td></tr>
+</table><p>接着接执行器：两相四线步进电机，四根线按 A+ / A− / B+ / B− 接到驱动板上，驱动板再插回面包板，电源与地单独走。先不装任何机械件，空转看转向和步距对不对，再往结构上装。</p><figure>
+  <img src="assets/mcu_motor.jpg" alt="图 6-3 两相四线步进电机：绿接头里四根线，按相序配对，接反了只会原地抖不走" style="max-width:420">
+  <figcaption>图 6-3 两相四线步进电机：绿接头里四根线，按相序配对，接反了只会原地抖不走</figcaption>
+</figure>
+<ul>
+  <li><b>作品：</b>最小系统一块（按键读入 + 串口输出 + 步进电机驱动）</li>
+  <li><b>遇到的问题与解决：</b>第一次下载就失败，弹窗是 <code>A serial exception error occurred: Cannot configure port … OSError(22)</code>，日志末尾 <code>Failed uploading: uploading error: exit status 1</code>。但同屏还打着 <code>Wrote 385589 bytes … Hash of data verified</code>——数据其实写进去了，卡在最后的硬复位。原因是串口监视器没关，占着同一个口；关掉监视器、重新上传就过了。</li>
+  <li><b>心得：</b>先让最小系统跑通（能烧、能读、能打印）再接外设；报错先看最后一行是谁在报——这次的最后一行是复位失败，不是烧写失败。</li>
+</ul>
+<footer>黄铭轩 · 集成电路 · COM2026 · 本页为课程个人日志，内容随课程推进更新</footer>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嵌入式计算 · 李福星的创客日志</title>
+<meta name="description" content="MCU 与 MPU 的区别、ESP32 开发环境搭建、GPIO/PWM/ADC 与串口通信，以及第一个能联网上报数据的程序。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LBJ</span>
+      <span class="brand-text"><b>从代码到实物</b><span>HTMLLog / 李福星</span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于我</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="resources.html">资料</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="page">
+
+  <p class="eyebrow">Log 05 / 嵌入式计算</p>
+  <h1>嵌入式计算：让东西有自己的判断</h1>
+  <p class="lede">
+    前几节课做的东西都是「死的」——结构件不会动、焊接好的板子只是通着电。
+    嵌入式计算给作品装上大脑和感官：<strong>能读传感器、能算、能控制、能联网。</strong>
+  </p>
+
+  <div class="meta-row">
+    <span><b>平台</b> ESP32（ESP32-WROOM-32）</span>
+    <span><b>环境</b> Arduino IDE 2.x</span>
+    <span><b>语言</b> C / C++（Arduino 框架）</span>
+  </div>
+
+  <h2>01 MCU 与 MPU：先分清在跟谁打交道</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>对比项</th><th>MCU（微控制器，如 ESP32、STM32）</th><th>MPU（微处理器，如树莓派）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>运行系统</td><td>裸机或轻量 RTOS</td><td>完整 Linux / Windows</td></tr>
+        <tr><td>启动时间</td><td>毫秒级，上电就跑</td><td>数十秒</td></tr>
+        <tr><td>实时性</td><td>强，中断响应确定</td><td>弱，受调度影响</td></tr>
+        <tr><td>功耗</td><td>毫安级，可休眠到微安</td><td>数百毫安起</td></tr>
+        <tr><td>典型任务</td><td>采集、控制、通信</td><td>图像识别、界面、数据处理</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    简单说：<strong>要「马上响应」的用 MCU，要「算得动」的用 MPU</strong>。
+    很多项目是两者配合——MPU 做识别和界面，MCU 负责实时控制电机和读传感器。
+  </p>
+
+  <h2>02 为什么选 ESP32</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>项目</th><th>参数</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>内核</td><td>Xtensa LX6 双核，最高 240 MHz</td></tr>
+        <tr><td>存储</td><td>约 520 KB SRAM + 模组上 4 MB Flash</td></tr>
+        <tr><td>无线</td><td>Wi-Fi 802.11 b/g/n + 蓝牙（含 BLE）</td></tr>
+        <tr><td>GPIO</td><td>约 34 个可用引脚（含复用功能）</td></tr>
+        <tr><td>模拟输入</td><td>多路 12 bit ADC（0–4095）</td></tr>
+        <tr><td>其他外设</td><td>PWM（LEDC）、I²C、SPI、UART、DAC、触摸</td></tr>
+        <tr><td>逻辑电平</td><td>3.3 V（<strong>不能直接接 5 V 信号</strong>）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    选它的原因很实际：<strong>自带 Wi-Fi</strong>。做创客项目时，「把数据传出去」几乎是刚需，
+    而一块 ESP32 开发板不到一杯咖啡的钱，就把 MCU + 无线 + 足够的算力全给了。
+  </p>
+
+  <h2>03 环境搭建：第一次点灯的完整过程</h2>
+  <ol class="steps">
+    <li><b>装驱动</b>开发板通过 USB 转串口芯片（CH340 / CP2102）连接电脑，先装对应驱动，
+      在设备管理器里确认出现了 COM 口。</li>
+    <li><b>装开发板支持</b>Arduino IDE → 首选项 → 附加开发板管理器网址填入 ESP32 的 JSON 地址，
+      然后在开发板管理器里安装 <code>esp32 by Espressif</code>。</li>
+    <li><b>选板子与端口</b>开发板选 <code>ESP32 Dev Module</code>，端口选刚刚看到的那个 COM 口。</li>
+    <li><b>上传测试</b>打开示例 <code>Blink</code>，把 LED 引脚改成板载 LED 对应的 <code>2</code>，点上传。</li>
+    <li><b>看结果</b>出现 <code>Connecting....</code> 后按一下板子上的 BOOT 键，进度条走完即上传成功。</li>
+  </ol>
+
+  <div class="code">
+<span class="c">// 第一个程序：让板载 LED 闪起来</span>
+<span class="k">const int</span> LED = 2;
+
+<span class="k">void</span> setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(115200);              <span class="c">// 串口初始化，波特率要与监视器一致</span>
+}
+
+<span class="k">void</span> loop() {
+  digitalWrite(LED, HIGH);
+  Serial.println(<span class="s">"LED ON"</span>);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}
+  </div>
+
+  <p>
+    <code>setup()</code> 只跑一次，负责初始化；<code>loop()</code> 无限循环，是主逻辑。
+    这个「一次初始化 + 永远循环」的结构，是所有 Arduino 风格程序的地基。
+  </p>
+
+  <h2>04 三个必须搞懂的概念</h2>
+  <h3>GPIO：数字世界的开关</h3>
+  <p>
+    <code>pinMode(pin, OUTPUT)</code> 让引脚输出 0 V 或 3.3 V；设成 <code>INPUT_PULLUP</code> 则读按键。
+    按键接法我踩过坑：不加上拉电阻时，引脚悬空会读到随机值，必须用内部上拉或外接 10 kΩ 电阻。
+  </p>
+
+  <h3>PWM：用开关假装模拟量</h3>
+  <p>
+    数字引脚只有高和低，但快速切换并改变「高电平占的比例」（占空比），
+    灯泡看起来就是不同亮度、电机就是不同转速。ESP32 用 <code>ledcSetup</code> / <code>ledcWrite</code>，
+    可设置频率与 8–12 bit 分辨率。
+  </p>
+
+  <h3>ADC：把电压变成数字</h3>
+  <p>
+    ESP32 的 ADC 是 12 位，读到的值 0–4095 大致对应 0–3.3 V。
+    但它的线性度一般，靠近两端误差较大；测电池电压这类需要精度的场合，最好外接分压电阻后再做校准。
+  </p>
+
+  <div class="code">
+<span class="c">// 读一个模拟传感器，并把结果发到串口</span>
+<span class="k">const int</span> SENSOR = 34;          <span class="c">// ADC1 通道，Wi-Fi 开启时建议用 ADC1</span>
+
+<span class="k">void</span> setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+}
+
+<span class="k">void</span> loop() {
+  <span class="k">int</span> raw = analogRead(SENSOR);
+  <span class="k">float</span> volt = raw / 4095.0 * 3.3;
+  Serial.printf(<span class="s">"raw=%d  volt=%.3f V\n"</span>, raw, volt);
+  delay(200);
+}
+  </div>
+
+  <h2>05 遇到的问题</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>上传一直卡在 <code>Connecting.....</code></td><td>没进下载模式</td><td>按住 BOOT 键再点上传，出现进度条后松开</td></tr>
+        <tr><td>设备管理器里没有 COM 口</td><td>缺 CH340 驱动 / 线只充电不传数据</td><td>装驱动，换一根能传数据的 USB 线</td></tr>
+        <tr><td>串口监视器全是乱码</td><td>波特率不一致</td><td>监视器波特率改成与 <code>Serial.begin()</code> 相同（115200）</td></tr>
+        <tr><td>程序上传成功但板子反复重启</td><td>供电不足 / 看门狗超时 / 引脚接了 strapping 脚</td><td>换 USB 口或外部供电，检查 GPIO0/2/15 是否被拉低</td></tr>
+        <tr><td>读到的模拟值一直跳</td><td>引脚悬空或走线太长引入噪声</td><td>加 100 nF 去耦电容、缩短引线、多次采样取平均</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="shot"><span>待替换：串口监视器截图 / 面包板接线照片（html/assets/esp32-01.jpg）</span></div>
+    <figcaption>第一个能跑的项目：ESP32 + 电位器模拟传感器，串口每秒打印原始值与换算后的电压。</figcaption>
+  </figure>
+
+  <h2>06 下一步想学的</h2>
+  <ul class="plain">
+    <li><strong>FreeRTOS：</strong>把采集、通信、控制拆成不同任务，用队列传数据，而不是在一个 <code>loop()</code> 里 <code>delay()</code>。</li>
+    <li><strong>网络上报：</strong>用 MQTT 或 HTTP 把数据发到服务器，配一个网页实时显示曲线。</li>
+    <li><strong>低功耗：</strong>deep sleep + 定时唤醒，让电池供电的节点能撑几周。</li>
+  </ul>
+
+  <nav class="pager">
+    <a href="solder.html"><span>← PREV</span>电子焊接</a>
+    <a class="next" href="midterm.html"><span>NEXT →</span>中期创客项目</a>
+  </nav>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="fname">李福星 · 从代码到实物 HTMLLog</p>
+      <p class="mono">SWJTU / 2026 级 集成电路科学与工程 02 班</p>
+    </div>
+    <div>
+      <p><a href="https://gitee.com/libujin/homework" target="_blank" rel="noopener">Gitee 仓库</a> ·
+         <a href="resources.html">学习资料</a> ·
+         <a href="index.html">返回首页</a></p>
+      <p class="mono">BUILT WITH HTML · CSS · GIT</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日志① 红外智能循迹小车 | 蒋星怡</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>蒋星怡 · 创客学习日志</h1>
+    <div class="sub">日志 ① 红外智能循迹小车</div>
+    <nav class="nav">
+      <a href="../index.html">← 返回首页</a>
+      <a href="02-solidworks-drawer.html">下一篇 →</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <a class="back" href="../index.html">← 返回首页</a>
+
+  <section class="card">
+    <h2>① 红外智能循迹小车</h2>
+    <div class="meta">分类：电子 · 自动控制　|　主控：STM32　|　传感器：2 路红外对管</div>
+    <p class="lead">
+      制作一辆能够自动识别地面黑色轨道并沿其行驶的智能小车。通过红外对管检测黑线，
+      由主控判断偏差并控制左右电机差速转向，最终实现稳定巡线。
+    </p>
+
+    <p>本车以 STM32 为主控，车头安装 2 路红外对管分列黑线两侧，经电机驱动模块控制左右直流减速电机差速转向。</p>
+
+    <h3>一、系统组成</h3>
+    <p>整车主要由以下部分构成：</p>
+    <ul>
+      <li><b>车体与动力</b>：小车底盘 + 两个直流减速电机（左右各一），后轮万向轮支撑。</li>
+      <li><b>主控板（STM32）</b>：负责读取传感器并输出电机控制信号。</li>
+      <li><b>红外巡线传感器（2 路）</b>：红外发射 + 接收对管，利用黑色吸光、白色反光的差异判断是否压在黑线上，两路分列黑线左右两侧。</li>
+      <li><b>电机驱动</b>：主控 IO 口电流不够直接驱动电机，需经驱动模块放大。</li>
+      <li><b>电源</b>：电池组给电机与主控供电，注意共地。</li>
+    </ul>
+
+    <h3>二、工作原理</h3>
+    <p>
+      红外对管朝地面发射红外线：照到白色地面时反射强，接收管导通，输出低电平；
+      照到黑色轨道时反射弱，接收管截止，输出高电平。主控读取两路传感器的高低电平组合，
+      就能判断小车相对黑线的位置，再决定左右轮的转速：
+    </p>
+    <ul>
+      <li>左右传感器都未压线（都照到白底）→ 黑线在两传感器之间 → 直行，左右轮同速。</li>
+      <li>左侧传感器压线 → 黑线跑到左侧，车身偏右 → 左轮减速，右轮加速，向左修正。</li>
+      <li>右侧传感器压线 → 反之向右修正。</li>
+      <li>两路同时压线 → 可能到达终点横线或丢线，减速原地找线。</li>
+    </ul>
+    <p>
+      用 PWM 调节电机占空比即可实现差速，转弯更平滑；传感器数量越多、排布越密，
+      判断越细腻，巡线越稳。
+    </p>
+
+    <h3>三、制作过程</h3>
+    <ol>
+      <li>组装底盘，固定电机、万向轮与电池盒。</li>
+      <li>将红外传感器排安装在车头下方，贴近地面（约 1–2 cm），确保能稳定区分黑白。</li>
+      <li>接线：传感器 → 主控 IO；主控 PWM 输出 → 电机驱动 → 电机；电源 → 驱动与主控。</li>
+      <li>编写控制程序：读取传感器 → 决策 → 输出 PWM。</li>
+      <li>上电调试，反复调整传感器高度、PWM 速度与转向修正量，直到能稳定跑完赛道。</li>
+    </ol>
+
+    <h3>四、控制逻辑（伪代码）</h3>
+<pre><code>// 读取两路传感器：1=压线(黑)，0=白底
+left  = digitalRead(L);
+right = digitalRead(R);
+
+if (left == 0 && right == 0) {   // 黑线居中，直行
+    setMotor(FORWARD, speed, speed);
+} else if (left == 1) {          // 偏右，向左修
+    setMotor(FORWARD, speed*0.3, speed);
+} else if (right == 1) {         // 偏左，向右修
+    setMotor(FORWARD, speed, speed*0.3);
+} else {                         // 丢线，原地微调找线
+    setMotor(FORWARD, -speed*0.4, speed*0.4);
+}
+</code></pre>
+
+    <h3>五、调试中遇到的问题与解决</h3>
+    <ul>
+      <li><b>弯道冲出赛道</b>：速度太快、转向修正滞后。降低直行 PWM，或增大转向时的差速比（让修正更"狠"）。</li>
+      <li><b>电机抖动 / 不转</b>：多半是供电不足或接线松动，检查电池电压与驱动使能脚。</li>
+    </ul>
+
+    <h3>六、成果演示</h3>
+    <figure>
+      <video controls preload="metadata" src="../assets/car-demo-1.mov"></video>
+      <figcaption>循迹小车实地巡线演示（手机拍摄）</figcaption>
+    </figure>
+    <p style="color:var(--muted);font-size:13px;">
+      如视频无法播放，请确认浏览器支持该格式，或下载后用系统播放器查看。
+    </p>
+
+    <h3>七、收获与反思</h3>
+    <ul>
+      <li>理解了"感知 → 决策 → 执行"的闭环，这是所有自动控制系统的基本套路。</li>
+      <li>硬件和软件必须一起调：同一个程序，传感器高度变 5 mm，效果就完全不同。</li>
+      <li>差速转向比"一边停转"更平滑，PWM 调速是关键。</li>
+      <li>下次想尝试：增加传感器路数做 PID 控制，让小车跑得更快更稳。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 蒋星怡 · 集成电路科学与工程 2 班 ·
+      <a href="../index.html">返回首页</a></p>
+  </footer>
+</main>
+</body>
+</html>

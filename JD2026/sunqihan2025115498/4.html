@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="切片、打印、后处理">
+<meta name="author" content="孙启涵">
+<title>4：3D 打印 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="3.html">← 上一条：3：3D 设计</a><a class="pn next" href="5.html">下一条：5：电子焊接 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>04 3D 打印</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>4：3D 打印</h1>
+      <p class="sub">切片、打印、后处理</p>
+      <ul class="meta"><li><b>日期</b>2026-10-22</li><li><b>关键词</b>PETG / A1 mini / 切片参数</li><li><b>状态</b><span class="badge done">已完成</span></li></ul>
+    </header>
+    <div data-toc></div>
+<div class="callout tip"><span class="t">本节状态：已完成（有切片文件 + 真实参数 + 实物）</span>
+<p>这一节的参数<strong>不是抄的通用值</strong>，是从我实际的切片工程文件
+<a href="files/print-part-1.3mf">print-part-1.3mf</a> 里读出来的：打印机、材料、温度、速度、墙层数、填充、
+是否加支撑，全部是这次打印真正用的设置。</p></div>
+
+<h2>打印了什么</h2>
+<figure>
+  <img src="assets/img/print-preview.png" alt="切片软件里的模型预览：一枚灰色戒指" loading="lazy">
+  <figcaption>切片软件（Bambu Studio）里的模型预览：一枚戒指，灰色 PETG。</figcaption>
+</figure>
+<dl class="kv">
+  <dt>零件</dt><dd><strong>戒指</strong>（环状件，<code>实体1.stl</code>，15934 个三角面）</dd>
+  <dt>尺寸</dt><dd>外径 <strong>24 mm</strong> · 宽（轴向高度）<strong>6 mm</strong>（网格顶点 X −12～12、Y −3～3、Z −12～12，单位 mm）</dd>
+  <dt>材料</dt><dd><strong>PETG</strong>（Bambu PETG HF，密度 1.28 g/cm³）。工程文件里记录的颜色是灰 <code>#A7A9AA</code>，<strong>实物是玫红</strong> —— 见下面「实物」一节的说明</dd>
+  <dt>打印机</dt><dd>Bambu Lab <strong>A1 mini</strong>，0.4 mm 喷嘴</dd>
+  <dt>切片软件</dt><dd>Bambu Studio 02.08.02.61</dd>
+  <dt>配置档</dt><dd><code>0.20mm Standard @BBL A1M</code></dd>
+  <dt>平台</dt><dd>纹理 PEI 板（textured plate）</dd>
+</dl>
+
+<h2>切片参数（本次实际使用）</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>参数</th><th>取值</th><th>这一项在这里为什么这么设</th></tr></thead>
+<tbody>
+<tr><td>层高 / 首层</td><td><strong>0.2 / 0.2 mm</strong></td><td>6 mm 高 → 正好 30 层。0.2 是速度与表面质量的常用折中点</td></tr>
+<tr><td>墙层数（wall_loops）</td><td><strong>2 圈</strong></td><td>环壁只有 1.3 mm 左右，2 圈 = 0.8 mm，已经占了大半，剩下交给填充</td></tr>
+<tr><td>顶部 / 底部实心层</td><td><strong>5 / 3 层</strong></td><td>顶面是外观面，多两层盖住填充纹路；底面 3 层足够</td></tr>
+<tr><td>填充密度 / 图案</td><td><strong>15% / grid</strong></td><td>这个件只承受装配力，不需要更密；网格图案在环形里强度最均匀</td></tr>
+<tr><td>支撑</td><td><strong>不加（0）</strong></td><td>竖直的圆环没有超过 45° 的悬垂，加了反而留疤</td></tr>
+<tr><td>首层附着</td><td><strong>自动 brim，宽 5 mm</strong></td><td>PETG 收缩 + 环形接触面积小，加 brim 防翘边</td></tr>
+<tr><td>喷嘴温度</td><td><strong>240 ℃</strong>（首层 230 ℃）</td><td>PETG 典型区间；首层略低减少溢料和拉丝</td></tr>
+<tr><td>热床温度</td><td><strong>70 ℃</strong>（首层同）</td><td>PETG 在 PEI 板上 70～80 ℃ 附着最好</td></tr>
+<tr><td>外壁 / 内壁速度</td><td><strong>200 / 300 mm/s</strong></td><td>外观面慢一点保质量，内壁快一点省时间</td></tr>
+<tr><td>首层速度</td><td><strong>50 mm/s</strong></td><td>首层慢，是"能不能打成功"的关键</td></tr>
+<tr><td>填充 / 空驶速度</td><td><strong>270 / 700 mm/s</strong></td><td>A1 mini 的高速档；空驶快是因为不挤出</td></tr>
+<tr><td>加速度</td><td><strong>6000 mm/s²</strong></td><td>机器默认；太高会振纹，太低会变慢</td></tr>
+<tr><td>接缝位置</td><td><strong>aligned（对齐）</strong></td><td>把每条墙的接缝放在同一处，看起来是一条线而不是满圈麻点</td></tr>
+<tr><td>螺旋模式 / 熨烫</td><td>关 / 无</td><td>没有做表面处理，层纹保留</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>实测参数里最值得说的三件事</h2>
+
+<h3>1. 为什么用 PETG 而不是 PLA</h3>
+<p>PLA 更容易打、表面更亮，但它<strong>脆</strong>、耐温差（60 ℃ 就开始软化）。这个环是要卡住屏幕、承受装配应力的，
+PETG 的韧性和层间结合更好，卡进去不会崩边。代价是 PETG 更容易拉丝、首层更难贴 —— 所以才有 70 ℃ 热床和 5 mm brim。</p>
+
+<h3>2. 2 圈墙 + 15% 填充，够不够结实</h3>
+<p>很多人以为强度靠填充率，其实<strong>主要靠墙厚</strong>。这个件壁厚约 1.3 mm，2 圈墙（0.8 mm）已经占了 60%，
+再加 15% 网格填充撑住形状；把填充提到 50% 只会多花时间，强度提升很有限。
+真要更结实，应该加墙层数（3 圈 = 1.2 mm），而不是加填充。</p>
+
+<h3>3. 不加支撑是对的，但要确认方向</h3>
+<p>圆环竖直摆放时，每一层都是一个圆环，没有悬空部分，所以 0 支撑。但如果把它横过来打，
+内孔顶部立刻变成大悬垂，就必须加支撑 —— <strong>摆向比参数更影响结果</strong>。</p>
+
+<h2>打印结果</h2>
+<div class="callout info"><span class="t">这一节记录的是 3D 打印作业件</span>
+<p>这个 3MF 是一枚<strong>戒指</strong>：外径 24 mm、宽 6 mm 的环状件，PETG 打印。
+中期项目的圆形外壳是另一份记录，见<a href="9.html">第 9 章</a>；两者的切片参数各自独立。</p>
+</div>
+<p>这次打印能确认的结果：</p>
+<ul>
+  <li><strong>方向摆对了就完全不需要支撑</strong>：戒指竖直摆放时，每一层都是闭合圆环，没有任何悬垂；</li>
+  <li><strong>PETG 的附着力靠"板 + 温度 + brim"三件套</strong>：纹理 PEI 板 + 70 ℃ 热床 + 5 mm 自动 brim，
+  环形件底面小、最容易翘，这三样一起上才稳；</li>
+  <li><strong>2 圈墙已经占了大半壁厚</strong>：壁厚约 1.3 mm，2 圈 = 0.8 mm，所以强度主要来自墙，不是那 15% 填充。</li>
+</ul>
+
+<h2>实物</h2>
+<div class="gallery">
+  <figure>
+    <img src="assets/img/ring-01.jpg" alt="打印出来的玫红色戒指，外圈有浮雕文字" loading="lazy">
+    <figcaption>成品：玫红色 PETG，外圈有一圈凸起的文字</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/ring-02.jpg" alt="戒指侧面，可见凸起的文字与均匀的环壁" loading="lazy">
+    <figcaption>侧面：文字是浮雕凸起的，环壁厚度均匀、内壁光滑</figcaption>
+  </figure>
+</div>
+<p>从实物上能印证的三点：</p>
+<ul>
+  <li><strong>无支撑是对的</strong>：内壁光滑，没有任何支撑接触留下的疤痕；</li>
+  <li><strong>壁厚控制得住</strong>：2 圈墙 + 15% 填充打出来的环壁均匀，捏起来有刚性、不发软；</li>
+  <li><strong>首层没翘</strong>：底面平整贴在平台上，brim 撕掉的痕迹还在。</li>
+</ul>
+<div class="callout warn"><span class="t">发现一处「文件和实物不一致」</span>
+<p>工程文件里记录的耗材颜色是<strong>灰色 <code>#A7A9AA</code></strong>，实物却是<strong>玫红</strong>。
+说明实际打印时换了料，但 3MF 里的颜色没跟着更新。
+这件事让我意识到：<strong>3MF 能证明"参数"，不能证明"实物"</strong> —— 两者必须分开记录，
+否则别人按这个 3MF 打出来是灰的，而我交上来是红的，就对不上了。</p>
+</div>
+<div class="callout info"><span class="t">浮雕文字这一处其实没打好</span>
+<p>放大看，外圈凸起的文字边缘有明显<strong>拉丝和堆积</strong>。原因有两层：文字是很小的特征，
+每一层的笔画只有一两个挤出线宽；而 PETG 本来就爱拉丝。这也印证了上面参数表里"PETG 边缘毛刺"那一条。</p>
+<p>想改善的话：① 降 5～10 ℃ 喷嘴温度；② 确认回抽开着；③ 把文字做成<strong>凹刻</strong>而不是凸起
+（凹刻不会在顶层留下悬空笔画）；④ 只对这一面用 0.12 层高。</p>
+</div>
+<div class="todo-block">
+<span class="t">还差一样</span>
+<ul>
+  <li>打印耗时与耗材克数（保存工程前先点一次「切片」，数据才会写进 3MF）</li>
+</ul>
+</div>
+
+<h2>3MF 里没存下来的数据</h2>
+<div class="callout warn"><span class="t">诚实记录：这次没记全</span>
+<p>工程文件里的 <code>slice_info.config</code> 是空的（只记录了切片软件版本），所以
+<strong>打印耗时、耗材克数、逐层预览</strong>这些没留下来。下次保存工程时，点一下「切片」再保存，
+这些数据就会写进 3MF，回头写记录时直接就有。</p>
+<p>现在能确定的只有：首层预计耗时 17.19 秒（<code>plate_1.json</code> 里的 <code>first_layer_time</code>），
+整件耗时只能估——按 30 层、平均每层 40～60 秒算，大约 <strong>20～30 分钟</strong>，但这个数是推的，不算记录。</p>
+</div>
+
+<h2>还能改进的地方</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>问题</th><th>原因</th><th>下次怎么改</th></tr></thead>
+<tbody>
+<tr><td>表面有可见层纹</td><td>0.2 层高 + 未做后处理</td><td>外观件可以试 0.12 层高，或打磨 + 喷砂</td></tr>
+<tr><td>浮雕文字边缘拉丝 / 堆积</td><td>小特征 + PETG 易拉丝 + 0.2 层高太粗</td><td>降温 5～10 ℃、开回抽、改凹刻、该面用 0.12 层高</td></tr>
+<tr><td>3MF 记录的颜色与实物不符</td><td>换了料但没改工程里的耗材颜色</td><td>换料后在切片软件里同步改颜色，或把颜色写进日志备注</td></tr>
+<tr><td>没记录耗时与耗材</td><td>保存前没切片</td><td>保存工程前先切一次，数据自动写进 3MF</td></tr>
+<tr><td>只打了一个尺寸</td><td>没做指圈试戴 / 配合迭代</td><td>先打 1～2 个不同内径的试环，确认手感再打正式件</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>反思</h2>
+<ol>
+  <li><strong>参数要跟着零件走，不能抄模板。</strong>同样 0.2 mm 层高，打外观件该慢、打结构件该快；
+  这次"外壁 200 / 内壁 300"的分开设置就是按用途分的。</li>
+  <li><strong>摆向决定成败。</strong>支撑设置再细，也不如把零件摆对方向。</li>
+  <li><strong>记录缺失等于没做。</strong>打印只花半小时，但事后想不起用了多少料 ——
+  下次保存工程前点一次切片，这些数字就留在文件里了。</li>
+</ol>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="3.html"><span class="d">← 上一条</span><span class="l">3：3D 设计</span></a><a class="next" href="5.html"><span class="d">下一条 →</span><span class="l">5：电子焊接</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

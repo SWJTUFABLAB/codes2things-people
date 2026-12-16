@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Week 07 | 嵌入式计算 学习日志</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: #f6f7f9;
+            color: #222;
+            line-height: 1.7;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        .nav-btn {
+            display: inline-block;
+            border: 1px solid #eaeaea;
+            border-radius: 14px;
+            padding: 12px 18px;
+            text-decoration: none;
+            color: #004499;
+            font-size:17px;
+            transition: 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            background:#fff;
+        }
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: #004499;
+        }
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .nav-group > a + a {
+            margin-left: 12px;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom:40px;
+        }
+        .week-num {
+            color:#446699;
+            font-size:20px;
+            margin-bottom:14px;
+        }
+        .page-header h1 {
+            font-size:36px;
+            font-weight:500;
+            color:#003377;
+            margin-bottom:16px;
+        }
+        .status-line {
+            color:#5577aa;
+            font-size:17px;
+        }
+        .dot {
+            display:inline-block;
+            width:8px;
+            height:8px;
+            border-radius:50%;
+            background:#38b058;
+            margin-right:6px;
+            vertical-align:middle;
+        }
+        .content {
+            font-size:18px;
+            color:#222;
+        }
+        .content p {
+            margin-bottom:20px;
+        }
+        .content img {
+            max-width:100%;
+            border-radius:8px;
+            margin:24px 0;
+        }
+        .title-h2 {
+            font-size: 22px;
+            color: #004499;
+            margin: 35px 0 15px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #dde4ee;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-row">
+        <a class="nav-btn" href="index.html">← 返回 Home</a>
+        <div class="nav-group">
+            <a class="nav-btn" href="week06.html">← Week 06</a>
+            <a class="nav-btn" href="week08.html">Week 08 →</a>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <div class="week-num">[07]</div>
+        <h1>嵌入式计算</h1>
+        <div class="status-line">
+            <span class="dot"></span>完成 · 2026年11月10日
+        </div>
+    </div>
+
+    <div class="content">
+        <h2 class="title-h2">一、本周学习要点</h2>
+        <p>本周围绕ESP32-C3 单片机入门与基础外设控制展开学习，核心掌握 ESP32-C3 开发板的硬件结构、GPIO 引脚定义、基础外设接线方法，以及 Arduino IDE 环境下的程序编写、编译与烧录流程。通过 LED 闪烁、按键输入两个基础实验，理解单片机 “程序控制硬件” 的核心逻辑，建立嵌入式开发软硬结合的基本认知。</p>
+        <img src= "D:\gitloghomework\JD2026\2026112824沈书仰\images\6A229B3B2C279BA9D220F443688B7D67.jpg" alt="单片机开发板图">
+
+        <h2 class="title-h2">二、硬件接线说明</h2>
+        <p>本次实验以 ESP32-C3 开发板为主控，使用面包板与杜邦线完成外设连接，具体接线与引脚定义如下：
+
+1. LED 电路：将 LED 长脚（正极）通过 1kΩ 限流电阻连接至开发板 GPIO2 引脚，LED 短脚（负极）连接至开发板 GND引脚。
+2. 按键电路：轻触按键一端连接至开发板 GPIO0 引脚，另一端连接至 GND 引脚，程序内部启用引脚内部上拉电阻。
+3. 供电方式：通过 Type-C 数据线连接开发板与电脑，同时实现供电与程序烧录。
+
+接线完成后核对所有引脚连接无误，确认无正负极接反、短路风险后再上电。</p>
+        <img src="D:\gitloghomework\JD2026\2026112824沈书仰\images\824B89B7ECDB6EB1FBFB25AAEA40A1E8.jpg" alt="接线实物图">
+
+        <h2 class="title-h2">三、程序代码与烧录</h2>
+        <p>开发环境：Arduino IDE，已安装 ESP32 开发板支持包，目标板型选择「ESP32C3 Dev Module」。
+ 基础实验一：LED 闪烁程序 —— 在 loop 循环中控制 GPIO2 高低电平交替，实现 LED 每 500ms 亮灭一次；
+基础实验二：按键控制程序 —— 检测 GPIO0 引脚电平，按键按下时翻转 LED 状态，实现按键开关灯功能。</p>
+
+        <h2 class="title-h2">四、调试问题与解决</h2>
+        <p>1. 问题 1：烧录失败，提示 “找不到串口”
+排查过程：首先检查数据线是否具备数据传输功能，再确认电脑是否安装 CH340 串口驱动。
+解决方法：更换为带数据传输功能的 Type-C 线，安装对应串口驱动后，设备管理器中正常识别 COM 口，烧录恢复正常。
+2. 问题 2：程序烧录成功，但 LED 不亮
+排查过程：先检查程序引脚定义是否与实际接线一致，再核对 LED  正负极方向。
+解决方法：发现 LED 正负极接反，调换引脚后重新上电，LED 正常闪烁；同时确认代码中引脚编号与硬件接线完全对应。</p>
+
+        <h2 class="title-h2">五、本周学习心得</h2>
+        <p>这是我第一次正式接触 ESP32-C3 单片机开发，最直观的感受是：嵌入式开发是 “代码和硬件双向对齐” 的过程，不是写好程序就万事大吉，接线、引脚、驱动、烧录每一步都可能影响最终结果。
+之前我对单片机的理解只停留在课本概念上，这次亲手接线、写代码、烧录、调试，才真正理解了 “软件控制硬件” 的逻辑 —— 一行简单的 `digitalWrite` 代码，就能对应到引脚上真实的电平变化，最终让 LED 亮灭，这种从代码到实物的反馈感很特别。
+调试的过程也让我收获很多：遇到问题不能盲目试错，要按 “供电→接线→驱动→代码” 的顺序一步步排查，先排除硬件问题再检查软件逻辑。看似简单的 LED 实验，也藏着引脚定义、限流电阻、防抖处理这些细节，稍有疏忽就会出问题。
+整体而言，这周的学习帮我敲开了嵌入式开发的大门，也打好了 GPIO 控制的基础。接下来我会继续学习串口、传感器等更多外设，逐步做更复杂的功能，为之后的项目实践积累能力。</p>
+    </div>
+</body>
+</html>

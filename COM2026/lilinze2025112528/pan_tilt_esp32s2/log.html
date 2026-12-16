@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>创客项目过程日志 - ESP32 双轴云台</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; line-height: 1.6; color: #1f2937; background: #f9fafb; padding: 20px; }
+    .container { max-width: 760px; margin: 0 auto; background: white; padding: 32px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    h1 { font-size: 22px; color: #111827; margin-bottom: 12px; border-bottom: 2px solid #2563eb; padding-bottom: 8px; }
+    h2 { font-size: 17px; color: #1f2937; margin: 24px 0 10px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
+    th { background: #f3f4f6; }
+    .timeline { border-left: 2px solid #e5e7eb; margin: 12px 0 12px 10px; padding-left: 16px; }
+    .node { margin-bottom: 16px; }
+    .node-title { font-weight: bold; font-size: 14px; color: #2563eb; }
+    .node-desc { font-size: 13px; color: #4b5563; margin-top: 2px; }
+    .highlight { background: #eff6ff; border-left: 3px solid #2563eb; padding: 8px 12px; font-size: 13px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>基于 ESP32-S2 的双轴智能云台 - 过程开发日志</h1>
+
+    <h2>一、 硬件连接与配置</h2>
+    <table>
+      <tr><th>部件名称</th><th>接口引脚</th><th>工作电压</th><th>作用说明</th></tr>
+      <tr><td>主控板</td><td>LOLIN S2 mini</td><td>5V (Type-C)</td><td>运行 Web 服务器并输出 PWM 信号</td></tr>
+      <tr><td>水平舵机 (Pan)</td><td>GPIO 18</td><td>VBUS (5V)</td><td>控制 0° ~ 180° 水平旋转</td></tr>
+      <tr><td>垂直舵机 (Tilt)</td><td>GPIO 16</td><td>VBUS (5V)</td><td>控制 30° ~ 150° 垂直俯仰</td></tr>
+      <tr><td>结构件</td><td>3D 打印件 (PLA)</td><td>-</td><td>底座、中置连杆、上层托盘</td></tr>
+    </table>
+
+    <h2>二、 研发过程时间线</h2>
+    <div class="timeline">
+      <div class="node">
+        <div class="node-title">第 1 阶段：软硬件选型与环境验证</div>
+        <div class="node-desc">搭建 Arduino IDE ESP32 开发环境，验证板载 LED 控制与 PWM 基础信号生成。</div>
+      </div>
+      <div class="node">
+        <div class="node-title">第 2 阶段：3D 建模与打印</div>
+        <div class="node-desc">完成双轴云台底座与托盘的 3D 打印加工，实测舵机装配公差适中。</div>
+      </div>
+      <div class="node">
+        <div class="node-title">第 3 阶段：中位校准与机构组装</div>
+        <div class="node-desc">上电烧录 90° 归中校准程序，锁定中位后再锁固摆臂与螺丝，避免机械卡死与齿轮磨损。</div>
+      </div>
+      <div class="node">
+        <div class="node-title">第 4 阶段：Wi-Fi Web 控制与平滑插值算法</div>
+        <div class="node-desc">实现 ESP32 独立 AP 热点 Web 控制台，加入非阻塞角度步进平滑算法，消除舵机急停抖动。</div>
+      </div>
+    </div>
+
+    <h2>三、 关键技术复盘</h2>
+    <div class="highlight">
+      <strong>1. 供电优化：</strong>舵机峰值电流大，严禁接 3.3V 引脚，统一由 USB 5V (VBUS) 供电，解决电机启动时板子复位问题。<br>
+      <strong>2. 减速防抖：</strong>采用非阻塞时间轮询步进（25ms/度），实现低速平稳旋转，提升 3D 云台结构的使用寿命。
+    </div>
+  </div>
+</body>
+</html>

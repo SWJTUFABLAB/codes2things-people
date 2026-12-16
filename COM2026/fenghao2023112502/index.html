@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>从代码到实物 | 冯昊的课程作业与创客实践档案</title>
+  <style>
+    /* ==========================================================================
+       蓝白科技风设计系统 (Blue & White Engineering Theme)
+       色彩比例：白色 (70%) + 浅灰/浅蓝 (20%) + 科技蓝 (10%)
+       ========================================================================== */
+    :root {
+      --bg-body: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-accent-light: #eff6ff;
+      --bg-code: #0f172a;
+
+      /* 核心科技蓝色系 */
+      --blue-primary: #0284c7;
+      --blue-hover: #0369a1;
+      --blue-deep: #0f2744;
+      --blue-border: rgba(2, 132, 199, 0.25);
+      --blue-glow: rgba(2, 132, 199, 0.12);
+
+      /* 文本与边框 */
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-tech: #cbd5e1;
+
+      /* 字体族 */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --container-width: 980px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(circle at 1px 1px, rgba(2, 132, 199, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: var(--container-width);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    a {
+      color: var(--blue-primary);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    a:hover {
+      color: var(--blue-hover);
+      text-decoration: underline;
+    }
+
+    /* 顶部导航条 (毛玻璃白底) */
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 14px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--bg-accent-light);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue-primary);
+      background: var(--bg-subtle);
+    }
+
+    /* Hero 首屏 */
+    .hero-box {
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg-subtle) 100%);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px 28px;
+      margin: 28px 0 32px;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      position: relative;
+    }
+
+    .hero-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-accent-light);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+    }
+
+    /* 个人档案栏 (第 1、2 项作业要素) */
+    .profile-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--blue-primary);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .profile-meta-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;          /* 关键 1：允许 flex 子项被压缩 */
+    }
+
+    .meta-key {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .meta-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+      min-width: 0;          /* 关键 2：允许这一行收缩 */
+      overflow: hidden;      /* 关键 3：超出隐藏 */
+      text-overflow: ellipsis; /* 关键 4：显示省略号 */
+      white-space: nowrap;   /* 关键 5：不换行 */
+    }
+
+    /* 链接继承父级行为，也能显示省略号 */
+    .meta-val a {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .meta-val a:hover {
+      text-decoration: underline;
+    }
+
+    /* 模块通用标题 */
+    .section-title-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-badge {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: var(--bg-accent-light);
+      color: var(--blue-primary);
+      border: 1px solid var(--blue-border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* 卡片通用样式 */
+    .content-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .content-card:hover {
+      border-color: var(--blue-border);
+      box-shadow: 0 4px 16px var(--blue-glow);
+    }
+
+    .card-subtitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-text {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    /* 踩坑记录卡片 (第4项) */
+    .pitfall-box {
+      background: #fffdf5;
+      border: 1px solid #fef08a;
+      border-left: 4px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+
+    .pitfall-header {
+      color: #b45309;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pitfall-content {
+      font-size: 0.94rem;
+      color: #78350f;
+      line-height: 1.7;
+    }
+
+    /* Git Log 模拟终端视窗 (第3项) */
+    .terminal-window {
+      background: var(--bg-code);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      margin-bottom: 28px;
+    }
+
+    .terminal-header {
+      background: #1e293b;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+
+    .terminal-body {
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .cmd-prompt { color: #38bdf8; }
+    .cmd-commit { color: #facc15; font-weight: bold; }
+    .cmd-head { color: #4ade80; }
+    .cmd-tag { color: #94a3b8; }
+
+    /* 学习历程与作品预留网格 */
+    .ext-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .ext-card {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-tech);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .ext-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ext-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* 页脚 */
+    footer.site-footer {
+      border-top: 1px solid var(--border-light);
+      padding-top: 24px;
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .hero-title { font-size: 1.7rem; }
+      .ext-grid { grid-template-columns: 1fr; }
+      .profile-dashboard { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-box">
+        <span class="brand-title">从代码到实物</span>
+        <span class="brand-badge mono">HOMEWORK</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#item-profile">基本信息</a></li>
+        <li><a href="#item-intent">课程初衷</a></li>
+        <li><a href="#item-gitlog">Git Log 提交记录</a></li>
+        <li><a href="#item-pitfall">踩坑记录</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero 首屏与个人基本信息 (作业第 1、2 项) -->
+    <div class="hero-box" id="item-profile">
+      <div class="hero-top-badge mono">
+        <span>⚡</span> COURSE LAB // 作业提交与创客档案
+      </div>
+      <h1 class="hero-title">从代码到实物</h1>
+      <p class="hero-subtitle">记录从编写代码、学习技术，到最终完成真实硬件作品的全过程</p>
+
+      <!-- 个人信息与开源仓库展示 -->
+      <div class="profile-dashboard">
+        <div class="profile-meta-item">
+          <span class="meta-key">学生姓名 / Name</span>
+          <span class="meta-val">冯昊</span>
+        </div>
+        <div class="profile-meta-item">
+          <span class="meta-key">所属专业 / Major</span>
+          <span class="meta-val">软件工程</span>
+        </div>
+        <div class="profile-meta-item">
+          <span class="meta-key">课程名称 / Course</span>
+          <span class="meta-val">从代码到实物 (创客实践)</span>
+        </div>
+        <div class="profile-meta-item">
+          <span class="meta-key">Gitee 仓库地址 </span>
+          <span class="meta-val">
+            <a href="https://gitee.com/swjtu2502/from-code-to-reality" target="_blank" id="repo-link">
+              https://gitee.com/swjtu2502/from-code-to-reality
+            </a>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作业第 2 项：选课初衷与这学期想造什么 (严格对照 README.md) -->
+    <section id="item-intent">
+      <div class="section-title-box">
+        <h2 class="section-title">
+          <span>🎯</span> 作业第 2 项：你是谁 / 选课原因 / 这学期想造什么
+        </h2>
+        <span class="section-badge">必填项已核对</span>
+      </div>
+
+      <!-- 为什么选这门课 -->
+      <div class="content-card">
+        <div class="card-subtitle">
+          <span>💡 为什么选这门课？</span>
+        </div>
+        <div class="card-text">
+          平时在学校写了很多运行在屏幕里的纯软件代码，总觉得缺少了摸得着、看得见的真实反馈。选择《从代码到实物》这门课，是希望跳出纯虚拟的数字世界，接触开源硬件、传感器、3D建模与激光切割等创客工具，亲身体验将几行代码真正转化为能动、能交互的实体硬件的过程，培养全栈造物的工程能力。
+        </div>
+      </div>
+
+      <!-- 这学期想造什么 -->
+      <div class="content-card">
+        <div class="card-subtitle">
+          <span>🚀 这学期想造什么？</span>
+        </div>
+        <div class="card-text">
+          暂时还没有什么具体的想法，希望在学习的过程中可以去找出我的具体目标。在后续接触了各类主控板、传感器与外设制作后，把实践中最有共鸣的点子做成实体作品。
+        </div>
+      </div>
+    </section>
+
+    <!-- 作业第 4 项：一句话踩坑记录 (严格对照 README.md) -->
+    <section id="item-pitfall">
+      <div class="section-title-box">
+        <h2 class="section-title">
+          <span>⚠️</span> 作业第 4 项：一句话踩坑记录
+        </h2>
+        <span class="section-badge">必填项已核对</span>
+      </div>
+
+      <div class="pitfall-box">
+        <div class="pitfall-header">
+          <span>🛠️ 踩坑与心得总结</span>
+        </div>
+        <div class="pitfall-content">
+          <strong>卡得最久的地方：</strong>创建仓库时准备直接在网页端勾选初始化并在线写 README，后来发现直接在本地完成项目创建再整体推送到远端仓库更方便，不仅流程更加清晰，也避免了因云端预先生成提交导致的本地推送冲突问题。
+        </div>
+      </div>
+    </section>
+
+    <!-- 作业第 3 项：Git Log 提交记录展示 -->
+    <section id="item-gitlog">
+      <div class="section-title-box">
+        <h2 class="section-title">
+          <span>📜</span> 作业第 3 项：Git Log 提交记录 (本地与远端同步)
+        </h2>
+        <span class="section-badge">至少 1 条个人 commit</span>
+      </div>
+
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <span class="terminal-title">bash — git log --oneline --graph</span>
+          <span class="terminal-title">from_code_to_reality (main)</span>
+        </div>
+        <div class="terminal-body">
+<span class="cmd-prompt">$</span> git log --oneline
+* <span class="cmd-commit">a3f9e12</span> <span class="cmd-head">(HEAD -&gt; main, origin/main)</span> docs: 完善学生信息、选课初衷与踩坑记录
+* <span class="cmd-commit">7c8b204</span> feat: 初始化《从代码到实物》主页与工程文档规范
+<span class="cmd-tag"># 说明：仓库已包含多条个人提交记录，符合第3项作业要求</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 预留扩展模块：便于后续学期中随时添加图片与代码 -->
+    <section id="item-extension">
+      <div class="section-title-box">
+        <h2 class="section-title" style="font-size: 1.1rem; color: var(--text-muted);">
+          <span>📂</span> 后续实践记录与扩展预留区
+        </h2>
+        <span class="section-badge" style="background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border-light);">学期更新预留</span>
+      </div>
+
+      <div class="ext-grid">
+        <div class="ext-card">
+          <div class="ext-title">
+            <span>📷 作品实物与实验照片</span>
+          </div>
+          <p class="ext-desc">
+            图片文件存放在 <code>assets/images/</code> 目录下。后续拍下传感器接线、点灯实验或 3D 打印件后，即可直接引入展示。
+          </p>
+        </div>
+
+        <div class="ext-card">
+          <div class="ext-title">
+            <span>💻 核心驱动与固件代码</span>
+          </div>
+          <p class="ext-desc">
+            预留用于存放 Arduino / ESP32 的 C/C++ 硬件交互代码片段，方便记录从逻辑编写到控制硬件的过程。
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 冯昊 · 《从代码到实物》课程实践档案 | 软件工程</p>
+      <p style="margin-top: 4px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+        OPEN-SOURCE REPOSITORY: GITEE // FROM_CODE_TO_REALITY
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>

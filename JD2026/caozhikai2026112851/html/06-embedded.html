@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6：嵌入式计算 · 我的创客日志</title>
+<style>
+body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:860px;margin:0 auto;padding:32px 20px;line-height:1.8;color:#222;background:#fafafa;}
+h1{font-size:28px;margin-bottom:8px;}
+.sub{color:#888;font-size:14px;margin-bottom:24px;}
+h2{font-size:20px;margin-top:32px;border-left:4px solid #4a90d9;padding-left:10px;}
+p{margin:10px 0;}
+ul,ol{margin:10px 0;padding-left:24px;}
+li{margin:6px 0;}
+table{border-collapse:collapse;width:100%;margin:12px 0;}
+th,td{border:1px solid #e5e5e5;padding:10px;text-align:left;}
+th{background:#f0f4f9;}
+code{background:#f0f4f9;padding:2px 6px;border-radius:4px;font-size:14px;}
+.topnav{margin-bottom:24px;font-size:15px;}
+.topnav a{color:#4a90d9;text-decoration:none;margin-right:18px;}
+.topnav a:hover{text-decoration:underline;}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:40px;}
+.nav a{display:block;padding:16px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#222;border:1px solid #e5e5e5;transition:.2s;}
+.nav a:hover{border-color:#4a90d9;box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px);}
+.nav .num{color:#4a90d9;font-weight:700;font-size:13px;}
+.nav .t{font-size:16px;font-weight:600;margin-top:4px;}
+.nav .d{font-size:13px;color:#888;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="topnav">
+<a href="index.html">返回首页</a>
+<a href="05-soldering.html">上一条：5：电子焊接</a>
+<a href="07-midterm.html">下一条：7：中期创客项目</a>
+</div>
+
+<h1>6：嵌入式计算</h1>
+<p class="sub">课程：《从代码到实物：造你所想》（2026 秋） · 曹志凯</p>
+
+<h2>要点</h2>
+<p>单片机最小系统、GPIO、数字输入输出、模拟输入输出（ADC / PWM）、中断与通信接口（UART / I2C / SPI），以及 WIFI 联网与舵机控制。</p>
+
+<h2>开发板</h2>
+<p>使用 ESP32-S2 Mini（LOLIN S2 Mini），在 Arduino IDE 中开发，通过 USB 数据线烧录与串口调试。</p>
+<table>
+<tr><th>项目</th><th>说明</th></tr>
+<tr><td>主控芯片</td><td>ESP32-S2</td></tr>
+<tr><td>开发环境</td><td>Arduino IDE（已安装 ESP32 开发板支持包）</td></tr>
+<tr><td>供电</td><td>USB 5V（VBUS）/ 3V3</td></tr>
+<tr><td>用到的接口</td><td>GPIO、PWM、UART 串口、I2C（OLED）、WIFI</td></tr>
+</table>
+
+<h2>实验记录</h2>
+<p>按课上给出的 E0–E8 实验流程依次跑通，全部成功：</p>
+<table>
+<tr><th>编号</th><th>实验内容</th><th>学到的知识点</th></tr>
+<tr><td>E0</td><td>Arduino + ESP32 IDE 安装配置</td><td>安装开发板支持包、选择 LOLIN S2 Mini、选对 COM 端口</td></tr>
+<tr><td>E1</td><td>HelloWorld</td><td>串口初始化 <code>Serial.begin()</code>，串口监视器打印文字</td></tr>
+<tr><td>E2</td><td>数字输出，闪灯</td><td><code>pinMode(OUTPUT)</code>、<code>digitalWrite()</code> 控制 LED 亮灭与闪烁</td></tr>
+<tr><td>E3</td><td>数字输入，按键</td><td><code>pinMode(INPUT)</code> 读按键电平，配合上拉/下拉判断按下</td></tr>
+<tr><td>E4</td><td>模拟输出，呼吸灯</td><td>PWM 输出，用 <code>analogWrite()</code> 改变占空比实现渐亮渐暗</td></tr>
+<tr><td>E5</td><td>模拟输入，光敏电阻感受光</td><td>ADC 读取光敏电阻分压电压，光线强弱换算成数值</td></tr>
+<tr><td>E6</td><td>WIFI</td><td>连接 WIFI，获得网络能力，为联网控制做准备</td></tr>
+<tr><td>E7</td><td>控制舵机</td><td>PWM 驱动 SG90，按角度控制舵机转动</td></tr>
+<tr><td>E8</td><td>WIFI 舵机</td><td>结合 WIFI 与舵机，实现联网控制舵机转动</td></tr>
+</table>
+
+<h2>遇到的问题与解决</h2>
+<ul>
+<li><strong>找不到串口</strong>：烧录时在端口列表里看不到板子。先确认数据线是数据线（不是只能充电的线）、换 USB 口、在设备管理器里看 COM 口是否识别，再在 Arduino IDE 选对端口和板子型号。</li>
+<li><strong>电平不匹配</strong>：HC-SR04 的 ECHO 是 5V 信号，直接接 ESP32-S2 的 3.3V IO 有烧坏风险，用 1kΩ / 2.2kΩ 电阻分压后再接 GPIO6。</li>
+<li><strong>舵机拉低电压</strong>：舵机转动瞬间电流大，电压被拉塌、OLED 闪；在舵机供电脚就近并两只 100µF 电解电容缓冲，但干电池内阻大补不上持续压降，最终用 USB 供电跑通。</li>
+<li><strong>舵机抖动、读数不稳</strong>：角度切换太快，舵机还没到位就测距，增加到位延时（约 30ms）后稳定。</li>
+</ul>
+
+<h2>心得</h2>
+<p>嵌入式的基本循环就是「读取输入 → 运算判断 → 控制输出」：数字输出控制 LED、PWM 做呼吸灯、ADC 读光敏电阻、串口打印调试信息，再到 PWM 控舵机、WIFI 联网，是一层一层叠上去的。每个实验单独跑通后再组合，出问题才好定位。硬件和软件是绑在一起的，串口、端口、电平、供电任何一处不对，程序就跑不起来，这一点在后面的中期雷达项目里体会得最深。</p>
+
+<div class="nav">
+<a href="05-soldering.html"><div class="num">上一条</div><div class="t">5：电子焊接</div><div class="d">蓝色 PCB 24 颗红色 LED</div></a>
+<a href="07-midterm.html"><div class="num">下一条</div><div class="t">7：中期创客项目</div><div class="d">超声波扫描雷达</div></a>
+</div>
+</body>
+</html>

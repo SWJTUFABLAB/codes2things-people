@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCB 设计 | 赵辉的创客日志</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-header">
+    <a class="back" href="index.html">← 主页</a>
+    <h1>8. PCB 设计</h1>
+</div>
+
+<div class="page-content">
+
+    <h2>🛠️ 设计工具：嘉立创 EDA（EasyEDA Pro）</h2>
+    <p>
+        课程后期我们学习了 PCB 设计，用的是国内最流行的<strong>嘉立创 EDA</strong>（现在叫 EasyEDA Pro）。
+        这款软件<strong>完全免费、中文界面、在线使用不用安装</strong>，新手友好度拉满。
+        更重要的是——它可以直接一键下单给嘉立创打样，从设计到拿到板子最快 2 天。
+    </p>
+
+    <div class="figure">
+        <img src="images/pcb_eda.jpg" alt="嘉立创 EDA 设计界面">
+        <figcaption>EasyEDA Pro 的 PCB 编辑器界面</figcaption>
+    </div>
+
+    <h2>🎯 我的 PCB 项目：LED 表情板</h2>
+    <p>
+        PCB 设计的课程作业是"做一块能用贴片 LED 拼出图案的板子"。
+        我选了一个<strong>圆形笑脸图案</strong>——两颗贴片 LED 当眼睛（可以发光），
+        再用丝印画一个弯弯的嘴巴。整个板子直径 3cm，小巧精致。
+    </p>
+
+    <div class="figure">
+        <img src="images/pcb_face.jpg" alt="LED 表情 PCB 成品">
+        <figcaption>嘉立创生产的表情 PCB，LED 眼睛发光了！😄</figcaption>
+    </div>
+
+    <h2>📋 设计流程</h2>
+
+    <h3>① 原理图设计（Schematic）</h3>
+    <p>先在原理图里连接电路关系：电池座 → 开关 → 限流电阻 → LED → 地。确保电气逻辑正确。</p>
+
+    <h3>② 绑定封装（Footprint）</h3>
+    <p>给原理图里每个元件分配实际的 PCB 封装：</p>
+    <table>
+        <thead>
+            <tr><th>元件</th><th>封装</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>贴片 LED × 2</td><td>0805（2mm × 1.25mm）</td></tr>
+            <tr><td>限流电阻 × 2</td><td>0805（1kΩ）</td></tr>
+            <tr><td>开关 × 1</td><td>TWS-1105 轻触开关</td></tr>
+            <tr><td>电池座 × 1</td><td>CR2032-2P</td></tr>
+        </tbody>
+    </table>
+
+    <h3>③ 导入图片生成 PCB 外形</h3>
+    <p>
+        EasyEDA Pro 有个好玩的功能：<strong>导入图片作为 PCB 外形</strong>。
+        我把一张圆形笑脸的 PNG 上传进去，软件自动生成了圆形的 PCB 边框轮廓，
+        再手动在眼睛位置放 LED，就完美对齐了！
+    </p>
+
+    <h3>④ 布局 + 布线</h3>
+    <p>把元件摆到圆形板子上合适的位置，然后让软件<strong>自动布线</strong>（Auto Route）。
+    我再手动调整了一下走线，让它们更整洁，最后铺了一层 GND 地铜。</p>
+
+    <h3>⑤ DRC 检查 + 下单</h3>
+    <p>
+        点一下 Design Rule Check，软件会自动检查有没有短路、间距够不够。
+        全部绿勾后，一键导出 Gerber 文件 → 直接在嘉立创下单 →
+        <strong>5 片 2 层板，总共 5 块钱 + 顺丰到付</strong>，2 天后收到！
+    </p>
+
+    <h2>🧪 打样参数</h2>
+    <table>
+        <thead>
+            <tr><th>参数</th><th>选择</th></tr>
+        </thead>
+        <tbody>
+            <tr><th>层数</th><th>2 层（Top + Bottom）</th></tr>
+            <tr><th>板厚</th><th>1.6mm</th></tr>
+            <tr><th>阻焊</th><th>绿色</th></tr>
+            <tr><th>丝印</th><th>白色（用来画嘴巴）</th></tr>
+            <tr><th>铜厚</th><th>1oz（普通）</th></tr>
+            <tr><th>过孔</th><th>0.6mm 钻孔 / 1.2mm 焊盘</th></tr>
+            <tr><th>走线宽度</th><th>0.254mm（信号线）/ 0.5mm（电源线）</th></tr>
+        </tbody>
+    </table>
+
+    <h2>💡 设计心得</h2>
+    <ul>
+        <li><strong>导入图片做 PCB 外形</strong>这个功能太好玩了！除了笑脸，还能做动物形状、心形、字母板等等</li>
+        <li>0805 封装比较适合新手——比 0603 稍大，焊接时不那么费劲</li>
+        <li>一定要加<strong>去耦电容</strong>：每个 IC 的 VCC 引脚旁放一颗 100nF 电容，抗干扰</li>
+        <li>铺地铜（GND Plane）不仅能抗干扰，还能让板子看起来更专业</li>
+    </ul>
+
+    <h2>⚠️ 踩过的坑</h2>
+    <ul>
+        <li>第一次布线忘了<strong>镜像 LED 的焊盘</strong>——LED 是有极性的，焊盘顺序反了就全焊反了，通电不亮</li>
+        <li>丝印层文字放太靠边了，打样后被 PCB 切边切掉了一半</li>
+        <li>嘉立创的"48 小时加急"选项别乱勾，比普通贵 20 倍 😂</li>
+    </ul>
+
+</div>
+
+<div class="footer">
+    <p>← <a href="6.html">上一页：中期项目</a> | <a href="8.html">下一页：设计思维 →</a></p>
+</div>
+
+</body>
+</html>

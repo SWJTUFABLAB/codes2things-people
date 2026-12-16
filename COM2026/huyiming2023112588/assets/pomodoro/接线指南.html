@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>番茄专注旗 · 面包板接线指南</title>
+<style>
+  :root{
+    --ink:#1f2430; --sub:#5b6472; --line:#d8dde5; --bg:#f6f8fb; --card:#fff;
+    --sig:#2563eb; --pwr:#dc2626; --gnd:#4b5563; --res:#d97706;
+    --tip:#eff6ff; --warn:#fff7ed; --ok:#ecfdf5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    line-height:1.65;font-size:15px}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+  header{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;margin-bottom:22px}
+  h1{margin:0 0 6px;font-size:26px}
+  header .meta{color:var(--sub);font-size:14px}
+  .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 26px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h3{font-size:16px;margin:20px 0 8px}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f0f3f8;font-weight:600}
+  code{background:#eef1f6;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:13px}
+  .lead{color:var(--sub);margin:0 0 12px}
+  .note{background:var(--tip);border-left:4px solid var(--sig);border-radius:8px;padding:12px 16px;margin:12px 0}
+  .warn{background:var(--warn);border-left:4px solid var(--res);border-radius:8px;padding:12px 16px;margin:12px 0}
+  .ok{background:var(--ok);border-left:4px solid #059669;border-radius:8px;padding:12px 16px;margin:12px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;font-size:14px}
+  .legend i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  figure{margin:16px 0;text-align:center}
+  figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  figcaption{font-size:13px;color:var(--sub);margin-top:8px}
+  ol li{margin:8px 0}
+  .step{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .step b{color:var(--sig)}
+  @media print{
+    body{background:#fff} .wrap{max-width:none;padding:0}
+    section,header{break-inside:avoid;box-shadow:none;border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>番茄专注旗 · 面包板接线指南</h1>
+  <div class="meta">课程：从代码到实物　|　主控：ESP32-S2 Mini (LOLIN S2 MINI)　|　期末创客项目</div>
+  <div class="chips">
+    <span class="chip">1 × 舵机</span><span class="chip">2 × LED</span>
+    <span class="chip">1 × 按键</span><span class="chip">1 × 光敏</span>
+    <span class="chip">3 × 电阻</span>
+  </div>
+</header>
+
+<section>
+  <h2>精确孔位表（按你手上这块面包板）</h2>
+  <div class="warn"><b>先认清连通方向：</b>这块板是<b>横向连通</b>——同一行号的 a、b、c、d、e 五个孔是一根线（5a=5b=5c=5d=5e）；同一字母列纵向（a1 到 a30）是断开的。电源轨在<b>第 20/21 行之间断开</b>，分上段（1–20 行）和下段（21–30 行）。<b>本接线只用上半区</b>（1–20 行）的一根 + 轨和一根 − 轨，下半区全部空着不用——所以电源轨到底断不断都无所谓。元件插左半区 a–e。</div>
+
+  <h3>表 1 · 电源（GND 只接一次，+ 轨只有一种电压）</h3>
+  <table>
+    <tr><th>板子引脚</th><th>接到</th><th>供给谁</th></tr>
+    <tr><td><b>3V3</b></td><td>面包板 <b>+</b> 轨（红）—— 只接一根线</td><td>LED、光敏、按键</td></tr>
+    <tr><td><b>GND</b></td><td>面包板 <b>−</b> 轨（蓝）—— <b>只接一根线，插一次即可</b></td><td>全部元件共地</td></tr>
+    <tr><td><b>VBUS</b>（USB 的 5V）</td><td><b>不上面包板</b>，舵机红线用杜邦线直接引到这个脚</td><td>只给舵机</td></tr>
+  </table>
+  <div class="note"><b>为什么这样最省事：</b>面包板只用上半区一根 + 轨（3V3）和一根 − 轨（GND），下半区完全不用。GND 脚只占一次，不用插两个孔；也不会把 3V3 和 5V 接到同一条轨上（万一那两条轨其实是通的就会短路）。舵机的 5V 从板子 VBUS 直接取，不占面包板。</div>
+  <div class="warn"><b>GND 只有一个脚，完全够用：</b>面包板 − 轨是一整根导线，一整排孔内部全通。所有元件的地线都插在这根轨上，再用<b>一根</b>杜邦线从板子 GND 接到这根轨——不是说每个元件都要单独接板子 GND。舵机棕线也插这根 − 轨，自然就共地了。</div>
+  <div class="note"><b>VBUS 就是 5V</b>，USB 口进来的电。唯一注意电流：用充电宝/手机充电头（5V/1A 以上）给板子供电最稳；插电脑 USB 口（约 500mA）舵机启动那一下可能让板子重启。若重启，在 VBUS 与 GND 之间并一个 100–470μF 电解电容（长脚接 VBUS）。</div>
+
+  <h3>表 2 · 每个元件脚插哪个孔</h3>
+  <table>
+    <tr><th>元件</th><th>插孔</th><th>说明</th></tr>
+    <tr><td>光敏电阻</td><td><b>2a</b> 和 <b>3a</b></td><td>两脚在不同行，不连通</td></tr>
+    <tr><td>10kΩ 电阻</td><td><b>3a</b> 和 <b>4a</b></td><td>3a 与光敏同孔=分压中点</td></tr>
+    <tr><td>1kΩ（红）</td><td><b>6a</b> 和 <b>7a</b></td><td>红灯限流</td></tr>
+    <tr><td>红 LED</td><td>长脚(+) <b>7a</b>，短脚(−) <b>8a</b></td><td>7a 与电阻同孔=已连通</td></tr>
+    <tr><td>1kΩ（蓝）</td><td><b>10a</b> 和 <b>11a</b></td><td>蓝灯限流</td></tr>
+    <tr><td>蓝 LED</td><td>长脚(+) <b>11a</b>，短脚(−) <b>12a</b></td><td>11a 与电阻同孔=已连通</td></tr>
+    <tr><td>轻触按键</td><td>一脚 <b>15b</b>，对角脚 <b>16b</b></td><td>不同行=不连通；若插上一直触发，换另一对脚</td></tr>
+    <tr><td>舵机三线</td><td>不插主区</td><td>橙→GPIO5，红→板子 VBUS（直接接板子），棕→面包板 − 轨</td></tr>
+  </table>
+
+  <h3>表 3 · 每根杜邦线从哪到哪</h3>
+  <table>
+    <tr><th>从（面包板孔 / 元件）</th><th>到</th></tr>
+    <tr><td>面包板 + 轨</td><td>板子 <b>3V3</b>（一根线）</td></tr>
+    <tr><td>面包板 − 轨</td><td>板子 <b>GND</b>（一根线，只插一次）</td></tr>
+    <tr><td><b>2a</b></td><td>+ 轨（光敏供电）</td></tr>
+    <tr><td><b>3a</b></td><td>板子 <b>GPIO1</b></td></tr>
+    <tr><td><b>4a</b></td><td>− 轨</td></tr>
+    <tr><td><b>6a</b></td><td>板子 <b>GPIO11</b></td></tr>
+    <tr><td><b>8a</b></td><td>− 轨</td></tr>
+    <tr><td><b>10a</b></td><td>板子 <b>GPIO12</b></td></tr>
+    <tr><td><b>12a</b></td><td>− 轨</td></tr>
+    <tr><td><b>15b</b></td><td>板子 <b>GPIO7</b></td></tr>
+    <tr><td><b>16b</b></td><td>− 轨</td></tr>
+    <tr><td>舵机 橙/黄</td><td>板子 <b>GPIO5</b></td></tr>
+    <tr><td>舵机 红</td><td>板子 <b>VBUS</b>（直接用杜邦线接板子，不上面包板）</td></tr>
+    <tr><td>舵机 棕/黑</td><td>面包板 − 轨（和元件共地）</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>一、物料清单（按现有材料）</h2>
+  <table>
+    <tr><th>元件</th><th>数量</th><th>规格 / 用途</th><th>备注</th></tr>
+    <tr><td>ESP32-S2 Mini</td><td>1</td><td>主控，WiFi + PWM</td><td>板载 LED = GPIO15</td></tr>
+    <tr><td>9g 舵机 SG90</td><td>1</td><td>带动旗杆升降</td><td>三线：橙/红/棕</td></tr>
+    <tr><td>红色 LED</td><td>1</td><td>休息 / 完成指示</td><td>长脚正、短脚负</td></tr>
+    <tr><td>蓝色 LED</td><td>1</td><td>待机 / 专注指示</td><td>长脚正、短脚负</td></tr>
+    <tr><td>轻触按键</td><td>1</td><td>开始 / 取消</td><td>4 脚，取对角两脚</td></tr>
+    <tr><td>GL5516 光敏电阻</td><td>1</td><td>环境光检测</td><td>与 10kΩ 组成分压</td></tr>
+    <tr><td>10kΩ 电阻</td><td>3</td><td>光敏分压 1 个； LED 限流 2 个</td><td>见下方说明</td></tr>
+    <tr><td>面包板 + 杜邦线</td><td>1 套</td><td>电路搭建</td><td>公对公若干</td></tr>
+    <tr><td>纸板 / 轻木 + 旗面</td><td>若干</td><td>旗杆与旗子</td><td>v1 不做 3D 打印</td></tr>
+    <tr><td>USB 供电</td><td>1</td><td>给整块板供电（VBUS 顺带给舵机）</td><td>充电宝 / 手机充电头比电脑 USB 更稳</td></tr>
+  </table>
+  <div class="warn"><b>电阻取值提醒：</b>方案文档写的是 10kΩ × 3，但 10kΩ 串 LED 会偏暗（电流很小）。建议：<b>光敏分压那个必须用 10kΩ</b>；<b>两个 LED 的限流电阻改用 1kΩ 或 2.2kΩ</b>，亮度明显更好。如果你手上只有 10kΩ，也能亮，只是暗一些。</div>
+</section>
+
+<section>
+  <h2>二、面包板怎么连（先看这个）</h2>
+  <p class="lead">原理图上的一根“线”，在面包板上只有两种实现方式：<b>插在同一竖列</b>（天然连通），或<b>用一根杜邦线跨接</b>。</p>
+  <div class="legend">
+    <span><i style="background:var(--sig)"></i>蓝色 = GPIO 信号线</span>
+    <span><i style="background:var(--pwr)"></i>红色 = 电源正（3V3 / 5V）</span>
+    <span><i style="background:var(--gnd)"></i>灰色 = GND 地线</span>
+    <span><i style="background:var(--res)"></i>橙色 = 电阻元件</span>
+  </div>
+  <figure>
+  <svg viewBox="0 0 680 450" width="100%" role="img">
+    <title>面包板内部连通规则</title>
+    <rect x="40" y="45" width="600" height="385" rx="12" fill="#fafbfc" stroke="#d8dde5"/>
+    <rect x="58" y="60" width="564" height="22" rx="4" fill="#fff" stroke="#d8dde5"/>
+    <text x="70" y="75" font-size="13" fill="#dc2626">＋ 电源轨：整条连通（接 3V3 或 5V）</text>
+    <line x1="385" y1="58" x2="385" y2="84" stroke="#5b6472" stroke-width="1" stroke-dasharray="3 3"/>
+    <rect x="58" y="90" width="564" height="22" rx="4" fill="#fff" stroke="#d8dde5"/>
+    <text x="70" y="105" font-size="13" fill="#4b5563">－ 电源轨：整条连通（接 GND）</text>
+    <rect x="55" y="250" width="570" height="18" rx="4" fill="#eef1f6" stroke="#d8dde5"/>
+    <text x="340" y="263" font-size="13" text-anchor="middle" fill="#5b6472">中间凹槽：上下两半不连通</text>
+    <g fill="#dbeafe" stroke="#2563eb" stroke-width="0.5">
+      <rect x="135" y="117" width="30" height="16" rx="3"/><rect x="135" y="142" width="30" height="16" rx="3"/>
+      <rect x="135" y="167" width="30" height="16" rx="3"/><rect x="135" y="192" width="30" height="16" rx="3"/>
+      <rect x="135" y="217" width="30" height="16" rx="3"/>
+    </g>
+    <line x1="150" y1="125" x2="150" y2="225" stroke="#2563eb" stroke-width="2"/>
+    <g fill="#e5e7eb" stroke="#4b5563" stroke-width="0.5">
+      <rect x="135" y="272" width="30" height="16" rx="3"/><rect x="135" y="297" width="30" height="16" rx="3"/>
+      <rect x="135" y="322" width="30" height="16" rx="3"/><rect x="135" y="347" width="30" height="16" rx="3"/>
+      <rect x="135" y="372" width="30" height="16" rx="3"/>
+    </g>
+    <line x1="150" y1="280" x2="150" y2="380" stroke="#4b5563" stroke-width="2"/>
+    <g fill="#fff" stroke="#d8dde5">
+      <rect x="225" y="117" width="30" height="16" rx="3"/><rect x="225" y="142" width="30" height="16" rx="3"/>
+      <rect x="225" y="167" width="30" height="16" rx="3"/><rect x="225" y="192" width="30" height="16" rx="3"/>
+      <rect x="225" y="217" width="30" height="16" rx="3"/>
+    </g>
+    <line x1="170" y1="175" x2="455" y2="140" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="462" y="144" font-size="13" fill="#1f2430">① 同一列 5 孔相通</text>
+    <line x1="255" y1="175" x2="455" y2="190" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="462" y="194" font-size="13" fill="#1f2430">② 相邻列互不相通</text>
+    <line x1="170" y1="330" x2="455" y2="310" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="462" y="314" font-size="13" fill="#1f2430">③ 凹槽隔开上下</text>
+    <line x1="500" y1="71" x2="455" y2="365" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="462" y="390" font-size="13" fill="#1f2430">④ 电源轨整条通</text>
+  </svg>
+  <figcaption>面包板连通规则：竖列连通、横排不通、凹槽隔开上下、电源轨整条连通</figcaption>
+  </figure>
+  <div class="note"><b>记住三句话：</b>① 竖着的 5 个孔是一根导线；② 横着相邻孔互不相连，所以电阻/LED 两脚要插<b>不同列</b>，插同一列等于把它短路；③ 上下电源轨若中间断开，要用一根短线接起来。</div>
+</section>
+
+<section>
+  <h2>三、完整接线地图</h2>
+  <p class="lead">下图是俯视示意。面包板主区画了 10 列（每列是一条竖着的连通孔），元件跨插在相邻列上，杜邦线从 ESP32 引脚接到对应列。</p>
+  <figure>
+  <svg viewBox="0 0 680 640" width="100%" role="img">
+    <title>番茄专注旗面包板接线地图</title>
+    <rect x="70" y="45" width="470" height="52" rx="10" fill="#f8fafc" stroke="#d8dde5"/>
+    <text x="84" y="66" font-size="14" font-weight="600" fill="#1f2430">ESP32-S2 Mini</text>
+    <text x="84" y="84" font-size="12" fill="#5b6472">按丝印找这些脚，用杜邦线接到面包板</text>
+    <g fill="#dbeafe" stroke="#2563eb" stroke-width="0.5">
+      <rect x="84" y="94" width="52" height="20" rx="4"/><rect x="149" y="94" width="52" height="20" rx="4"/>
+      <rect x="214" y="94" width="52" height="20" rx="4"/><rect x="279" y="94" width="52" height="20" rx="4"/>
+      <rect x="344" y="94" width="52" height="20" rx="4"/><rect x="409" y="94" width="52" height="20" rx="4"/>
+    </g>
+    <g fill="#e5e7eb" stroke="#4b5563" stroke-width="0.5"><rect x="474" y="94" width="52" height="20" rx="4"/></g>
+    <g font-size="12" text-anchor="middle" fill="#1f2430">
+      <text x="110" y="108">3V3</text><text x="175" y="108">GPIO1</text><text x="240" y="108">GPIO5</text>
+      <text x="305" y="108">GPIO7</text><text x="370" y="108">GPIO11</text><text x="435" y="108">GPIO12</text>
+      <text x="500" y="108">GND</text>
+    </g>
+    <rect x="70" y="128" width="470" height="430" rx="10" fill="#fafbfc" stroke="#d8dde5"/>
+    <rect x="85" y="142" width="440" height="18" rx="3" fill="#dc2626"/>
+    <text x="92" y="156" font-size="12" fill="#fff">＋ 电源轨（3V3）</text>
+    <rect x="85" y="165" width="440" height="18" rx="3" fill="#4b5563"/>
+    <text x="92" y="179" font-size="12" fill="#fff">－ 接地轨（GND）</text>
+    <rect x="85" y="333" width="440" height="14" rx="3" fill="#eef1f6"/>
+    <text x="300" y="344" font-size="12" text-anchor="middle" fill="#5b6472">中间凹槽：上下不连通</text>
+    <rect x="85" y="492" width="440" height="18" rx="3" fill="#4b5563"/>
+    <text x="92" y="506" font-size="12" fill="#fff">－ 接地轨（下半区不用）</text>
+    <g fill="#d8dde5">
+      <rect x="92" y="190" width="6" height="137"/><rect x="137" y="190" width="6" height="137"/><rect x="182" y="190" width="6" height="137"/>
+      <rect x="227" y="190" width="6" height="137"/><rect x="272" y="190" width="6" height="137"/><rect x="317" y="190" width="6" height="137"/>
+      <rect x="362" y="190" width="6" height="137"/><rect x="407" y="190" width="6" height="137"/><rect x="452" y="190" width="6" height="137"/><rect x="497" y="190" width="6" height="137"/>
+      <rect x="92" y="352" width="6" height="134"/><rect x="137" y="352" width="6" height="134"/><rect x="182" y="352" width="6" height="134"/>
+      <rect x="227" y="352" width="6" height="134"/><rect x="272" y="352" width="6" height="134"/><rect x="317" y="352" width="6" height="134"/>
+      <rect x="362" y="352" width="6" height="134"/><rect x="407" y="352" width="6" height="134"/><rect x="452" y="352" width="6" height="134"/><rect x="497" y="352" width="6" height="134"/>
+    </g>
+    <rect x="95" y="222" width="40" height="16" rx="3" fill="#d97706"/><text x="115" y="234" font-size="12" text-anchor="middle" fill="#fff">光敏</text>
+    <rect x="140" y="268" width="40" height="16" rx="3" fill="#d97706"/><text x="160" y="280" font-size="12" text-anchor="middle" fill="#fff">10k</text>
+    <rect x="230" y="222" width="40" height="16" rx="3" fill="#d97706"/><text x="250" y="234" font-size="12" text-anchor="middle" fill="#fff">1k</text>
+    <rect x="275" y="268" width="40" height="16" rx="3" fill="#dc2626"/><text x="295" y="280" font-size="12" text-anchor="middle" fill="#fff">红LED</text>
+    <rect x="410" y="222" width="40" height="16" rx="3" fill="#d97706"/><text x="430" y="234" font-size="12" text-anchor="middle" fill="#fff">1k</text>
+    <rect x="455" y="268" width="40" height="16" rx="3" fill="#2563eb"/><text x="475" y="280" font-size="12" text-anchor="middle" fill="#fff">蓝LED</text>
+    <rect x="230" y="402" width="46" height="18" rx="3" fill="#d97706"/><text x="253" y="415" font-size="12" text-anchor="middle" fill="#fff">按键</text>
+    <line x1="110" y1="114" x2="110" y2="142" stroke="#dc2626" stroke-width="1.5"/>
+    <line x1="175" y1="114" x2="160" y2="268" stroke="#2563eb" stroke-width="1.5"/>
+    <line x1="370" y1="114" x2="252" y2="222" stroke="#2563eb" stroke-width="1.5"/>
+    <line x1="435" y1="114" x2="430" y2="222" stroke="#2563eb" stroke-width="1.5"/>
+    <line x1="305" y1="114" x2="253" y2="402" stroke="#2563eb" stroke-width="1.5"/>
+    <line x1="240" y1="114" x2="240" y2="333" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="500" y1="114" x2="500" y2="165" stroke="#4b5563" stroke-width="1.5"/>
+    <line x1="185" y1="268" x2="185" y2="333" stroke="#4b5563" stroke-width="1.5"/>
+    <line x1="320" y1="268" x2="320" y2="333" stroke="#4b5563" stroke-width="1.5"/>
+    <line x1="500" y1="268" x2="500" y2="333" stroke="#4b5563" stroke-width="1.5"/>
+    <line x1="285" y1="410" x2="285" y2="492" stroke="#4b5563" stroke-width="1.5"/>
+    <rect x="556" y="200" width="96" height="150" rx="10" fill="#f8fafc" stroke="#d8dde5"/>
+    <text x="604" y="222" font-size="14" font-weight="600" text-anchor="middle" fill="#1f2430">舵机 SG90</text>
+    <circle cx="570" cy="252" r="4" fill="#2563eb"/><text x="582" y="256" font-size="12" fill="#1f2430">橙 信号</text>
+    <circle cx="570" cy="284" r="4" fill="#dc2626"/><text x="582" y="288" font-size="12" fill="#1f2430">红 5V</text>
+    <circle cx="570" cy="316" r="4" fill="#4b5563"/><text x="582" y="320" font-size="12" fill="#1f2430">棕 GND</text>
+    <text x="560" y="340" font-size="12" fill="#5b6472">红线接板子 VBUS</text>
+    <text x="562" y="356" font-size="12" fill="#5b6472">棕线须与板共地</text>
+    <line x1="240" y1="333" x2="562" y2="252" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3"/>
+  </svg>
+  <figcaption>五个支路的位置与接线：每个元件占相邻两列，杜邦线从 ESP32 引脚引到对应列（虚线为跨区域信号线）</figcaption>
+  </figure>
+  <div class="note">这张图是<b>原理示意</b>，别照着图里的行列去插。<b>实际接线以文件最前面的《精确孔位表》为准</b>——只用面包板<b>上半区</b>（第 1–20 行）的一根 + 轨和一根 − 轨，下半区空着。关键是“一个支路的两个元件脚插在不同行，再用杜邦线把该孔接到对应 GPIO / 电源 / 地”。</div>
+</section>
+
+<section>
+  <h2>四、分步接线操作</h2>
+
+  <div class="step"><b>第 0 步 · 建电源轨（只用上半区）</b>
+    <ol>
+      <li>ESP32 的 <code>3V3</code> 接面包板红色 <code>+</code> 轨；<code>GND</code> 接蓝色 <code>−</code> 轨——<b>GND 只插这一根线就够了</b>。</li>
+      <li>后面所有元件都放在这同一段（上半区），舵机棕线也接这根 <code>−</code> 轨。面包板下半区和下段电源轨<b>完全不用</b>。</li>
+    </ol>
+  </div>
+
+  <div class="step"><b>第 1 步 · 红色 LED（GPIO11）</b>
+    <ol>
+      <li>找连续 3 列（例：第 4、5、6 列）。1kΩ 电阻两脚分别插第 4、5 列。</li>
+      <li>红灯<b>长脚(+)</b>插第 5 列（和电阻同列 = 已连通）；<b>短脚(−)</b>插第 6 列。</li>
+      <li>杜邦线：<code>GPIO11</code> 接第 4 列；第 6 列接 <code>GND</code> 轨。反了不亮但不会烧。</li>
+    </ol>
+  </div>
+
+  <div class="step"><b>第 2 步 · 蓝色 LED（GPIO12）</b>
+    <ol>
+      <li>另找连续 3 列（例：第 8、9、10 列）。1kΩ 电阻跨插第 8、9 列。</li>
+      <li>蓝灯<b>长脚(+)</b>插第 9 列，<b>短脚(−)</b>插第 10 列。</li>
+      <li>杜邦线：<code>GPIO12</code> 接第 8 列；第 10 列接 <code>GND</code> 轨。</li>
+    </ol>
+  </div>
+
+  <div class="step"><b>第 3 步 · 轻触按键（GPIO7）</b>
+    <ol>
+      <li>按键 4 只脚，<b>对角</b>的两只才是一对开关（相邻两脚内部已连通，别用错）。</li>
+      <li>推荐让按键<b>横跨中间凹槽</b>插：两只脚分在凹槽上下两侧，天然不会短接。</li>
+      <li>一只脚那列接 <code>GPIO7</code>，对角脚那列接 <code>GND</code>。</li>
+      <li><b>不用外接电阻</b>——代码里 <code>INPUT_PULLUP</code> 已开内部上拉。</li>
+    </ol>
+  </div>
+
+  <div class="step"><b>第 4 步 · 光敏分压（GPIO1）</b>
+    <ol>
+      <li>光敏一脚接 <code>3V3</code> 轨（长线）；另一脚插某列（例：第 2 列），这列就是“分压中点”。</li>
+      <li>10kΩ 电阻一端也插第 2 列，另一端插相邻列（第 3 列）并接 <code>GND</code>。</li>
+      <li>从“分压中点”那列引线接 <code>GPIO1</code>。光越亮，读数越大。</li>
+    </ol>
+  </div>
+
+  <div class="step"><b>第 5 步 · 舵机（GPIO5）</b>
+    <ol>
+      <li>橙/黄（信号）→ <code>GPIO5</code>。</li>
+      <li>红（5V）→ 板子 <code>VBUS</code> 脚（就是 USB 的 5V）——<b>用杜邦线直接接板子，不上面包板</b>，也别接 3V3。</li>
+      <li>棕/黑（GND）→ 面包板 <code>−</code> 轨（和 LED、光敏、按键的地是同一根轨，已经和板子 GND 连通）。</li>
+      <li>旗杆用轻质纸板/轻木，别让舵机带不动。</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>五、最容易翻车的 4 个点</h2>
+  <table>
+    <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+    <tr><td>LED 完全不亮</td><td>正负极插反，或两脚插了同一列被短路</td><td>长脚为正；两脚必须跨不同列</td></tr>
+    <tr><td>LED 很暗</td><td>用了 10kΩ 限流</td><td>改 1kΩ / 2.2kΩ（光敏那个仍用 10kΩ）</td></tr>
+    <tr><td>舵机乱抖 / 板子重启</td><td>接了 3V3、没共地，或 USB 电流不足</td><td>红线接板子 VBUS；棕线接面包板 − 轨（已与 GND 连通）；换充电宝供电，必要时并电解电容</td></tr>
+    <tr><td>按键没反应 / 一直触发</td><td>用了相邻两脚，或没接 GND</td><td>取对角两脚；一脚 GPIO7、一脚 GND</td></tr>
+  </table>
+  <div class="ok"><b>上电自检：</b>烧录后打开串口监视器（115200），应看到启动信息。此时旗子放下、蓝灯慢闪 = 待机；用网页开始专注后旗子立起、蓝灯常亮 = 接线成功。</div>
+</section>
+
+</div>
+</body>
+</html>

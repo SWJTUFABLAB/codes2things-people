@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>11：期末创新项目 · DeskPet</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="brand" href="index.html">COM2026</a>
+      <nav><a href="10.html">← 上一章</a><a href="0.html">回到起点 →</a></nav>
+    </header>
+    <main class="page wrap">
+      <div class="page-head">
+        <span class="num">11</span>
+        <h1>期末创新项目：健康陪伴 DeskPet</h1>
+        <p class="meta">为居家办公者制作：能判断注意力，也能主动守护健康。</p>
+      </div>
+      <div class="content">
+        <article class="article">
+          <h2>01 · 项目需求</h2>
+          <p>
+            普通语音助手听到声音或唤醒词就响应，用户打电话、与他人交谈时也可能误触发。DeskPet
+            要解决的核心不是“听见”，而是“判断注意力”：先确认说话者是主人，再确认主人是否正对设备，两个条件共同成立才进入对话。作品面向长时间伏案学习和工作的用户，以低打扰方式提供对话与陪伴。
+          </p>
+          <p>
+            期末阶段进一步面向<strong>居家办公者、独居上班族和长期伏案工作者</strong>。这类用户容易久坐、持续低头和长时间注视屏幕，手机定时提醒又无法判断用户是否真的改变姿势。因此，我们把中期的注意力判断能力转化为健康提醒：设备不只按时间发出通知，还利用摄像头确认用户是否抬头，并以语音和动作提供自然反馈。
+          </p>
+          <h2>02 · 团队与我的分工</h2>
+          <p>
+            <strong>队友邹宇翔：</strong>ESP32 固件、PC
+            端语音链路、算法集成与技术文档。
+          </p>
+          <p>
+            <strong>我的分工：</strong
+            >云台结构与装配、物料管理、接线复核、整机验收、交互体验设计、课程网站与汇报展示。我完成结构安装和线缆布局，按照统一用例验收图像、音频、声纹、对话和动作接口，并将团队成果整理成本日志。
+          </p>
+          <h2>03 · 系统方案</h2>
+          <p>
+            <strong>硬件：</strong>ESP32-S3-CAM N16R8、OV2640 摄像头、INMP441
+            I²S 麦克风、两只 SG90 舵机、双轴云台和 18650 电池供电系统。
+          </p>
+          <p>
+            <strong>软件：</strong>WebRTC VAD、Silero 二次筛选、CAM++
+            声纹、MediaPipe 人脸朝向、SenseVoice ASR、Qwen 对话、edge-tts
+            播报与显式状态机。
+          </p>
+          <div class="callout">
+            INMP441 采声 → 双层 VAD → 声纹确认主人 → 人脸朝向确认注意力 →
+            SenseVoice 识别 → Qwen 生成回答 → edge-tts 播报；ESP32
+            同时提供摄像头、云台、电池遥测和 OTA 接口。
+          </div>
+          <h2>04 · 我的具体工作</h2>
+          <h3>结构和装配</h3>
+          <p>
+            检查双轴云台的轴心、摄像头朝向和舵机活动范围，预留摄像头排线与麦克风线缆的运动余量；根据试装结果提出底座加宽、固定孔留公差和模块可拆卸等调整建议。
+          </p>
+          <h3>测试与记录</h3>
+          <p>
+            按照“单模块—双模态—整机”的顺序完成验收，覆盖 640×480 图像回传、I²S
+            音频推流、主人/他人声纹对照、正脸/偏转判断、中文短句、名字唤醒、动作词和电池整机运行。验收数据与仓库脚本一一对应。
+          </p>
+          <h3>体验与展示</h3>
+          <p>
+            从使用者角度梳理首次唤醒、监听、回答和退出流程，建议通过状态灯与转头动作给出明确反馈。我同时负责整理物料、流程图、难点与创新点，完成个人日志网站和汇报内容。
+          </p>
+          <h2>05 · 技术实现</h2>
+          <h3>多模块实时协同</h3>
+          <p>
+            音频、图像、网络和动作接口并行工作。系统以 idle、listen、dialog
+            三个显式状态统一调度，并设置超时、声纹拒绝和正脸门禁等出边，避免多个模块互相抢占。
+          </p>
+          <h3>供电稳定性</h3>
+          <p>
+            18650 电池经过保护、升压与滤波为整机供电。电池整机测试完成 20/20
+            轮图像抓取，云台接口、音频推流和电池遥测可同时工作，满足课程演示的便携供电要求。
+          </p>
+          <h3>语音可靠性</h3>
+          <p>
+            系统启动时完成 1.5 秒底噪标定，以底噪的 2.2 倍建立动态能量门限，再用
+            Silero 二次确认。声纹阈值依据主人模板自适应计算；中文识别默认使用
+            zh，并加入“卢克”名字纠偏、名字/动作白名单和短句专用通道。
+          </p>
+          <h2>06 · 创新点</h2>
+          <p>
+            第一，以“主人声纹 +
+            正脸朝向”联合判断用户是否真的在与设备交流；第二，用分级状态机只在需要时开启高功耗模块；第三，为低能量短句设置专用识别通道，名字短答直接本地响应，动作指令按最后一个有效动作执行；第四，感知、对话和执行层接口分离，便于替换模型与硬件。
+          </p>
+          <h3>面向真实场景的健康功能</h3>
+          <ul class="result-list">
+            <li>
+              <strong>久坐打断：</strong>按照可调整的工作周期提醒用户起身活动。
+            </li>
+            <li>
+              <strong>低头守护：</strong
+              >检测持续低头状态，提醒后通过摄像头确认用户已经抬头。
+            </li>
+            <li>
+              <strong>20-20-20 用眼提示：</strong
+              >定时提醒用户远眺，让眼睛短暂离开屏幕。
+            </li>
+            <li>
+              <strong>番茄钟与下班钟：</strong
+              >帮助居家办公者划分专注、休息和结束工作的边界。
+            </li>
+            <li>
+              <strong>主动问候：</strong
+              >长时间没有交互时，以低打扰方式询问用户状态。
+            </li>
+            <li>
+              <strong>手机留言播报：</strong
+              >手机网页提交文字，由桌面设备转换为语音播报。
+            </li>
+          </ul>
+          <h2>07 · 系统集成</h2>
+          <p>
+            ESP32 四合一固件集成摄像头、云台、INMP441 音频推流、电池监测与
+            OTA；PC 控制台集成双层 VAD、声纹门禁、SenseVoice、LLM、TTS
+            和状态机。控制端可自动发现同网段设备，并显示电池、电源复位信息和音频丢帧计数。
+          </p>
+          <h2>08 · 最终成果</h2>
+          <ul>
+            <li>
+              <strong>人脸朝向：</strong>MediaPipe + solvePnP 输出
+              yaw，正对实测约 +2.3°，完成正脸门禁。
+            </li>
+            <li>
+              <strong>声纹识别：</strong>CAM++ 192 维向量，本人 0.786、他人
+              0.427，完成主人身份区分。
+            </li>
+            <li>
+              <strong>图像链路：</strong>OV2640 实时画面正常，640×480 JPEG
+              可连续回传并与控制接口并行。
+            </li>
+            <li>
+              <strong>音频链路：</strong>INMP441 经 TCP 8080
+              常驻推流，完成底噪标定、双层 VAD 和 ASR。
+            </li>
+            <li>
+              <strong>对话交互：</strong>完成中文短句纠偏、名字响应、多轮 LLM
+              对话和 TTS 播报。
+            </li>
+            <li>
+              <strong>动作接口：</strong>双轴 SG90 由 LEDC 14bit
+              双通道控制，提供 /servo 与 /voicecmd 接口。
+            </li>
+            <li>
+              <strong>便携供电：</strong>18650 电池整机完成 20 轮验收，20/20
+              图像抓取通过。
+            </li>
+            <li>
+              <strong>工程交付：</strong
+              >代码、固件、CAD、接线图、硬件台账、测试脚本与课程日志均已归档。
+            </li>
+          </ul>
+          <h2>09 · 项目反思</h2>
+          <p>
+            本项目让我完成了结构装配、接口核对、测试验收和成果表达的完整实践。我认识到“从代码到实物”不仅是让程序运行，还要把需求、状态、供电、结构和交互放在同一个系统中验证。最终交付物既能演示核心功能，也能通过数据说明每个结论。
+          </p>
+          <h2>10 · 面向他人的 DIY 价值</h2>
+          <p>
+            <strong>目标用户：</strong
+            >非大学生的独居上班族、夜班值班人员和居家办公者。他们经常长时间伏案工作，需要低打扰提醒、简单交流和陪伴，但不希望购买昂贵、封闭的智能机器人。
+          </p>
+          <p>
+            <strong>DIY 价值：</strong>DeskPet 使用常见的
+            ESP32、摄像头、麦克风、SG90 舵机和 3D
+            打印结构，使用者可以按桌面尺寸、外壳风格和提醒习惯替换模块。开源代码与
+            Gitee 文档降低了复制和改造的门槛。
+          </p>
+          <p>
+            <strong>商业价值：</strong
+            >基础版本可作为桌面陪伴和提醒套件；结构件、主题外壳、语音人格和行业提醒功能可以模块化定制；面向社区服务站、独居老人照护和夜班工作场景，还可以形成场景化版本。
+          </p>
+          <h2>11 · Mini Maker Faire 展示</h2>
+          <p>
+            展示采用“一分钟看懂、三分钟体验、五分钟解释”的流程：先展示设备实物和双轴结构，再让观众说出名字或简单指令，最后通过网页日志解释声纹、人脸朝向、状态机和电池供电。观众可以直接观察摄像头画面、状态变化和云台动作，理解代码如何转化为实物行为。
+          </p>
+          <ul class="result-list">
+            <li>
+              <strong>展台物料：</strong>DeskPet 实物、结构分解图、接线图、Gitee
+              仓库二维码和项目日志二维码。
+            </li>
+            <li>
+              <strong>互动任务：</strong
+              >主人正对说话、主人转头说话、他人正对说话三组对比，并演示名字纠偏、动作白名单和多轮问答。
+            </li>
+            <li>
+              <strong>讲解重点：</strong
+              >产品为谁制作、解决什么问题、哪些功能由嵌入式平台完成，以及他人如何复现和改造。
+            </li>
+          </ul>
+          <h2>12 · 期末展示材料</h2>
+          <div class="course-media-grid">
+            <figure class="course-media">
+              <img
+                src="media/figures/print-result.jpg"
+                alt="双轴云台 3D 打印结果"
+              />
+              <figcaption>期末结构：双轴云台 3D 打印件</figcaption>
+            </figure>
+            <figure class="course-media">
+              <img src="media/figures/amp-speaker.jpg" alt="功放模块和扬声器" />
+              <figcaption>期末硬件：功放模块与扬声器</figcaption>
+            </figure>
+            <figure class="course-media">
+              <img
+                src="media/figures/battery-chain.jpg"
+                alt="18650 电池供电链路"
+              />
+              <figcaption>期末硬件：18650、TP4056 与升压供电链路</figcaption>
+            </figure>
+            <figure class="course-media">
+              <img
+                src="media/figures/final-body-reference.png"
+                alt="双轴云台最终结构参考"
+              />
+              <figcaption>期末结构：最终 3D 主体结构参考</figcaption>
+            </figure>
+          </div>
+          <figure class="course-media">
+            <video controls preload="metadata" src="media/final-demo.mp4">
+              你的浏览器不支持 video 标签
+            </video>
+            <figcaption>
+              期末完整演示视频：语音链路、摄像头、云台和整机交互
+            </figcaption>
+          </figure>
+          <div class="pager">
+            <a href="10.html">← 10 设计思维</a
+            ><a href="0.html">00 个人简介 →</a>
+          </div>
+        </article>
+        <aside class="side">
+          <h3>DESKPET</h3>
+          <a class="current">需求与方案</a><a>分工与实现</a><a>数据与成果</a
+          ><a
+            href="https://gitee.com/poplar1949/2023112445-zouyuxiang-mylog-mygitee/"
+            target="_blank"
+            rel="noreferrer"
+            >参考项目仓库 ↗</a
+          >
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

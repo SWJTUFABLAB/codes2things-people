@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03 · 3D 实践任务 — 从代码到实物 · 创客日志</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="3d-task" data-root="../">
+  <header class="site-head" id="site-head"></header>
+
+  <main>
+    <h2><span class="entry-no">03</span>3D 实践任务</h2>
+
+    <ul class="entry-meta">
+      <li><span>日期</span>2026 年秋季学期</li>
+      <li><span>要点</span>为实验室置物框设计连接支架，用 Fusion 360 脚本参数化生成，导出 STL 与 3MF。</li>
+      <li><span>工具</span>Fusion 360（Python API）、切片软件</li>
+      <li><span>产出</span>连接支架 1 个（95 × 12 × 10 mm）与整套模型文件</li>
+    </ul>
+
+    <h3>任务：给置物框做一个卡扣</h3>
+    <p>实验室的置物框要固定在型材上，需要一个把两者连起来的支架。外形是照着照片和扫描件定的，主要尺寸先定死：总长 95 mm，中间带筋的主体 55 mm，两端各 20 mm 留作弹性舌片。</p>
+
+    <h3>结构：双面 C 形</h3>
+    <p>截面做成双面 C 形，前后、上下都对称：单侧腔深 3.0 mm，窄口 2.0 mm，中间留 1.6 mm 的连接筋。主体上均布 6 条环筋，筋厚 2 mm，外廓 12 × 10 mm。两端沿高度方向各开一条 4.2 × 20 mm 的槽，把端部分成上下两片舌片，靠材料自身的弹性卡进框子。</p>
+
+    <table class="files">
+      <thead>
+        <tr><th>参数</th><th>值（mm）</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>总长</td><td class="size">95.0</td><td>两端各 20 mm 为开槽段</td></tr>
+        <tr><td>主体净长</td><td class="size">55.0</td><td>6 条环筋的分布段</td></tr>
+        <tr><td>主体截面</td><td class="size">9.6 × 7.6</td><td>宽度（C 形深度方向）× 高度</td></tr>
+        <tr><td>环筋</td><td class="size">6 × 2.0</td><td>数量 × 筋厚；外廓 12 × 10</td></tr>
+        <tr><td>C 形腔深</td><td class="size">3.0</td><td>单侧，前后完全镜像</td></tr>
+        <tr><td>窄口</td><td class="size">2.0</td><td>上下对称</td></tr>
+        <tr><td>中央连接筋</td><td class="size">1.6</td><td>两侧腔体之间剩下的厚度</td></tr>
+        <tr><td>端部开槽</td><td class="size">4.2 × 20</td><td>沿 Y 向贯通，形成上下舌片</td></tr>
+      </tbody>
+    </table>
+
+    <h3>用脚本建模</h3>
+    <p>这个零件没有在界面里一段段拉伸，而是写了 Fusion 360 的 Python 脚本：尺寸集中放在参数字典里，脚本依次建草图、对称拉伸主体、加 6 条环筋、两侧各切一个 C 形、两端开槽。改一个数，整个支架跟着变。</p>
+
+<pre><code>P = {
+    "total_length": 95.0,   # 总长
+    "body_length": 55.0,    # 中间带筋段（净长）
+    "body_width": 9.6,      # 主体宽度 / C 形深度方向
+    "body_height": 7.6,     # 主体高度
+    "cavity_h": 4.2,        # C 形内腔高度，也是端部开槽高度
+    "mouth_h": 2.0,         # 正反两面窄口高度
+    "c_depth": 3.0,         # 单侧 C 形腔深
+    "lip_t": 1.0,           # 前 / 后唇厚度
+    "rib_count": 6,
+    "rib_width": 2.0,       # 筋厚
+    "rib_width_y": 12.0,    # 筋外宽
+    "rib_height": 10.0,     # 筋外高
+}</code></pre>
+
+    <div class="note">脚本里还留了两个检查：总长必须大于主体长度，中央连接筋的厚度必须大于 0。参数填错时会直接报错，而不是生成一个自相交的破面模型。</div>
+
+    <h3>模型</h3>
+    <p>下面两个模型都可以直接拖动查看。最终版以零件一端为原点导出，坐标范围是 0 → 95 mm；早期版本 V3 以零件中心为原点，方便在装配体里对齐。</p>
+
+    <figure class="viewer" data-stl="连接支架.stl" data-name="连接支架.stl">
+      <div class="viewer-stage">
+        <canvas></canvas>
+        <div class="viewer-msg">正在载入模型…</div>
+      </div>
+      <div class="viewer-bar">
+        <span class="viewer-name">连接支架.stl</span>
+        <span><button type="button" data-action="reset">重置视角</button></span>
+      </div>
+      <figcaption>最终版：95 × 12 × 10 mm，3,020 个三角面。</figcaption>
+    </figure>
+
+    <figure class="viewer" data-stl="V3.stl" data-name="V3.stl">
+      <div class="viewer-stage">
+        <canvas></canvas>
+        <div class="viewer-msg">正在载入模型…</div>
+      </div>
+      <div class="viewer-bar">
+        <span class="viewer-name">V3.stl</span>
+        <span><button type="button" data-action="reset">重置视角</button></span>
+      </div>
+      <figcaption>早期版本：外形一致，原点在零件中心，3,164 个三角面。</figcaption>
+    </figure>
+
+    <h3>文件</h3>
+    <table class="files">
+      <thead>
+        <tr><th>文件</th><th>大小</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name"><a href="连接支架.stl" download>连接支架.stl</a></td>
+          <td class="size">151 KB</td><td>最终版单件模型，3,020 个三角面</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="V3.stl" download>V3.stl</a></td>
+          <td class="size">158 KB</td><td>早期版本，原点居中，3,164 个三角面</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="ZhiJia/连接支架.3mf" download>ZhiJia/连接支架.3mf</a></td>
+          <td class="size">62 KB</td><td>3MF 工程文件，保留模型与打印工程信息</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="ZhiJia/ZhiJia.py" download>ZhiJia/ZhiJia.py</a></td>
+          <td class="size">9 KB</td><td>Fusion 360 脚本，参数化生成整个支架</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="整个3D.stl" download>整个3D.stl</a></td>
+          <td class="size">≈ 75 MB</td><td>装配体整体导出，网页只提供下载</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="AI_V1.stl" download>AI_V1.stl</a></td>
+          <td class="size">≈ 82 MB</td><td>高精度版本，163 万个三角面</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>心得</h3>
+    <ul class="points">
+      <li>参数化建模省下的不是第一次建模的时间，而是第二十次改尺寸的时间。</li>
+      <li>把约束检查写进脚本。像「总长必须大于主体长度」这种错误，肉眼很难发现，代码能立刻拦住。</li>
+      <li>零件和装配体要分开导出：单件 STL 只有一百多 KB，整个装配体就是 75 MB，网页上只放得下前者。</li>
+      <li>对称结构要先想清楚对称面。前后、上下都对称之后，很多特征只需要写一次，再镜像。</li>
+    </ul>
+  </main>
+
+  <footer class="site-foot" id="site-foot"></footer>
+
+  <script src="../assets/site-data.js"></script>
+  <script src="../assets/site.js"></script>
+  <script src="../assets/stl-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05 · 电子焊接｜徐有恒的 HTMLLog</title>
+  <meta name="description" content="从 0603 小件到排针、模块：在无人机主控板上练习焊接与检查。">
+  <meta name="author" content="徐有恒">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1411" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>
+    try {
+      var queryTheme = new URLSearchParams(window.location.search).get("theme");
+      var savedTheme = (queryTheme === "light" || queryTheme === "dark")
+        ? queryTheme
+        : localStorage.getItem("xyh-htmllog-theme");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body class="page-entry">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="徐有恒的 HTMLLog 首页">
+        <span class="brand-mark" aria-hidden="true">徐</span>
+        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · COM2026</small></span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="index.html#timeline">日志目录</a>
+        <a href="index.html#works">作品与文件</a>
+        <a href="index.html#refs">参考</a>
+        <a href="index.html#about">关于</a>
+        <a class="nav-cta" href="7.html">中期项目 →</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">◐</button>
+        <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="打开导航">☰</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <article class="entry">
+      <header class="entry-hero">
+        <div class="wrap">
+          <a class="back-link" href="index.html">← 返回日志目录</a>
+          <div class="entry-title-row">
+            <span class="entry-number" aria-hidden="true">05</span>
+            <div>
+              <p class="eyebrow">ENTRY 05 / Soldering</p>
+              <h1>电子焊接</h1>
+              <p class="entry-deck">从 0603 小件到排针、模块：在无人机主控板上练习焊接与检查。</p>
+            </div>
+          </div>
+          <ul class="entry-meta">
+            <li><span class="meta-label">日期</span>2026 年 11–12 月</li>
+            <li><span class="meta-label">关键词</span>电烙铁 / 0603 / 无人机主板</li>
+            <li><span class="meta-label">阅读</span>约 4 分钟</li>
+          </ul>
+        </div>
+      </header>
+      <div class="wrap entry-layout">
+        <div class="entry-body">
+          <p class="lead">焊接是这门课里最需要手稳、也最需要耐心的环节。我的主要焊接对象是中期无人机项目的主控板：板子不大，却有 0603 贴片、排针、模块和需要补锡加固的结构焊盘。</p>
+
+          <h2 id="target">焊接对象</h2>
+          <p>琛光 E1 Mini 的主控板把飞控和机架做在了一起：主控是 ESP32 30PIN 开发板，姿态传感器是 MPU6500 六轴模块，板上还有 470 µF 电容、LED、排针/针座，以及四个角上的电机座和挂架。它可以不装 LED、也可以省掉电容（取决于电池质量），但这些取舍都要在焊接前想清楚。</p>
+          <div class="figure-grid">
+            <figure class="figure">
+              <img src="assets/02-裸板正面.jpg" alt="无人机主控板正面：丝印标注了转向、正负与元件位号" width="1280" height="1706" decoding="async" class="zoomable">
+              <figcaption><strong>图 5-1</strong>　裸板正面。丝印上已经标出了电机转向、极性和元件位号。</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="assets/06-背面焊点.jpg" alt="无人机主控板背面：电机座与支架处的补锡加固焊点" width="1280" height="1706" decoding="async" class="zoomable">
+              <figcaption><strong>图 5-2</strong>　背面焊点：电机座、支架等结构位置需要补锡加固。</figcaption>
+            </figure>
+          </div>
+
+          <h2 id="order">焊接顺序</h2>
+          <ol class="steps">
+            <li><strong>先小后大，先贴片后插件</strong><p>从 0603 小件开始，再焊较大的贴片元件，最后焊排针、针座等插件。小件先焊完，翻动板子时不容易被高出的针脚挡住。</p></li>
+            <li><strong>先固定一端，再焊另一端</strong><p>贴片元件先在一个焊盘上上少量锡固定，确认位置后用镊子扶住，再焊另一端。焊量宁少勿多。</p></li>
+            <li><strong>控制温度与时间</strong><p>烙铁头先同时接触焊盘和引脚，再送锡；看到锡润湿铺开后及时撤离，不要在一个焊点上反复加热。</p></li>
+            <li><strong>清理与检查</strong><p>用助焊剂帮助润湿，焊后用清洁工具去掉残留；逐块检查有没有桥连、虚焊和锡珠。</p></li>
+            <li><strong>结构件补锡</strong><p>电机座、支架这些既受力又导电的连接位置，要适当补锡；它们同时承担支撑和坠落保护的作用。</p></li>
+          </ol>
+
+          <h2 id="check">上电前的检查</h2>
+          <ul class="checklist">
+            <li>放大检查每个 0603 的两端是否都吃上锡，方向与丝印一致；</li>
+            <li>用万用表测电源与地之间有没有短路，特别是 3V3 与 GND；</li>
+            <li>检查排针/针座有没有连锡，电机座和支架的焊点是否牢固；</li>
+            <li>MPU6500 模块至少保证 VCC、GND、SCL、SDA、AD0、NCS 六个引脚可靠；</li>
+            <li>确认没有锡珠、线头或工具碰到板面，再按电池电压供电。</li>
+          </ul>
+          <figure class="figure">
+            <img src="assets/04-上电点亮.jpg" alt="焊接完成后的无人机主控板首次上电点亮" width="1280" height="1706" decoding="async" class="zoomable">
+            <figcaption><strong>图 5-3</strong>　焊接完成、首次上电。上电前先测通断，确认无短路再通电。</figcaption>
+          </figure>
+
+          <h2 id="problems">遇到的问题与解决</h2>
+          <p>无人机主控板上最容易出现的不是“看起来焊没焊上”，而是<strong>看起来焊上了、实际上没接通</strong>。下面是我在焊接和检查时最关注的几类问题：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>现象</th><th>判断</th><th>处理</th></tr></thead>
+              <tbody>
+                <tr><td>0603 一端虚焊</td><td>焊点不亮、不润湿，或轻推元件会晃</td><td>补加助焊剂和少量锡，重新加热让焊锡润湿两端；必要时拆下重焊。</td></tr>
+                <tr><td>相邻引脚桥连</td><td>细锡桥跨过两个焊盘或引脚</td><td>加助焊剂后用吸锡带/吸锡铜线带走多余锡，再用放大镜检查。</td></tr>
+                <tr><td>排针歪斜 / 焊盘受力</td><td>插件没有完全贴板，或焊接时间过长</td><td>先固定一角，再调整其余针脚；避免长时间高温，防止焊盘翘起。</td></tr>
+                <tr><td>上电无反应</td><td>电源路径断、短路，或关键元件虚焊</td><td>不要反复通电；先断电分段测通断和电压，确认故障点再处理。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>实际调试时遇到的一个明显故障是起飞向一侧翻——最后查出来是左侧桨叶方向装反，不是焊接问题；这个排查过程完整写在第 7 页。它也提醒我：<strong>硬件问题不要只盯着一个环节</strong>，焊接、装配、固件和机械都可能产生相似的现象。</p>
+
+          <h2 id="takeaway">心得</h2>
+          <div class="quote">
+            <p>焊点要小、要亮、要润湿；上电之前，永远多测一次。</p>
+            <cite>焊接课的一点体会</cite>
+          </div>
+          <p>开源工程里那句“30 年老焊工焊 0603 也不能保证一次成功”，我一开始只当成玩笑，真正上手之后才明白它说的是概率。手抖、锡量、温度和元件位置都会影响结果，所以能做的不是追求一次到位，而是把顺序、检查和返修流程固定下来，让每次失误都能被及时发现和纠正。</p>
+
+          <nav class="pager" aria-label="日志翻页">
+            <a class="pager-prev" href="4.html"><span>上一条</span><strong>04 · 3D打印</strong></a>
+            <a class="pager-next" href="6.html"><span>下一条</span><strong>06 · 嵌入式计算</strong></a>
+          </nav>
+        </div>
+        <aside class="entry-aside" aria-label="本页辅助信息">
+          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#target">焊接对象</a></li>
+<li><a href="#order">焊接顺序</a></li>
+<li><a href="#check">上电前的检查</a></li>
+<li><a href="#problems">遇到的问题与解决</a></li>
+<li><a href="#takeaway">心得</a></li></ul></div>
+          <div class="aside-card">
+            <h2 class="aside-title">日志信息</h2>
+            <dl class="aside-meta">
+              <div><dt>日期</dt><dd>2026 年 11–12 月</dd></div>
+              <div><dt>标签</dt><dd><span class="tag">电烙铁</span><span class="tag">0603</span><span class="tag">无人机主板</span></dd></div>
+              <div><dt>课程</dt><dd>从代码到实物：造你所想</dd></div>
+            </dl>
+          </div>
+          
+          <div class="aside-card"><h2 class="aside-title">延伸阅读 / 相关链接</h2><ul class="file-list"><li><a href="7.html"><span>中期项目 · 无人机</span></a></li></ul></div>
+        </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-title">从代码到实物。</p>
+          <p class="footer-lede">课程个人日志 · 2026 年秋季学期<br>模型、焊点、代码和文件，都是这条路上的留痕。</p>
+        </div>
+        <nav class="footer-links" aria-label="页脚导航">
+          <a href="index.html#timeline">日志目录</a>
+          <a href="0.html">00 · 个人简介</a>
+          <a href="3.html">03 · 3D设计</a>
+          <a href="7.html">07 · 中期项目</a>
+          <a href="index.html#works">作品与文件</a>
+          <a href="11.html">11 · 期末项目</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 徐有恒 · 学号 2026112810 · 集成电路1班</span>
+        <span><a href="https://gitee.com/xu-youheng10/mid-term-project" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-14</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

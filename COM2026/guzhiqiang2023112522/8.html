@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8：PCB 设计 — 从代码到实物：造你所想</title>
+<meta name="description" content="第八周：用嘉立创EDA 画一块双 LED 灯板（纽扣电池座、拨动开关、两颗 LED、两颗电阻），记录原理图、布局、布线、DRC 检查和嘉立创打样下单的过程。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">造</span>
+      <span class="brand-text">从代码到实物<small>谷志强 · 个人日志</small></span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a class="nav-text" href="index.html">目录</a>
+      <a class="nav-text" href="index.html#works">作品</a>
+      <a class="nav-text" href="0.html">简介</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色主题">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <article class="article">
+    <header class="article-head">
+      <p class="crumbs"><a href="index.html">日志目录</a> / 第 8 周</p>
+      <h1>PCB 设计</h1>
+      <div class="article-meta">
+        <span>第 8 周</span><span class="dot">·</span>
+        <span class="tag">嘉立创EDA</span>
+        <span class="tag">DRC</span>
+        <span class="tag">打样</span>
+      </div>
+    </header>
+
+    <dl class="facts">
+      <dt>日期</dt><dd>2026 年 11 月 4 日</dd>
+      <dt>要点</dt><dd>原理图绘制、布局布线、DRC 检查与打样流程。</dd>
+      <dt>软件</dt><dd>嘉立创EDA（网页版）</dd>
+      <dt>设计的板子</dt><dd>双 LED 灯板：纽扣电池座、拨动开关、2 颗贴片 LED、2 颗贴片电阻</dd>
+      <dt>打样</dt><dd>嘉立创下单：板厚 1.6 mm，蓝色阻焊，5 片，学生免费打样券</dd>
+    </dl>
+
+    <div class="prose">
+      <h2>为什么画这块板</h2>
+      <p>课程要求走一遍原理图—PCB—打样的流程。我选了一块最简单的灯板：一颗纽扣电池供电，拨动开关控制，两路 LED 各串一颗限流电阻。元件少、网络少，正好把原理图到打样的步骤走完。</p>
+      <p>还有一个动机：第 5 周焊接时，套件板上的丝印太小，正负极要凑很近才看得清。我想自己画一块把位号和正负极标大一点的板子。</p>
+
+      <h2>原理图</h2>
+      <p>在嘉立创EDA 里新建工程，放元件、连线、检查网络。电路很简单：电池座正极接拨动开关，开关后面分两路，每路一颗 LED 串一颗限流电阻，最后都回到电池负极。</p>
+      <p>画完原理图先别急着转 PCB。我犯过一次错：原理图里漏画了一根地线，转到 PCB 才发现两个网络没连上，又回去补。</p>
+
+      <h2>布局：先摆好，再连线</h2>
+      <ul>
+        <li><strong>电池座靠左</strong>，留出换电池的空间；</li>
+        <li><strong>拨动开关放在上边</strong>，手指好够到；</li>
+        <li><strong>两颗 LED 排在右侧</strong>，间距均匀；</li>
+        <li><strong>限流电阻放在 LED 下方</strong>，走线短、不绕远；</li>
+        <li><strong>贴片元件</strong>，封装按实际买到的来，别只看 2D 预览。</li>
+      </ul>
+      <p>布局比布线耗时。第一版我把 LED 和电阻摆得太挤，丝印差点放不下，后来把间距拉开。</p>
+
+      <h2>布线</h2>
+      <p>电源线用 20 mil，LED 支路用 10 mil，走线尽量少拐弯；空余区域覆 GND 铜。覆铜后重新跑了一次 DRC，确认没有新的间距问题。</p>
+
+      <h2>DRC 和丝印</h2>
+      <p>DRC 报了两个问题：一个是未连接网络（就是漏掉的那根地线），一个是丝印压到了焊盘。改完后再看 3D 预览，确认元件不会互相打架、LED 方向没有反。</p>
+      <p>丝印上我标了位号：LED1、LED2、R1、R2、U1。第 5 周焊套件板时，元件位置要对着清单找；这次每个元件的位号都印在板子上，装起来对得上。</p>
+
+      <h2>下单打样</h2>
+      <p>导出 Gerber，在嘉立创下单：板厚 1.6 mm，蓝色阻焊，5 片，用了平台的免费打样券。下单前把板框、孔位、丝印又检查了一遍，最怕的是“板子画好了，封装却买不到”。3D 预览里能直接看到板厚、阻焊颜色和丝印，我截了张图放在下面。</p>
+
+      <figure class="photo">
+        <img src="assets/pcb-3d.png" alt="嘉立创EDA 中 PCB 的 3D 预览截图：蓝色阻焊、1.6 mm 板厚" loading="lazy">
+        <figcaption>嘉立创EDA 的 3D 预览：板厚 1.6 mm，蓝色阻焊，金色焊盘。</figcaption>
+      </figure>
+
+
+      <h2>使用体会：布局像排信息结构</h2>
+      <p>嘉立创EDA 最方便的是原理图和 PCB 联动：改原理图，点“更新到 PCB”，网络表跟着变。但布局真的得自己花时间摆，摆好了布线像填空，摆不好就要不停绕线。</p>
+      <p>DRC 像 ESLint：第一次跑总是一堆红，但它确实能挡住真问题。我以前觉得这些检查是“形式”，这次 DRC 报的未连接网络，正是我漏掉的那根地线。</p>
+    </div>
+
+    <nav class="pager" aria-label="上一篇与下一篇">
+      <a class="prev" href="7.html">
+        <span class="pg-label">← 上一篇</span>
+        <span class="pg-title">7：中期创客项目</span>
+      </a>
+      <a class="next" href="9.html">
+        <span class="pg-label">下一篇 →</span>
+        <span class="pg-title">9：激光切割</span>
+      </a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>从代码到实物：造你所想 · 个人日志</span>
+    <span>谷志强 · 软件工程 3 班 · 2026 秋</span>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

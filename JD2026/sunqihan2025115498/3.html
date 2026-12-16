@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="参数化建模与装配">
+<meta name="author" content="孙启涵">
+<title>3：3D 设计 · 孙启涵的 HTMLLog</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>孙启涵的 HTMLLog<small>从代码到实物 · DIY半导体设备</small></a>
+    <div class="header-spacer"></div>
+    <nav class="header-links" aria-label="站点导航">
+      <a href="index.html" class="hide-sm">目录</a>
+      <a href="9.html" class="hide-sm">中期项目</a>
+      <button class="theme-toggle" type="button" aria-label="切换浅色/深色">☾</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="doc-banner">从代码到实物 · DIY半导体设备 · 课程个人日志网站（HTMLLog）</p>
+  <nav class="topnav" aria-label="章节导航"><a class="home" href="index.html">返回首页</a><a class="pn prev" href="2.html">← 上一条：2：Git 项目管理</a><a class="pn next" href="4.html">下一条：4：3D 打印 →</a></nav>
+  <nav class="breadcrumb" aria-label="面包屑"><a href="index.html">站内目录</a><span class="sep">/</span><span>03 3D 设计</span></nav>
+  <article class="prose">
+    <header class="page-head">
+      <h1>3：3D 设计</h1>
+      <p class="sub">参数化建模与装配</p>
+      <ul class="meta"><li><b>日期</b>待补充</li><li><b>关键词</b>CAD / 参数化建模</li></ul>
+    </header>
+    <div data-toc></div>
+
+<div class="callout warn"><span class="t">本节状态：待补充</span>
+<p>下面的“目标”和“计划流程”是真实的准备内容；<strong>过程记录与模型文件尚未填写</strong>，
+需要在提交前替换为实际建模过程与截图。</p></div>
+
+<h2>本节要交付什么</h2>
+<ul>
+  <li>一个参数化的三维模型（能改尺寸就自动更新，而不是一堆自由曲面）；</li>
+  <li>一次装配检查：零件之间有没有干涉、螺丝孔对不对、电路板能不能装进去；</li>
+  <li>一份能直接拿去打印/切割的导出文件（STL / STEP / DXF）；</li>
+  <li>记录：关键尺寸是怎么定下来的，改过哪几版。</li>
+</ul>
+
+<h2>计划流程</h2>
+<ol class="steps">
+  <li><h4>定义约束尺寸</h4><p>先量清楚“不可改变的东西”：电路板外形、屏幕开窗、传感器探头的安装深度、
+  水泵和水箱的接口直径。这些尺寸决定了外壳的骨架。</p></li>
+  <li><h4>画骨架草图</h4><p>在纸上用 1:1 的比例画出三视图，标出壁厚和装配间隙。这一步省下来，后面一定在装配时还回去。</p></li>
+  <li><h4>参数化建模</h4><p>把上一步的尺寸全部建成用户参数（User Parameter），
+  之后改一个 <code>wall = 2.4</code> 就能整体更新，不用逐个改草图。</p></li>
+  <li><h4>装配与干涉检查</h4><p>把电路板、屏幕、传感器都建成简化实体放进装配体，跑一次干涉检测。</p></li>
+  <li><h4>导出与命名</h4><p>导出 STL（打印）或 DXF（切割），文件名带上版本号：
+  <code>case_v3.stl</code>、<code>panel_v2.dxf</code>。</p></li>
+</ol>
+
+<h2>几个容易出错的尺寸</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>位置</th><th>要注意什么</th></tr></thead>
+<tbody>
+<tr><td>螺丝孔 / 定位柱</td><td>M3 自攻螺丝的底孔一般取 2.5～2.8 mm；打印件还要再放 0.1～0.2 mm 余量</td></tr>
+<tr><td>零件配合间隙</td><td>FDM 打印的孔会偏小，轴孔配合留 0.2～0.4 mm；比图纸标称值大一档更保险</td></tr>
+<tr><td>屏幕开窗</td><td>开窗比可视区单边小 0.3～0.5 mm，否则会露出边框或者压到排线</td></tr>
+<tr><td>壁厚</td><td>0.4 mm 喷嘴 → 壁厚取 0.4 的整数倍（1.2 / 1.6 / 2.0），避免半条挤出线</td></tr>
+<tr><td>悬空结构</td><td>超过 45° 的悬垂要加倒角或支撑，否则底面会很粗糙</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="todo-block">
+  <span class="t">待补充的内容</span>
+  <ul>
+    <li>建模软件的界面截图（草图 → 特征 → 装配各一张）</li>
+    <li>关键尺寸的来源说明（哪个尺寸是量出来的，哪个是试出来的）</li>
+    <li>第 1 版到最终版的差异，以及为什么改</li>
+    <li>导出文件的下载链接（放进 <code>files/</code> 目录）</li>
+  </ul>
+</div>
+
+<h2>反思（待补充）</h2>
+<p class="muted">建模最难的不是软件操作，而是“先想清楚约束再动手”。待补。</p>
+
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="2.html"><span class="d">← 上一条</span><span class="l">2：Git 项目管理</span></a><a class="next" href="4.html"><span class="d">下一条 →</span><span class="l">4：3D 打印</span></a></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© 2026 孙启涵 · 2026 秋 · 从代码到实物：DIY半导体设备</span>
+    <span class="spacer"></span>
+    <a href="index.html">站内目录</a>
+    <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程 HTMLLog 索引</a>
+  </div>
+</footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

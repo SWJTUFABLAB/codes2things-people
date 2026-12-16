@@ -1,0 +1,26 @@
+# 第十周 课程记录
+## 上课内容
+本周课程的主要内容是学习嘉立创标准版EDA工具的基础使用。课前老师提前通知我们，需要注册嘉立创标准版账号，区分开专业版，同时准备好尺寸为45×45、格式为dxf的个人头像文件，方便课上直接进行板型设计。课堂上老师讲解了PCB设计的完整流程，从新建工程、绘制原理图、导入元器件封装、布局布线，再到板框修改、丝印添加、3D预览，一步步演示操作要点。老师着重提醒我们，布线时要注意走线宽度、元器件间距，避免走线交叉，同时介绍了如何导入外部DXF图形，把自定义图案、轮廓添加到PCB板上，做出个性化的异形板子。
+
+老师说明本次练习我们可以自由构思简单电路，熟悉EDA绘图、布局布线、图形导入的整套流程。同时强调，导入DXF文件的时候要注意图形尺寸、坐标对齐，防止图案超出板框或者位置偏移，完成设计之后一定要打开3D视图检查，确认元器件不会互相干涉，布局合理。
+
+## 过程
+进入课堂之后，我按照课前准备，登录嘉立创标准版网页EDA，新建工程，自主构思一套简单电路进行练习。我设计了一套简易电路，包含按键、LED指示灯、限流电阻以及纽扣电池座，用来实现按键控制LED点亮的基础功能。
+
+我先在原理图界面添加对应的元器件，完成引脚之间的电气连接，核对元件编号，确认原理图没有连线错误。原理图校验无误之后，将原理图更新到PCB，软件自动载入元器件封装。接下来我进行手动布局，调整按键、LED、电阻、电池座的摆放位置，预留出足够的安全间距，之后进行走线，连接对应的网络，尽量保证走线整齐、简洁，避免锐角走线。
+
+基础布局布线完成，电路功能部分确认没问题之后，我开始尝试个性化板型与图案添加。课下我们把提前准备好的图片处理好，导出为DXF格式，导入到PCB工程中。我们调整DXF图形的大小与位置，把图案轮廓作为板框，做成异形PCB，同时把图案丝印放在板子表层，在3D预览界面反复查看效果，调整图案位置，保证图案和元器件不会互相重叠遮挡。
+
+在操作过程中我也遇到一些小问题，比如DXF导入后比例不对、图形偏移，我反复调整坐标和缩放参数，不断切换2D视图和3D视图，检查整体效果，直到板子轮廓、丝印图案、元器件布局都达到预期。
+
+## 结果
+在老师的指导下，我熟悉了嘉立创标准版EDA的完整操作流程，独立完成了一套简易电路的原理图绘制、PCB布局布线、3D预览校验。成功将准备好的图片转为DXF文件并导入PCB，完成了异形板框与自定义丝印图案的添加，得到了带有个性化图案的PCB设计文件。本次练习让我掌握了从原理图到PCB、导入外部图形的基础技能，为后续正式电路板设计积累经验。相关工程文件、DXF图案文件整理保存，准备提交到Git仓库。
+
+![嘉立创设计电路图片](https://raw.giteeusercontent.com/songtiantian1/my-project/raw/master/assets/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261111152113_92_1430.png?signature=NhIi9wv_-BDg0Sha5A7nK4FiuNlsBnLamagBf8TsznjwvJYi5dB8Va2AmmXgHGAx2RNChDwc8BtrpXKvkyBAdQcoJFdtG_svmih7hiGNl-BvQFfvT27WSnxMqIoRt_QLFGEk_dpexZjGFukRDERN3h8_piEPzg4-QZkshno6kvZftarPelW-ej2_u9mz4O_fuKqAz4pxxzdwWR2JWc8g9PgPQ2LTx8k3O1-m3Gopj9e9MLQJltDCGNFQJYvq6gAadQOcjCFcdRsdfqDusoGvg2L3TgvRvZSfu9afxYedMPIY9aPF4NI3f8UagxNqqJMU22YSQ3eJGiJxerumPTAwUpMhR129AJtW5yXmAj0%3D)
+
+![导入DXF后电路图片](https://raw.giteeusercontent.com/songtiantian1/my-project/raw/master/assets/20261209-161820.png?signature=Is0-Qt3QcFAVQlV9j7CKH4isiTrzrPC9fNQ9tDXSIgXfCYfXlmlN7fH7xqg66t65kzhsC922LbC1yshFKMLyZV-pi9v2rTQKVHlWV7uqA9MkmCJlWrE7zpCLtRRiueK5qsRLQSojD5_IPaiCSnp3xcZowyEs_LDzy54vME_oAq5lySNFsSi5SEPfpPkGwBzUkZozyf1DSsKKBAt60K2uTnIu576bPuFiDZFHL5HUmgmaAaQ9Nkz8zOQVseFiGMvUjlKSZCfZN29kL7yWJ_MIhLXa2wYFtAm2lIk5v-FA9ZFMOYlF-1wo_b6pJGuHMC1XimaEMEBf9-ig)
+
+## 踩坑记录
+1. 导入DXF文件时，图形尺寸比例出现偏差，图案大小和预期不符，需要手动缩放校准。
+2. 导入图形后没有及时检查位置，图案一度和元器件重叠，需要重新调整布局。
+3. 初期布线时出现走线锐角，不符合PCB规范，后续修改走线，换成平滑过渡。

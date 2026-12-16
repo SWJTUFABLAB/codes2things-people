@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Week 08 | 电机项目 学习日志</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: #f6f7f9;
+            color: #222;
+            line-height: 1.7;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        .nav-btn {
+            display: inline-block;
+            border: 1px solid #eaeaea;
+            border-radius: 14px;
+            padding: 12px 18px;
+            text-decoration: none;
+            color: #004499;
+            font-size:17px;
+            transition: 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            background:#fff;
+        }
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: #004499;
+        }
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .nav-group > a + a {
+            margin-left: 12px;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom:40px;
+        }
+        .week-num {
+            color:#446699;
+            font-size:20px;
+            margin-bottom:14px;
+        }
+        .page-header h1 {
+            font-size:36px;
+            font-weight:500;
+            color:#003377;
+            margin-bottom:16px;
+        }
+        .status-line {
+            color:#5577aa;
+            font-size:17px;
+        }
+        .dot {
+            display:inline-block;
+            width:8px;
+            height:8px;
+            border-radius:50%;
+            background:#38b058;
+            margin-right:6px;
+            vertical-align:middle;
+        }
+        .content {
+            font-size:18px;
+            color:#222;
+        }
+        .content p {
+            margin-bottom:20px;
+        }
+        .content img {
+            max-width:100%;
+            border-radius:8px;
+            margin:24px 0;
+        }
+        .title-h2 {
+            font-size: 22px;
+            color: #004499;
+            margin: 35px 0 15px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #dde4ee;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-row">
+        <a class="nav-btn" href="index.html">← 返回 Home</a>
+        <div class="nav-group">
+            <a class="nav-btn" href="week07.html">← Week 07</a>
+            <a class="nav-btn" href="week09.html">Week 09 →</a>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <div class="week-num">[08]</div>
+        <h1>电机项目</h1>
+        <div class="status-line">
+            <span class="dot"></span>完成 · 2026年11月17日
+        </div>
+    </div>
+
+    <div class="content">
+        <h2 class="title-h2">一、本周学习要点</h2>
+        <p>本周围绕步进电机驱动与运动控制集成实践展开，以 ESP32-S2 主控、DRV8825 驱动板、42 步进电机搭建最小运动控制系统。核心学习步进电机工作原理、DRV8825 驱动接线与电流校准方法、Arduino 环境下步进电机控制逻辑，同时掌握硬件焊接、接线排查、故障排错的实操流程，完成从硬件搭建到程序控制电机正反转的全链路实践。</p>
+        <img src="D:\gitloghomework\JD2026\2026112824沈书仰\images\1BF78CBF913F28938768E99F2ECBEFEB.jpg" alt="电机与驱动模块图">
+
+        <h2 class="title-h2">二、硬件方案与接线</h2>
+        <p>核心器件：42 步进电机（步距角 1.8°，整圈 200 步）、DRV8825 步进电机驱动板、LoLin S2 mini（ESP32-S2）开发板、12V 直流电源、散热片、面包板与杜邦线。
+接线原理：
+
+1. 控制信号：ESP32 的 GPIO12 接 DIR（方向引脚）、GPIO13 接 STEP（脉冲引脚）；GPIO14 接 SLP、GPIO15 接 RST，需拉高以解锁驱动；GPIO9 接 EN 使能引脚；驱动板与主控板共地。
+2. 电源与电机：DRV8825 的 VMOT 接 12V 电源正极，GND 接电源负极；电机 A、B 两相绕组分别接入驱动板 A1/A2、B1/B2 接口。
+3. 电流校准：通过调节驱动板电位器设置 Vref 参考电压，匹配电机额定电流，兼顾输出力矩与发热控制。
+焊接技巧：焊接驱动板排针时，先将排针插入面包板固定再施焊，可避免排针歪斜，焊点整齐牢固，插拔顺畅度大幅提升。</p>
+        <img src="D:\gitloghomework\JD2026\2026112824沈书仰\images\269C13EF7B07F4253B1583151AC11700.jpg" alt="接线原理图/实物图">
+
+        <h2 class="title-h2">三、控制程序与调试</h2>
+        <p>开发环境：Arduino IDE，配置 ESP32 开发板支持包，选择对应板型与串口。
+核心程序逻辑：
+
+1. 初始化 DIR、STEP、SLP、RST 引脚为输出模式，拉高 SLP 与 RST 使能驱动芯片；
+2. 向 STEP 引脚输出高低电平脉冲，单个脉冲对应电机前进 1 步，通过调整脉冲间隔控制电机转速；
+3. 切换 DIR 引脚电平控制转向，实现电机正转一圈、反转一圈的循环运行；
+4. 可通过 M0/M1/M2 引脚设置细分档位（如 1/32 细分），降低运行噪音、提升转动平顺度。
+调试排错：
+5. 电机完全不转：优先核查 SLP、RST 是否拉高，12V 电源与共地是否正常；
+6. 电机抖动、异响：检查两相绕组是否接反、电流设置是否偏低、脉冲频率是否过快；
+7. 芯片严重发热：核对 Vref 电流是否超标，确认散热片安装贴合到位。</p>
+
+        <h2 class="title-h2">四、项目成品与效果</h2>
+        <p>最终完成步进电机控制系统搭建与全功能调试，达成预期目标：
+
+1. 电机可稳定执行正转一圈、反转一圈的循环指令，启停位置准确，无明显丢步；
+2. 调整脉冲间隔可线性改变电机转速；开启细分模式后，运行噪音显著降低，转动更顺滑；
+3. 连续通电运行后，驱动芯片仅微热，散热与电流设置匹配合理，无过载、停机保护现象。</p>
+       
+        <h2 class="title-h2">五、本周学习心得</h2>
+        <p>这次步进电机项目是我第一次接触运动控制类硬件实践，比起单纯写代码，软硬件全程落地的过程让我收获了很多实打实的经验。
+最实用的一个收获是焊接排针的小技巧。最开始直接拿着排针焊，很容易焊歪，插面包板的时候特别费劲。后来试着把排针先插进面包板里固定住，再逐个焊点焊接，焊出来的排针又整齐又垂直，完全不会歪，之后插杜邦线、接模块都特别顺畅。这个细节看似小事，却解决了新手焊接最容易犯的毛病，也让我意识到硬件实操里，找对固定方法比盲目堆手速重要得多。
+原理层面，我也真正吃透了步进电机的控制逻辑：原来电机不是连续转动，而是靠一个个脉冲一步步走，DIR 管方向、STEP 管步数，只用两个 IO 口就能实现精准的位置控制。同时我也理解了驱动板的意义 ——ESP32 只能输出弱信号，必须靠 DRV8825 放大电流才能驱动电机，这也让我对 “主控 + 驱动 + 执行器” 的工程架构有了直观认知。
+调试的过程也很锻炼人。电机不转的时候，不能乱碰接线，要按 “供电→使能引脚→绕组接线→电流设置→程序参数” 的顺序一步步排查。很多看似严重的问题，其实只是 SLP 引脚没拉高、共地没接好这种小细节。反复排查的过程，也把 DRV8825 每个引脚的功能和常见故障点都刻进了脑子里。
+整体而言，这次项目把单片机 IO 控制延伸到了真实的运动控制场景，也练熟了焊接、量电压、调参数、排故障这些基本功。从焊排针到让电机稳稳转起来，每一步都有明确的正向反馈，这种软硬结合的实践感，也让我对之后做小车、机械结构类项目更有信心了。</p>
+    </div>
+</body>
+</html>

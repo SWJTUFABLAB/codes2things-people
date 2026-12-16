@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9：中期创客项目</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1f2329; --sub:#646a73;
+    --line:#e5e6eb; --accent:#2b6cb0; --accent-soft:#ebf3fb;
+    --code-bg:#1e2430; --code-ink:#e6edf3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    line-height:1.75;}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 20px 60px;}
+  header.site{background:var(--card);border-bottom:1px solid var(--line);}
+  header.site .wrap{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  header.site h1{font-size:18px;font-weight:700;}
+  header.site a{color:var(--accent);text-decoration:none;font-size:14px;}
+  nav.pager{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap;}
+  nav.pager a{background:var(--card);border:1px solid var(--line);border-radius:8px;
+    padding:8px 14px;color:var(--accent);text-decoration:none;font-size:14px;}
+  nav.pager a:hover{border-color:var(--accent);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;}
+  h2.page-title{font-size:24px;margin-bottom:18px;}
+  .meta{color:var(--sub);font-size:14px;margin-bottom:16px;}
+  h3{font-size:17px;margin:22px 0 10px;color:var(--ink);
+    border-left:3px solid var(--accent);padding-left:10px;}
+  p{margin:8px 0;}
+  ul,ol{padding-left:22px;margin:8px 0;}
+  li{margin:6px 0;}
+  .placeholder{background:var(--accent-soft);border:1px dashed var(--accent);
+    border-radius:10px;padding:14px 16px;color:var(--accent);font-size:14px;margin:12px 0;}
+  .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:14px 0;}
+  .img-grid figure{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px;}
+  .img-grid img{width:100%;height:auto;border-radius:6px;display:block;}
+  .img-grid figcaption{font-size:13px;color:var(--sub);margin-top:8px;text-align:center;}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+    padding:16px;overflow-x:auto;font-size:13px;line-height:1.6;margin:12px 0;}
+  code{font-family:Consolas,"Courier New",monospace;}
+  footer{margin-top:40px;color:var(--sub);font-size:13px;text-align:center;}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>从代码到实物：DIY半导体设备 · 个人日志（HTMLLog）</h1>
+    <a href="index.html">返回首页</a>
+  </div>
+</header>
+<div class="wrap">
+<nav class="pager">
+  <a href="index.html">返回首页</a>
+  <a href="8.html">上一条：8：电机项目</a>
+  <a href="10.html">下一条：10：PCB 设计</a>
+</nav>
+<div class="card">
+
+<h2 class="page-title">9：中期创客项目</h2>
+<p class="meta">日期：（填写项目完成日期）　|　项目：基于 ESP32-C3 的小智 AI 语音机器人（MCP 外接控制）</p>
+
+<h3>团队介绍</h3>
+<ul>
+  <li><strong>张嘉恒</strong>：负责主控代码编写、固件烧录与设备连接调试，完成小智机器人的配网、智能体绑定及 MCP 外接控制的程序实现。</li>
+  <li><strong>杨云帆</strong>：负责方案改进建议、软件调试与功能检查，参与问题排查、功能验证与演示效果确认。</li>
+</ul>
+
+<h3>项目介绍</h3>
+<p>本项目选用基于 <strong>ESP32-C3</strong> 的小智 C3 桌面语音 AI 机器人作为主控平台。设备出厂已烧录固件，配网后即可使用语音唤醒（唤醒词“你好小智”）、语音聊天、播放音乐、天气预报等功能；在此基础上，通过 <strong>MCP（Model Context Protocol）接入点</strong>与外接开发板通信，实现用语音指令远程控制 LED 灯。</p>
+<p>整体方案分为两步：① 首次开机进入配网模式，将设备连接到 2.4G WiFi；② 登录小智控制台（xiaozhi.me），用 6 位设备验证码把设备绑定到小智服务器，再通过 MCP 接入点控制 LED 灯。</p>
+
+<h3>物料清单</h3>
+<ul>
+  <li>主控：ESP32-C3 小智 C3 语音机器人（内置 400mAh 锂电池，Type-C 充电/刷机接口）</li>
+  <li>外接控制板：ESP32 开发板（运行 MCP 客户端）</li>
+  <li>外设：LED 灯</li>
+  <li>连接线、杜邦线、结构件等耗材</li>
+</ul>
+
+<h3>硬件接口说明</h3>
+<ul>
+  <li><strong>功能按钮</strong>：开机后快速按一下进入配网模式；连接成功后按一下开始对话。</li>
+  <li><strong>电源开关</strong>：控制设备开关机。</li>
+  <li><strong>充电接口 / 刷机接口</strong>：Type-C，用于充电和固件烧录。</li>
+  <li><strong>预留接口</strong>：可外接其它模块进行二次开发。</li>
+</ul>
+<div class="img-grid">
+  <figure><img src="images/midprocess-1.jpg" alt="配网模式设备"><figcaption>设备首次开机进入配网模式，OLED 显示热点信息</figcaption></figure>
+  <figure><img src="images/midprocess-2.jpg" alt="配网模式屏幕特写"><figcaption>配网模式屏幕特写（固件版本 3.4.1）</figcaption></figure>
+  <figure><img src="images/midprocess-3.jpg" alt="主控板与屏幕"><figcaption>主控板、OLED 屏幕与外接接线特写</figcaption></figure>
+</div>
+
+<h3>制作过程</h3>
+
+<p>外接 ESP32 开发板在面包板上完成接线，LED 与按键接入对应引脚，如下图所示：</p>
+<div class="img-grid">
+  <figure><img src="images/midprocess-wiring.jpg" alt="ESP32 面包板接线实拍"><figcaption>ESP32 开发板面包板接线（LED 点亮）</figcaption></figure>
+</div>
+
+<p><strong>（1）设备配网</strong></p>
+<ol>
+  <li>首次开机设备自动进入配网模式，用手机或电脑连接设备热点 <code>Xiaozhi-XXXX</code>。</li>
+  <li>若未自动弹出配置页面，在浏览器手动访问 <code>http://192.168.4.1</code>（注意不要切换出该热点）。</li>
+  <li>在 2.4G WiFi 列表中选择目标网络，SSID 自动填写，输入密码后点击「连接」。</li>
+  <li>提示登录成功后设备 3 秒自动重启，随后自动连接已配置的 WiFi。需要换网时，开机后快速按一下功能按钮即可重新进入配网模式。</li>
+</ol>
+<div class="placeholder">注意：设备仅支持 2.4G 频段；使用 iPhone 热点需打开“最大兼容性”；WiFi 列表刷新较慢，等待约 5 秒，勿关闭页面。</div>
+
+<p><strong>（2）接入小智智能体</strong></p>
+<ol>
+  <li>打开小智控制台 <code>https://xiaozhi.me/</code>，点击「控制台」注册并登录账号。</li>
+  <li>点击「添加设备」，在弹窗中输入设备开机/重启后播报的 <strong>6 位设备验证码</strong>，点击「添加」完成绑定。</li>
+  <li>绑定成功后，在控制台可见已绑定的智能体；按一下板上功能按钮即可开始语音对话。</li>
+</ol>
+
+<p><strong>（3）MCP 外接控制</strong></p>
+<ol>
+  <li>登录小智控制台，进入智能体的角色配置页面，右下角复制该智能体专属的 <strong>MCP 接入点地址</strong>。</li>
+  <li>在外接 ESP32 开发板上运行 MCP 客户端程序：连接 WiFi 后通过 WebSocket 接入 MCP 服务器，注册 LED 控制工具。</li>
+  <li>在小智端用语音发出指令（如开灯、关灯、闪烁），服务器把命令下发给外接开发板，由开发板驱动 LED 执行。</li>
+</ol>
+
+<p><strong>（4）固件烧录与程序上传</strong></p>
+<ol>
+  <li>用 Type-C 数据线把外接 ESP32 开发板连接到电脑，确认系统识别到对应 COM 口（若未识别，检查数据线是否为传数据线、安装 USB 转串口驱动）。</li>
+  <li>打开官方 ESP32 Flash Download Tool，ChipType 选择对应芯片，WorkMode 选 Develop，LoadMode 选 UART；在界面中勾选固件文件、烧录地址填 <code>0x0</code>，选择正确串口号与波特率。</li>
+  <li>可先点击 <code>ERASE</code> 擦除原有固件，再点击 <code>START</code> 上传；进度条走完提示 <code>FINISH</code> 即烧录成功。外接板的 MCP 控制程序也可在 Arduino IDE 中选好开发板与端口后直接上传。</li>
+</ol>
+<div class="img-grid">
+  <figure><img src="images/flashing.jpg" alt="固件烧录工具界面"><figcaption>Flash Download Tool 烧录配置（示意图）</figcaption></figure>
+</div>
+
+<h3>核心代码（Arduino / ESP32 MCP 客户端示例）</h3>
+<div class="placeholder">下方为官方示例框架，实际使用时把 WiFi 名称、密码和 MCP 接入点替换为自己账号的配置；引脚按 LED 实际接线修改。</div>
+<pre><code>#include &lt;WiFi.h&gt;
+#include &lt;WebSocketMCP.h&gt;
+
+#define LED_BUILTIN 45
+
+// WiFi 配置
+const char* ssid     = "ssidname";
+const char* password = "password";
+
+// MCP 服务器配置：填写自己账号的 MCP 地址
+const char* mcpEndpoint = "输入自己账号的MCP地址";
+
+WebSocketMCP mcpClient;
+void registerMcpTools();
+
+// 连接状态回调
+void onConnectionStatus(bool connected) {
+  if (connected) {
+    Serial.println("[MCP] 已连接到服务器");
+    registerMcpTools();
+  } else {
+    Serial.println("[MCP] 与服务器断开连接");
+  }
+}
+
+// 注册 MCP 工具
+void registerMcpTools() {
+  // LED 控制工具
+  mcpClient.registerTool(
+    "led_blink",
+    "控制小车LED灯",
+    "{\"type\":\"object\",\"properties\":{\"state\":{\"type\":\"string\",\"enum\":[\"on\",\"off\",\"blink\"]}},\"required\":[\"state\"]}",
+    [](const String&amp; args) {
+      DynamicJsonDocument doc(256);
+      deserializeJson(doc, args);
+      String state = doc["state"].as&lt;String&gt;();
+      if (state == "on") {
+        digitalWrite(LED_BUILTIN, HIGH);
+      } else if (state == "off") {
+        digitalWrite(LED_BUILTIN, LOW);
+      } else if (state == "blink") {
+        for (int i = 0; i &lt; 5; i++) {
+          digitalWrite(LED_BUILTIN, HIGH);
+          delay(200);
+          digitalWrite(LED_BUILTIN, LOW);
+          delay(200);
+        }
+      }
+      return WebSocketMCP::ToolResponse("{\"success\":true,\"state\":\"" + state + "\"}");
+    }
+  );
+
+  Serial.println("[MCP] LED 控制工具已注册");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
+
+  // 连接 WiFi
+  Serial.print("连接到WiFi: ");
+  Serial.println(ssid);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("WiFi已连接");
+  Serial.println("IP地址: " + WiFi.localIP().toString());
+
+  // 初始化 MCP 客户端
+  mcpClient.begin(mcpEndpoint, onConnectionStatus);
+}
+
+void loop() {
+  mcpClient.loop();
+  delay(10);
+}</code></pre>
+
+<h3>遇到的问题和解决过程</h3>
+<ol>
+  <li><strong>问题：配网阶段搜索不到可用 WiFi，或热点连接后页面无法打开。</strong><br>
+  排查：先确认设备连接的是 2.4G 频段（小智 C3 不支持 5G）；手机/电脑保持连接在 <code>Xiaozhi-XXXX</code> 热点，不切换到其他网络；若未自动弹出配置页，在浏览器手动访问 <code>http://192.168.4.1</code>；WiFi 列表刷新较慢时等待约 5 秒，不取消页面。<br>
+  解决：核对路由器 2.4G 开关与 WiFi 名称、密码后重新配网；需要更换网络时，开机后快速按一下功能按钮即可再次进入配网模式。</li>
+  <li><strong>问题：MCP 外接板已连接 WiFi，但小智端语音指令无法控制 LED。</strong><br>
+  排查：检查 MCP 接入点地址是否从控制台完整复制、WebSocket 是否连接成功（串口日志出现“已连接到服务器”）；核对外接板引脚定义与实际接线，确认 LED 控制工具已在程序中注册。<br>
+  解决：重新复制接入点并重启外接板；按实际接线修改对应引脚；确认工具参数（on / off / blink）与语音指令对应一致后，控制功能恢复正常。</li>
+</ol>
+
+<h3>成果演示</h3>
+<p>设备配网并绑定小智智能体后，屏幕显示时间与表情界面，语音对话与 MCP 外接控制可正常使用。成品照片与运行演示视频如下：</p>
+<div class="img-grid">
+  <figure><img src="images/midfinal-1.jpg" alt="连接成功后的设备界面"><figcaption>配网成功后的设备界面（时间 13:36）</figcaption></figure>
+</div>
+<video controls style="width:100%;border-radius:10px;margin-top:14px;background:#000;" src="images/midfinal-demo.mp4"></video>
+
+</div>
+<footer>张嘉恒 · 集成电路科学与工程学院 半导体1班 · 2026 秋</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6：嵌入式计算 - HTML Log</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+  <nav class="topnav">
+    <a href="index.html">← 返回首页</a>
+    <a href="5：电子焊接.html">← 上一条：5：电子焊接</a>
+    <a href="7：中期创客项目.html">下一条：7：中期创客项目 →</a>
+  </nav>
+
+  <article class="card">
+    <h1>6：嵌入式计算</h1>
+    <ul class="meta">
+      <li><strong>日期：</strong>2026-10-14</li>
+      <li><strong>要点：</strong>安装 Arduino IDE 和 ESP32 支持包，完成 8 个示例项目。</li>
+      <li><strong>使用工具：</strong>Arduino IDE、ESP32 开发板</li>
+      <li><strong>开发板：</strong>ESP32-S2 Mini</li>
+    </ul>
+
+    <h2>开发环境</h2>
+    <ol>
+      <li>安装 Arduino IDE。</li>
+      <li>在 IDE 的开发板管理器里安装 ESP32 支持包，参考官方教程：<br>
+        <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html" target="_blank">espressif.com · Arduino-ESP32 安装教程</a>
+      </li>
+      <li>选择开发板型号和串口，上传程序。</li>
+    </ol>
+
+    <h2>实验记录</h2>
+    <p>按课程要求完成以下 8 个实验，每个实验都编写代码、上传到开发板并录制了运行效果。</p>
+
+    <h2>项目一：Hello World</h2>
+    <p>串口每隔 500ms 打印一句 "hello swjtu"。</p>
+    <pre><code>void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("hello swjtu");
+  delay(500);
+}</code></pre>
+    <img src="assets/hw04/E1-serial-monitor.png" alt="串口监视器">
+    <div class="fig">串口监视器输出</div>
+
+    <h2>项目二：数字输出 · 闪灯</h2>
+    <p>GPIO 40 上的 LED 以 100ms 间隔闪烁。</p>
+    <pre><code>#define LEDPIN 40
+
+void setup() {
+  pinMode(LEDPIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LEDPIN, HIGH);
+  delay(100);
+  digitalWrite(LEDPIN, LOW);
+  delay(100);
+}</code></pre>
+    <video src="assets/hw04/E2-blink.mp4" controls></video>
+
+    <h2>项目三：数字输入 · 按键</h2>
+    <p>读取按键电平并通过串口输出。</p>
+    <pre><code>#define BUTTONPIN 40
+int in;
+
+void setup() {
+  pinMode(BUTTONPIN, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  in = digitalRead(BUTTONPIN);
+  Serial.println(in);
+  delay(100);
+}</code></pre>
+    <video src="assets/hw04/E3-button.mp4" controls></video>
+
+    <h2>项目四：模拟输出 · 呼吸灯</h2>
+    <p>用 10 位 PWM 让 LED 慢慢变亮再慢慢变暗。</p>
+    <pre><code>#define APIN 39
+
+void setup() {
+  analogWriteResolution(APIN, 10);
+}
+
+void loop() {
+  // 慢慢变亮
+  for (int val = 0; val &lt;= 1023; val += 8) {
+    analogWrite(APIN, val);
+    delay(30);
+  }
+  // 慢慢变暗
+  for (int val = 1023; val &gt;= 0; val -= 8) {
+    analogWrite(APIN, val);
+    delay(30);
+  }
+}</code></pre>
+    <video src="assets/hw04/E4-breath.mp4" controls></video>
+
+    <h2>项目五：模拟输入 · 光敏电阻</h2>
+    <p>用 12 位 ADC 读取模拟值并通过串口输出。</p>
+    <pre><code>#define APIN 4
+int in;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+}
+
+void loop() {
+  in = analogRead(APIN);
+  Serial.println(in);
+  delay(100);
+}</code></pre>
+    <video src="assets/hw04/E5-light.mp4" controls></video>
+
+    <h2>项目六：WiFi 连接 · 网页控制 LED</h2>
+    <p>ESP32 连上 WiFi 后开启网页服务器，手机浏览器打开串口打印的 IP，点链接就能开关 LED。</p>
+    <pre><code>#include &lt;Arduino.h&gt;
+#include &lt;WiFi.h&gt;
+
+const char *ssid = "你的WiFi名称";
+const char *password = "你的WiFi密码";
+
+WiFiServer server(80);
+const int ledPin = 15;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println(WiFi.localIP());
+  server.begin();
+}
+
+void loop() {
+  WiFiClient client = server.accept();
+  if (client) {
+    String req = "";
+    while (client.connected()) {
+      if (client.available()) {
+        char c = client.read();
+        req += c;
+        if (c == '\n') {
+          if (req.indexOf("GET /H") != -1) {
+            digitalWrite(ledPin, HIGH);
+          } else if (req.indexOf("GET /L") != -1) {
+            digitalWrite(ledPin, LOW);
+          }
+          client.println("HTTP/1.1 200 OK");
+          client.println("Content-type:text/html");
+          client.println();
+          client.print("Click &lt;a href=\"/H\"&gt;ON&lt;/a&gt; &amp;nbsp;&amp;nbsp; &lt;a href=\"/L\"&gt;OFF&lt;/a&gt;");
+          client.println();
+          break;
+        }
+      }
+    }
+    client.stop();
+  }
+}</code></pre>
+    <video src="assets/hw04/E6-wifi.mp4" controls></video>
+
+    <h2>项目七：控制舵机</h2>
+    <p>舵机在 0° 到 180° 之间来回摆动。</p>
+    <pre><code>#include &lt;ESP32Servo.h&gt;
+
+Servo myservo;
+int pos = 0;
+int servoPin = 5;
+
+void setup() {
+  ESP32PWM::allocateTimer(0);
+  myservo.setPeriodHertz(50);
+  myservo.attach(servoPin, 500, 2500);
+}
+
+void loop() {
+  for (pos = 0; pos &lt;= 180; pos += 1) {
+    myservo.write(pos);
+    delay(15);
+  }
+  for (pos = 180; pos &gt;= 0; pos -= 1) {
+    myservo.write(pos);
+    delay(15);
+  }
+}</code></pre>
+    <video src="assets/hw04/E7-servo.mp4" controls></video>
+
+    <h2>项目八：WiFi + 舵机（综合）</h2>
+    <p>手机网页上点 R / L，远程控制舵机转到两端。</p>
+    <pre><code>#include &lt;WiFi.h&gt;
+
+const char *ssid = "你的WiFi名称";
+const char *password = "你的WiFi密码";
+
+NetworkServer server(80);
+
+#define SERVO_PIN 5
+#define LEDC_TIMER_12_BIT 12
+#define LEDC_BASE_FREQ 50
+
+void setup() {
+  Serial.begin(115200);
+  ledcAttach(SERVO_PIN, LEDC_BASE_FREQ, LEDC_TIMER_12_BIT);
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println(WiFi.localIP());
+  server.begin();
+}
+
+void loop() {
+  NetworkClient client = server.accept();
+  if (client) {
+    String currentLine = "";
+    while (client.connected()) {
+      if (client.available()) {
+        char c = client.read();
+        if (c == '\n') {
+          if (currentLine.length() == 0) {
+            client.println("HTTP/1.1 200 OK");
+            client.println("Content-type:text/html");
+            client.println();
+            client.print("Click &lt;a href=\"/R\"&gt;here&lt;/a&gt; to turn Servo right.&lt;br&gt;");
+            client.print("Click &lt;a href=\"/L\"&gt;here&lt;/a&gt; to turn Servo left.&lt;br&gt;");
+            client.println();
+            break;
+          } else {
+            currentLine = "";
+          }
+        } else if (c != '\r') {
+          currentLine += c;
+        }
+
+        if (currentLine.endsWith("GET /R")) {
+          ledcWrite(SERVO_PIN, 4096 * 0.5 / 20);
+        }
+        if (currentLine.endsWith("GET /L")) {
+          ledcWrite(SERVO_PIN, 4096 * 2.5 / 20);
+        }
+      }
+    }
+    client.stop();
+  }
+}</code></pre>
+    <video src="assets/hw04/E8-wifi-servo.mp4" controls></video>
+
+    <h2>遇到的问题与解决</h2>
+    <p>8 个实验整体比较顺利，暂未遇到需要专门记录的问题。</p>
+
+    <h2>心得</h2>
+    <p>8 个项目从串口输出、数字输入输出、模拟输入输出，一直到 WiFi 联网和舵机控制，把 ESP32 常用功能都过了一遍。</p>
+  </article>
+
+  <nav class="bottomnav">
+    <a href="index.html">← 返回首页</a>
+    <a href="5：电子焊接.html">← 上一条：5：电子焊接</a>
+    <a href="7：中期创客项目.html">下一条：7：中期创客项目 →</a>
+  </nav>
+
+</div>
+</body>
+</html>

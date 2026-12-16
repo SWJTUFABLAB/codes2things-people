@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7：中期创客项目 - HTML Log</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+  <nav class="topnav">
+    <a href="index.html">← 返回首页</a>
+    <a href="6：嵌入式计算.html">← 上一条：6：嵌入式计算</a>
+    <a href="8：PCB设计.html">下一条：8：PCB 设计 →</a>
+  </nav>
+
+  <article class="card">
+    <h1>7：中期创客项目</h1>
+    <ul class="meta">
+      <li><strong>日期：</strong>2026-10-28</li>
+      <li><strong>项目名称：</strong>「静音」噪声等级提醒器</li>
+      <li><strong>开发板：</strong>LOLIN S2 Mini（ESP32-S2）</li>
+      <li><strong>要点：</strong>独立设计并制作一个能监测噪声等级的桌面小装置，通过按键切换学习、睡眠、关闭三种模式。</li>
+    </ul>
+
+    <h2>团队介绍</h2>
+    <p>本项目由我独立完成，硬件连接、程序编写、调试测试和文档整理全部由我一个人负责。</p>
+
+    <h2>项目介绍</h2>
+    <p>做一个桌面噪声等级提醒器：用声音模块判断环境吵闹程度，安静时蓝灯常亮，太吵时红灯快闪，适合学习区、办公室等需要保持安静的场所。</p>
+    <ul>
+      <li><strong>学习模式：</strong>阈值 40，比较灵敏；安静时蓝灯亮，超过阈值红灯快闪。</li>
+      <li><strong>睡眠模式：</strong>阈值 200，更迟钝，不容易误报。</li>
+      <li><strong>关闭模式：</strong>再按一下按键，红蓝灯全部熄灭。</li>
+      <li><strong>亮度补偿：</strong>光敏电阻检测环境光，环境越暗 LED 越暗。</li>
+    </ul>
+    <img src="assets/hw05/design-sketch.png" alt="设计草图">
+    <div class="fig">设计草图</div>
+
+    <h2>物料清单</h2>
+    <ul>
+      <li>LOLIN S2 Mini（ESP32-S2）开发板</li>
+      <li>声音传感器模块（四脚，使用 AO 模拟输出）</li>
+      <li>光敏电阻 LDR + 10kΩ 分压电阻</li>
+      <li>红色 LED、蓝色 LED 各一个 + 1kΩ 限流电阻</li>
+      <li>按键一个、杜邦线、USB 供电</li>
+    </ul>
+
+    <h2>制作的过程</h2>
+    <ol>
+      <li>声音模块 VCC 接 3V3、GND 接 GND、AO 接 GPIO2；连续采样 40 次，用最大值减最小值作为声音强度。</li>
+      <li>光敏电阻与 10kΩ 电阻分压，中点接 GPIO1，用 map 把读数换算成 LED 亮度。</li>
+      <li>红灯接 GPIO5、蓝灯接 GPIO6，按键接 GPIO7 并启用内部上拉。</li>
+      <li>按键切换模式，板载灯分别闪 1 / 2 / 3 下提示当前模式。</li>
+      <li>加入 60% 迟滞：声音要降到阈值的 60% 以下才恢复安静，避免灯频繁切换。</li>
+    </ol>
+    <img src="assets/hw05/wiring-diagram.png" alt="整体接线示意">
+    <div class="fig">整体接线示意</div>
+
+    <h2>遇到的问题和解决过程</h2>
+    <ul>
+      <li><strong>一直判为吵闹：</strong>教室和宿舍底噪不一样，固定阈值不适用，最后现场记录安静和拍手时的 ADC 峰峰值，重新标定阈值。</li>
+      <li><strong>拍手也不报警：</strong>排查接线，确认 AO 接的是 GPIO2、VCC 接 3.3V 后恢复正常。</li>
+      <li><strong>红蓝灯频繁切换：</strong>阈值附近数值抖动，加入 60% 的迟滞判断后稳定下来。</li>
+      <li><strong>LED 偏暗：</strong>限流电阻偏大，换成 1kΩ 后亮度正常。</li>
+    </ul>
+
+    <h2>成果演示</h2>
+    <video src="assets/hw05/demo.mp4" controls></video>
+    <div class="fig">噪声监测器运行效果</div>
+
+    <h2>代码</h2>
+<pre><code>#include &lt;Arduino.h&gt;
+#ifndef LED_BUILTIN
+#define LED_BUILTIN 15
+#endif
+constexpr int PIN_SOUND = 2;
+constexpr int PIN_LDR = 1;
+constexpr int PIN_LED_R = 5;
+constexpr int PIN_LED_B = 6;
+constexpr int PIN_BTN = 7;
+// 学习模式更灵敏，睡眠模式更迟钝
+constexpr int TH_STUDY = 40;
+constexpr int TH_SLEEP = 200;
+enum Mode : uint8_t { MODE_STUDY, MODE_SLEEP, MODE_OFF };
+Mode mode = MODE_STUDY;
+bool loud = false;
+bool lastReading = LOW;
+bool stableState = LOW;
+uint32_t lastChangeMs = 0;
+
+int readSound() {
+  int mn = 4095;
+  int mx = 0;
+  for (int i = 0; i &lt; 40; i++) {
+    int v = analogRead(PIN_SOUND);
+    if (v &lt; mn) mn = v;
+    if (v &gt; mx) mx = v;
+    delay(1);
+  }
+  return mx - mn;
+}
+
+int readLight() {
+  long sum = 0;
+  for (int i = 0; i &lt; 4; i++) {
+    sum += analogRead(PIN_LDR);
+    delay(2);
+  }
+  return (int)(sum / 4);
+}
+
+bool buttonPressed() {
+  bool reading = digitalRead(PIN_BTN);
+  if (reading != lastReading) {
+    lastReading = reading;
+    lastChangeMs = millis();
+  }
+  if ((millis() - lastChangeMs) &gt; 30 &amp;&amp; reading != stableState) {
+    stableState = reading;
+    if (stableState == LOW) return true;
+  }
+  return false;
+}
+
+void ledsOff() {
+  analogWrite(PIN_LED_R, 0);
+  analogWrite(PIN_LED_B, 0);
+}
+
+void blinkMode() {
+  int count = (int)mode + 1; // 学习 1 下，睡眠 2 下，关闭 3 下
+  for (int i = 0; i &lt; count; i++) {
+    digitalWrite(LED_BUILTIN, HIGH);
+    delay(120);
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(120);
+  }
+}
+
+void setup() {
+  pinMode(PIN_BTN, INPUT_PULLUP);
+  pinMode(PIN_LED_R, OUTPUT);
+  pinMode(PIN_LED_B, OUTPUT);
+  pinMode(LED_BUILTIN, OUTPUT);
+  analogReadResolution(12);
+  ledsOff();
+  digitalWrite(LED_BUILTIN, LOW);
+  // 上电红、蓝、板载灯闪 2 下，确认接线
+  for (int i = 0; i &lt; 2; i++) {
+    analogWrite(PIN_LED_R, 255);
+    digitalWrite(PIN_LED_B, HIGH);
+    digitalWrite(LED_BUILTIN, HIGH);
+    delay(150);
+    ledsOff();
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(150);
+  }
+}
+
+void loop() {
+  if (buttonPressed()) {
+    mode = static_cast&lt;Mode&gt;((mode + 1) % 3);
+    loud = false;
+    blinkMode();
+  }
+  int sound = readSound();
+  int light = readLight();
+  // 环境越暗，LED 越暗；白天可以更亮
+  int brightness = map(light, 0, 4095, 80, 255);
+  brightness = constrain(brightness, 80, 255);
+  if (mode == MODE_OFF) {
+    ledsOff();
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(50);
+    return;
+  }
+  int threshold = (mode == MODE_STUDY) ? TH_STUDY : TH_SLEEP;
+  // 声音迟滞：超过阈值变"吵"，降到 60% 以下才恢复"安静"
+  if (!loud &amp;&amp; sound &gt; threshold) {
+    loud = true;
+  } else if (loud &amp;&amp; sound &lt; threshold * 3 / 5) {
+    loud = false;
+  }
+  if (loud) {
+    bool on = (millis() / 150) % 2;
+    analogWrite(PIN_LED_R, on ? brightness : 0);
+    analogWrite(PIN_LED_B, 0);
+    digitalWrite(LED_BUILTIN, on);
+  } else {
+    analogWrite(PIN_LED_R, 0);
+    analogWrite(PIN_LED_B, brightness);
+    digitalWrite(LED_BUILTIN, HIGH);
+  }
+  delay(50);
+}</code></pre>
+
+    <h2>心得</h2>
+    <p>这个项目的核心是把连续的声音波形转换成"安静 / 吵闹"的判断。调试中最大的体会是阈值不能照抄别人的环境——办公室、教室和宿舍的底噪不同，必须现场标定。后续可以加 OLED 显示噪声等级、记录噪声时长，或者用平均功率替代峰峰值来适应更复杂的场景。</p>
+  </article>
+
+  <nav class="bottomnav">
+    <a href="index.html">← 返回首页</a>
+    <a href="6：嵌入式计算.html">← 上一条：6：嵌入式计算</a>
+    <a href="8：PCB设计.html">下一条：8：PCB 设计 →</a>
+  </nav>
+
+</div>
+</body>
+</html>

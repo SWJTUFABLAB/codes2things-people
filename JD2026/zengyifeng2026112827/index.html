@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</title>
+<meta name="description" content="课程个人日志：创客认知、Git、3D 设计与打印、电子焊接、C 语言、嵌入式计算、电机、中期创客项目（小菜狗）、PCB 设计、半导体工艺、激光切割与期末项目。">
+<style>
+:root{--ink:#1b2230;--sub:#5d6678;--muted:#8b93a4;--line:#e5e8ee;--bg:#f7f8fb;--paper:#fff;
+--accent:#2f6df6;--accent-soft:#eaf0ff;--warm:#f2762e;--warm-soft:#fff1e8;--ok:#12856a;--ok-soft:#e6f6f1;
+--shadow:0 1px 2px rgba(20,28,45,.06),0 8px 24px rgba(20,28,45,.05)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{width:min(1060px,calc(100% - 48px));margin:0 auto}
+.hero{position:relative;overflow:hidden;color:#eef2ff;padding:64px 0 52px;
+background:radial-gradient(900px 420px at 12% -10%,rgba(47,109,246,.55),transparent 60%),radial-gradient(700px 380px at 92% 0%,rgba(242,118,46,.32),transparent 60%),linear-gradient(160deg,#101728,#151d31 55%,#101726)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(700px 320px at 30% 20%,#000,transparent 75%)}
+.hero .wrap{position:relative;z-index:1}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#9fb4e6;margin:0 0 18px}
+.kicker::before{content:"";width:26px;height:2px;background:#5b8bff;border-radius:2px}
+.hero h1{margin:0 0 12px;font-size:clamp(28px,4vw,44px);line-height:1.24;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:#ffb27a}
+.hero .sub{margin:0 0 22px;font-size:16px;color:#a9b8d8;letter-spacing:.02em}
+.lede{margin:0 0 26px;max-width:46em;color:#c3cce4;font-size:16.5px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13.5px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#dbe4fb}
+.chips b{color:#fff;font-weight:600}
+.toc{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.toc ul{display:flex;gap:4px;margin:0;padding:9px 0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.toc ul::-webkit-scrollbar{display:none}
+.toc a{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 11px;border-radius:999px;font-size:13.5px;color:var(--sub)}
+.toc a i{font-style:normal;font:700 11px/1 ui-monospace,Consolas,monospace;color:var(--muted);background:#f1f3f8;border-radius:5px;padding:3px 5px}
+.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+.toc a:hover i{background:#fff;color:var(--accent)}
+.chapter{padding:54px 0 10px;scroll-margin-top:62px}
+.ch-head{display:flex;align-items:flex-start;gap:16px;margin:0 0 18px}
+.ch-no{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:700 19px/1 ui-monospace,Consolas,monospace;color:#fff;background:linear-gradient(150deg,#3d7bff,#2f6df6);box-shadow:var(--shadow)}
+.chapter:nth-of-type(3n) .ch-no{background:linear-gradient(150deg,#ff9a5b,#f2762e)}
+.chapter:nth-of-type(3n+1) .ch-no{background:linear-gradient(150deg,#25b394,#12856a)}
+.ch-head h2{margin:0;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.01em}
+.ch-head .lead{margin:5px 0 0;color:var(--muted);font-size:13.8px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px 26px}
+.card+.card{margin-top:14px}
+.card p{margin:0 0 12px;color:var(--sub);font-size:15.4px}
+.card p:last-child{margin-bottom:0}
+.card p b,.card li b{color:var(--ink)}
+.card h3{margin:0 0 12px;font-size:16.5px}
+.card ul{margin:0;padding-left:20px;color:var(--sub);font-size:15px}
+.card ul li{margin:4px 0}
+.take{margin-top:16px;padding:13px 16px;border-radius:12px;background:var(--ok-soft);border:1px solid #cfe9e2;color:#12695a;font-size:14.4px}
+.take b{color:#0d5449}
+.todo{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--warm-soft);border:1px dashed #f6c6a6;color:#a34f16;font-size:14.4px}
+.todo b{color:#8a3d0c}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--paper);min-width:560px}
+thead th{text-align:left;padding:11px 14px;font-size:12.8px;color:var(--sub);background:#f2f5fa;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 14px;border-bottom:1px solid #eef1f6;vertical-align:top;color:var(--sub)}
+tbody tr:nth-child(even){background:#fafbfe}
+td.num{font:600 12.8px/1.6 ui-monospace,Consolas,monospace;color:var(--accent);white-space:nowrap}
+td.price{text-align:right;color:var(--warm);font-weight:600;white-space:nowrap}
+tfoot td{padding:12px 14px;background:#101728;color:#fff;font-weight:600}
+tfoot td.price{color:#ffb27a}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.steps li{counter-increment:s;position:relative;padding:16px 20px 16px 58px;background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:16px;top:15px;font:700 12.5px/1 ui-monospace,Consolas,monospace;color:#fff;background:var(--accent);padding:5px 7px;border-radius:7px}
+.steps h4{margin:0 0 4px;font-size:15.4px}
+.steps p{margin:0;color:var(--sub);font-size:14.6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
+figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
+figure img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in;background:#eef0f5}
+figure.wide img{aspect-ratio:16/10}
+figcaption{padding:10px 12px 12px;font-size:12.8px;color:var(--sub);line-height:1.55}
+figcaption b{display:block;color:var(--ink);font-size:13.2px;margin-bottom:2px}
+.issues{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.issue{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:18px 20px}
+.issue h4{margin:0 0 9px;font-size:15px;display:flex;gap:7px;align-items:flex-start}
+.issue dl{margin:0;display:grid;gap:7px;font-size:14.2px;color:var(--sub)}
+.issue dt{display:inline-block;font-size:12.3px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--bg);color:var(--sub);margin-bottom:2px}
+.issue dd{margin:0}
+.issue .fix dt{background:var(--ok-soft);color:var(--ok)}
+.lb{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,12,20,.94);padding:26px}
+.lb.on{display:flex}
+.lb img{max-width:min(1040px,92vw);max-height:74vh;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.6);background:#fff}
+.lb .cap{color:#c8d3e8;font-size:14px;line-height:1.6;max-width:880px;text-align:center}
+.lb .bar{display:flex;gap:14px;font-size:13px;color:#8ea3c8}
+.lb .bar a{color:#8ab4ff}
+.lb .x{position:absolute;top:14px;right:20px;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.75}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:38px;padding:8px 14px;cursor:pointer;user-select:none;opacity:.55}
+.lb .nav:hover{opacity:1}
+.lb .prev{left:8px}.lb .next{right:8px}
+footer{margin-top:60px;padding:32px 0 46px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+@media print{.toc{display:none}.hero{background:#101728!important;-webkit-print-color-adjust:exact}
+.chapter{page-break-inside:avoid}.lb{display:none!important}figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">HTMLLog · 课程个人日志</p>
+    <h1>从代码到实物：<em>DIY 半导体设备</em></h1>
+    <p class="sub">曾一峰　·　集成电路科学与工程 · 大一　·　2026 年课程日志</p>
+    <p class="lede">
+      十四章，从「个人简介」一直走到「期末创新项目」，中间那台会说话的四足小狗是中期成果。
+      每章只记三件事：我做了什么、卡在哪、怎么过的——因为能复述的才叫学会。
+    </p>
+    <ul class="chips">
+      <li><b>章节</b> 0–13</li>
+      <li><b>中期项目</b> 小菜狗</li>
+      <li><b>物料</b> 21 项 · ¥139</li>
+      <li><b>仓库</b> htmllog-xiaocaigou</li>
+      <li><a href="https://effulgent-arithmetic-92fd9c.netlify.app" target="_blank" rel="noopener" style="color:#dbe4fb">🔗 在线浏览（Netlify）</a></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap"><ul><li><a href="#c0"><i>0</i>个人简介</a></li><li><a href="#c1"><i>1</i>什么是创客</a></li><li><a href="#c2"><i>2</i>Git 项目管理</a></li><li><a href="#c3"><i>3</i>3D 设计</a></li><li><a href="#c4"><i>4</i>3D 打印</a></li><li><a href="#c5"><i>5</i>电子焊接</a></li><li><a href="#c6"><i>6</i>C 语言入门</a></li><li><a href="#c7"><i>7</i>嵌入式计算</a></li><li><a href="#c8"><i>8</i>电机项目</a></li><li><a href="#c9"><i>9</i>中期创客项目</a></li><li><a href="#c10"><i>10</i>PCB 设计</a></li><li><a href="#c11"><i>11</i>半导体制造工艺讲…</a></li><li><a href="#c12"><i>12</i>激光切割</a></li><li><a href="#c13"><i>13</i>期末创新项目</a></li><li><a href="lab.html"><i>★</i>实验全记录</a></li></ul></div></nav>
+
+<main class="wrap">
+<section class="chapter" id="c0"><div class="ch-head"><div class="ch-no">0</div><div><h2>个人简介</h2><p class="lead">我是谁 · 为什么选这门课</p></div></div>
+<div class="card"><p>我是<b>曾一峰</b>。选课时的想法很朴素：想亲手做一台「能说话、能走、能亮」的东西，而不是只在屏幕上写代码。</p>
+<p>这门课最吸引我的是它的顺序——<b>先学会用工具（Git、3D、焊接），再学会写程序，最后把它们拼成一个真东西</b>。所以这本日志按课程章节来记：每一章写我做了什么、卡在哪、怎么过的。</p>
+<p>负责的部分：<b>电路与 PCB</b>（原理图、布局走线、焊接与上电调试），以及这份日志的整理。同组另一位同学负责硬件与结构——具体分工写在第 9 章「中期创客项目」里。</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 0"><span style="padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--sub)">专业　<b style="color:var(--ink)">集成电路科学与工程</b></span><span style="padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--sub)">年级　<b style="color:var(--ink)">大一</b></span><span style="padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--sub)">学号　<b style="color:var(--ink)">2026112827</b></span></div><div class="todo" style="margin-top:12px"><b>还差一张：</b>个人照片（放进 images/ 后在这里加 &lt;img&gt; 即可）。</div>
+</div></section><section class="chapter" id="c1"><div class="ch-head"><div class="ch-no">1</div><div><h2>什么是创客</h2><p class="lead">从「想」到「做出来」</p></div></div>
+<div class="card"><p>课上第一次听到「创客（Maker）」，我的理解是：<b>不满足于买成品，而是自己改、自己做、自己修</b>。工具不必高端，激光切割机、3D 打印机、一块开发板、一把烙铁就够开工。</p>
+<p>后来我发现创客还有两个隐藏属性：一是<b>开源与分享</b>——我们的外壳、物料清单、接线方式都能被别人复刻；二是<b>快速迭代</b>——先做一版能用的，再改第二版，而不是一次做到完美。</p>
+<p>这门课的小菜狗就是例子：外壳先打「验证件」试装，电路先焊电源再挂负载，程序先让屏亮再让它说话。<b>每一步都留退路，才敢往前走。</b></p>
+<div class="take"><b>收获：</b>创客不是「会很多工具的人」，而是「遇到问题愿意拆开看的人」。</div>
+</div></section><section class="chapter" id="c2"><div class="ch-head"><div class="ch-no">2</div><div><h2>Git 项目管理</h2><p class="lead">把每一次改动都留档</p></div></div>
+<div class="card"><p>这一章学会了把项目放上 Git 仓库：<code>git init</code> → 提交 → 建远程 → <code>push</code>。我们的日志网站就放在 Gitee 上：</p>
+<p>仓库地址：<a href="https://gitee.com/zaidengxianggangdexue/htmllog-xiaocaigou">gitee.com/zaidengxianggangdexue/htmllog-xiaocaigou</a>，主分支 <code>main</code>，一共 4 个提交，最新一次是「新增 circuit/：原始工程 + 连接框图 + 原理图说明」。</p>
+<p>几个真正用上的命令：</p><ul>
+<li><code>git status</code> / <code>git log --oneline</code>：先看清自己在哪、改了什么</li>
+<li><code>git add -A</code> + <code>git commit -m "说明"</code>：一次提交只做一件事，信息写清楚</li>
+<li><code>git push -u origin main</code>：第一次推要带 <code>-u</code>，之后直接 <code>push</code></li>
+<li><code>.gitignore</code>：把 <code>demo.mp4</code> 这类大文件挡在仓库外</li></ul>
+<div class="issues"><article class="issue"><h4><span>⚠️</span>远端有 README，push 被拒</h4><dl><div><dt>现象</dt><dd><code>git push</code> 报 <code>! [rejected] main -&gt; main (fetch first)</code>，说远端有本地没有的提交。</dd></div><div><dt>原因</dt><dd>建仓库时勾了「初始化 README」，远端先有一个提交，和本地历史没有共同祖先。</dd></div><div class="fix"><dt>做法</dt><dd>先 <code>git fetch</code> 看远端改了什么，再 <code>git rebase origin/main</code> 把自己的提交接在后面，然后重新 push——<b>不要图省事 <code>push -f</code></b>，那会把别人的提交冲掉。</dd></div></dl></article><article class="issue"><h4><span>🔀</span>默认分支是 master，本地是 main</h4><dl><div><dt>现象</dt><dd>推上去以后仓库首页显示空白，文件像不见了。</dd></div><div><dt>原因</dt><dd>Gitee 新建仓库默认分支常是 <code>master</code>，我们本地建的是 <code>main</code>，两边对不上。</dd></div><div class="fix"><dt>做法</dt><dd>要么把仓库设置的默认分支改成 <code>main</code>，要么本地改名 <code>git branch -M master</code> 再推。我们先推 <code>master</code> 保证能看到内容，再统一分支名。</dd></div></dl></article></div>
+<div class="take"><b>收获：</b>Git 不是备份工具，是「让每一步都能回退」的工具。冲突不可怕，硬推才可怕。</div>
+</div></section><section class="chapter" id="c3"><div class="ch-head"><div class="ch-no">3</div><div><h2>3D 设计</h2><p class="lead">给电路板造一个家</p></div></div>
+<div class="card"><p>外壳分上下两件：上壳藏主控板与舵机，下壳做四足底座。建模时最关键的不是外形，而是<b>三个尺寸</b>——</p>
+<ul><li><b>主板卡位</b>：板宽 46.4 mm，卡槽留 0.4 mm 余量，不然塞不进去</li>
+<li><b>舵机槽</b>：SG90 的外形尺寸 + 1 mm 公差，摇臂转动不能蹭壳</li>
+<li><b>屏幕窗口</b>：比屏幕大 0.5–1 mm，靠螺丝收紧来定位</li></ul>
+<p>还留了三处细节：出线孔（走舵机线）、螺柱（M2×6 自攻）、散热/减重槽。</p>
+<div class="take"><b>收获：</b>建模要按「装配顺序」想——先装什么后装什么，决定哪个面该开孔、哪个槽该留逃气。</div>
+</div></section><section class="chapter" id="c4"><div class="ch-head"><div class="ch-no">4</div><div><h2>3D 打印</h2><p class="lead">先打验证件，再打正式件</p></div></div>
+<div class="card"><p>切片参数：<b>0.2 mm 层高、PLA、3 层壁厚、20% 填充</b>。第一版不追求漂亮，只验证配合：</p>
+<ol class="steps"><li><h4>只打关键部位</h4><p>上下壳各打一件「验证件」，确认螺柱、舵机槽、出线孔对不对，省料也省时间。</p></li><li><h4>试装发现 3 处问题</h4><p>屏幕窗口偏紧、舵机槽角部有干涉、合壳有 0.5 mm 缝。</p></li><li><h4>改图再打正式件</h4><p>窗口放 0.5 mm、槽角倒圆、螺柱位置微调，第二次一次装上。</p></li></ol>
+<p>踩过的坑：底边翘边（热床温度/首层太慢）、支撑留痕（支撑面朝内不影响外观）、打印方向（螺柱尽量竖直，避免层间断裂）。</p>
+<div class="take"><b>收获：</b>3D 打印的价值不是「打印」，是「快速试错」——一版验证件几块钱，比返工整机便宜太多。</div>
+</div></section><section class="chapter" id="c5"><div class="ch-head"><div class="ch-no">5</div><div><h2>电子焊接</h2><p class="lead">先焊最难对位的</p></div></div>
+<div class="card"><p>板上要焊的东西分三类：<b>贴片小模块</b>（MAX98357、INMP441）、<b>通孔接插件</b>（PH2.0 座、2.54 排针）、<b>电源件</b>（USB-C 充放电模块、16V 220µF ×2、0805 2K 电阻）。</p>
+<p>顺序很重要：<b>先小后大、先难后易</b>。小模块焊盘密、引脚细，先用刀头 + 助焊剂贴上去；排针和座子最后焊，因为焊完会挡住小元件的位置。</p>
+<div class="grid"><figure><a href="images/s10_pcb.jpg"><img src="images/s10_pcb.jpg" alt="主板背面"></a><figcaption><b>主板背面</b>紫色 MAX98357、圆形 INMP441、右上 USB-C 充放电位。</figcaption></figure></div>
+<div class="issues"><article class="issue"><h4><span>🔥</span>I2S 模块虚焊，碰一下就断音</h4><dl><div><dt>现象</dt><dd>初测正常，装壳后轻碰壳体声音时有时无。</dd></div><div><dt>原因</dt><dd>焊盘密、引脚细，尖头烙铁点焊时锡量不足，形成虚焊。</dd></div><div class="fix"><dt>做法</dt><dd>刀头 + 助焊剂重焊，用镊子逐脚轻拨确认牢固；上电后做「敲击测试」，轻敲壳体声音稳定才算过。</dd></div></dl></article></div>
+<div class="take"><b>收获：</b>焊接的验收标准不是「看着焊上了」，而是「拔不掉、敲不坏」。</div>
+</div></section><section class="chapter" id="c6"><div class="ch-head"><div class="ch-no">6</div><div><h2>C 语言入门</h2><p class="lead">让循环去干重复的活</p></div></div>
+<div class="card"><p>这一章把 C 的基础语法吃了一遍：变量、条件、循环、函数、数组、结构体。最有用的一句心得：<b>重复的动作交给 for 循环，不要让代码一行行抄。</b></p>
+<p>比如让舵机从 0° 扫到 180°：</p>
+<pre style="margin:0 0 14px;background:#101728;color:#dbe6ff;border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.2px/1.75 Consolas,Monaco,monospace">for (int a = 0; a &lt;= 180; a += 5) {   // 每步 5°
+    servo_write(leg, a);            // 输出角度
+    delay(20);                      // 给舵机留时间转到位
+}</pre>
+<p>再往上一步，用结构体把「一条腿」打包成一个对象（角度、引脚、限位），代码从「一堆变量」变成「一群会动的腿」。</p>
+<div class="take"><b>收获：</b>写不动的时候，先把重复的代码抽成函数，再抽成结构体——复杂度就是这么降下来的。</div>
+</div></section><section class="chapter" id="c7"><div class="ch-head"><div class="ch-no">7</div><div><h2>嵌入式计算</h2><p class="lead">把程序放进真实世界</p></div></div>
+<div class="card"><p>主控是 <b>ESP32-C3 SuperMini</b>：RISC-V 单核、带 WiFi/BLE、I2S 与 I²C 各一路。和电脑上写程序最大的区别是——<b>程序要和电压、时序、外设打交道</b>。</p>
+<ul><li><b>I²C</b>：1.3" OLED（SH1106），两根线 SCL/SDA，上电先扫地址再显示</li>
+<li><b>I2S</b>：麦克风（INMP441）输入、功放（MAX98357）输出，数字音频省掉模拟前级</li>
+<li><b>PWM</b>：四路舵机，50 Hz、0.5–2.5 ms 对应 0–180°</li>
+<li><b>串口</b>：调试的第一手段，打印变量比猜快一百倍</li></ul>
+<div class="grid"><figure><a href="images/s02_boot.jpg"><img src="images/s02_boot.jpg" alt="开机自检"></a><figcaption><b>开机自检</b>屏幕显示扫 Wi-Fi 与固件版本 <code>caiyu-c3/2.4.2</code>。</figcaption></figure><figure><a href="images/s06_mcu.jpg"><img src="images/s06_mcu.jpg" alt="主控与接口"></a><figcaption><b>主控与接口</b>C3 核心板插排针，底部露出舵机接口排。</figcaption></figure></div>
+<div class="take"><b>收获：</b>嵌入式调试先怀疑「接线和电源」，再怀疑代码——顺序反了会浪费一整晚。</div>
+</div></section><section class="chapter" id="c8"><div class="ch-head"><div class="ch-no">8</div><div><h2>电机项目</h2><p class="lead">从「能转」到「转得准」</p></div></div>
+<div class="card"><p>这一章用 <b>SG90 舵机</b>（180° 位置型）做了小实验：电位器控制、按键切换、定时扫描。舵机不是「给电就转」，而是<b>给脉冲就能转到指定角度</b>：</p>
+<ul><li>PWM 周期 20 ms（50 Hz），高电平 <b>0.5 ms → 0°</b>，<b>2.5 ms → 180°</b></li>
+<li>上电先归中位（90°）再压摇臂，否则步态一边高一边低</li>
+<li>堵转别硬扛：塑料齿舵机堵一下就可能滑牙，能听到「咔咔」立刻断电</li></ul>
+<div class="grid"><figure><a href="images/s05_servo.jpg"><img src="images/s05_servo.jpg" alt="舵机与走线"></a><figcaption><b>舵机与走线</b>左右两只 SG90 + 橙红棕线束，先比长度再收线。</figcaption></figure></div>
+<div class="take"><b>收获：</b>电机类项目的难点从来不是「转」，是「准」——中位、限位、供电，三件都不能省。</div>
+</div></section><section class="chapter" id="c9"><div class="ch-head"><div class="ch-no">9</div><div><h2>中期创客项目</h2><p class="lead">小菜狗：会说话的四足小狗</p></div></div>
+<div class="card">
+<p>把前面几章学的拼起来：<b>外壳（3D）＋ 主控板（PCB）＋ 焊接 + 程序</b>，做成一台能听、能说、能走、能亮的小狗。中期检查要求「板子先跑通」：电源链稳定、四路舵机可控、灯带能亮、屏幕能显示。</p>
+<p><b>团队分工：</b>曾一峰 — 电路与 PCB（原理图、布局走线、焊接调试、日志整理）；黄铭轩 — 硬件与结构（外壳试装、舵机与喇叭安装、点料）。</p>
+<p>物料按「复刻清单」采购，<b>21 项，合计 ¥139</b>（不含自研电路板）。详细物料如下：</p>
+<div class="tbl"><table><thead><tr><th>#</th><th>规格与名称</th><th>类别</th><th>数量</th><th style="text-align:right">价格 / 元</th></tr></thead><tbody><tr><td class="num">01</td><td>菜鱼狗外壳</td><td>结构</td><td>1</td><td class="price">39</td></tr><tr><td class="num">02</td><td>ESP32-C3 SuperMini（已焊接/未焊接）</td><td>主控</td><td>1</td><td class="price">13</td></tr><tr><td class="num">03</td><td>INMP441 全向麦克风（未焊接）</td><td>音频</td><td>1</td><td class="price">5</td></tr><tr><td class="num">04</td><td>音频放大器模块 MAX98357</td><td>音频</td><td>1</td><td class="price">5</td></tr><tr><td class="num">05</td><td>ph2.0 2p 母座 直针</td><td>接口</td><td>1</td><td class="price">2</td></tr><tr><td class="num">06</td><td>ph2.0 3p 母座 弯针</td><td>接口</td><td>2</td><td class="price">2</td></tr><tr><td class="num">07</td><td>ph2.0 4p 母座 弯针</td><td>接口</td><td>1</td><td class="price">2</td></tr><tr><td class="num">08</td><td>单排弯针 2.54-1x3P</td><td>接口</td><td>4</td><td class="price">2</td></tr><tr><td class="num">09</td><td>ph2.0 端子线 4P-80MM 单头</td><td>线材</td><td>1</td><td class="price">2</td></tr><tr><td class="num">10</td><td>ph2.0 端子线 3P-80MM 单头</td><td>线材</td><td>2</td><td class="price">2</td></tr><tr><td class="num">11</td><td>16V 220uF（6×7）电解电容</td><td>电源</td><td>2</td><td class="price">2</td></tr><tr><td class="num">12</td><td>0805 2K 电阻 1%</td><td>电源</td><td>1</td><td class="price">2</td></tr><tr><td class="num">13</td><td>触摸开关模块 · 三线</td><td>交互</td><td>1</td><td class="price">3.5</td></tr><tr><td class="num">14</td><td>OLED SH1106 1.3 寸屏幕</td><td>显示</td><td>1</td><td class="price">12</td></tr><tr><td class="num">15</td><td>2828 喇叭 4R3W</td><td>音频</td><td>1</td><td class="price">4.5</td></tr><tr><td class="num">16</td><td>SK22D02G5 二档 6 脚开关</td><td>电源</td><td>1</td><td class="price">2</td></tr><tr><td class="num">17</td><td>5V 充放电一体模块</td><td>电源</td><td>1</td><td class="price">3</td></tr><tr><td class="num">18</td><td>WS2812B 灯带 1 米</td><td>灯效</td><td>1</td><td class="price">9</td></tr><tr><td class="num">19</td><td>螺丝 M2×6</td><td>辅料</td><td>5</td><td class="price">2</td></tr><tr><td class="num">20</td><td>电池 103048 - 1600 毫安</td><td>电源</td><td>1</td><td class="price">9</td></tr><tr><td class="num">21</td><td>SG90 - 180 度舵机</td><td>执行</td><td>4</td><td class="price">16</td></tr></tbody><tfoot><tr><td class="num">合计</td><td>复刻物料总价（不含电路板与运费）</td><td></td><td>21 项</td><td class="price">139</td></tr></tfoot></table></div>
+<p style="margin-top:14px">制作过程 7 步，边上图边说：</p>
+<ol class="steps"><li><h4>按清单备料，先认清每一颗</h4><p>21 项逐件核对，按「结构 / 电子 / 执行 / 线材」分袋贴编号；电池单独一袋并给正负极包绝缘胶带。</p></li><li><h4>焊「发声三件套」</h4><p>板背先贴 MAX98357 与 INMP441，再焊 USB-C 充放电模块与拨动开关，最后补排针和 PH2.0 座。</p></li><li><h4>电源先空载，再插电池</h4><p>16V 220µF ×2 与 2K 电阻焊好先不接电池，USB-C 供电量 5V / 3.3V，确认无短路再上电池。</p></li><li><h4>屏幕进前脸，跑通自检</h4><p>SH1106 走 I²C 四线，装窗口先别拧紧，留 1 mm 余量；烧固件后自检显示 Wi-Fi 扫描与版本号。</p></li><li><h4>四只舵机进腿，摇臂对中位</h4><p>SG90 先转 90° 中位再压摇臂，M2×6 固定，用力轻——塑料齿容易滑牙。</p></li><li><h4>塞喇叭、理线、合壳</h4><p>2828 喇叭双面胶固定后腔，线按走向分槽、折 Z 形，合壳从尾部对位、螺丝先松半圈。</p></li><li><h4>联调：说话、亮灯、走路</h4><p>说话 → C3 处理 → 喇叭回应；OLED 换表情、灯带换颜色、四腿做站立/前进/摆尾。</p></li></ol>
+</div>
+<div class="card"><h3>现场照片（点开放大）</h3>
+<div class="grid"><figure><a href="images/s01_front.jpg"><img src="images/s01_front.jpg" alt="整机正面"></a><figcaption><b>整机正面</b>OLED 做眼睛、蓝色耳朵、四条腿着地。</figcaption></figure><figure><a href="images/s03_shell.jpg"><img src="images/s03_shell.jpg" alt="合壳俯视"></a><figcaption><b>合壳俯视</b>四颗蓝色螺丝锁紧，缝隙 ≤ 0.5 mm。</figcaption></figure><figure><a href="images/s04_battery.jpg"><img src="images/s04_battery.jpg" alt="电池 103048"></a><figcaption><b>电池 103048</b>3.7 V 1700 mAh，比清单标注略高。</figcaption></figure><figure><a href="images/s07_oled.jpg"><img src="images/s07_oled.jpg" alt="屏幕装配"></a><figcaption><b>屏幕装配</b>前面板窗口留 0.5 mm 余量对位。</figcaption></figure><figure><a href="images/s08_led.jpg"><img src="images/s08_led.jpg" alt="WS2812B 灯条"></a><figcaption><b>WS2812B 灯条</b>8 灯 + 3P 端子线。</figcaption></figure><figure><a href="images/s09_speaker.jpg"><img src="images/s09_speaker.jpg" alt="壳内喇叭"></a><figcaption><b>壳内喇叭</b>2828 4Ω3W 压在后腔。</figcaption></figure></div>
+<p style="margin-top:14px">全部 14 张图和完整过程，另见 <a href="lab.html"><b>实验全记录</b></a>。</p>
+</div>
+<div class="card"><h3>遇到的问题和解决方法</h3>
+<div class="issues"><article class="issue"><h4><span>🔋</span>电池参数和清单对不上</h4><dl><div><dt>现象</dt><dd>清单写 1600 mAh，实物丝印 3.7V 1700mAh。</dd></div><div><dt>原因</dt><dd>同型号软包不同批次容量有差异。</dd></div><div class="fix"><dt>做法</dt><dd>以实物为准更新物料表，续航按 1700 mAh 重算，并在日志保留这条差异。</dd></div></dl></article><article class="issue"><h4><span>🧵</span>线束塞不进壳，合盖压线</h4><dl><div><dt>现象</dt><dd>四路舵机 + 屏幕 + 灯带 + 喇叭的线挤在腔体，上壳压不严。</dd></div><div><dt>原因</dt><dd>端子线统一 80 mm，比实际需要长，堆在转角。</dd></div><div class="fix"><dt>做法</dt><dd>按走向分槽：舵机走侧壁、屏幕走前腔、灯带走尾部；多余长度折 Z 形，合壳前用胶带临时固定。</dd></div></dl></article><article class="issue"><h4><span>🖥️</span>屏幕装歪 1 毫米，前脸露黑边</h4><dl><div><dt>现象</dt><dd>屏幕装好后左右黑边不对称。</dd></div><div><dt>原因</dt><dd>面板窗口比屏幕大 1 mm，螺丝收紧会把屏幕带偏。</dd></div><div class="fix"><dt>做法</dt><dd>先松装对位，再对角逐步收紧（每颗半圈），背面贴双面胶定位；验收：黑边差 ≤ 0.5 mm。</dd></div></dl></article><article class="issue"><h4><span>📦</span>自研工程文件打不开</h4><dl><div><dt>现象</dt><dd><code>.epro2</code> 双击没反应，中期却要交板图。</dd></div><div><dt>原因</dt><dd>本机没装立创EDA，工程包是专用格式（内部是 ZIP：project2.json + IMAGE/*.webp + .epru 日志）。</dd></div><div class="fix"><dt>做法</dt><dd>先解包取工程自带封面应急出图，再装免费版立创EDA 用「导出图片/PDF」出正式图。</dd></div></dl></article></div>
+</div>
+<div class="take" style="margin-top:14px"><b>阶段成果：</b>整机通电自检通过（<code>caiyu-c3/2.4.2</code>），四路舵机可控，灯带与屏幕联动正常，物料成本 ¥139。</div></section><section class="chapter" id="c10"><div class="ch-head"><div class="ch-no">10</div><div><h2>PCB 设计</h2><p class="lead">把电路画成一块 46.4 mm 的板</p></div></div>
+<div class="card"><p>用<b>免费版立创EDA 专业版</b>从原理图到 PCB 走了一遍完整流程：原理图 → 封装 → 布局 → 走线 → DRC → 出 Gerber。</p>
+<p>这块板的关键数字（都能在工程里查到）：</p><ul>
+<li>板宽 <b>46.400 mm</b>，元件 <b>62</b> 个、焊盘 61、过孔 85、走线段 350</li>
+<li>电源链：<code>VBAT_IN</code> → 3.3 V LDO → <code>VCC_3.3V</code>，地网 <code>GND</code></li>
+<li>电池座：JST PH2.0 3P（库器件 <code>S3B-PH-K-S</code>）；测试点 <code>TP1</code> / <code>TP3</code></li>
+<li>工程版本：立创EDA Pro 3.2.149，图幅 A4，工程名 <code>C3-DOG</code>、<code>V1.0</code></li></ul>
+<p>布局的顺序是「结构决定电气」：先定四个安装孔和电池座（外壳说了算），再放 LDO 与电容，最后走 VBAT 大电流线并铺地。</p>
+<div class="grid"><figure class="wide"><a href="images/pcb.jpg"><img src="images/pcb.jpg" alt="PCB 版图预览"></a><figcaption><b>PCB 版图预览</b>46.4 mm 板宽，VBAT_IN → 3.3 V LDO → VCC_3.3V。</figcaption></figure><figure class="wide"><a href="circuit/连接框图.png"><img src="circuit/连接框图.png" alt="系统连接框图"></a><figcaption><b>系统连接框图</b>按物料与丝印整理的模块连接关系。</figcaption></figure></div>
+<p style="margin-top:14px">原始工程与导出说明见 <a href="circuit/原理图说明.md">circuit/原理图说明.md</a>。</p>
+<div class="issues"><article class="issue"><h4><span>🔄</span>丝印文字上下颠倒</h4><dl><div><dt>现象</dt><dd>板子左列「接电池 / 接开关 / 接灯板」在预览里是反的。</dd></div><div><dt>原因</dt><dd>放置文字时角度是 180°，软件里看不出来，出图才发现。</dd></div><div class="fix"><dt>做法</dt><dd>规定丝印统一 0° 或 90°、从板外朝板内读；出图前整体扫一遍预览，写进自检清单。</dd></div></dl></article></div>
+<div class="take"><b>收获：</b>PCB 的难不在画线，在「先想清楚结构、电源和接口谁先谁后」。</div>
+</div></section><section class="chapter" id="c11"><div class="ch-head"><div class="ch-no">11</div><div><h2>半导体制造工艺讲座和企业参观</h2><p class="lead">从沙子到芯片</p></div></div>
+<div class="card"><p>这一章是讲座 + 企业参观。讲座部分我记下的主线是：<b>硅提纯 → 单晶生长（拉晶）→ 切片 → 光刻 → 刻蚀 → 掺杂 → 薄膜沉积 → 封装测试</b>，每一步都要在洁净室里完成，且良率是晶圆厂最贵的指标。</p>
+<p>印象最深的两点：光刻决定了能做多小的线宽（设备与工艺卡脖子就卡在这里）；封装测试并不是「收尾」，先进封装现在已经是性能的一部分。</p>
+<div class="todo"><b>待补：</b>具体参观企业与日期、现场照片（放进 images/ 后在此插图）、讲座中听到的具体工艺参数（如线宽、洁净度等级）。</div>
+<div class="take"><b>收获：</b>做板子只需要几小时，做芯片要几个月——同样是「制造」，尺度和门槛完全不同。</div>
+</div></section><section class="chapter" id="c12"><div class="ch-head"><div class="ch-no">12</div><div><h2>激光切割</h2><p class="lead">把图纸变成板件</p></div></div>
+<div class="card"><p>激光切割这一章练的是「二维结构件」：画矢量图（DXF/SVG）→ 分图层（切割线 / 雕刻线）→ 设功率与速度 → 上机切 → 拼装。</p>
+<p>要点记住三条：<b>切缝补偿</b>（激光有 0.1–0.2 mm 缝，孔要画小一点）、<b>拐角降速</b>（避免烧边）、<b>先切小块试参数</b>（不同材料差很多）。</p>
+<div class="todo"><b>待补：</b>做的具体作品（盒子/灯罩/结构件）、材料与厚度、功率速度参数、切好的实物照片。</div>
+<div class="take"><b>收获：</b>激光切割和 3D 打印正好互补——一个快在「平面」，一个强在「立体」。</div>
+</div></section><section class="chapter" id="c13"><div class="ch-head"><div class="ch-no">13</div><div><h2>期末创新项目</h2><p class="lead">让小菜狗真正跑起来</p></div></div>
+<div class="card"><p>期末打算在中期的基础上往前走三步，而不是重做一个新东西：</p>
+<ol class="steps"><li><h4>把动作调顺</h4><p>站立 / 前进 / 摆尾三组动作定型，记录每路舵机的 PWM 中位与限位，避免堵转。</p></li><li><h4>让语音闭环</h4><p>叫它名字就转头应答：拾音 → 识别关键词 → 播放回应 + 转头，先做最小闭环。</p></li><li><h4>表情与灯效联动</h4><p>待机蓝、聆听橙、说话绿、低电红，屏幕表情和灯带同一套状态机。</p></li></ol>
+<div class="todo"><b>待补：</b>期末成品照片 / 演示视频（放到 <code>demo.mp4</code> 或用外链）、最终指标（续航、响应时间、成功率）。</div>
+<div class="take"><b>目标：</b>期末交的不是「更复杂的设计」，而是「能连续跑 10 分钟不出错的一台机器」。</div>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>从代码到实物：DIY 半导体设备 · 个人日志　·　2026-12-12</div>
+    <div><a href="https://gitee.com/zaidengxianggangdexue/htmllog-xiaocaigou">Gitee 仓库</a>　·　<a href="https://effulgent-arithmetic-92fd9c.netlify.app" target="_blank" rel="noopener">在线浏览</a>　·　<a href="lab.html">实验全记录</a>　·　<a href="README.md">说明</a></div>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="图片查看">
+  <div class="x" id="lbClose" title="关闭（Esc）">×</div>
+  <div class="nav prev" id="lbPrev" title="上一张（←）">‹</div>
+  <div class="nav next" id="lbNext" title="下一张（→）">›</div>
+  <img id="lbImg" src="" alt="">
+  <div class="cap" id="lbCap"></div>
+  <div class="bar"><span id="lbIdx">1 / 9</span><a id="lbRaw" href="#" target="_blank" rel="noopener">在新标签打开原图 ↗</a></div>
+</div>
+
+<script>
+(function(){
+  var imgs=[].slice.call(document.querySelectorAll('figure img'));
+  if(!imgs.length) return;
+  var lb=document.getElementById('lb'),elImg=document.getElementById('lbImg'),elCap=document.getElementById('lbCap'),
+      elIdx=document.getElementById('lbIdx'),elRaw=document.getElementById('lbRaw'),cur=0;
+  function capOf(im){var f=im.closest('figure'),c=f&&f.querySelector('figcaption');return c?c.textContent.replace(/\s+/g,' ').trim():(im.alt||'');}
+  function show(i){cur=(i+imgs.length)%imgs.length;elImg.src=imgs[cur].src;elImg.alt=imgs[cur].alt;
+    elCap.textContent=capOf(imgs[cur]);elIdx.textContent=(cur+1)+' / '+imgs.length;elRaw.href=imgs[cur].src;
+    lb.classList.add('on');document.body.style.overflow='hidden';}
+  function hide(){lb.classList.remove('on');document.body.style.overflow='';}
+  imgs.forEach(function(im,i){im.addEventListener('click',function(e){e.preventDefault();show(i);});});
+  document.getElementById('lbClose').addEventListener('click',hide);
+  document.getElementById('lbPrev').addEventListener('click',function(e){e.stopPropagation();show(cur-1);});
+  document.getElementById('lbNext').addEventListener('click',function(e){e.stopPropagation();show(cur+1);});
+  lb.addEventListener('click',function(e){if(e.target===lb)hide();});
+  document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')hide();else if(e.key==='ArrowLeft')show(cur-1);else if(e.key==='ArrowRight')show(cur+1);});
+})();
+</script>
+</body>
+</html>

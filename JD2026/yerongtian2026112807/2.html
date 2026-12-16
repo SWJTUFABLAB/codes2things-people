@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 Git 项目管理 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="用 Git 管理课程代码、图纸与这份日志：仓库结构、常用命令、Pages 部署，以及踩过的坑。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">JD</span>
+    <span class="brand-text">从代码到实物 · DIY半导体设备<small>HTMLLog · 2026 秋</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="index.html">目录</a>
+    <a href="3.html">下一章</a>
+    <span class="who">叶荣添 · 2026112807</span>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Chapter 02</p>
+    <h1>Git 项目管理</h1>
+    <p class="lede">这个网站本身就是仓库里的一堆文本文件。这一章记录它怎么被组织、怎么被推送、以及我在哪一步差点把文件搞丢。</p>
+    <dl class="meta">
+      <div><dt>日期</dt><dd>2026-09-29 — 2026-12-14</dd></div>
+      <div><dt>工具</dt><dd>Git · Gitee · Gitee Pages</dd></div>
+    </dl>
+  </div>
+
+  <article class="prose">
+    <h2>为什么课程要求用 Git</h2>
+    <p>
+      一开始我以为这只是“交作业的网盘”。真正用下来才发现它解决的是三个更具体的问题：
+    </p>
+    <ul>
+      <li><strong>版本</strong>：桌宠的头壳改了四版，前三版我没有删，回滚一次就能对比差异。</li>
+      <li><strong>可追溯</strong>：哪一版把内腔从 70 mm 改到 76 mm、改的时候顺手动了什么，提交记录里写着。</li>
+      <li><strong>可交付</strong>：老师要的不是一个压缩包，而是一条能持续更新的链接。仓库天然就是这个形态。</li>
+    </ul>
+    <p>
+      还有一点很实际：Gitee Pages 可以把仓库直接变成网站。这意味着我不用买服务器、不用配环境，
+      推一次、点一下部署，链接就能打开。
+    </p>
+
+    <h2>仓库长什么样</h2>
+    <p>整个站点是纯静态的，没有构建步骤——没有 Node、没有打包器，双击 <code>index.html</code> 也能看。目录如下：</p>
+
+<pre><code>codes2things-yerongtian2026112807/
+├── index.html            <span class="c"># 封面 + 章节目录</span>
+├── 0.html … 13.html      <span class="c"># 十四周，一页一章</span>
+├── assets/
+│   ├── style.css         <span class="c"># 全站样式，单文件</span>
+│   ├── site.js           <span class="c"># 图片放大 + 阅读进度，约 60 行</span>
+│   ├── favicon.svg
+│   └── img/              <span class="c"># 所有图片，统一小写英文名</span>
+├── .nojekyll             <span class="c"># 静态站标记（Gitee 会忽略，留着无妨）</span>
+└── README.md</code></pre>
+
+    <div class="note">
+      <p><strong>为什么不用静态站生成器</strong>：只有十几页，手写 HTML 的维护成本比配一个 Jekyll/Hugo 环境更低，
+      而且浏览器直接打开就能改。课程要的是“能持续更新”，少一层工具就少一个坏掉的地方。</p>
+    </div>
+
+    <h2>我的操作记录</h2>
+    <p>第一次建仓库时按顺序敲的（在站点根目录下）：</p>
+
+<pre><code><span class="c"># 1. 初始化，并把默认分支命名为 master（Gitee 的默认分支）</span>
+git init -b master
+git config user.name  "叶荣添"
+git config user.email "yerongtian@example.com"
+
+<span class="c"># 2. 先写忽略规则，再添加文件（顺序很重要）</span>
+<span class="c">#    .gitignore 里排掉缓存与系统垃圾</span>
+git add .
+git commit -m "init: HTMLLog 骨架与样式"
+
+<span class="c"># 3. 关联远端并推送</span>
+git remote add origin https://gitee.com/loveandhurt/codes2things-yerongtian2026112807.git
+git push -u origin master</code></pre>
+
+    <p>之后的每次更新都短得多：</p>
+
+<pre><code>git status                  <span class="c"># 先看改了什么，别盲 add</span>
+git add 9.html assets/img/
+git commit -m "feat(9): 补中期项目的 BOM 与装配说明"
+git push</code></pre>
+
+    <p>
+      改版比较冒进的时候会开分支，改坏了一键丢弃：
+    </p>
+
+<pre><code>git switch -c idea/redesign-nav
+<span class="c"># …改…</span>
+git switch master
+git merge --no-ff idea/redesign-nav
+git branch -d idea/redesign-nav</code></pre>
+
+    <h2>把仓库变成网站</h2>
+    <ol>
+      <li>仓库页面 → <strong>服务</strong> → <strong>Gitee Pages</strong>（需要先完成实名认证，仓库须为公开）。</li>
+      <li>部署分支选 <code>master</code>，部署目录留空（根目录），点<strong>部署</strong>。</li>
+      <li>链接形如 <code>https://loveandhurt.gitee.io/codes2things-yerongtian2026112807/</code>。</li>
+      <li>之后每次更新推送完，都要回到这个页面再点一次<strong>更新</strong>——Gitee Pages 不会自动重新部署。</li>
+      <li>首页必须叫 <code>index.html</code>，且放在根目录——这是 404 最常见的原因。</li>
+    </ol>
+    <div class="note">
+      <p><strong>如果 Pages 暂时用不了</strong>（实名审核、服务调整都可能导致），也不影响交作业：
+      通知要求的是一条 <strong>Git 仓库链接</strong>，<code>https://gitee.com/loveandhurt/codes2things-yerongtian2026112807</code>
+      就够了。仓库里的 HTML 下载后双击就能看。</p>
+    </div>
+
+    <h2>踩过的坑</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>每一个都真实发生过，附上当时的判断</caption>
+        <thead>
+          <tr><th>现象</th><th>原因</th><th>怎么解决</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>推上去的图片在网页里是裂的</td>
+            <td>本地是 <code>成品预览_四分之三.png</code>，链接里也是中文；某些环境下大小写和编码会打架</td>
+            <td>素材统一重命名为小写英文（<code>pet-render-34.png</code>），HTML 里只写相对路径</td>
+          </tr>
+          <tr>
+            <td>Pages 打开是 404</td>
+            <td>文件名写成了 <code>Index.html</code>，Linux 服务器区分大小写</td>
+            <td>全部改小写，<code>git mv</code> 改名后重新提交</td>
+          </tr>
+          <tr>
+            <td>提交里混进几十个 <code>.pyc</code></td>
+            <td><code>git add .</code> 之前没看 <code>status</code>；<code>__pycache__</code> 没被忽略</td>
+            <td>补 <code>.gitignore</code>，用 <code>git rm -r --cached</code> 摘掉已跟踪的缓存</td>
+          </tr>
+          <tr>
+            <td>STL 一下把仓库撑到几十 MB</td>
+            <td>二进制的三维模型每改一版就是完整一份</td>
+            <td>模型只放最终版；过程版留在本地，仓库里放 <code>assembly.stl</code> 和渲染图</td>
+          </tr>
+          <tr>
+            <td>图片加载慢</td>
+            <td>一张 1400×1150 的 PNG 有 200 KB 以上，一页放五六张</td>
+            <td>导出时压到长边 1200 px 以内；照片用 JPG，图纸用 PNG</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>心得</h2>
+    <p>
+      Git 让我改掉了一个坏习惯：以前我改文件是“覆盖保存”，改坏了就没救；现在每改一步都有退路，
+      反而更敢动手。最有用的命令其实不是 <code>commit</code>，是 <code>git diff</code>——
+      它逼我在提交前把每一行改动看一遍，很多低级错误就是在那一眼里被抓出来的。
+    </p>
+    <p>
+      另一个收获是<strong>提交信息要写人话</strong>。三周后回头看 <code>update</code>、<code>fix</code> 这种信息，
+      等于没写；而 <code>feat(9): 补中期项目的 BOM 与装配说明</code> 一眼就知道那一版在干什么。
+    </p>
+  </article>
+
+  <nav class="pager">
+    <a class="prev" href="1.html"><span>上一章</span><strong>1 什么是创客</strong></a>
+    <a class="next" href="3.html"><span>下一章</span><strong>3 3D 设计</strong></a>
+  </nav>
+</main>
+
+<footer class="sitefoot">
+  <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
+  <span><a href="index.html">返回目录</a></span>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

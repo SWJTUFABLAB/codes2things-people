@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中期创客项目：OLED 小机器人 | 李静雅的学习日志</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="site-title"><a href="index.html">李静雅 · HTML Log</a></div>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="about.html">个人简介</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="topics/t13-final.html">期末项目</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>中期创客项目 · OLED 显示屏小机器人</h1>
+    <p><em>2026 年秋学期中期</em></p>
+
+    <h2>项目简介</h2>
+    <p>我的中期项目是一个 <strong>OLED 显示屏小机器人</strong>：以单片机为主控，
+    用一块 OLED 屏幕作为它的"脸"，能够<strong>切换多种表情</strong>，并完成
+    <strong>简单的运动</strong>。</p>
+
+    <h2>1. 构思与设计</h2>
+    <p>想法来源：希望做一个有"表情"的桌面小伙伴，把课程中学到的嵌入式开发、
+    OLED 显示和电机驱动结合起来。</p>
+    <p>设计为桌面小型机器人：使用 ESP32-S3 Mini 为主控；I2C 接口 OLED 屏幕显示表情；步进电机提供运动；主体使用 3D 打印外壳。</p>
+
+    <h2>2. 材料与工具</h2>
+    <ul>
+      <li>主控：单片机开发板（ESP32-S3 Mini，见<a href="topics/t05-soldering.html">电子焊接</a>）</li>
+      <li>显示：OLED 显示屏（I2C 接口）</li>
+      <li>运动：步进电机 + DRV8825 驱动模块</li>
+      <li>结构：3D 打印外壳</li>
+      <li>工具：面包板、杜邦线、电脑（程序烧录）</li>
+    </ul>
+
+    <h2>3. 制作过程</h2>
+    <h3>3.1 电路搭建</h3>
+    <p>在面包板上连接主控、OLED 屏幕与运动部件。OLED 通过 I2C 与主控通信，
+    线路用杜邦线连接，方便随时调整。</p>
+    <figure>
+      <img src="images/midterm-oled.jpg" alt="OLED 小机器人调试中">
+      <figcaption>图 1：调试中的 OLED 小机器人——屏幕亮起表情，面包板上是驱动电路</figcaption>
+    </figure>
+
+    <h3>3.2 表情显示程序</h3>
+    <p>用取模工具把设计好的表情图案转换成点阵数据，写入程序，
+    通过按键（或轮流播放）切换不同表情。</p>
+    <pre><code>// 示例：表情点阵数据（替换成你的真实代码片段）
+// 每个表情是一个 128x64 的位图数组
+// display.drawBitmap(0, 0, face_happy, 128, 64, 1);</code></pre>
+
+    <h3>3.3 运动功能</h3>
+    <p>使用 DRV8825 驱动步进电机，主控输出脉冲与方向信号，编写时序逻辑控制电机正转、停顿，实现简单的转头 / 移动动作。</p>
+
+    <h2>4. 遇到的问题与解决</h2>
+    <blockquote>
+      <strong>问题：</strong>OLED 屏幕不亮、表情花屏、电机无动作。<br>
+      <strong>排查：</strong>核对 I2C 地址、SDA/SCL 接线；检查点阵数组数据；检查电机驱动供电、接线、脉冲输出代码。<br>
+      <strong>解决：</strong>修正 I2C 地址，修正位图数组；重新调整电机驱动电流、确认时序代码。
+    </blockquote>
+
+    <h2>5. 最新进展（2026 年 12 月更新）</h2>
+    <ul>
+      <li><strong>外壳装配：</strong>3D 打印外壳完成装配，电池也装入壳内，整机摆脱数据线束缚，可以独立摆放在桌面。</li>
+      <li><strong>功能升级：</strong>实现<strong>按键切换表情</strong>与<strong>随机动作</strong>，成为一只能够互动卖萌的简易桌宠。</li>
+      <li><strong>小意外：</strong>右侧舵机烧坏，新舵机正在重新购入，到货后即可恢复双侧运动。</li>
+    </ul>
+    <figure>
+      <img src="images/midterm-deskpet.jpg" alt="装进 3D 打印外壳的桌宠机器人">
+      <figcaption>图 2：装进黄色 3D 打印外壳的桌宠——OLED 屏显示表情，侧面可见舵机</figcaption>
+    </figure>
+
+    <h2>6. 最终成果</h2>
+    <p>机器人成功实现了<strong>表情切换</strong>和<strong>简单运动</strong>功能。</p>
+    <figure>
+      <video controls preload="metadata" src="videos/midterm-demo.mp4">
+        你的浏览器不支持视频播放，请更换浏览器观看。</video>
+      <figcaption>演示视频：桌宠机器人实拍——按键切换 OLED 表情，随机做出动作</figcaption>
+    </figure>
+
+    <h2>7. 总结与感想</h2>
+    <p>较好地完成了表情切换和基础运动功能。过程中大量时间花在硬件接线、时序调试，经常一个小接线错误就导致全部功能失效。这段调试经历锻炼了我分模块排查故障的思路，也给期末升级项目积累了经验。</p>
+
+    <p>← <a href="index.html">返回首页</a></p>
+  </main>
+
+  <footer>
+    <p>© 2026 李静雅 · 从代码到实物课程日志</p>
+  </footer>
+</body>
+</html>

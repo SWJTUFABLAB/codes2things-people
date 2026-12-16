@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中期开发日志 · ESP32 桌面机械臂 | Azathothex</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top">
+    <div class="brand"><a href="index.html">Azathothex</a> <span>/ 中期日志</span></div>
+    <div class="links">
+      <a href="index.html">首页</a>
+      <a href="final.html">期末项目</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>ESP32 桌面机械臂 · 开发日志</h1>
+    <div class="sub">中期创客项目｜2026-12-08 → 2026-12-19｜个人项目</div>
+    <p class="lead">
+      目标：用 ESP32 + 舵机 + 3D 打印结构，做一台手机网页可控的桌面机械臂，
+      完成“夹起—移动—放下”，并在 12 月 19 日 Hackathon 现场展示。
+    </p>
+  </header>
+
+  <div class="grid">
+    <div class="card"><b>项目一句话</b><div class="v">一个连上 WiFi 就能用手机操控的三轴桌面机械臂</div></div>
+    <div class="card"><b>我的角色</b><div class="v">独立完成：方案、结构、接线、固件、调试、文档</div></div>
+    <div class="card"><b>关键器件</b><div class="v">ESP32-S2 Mini / 9g 舵机 ×3 / 3D 打印件 ×20</div></div>
+    <div class="card"><b>当前状态</b><div class="v"><span class="ok">电路通、固件通</span>，机械装配进行中</div></div>
+  </div>
+
+  <h2>一、需求与验收</h2>
+  <table>
+    <tr><th>项</th><th>要求</th><th>我的实现</th></tr>
+    <tr><td>主控</td><td>ESP 系列开发板</td><td>ESP32-S2 Mini</td></tr>
+    <tr><td>执行器</td><td>直流/步进/无刷/舵机任选</td><td>9g 舵机 ×3</td></tr>
+    <tr><td>结构</td><td>必须 3D 打印或激光切割</td><td>20 件 FDM 打印结构</td></tr>
+    <tr><td>交互</td><td>可演示</td><td>手机网页滑杆 + 一键演示序列</td></tr>
+    <tr><td>记录</td><td>开发流程写进个人 HtmlLog</td><td>本页面</td></tr>
+  </table>
+
+  <h2>二、方案对比</h2>
+  <table>
+    <tr><th>方案</th><th>优点</th><th>缺点</th><th>结论</th></tr>
+    <tr><td>CoreXY 绘图机</td><td>出图直观、精度高</td><td>需要皮带/光轴/轴承，采购多</td><td>放弃</td></tr>
+    <tr><td>五连杆平面臂</td><td>结构新奇</td><td>只有软件包，无实测模型</td><td>放弃</td></tr>
+    <tr><td><b>SG90 三轴机械臂</b></td><td>20+ 舵机库存直接匹配、全打印、装配简单</td><td>自由度只有 3 轴</td><td><b>采用</b></td></tr>
+  </table>
+  <div class="note">
+    选型逻辑：优先复用现有物料，把时间留给“能跑通”而不是“买不到”。期末再在同一结构上升级第四轴。
+  </div>
+
+  <h2>三、系统架构</h2>
+  <pre><code>手机浏览器（滑杆 / 按钮）
+        │  HTTP  (WiFi AP: ArmBot)
+        ▼
+ESP32-S2 Mini  ── WebServer + LEDC(PWM)
+        │  GPIO1 / GPIO2 / GPIO3
+        ▼
+   3 × 9g 舵机（底座 / 肩 / 夹爪）
+
+供电：12V 3S 锂电 → 船型开关 → 固定 5V 降压 → 舵机 + 主控（共地）</code></pre>
+
+  <h2>四、硬件清单</h2>
+  <table>
+    <tr><th>物料</th><th>规格</th><th>数量</th><th>来源</th></tr>
+    <tr><td>主控</td><td>ESP32-S2 Mini（LOLIN 兼容）</td><td>1</td><td>课程发放</td></tr>
+    <tr><td>舵机</td><td>9g 模拟舵机 1.5/1.8 kg·cm</td><td>3（备 20+）</td><td>自有库存</td></tr>
+    <tr><td>结构件</td><td>PLA / PETG，0.2mm 层高</td><td>20 件</td><td>3D 打印</td></tr>
+    <tr><td>降压模块</td><td>5.5–24V → 固定 5V 3A</td><td>1</td><td>网购</td></tr>
+    <tr><td>电池</td><td>3S 18650 组 12V 2200mAh</td><td>1</td><td>自有</td></tr>
+    <tr><td>螺丝</td><td>M2×10 / M2×12 不锈钢</td><td>各 50</td><td>网购</td></tr>
+  </table>
+
+  <h2>五、开发记录</h2>
+
+  <div class="entry">
+    <div class="date">2026-12-08 · 立项</div>
+    <h3>确定三轴舵机方案</h3>
+    <p>对比四个结构方案后选定开源模型 <b>SG90 Robot Arm</b>：底座旋转 + 肩 + 夹爪，共 3 只 9g 舵机，
+    与我手头 20 多只舵机、两块 DRV8825、12V 电池组完全匹配。</p>
+    <ul>
+      <li>引脚规划：GPIO1 底座、GPIO2 肩、GPIO3 夹爪（预留 GPIO4 给第四轴）</li>
+      <li>供电规划：12V 只进降压模块，5V 给舵机与主控，所有 GND 共地</li>
+    </ul>
+    <div class="ph">照片位：方案草图 / 舵机与开发板实物</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-09 · 固件 v1</div>
+    <h3>WiFi 网页控制第一版</h3>
+    <p>写好 <code>arm_web.ino</code>：AP 模式（ArmBot / 12345678），4 路滑杆、回中/夹紧/松开、
+    软限位与 15ms 平滑插值。用 core 自带 LEDC，不依赖 Servo 库。</p>
+    <pre><code>GET /set?a=90&amp;b=90&amp;c=90   设置目标角
+GET /center               全部回中
+GET /grip?g=1             夹爪闭合
+GET /free                 停止输出</code></pre>
+    <p>烧录后手机能打开控制页，拖滑杆时串口能看到目标角变化，说明链路通。</p>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-10 · 电气踩坑</div>
+    <h3>舵机乱转、发烫、板子掉线：根因是没共地</h3>
+    <p>第一次把舵机接到 5V 适配器，信号接 GPIO1，但没有把适配器 GND 和开发板 GND 连起来。
+    现象是舵机不受控乱转、外壳发烫，WiFi 热点消失、手机页面打不开。</p>
+    <p>用万用表蜂鸣档量“适配器 GND ↔ 开发板 GND”，<b>不响</b>，确认没有共地。
+    补一根地线后再测，舵机动作恢复可控。</p>
+    <div class="warnbox">教训：舵机信号是以 GND 为参考的。电源不共地时 PWM 等于悬空，舵机会把噪声当指令，转到限位后堵转发热，电流把板子拉复位。</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-11 · 调参</div>
+    <h3>静止嗡鸣与“停不下来”</h3>
+    <p>共地后仍有轻微嗡鸣。排查结论：</p>
+    <ul>
+      <li>20°/160° 两端接近舵机内部机械限位，堵转就会持续响，改为 30°~150° 测试</li>
+      <li>模拟舵机本身有小死区，静止时轻微哼声正常，不发热即可</li>
+      <li>舵盘没压到底会打滑，出现“电机响、输出盘不转”，压紧并拧中心螺丝后消失</li>
+    </ul>
+    <p>固件加了 1° 死区和 60°/s 限速，减少微调和电流冲击。</p>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-12 · 3D 打印翻车（一）</div>
+    <h3>PLA 被 255℃ 打印成“糖稀”</h3>
+    <p>第一次打印用了带 PETG 参数的项目文件，机器里装的却是 PLA。温度覆盖值残留 255℃，
+    结果材料过稀、拉丝、糊成一团。</p>
+    <p>处理：新建空项目，重新导入纯几何 3MF，确认喷嘴 220℃、热床 65℃、探头与通道都设 10×。</p>
+    <div class="ph">照片位：失败件（拉丝、糊团）</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-13 · 3D 打印翻车（二）</div>
+    <h3>竖着打 18mm 的件被喷头撞倒</h3>
+    <p>第二个件打印到一半“起飞”：件从床上脱开挂在喷头上，后面的层全打在空气里。
+    回看模型朝向，<code>horn-base</code> 原始摆放是 30×6×18 竖立，底面积只有 180mm²。</p>
+    <p>把件绕 X 轴转 90° 平放：高度 18 → 6mm，底面积 180 → 540mm²，
+    中间通孔变成竖直孔，不需要支撑，之后一次打印成功。</p>
+    <div class="ph">照片位：竖放失败件 / 平放成功件</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-14 · 排盘</div>
+    <h3>合盘报“第 2 层重叠走线”，拆成两盘</h3>
+    <p>19 件塞进 180×180 的 A1 mini，件间距只有 6mm，切片器判定喷头路径会扫到相邻 18mm 高的件。
+    把间距拉到 20mm 和 30mm 分成两盘后，切片通过。</p>
+    <p>另外做了打印预设文件：0.2mm 层高、4 壁、30% gyroid、Z 抬升 0.4mm，导入即用。</p>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-15 · 装配</div>
+    <h3>打印件到手，开始机械装配</h3>
+    <p>20 件打印件齐全（含多打的一套第四轴连杆）。开始装底座：舵机放进底座凹槽、
+    输出轴从水滴孔穿出、线从 T 槽引出，再套舵盘与 <code>horn-base</code>。</p>
+    <p>同时测降压模块：12V 适配器输入，万用表确认输出 5.0~5.2V 后再接舵机。</p>
+    <div class="ph">照片位：打印件全家福 / 底座装配</div>
+  </div>
+
+  <h2>六、踩坑清单</h2>
+  <table>
+    <tr><th>现象</th><th>根因</th><th>解决</th></tr>
+    <tr><td>舵机乱转、发烫、板子掉线</td><td>电源与主控未共地</td><td>补 GND，蜂鸣档确认导通</td></tr>
+    <tr><td>电机响、输出盘不转</td><td>舵盘未压到底 / 中心螺丝未拧</td><td>压紧并固定</td></tr>
+    <tr><td>静止持续嗡鸣</td><td>目标角顶到机械限位</td><td>范围收到 30°~150°，加死区</td></tr>
+    <tr><td>打印件成“糖稀”</td><td>PLA 用了 PETG 的 255℃ 参数</td><td>新建项目，220℃ / 65℃</td></tr>
+    <tr><td>打印中途“起飞”</td><td>高而窄的件底面积不足</td><td>平放重排，加大接触面</td></tr>
+    <tr><td>切片报重叠走线</td><td>件间距小于喷头安全距离</td><td>间距 ≥20mm，拆盘</td></tr>
+    <tr><td>网页打不开</td><td>手机因“无互联网”切回流量</td><td>关移动数据，关 WLAN+</td></tr>
+  </table>
+
+  <h2>七、固件说明</h2>
+  <table>
+    <tr><th>接口</th><th>作用</th></tr>
+    <tr><td><code>/set?a=&amp;b=&amp;c=</code></td><td>设置三路目标角（软限位 30~150）</td></tr>
+    <tr><td><code>/center</code></td><td>全部回中</td></tr>
+    <tr><td><code>/grip?g=1|0</code></td><td>夹爪闭合 / 张开</td></tr>
+    <tr><td><code>/demo</code></td><td>一键演示序列（回中→开合→底座扫掠）</td></tr>
+    <tr><td><code>/stop</code> · <code>/free</code></td><td>急停 / 释放舵机出力</td></tr>
+    <tr><td><code>/status</code></td><td>返回当前角度 JSON</td></tr>
+  </table>
+
+  <h2>八、复盘</h2>
+  <p>
+    这个项目最大的坑不在代码，而在“看起来都对”的物理层：没有共地、舵盘没压紧、
+    打印件朝向不对、温度参数残留。它们的共同点是——现象很像软件问题，但根因都在硬件。
+  </p>
+  <p>
+    我后来固定了一套排查顺序：<b>电源 → 地线 → 信号 → 机械 → 固件</b>。
+    每一层先用万用表或肉眼确认，再往下走，效率比反复改代码高得多。
+  </p>
+
+  <footer>
+    <div>© 2026 Azathothex · 中期开发日志</div>
+    <div><a href="index.html">返回首页</a></div>
+  </footer>
+
+</div>
+</body>
+</html>

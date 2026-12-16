@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="课程日志 06：嵌入式计算——ESP32-S3 的输入输出链路、接线核对与固件编译烧录。">
+    <meta name="theme-color" content="#0a0c0f">
+    <title>06 嵌入式计算 · 从代码到实物</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="embedded">
+    <div class="progress"><i></i></div>
+    <div data-rail></div>
+
+    <div class="shell">
+      <div class="topbar">
+        <span><span class="dot"></span>HTML LOG</span>
+        <b>06 · 嵌入式计算</b>
+        <span style="margin-left:auto">WEEK 06</span>
+      </div>
+
+      <main id="main">
+        <section class="page-head wrap">
+          <nav class="crumb" aria-label="面包屑">
+            <a href="index.html">总览</a><span>/</span><a href="index.html#course">课程记录</a><span>/</span><span>06</span>
+          </nav>
+          <h1>让板子先亮起来，再谈智能。</h1>
+          <p class="hero__lead">
+            嵌入式的门槛不在写几行代码，而在把代码送进一块具体的板子：引脚对不上、串口选错、
+            驱动没装，任何一个小环节都能卡一整晚。
+          </p>
+          <div class="page-meta">
+            <span>单元 · <b>嵌入式计算</b></span>
+            <span>关键词 · <b>ESP32-S3 / 串口 / 烧录</b></span>
+          </div>
+        </section>
+
+        <article class="doc wrap">
+          <section>
+            <div class="doc__side"><b>01</b>chain</div>
+            <div class="doc__body">
+              <h2>一条完整的输入—处理—输出链</h2>
+              <p>
+                “能对话”听起来是一个功能，拆开其实是四段：麦克风把声音变成数字信号，
+                芯片把数据送到云端模型，模型返回文字和音频，功放把音频推给喇叭。任何一段断了，
+                表现都是“它不理我”。
+              </p>
+              <div class="arch">
+                <div><strong>输入</strong><span>数字麦克风，I2S 接口，采样率与固件配置要一致</span></div>
+                <div><strong>处理</strong><span>ESP32-S3 联网、送数据、收结果，Wi-Fi 信号影响延迟</span></div>
+                <div><strong>输出</strong><span>功放芯片 + 喇叭，注意共地，否则会有底噪</span></div>
+                <div><strong>反馈</strong><span>OLED 小屏显示状态表情，让你知道它在听还是在想</span></div>
+              </div>
+              <p>
+                老师强调的顺序是：先确认供电，再确认通信，最后才调功能。板上那颗电源指示灯
+                是最便宜的调试工具。
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>02</b>wire</div>
+            <div class="doc__body">
+              <h2>接线：先对型号，再插线</h2>
+              <p>
+                不同版本的 ESP32-S3 开发板引脚定义不同，网上教程的编号经常对不上。我的做法是
+                先找到自己这块板的丝印图，把要用的引脚在纸上抄一遍，再一根一根插。
+              </p>
+              <figure class="figure">
+                <img src="assets/images/official-s3-wiring.svg" alt="ESP32-S3 与数字麦克风、功放、喇叭和 OLED 的接线示意图" loading="lazy" width="960" height="1133">
+                <figcaption>官方接线示意。麦克风、功放和屏幕分别占用不同的 I2S / I2C 引脚，接错不会烧，但会一句话都不回。</figcaption>
+              </figure>
+              <div class="note">
+                <strong>我踩的坑</strong>
+                <p>把喇叭接到了功放的输入端，上电只有电流声。对着丝印重接后才出声，白折腾一小时。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>03</b>flash</div>
+            <div class="doc__body">
+              <h2>从源码到设备</h2>
+              <p>
+                固件用的是 xiaozhi-esp32 开源项目，环境是 ESP-IDF。第一次配置环境花了很久，
+                主要是路径里有中文、Python 版本不对。整理下来其实就是几条命令：
+              </p>
+              <div class="code">
+<span class="c"># 1. 取得源码</span>
+git clone https://github.com/78/xiaozhi-esp32.git
+cd xiaozhi-esp32
+
+<span class="c"># 2. 载入 ESP-IDF 环境（Windows 下用 export.bat）</span>
+export.bat
+
+<span class="c"># 3. 选择目标芯片并配置</span>
+idf.py set-target esp32s3
+idf.py menuconfig
+
+<span class="c"># 4. 编译、烧录、看日志</span>
+idf.py build
+idf.py -p COM5 flash monitor
+              </div>
+              <p>
+                串口号一定要先在设备管理器里确认，我一开始写的 COM3 是蓝牙虚拟口，
+                烧录当然一直失败。
+              </p>
+              <figure class="figure reveal">
+                <img src="assets/images/midterm-assembled.jpg" alt="USB 供电的机器人原型，屏幕显示笑脸，主板指示灯点亮" loading="lazy" width="1600" height="900">
+                <figcaption>第一次上电。屏幕出现表情、指示灯常亮，说明固件跑起来了。</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>04</b>reflect</div>
+            <div class="doc__body">
+              <h2>反思</h2>
+              <p>
+                软件里的错误有报错信息，硬件的错误往往只有“没反应”。这要求我把排查拆成可验证的小步：
+                先量电压，再看串口有没有输出，再确认网络，最后才怀疑代码。
+              </p>
+              <p>
+                还有一点感受很深：能跑通和能稳定跑是两件事。第一次成功对话之后，它每隔十几分钟
+                会自己重启一次，最后发现是供电不足——USB 口带不动功放峰值电流。
+              </p>
+            </div>
+          </section>
+
+          <nav class="pager" aria-label="翻页">
+            <a href="soldering.html"><small>上一篇 · 05</small><strong>← 电子焊接</strong></a>
+            <a class="next" href="project.html"><small>下一篇 · 07</small><strong>中期创客项目 →</strong></a>
+          </nav>
+        </article>
+      </main>
+
+      <div data-foot></div>
+    </div>
+  </body>
+</html>

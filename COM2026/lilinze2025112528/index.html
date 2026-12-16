@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>从代码到实物 · 李林澤</title>
+  <style>
+    :root {
+      --bg: #f6faf8;
+      --card: #ffffff;
+      --text: #1f2d2a;
+      --muted: #6b7f78;
+      --accent: #0f9d76;
+      --accent-2: #2563eb;
+      --border: #dfeae5;
+      --shadow: 0 12px 32px rgba(24, 70, 56, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(15,157,118,.10), transparent 32%),
+        radial-gradient(circle at 85% 90%, rgba(37,99,235,.08), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+      line-height: 1.75;
+      padding: 32px 16px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .prompt {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .prompt::before { content: "➜ "; color: var(--accent-2); }
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      margin: 8px 0 6px;
+      letter-spacing: 1px;
+      color: #142420;
+    }
+    h1 span { color: var(--accent); }
+    .sub { color: var(--muted); }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 12px;
+      border: 1px solid rgba(15,157,118,.35);
+      background: rgba(15,157,118,.08);
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    h2 {
+      font-size: 18px;
+      color: var(--accent-2);
+      margin: 0 0 14px;
+      font-weight: 700;
+    }
+    h2::before { content: "## "; color: #9db5ad; }
+    ul { padding-left: 20px; margin: 0; }
+    li { margin: 8px 0; }
+    .highlight { color: var(--accent); font-weight: 600; }
+    .btn {
+      margin-top: 16px;
+      background: #ffffff;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .btn:hover {
+      background: rgba(15,157,118,.08);
+      transform: translateY(-1px);
+    }
+    .output {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent-2);
+      background: #f4f8ff;
+      color: var(--text);
+      min-height: 48px;
+      font-size: 14px;
+      border-radius: 0 8px 8px 0;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: -2px;
+      animation: blink 1s steps(2) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <div class="prompt">whoami</div>
+      <h1>李林澤<span>_</span></h1>
+      <div class="sub">计算机科学与技术 · 从代码到实物</div>
+      <div class="badge">状态：正在把想法编译成实物中</div>
+    </section>
+
+    <section class="card">
+      <h2>为什么选这门课</h2>
+      <ul>
+        <li><span class="highlight">1.</span> 课程名称很有意思，我想体验一下如何从代码到实物。</li>
+        <li><span class="highlight">2.</span> 想锻炼一下自己除了课本知识以外的其他能力。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>本学期目标</h2>
+      <ul>
+        <li>创造一些有意思的、好玩的、不一定“有用”的东西。</li>
+        <li>它可能只是<span class="highlight">莫名好笑</span>，但那也算一种成功。</li>
+      </ul>
+      <button class="btn" id="ideaBtn">点我生成一个不靠谱点子</button>
+      <div class="output" id="ideaOut">等待输入……<span class="cursor"></span></div>
+    </section>
+
+    <footer>
+      From Code to Physical Things · <span id="year"></span> · Built by 李林澤
+    </footer>
+  </div>
+
+  <script>
+    const ideas = [
+      "一个只有按下按钮才会承认自己按下了的按钮",
+      "一个检测到你在发呆就自动鼓掌的桌面装置",
+      "把编译报错翻译成鼓励话术的小屏幕",
+      "一个没人看就偷偷休眠的会眨眼摆件",
+      "用废旧电路板拼成的桌面宠物",
+      "一个越写 bug 越亮的小夜灯",
+      "一个把「Hello World」变成真的会说话的盒子"
+    ];
+    const out = document.getElementById("ideaOut");
+    const btn = document.getElementById("ideaBtn");
+    let last = -1;
+    btn.addEventListener("click", () => {
+      let i = Math.floor(Math.random() * ideas.length);
+      while (ideas.length > 1 && i === last) i = Math.floor(Math.random() * ideas.length);
+      last = i;
+      out.innerHTML = `> ${ideas[i]} <span class="cursor"></span>`;
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

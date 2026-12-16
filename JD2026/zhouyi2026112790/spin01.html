@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPIN-01 多模式旋转玩物 · 开发日志</title>
+<style>
+:root{
+  --bg:#070a0e; --bg2:#0a0f15; --pn:#0d141c; --pn2:#111a24;
+  --ln:#1b2836; --ln2:#27394b;
+  --tx:#dfe9f3; --tx2:#93a7bb; --tx3:#5b7186;
+  --cy:#22d3ee; --am:#f0a742; --gn:#3ddc97; --rd:#ff6b6b; --vi:#a78bfa;
+  --mo:ui-monospace,SFMono-Regular,"JetBrains Mono",Consolas,"Courier New",monospace;
+  --sa:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--tx);font:15px/1.78 var(--sa);
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    linear-gradient(rgba(34,211,238,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.025) 1px,transparent 1px);
+  background-size:46px 46px;
+}
+::selection{background:rgba(34,211,238,.28)}
+#prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:99;
+  background:linear-gradient(90deg,var(--cy),var(--am));
+  box-shadow:0 0 12px rgba(34,211,238,.7)}
+
+/* 侧栏 */
+.side{position:fixed;top:0;left:0;width:236px;height:100vh;z-index:40;
+  padding:34px 18px 26px;border-right:1px solid var(--ln);overflow:auto;
+  background:linear-gradient(180deg,#080c11,#06090d);display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.brand b{font:800 19px/1 var(--mo);letter-spacing:.5px;color:#fff}
+.brand span{font:600 9px/1 var(--mo);color:var(--cy);letter-spacing:2px}
+.brand-sub{font-size:10.5px;color:var(--tx3);letter-spacing:1.4px;margin-bottom:24px;text-transform:uppercase}
+.side a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--tx2);
+  font-size:12.5px;padding:6px 9px;border-radius:7px;border-left:2px solid transparent;transition:.16s}
+.side a em{font:600 9.5px/1 var(--mo);color:var(--tx3);font-style:normal}
+.side a:hover{color:var(--tx);background:#0d151e}
+.side a.on{color:var(--cy);background:rgba(34,211,238,.07);border-left-color:var(--cy)}
+.side a.on em{color:var(--cy)}
+.side-foot{margin-top:auto;padding-top:20px;border-top:1px solid var(--ln);
+  font:9.5px/1.8 var(--mo);color:#3f5366;letter-spacing:.4px}
+
+/* 主区 */
+main{margin-left:236px;max-width:1040px;padding:0 50px 110px}
+.hero{position:relative;padding:80px 0 54px;border-bottom:1px solid var(--ln);overflow:hidden}
+.hero::before{content:"";position:absolute;right:-150px;top:-170px;width:540px;height:540px;
+  border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.12),transparent 66%);pointer-events:none}
+.tag{font:600 11px/1 var(--mo);letter-spacing:2.4px;color:var(--am);text-transform:uppercase;margin-bottom:18px}
+h1{font-size:42px;line-height:1.16;letter-spacing:-1px;font-weight:800;color:#fff}
+h1 i{font-style:normal;background:linear-gradient(92deg,var(--cy),#7dd3fc 55%,var(--vi));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--tx2);margin-top:15px;font-size:15px;max-width:660px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{font:600 11px/1 var(--mo);letter-spacing:.5px;color:var(--tx2);
+  border:1px solid var(--ln2);border-radius:30px;padding:7px 13px;background:#0b1219}
+.chip b{color:var(--cy);font-weight:700}
+
+section{padding:60px 0 10px;border-bottom:1px solid var(--ln)}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex;align-items:center;gap:15px;margin-bottom:28px}
+.idx{font:800 12px/1 var(--mo);color:var(--cy);border:1px solid rgba(34,211,238,.35);
+  border-radius:6px;padding:7px 9px;background:rgba(34,211,238,.07);letter-spacing:1px}
+.sec-head h2{font-size:24px;font-weight:750;letter-spacing:-.4px;color:#fff;white-space:nowrap}
+.sec-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--ln2),transparent)}
+h3{font-size:16px;font-weight:700;color:#fff;margin:32px 0 13px;padding-left:11px;border-left:3px solid var(--cy)}
+p{color:var(--tx2);margin:10px 0}
+p b,li b{color:var(--tx);font-weight:650}
+ul,ol{margin:12px 0 12px 22px;color:var(--tx2)}
+li{margin:6px 0}
+code.k{font:600 12.5px/1 var(--mo);color:var(--am);background:rgba(240,167,66,.1);
+  border:1px solid rgba(240,167,66,.22);padding:2px 6px;border-radius:4px}
+code.i{font:600 12.5px/1 var(--mo);color:var(--cy);background:rgba(34,211,238,.09);
+  border:1px solid rgba(34,211,238,.22);padding:2px 6px;border-radius:4px}
+
+.card{background:linear-gradient(180deg,#0f1720,#0b1219);border:1px solid var(--ln);
+  border-radius:14px;padding:20px 22px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.kpi{background:#0d151e;border:1px solid var(--ln);border-radius:12px;padding:15px 17px}
+.kpi .v{font:800 24px/1.15 var(--mo);color:#fff;letter-spacing:-1px}
+.kpi .v small{font-size:11px;color:var(--tx3);letter-spacing:0;margin-left:3px}
+.kpi .l{font-size:11px;color:var(--tx3);margin-top:6px;letter-spacing:.4px}
+.kpi.c .v{color:var(--cy)} .kpi.a .v{color:var(--am)} .kpi.g .v{color:var(--gn)}
+
+table{width:100%;border-collapse:collapse;font-size:13.2px;margin:14px 0;
+  border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+th{background:#0d1721;color:var(--tx);font-weight:650;text-align:left;padding:10px 13px;
+  border-bottom:1px solid var(--ln2);font-size:12.3px;letter-spacing:.3px}
+td{padding:9px 13px;border-top:1px solid var(--ln);color:var(--tx2);vertical-align:top}
+tbody tr:nth-child(even){background:rgba(255,255,255,.012)}
+tbody tr:hover{background:rgba(34,211,238,.04)}
+td.n,th.n{font-family:var(--mo);color:var(--tx);white-space:nowrap}
+td b{color:#fff}
+td.hl{color:var(--cy);font-weight:600}
+
+pre{background:#05080c;border:1px solid var(--ln);border-left:2px solid var(--cy);
+  border-radius:10px;padding:15px 17px;overflow:auto;margin:14px 0;
+  font:12.4px/1.75 var(--mo);color:#b9c9da;tab-size:2}
+pre .c{color:#4f6b84;font-style:italic}
+pre .kw{color:#c792ea}
+pre .fn{color:#82aaff}
+pre .nu{color:#f78c6c}
+pre .st{color:#7fdbca}
+pre .cm{color:var(--am)}
+.cap{font-size:11.3px;color:var(--tx3);margin-top:-4px;letter-spacing:.3px}
+.note{border-left:2px solid var(--am);background:rgba(240,167,66,.06);border-radius:0 8px 8px 0;
+  padding:11px 15px;margin:15px 0;font-size:13.3px;color:#cbb79c}
+.note b{color:var(--am)}
+.warn{border-left-color:var(--rd);background:rgba(255,107,107,.06);color:#d9a3a3}
+.warn b{color:var(--rd)}
+.ok{border-left-color:var(--gn);background:rgba(61,220,151,.06);color:#a9d3bd}
+.ok b{color:var(--gn)}
+figure{margin:18px 0}
+.fig{width:100%;background:#080e15;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+figcaption{font-size:11.3px;color:var(--tx3);margin-top:7px;letter-spacing:.3px}
+.tagpill{display:inline-block;font:600 10px/1 var(--mo);padding:4px 8px;border-radius:4px;
+  background:rgba(34,211,238,.1);color:var(--cy);border:1px solid rgba(34,211,238,.25);letter-spacing:.5px}
+.tagpill.a{background:rgba(240,167,66,.1);color:var(--am);border-color:rgba(240,167,66,.25)}
+.tagpill.g{background:rgba(61,220,151,.1);color:var(--gn);border-color:rgba(61,220,151,.25)}
+
+/* 时间线 */
+.tl{position:relative;padding-left:32px;margin-top:10px}
+.tl::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:1px;
+  background:linear-gradient(180deg,var(--cy),var(--vi),transparent)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-item::before{content:"";position:absolute;left:-28px;top:20px;width:9px;height:9px;border-radius:50%;
+  background:#0a1017;border:2px solid var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.1)}
+.tl-h{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:3px}
+.tl-day{font:800 11px/1 var(--mo);letter-spacing:1.4px;color:var(--cy)}
+.tl-title{font-size:14px;font-weight:700;color:#fff}
+.tl-body{background:#0b1219;border:1px solid var(--ln);border-radius:10px;padding:12px 16px}
+.tl-row{display:grid;grid-template-columns:56px 1fr;gap:9px;font-size:13px;padding:4px 0}
+.tl-row span:first-child{font:600 10.5px/1.8 var(--mo);color:var(--tx3);letter-spacing:.5px}
+.tl-row span:last-child{color:var(--tx2)}
+.tl-row.bug span:last-child{color:#e0a3a3}
+
+/* 网页模拟 */
+.mock{border:1px solid var(--ln2);border-radius:13px;overflow:hidden;background:#080e15;margin:16px 0}
+.mock-bar{display:flex;align-items:center;gap:7px;padding:8px 13px;background:#0d1721;border-bottom:1px solid var(--ln)}
+.mock-dot{width:8px;height:8px;border-radius:50%;background:#2a3b4d}
+.mock-url{font:10.5px/1 var(--mo);color:var(--tx3);margin-left:8px}
+.mock-body{display:grid;grid-template-columns:230px 1fr;gap:22px;padding:22px}
+.wheel{position:relative;width:190px;height:190px;border-radius:50%;margin:0 auto;
+  background:conic-gradient(from -90deg,
+    #0f1923 0deg 30deg,#0b131b 30deg 60deg,#0f1923 60deg 90deg,#0b131b 90deg 120deg,
+    #0f1923 120deg 150deg,#0b131b 150deg 180deg,#0f1923 180deg 210deg,#0b131b 210deg 240deg,
+    #0f1923 240deg 270deg,#0b131b 270deg 300deg,#0f1923 300deg 330deg,#0b131b 330deg 360deg);
+  box-shadow:inset 0 0 30px rgba(0,0,0,.7),0 0 28px rgba(34,211,238,.14)}
+.wheel::after{content:"";position:absolute;left:50%;top:-7px;width:0;height:0;transform:translateX(-50%);
+  border-left:7px solid transparent;border-right:7px solid transparent;border-top:14px solid var(--am);
+  filter:drop-shadow(0 0 6px rgba(240,167,66,.8))}
+.wheel i{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);
+  border-radius:50%;background:#070a0e;border:1px solid rgba(34,211,238,.5);
+  color:var(--cy);font:700 9px/43px var(--mo);text-align:center;font-style:normal}
+.mock-panel{display:flex;flex-direction:column;gap:10px}
+.mock-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.mock-modes b{font:600 10px/1 var(--sa);color:var(--tx2);border:1px solid var(--ln2);
+  border-radius:6px;padding:8px 0;text-align:center;background:#0b1219}
+.mock-modes b.on{color:var(--cy);border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+.mock-acts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+.mock-acts b{font:700 10px/1 var(--sa);color:var(--tx2);border:1px solid var(--ln2);
+  border-radius:6px;padding:10px 0;text-align:center;background:#111a24}
+.mock-acts b.p{color:#dffaff;background:#146577;border-color:rgba(34,211,238,.45)}
+.mock-stat{display:flex;justify-content:space-between;font:600 9.5px/1 var(--mo);color:var(--tx3);
+  letter-spacing:.4px;padding-top:4px}
+
+footer{padding:26px 0 0;font:10.5px/1.9 var(--mo);color:#3f5366;letter-spacing:.3px}
+
+@media(max-width:900px){
+  .side{display:none} main{margin-left:0;max-width:none;padding:0 20px 80px}
+  h1{font-size:32px} .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .mock-body{grid-template-columns:1fr}
+}
+
+/* ---- 中期四段式 ---- */
+.sec-head h2 em{font-style:normal;font-weight:500;font-size:14px;color:var(--tx3);margin-left:9px;letter-spacing:0}
+.sec-head h2{white-space:normal}
+.profile{display:grid;grid-template-columns:1.12fr .88fr;gap:14px}
+.pcard{background:linear-gradient(180deg,#0f1720,#0b1219);border:1px solid var(--ln);border-radius:14px;padding:18px 20px}
+.pov{font:600 15.5px/1.7 var(--sa);color:#fff;border-left:3px solid var(--cy);padding-left:12px;margin:10px 0}
+.todo{color:var(--am);border-bottom:1px dashed rgba(240,167,66,.5)}
+.repo{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:600 11.5px/1 var(--mo);color:var(--cy);text-decoration:none;border:1px solid rgba(34,211,238,.3);padding:9px 12px;border-radius:8px;background:rgba(34,211,238,.06)}
+.repo:hover{background:rgba(34,211,238,.12)}
+.phase{display:flex;align-items:center;gap:12px;margin:28px 0 14px;flex-wrap:wrap}
+.phase .d{font:800 11.5px/1 var(--mo);color:#070a0e;background:var(--cy);border-radius:6px;padding:7px 10px;letter-spacing:1px}
+.phase .t{font-size:15px;font-weight:700;color:#fff}
+.phase .h{font:10.5px/1 var(--mo);color:var(--tx3);margin-left:auto}
+.iter{border-left:2px solid var(--ln2);padding:2px 0 2px 16px;margin:0 0 14px 6px}
+.iter h4{font-size:13.5px;color:var(--tx);margin:0 0 5px}
+.iter h4 b{color:var(--am);font:700 10.5px/1 var(--mo);letter-spacing:.5px;margin-right:8px}
+.iter p{margin:4px 0;font-size:13.2px}
+.iter .res{color:#a9d3bd}
+.iter .fail{color:#e0a3a3}
+.sketch{background:#f5efe0;border:1px solid #d6c8aa;border-radius:10px;padding:8px 10px;margin:14px 0}
+.sketch svg{display:block;width:100%;height:auto}
+.sketch .ink{stroke:#33302a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sketch .thin{stroke:#7a7264;fill:none;stroke-width:1.1;stroke-linecap:round}
+.sketch .red{stroke:#c0392b;fill:none;stroke-width:2.2;stroke-linecap:round}
+.sketch .grn{stroke:#1e7d54;fill:none;stroke-width:2.2;stroke-linecap:round}
+.sketch text{font-family:"Comic Sans MS","Segoe Print",cursive;fill:#3b342a;font-size:12px}
+.sketch text.cap{font-size:10.5px;fill:#8a8172}
+.sketch figcaption{color:#8a8172}
+.ph{margin:14px 0;border:1px solid var(--ln);border-radius:10px;padding:10px;background:#0a1119;text-align:center}
+.ph img{width:100%;height:auto;border-radius:6px;display:block}
+.ph figcaption{font-size:10.5px;color:var(--tx3);margin-top:7px}
+.ph.missing img{display:none}
+.ph.missing::before{content:attr(data-tip);display:block;padding:36px 10px;font:600 10.5px/1.6 var(--mo);color:var(--tx3);border:1px dashed var(--ln2);border-radius:6px}
+@media(max-width:900px){.profile{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<aside class="side">
+  <div class="brand"><b>SPIN-01</b><span>DEVLOG</span></div>
+  <div class="brand-sub">多模式旋转玩物</div>
+  <a href="#s1"><em>01</em>项目档案</a>
+  <a href="#s2"><em>02</em>设计日志</a>
+  <a href="#s3"><em>03</em>技术栈与代码</a>
+  <a href="#s4"><em>04</em>复盘</a>
+  <a href="#s5"><em>05</em>指标</a>
+  <a href="#s6"><em>06</em>系统架构</a>
+  <a href="#s7"><em>07</em>硬件与接线</a>
+  <a href="#s8"><em>08</em>结构设计</a>
+  <a href="#s9"><em>09</em>运动内核</a>
+  <a href="#s10"><em>10</em>六种玩法</a>
+  <a href="#s11"><em>11</em>界面与协议</a>
+  <a href="#s12"><em>12</em>打印与装配</a>
+  <a href="#s13"><em>13</em>调试记录</a>
+  <div class="side-foot">ESP32-S2 · DRV8825 · NEMA17<br>6400 steps/rev · 直驱</div>
+</aside>
+
+<main>
+<div class="hero">
+  <div class="tag">2026 秋 · 从代码到实物 · 中期项目</div>
+  <h1>一个把代码写满、<br>把外设减到<i>零</i>的桌面玩物</h1>
+  <p class="lead">一块 ESP32-S2、一块 DRV8825、一个 42 步进电机。没有屏幕、没有传感器、没有编码器、没有一个需要现买的零件——六种玩法全部由固件里的时间与位置产生。</p>
+  <div class="chips">
+    <span class="chip"><b>6</b> 种模式</span>
+    <span class="chip"><b>1</b> 块驱动板</span>
+    <span class="chip"><b>6400</b> 步/圈</span>
+    <span class="chip"><b>0</b> 采购件</span>
+    <span class="chip"><b>4</b> 个打印件</span>
+    <span class="chip"><b>~1000</b> 行固件</span>
+  </div>
+</div>
+
+<section id="s1">
+  <div class="sec-head"><span class="idx">01</span><h2>Project Profile <em>项目档案</em></h2><div class="rule"></div></div>
+
+  <div class="profile">
+    <div class="pcard">
+      <div class="tagpill">项目名</div>
+      <h3 style="margin:10px 0 6px;border:0;padding:0">SPIN-01 · 多模式旋转玩物</h3>
+      <p class="pov">与其堆传感器，不如把运动曲线写对——一个电机、一块驱动板，也能做出六种手感。</p>
+      <div class="chips" style="margin-top:14px">
+        <span class="chip"><b>0</b> 采购件</span>
+        <span class="chip"><b>1</b> 块驱动板</span>
+        <span class="chip"><b>6</b> 种模式</span>
+        <span class="chip"><b>4</b> 个打印件</span>
+      </div>
+      <a class="repo" href="https://gitee.com/zhou_yi_personal_space/my-project" target="_blank" rel="noopener">⌁ 仓库链接 · zhou_yi_personal_space/my-project</a>
+    </div>
+    <div class="pcard">
+      <div class="tagpill a">团队与分工</div>
+      <table style="margin-top:12px">
+        <thead><tr><th>成员</th><th>负责</th></tr></thead>
+        <tbody>
+          <tr><td><b>周易</b> · 2026112790</td><td>固件（运动内核、六种模式、网页）、结构建模与 3MF、本日志</td></tr>
+          <tr><td><b>胡子超</b> · 2026112786</td><td>打印、装配、实物照片与联调记录</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12.5px;margin:10px 0 0">团队贡献：约 1100 行固件、4 个打印件的参数化建模、水密网格与 3MF 排版，以及全部调试记录（分工可按实际调整）。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <p style="margin-top:0"><b>一句话背景：</b>课程只允许用手上的器件（ESP32-S2 Mini、NEMA17、DRV8825、12V 电源）和 3D 打印件，采购预算为 0。原本的"齿轮减速转台"在 PLA 摩擦下转不动，于是把方案整体换成直驱，把复杂度从结构移到代码——这也是它叫"代码为主"的原因。</p>
+    <p style="margin-bottom:0"><b>参考：</b><code class="i">gitee.com/lilaoba_888/step_motor</code> 是一个 STM32 闭环步进驱动 + 上位机项目。本项目只借"代码驱动 + 上位机调参"的形态：把上位机换成 ESP32 自带的网页，把闭环换成开环 + 合理加速度，硬件成本降到零。</p>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="idx">02</span><h2>Design Log <em>设计日志</em></h2><div class="rule"></div></div>
+
+  <p>按课程的三个半天记录迭代。每一段都保留"当时怎么想、哪里失败、最后怎么改"；失败草图是纸上画的，照片位留给实物，右下角标注了建议的文件名。</p>
+
+  <div class="phase"><span class="d">周六 上午</span><span class="t">推翻齿轮方案，改直驱</span><span class="h">目标：先让转盘转得动</span></div>
+
+  <div class="iter">
+    <h4><b>迭代 1</b>给齿轮和轴套加润滑</h4>
+    <p>做法：齿侧间隙从 0.15 放大到 0.3，轴套单边间隙加到 0.2，涂硅脂。</p>
+    <p class="fail">结果：空载手拧仍然发涩，装上托盘后电机直接堵转。齿面和轴套是两个滑动副，阻力叠加，靠公差救不回来。</p>
+  </div>
+
+  <figure class="sketch">
+    <svg viewBox="0 0 460 220" role="img" aria-label="齿轮加轴套方案失败草图">
+      <text x="12" y="20">① 齿轮 + 轴套（废案）</text>
+      <path class="thin" d="M24 192 L436 192"/>
+      <path class="ink" d="M36 192 L36 128 L66 128 L66 192"/>
+      <path class="ink" d="M394 192 L394 128 L424 128 L424 192"/>
+      <path class="ink" d="M120 70 L340 70 L340 78 L120 78 Z"/>
+      <path class="ink" d="M222 128 L222 78 M238 128 L238 78 M214 128 L246 128"/>
+      <path class="thin" d="M208 78 L208 122 M252 78 L252 122"/>
+      <path class="ink" d="M152 96 L310 96 L310 108 L152 108 Z"/>
+      <path class="thin" stroke-dasharray="4 4" d="M152 108 L310 108"/>
+      <circle class="ink" cx="338" cy="94" r="17"/>
+      <path class="thin" stroke-dasharray="3 3" d="M322 94 L354 94 M338 78 L338 110"/>
+      <circle class="red" cx="230" cy="100" r="30" stroke-dasharray="5 4"/>
+      <circle class="red" cx="322" cy="98" r="28" stroke-dasharray="5 4"/>
+      <path class="red" d="M268 34 L294 62"/>
+      <text x="272" y="28">两处滑动摩擦</text>
+      <text x="322" y="152">手拧都费劲</text>
+      <text x="150" y="212" class="cap">PLA-PLA μ≈0.35，托盘越重越转不动</text>
+    </svg>
+    <figcaption>草图 1 · 传动链上有两个摩擦副，这是方案本身的错，不是公差的错。</figcaption>
+  </figure>
+
+  <div class="iter">
+    <h4><b>迭代 2</b>删掉齿轮和立柱，轮毂直接压轴</h4>
+    <p>做法：只保留"轮毂 + 转盘"，轮毂的 5mm D 孔压到电机轴上，转盘坐在轮毂顶面。转盘重量由电机自己的钢珠轴承承担。</p>
+    <p class="res">结果：摩擦副从两处降到一处（钢轴—塑料 D 孔，且是静配合），手拧顺滑，电机低速就能带动。</p>
+  </div>
+
+  <figure class="ph" data-tip="照片位 · assets/motor-nema17.jpg（电机实物）">
+    <img src="assets/motor-nema17.jpg" alt="手上的 NEMA17 步进电机" onerror="this.parentNode.classList.add('missing')">
+    <figcaption>实物：手上的 NEMA17。轴上已经压了一个 GT2 同步轮，直驱前必须先拆掉——这是后面装配时才发现的问题。</figcaption>
+  </figure>
+
+  <div class="phase"><span class="d">周六 下午</span><span class="t">把"转得动"变成"转得准"</span><span class="h">目标：运动曲线与六种玩法</span></div>
+
+  <div class="iter">
+    <h4><b>迭代 1</b>在定时器中断里用 delay() 做脉宽</h4>
+    <p>做法：ISR 里 <code class="k">digitalWrite(HIGH); delayMicroseconds(2); digitalWrite(LOW);</code>，觉得"才 2µs，无所谓"。</p>
+    <p class="fail">结果：20kHz 下忙等占掉约 4% CPU，WiFi 一开始握手，步距就被拉长，间歇丢步。S2 是单核，ISR 里任何阻塞都会传导到协议栈。</p>
+  </div>
+
+  <figure class="sketch">
+    <svg viewBox="0 0 460 200" role="img" aria-label="ISR 阻塞失败草图">
+      <text x="12" y="20">② 在 ISR 里 delay()（废案）</text>
+      <text x="12" y="52" class="cap">delay 版</text>
+      <path class="thin" d="M92 60 L440 60"/>
+      <path class="ink" d="M100 60 L100 38 L108 38 L108 60 L116 60 L116 38 L124 38 L124 60 L132 60 L132 38 L140 38 L140 60"/>
+      <rect x="200" y="30" width="110" height="40" fill="#ddd2b8" stroke="#b7a88a"/>
+      <text x="255" y="55" text-anchor="middle">CPU 忙等</text>
+      <path class="ink" d="M330 60 L330 40 L338 40 L338 60 L346 60 L346 42 L354 42 L354 60"/>
+      <path class="red" d="M368 24 L410 76"/>
+      <text x="374" y="92">抖动 / 丢步</text>
+      <text x="12" y="126" class="cap">定时器版</text>
+      <path class="thin" d="M92 136 L440 136"/>
+      <path class="ink" d="M100 136 L100 114 L108 114 L108 136 L116 136 L116 114 L124 114 L124 136 L132 136 L132 114 L140 114 L140 136 L148 136 L148 114 L156 114 L156 136 L164 136 L164 114 L172 114 L172 136 L180 136 L180 114 L188 114 L188 136"/>
+      <text x="220" y="126" class="cap">间隔由硬件保证</text>
+      <text x="12" y="184" class="cap">ISR 只做两件事：翻转 STEP、写下一次间隔。</text>
+    </svg>
+    <figcaption>草图 2 · 把"什么时候走下一步"交给硬件定时器，CPU 只负责算。</figcaption>
+  </figure>
+
+  <div class="iter">
+    <h4><b>迭代 2</b>sqrt(2ad) 梯形曲线 + 换向过零</h4>
+    <p>做法：每一步用剩余距离 allowed = sqrt(2·a·d) 限制速度；方向与当前速度相反时先减到 0 再换向。</p>
+    <p class="res">结果：离线仿真 3 圈 6400 步的落点误差 0 步、无过冲；节拍器在端点反向不再丢步。</p>
+  </div>
+
+  <div class="iter">
+    <h4><b>迭代 3</b>六种模式，以及呼吸模式的"抖"</h4>
+    <p>做法：轮盘 / 节拍器 / 呼吸 / 陀螺 / 扫描 / 手动，每个模式只算目标位置或目标速度。</p>
+    <p class="fail">问题：呼吸模式每 10ms 调一次 setVelocity，每次都重置定时器，步距被反复拉长，听感上就是"抖"。</p>
+    <p class="res">修正：只在从静止唤醒时布防，运行中只改目标速度。抖动消失。</p>
+  </div>
+
+  <figure class="ph" data-tip="照片位 · assets/debug-serial.jpg（串口输出或网页调试截图）">
+    <img src="assets/debug-serial.jpg" alt="串口与网页调试" onerror="this.parentNode.classList.add('missing')">
+    <figcaption>调试记录 · 串口 JSON 与网页轮盘同时对拍（放你自己的截图即可）。</figcaption>
+  </figure>
+
+  <div class="phase"><span class="d">周日 早晨</span><span class="t">打印、装配、被尺寸打脸</span><span class="h">目标：把代码装进实物</span></div>
+
+  <div class="iter">
+    <h4><b>迭代 1</b>轮毂只做了 12mm 高</h4>
+    <p>做法：以为轮毂只要"套住轴"就行，按 12mm 画。</p>
+    <p class="fail">结果：电机轴 24mm，轴端到 68mm，而轮毂顶只有 61mm——轴尖从转盘中间顶出来 7mm，转盘根本装不平。</p>
+  </div>
+
+  <figure class="sketch">
+    <svg viewBox="0 0 460 210" role="img" aria-label="轮毂高度失败草图">
+      <text x="12" y="20">③ 轮毂高度：12mm 废案 vs 19mm</text>
+      <path class="thin" d="M30 180 L205 180"/>
+      <path class="ink" d="M110 180 L110 84"/>
+      <rect class="ink" x="93" y="160" width="34" height="48" fill="none"/>
+      <rect class="ink" x="55" y="96" width="110" height="16" fill="none"/>
+      <path class="red" d="M110 84 L110 112"/>
+      <path class="red" d="M98 88 L122 112 M122 88 L98 112"/>
+      <text x="46" y="202" class="cap">12mm：轴尖顶穿转盘</text>
+
+      <path class="thin" d="M250 180 L430 180"/>
+      <path class="ink" d="M340 180 L340 84"/>
+      <rect class="ink" x="323" y="160" width="34" height="76" fill="none"/>
+      <rect class="ink" x="285" y="68" width="110" height="16" fill="none"/>
+      <path class="grn" d="M314 44 L328 58 L352 30"/>
+      <text x="262" y="202" class="cap">19mm：轴端 = 轮毂顶 = 盘底</text>
+    </svg>
+    <figcaption>草图 3 · 装配顺序应该反过来：先定轴端，再定轮毂顶，最后定盘底。</figcaption>
+  </figure>
+
+  <div class="iter">
+    <h4><b>迭代 2</b>改成 19mm，重算 72mm 高度栈</h4>
+    <p>做法：轮毂 49→68，转盘 68→72，轴端 68。三点齐平，轴尖被转盘完全盖住。</p>
+    <p class="res">结果：转盘平面贴合，端面跳动只取决于打印平台，不再受轴长影响。</p>
+  </div>
+
+  <div class="iter">
+    <h4><b>迭代 3</b>刻度槽切到台面外沿，3MF 破面</h4>
+    <p>做法：12 条刻度槽从 r=54 一直切到 r=61，跨过了 φ120 的外沿。</p>
+    <p class="fail">结果：水密检查出现 21 条破边，切片会提示"非流形"。原因是槽口与外圆相切，三角化出现退化三角形。</p>
+    <p class="res">修正：槽收进到 r=59.5，留 0.5mm 边；4 个零件重新检查全部 watertight，体积与理论值一致。</p>
+  </div>
+
+  <figure class="ph" data-tip="照片位 · assets/print-parts.jpg（四个打印件或整机装配）">
+    <img src="assets/print-parts.jpg" alt="打印件与装配" onerror="this.parentNode.classList.add('missing')">
+    <figcaption>打印件与装配 · 建议拍四个零件平铺 + 一张整机侧面（放你自己的照片）。</figcaption>
+  </figure>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="idx">03</span><h2>Tech Stack &amp; Code <em>技术栈与代码</em></h2><div class="rule"></div></div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <p style="margin-top:0"><span class="tagpill">硬件清单</span></p>
+      <table style="margin:10px 0 0">
+        <thead><tr><th>器件</th><th>来源</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td class="n">ESP32-S2 Mini</td><td>已有</td><td>主控 / WiFi 热点 / 网页</td></tr>
+          <tr><td class="n">DRV8825</td><td>已有</td><td>1/32 微步驱动</td></tr>
+          <tr><td class="n">NEMA17 42</td><td>已有</td><td>直驱执行器</td></tr>
+          <tr><td class="n">12V / 2.5A</td><td>已有</td><td>只进 VMOT</td></tr>
+          <tr><td class="n">USB-C 线</td><td>已有</td><td>供电 + 烧录</td></tr>
+          <tr><td class="n">M3 螺丝</td><td>常用</td><td>4×M3×8 + 8×M3×12</td></tr>
+          <tr><td class="n">PLA</td><td>打印</td><td>4 件，约 100g</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12px;margin-bottom:0">采购成本：<b style="color:var(--gn)">￥0</b>（手上有啥用啥）。</p>
+    </div>
+    <div class="card" style="margin:0">
+      <p style="margin-top:0"><span class="tagpill a">软件栈</span></p>
+      <ul style="margin-top:8px">
+        <li>Arduino IDE 2.x + arduino-esp32 <b>2.0.x</b></li>
+        <li>WiFi / WebServer / ESPmDNS：核心自带，无第三方库</li>
+        <li>前端：单文件 HTML + Canvas + fetch 轮询</li>
+        <li>建模：OpenSCAD 参数化，Python 生成水密网格与 3MF</li>
+        <li>调试：USB CDC 串口 JSON + 网页状态</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>工程结构</h3>
+  <pre><code><span class="c">SPIN-01/</span>
+├─ firmware/SPIN01/          <span class="c">7 个文件，约 1100 行</span>
+│   ├─ SPIN01.ino            启动 / 按键 / 串口 / HTTP 路由
+│   ├─ config.h              引脚、机械常数、限幅
+│   ├─ motion.h / .cpp       1MHz 定时器 ISR + 梯形曲线
+│   ├─ patterns.h / .cpp     六种模式状态机
+│   └─ webui.h               单文件网页（HTML/CSS/JS）
+├─ hardware/
+│   ├─ spin_parts.scad       参数化结构件
+│   └─ SPIN-01_打印件.3mf     3 盘 / 4 个水密实体
+├─ assets/                   实物照片
+└─ SPIN-01-开发日志.html      本页</code></pre>
+
+  <h3>核心代码：一步一算的运动内核</h3>
+  <pre><code><span class="c">// motion.cpp · 定时器 ISR（位置模式）</span>
+<span class="kw">int32_t</span> d = g_target - g_pos;
+<span class="kw">if</span> (d == 0) { g_v = 0; g_mode = 0; <span class="kw">return</span>; }
+
+<span class="kw">int8_t</span>  dirn = (d &gt; 0) ? 1 : -1;
+<span class="kw">float</span>   vlim = <span class="fn">sqrtf</span>(2.0f * g_acc * (<span class="kw">float</span>)<span class="fn">abs</span>(d));   <span class="c">// 剩余距离允许的速度</span>
+<span class="kw">if</span> (vlim &gt; g_vmax) vlim = g_vmax;
+
+<span class="kw">if</span> (g_v &lt; vlim) g_v += g_acc * dt;
+<span class="kw">else</span>            g_v -= g_acc * 2.0f * dt;
+
+<span class="fn">digitalWrite</span>(PIN_DIR, dirn &gt; 0 ? HIGH : LOW);
+<span class="fn">pulse</span>();  g_pos += dirn;
+<span class="fn">timerAlarmWrite</span>(tim, (<span class="kw">uint32_t</span>)(1000000.0f / g_v), <span class="kw">true</span>);</code></pre>
+
+  <p>完整工程（固件、SCAD、3MF、本页）在仓库里：<a class="repo" href="https://gitee.com/zhou_yi_personal_space/my-project" target="_blank" rel="noopener">⌁ Git 仓库</a></p>
+  <div class="note"><b>运行方式：</b>Arduino IDE 打开 <code class="k">firmware/SPIN01/SPIN01.ino</code>，开发板选 LOLIN S2 Mini、USB CDC On Boot = Enabled，烧录后连热点 <code class="k">SPIN-01</code>（密码 spintoy1），访问 <code class="i">http://192.168.4.1</code>。</div>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="idx">04</span><h2>Reflections <em>复盘</em></h2><div class="rule"></div></div>
+
+  <p>这个项目最大的转折不是加功能，而是承认"结构解决不了的，用代码解决"：砍掉齿轮和轴套，把减速比换成加减速曲线，把复杂度从塑料件搬进固件。</p>
+
+  <h3>踩的坑与妥协</h3>
+  <table>
+    <thead><tr><th>坑</th><th>怎么妥协</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>PLA 齿轮 + 轴套发涩，托盘压上去就转不动</td><td>不修公差，直接删掉两个摩擦副，改直驱</td><td>摩擦副 2 → 1，手拧顺滑</td></tr>
+      <tr><td>ISR 里 <code class="k">delayMicroseconds</code> 阻塞，WiFi 一忙就丢步</td><td>ISR 只保留脉冲和排程，规划放回 loop</td><td>20kHz 连续走，不丢步</td></tr>
+      <tr><td>节拍器在端点反向时丢步</td><td>ISR 加"过零再换向"保护</td><td>反向不再丢步</td></tr>
+      <tr><td>急停后节拍器在 update 里又自己启动</td><td>加 <code class="k">armed</code> 标志，停就是停</td><td>急停可靠</td></tr>
+      <tr><td>呼吸模式每 10ms 重置定时器，抖动</td><td>只在静止唤醒时布防</td><td>正弦顺滑</td></tr>
+      <tr><td>轮毂 12mm，轴尖顶穿转盘</td><td>改成 19mm，重算 72mm 高度栈</td><td>轴端 = 轮毂顶 = 盘底</td></tr>
+      <tr><td>刻度槽切到台面外沿，3MF 破面</td><td>槽收进 1mm，留边</td><td>4 个实体全部水密</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <p style="margin-top:0"><span class="tagpill g">做对了什么</span></p>
+      <ul style="margin-bottom:0">
+        <li>先砍结构，再写代码：直驱把"能不能转"变成"曲线对不对"。</li>
+        <li>一个命令入口：网页、串口、按键都落到 <code class="k">applyCmd</code>。</li>
+        <li>模式是插件：加玩法只要一个 case，不动运动内核。</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <p style="margin-top:0"><span class="tagpill a">还不够好</span></p>
+      <ul style="margin-bottom:0">
+        <li>开环没有零位，断电后靠"归零"按钮人工校准。</li>
+        <li>BPM、摆幅不保存，重启回默认值（NVS 可解，暂未做）。</li>
+        <li>保持电流只能拧 Vref 电位器，网页调不了。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note"><b>零采购的代价：</b>没有编码器、没有屏幕、没有限位，就必须在文档里把边界写清楚——这是"低外设"项目最该诚实的地方，也是下一版最想补的部分。</div>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="idx">05</span><h2>指标</h2><div class="rule"></div></div>
+
+  <div class="grid4">
+    <div class="kpi c"><div class="v">0.056<small>°</small></div><div class="l">单步角（1/32 微步）</div></div>
+    <div class="kpi c"><div class="v">2.5<small>r/s</small></div><div class="l">理论上限（16000 步/s）</div></div>
+    <div class="kpi a"><div class="v">φ100<small>mm</small></div><div class="l">转盘直径</div></div>
+    <div class="kpi g"><div class="v">72<small>mm</small></div><div class="l">整机高度</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>项目</th><th>数值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>步进分辨率</td><td class="n">360 / 6400 = 0.05625°</td><td>200 整步 × 1/32 微步</td></tr>
+      <tr><td>最高步频</td><td class="n">16000 steps/s</td><td>固件限幅，对应 2.5 r/s、150 RPM</td></tr>
+      <tr><td>轮盘典型峰值</td><td class="n">12000 steps/s</td><td>约 1.875 r/s，留 25% 余量</td></tr>
+      <tr><td>转盘边缘线速度</td><td class="n">0.59 m/s</td><td>r=50mm，12000 步/s 时</td></tr>
+      <tr><td>静态刻度</td><td class="n">12 格 / 30°</td><td>台面雕刻，转盘箭头指示</td></tr>
+      <tr><td>模式数量</td><td class="n">6</td><td>轮盘 / 节拍器 / 呼吸 / 陀螺 / 扫描 / 手动</td></tr>
+      <tr><td>外设</td><td class="n">DRV8825 ×1</td><td>无屏、无传感器、无编码器、无蜂鸣器</td></tr>
+      <tr><td>打印件</td><td class="n">4 件 / 约 100g PLA</td><td>底座、台面、轮毂、转盘</td></tr>
+      <tr><td>供电</td><td class="n">12V/2.5A + USB 5V</td><td>两组电源共地，Vref=0.50V → 1.0A</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>关于"最高速度"：</b>16000 步/s 是固件与定时器的上限，不代表 17HS4401 在这个频率下一定不失步。实际可用上限要在装好后用"陀螺"模式逐级上调，记录第一次丢步的步频，再回填到 <code class="k">MAX_RATE</code>。</div>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="idx">06</span><h2>系统架构</h2><div class="rule"></div></div>
+
+  <p>整个系统只有两条控制路径：手机浏览器（WiFi 热点）和 USB 串口。两者最终都落到同一个 <code class="i">applyCmd()</code>，因此网页能做的事串口都能做，调试不需要改代码。</p>
+
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#22d3ee"/>
+          </marker>
+          <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#f0a742"/>
+          </marker>
+        </defs>
+        <g font-family="ui-monospace,Consolas,monospace" font-size="12">
+          <rect x="30" y="86" width="150" height="86" rx="9" fill="#0d1721" stroke="#27394b"/>
+          <text x="105" y="118" fill="#dfe9f3" text-anchor="middle" font-weight="700">手机浏览器</text>
+          <text x="105" y="138" fill="#5b7186" text-anchor="middle" font-size="10.5">Canvas / fetch 140ms</text>
+          <text x="105" y="154" fill="#22d3ee" text-anchor="middle" font-size="10">192.168.4.1</text>
+
+          <rect x="250" y="60" width="210" height="138" rx="10" fill="#0b1219" stroke="#22d3ee" stroke-opacity=".5"/>
+          <text x="355" y="88" fill="#22d3ee" text-anchor="middle" font-weight="700">ESP32-S2 Mini</text>
+          <text x="355" y="110" fill="#93a7bb" text-anchor="middle" font-size="10.5">WebServer + softAP</text>
+          <text x="355" y="130" fill="#93a7bb" text-anchor="middle" font-size="10.5">patterns（6 模式状态机）</text>
+          <text x="355" y="150" fill="#93a7bb" text-anchor="middle" font-size="10.5">motion（1MHz 定时器）</text>
+          <text x="355" y="174" fill="#f0a742" text-anchor="middle" font-size="10">每 10ms 更新一次目标</text>
+
+          <rect x="530" y="92" width="130" height="74" rx="8" fill="#0d1721" stroke="#27394b"/>
+          <text x="595" y="122" fill="#dfe9f3" text-anchor="middle" font-weight="700">DRV8825</text>
+          <text x="595" y="142" fill="#5b7186" text-anchor="middle" font-size="10">1/32 微步</text>
+
+          <rect x="720" y="92" width="150" height="74" rx="8" fill="#0d1721" stroke="#27394b"/>
+          <text x="795" y="120" fill="#dfe9f3" text-anchor="middle" font-weight="700">NEMA17</text>
+          <text x="795" y="140" fill="#5b7186" text-anchor="middle" font-size="10">+ 轮毂 + 转盘</text>
+
+          <line x1="180" y1="128" x2="246" y2="128" stroke="#22d3ee" stroke-width="1.4" marker-end="url(#ar)"/>
+          <text x="213" y="119" fill="#5b7186" font-size="9.5" text-anchor="middle">HTTP</text>
+          <line x1="460" y1="116" x2="526" y2="116" stroke="#22d3ee" stroke-width="1.4" marker-end="url(#ar)"/>
+          <text x="493" y="107" fill="#5b7186" font-size="9.5" text-anchor="middle">STEP/DIR</text>
+          <line x1="660" y1="128" x2="716" y2="128" stroke="#22d3ee" stroke-width="1.4" marker-end="url(#ar)"/>
+          <text x="688" y="119" fill="#5b7186" font-size="9.5" text-anchor="middle">A/B</text>
+
+          <rect x="250" y="212" width="210" height="34" rx="7" fill="#0d1721" stroke="#27394b"/>
+          <text x="355" y="234" fill="#93a7bb" text-anchor="middle" font-size="10.5">USB CDC 115200 · 同一套命令</text>
+          <line x1="355" y1="198" x2="355" y2="210" stroke="#f0a742" stroke-dasharray="3 3" marker-end="url(#ar2)"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption>图 1　控制链路：浏览器与串口共用命令层；电机只认 STEP/DIR。</figcaption>
+  </figure>
+
+  <h3>固件分层</h3>
+  <table>
+    <thead><tr><th>文件</th><th>职责</th><th>关键点</th></tr></thead>
+    <tbody>
+      <tr><td class="n">config.h</td><td>引脚、机械常数、限幅</td><td>6400 步/圈、1/32、AP 账号</td></tr>
+      <tr><td class="n">motion.h / .cpp</td><td>定时器 ISR、梯形曲线、正反转保护</td><td>一步一算，位置/速度双模式</td></tr>
+      <tr><td class="n">patterns.h / .cpp</td><td>6 种模式的状态机与参数</td><td>纯时间驱动，10ms 一拍</td></tr>
+      <tr><td class="n">webui.h</td><td>单文件网页（HTML/CSS/JS）</td><td>Canvas 轮盘 + fetch 轮询</td></tr>
+      <tr><td class="n">SPIN01.ino</td><td>启动、按键、串口、HTTP 路由</td><td>applyCmd 统一入口</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="idx">07</span><h2>硬件与接线</h2><div class="rule"></div></div>
+
+  <p>接线是这类项目最容易翻车的地方：DRV8825 的 <code class="k">SLP</code> 和 <code class="k">RST</code> 不拉高，芯片就是"装死"；12V 地不与 USB 地相连，STEP 信号就没有参考电平。</p>
+
+  <table>
+    <thead><tr><th>ESP32-S2 Mini</th><th>DRV8825</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="n">GPIO3</td><td class="n">STEP</td><td>上升沿走一步，脉宽 2µs</td></tr>
+      <tr><td class="n">GPIO2</td><td class="n">DIR</td><td>高电平一个方向，低电平反向</td></tr>
+      <tr><td class="n">GPIO9</td><td class="n">EN</td><td><b>低有效</b>；急停时拉高断使能</td></tr>
+      <tr><td class="n">GPIO4</td><td class="n">SLP</td><td>必须高，否则芯片休眠</td></tr>
+      <tr><td class="n">GPIO5</td><td class="n">RST</td><td>必须高，否则一直复位</td></tr>
+      <tr><td class="n">GPIO6 / 7 / 8</td><td class="n">M0 / M1 / M2</td><td>全高 = 1/32 微步</td></tr>
+      <tr><td class="n">3V3</td><td class="n">SLP / RST / M0-M2</td><td>也可以直接短接到 3V3</td></tr>
+      <tr><td class="n">GND</td><td class="n">GND</td><td>与 12V 负极共地</td></tr>
+      <tr><td class="n">GPIO0</td><td class="n">—</td><td>板载 BOOT 键：短按切模式，长按急停</td></tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11">
+          <rect x="24" y="30" width="170" height="74" rx="8" fill="#0d1721" stroke="#27394b"/>
+          <text x="109" y="58" fill="#dfe9f3" text-anchor="middle" font-weight="700">USB 5V</text>
+          <text x="109" y="78" fill="#5b7186" text-anchor="middle" font-size="10">给 S2 供电 / 下载</text>
+
+          <rect x="24" y="140" width="170" height="74" rx="8" fill="#0d1721" stroke="#27394b"/>
+          <text x="109" y="168" fill="#dfe9f3" text-anchor="middle" font-weight="700">12V / 2.5A</text>
+          <text x="109" y="188" fill="#5b7186" text-anchor="middle" font-size="10">只进 VMOT</text>
+
+          <rect x="290" y="30" width="200" height="120" rx="9" fill="#0b1219" stroke="#22d3ee" stroke-opacity=".45"/>
+          <text x="390" y="58" fill="#22d3ee" text-anchor="middle" font-weight="700">ESP32-S2 Mini</text>
+          <text x="390" y="80" fill="#93a7bb" text-anchor="middle" font-size="10">GPIO2/3/9/4/5/6/7/8</text>
+          <text x="390" y="100" fill="#93a7bb" text-anchor="middle" font-size="10">3V3 → SLP / RST / M0-2</text>
+          <text x="390" y="126" fill="#5b7186" text-anchor="middle" font-size="9.5">STEP 脉宽 2µs · 1/32</text>
+
+          <rect x="580" y="46" width="170" height="90" rx="9" fill="#0d1721" stroke="#27394b"/>
+          <text x="665" y="76" fill="#dfe9f3" text-anchor="middle" font-weight="700">DRV8825</text>
+          <text x="665" y="98" fill="#5b7186" text-anchor="middle" font-size="10">Vref 0.50V → 1.0A</text>
+          <text x="665" y="116" fill="#5b7186" text-anchor="middle" font-size="10">VMOT 并 100µF</text>
+
+          <line x1="194" y1="67" x2="286" y2="67" stroke="#22d3ee" stroke-width="1.3"/>
+          <line x1="194" y1="177" x2="600" y2="177" stroke="#f0a742" stroke-width="1.3"/>
+          <line x1="600" y1="177" x2="600" y2="136" stroke="#f0a742" stroke-width="1.3"/>
+          <text x="250" y="188" fill="#f0a742" font-size="9.5">12V → VMOT</text>
+
+          <line x1="120" y1="104" x2="120" y2="218" stroke="#3ddc97" stroke-width="1.3"/>
+          <line x1="120" y1="218" x2="820" y2="218" stroke="#3ddc97" stroke-width="1.3"/>
+          <line x1="390" y1="150" x2="390" y2="218" stroke="#3ddc97" stroke-width="1.3"/>
+          <line x1="665" y1="136" x2="665" y2="218" stroke="#3ddc97" stroke-width="1.3"/>
+          <text x="560" y="232" fill="#3ddc97" font-size="10" text-anchor="middle">公共 GND —— 两组电源必须连在一起</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>图 2　供电与共地：USB 只供逻辑，12V 只进 VMOT，GND 必须连通。</figcaption>
+  </figure>
+
+  <div class="note warn"><b>上电顺序：</b>先接好全部地线，再插 USB，最后开 12V；拔电时反过来。热插拔电机线可能直接击穿 DRV8825 的 H 桥，务必断电再动 A/B 相线。</div>
+</section>
+
+<section id="s8">
+  <div class="sec-head"><span class="idx">08</span><h2>结构设计</h2><div class="rule"></div></div>
+
+  <p>整机高度 72mm，四个打印件全部在 A1 mini 的 180mm 幅面内，无需支撑。最关键的尺寸是"轴端—轮毂顶面—转盘底面"三者对齐：轴端 68mm，轮毂 49→68，转盘 68→72，轴尖被转盘完全盖住。</p>
+
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="ui-monospace,Consolas,monospace" font-size="10.5">
+          <!-- 地面 -->
+          <line x1="60" y1="310" x2="560" y2="310" stroke="#24374a" stroke-width="1.2"/>
+          <text x="60" y="326" fill="#5b7186" font-size="9.5">z = 0</text>
+
+          <!-- 底座两侧壁 -->
+          <rect x="204" y="178" width="22" height="132" fill="rgba(34,211,238,.16)" stroke="#22d3ee" stroke-opacity=".7"/>
+          <rect x="374" y="178" width="22" height="132" fill="rgba(34,211,238,.16)" stroke="#22d3ee" stroke-opacity=".7"/>
+          <line x1="226" y1="310" x2="374" y2="310" stroke="#22d3ee" stroke-opacity=".25" stroke-dasharray="4 4"/>
+
+          <!-- 电机 -->
+          <rect x="236" y="178" width="128" height="120" fill="rgba(90,102,117,.30)" stroke="#5a6675"/>
+          <rect x="267" y="172" width="66" height="6" fill="rgba(90,102,117,.45)" stroke="#5a6675"/>
+          <rect x="292" y="106" width="16" height="66" fill="#8fa3b8" stroke="#c3d2e2"/>
+
+          <!-- 台面 -->
+          <rect x="120" y="166" width="360" height="12" fill="rgba(61,220,151,.16)" stroke="#3ddc97"/>
+          <!-- 轮毂 -->
+          <rect x="255" y="106" width="90" height="57" fill="rgba(240,167,66,.16)" stroke="#f0a742"/>
+          <line x1="292" y1="106" x2="292" y2="163" stroke="#f0a742" stroke-opacity=".35" stroke-dasharray="3 3"/>
+          <line x1="308" y1="106" x2="308" y2="163" stroke="#f0a742" stroke-opacity=".35" stroke-dasharray="3 3"/>
+          <!-- 转盘 -->
+          <rect x="150" y="94" width="300" height="12" fill="rgba(223,233,243,.14)" stroke="#dfe9f3"/>
+          <!-- 箭头凸出 -->
+          <path d="M450,94 L462,100 L450,106 Z" fill="rgba(240,167,66,.7)" stroke="#f0a742"/>
+
+          <!-- 高度标注 -->
+          <g stroke="#3b5670" stroke-width="1">
+            <line x1="132" y1="310" x2="132" y2="178"/><line x1="127" y1="310" x2="137" y2="310"/><line x1="127" y1="178" x2="137" y2="178"/>
+            <line x1="112" y1="178" x2="112" y2="166"/><line x1="107" y1="166" x2="117" y2="166"/>
+            <line x1="92" y1="166" x2="92" y2="106"/><line x1="87" y1="106" x2="97" y2="106"/>
+            <line x1="72" y1="106" x2="72" y2="94"/><line x1="67" y1="94" x2="77" y2="94"/>
+          </g>
+          <text x="142" y="248" fill="#5b7186" font-size="9.5">44</text>
+          <text x="118" y="175" fill="#5b7186" font-size="9.5">4</text>
+          <text x="98" y="140" fill="#5b7186" font-size="9.5">19</text>
+          <text x="78" y="103" fill="#5b7186" font-size="9.5">4</text>
+
+          <!-- 右侧引线标注 -->
+          <g stroke="#3b5670" stroke-width="1">
+            <line x1="424" y1="98" x2="470" y2="72"/><line x1="336" y1="128" x2="470" y2="110"/>
+            <line x1="452" y1="166" x2="470" y2="150"/><line x1="392" y1="248" x2="470" y2="212"/>
+            <line x1="360" y1="286" x2="470" y2="258"/>
+          </g>
+          <text x="474" y="70" fill="#dfe9f3">转盘 φ100 × 4</text>
+          <text x="474" y="82" fill="#5b7186" font-size="9.5">12 条分格线 / 箭头</text>
+          <text x="474" y="108" fill="#f0a742">轮毂 φ30 × 19</text>
+          <text x="474" y="120" fill="#5b7186" font-size="9.5">5.05 D 孔压装</text>
+          <text x="474" y="148" fill="#3ddc97">台面 φ120 × 4</text>
+          <text x="474" y="160" fill="#5b7186" font-size="9.5">12 格刻度 / 4×M3</text>
+          <text x="474" y="210" fill="#22d3ee">底座 64 × 64 × 44</text>
+          <text x="474" y="222" fill="#5b7186" font-size="9.5">底部全开，电机从下装入</text>
+          <text x="474" y="256" fill="#8fa3b8">NEMA17 42 × 40</text>
+          <text x="474" y="268" fill="#5b7186" font-size="9.5">4×M3 从台面锁入</text>
+
+          <text x="300" y="344" fill="#5b7186" font-size="9.5" text-anchor="middle">剖面示意 · 单位 mm · 直驱无齿轮</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>图 3　高度栈：轴端 68mm 与轮毂顶面、转盘底面三点齐平。</figcaption>
+  </figure>
+
+  <h3>零件表</h3>
+  <table>
+    <thead><tr><th>零件</th><th>尺寸</th><th>体积</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="n">01 底座</td><td class="n">64×64×44</td><td class="n">68.5 cm³</td><td>包住电机，四角 M3 螺柱支撑台面</td></tr>
+      <tr><td class="n">02 台面</td><td class="n">φ120×4</td><td class="n">42.6 cm³</td><td>静态刻度盘，同时压住电机</td></tr>
+      <tr><td class="n">03 轮毂</td><td class="n">φ30×19</td><td class="n">12.9 cm³</td><td>D 孔压装到电机轴，传递扭矩</td></tr>
+      <tr><td class="n">04 转盘</td><td class="n">φ100×4</td><td class="n">30.9 cm³</td><td>旋转主体，带箭头与分格线</td></tr>
+    </tbody>
+  </table>
+
+  <h3>直驱的摩擦账</h3>
+  <p>旧方案有两个滑动副：齿轮齿面啮合、φ20 轴套与立柱。新方案把两者都删掉，只留下轮毂 D 孔与钢轴的过盈配合——这是一处<b>静摩擦传动</b>，正常工作时没有相对滑动；转盘的全部重量通过轮毂压到电机前端轴承上，由钢珠承担。</p>
+  <div class="note ok"><b>为什么这次不会"转不动"：</b>PLA 与 PLA 的滑动摩擦系数约 0.3~0.4，而钢与 PLA 的压装面是静止的；电机轴承是滚动摩擦（μ≈0.002）。同样的 0.35 N·m 扭矩，旧方案要克服齿轮+轴套两处阻力，新方案只需要克服转盘转动惯量。</div>
+
+  <h3>配合与公差</h3>
+  <table>
+    <thead><tr><th>配合</th><th>设计值</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td>轮毂 D 孔</td><td class="n">φ5.05 / 平面 2.02</td><td>压装；偏紧用 5mm 铰刀过一遍，偏松点一滴 502</td></tr>
+      <tr><td>转盘与轮毂</td><td class="n">4×M3 通孔 φ3.4 / 沉头 φ6.2</td><td>M3×12 自攻进轮毂 8mm 底孔</td></tr>
+      <tr><td>台面与底座</td><td class="n">4×M3 通孔 φ3.4 / 底孔 φ2.7</td><td>M3×12，从台面往下锁</td></tr>
+      <tr><td>电机与台面</td><td class="n">31mm 孔距 φ3.4，中心 φ26</td><td>M3×8，从台面往上锁进电机 4.5mm</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s9">
+  <div class="sec-head"><span class="idx">09</span><h2>运动内核</h2><div class="rule"></div></div>
+
+  <p>运动内核只有一件事：<b>决定下一步在什么时候发生</b>。用一个 1MHz 硬件定时器，每次中断走一步，步与步之间的间隔由当前速度和剩余距离算出。这样不需要 RTOS 任务，也不会被 WiFi 协议栈拖慢。</p>
+
+  <div class="grid3">
+    <div class="kpi c"><div class="v">1<small>MHz</small></div><div class="l">定时器基准，1µs 分辨率</div></div>
+    <div class="kpi a"><div class="v">62.5<small>µs</small></div><div class="l">16000 步/s 时的中断周期</div></div>
+    <div class="kpi g"><div class="v">2<small>µs</small></div><div class="l">STEP 高电平宽度</div></div>
+  </div>
+
+  <h3>梯形曲线：不用查表，直接算</h3>
+  <p>经典做法是预先算好加减速表，但这里的模式会随时改目标（节拍器每半拍反向、呼吸每 10ms 改速度），查表反而麻烦。于是用一条解析式：<b>剩余距离 d 允许的最高速度是 sqrt(2·a·d)</b>。每一步都取"当前速度 + 加速度"和这个上限的较小值，自然形成加速—匀速—减速。</p>
+
+  <pre><code><span class="c">// motion.cpp · 位置模式核心（在定时器 ISR 里）</span>
+<span class="kw">int32_t</span> d = g_target - g_pos;
+<span class="kw">if</span> (d == 0) { g_v = 0; g_mode = 0; <span class="kw">return</span>; }   <span class="c">// 到位即停</span>
+
+<span class="kw">int8_t</span>  dirn = (d &gt; 0) ? 1 : -1;
+<span class="kw">float</span>   vlim = <span class="fn">sqrtf</span>(2.0f * g_acc * (<span class="kw">float</span>)<span class="fn">abs</span>(d));
+<span class="kw">if</span> (vlim &gt; g_vmax) vlim = g_vmax;
+
+<span class="kw">if</span> (g_v &lt; vlim) g_v += g_acc * dt;          <span class="c">// 还没到上限：加速</span>
+<span class="kw">else</span>            g_v -= g_acc * 2.0f * dt;     <span class="c">// 超过上限：跟着下降</span>
+
+<span class="fn">digitalWrite</span>(PIN_DIR, dirn &gt; 0 ? HIGH : LOW);
+<span class="fn">pulse</span>();  g_pos += dirn;
+<span class="fn">timerAlarmWrite</span>(tim, (<span class="kw">uint32_t</span>)(1000000.0f / g_v), <span class="kw">true</span>);</code></pre>
+  <div class="cap">dt = 1/当前速度，即"上一步花了多久"。速度单位 steps/s，间隔单位 µs。</div>
+
+  <h3>两个容易忽略的保护</h3>
+  <ul>
+    <li><b>换向前先过零。</b>如果目标突然跑到反方向，而转盘还在高速正转，直接改 DIR 会丢步甚至失步。ISR 检测到"速度方向 ≠ 目标方向"时，先按 2 倍加速度减到 0，再切换方向，这一拍不出脉冲。</li>
+    <li><b>速度模式不重置定时器。</b>呼吸模式每 10ms 调一次 <code class="k">setVelocity()</code>，如果每次都重写定时器，会把正在走的步距拉长，听感上就是"抖"。只有从静止唤醒时才重新布防。</li>
+  </ul>
+
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="ui-monospace,Consolas,monospace" font-size="10.5">
+          <line x1="60" y1="190" x2="600" y2="190" stroke="#27394b"/>
+          <line x1="60" y1="190" x2="60" y2="40" stroke="#27394b"/>
+          <text x="46" y="46" fill="#5b7186" text-anchor="end">v</text>
+          <text x="600" y="208" fill="#5b7186" text-anchor="end">t</text>
+          <path d="M60,190 L170,70 L420,70 L540,190" fill="rgba(34,211,238,.08)" stroke="#22d3ee" stroke-width="1.8"/>
+          <line x1="170" y1="70" x2="170" y2="190" stroke="#27394b" stroke-dasharray="3 3"/>
+          <line x1="420" y1="70" x2="420" y2="190" stroke="#27394b" stroke-dasharray="3 3"/>
+          <text x="170" y="62" fill="#22d3ee" text-anchor="middle">vmax</text>
+          <text x="115" y="150" fill="#5b7186" text-anchor="middle">加速</text>
+          <text x="295" y="150" fill="#5b7186" text-anchor="middle">匀速（可能没有）</text>
+          <text x="480" y="150" fill="#5b7186" text-anchor="middle">减速</text>
+          <text x="115" y="176" fill="#f0a742" text-anchor="middle" font-size="9.5">a</text>
+          <text x="480" y="176" fill="#f0a742" text-anchor="middle" font-size="9.5">sqrt(2ad)</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>图 4　梯形速度曲线：短距离时没有匀速段，自动变成三角形。</figcaption>
+  </figure>
+</section>
+
+<section id="s10">
+  <div class="sec-head"><span class="idx">10</span><h2>六种玩法</h2><div class="rule"></div></div>
+
+  <p>模式层不直接碰引脚，只调用 <code class="i">moveTo()</code> 和 <code class="i">setVelocity()</code>。每个模式是一个小状态机，由 10ms 的 <code class="i">update()</code> 推进。新增玩法只需要加一个 case。</p>
+
+  <table>
+    <thead><tr><th>模式</th><th>触发</th><th>运动方式</th><th>可调</th></tr></thead>
+    <tbody>
+      <tr><td class="n">轮盘</td><td>GO</td><td>2~4 圈 + 随机格心，长减速停住</td><td>—</td></tr>
+      <tr><td class="n">节拍器</td><td>自动</td><td>半拍一次左右摆，摆到端点反向</td><td>BPM 40~200 / 摆幅</td></tr>
+      <tr><td class="n">呼吸</td><td>自动</td><td>正弦速度，10 秒一周期</td><td>周期 4~20s</td></tr>
+      <tr><td class="n">陀螺</td><td>GO</td><td>加速到目标速度，再慢减速滑停</td><td>目标 2000~12000 步/s</td></tr>
+      <tr><td class="n">扫描</td><td>自动</td><td>在 ±摆幅之间往返</td><td>摆幅</td></tr>
+      <tr><td class="n">手动</td><td>GO</td><td>就近转到指定角度</td><td>0~359°</td></tr>
+    </tbody>
+  </table>
+
+  <h3>轮盘：把"随机"变成一个位置</h3>
+  <p>12 格对应 6400 步，6400/12 = 533.33 不是整数。用 533 步近似，每格累计误差 0.33 步（0.019°），肉眼不可见。落点取格心再加 ±100 步抖动，既不会压线，也不会每次都停在同一个点。</p>
+
+  <pre><code><span class="kw">int</span>   sec   = <span class="fn">random</span>(0, 12);
+<span class="kw">int32_t</span> mod = normSteps(motion::position());
+<span class="kw">int32_t</span> want = sec * 533 + 266;                    <span class="c">// 格心</span>
+<span class="kw">int32_t</span> delta = ((want - mod) % 6400 + 6400) % 6400;
+<span class="kw">int32_t</span> turns = 2 + <span class="fn">random</span>(0, 3);                  <span class="c">// 2~4 圈</span>
+
+motion::moveTo(pos + turns * 6400 + delta + <span class="fn">random</span>(-100, 101),
+               12000, 7000);                         <span class="c">// vmax, accel</span></code></pre>
+
+  <h3>节拍器：用梯形曲线做出"甩"的感觉</h3>
+  <p>半拍时间 = 30000/BPM 毫秒。每半拍把目标设到另一侧，峰值速度按"2×摆幅/半拍×1.6"估算，留 60% 余量，让梯形曲线自己决定何时加速、何时减速。摆到端点时速度已经接近 0，所以反向不需要额外处理。</p>
+
+  <pre><code><span class="kw">uint32_t</span> half = 30000 / pBpm;                 <span class="c">// 半拍 ms</span>
+<span class="kw">if</span> (<span class="fn">millis</span>() - beatAt &gt;= half) {
+  beatAt += half;
+  swing = -swing;
+  <span class="kw">int32_t</span> a   = pAmp * 6400 / 360;
+  <span class="kw">float</span>   vpk = 2.0f * a / (half / 1000.0f) * 1.6f;
+  motion::moveTo(center + swing * a, vpk, vpk * 25);
+}</code></pre>
+
+  <h3>呼吸：速度模式的正弦</h3>
+  <p>每一时刻的速度取 <code class="k">A·ω·cos(ωt)</code>，它的积分正好是 <code class="k">A·sin(ωt)</code>，所以转盘角度是一条干净的正弦，不会因为"每 100ms 重设目标"而一顿一顿。峰值加速度只有 237 步/s²，远低于限幅，听不到电机换向的咔哒声。</p>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <p style="margin-top:0"><span class="tagpill a">陀螺</span></p>
+      <p style="margin-bottom:0">约 1.3 秒加速到 9000 步/s（1.4 r/s），保持约 0.7 秒，再以 3500 步/s² 滑停，整个过程约 4.6 秒。滑停段是刻意做长的——转盘越轻，滑停越像"惯性"，而不是"刹车"。</p>
+    </div>
+    <div class="card" style="margin:0">
+      <p style="margin-top:0"><span class="tagpill g">扫描</span></p>
+      <p style="margin-bottom:0">在 ±摆幅之间往返，到位即反向。默认 ±45°，速度 6000 步/s。和节拍器的区别是：扫描不跟节拍，只求连续、匀速的往返。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s11">
+  <div class="sec-head"><span class="idx">11</span><h2>界面与协议</h2><div class="rule"></div></div>
+
+  <p>ESP32-S2 自己开热点 <code class="k">SPIN-01 / spintoy1</code>，手机连上后访问 <code class="i">http://192.168.4.1</code>。页面不依赖任何 CDN，断网也能用；所有状态每 140ms 轮询一次，流量可以忽略。</p>
+
+  <div class="mock">
+    <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-url">http://192.168.4.1</span></div>
+    <div class="mock-body">
+      <div>
+        <div class="wheel"><i>SPIN</i></div>
+        <div class="mock-stat"><span>角度 137.8°</span><span>1.42 r/s</span><span>步数 9821</span></div>
+      </div>
+      <div class="mock-panel">
+        <div class="mock-modes">
+          <b class="on">1 轮盘</b><b>2 节拍器</b><b>3 呼吸</b><b>4 陀螺</b><b>5 扫描</b><b>6 手动</b>
+        </div>
+        <div class="mock-acts"><b class="p">GO</b><b>停止</b><b>归零</b></div>
+        <div class="mock-stat"><span>落在 5 号格</span><span>就绪</span></div>
+        <div class="mock-stat"><span>按 GO 抽签，转盘转 2~4 圈后停在某一格</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="cap">图 5　网页并不是"遥控器"，而是这台机器唯一的屏幕：角度、转速、步数、落点都只在这里显示。</div>
+
+  <h3>HTTP 接口</h3>
+  <table>
+    <thead><tr><th>请求</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="n">GET /</td><td>返回整个单文件页面</td></tr>
+      <tr><td class="n">GET /api/state</td><td>JSON：模式、角度、速度、步数、忙/使能、落点、参数</td></tr>
+      <tr><td class="n">GET /api/set?k=go</td><td>开始当前模式</td></tr>
+      <tr><td class="n">GET /api/set?k=mode&amp;v=3</td><td>切换模式（0~5）</td></tr>
+      <tr><td class="n">GET /api/set?k=bpm&amp;v=120</td><td>改参数：bpm / amp / per / spd / angle</td></tr>
+      <tr><td class="n">GET /api/set?k=estop</td><td>平滑停 + 断使能（急停）</td></tr>
+      <tr><td class="n">GET /api/set?k=zero</td><td>把当前位置记为 0°</td></tr>
+    </tbody>
+  </table>
+
+  <h3>串口协议</h3>
+  <p>115200 波特率，一行一条命令，空格分隔。串口和网页走同一个 <code class="i">applyCmd()</code>，所以现场没有手机时也能完整调试。</p>
+
+  <pre><code><span class="cm"># 串口输入（USB CDC）</span>
+mode roulette
+go
+bpm 120
+amp 40
+status
+{"m":0,"a":137.8,"v":0,"p":9821,"busy":0,"en":1,"landed":4,...}
+
+<span class="cm"># 长按 BOOT 键 = 急停；短按 = 下一个模式</span></code></pre>
+</section>
+
+<section id="s12">
+  <div class="sec-head"><span class="idx">12</span><h2>打印与装配</h2><div class="rule"></div></div>
+
+  <p>打印文件是 <code class="i">hardware/SPIN-01_打印件.3mf</code>，三个盘：台面 / 转盘 / 底座+轮毂。全部平放，无支撑、无裙边。参数：PLA、0.2mm、4 壁、40% 填充、顶层 6 层。</p>
+
+  <table>
+    <thead><tr><th>盘</th><th>零件</th><th>打印要点</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td class="n">台面 φ120</td><td>刻度槽朝上，顶层 6 层保证槽底平整</td></tr>
+      <tr><td class="n">2</td><td class="n">转盘 φ100</td><td>沉头孔朝上；外沿箭头薄，建议外壁 40mm/s</td></tr>
+      <tr><td class="n">3</td><td class="n">底座 + 轮毂</td><td>底座竖放（壁垂直）；轮毂按 19mm 高竖放，D 孔垂直</td></tr>
+    </tbody>
+  </table>
+
+  <h3>装配顺序</h3>
+  <ol>
+    <li>电机轴朝上放进底座腔体，电机前脸与底座顶面齐平，接线端子从底部开口露出。</li>
+    <li>台面盖在底座四角螺柱上，<b>先</b>用 4×M3×8 从台面上面锁进电机（31mm 孔距），<b>再</b>用 4×M3×12 锁进底座螺柱。</li>
+    <li>轮毂 D 孔对准轴的平面，垫一块木片轻敲到底，轮毂底面距台面约 1mm。</li>
+    <li>转盘 4×M3×12 从上面锁进轮毂，箭头对准台面 0° 的长刻度。</li>
+    <li>上电，网页里点"归零"，此刻箭头所指即 0°。</li>
+  </ol>
+
+  <div class="note"><b>压装注意：</b>D 孔只有一个方向能进（平面朝 +X）。如果压到一半发现方向反了，不要硬转——退出重来。压装前用砂纸把轴上的油擦掉，摩擦力会稳定很多。</div>
+
+  <div class="note warn"><b>打印公差：</b>PLA 的孔会收缩 0.1~0.2mm。若 D 孔偏紧，用 5mm 铰刀或砂纸卷过一遍；若偏松，涂一滴 502 后立刻压入，30 秒固化。不要用热熔胶，胶层会带来 0.2mm 的偏心。</div>
+</section>
+
+<section id="s13">
+  <div class="sec-head"><span class="idx">13</span><h2>调试记录</h2><div class="rule"></div></div>
+
+  <h3>踩过的坑</h3>
+  <table>
+    <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td>上电电机完全不动，线圈没电流</td><td>DRV8825 的 SLP / RST 悬空</td><td>两个都拉高（3V3 或 GPIO 输出高）</td></tr>
+      <tr><td>能听到细分声，但转盘不跟手</td><td>M0/M1/M2 没设成 1/32，实际是整步</td><td>三个脚全高，固件里也写死为 HIGH</td></tr>
+      <tr><td>高速时突然"咔"一下丢步</td><td>加速度太大，或峰值速度超过电机能力</td><td>先把 accel 降到 7000，再逐步试 vmax</td></tr>
+      <tr><td>呼吸模式一抖一抖</td><td>每 10ms 调用速度接口时重置了定时器</td><td>只在从静止唤醒时重新布防</td></tr>
+      <tr><td>节拍器反向时丢步</td><td>在高速段直接改 DIR</td><td>ISR 里先减速过零再换向</td></tr>
+      <tr><td>手机连上热点但打不开页面</td><td>手机用了蜂窝数据，没走热点网关</td><td>关掉移动数据，或手动访问 192.168.4.1</td></tr>
+      <tr><td>轮盘总停在刻度线上</td><td>落点没加抖动</td><td>格心 ±100 步随机偏移</td></tr>
+    </tbody>
+  </table>
+
+  <h3>设计值与实测（装好后回填）</h3>
+  <table>
+    <thead><tr><th>项目</th><th>设计值</th><th>实测</th></tr></thead>
+    <tbody>
+      <tr><td>空载不丢步最高步频</td><td class="n">12000 steps/s</td><td class="n">待测</td></tr>
+      <tr><td>轮盘单次转动时长</td><td class="n">3~4 s</td><td class="n">待测</td></tr>
+      <tr><td>节拍器 90 BPM 单程</td><td class="n">333 ms</td><td class="n">待测</td></tr>
+      <tr><td>保持电流（Vref=0.50V）</td><td class="n">1.0 A</td><td class="n">待测</td></tr>
+      <tr><td>连续 10 分钟电机温升</td><td class="n">&lt; 45 K</td><td class="n">待测</td></tr>
+      <tr><td>转盘端面跳动</td><td class="n">&lt; 0.5 mm</td><td class="n">待测</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>为什么留空：</b>这些数字必须在真机上测才有意义。转速用手机慢动作视频数圈，温升用额温枪贴电机侧面，跳动用一张纸片靠近转盘边缘看刮擦。测完直接回填，不编数据。</div>
+</section>
+
+<footer>SPIN-01 · 多模式旋转玩物 · 2026 秋「从代码到实物」中期项目<br>
+代码为主 / 零采购 / 直驱 · 提交日期 2026-12-14</footer>
+</main>
+
+<script>
+(function(){
+  var prog=document.getElementById('prog');
+  var secs=[].slice.call(document.querySelectorAll('section'));
+  var links=[].slice.call(document.querySelectorAll('.side a'));
+  function onScroll(){
+    var h=document.documentElement;
+    var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+    prog.style.width=(p*100)+'%';
+    var y=h.scrollTop+140, cur=secs[0];
+    secs.forEach(function(s){ if(s.offsetTop<=y) cur=s; });
+    links.forEach(function(a){
+      a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id);
+    });
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>
