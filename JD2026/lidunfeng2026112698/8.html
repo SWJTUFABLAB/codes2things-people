@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 电机项目 · 李敦峰的 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <div class="brand">从代码到实物 <span>/ HTMLLog</span></div>
+  <nav>
+    <a href="index.html">目录</a>
+    <a href="9.html">中期项目</a>
+    <a href="13.html">期末项目</a>
+  </nav>
+</div></header>
+<div class="wrap"><article>
+<div class="crumb"><a href="index.html">目录</a> / 8 电机项目</div>
+<h1>8　电机项目</h1>
+<p class="lede">从“看到黑线就拐”到“知道轮子转了多少圈”。</p>
+<section class="sec"><h2>日期</h2>
+<p>第 8 周（2026 年 11 月）。</p>
+</section>
+<section class="sec"><h2>团队介绍</h2>
+<p>旧车个人完成；编码器差速小车为学院电子设计竞赛小组项目。</p>
+</section>
+<section class="sec"><h2>项目介绍</h2>
+
+<p>两台车放在一起看，正好是两种控制思路：</p>
+<table>
+<tr><th></th><th>51 循迹小车（旧）</th><th>点阵盲径导航小车（在研）</th></tr>
+<tr><td>主控</td><td>51 单片机开发板</td><td>STM32F407</td></tr>
+<tr><td>电机</td><td>4× TT 减速电机（无编码器）</td><td>2× JGB37-520，12 V 1:56（≈178 rpm 空载），带霍尔编码器</td></tr>
+<tr><td>驱动</td><td>L298N</td><td>D157B（AT8236 双路，带稳压）</td></tr>
+<tr><td>感知</td><td>5 路红外循迹</td><td>8 路灰度 + ICM-42688-P（六轴 IMU）</td></tr>
+<tr><td>控制方式</td><td>开关量：哪路压线就往哪边拐</td><td>差速 + 里程计 + 航向闭环；场地是 5×5 黑点阵，靠点数与角度定位</td></tr>
+</table>
+<p>旧车的问题是显而易见的：没有编码器，就没有“走了多远”的反馈，速度靠 PWM 蒙，路线靠红外抖。</p>
+
+</section>
+<section class="sec"><h2>物料清单</h2>
+
+<table>
+<tr><th>件</th><th>规格 / 备注</th></tr>
+<tr><td>电机</td><td>JGB37-520-12100-EN，12 V，1:56 减速，编码器版 ×2</td></tr>
+<tr><td>驱动</td><td>D157B（双路 AT8236，板载 5 V 稳压）</td></tr>
+<tr><td>主控</td><td>STM32F407 开发板</td></tr>
+<tr><td>姿态</td><td>ICM-42688-P（I²C 地址 0x68）</td></tr>
+<tr><td>循迹</td><td>8 路灰度传感器</td></tr>
+<tr><td>电源</td><td>12 V 电池组 + MP1584 降压给逻辑供电</td></tr>
+</table>
+
+</section>
+<section class="sec"><h2>制作过程</h2>
+
+<ol>
+  <li>旧车拆解：保留车架与机械结构，把电控整套换成 STM32 方案。</li>
+  <li>电机与编码器接线，先用示波器/逻辑分析仪确认 A/B 相正交波形与每圈脉冲数。</li>
+  <li>写底层：PWM 输出、编码器计数（定时器编码器模式）、IMU 读原始数据。</li>
+  <li>速度环：给定 PWM 与实测脉冲数对比，先开环标定“多少 PWM 对应多少 mm/s”。</li>
+  <li>航向环：IMU 的 yaw 与目标角度做 PID，输出给左右轮差速。</li>
+</ol>
+
+</section>
+<section class="sec"><h2>遇到的问题和解决过程</h2>
+
+<div class="note"><b>坑：买到了假的 ICM-42688。</b>淘宝上便宜的“国产 ICM42688”实际是华轩阳的片子，I²C 地址是 <code>0x18</code> 而不是 <code>0x68</code>，寄存器完全不兼容，读 WHO_AM_I 就对不上。识别方法：先读 <code>WHO_AM_I</code>（0x75）确认芯片 ID，再决定用哪套寄存器表。最后换了原装片（0x68）才调通。</div>
+<div class="note"><b>坑：电机和逻辑共电源导致复位。</b>电机启动瞬间把电压拉低，主控直接重启。改成电机与逻辑分开供电（逻辑走 MP1584 降压）。</div>
+<div class="note"><b>坑：编码器计数方向反了。</b>左右轮装反一侧，闭环变成正反馈，车原地打转。软件里对一侧取反即可。</div>
+
+</section>
+<section class="sec"><h2>成果演示</h2>
+
+<p>旧车：能沿线跑完整圈，但速度与路线重复性差。</p>
+<p>新车：单轮速度闭环已跑通，场地定位还在调。进展见 <a href="13.html">13 期末创新项目</a> 与竞赛记录。</p>
+
+</section>
+<div class="pager"><a href="7.html"><span class="lab">上一节</span>← 7 嵌入式计算</a><a href="9.html" style="text-align:right"><span class="lab">下一节</span>9 中期创客项目 →</a></div>
+</article></div>
+<footer class="site"><div class="wrap">
+  <div>李敦峰 · 2026112698 · 半导体2026-01班（B2712）</div>
+  <div>西南交通大学 FabLab@SWJTU · 从代码到实物：造你所想（2026 秋）</div>
+</div></footer>
+</body></html>

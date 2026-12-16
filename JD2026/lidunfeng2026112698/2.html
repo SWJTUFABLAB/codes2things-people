@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 Git 项目管理 · 李敦峰的 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <div class="brand">从代码到实物 <span>/ HTMLLog</span></div>
+  <nav>
+    <a href="index.html">目录</a>
+    <a href="9.html">中期项目</a>
+    <a href="13.html">期末项目</a>
+  </nav>
+</div></header>
+<div class="wrap"><article>
+<div class="crumb"><a href="index.html">目录</a> / 2 Git 项目管理</div>
+<h1>2　Git 项目管理</h1>
+<p class="lede">这一周把作业真正放进了 Git 仓库，也第一次被“本地和远端不一致”坑到。</p>
+<section class="sec"><h2>日期</h2>
+<p>第 2 周起（2026 年 9–10 月），仓库持续更新到本页最后修改日。</p>
+</section>
+<section class="sec"><h2>团队介绍</h2>
+<p>个人仓库，无团队。</p>
+</section>
+<section class="sec"><h2>项目介绍</h2>
+
+<p>仓库：<code>2026112698lidunfeng</code>（Gitee），一个存放个人 HTMLLog 的静态站点仓库，同时镜像到 GitHub，用 GitHub Pages 发布。</p>
+<p>仓库里的提交顺序（<code>git log --oneline</code> 实际输出）：</p>
+<pre><code>94bf920 第二节课戒指设计文件
+6ba79ba 删除文件 第二节课戒指设计.html.html
+17864db 第二节课戒指设计
+283c19e 第一讲：建立个人仓库
+5be874c add LICENSE.
+2be24aa 第一讲：建立个人日志仓库
+14d3a22 Initial commit</code></pre>
+
+</section>
+<section class="sec"><h2>物料清单</h2>
+<p>Git 2.53、GitHub Desktop（Windows）、浏览器里的 Gitee/GitHub 网页端。</p>
+</section>
+<section class="sec"><h2>制作过程</h2>
+
+<h3>1. 建仓与首次提交</h3>
+<pre><code>git clone https://gitee.com/ldf78/2026112698lidunfeng.git
+cd 2026112698lidunfeng
+git add .
+git commit -m "第一讲：建立个人日志仓库"
+git push origin master</code></pre>
+<h3>2. 之后每次更新</h3>
+<pre><code>git status            # 先看改了什么
+git add -A
+git commit -m "第X周：……"
+git push</code></pre>
+<h3>3. 分支命名</h3>
+<p>本地与远端都用 <code>master</code>，所以推送时不需要额外指定上游。</p>
+
+</section>
+<section class="sec"><h2>遇到的问题和解决过程</h2>
+
+<div class="note"><b>坑 1：本地落后于远端。</b>有一次在网页端直接改了文件并提交，本地仓库还停在旧提交上，此时 <code>git status</code> 会显示 “up to date”（因为对比的是过期的远程跟踪分支）。</div>
+<p>正确做法是先同步再干活：</p>
+<pre><code>git fetch origin          # 真正去问远端
+git log --oneline -3 origin/master
+git merge --ff-only origin/master</code></pre>
+<p><strong>绝对不要 <code>git push --force</code></strong>：那会把网页端提交过的内容直接从历史上抹掉。这次我用 <code>--ff-only</code> 快进合并，历史一条都没丢。</p>
+<div class="note"><b>坑 2：中文文件名。</b>Windows 下 git 默认把中文名转义显示成 <code>\344\272\214...</code>，看提交记录很不直观。用 <code>git config --global core.quotepath false</code> 关掉转义。</div>
+<div class="note"><b>坑 3：Word/WPS 另存的 HTML。</b>第 2 周我直接把 WPS 里写的页面“另存为 HTML”提交了，结果文件里只剩一个 <code>&lt;h1&gt;</code> 和一堆 <code>mso-</code> 样式，正文和图片全没了。后来改成手写干净 HTML，重新按小节补内容。</div>
+
+</section>
+<section class="sec"><h2>成果演示</h2>
+<p>仓库地址与站点地址见首页页脚；每次提交后站点自动更新。</p>
+</section>
+<div class="pager"><a href="1.html"><span class="lab">上一节</span>← 1 什么是创客</a><a href="3.html" style="text-align:right"><span class="lab">下一节</span>3 3D 设计 →</a></div>
+</article></div>
+<footer class="site"><div class="wrap">
+  <div>李敦峰 · 2026112698 · 半导体2026-01班（B2712）</div>
+  <div>西南交通大学 FabLab@SWJTU · 从代码到实物：造你所想（2026 秋）</div>
+</div></footer>
+</body></html>

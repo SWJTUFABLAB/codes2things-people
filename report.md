@@ -2,19 +2,16 @@
 
 生成时间：由 tools/sync_students.py 自动生成
 
-## 克隆失败（链接无效或仓库不存在）（9 人）
+## 克隆失败（链接无效或仓库不存在）（6 人）
 
 - 姚东旭 2024113949（交通天下） — https://gitee.com/eastlovecraft/swhtu-fromcodetothings.git | fatal: repository 'https://gitee.com/eastlovecraft/swhtu-fromcodetothings.git/' not found
 - 杨丽 2025112457（交通天下） — https://gitee.com/oosehun-01/from-code-to-reality.git | fatal: repository 'https://gitee.com/oosehun-01/from-code-to-reality.git/' not found
 - 吴亦城 2025112502（交通天下） — https://gitee.com/LRY_19/from-code-to-rea.git | fatal: repository 'https://gitee.com/LRY_19/from-code-to-rea.git/' not found
 - 王玮瑄 2025114497（交通天下） — https://gitee.com/wwxwwwwwww/ghost-lamp.git | fatal: unable to access 'https://gitee.com/wwxwwwwwww/ghost-lamp.git/': The requested URL returned error: 403
-- 李敦峰 2026112698（半导体） — https://github.com/Ldf-666/2026112698lidunfeng.git | fatal: unable to access 'https://github.com/Ldf-666/2026112698lidunfeng.git/': Failed to connect to github.com:443 after 21084 ms: Could not connect to server
-- 沈裕洲 2026112709（半导体） — https://github.com/91nbhhh/shenyuzhou.git | fatal: unable to access 'https://github.com/91nbhhh/shenyuzhou.git/': Failed to connect to github.com:443 after 21036 ms: Could not connect to server
 - 熊柯旭 2026112713（半导体） — https://gitee.com/xiong-kexu/dark-zone-breako.git | fatal: repository 'https://gitee.com/xiong-kexu/dark-zone-breako.git/' not found
-- 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git | fatal: unable to access 'https://github.com/Fa11Leaf/fa11leaf.github.io.git/': Failed to connect to github.com:443 after 21053 ms: Could not connect to server
 - 曾荻杰 2026112849（集成） — https://gitee.com/Zdj407242394/2026112849-zengijie.git | fatal: repository 'https://gitee.com/Zdj407242394/2026112849-zengijie.git/' not found
 
-## 仓库中未找到 index.html（43 人）
+## 仓库中未找到 index.html（44 人）
 
 - 廖仁川 2023112417（交通天下） — https://github.com/liaorenchuan/x1.git；pull失败(沿用旧缓存): fatal: unable to access 'https://github.com/liaorenchuan/x1.git/': Recv failure: Connection was reset
 - 赵璟心 2023112556（交通天下） — https://gitee.com/zhaojx217/git-log.git
@@ -46,6 +43,7 @@
 - 翟常盟 2026112735（半导体） — https://gitee.com/zhai-changmeng/zcmmidterm.git
 - 郭奕涵 2026112742（半导体） — https://gitee.com/guoyihan2026/git_homework.git
 - 万昊羽 2026112759（半导体） — https://gitee.com/hyhaoshuai/whydiy-experiment-class-log.git
+- 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git
 - 郑鑫 2026112780（半导体） — https://gitee.com/zheng-xin1900/my-projet.git
 - 李舒钰 2026112781（半导体） — https://gitee.com/li-shuyu1564/lsy.git
 - 陈治宇 2026112792（半导体） — https://gitee.com/ostreven/my-project.git
@@ -169,11 +167,13 @@
 - 朱宏骏 2025114719（半导体）-> JD2026/zhuhongjun2025114719/index.html
 - 赵昱权 2025115116（半导体）-> JD2026/zhaoyuquan2025115116/index.html
 - 孙启涵 2025115498（半导体）-> JD2026/sunqihan2025115498/index.html
+- 李敦峰 2026112698（半导体）-> JD2026/lidunfeng2026112698/index.html
 - 金欣然 2026112699（半导体）-> JD2026/jinxinran2026112699/index.html
 - 邹乐 2026112700（半导体）-> JD2026/zoule2026112700/index.html
 - 陈梦茹 2026112702（半导体）-> JD2026/chenmengru2026112702/index.html
 - 陈睿康 2026112705（半导体）-> JD2026/chenruikang2026112705/index.html
 - 杜焱操 2026112706（半导体）-> JD2026/duyancao2026112706/index.html
+- 沈裕洲 2026112709（半导体）-> JD2026/shenyuzhou2026112709/index.html
 - 张嘉恒 2026112712（半导体）-> JD2026/zhangjiaheng2026112712/index.html
 - 唐小涛 2026112714（半导体）-> JD2026/tangxiaotao2026112714/final-task/index.html — 入口在子目录 final-task/index.html
 - 王悠然 2026112716（半导体）-> JD2026/wangyouran2026112716/mini tank/index.html — 入口在子目录 mini tank/index.html
