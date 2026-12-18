@@ -1,0 +1,101 @@
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 03</span></nav>
+    <h1><span class="num">03</span>3D 设计</h1>
+    <div class="article-meta">
+      <span class="tag tag--accent">cad</span>
+      <span>2026 秋 · 第 3 周</span>
+      <span>约 6 分钟</span>
+    </div>
+    <p class="article-summary">
+      从二维草图到三维实体。这一周真正的收获不是学会某个软件，而是理解了“约束”和“参数”——
+      让模型可以被修改，而不是画死。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>从一张草图开始</h2>
+    <p>
+      3D 建模的第一课不是拉伸，是画草图。草图画对了，后面的实体只是把二维轮廓“拉”出来。
+      我以前习惯直接用基本体拼，结果每次改尺寸都要重新拼一遍；正确的方式是先把关键尺寸固定下来。
+    </p>
+    <p>
+      一个零件的设计通常从三个问题开始：<strong>它要装在哪里、要和什么配合、需要多大强度。</strong>
+      这三个问题决定了基准面选在哪、哪些尺寸是“设计意图”、哪些可以随便。
+    </p>
+
+    <h2><span class="h2-no">02</span>约束与参数</h2>
+    <p>
+      草图中的每一条线都应该被“约束”住：水平、垂直、相切、同心、等长，或者用尺寸标注。
+      没有约束的线在拖动时会乱跑——软件不知道你想要什么。
+    </p>
+    <p>
+      参数化是更进一层：把关键尺寸写成变量（比如 <code>wall = 2.0</code>、<code>clearance = 0.2</code>），
+      改一个数，整个模型跟着更新。这对做系列零件特别有用：同一个盒子，换三个长度就是三个规格。
+    </p>
+    <div class="callout">
+      <span class="callout__label">判断标准</span>
+      <p>一个好的模型，改一个关键尺寸后不应该出现报错、破面或者需要手动修补的地方。如果会，说明特征之间的依赖没建好。</p>
+    </div>
+
+    <h2><span class="h2-no">03</span>我的建模顺序</h2>
+    <ol class="steps">
+      <li><b>定基准</b><span>把原点放在装配基准上（通常是对称中心或底面中心），后面所有尺寸都从这里量。</span></li>
+      <li><b>做主轮廓</b><span>先画最大的一圈草图，拉伸成主体。不要在主体还没定的时候做细节。</span></li>
+      <li><b>加功能特征</b><span>孔、槽、卡扣、加强筋。每加一个特征都想一下“它和谁配合”。</span></li>
+      <li><b>倒角与圆角</b><span>放在最后做。先倒角会让后续特征的边变得难选。</span></li>
+      <li><b>做装配验证</b><span>把配合件也建出来，装一遍，看有没有干涉。</span></li>
+    </ol>
+
+    <h2><span class="h2-no">04</span>公差：3D 打印件能不能装进去</h2>
+    <p>
+      设计尺寸是 20.00 mm，打印出来大概率不是 20.00 mm。喷头有宽度、材料会收缩、机器有回差。
+      所以配合面之间要留间隙。我的经验值（0.4 mm 喷嘴、PLA）：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配合类型</th><th>单边间隙</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>松配合（能晃动）</td><td class="mono">0.30 – 0.40 mm</td><td>需要频繁拆装</td></tr>
+          <tr><td>滑动配合</td><td class="mono">0.20 – 0.25 mm</td><td>导轨、抽屉</td></tr>
+          <tr><td>紧配合（要压进去）</td><td class="mono">0.05 – 0.10 mm</td><td>轴承、磁铁</td></tr>
+          <tr><td>螺纹孔（M3 自攻）</td><td class="mono">2.6 – 2.8 mm</td><td>直接拧，靠塑料变形咬合</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      更好的办法是做“公差测试件”：一块板上排 6 个不同直径的孔，打印一次十分钟，试完就知道这台机器今天的脾气。
+    </p>
+
+    <h2><span class="h2-no">05</span>导出 STL 之前</h2>
+    <ul class="checklist">
+      <li>单位是毫米，不是英寸（导出的 STL 没有单位，全靠切片软件猜）</li>
+      <li>模型是封闭实体（manifold），没有破面、没有内部多余的面</li>
+      <li>最小壁厚 ≥ 喷嘴直径 × 2</li>
+      <li>悬空角度超过 45° 的地方想好要不要加支撑</li>
+      <li>文件命名带版本：<code>bracket_v3_clearance02.stl</code></li>
+    </ul>
+
+    <h2><span class="h2-no">06</span>反思</h2>
+    <p>
+      我以前觉得建模就是“把形状画出来”，现在知道它更像写代码：<strong>结构清晰比造型好看更重要</strong>。
+      一个特征树乱七八糟的模型，过两周自己都改不动。
+    </p>
+    <p>
+      还有一个习惯改变：现在建任何零件，我都会先想“它要怎么被制造”。
+      打印的零件和铣削的零件，设计逻辑完全不一样——前者可以有空腔和悬空，后者必须有刀具半径。
+    </p>
+
+    <h2><span class="h2-no">07</span>独立完成与感受</h2>
+    <p>建模的约束、参数、公差这些概念以前只在教程里见过，这次是自己画草图、标尺寸、检查是否过约束，最后导出一个能用的 STL。独立完成的感觉是“慢”：一开始总想直接拉形状，结果改一个尺寸整个模型就散了；后来学会先把关键尺寸定下来，反而快了。这让我意识到，好的设计不是画得快，而是改起来不乱。</p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="git.html"><span class="pager__dir">← 上一周</span><span class="pager__title">02 · Git 项目管理</span></a>
+      <a class="next" href="3d-printing.html"><span class="pager__dir">下一周 →</span><span class="pager__title">04 · 3D 打印</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>

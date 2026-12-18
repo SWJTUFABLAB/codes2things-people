@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3D 打印 · 付城瑞的个人日志</title>
+<meta name="description" content="切片参数、五类缺陷、尺寸实测｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="03-3d-design.html">← 03 · 3D 设计</a><a rel="next" href="05-soldering.html">05 · 电子焊接 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 04 节 · 共 14 节</p>
+  <h1>3D 打印</h1>
+  <p class="meta"><span>日期 <time datetime="2026-10-13">2026-10-13</time></span><span>用时 <em>5</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>切片参数</h2>
+<p>机器是实验室的 FDM 打印机（0.4 mm 喷嘴，PEI 弹簧钢板）。切片用 OrcaSlicer，主要参数：</p>
+<div class="tw"><table><caption>表 4-1　PLA 的常用参数（0.4 喷嘴）</caption><thead><tr><th>参数</th><th>取值</th><th>说明</th></tr></thead><tbody><tr><td data-label="参数">层高</td><td data-label="取值">0.20 mm</td><td data-label="说明">精度和时间的折中；细节件用 0.12</td></tr><tr><td data-label="参数">喷嘴温度</td><td data-label="取值">210 ℃</td><td data-label="说明">PLA，比厂家推荐高 5 ℃ 改善层间结合</td></tr><tr><td data-label="参数">热床</td><td data-label="取值">60 ℃</td><td data-label="说明">首层附着；PEI 板不用胶水</td></tr><tr><td data-label="参数">墙数</td><td data-label="取值">2</td><td data-label="说明">结构件加到 3</td></tr><tr><td data-label="参数">填充</td><td data-label="取值">15 % 网格</td><td data-label="说明">受力件用 25 % 立方</td></tr><tr><td data-label="参数">速度</td><td data-label="取值">外墙 30 / 内墙 50 / 填充 80 mm/s</td><td data-label="说明">外墙慢一点，表面才不发亮</td></tr><tr><td data-label="参数">首层速度</td><td data-label="取值">20 mm/s</td><td data-label="说明">慢，为了贴牢</td></tr><tr><td data-label="参数">支撑</td><td data-label="取值">树形，仅接触热床</td><td data-label="说明">省料、好拆、留痕小</td></tr><tr><td data-label="参数">回抽</td><td data-label="取值">0.8 mm @ 40 mm/s</td><td data-label="说明">减少拉丝</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>打印流程</h2>
+<ol><li>导出 STL，拖进切片软件，先看模型有没有破面（红色高亮）。</li><li>选材料配置、摆正方向：<strong>受力方向不要垂直于层间</strong>。</li><li>自动摆放 + 手动微调，确保关键面朝上或朝侧面。</li><li>切片，看预览里的悬垂（蓝色）和时间/耗材预估，再决定要不要加支撑。</li><li>导出 G-code 到 SD 卡，机器预热、调平、开始。</li><li>首层打完后停 10 秒看一眼：有没有翘边、有没有挤出不足。</li></ol>
+<p>第六步是我加的。首层出问题，后面 2 小时全是废的，看 10 秒能省 2 小时。</p>
+</section>
+<section>
+<h2>五类缺陷对照</h2>
+<div class="tw"><table><caption>表 4-2　我实际遇到过的五类问题</caption><thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead><tbody><tr><td data-label="现象">四角翘起、脱板</td><td data-label="原因">首层冷却太快 / 热床脏</td><td data-label="处理">热床擦酒精、首层加 5 ℃、加 5 mm brim</td></tr><tr><td data-label="现象">表面拉丝成网</td><td data-label="原因">回抽不足 / 温度偏高</td><td data-label="处理">回抽加到 1.2 mm，温度降 5 ℃</td></tr><tr><td data-label="现象">层间开裂</td><td data-label="原因">温度低 / 风扇全开 / 层高太大</td><td data-label="处理">风扇降到 60 %，层高 0.16</td></tr><tr><td data-label="现象">喷嘴堵塞</td><td data-label="原因">料屑、灰尘、温度不够</td><td data-label="处理">冷拔（atomic pull），换新喷嘴</td></tr><tr><td data-label="现象">尺寸偏小 0.2–0.4 mm</td><td data-label="原因">材料收缩 + 挤出线宽补偿</td><td data-label="处理">切片里把「外形补偿」设 +0.05，孔补偿 +0.1</td></tr></tbody></table></div>
+<p>拉丝那次最典型：打完发现整个件表面像蜘蛛网。原因是回抽只有 0.4 mm，而喷嘴在空驶时走了很长距离。改到 1.2 mm 后基本消失。</p>
+</section>
+<section>
+<h2>尺寸实测</h2>
+<p>拿游标卡尺量支架的关键尺寸，和设计值对比：</p>
+<div class="tw"><table><caption>表 4-3　n=3 取平均；卡扣间隙偏小是过盈设计的预期结果</caption><thead><tr><th>尺寸</th><th>设计</th><th>实测</th><th>偏差</th></tr></thead><tbody><tr><td data-label="尺寸">长</td><td data-label="设计">60.00 mm</td><td data-label="实测">60.12 mm</td><td data-label="偏差">+0.12</td></tr><tr><td data-label="尺寸">宽</td><td data-label="设计">40.00 mm</td><td data-label="实测">40.08 mm</td><td data-label="偏差">+0.08</td></tr><tr><td data-label="尺寸">高</td><td data-label="设计">18.00 mm</td><td data-label="实测">18.05 mm</td><td data-label="偏差">+0.05</td></tr><tr><td data-label="尺寸">M3 通孔</td><td data-label="设计">3.20 mm</td><td data-label="实测">3.28 mm</td><td data-label="偏差">+0.08</td></tr><tr><td data-label="尺寸">卡扣配合间隙</td><td data-label="设计">0.40 mm</td><td data-label="实测">0.15 mm</td><td data-label="偏差">−0.25</td></tr><tr><td data-label="尺寸">件重</td><td data-label="设计">—</td><td data-label="实测">18.4 g</td><td data-label="偏差">—</td></tr></tbody></table></div>
+<p>外形整体偏大 0.05–0.12 mm，属于挤出线宽的固有偏差，可以接受。卡扣实测间隙 0.15 mm 比设计小，说明过盈量给多了——v2 降到 0.4 之后手感刚好。</p>
+</section>
+<section>
+<h2>后处理</h2>
+<ul><li>去支撑：斜口钳贴着支撑根部剪，再用镊子掰，不要直接用手扯。</li><li>打磨：400 目过一遍去毛刺，需要光滑的面再上 800 目，最后少量水砂。</li><li>热修：表面轻微拉丝用热风枪 200 ℃ 快速扫一下，别停在一个点。</li><li>装配前用 ⌀3.2 钻头手工过一遍孔，去掉打印带来的椭圆度。</li></ul>
+</section>
+<section>
+<h2>小结</h2>
+<p>这一节之后我形成了一个判断顺序：<strong>先看方向，再看参数，最后看机器</strong>。大部分失败是方向和参数的问题，不是机器坏了。</p>
+<p>另外，打印时间是可以预估的：切片软件给的 2 h 10 min 和实际差 5 分钟以内，所以排期时可以直接信它。</p>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="03-3d-design.html">← 03 · 3D 设计</a><a rel="next" href="05-soldering.html">05 · 电子焊接 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

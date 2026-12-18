@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>嵌入式计算 · 付城瑞的个人日志</title>
+<meta name="description" content="选型、引脚规划、把光敏电阻读成 lux，以及供电预算｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="05-soldering.html">← 05 · 电子焊接</a><a rel="next" href="07-midterm-project.html">07 · 中期创客项目 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 06 节 · 共 14 节</p>
+  <h1>嵌入式计算</h1>
+  <p class="meta"><span>日期 <time datetime="2026-10-27">2026-10-27</time></span><span>用时 <em>6</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>平台选择</h2>
+<div class="tw"><table><caption>表 6-1　选型对比</caption><thead><tr><th>平台</th><th>优点</th><th>缺点</th><th>结论</th></tr></thead><tbody><tr><td data-label="平台">Arduino UNO</td><td data-label="优点">生态最全、5 V tolerant、资料多</td><td data-label="缺点">体积大、贵</td><td data-label="结论">中期先用它验证</td></tr><tr><td data-label="平台">Arduino Nano</td><td data-label="优点">同芯片、体积小、便宜</td><td data-label="缺点">要自己焊排针</td><td data-label="结论">装进外壳时换它</td></tr><tr><td data-label="平台">ESP32</td><td data-label="优点">自带 WiFi/蓝牙、速度快</td><td data-label="缺点">3.3 V、ADC 线性度一般</td><td data-label="结论">本项目不联网，暂不用</td></tr></tbody></table></div>
+<p>选 ATmega328P 的核心理由很简单：<strong>ADC 和 PWM 我都要用</strong>，而这两样在 5 V 系统上最省事——光敏分压直接进 ADC0，风扇的 MOSFET 栅极直接吃 5 V 逻辑电平，中间不用电平转换。</p>
+</section>
+<section>
+<h2>引脚规划</h2>
+<p>先列表再接线。这张表后来直接变成了 PCB 的引脚定义：</p>
+<div class="tw"><table><caption>表 6-2　中期 + 期末共用的引脚定义</caption><thead><tr><th>引脚</th><th>接什么</th><th>说明</th></tr></thead><tbody><tr><td data-label="引脚">D9</td><td data-label="接什么">风扇 PWM</td><td data-label="说明">Timer1 的 OC1A，改到 31.25 kHz 消除啸叫</td></tr><tr><td data-label="引脚">D2</td><td data-label="接什么">模式按键</td><td data-label="说明">内部上拉，按下为低；短按切自动/手动/关</td></tr><tr><td data-label="引脚">A0</td><td data-label="接什么">光敏分压中点</td><td data-label="说明">GL5528 与 10 k 对调，光越强电压越低</td></tr><tr><td data-label="引脚">A4 / A5</td><td data-label="接什么">I²C（OLED）</td><td data-label="说明">4.7 k 上拉</td></tr><tr><td data-label="引脚">D13</td><td data-label="接什么">板载 LED</td><td data-label="说明">心跳灯，1 Hz 闪表示主循环没卡死</td></tr><tr><td data-label="引脚">A1</td><td data-label="接什么">预留：电池电压</td><td data-label="说明">分压到 1/2，以后加电池时用</td></tr><tr><td data-label="引脚">D11 / D12</td><td data-label="接什么">预留 SPI</td><td data-label="说明">接 SD 卡记录照度曲线</td></tr></tbody></table></div>
+<p>预留引脚这条是吃过亏的：第一版把 D11–D13 全占了，后来想加 SD 卡记录数据，只能重新插线。</p>
+</section>
+<section>
+<h2>第一个能用的程序：把光敏读成 lux</h2>
+<p>光敏电阻是<strong>对数型</strong>器件，阻值随照度是指数关系，所以不能直接线性换算。做法是先算阻值，再用标定出来的幂函数拟合：</p>
+<pre><code class="language-cpp">const float R_FIXED = 10000.0;   // 固定电阻 10k，接 VCC
+
+float readLux() {
+  int raw = analogRead(A0);                 // 0..1023
+  if (raw &lt;= 0 || raw &gt;= 1023) return NAN;  // 全暗或过曝
+  float r = R_FIXED * raw / (1023.0 - raw); // 光敏当前阻值
+  return 1.60e6 * pow(r, -0.85);            // 标定后的拟合式
+}
+
+// 主循环里取 8 次平均，抑制工频闪烁带来的抖动
+float luxFiltered() {
+  float s = 0; int n = 0;
+  for (int i = 0; i &lt; 8; i++) {
+    float v = readLux();
+    if (!isnan(v)) { s += v; n++; }
+    delay(10);
+  }
+  return n ? s / n : 0;
+}</code></pre>
+<p>标定方法：手机装一个照度计 App（或借实验室的照度计），在 5 个已知照度下记录光敏阻值，再拟合 <code>lux = a · R<sup>-b</sup></code>。</p>
+<div class="tw"><table><caption>表 6-3　5 点标定，两端误差大是因为弱光段 ADC 分辨率不够（10 bit）</caption><thead><tr><th>照度（参考）</th><th>光敏阻值</th><th>程序读数</th><th>偏差</th></tr></thead><tbody><tr><td data-label="照度（参考）">10 lux</td><td data-label="光敏阻值">1.2 MΩ</td><td data-label="程序读数">11.3 lux</td><td data-label="偏差">+13 %</td></tr><tr><td data-label="照度（参考）">50 lux</td><td data-label="光敏阻值">240 kΩ</td><td data-label="程序读数">48 lux</td><td data-label="偏差">−4 %</td></tr><tr><td data-label="照度（参考）">200 lux</td><td data-label="光敏阻值">47 kΩ</td><td data-label="程序读数">212 lux</td><td data-label="偏差">+6 %</td></tr><tr><td data-label="照度（参考）">500 lux</td><td data-label="光敏阻值">16 kΩ</td><td data-label="程序读数">489 lux</td><td data-label="偏差">−2 %</td></tr><tr><td data-label="照度（参考）">1000 lux</td><td data-label="光敏阻值">4.7 kΩ</td><td data-label="程序读数">1045 lux</td><td data-label="偏差">+4.5 %</td></tr></tbody></table></div>
+<p>10 lux 处偏 13 %，原因是 1.2 MΩ 时分压中点已经接近 0 V，ADC 只有几十个码值。这个精度对「风扇该转多快」完全够用——人眼对亮度的感知本来就是对数。</p>
+</section>
+<section>
+<h2>供电预算</h2>
+<div class="tw"><table><caption>表 6-4　5 V 侧电流预算</caption><thead><tr><th>负载</th><th>电流</th><th>备注</th></tr></thead><tbody><tr><td data-label="负载">Nano 本体</td><td data-label="电流">25 mA</td><td data-label="备注">含板载 LED</td></tr><tr><td data-label="负载">OLED 0.96″</td><td data-label="电流">18 mA</td><td data-label="备注">全亮时</td></tr><tr><td data-label="负载">光敏分压</td><td data-label="电流">0.5 mA</td><td data-label="备注">10 k + 光敏</td></tr><tr><td data-label="负载">风扇（5 V 4010）</td><td data-label="电流">120 mA</td><td data-label="备注">堵转峰值 300 mA</td></tr><tr><td data-label="负载">合计（峰值）</td><td data-label="电流">≈ 165 mA</td><td data-label="备注">加 2 倍余量 → 5 V / 1 A 适配器</td></tr></tbody></table></div>
+<p>这张表的用处是选电源和线宽：风扇堵转时能到 300 mA，如果和 MCU 共用一路且线太细，压降会让 Nano 复位。所以风扇的 5 V 单独走一根线到电源，中间加 100 µF 电解。</p>
+</section>
+<section>
+<h2>调试手段</h2>
+<ul><li><code>Serial.println()</code> 同时打原始码值和换算后的 lux，方便判断是采样错还是公式错。</li><li>万用表量分压中点电压，和程序算出来的对比。</li><li>示波器看 PWM 波形，确认频率和占空比（手机上也能用示波器 App 凑合）。</li><li>限流电源看整机电流，风扇堵转时电流应该到 300 mA 左右。</li></ul>
+</section>
+<section>
+<h2>踩坑</h2>
+<div class="tw"><table><caption>表 6-5　四类问题，最后一条是烧了一片 Nano 换来的</caption><thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead><tbody><tr><td data-label="现象">lux 读数乱跳 ±50</td><td data-label="原因">A0 线太长，引入工频干扰</td><td data-label="解决">线缩到 10 cm，并联 100 nF 到地，8 次平均</td></tr><tr><td data-label="现象">读数整体偏亮</td><td data-label="原因">USB 供电 5 V 实测 4.83 V，ADC 参考跟着变</td><td data-label="解决">软件按实测 Vcc 修正，或改用内部 1.1 V 参考</td></tr><tr><td data-label="现象">风扇在低占空比时嗡嗡响</td><td data-label="原因">Arduino 默认 PWM 只有 490 Hz，落在人耳敏感区</td><td data-label="解决">改 Timer1 预分频，把 D9 提到 31.25 kHz</td></tr><tr><td data-label="现象">风扇一转 Nano 就复位</td><td data-label="原因">启动电流把 5 V 拉塌</td><td data-label="解决">风扇单独走线 + 100 µF + 0.1 µF 去耦</td></tr></tbody></table></div>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="05-soldering.html">← 05 · 电子焊接</a><a rel="next" href="07-midterm-project.html">07 · 中期创客项目 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 07</span></nav>
+    <h1><span class="num">07</span>中期项目：一个见光就转的装置</h1>
+    <div class="article-meta">
+      <span class="tag tag--copper">midterm</span>
+      <span>2026 秋 · 期中</span>
+      <span>三人小组</span>
+      <span>约 10 分钟</span>
+    </div>
+    <p class="article-summary">
+      光敏电阻读环境亮度，ESP32-S2 判断，DRV8825 驱动 42 步进电机转 90°，暗的时候合上、亮的时候打开。
+      目标不是“能转”，而是<strong>不用编码器也能精确停在同一个角度</strong>。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>它要做什么</h2>
+    <p>
+      需求很朴素：一个装在盒子里的挡板，天黑了自动转 90° 合上，天亮了再转回来。
+      用步进电机而不是普通直流电机，是因为<strong>步进电机不用编码器就能靠步数定位</strong>——
+      开 90° 就是固定的 800 步，不需要限位开关。
+    </p>
+    <p>需求最后收敛成三条：</p>
+    <ol class="steps">
+      <li><b>停得准</b><span>每次开合都停在同一个角度，重复几次不能越转越偏。</span></li>
+      <li><b>不抽风</b><span>光线在临界值附近晃动时，不能来回反复转。</span></li>
+      <li><b>接得安全</b><span>12 V 只进驱动器，逻辑电路和电机电源分开，共地。</span></li>
+    </ol>
+
+    <h2><span class="h2-no">02</span>团队</h2>
+    <p>
+      三人小组，按“结构 / 电路 / 固件与文档”分工。我负责固件和最后的联调，
+      另外两位分别管外壳和电路。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>角色</th><th>负责</th><th>交付</th></tr></thead>
+        <tbody>
+          <tr><td>结构</td><td>底座与电机支架建模、3D 打印、装配</td><td>支架、挡板、走线槽</td></tr>
+          <tr><td>电路</td><td>驱动板与电源、接线表、上电检查</td><td>接线、测试点、保险措施</td></tr>
+          <tr><td>固件（我）</td><td>ESP32 程序、阈值标定、联调</td><td>可调阈值固件、本页记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      三人做项目，最花时间的不是各自动手，而是<strong>把接口对齐</strong>：谁定引脚、电源从哪取、
+      改代码之前有没有人说一声。中期返工的那次，就是结构改孔位没通知电路。
+    </p>
+
+    <h2><span class="h2-no">03</span>系统组成</h2>
+    <div class="flow">
+      <div class="flow-box">光敏电阻<small>DO / AO</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box is-key">ESP32-S2<small>判断明暗 + 迟滞</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">DRV8825<small>STEP / DIR</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">42 步进电机<small>1.8° / 步</small></div>
+      <span class="flow-label">信号：感知 → 判断 → 驱动 → 动作</span>
+    </div>
+    <div class="flow">
+      <div class="flow-box">12 V 适配器<small>只进 VMOT</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">DRV8825<small>功率级</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">S2 的 3.3 V<small>逻辑电源</small></div>
+      <span class="flow-label">供电：两路电源，单点共地</span>
+    </div>
+    <p>
+      器件清单：LOLIN S2 mini（ESP32-S2）、DRV8825 驱动模块、42 步进电机、12 V/2 A 适配器、
+      光敏电阻模块（带 AO/DO 和蓝色电位器）。没有编码器、没有限位开关，位置完全靠步数。
+    </p>
+
+    <h2><span class="h2-no">04</span>工作过程</h2>
+    <ol class="steps">
+      <li><b>先让电机转起来</b><span>不接传感器，只接驱动器和电机，跑自检：正转一圈、反转一圈。</span></li>
+      <li><b>再让传感器读数</b><span>只接光敏模块，遮光、照光，串口打印 AO 和 DO，记下两个状态的实际数值。</span></li>
+      <li><b>最后合起来</b><span>全部接上，跑主程序：暗 → 转 90°；亮 → 转回。阈值先用模块上的电位器粗调。</span></li>
+      <li><b>换成模拟量</b><span>数字量只有一个阈值，临界光线下会抖；改成 AO 读数 + 双阈值迟滞。</span></li>
+      <li><b>标定与装配</b><span>开机自动量程：遮一下、照一下，算出两个阈值再写进程序。</span></li>
+    </ol>
+    <p>
+      这个顺序是整个项目里最有用的经验：<strong>每一步都能单独验证</strong>。
+      出问题时范围永远只有“刚加的那一步”，不用从头怀疑到尾。
+    </p>
+
+    <h2><span class="h2-no">05</span>程序</h2>
+    <p>
+      主程序是一个很小的状态机：只关心“现在应该是开还是合”，以及“光线有没有真的越过阈值”。
+      两个阈值之间是死区，进了死区就保持当前状态，这就是迟滞。
+    </p>
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">c++ · 主循环</span></div>
+<pre><code>const int TH_DARK  = 1800;   <span class="c">// 低于此值算暗</span>
+const int TH_LIGHT = 2400;   <span class="c">// 高于此值算亮</span>
+bool isOpen = false;
+
+void loop() {
+  int ao = analogRead(A0);
+
+  if (!isOpen &amp;&amp; ao &lt; TH_DARK) {   <span class="c">// 变暗 → 合上</span>
+    moveSteps(STEPS_90, true);
+    isOpen = true;
+  } else if (isOpen &amp;&amp; ao &gt; TH_LIGHT) {  <span class="c">// 变亮 → 打开</span>
+    moveSteps(STEPS_90, false);
+    isOpen = false;
+  }
+  delay(50);                        <span class="c">// 采样间隔，别把串口刷爆</span>
+}</code></pre>
+    </div>
+    <p>
+      90° 的步数是算出来的：1.8° 电机整步一圈 200 步，DRV8825 拨到 1/16 细分，
+      一圈就是 3200 步，90° = 800 步。脉冲间隔 800 μs，一次开合大约 1.3 秒。
+    </p>
+
+    <h2><span class="h2-no">06</span>遇到的问题</h2>
+    <h3>电机一动不动，串口也没有报错</h3>
+    <p>
+      查了半小时接线，最后发现驱动器的 SLP 和 RST 悬空。这两个脚是低电平有效，悬空时芯片处于睡眠状态，
+      不发热、不报错、不转。接到 3.3 V 之后正常。
+    </p>
+    <h3>临界亮度下来回抖</h3>
+    <p>
+      最开始用 DO 的数字量，光线在阈值附近波动时输出在 0/1 之间跳，挡板就来回转。
+      改成 AO + 双阈值迟滞后解决，死区大概 600 个 ADC 单位。
+    </p>
+    <h3>装上挡板之后丢步</h3>
+    <p>
+      空载时脉冲间隔 200 μs 也能转，装上挡板开始丢步——每次少转一点，转几次就偏了。
+      把间隔放到 800 μs、并且让程序在启动时先低速空转几步找位置，问题消失。
+    </p>
+    <div class="callout callout--warn">
+      <span class="callout__label">危险记录</span>
+      <p>
+        调试时有一次差点把 12 V 接到 S2 的 3V3 上。手已经拿着线了，被队友拦下来。
+        从那以后定了规矩：<strong>先量电压，再接线；12 V 只进 VMOT；通电时绝不插拔</strong>。
+      </p>
+    </div>
+
+    <h2><span class="h2-no">07</span>实物与接线</h2>
+    <figure>
+      <img src="assets/img/stepper-wiring.png" width="1400" height="910" alt="光控步进电机接线图：ESP32-S2、DRV8825、42 步进电机与光敏模块" loading="lazy">
+      <figcaption><b>图 1</b> 接线总图。12 V 只进 VMOT，S2 与驱动器必须共地</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/stepper-sensor.jpg" width="1200" height="916" alt="光敏电阻模块特写：蓝色电位器用于调整 DO 触发阈值" loading="lazy">
+      <figcaption><b>图 2</b> 光敏模块。蓝色电位器调 DO 阈值，AO 直接进 ADC</figcaption>
+    </figure>
+    <p>
+      电机固定在打印的底座上，挡板直接装在电机轴上；传感器朝外，避免被挡板自己的影子影响。
+      线从底座侧面开槽走进去，合上盖子之后只剩一根电源线露在外面。
+    </p>
+
+    <h2><span class="h2-no">08</span>成果</h2>
+    <p>
+      最终版本能稳定开合，并且换一个环境不用改代码：开机先自己量程，再按比例定阈值。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>结果</th><th>怎么测的</th></tr></thead>
+        <tbody>
+          <tr><td>单次转动</td><td class="mono">800 步 ≈ 1.3 s</td><td>示波器看 STEP 脉冲数</td></tr>
+          <tr><td>重复定位</td><td>肉眼无偏差</td><td>连续开合 20 次，贴标记线对比</td></tr>
+          <tr><td>响应时间</td><td class="mono">&lt; 0.5 s</td><td>遮光到电机启动的时间</td></tr>
+          <tr><td>误触发</td><td>0 次 / 30 分钟</td><td>台灯缓慢调光，观察是否抖动</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      演示流程：正常光照下挡板打开 → 用手遮住传感器 → 挡板转 90° 合上 → 松手 → 转回。
+      连续做三次，位置都停在同一条标记线上。
+    </p>
+
+    <h2><span class="h2-no">09</span>收获</h2>
+    <p>
+      中期最大的收获不是把装置做出来了，而是学会了<strong>先做最小可运行版本</strong>。
+      如果一开始就把所有模块接在一起调，出问题时根本不知道是哪一部分坏了。
+      拆成“电机 → 传感器 → 合起来”三步，每一步都能单独确认，效率反而高。
+    </p>
+    <p>
+      另一个是硬件和软件的成本差。代码写错改一行，硬件接错可能烧一块板子。
+      所以“上电前先量一遍”这条规矩，比任何调试技巧都值钱。
+    </p>
+
+    <h2><span class="h2-no">10</span>独立完成与感受</h2>
+    <p>中期是三人小组，但固件和联调这一块是我独立完成的：把电机、传感器、程序一步步接起来，遇到问题自己查手册、量电压、改阈值。独立完成一个模块和独立做一个项目感受不太一样——你既要对自己的部分负责，也要主动去对齐别人的结构、引脚和电源。做完之后最大的感受是，一个人能写完程序，但一个装置能用，靠的是三个人把接口对齐。</p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="embedded.html"><span class="pager__dir">← 上一周</span><span class="pager__title">06 · 嵌入式计算</span></a>
+      <a class="next" href="pcb.html"><span class="pager__dir">下一周 →</span><span class="pager__title">08 · PCB 设计</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>

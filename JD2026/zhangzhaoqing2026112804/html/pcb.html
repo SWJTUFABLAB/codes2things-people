@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCB 设计 · 学习日志</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back" href="index.html">← 返回首页</a>
+      <span class="topbar-title">板块 08 / 10 · PCB 设计</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="page">
+      <p class="eyebrow">板块 08 / 10</p>
+      <h1>PCB 设计：个人头像电子徽章</h1>
+      <p class="lead">
+        90 分钟的一节课，用嘉立创EDA 标准版做一块<strong>个人头像电子徽章</strong>：
+        45 × 45 mm 的板框、CR2032 供电池、三脚拨动开关控制、两颗 LED 各串一颗 100Ω 电阻。
+        这一页按老师的上课操作单（2026-11-24 版，12 月 1 日修改）来写。
+      </p>
+      <p class="meta">最近更新：2026-12-14 · 平台：嘉立创EDA 标准版 · 来源：老师《个人头像电子徽章 PCB 课·学生上课操作单》</p>
+
+      <section class="card">
+        <h2>一、两条红线（画错就白做）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>红线</th><th>具体要求</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>尺寸</strong></td>
+                <td>头像轮廓外框 <strong>45 × 45 mm</strong>，导入 DXF 时别缩放错</td>
+              </tr>
+              <tr>
+                <td><strong>电阻</strong></td>
+                <td><strong>每颗 LED 单独串一颗 100Ω</strong>，两颗灯不能共用一个电阻</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>为什么每颗 LED 要单独串一颗电阻：</strong>LED 的电流—电压关系很陡，两颗并联共用一颗电阻时，
+          电流会往压降低的那颗跑——两颗亮度不均，还可能把其中一颗烧掉。
+          各串各的 100Ω，两颗灯各自独立限流，谁都不抢谁的电流。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>二、下课时要交的三样东西</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>要交什么</th><th>截图里必须能看出</th><th>文件命名</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>原理图截图</strong></td>
+                <td>电池座、开关、<strong>2 颗 LED</strong>、<strong>2 颗 100Ω 电阻</strong>及完整连线；
+                  能看清位号、参数或封装；<strong>开关空闲脚的处理</strong>（放非连接标志）；
+                  建议缩放后截取整张原理图</td>
+                <td><code>姓名_原理图.png</code></td>
+              </tr>
+              <tr>
+                <td><strong>PCB 截图</strong></td>
+                <td>能看清 <strong>45 × 45 mm 头像板框</strong>、元件布局和已布走线；
+                  飞线全部消失；设计管理器中没有未处理的 DRC 红色错误</td>
+                <td><code>姓名_PCB.png</code></td>
+              </tr>
+              <tr>
+                <td><strong>3D 预览截图</strong></td>
+                <td>建议用<strong>斜 45° 视角</strong>：能看出头像外轮廓、两颗 LED、电阻、开关和电池座；
+                  元件不能互相重叠，也不能伸出板框</td>
+                <td><code>姓名_3D.png</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>交到哪：</strong>飞书文档里的「上课交件表」→「PCB电子徽章课堂提交」视图，
+          <strong>一人一行</strong>，把三张图分别传到对应的附件字段，<strong>不要只粘贴本地文件路径</strong>。
+          若表格字段名称不同，以表格当前字段为准。
+        </div>
+
+        <h3>最低合格线（逐条自查）</h3>
+        <ul class="checklist">
+          <li>板框 45 × 45 mm</li>
+          <li>每颗 LED 单独串联一颗 100Ω，不共用电阻</li>
+          <li>飞线全部消失</li>
+          <li>DRC 无红色错误</li>
+          <li>3D 预览中元件不重叠、不伸出板框</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>三、电路和物料</h2>
+        <p>样例电路（可以复刻，也可以改造）：</p>
+        <pre><code>电池正极 (CR2032)
+   → 三脚拨动开关（只用 COM + 一个侧脚，另一脚悬空）
+   → 分两路：
+        LED（0805 红） + 电阻（100Ω） → 回电池负极
+        LED（0805 红） + 电阻（100Ω） → 回电池负极</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>元件</th><th>数量</th><th>封装</th><th>备注</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CR2032 电池座</td><td>1</td><td>—</td><td>注意正负极和 1 脚方向</td></tr>
+              <tr><td>三脚拨动开关</td><td>1</td><td>—</td><td>COM + 一个侧脚；<strong>第三脚放非连接标志</strong></td></tr>
+              <tr><td>LED（红）</td><td>2</td><td>0805 贴片（或直插）</td><td>贴片就统一 0805；直插就全部改直插</td></tr>
+              <tr><td>100Ω 电阻</td><td>2</td><td>0805 贴片（或直插）</td><td><strong>每颗 LED 一颗，不共用</strong></td></tr>
+              <tr><td>板框</td><td>1</td><td>个人头像轮廓 DXF</td><td>45 × 45 mm，导入后切到<strong>边框层</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>四、跟着走：五步</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>步骤</th><th>时间</th><th>做什么</th><th>完成标准</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>第 1 步</strong><br>打开环境</td>
+                <td>5–15 分钟</td>
+                <td>登录嘉立创标准版 <code>lceda.pro</code> → 新建工程 → 进入原理图画布</td>
+                <td>网页打开、工程建好、能编辑原理图</td>
+              </tr>
+              <tr>
+                <td><strong>第 2 步</strong><br>画原理图</td>
+                <td>15–25 分钟</td>
+                <td>放电池座 ×1、三脚开关 ×1、LED ×2、100Ω ×2；按样例电路连线；
+                  开关未使用的第三脚放「非连接标志」；导线接通的 T 接处确认有节点；打开设计管理器（Ctrl+D）核对</td>
+                <td>元件数 5：电池座 1、开关 1、LED 2、电阻 2；网络正确；无悬空引脚、无单引脚网络、无孤立元件；DRC 通过</td>
+              </tr>
+              <tr>
+                <td><strong>第 3 步</strong><br>转 PCB + 布局布线</td>
+                <td>30–50 分钟</td>
+                <td>先 Ctrl+S 保存，确认联网 →「设计 → 原理图转 PCB」→ 弹窗选 <strong>2 层板、45 × 45</strong> → 核对元件数与 BOM →
+                  导入头像 DXF（看清单位、别缩错）→ 移到<strong>边框层</strong> → 布局布线</td>
+                <td>板框 45 × 45；元件离板框 ≥0.5 mm、走线离板框 ≥2 mm；走线一律 45° 折线、线宽 0.5 mm（约 20 mil）、尽量走顶层；
+                  顶/底层丝印不画在走线层；<strong>飞线全部消失</strong>；DRC 通过</td>
+              </tr>
+              <tr>
+                <td><strong>第 4 步</strong><br>首版 3D 预览</td>
+                <td>50–60 分钟</td>
+                <td>现在就生成 3D 预览</td>
+                <td>看 3D 里元件有没有叠在一起、有没有伸出板框——这是最直观的检查</td>
+              </tr>
+              <tr>
+                <td><strong>第 5 步</strong><br>优化 + 提交</td>
+                <td>60–85 分钟</td>
+                <td>互相帮着改头像轮廓、丝印文字；截三张图并按命名保存；上传到课堂提交表</td>
+                <td>三张截图都能对上第二节的检查点</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>卡住了怎么办（按顺序来，别跳步）</h3>
+        <ol>
+          <li><strong>问 AI</strong>——把报错原文复制给它，说清"我做了什么 / 想要什么 / 实际出现什么 / 它给的方案试了之后怎样"；</li>
+          <li><strong>问邻座</strong>；</li>
+          <li>在飞书文档的代码块里写"卡住了，卡在___"——全班都看得到。</li>
+        </ol>
+
+        <h3>常见卡住现象速查</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>现象</th><th>优先排查</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>转 PCB 后缺元件或提示封装问题</td><td>先保存原理图；检查每个元件是否绑定了 PCB 封装；修复后重新执行「原理图转 PCB」</td></tr>
+              <tr><td>飞线一直不消失</td><td>确认导线真的连到引脚或焊盘<strong>端点</strong>（不是只靠近）；检查网络标签拼写；必要时删掉该段导线重连</td></tr>
+              <tr><td>出现绿叉或悬空引脚提示</td><td>确认不用的引脚已放非连接标志；需要使用的引脚删掉绿叉并接通</td></tr>
+              <tr><td>DXF 导入后尺寸不对</td><td>撤销导入，重选正确的单位/比例；导入后用测量工具确认外框是 45 × 45 mm</td></tr>
+              <tr><td>3D 中元件重叠或伸出板框</td><td>回 PCB 重新布局：先固定板框和接插件，再调 LED、电阻和丝印</td></tr>
+              <tr><td>DRC 报间距或未连接错误</td><td>点 DRC 错误定位；优先处理未连接网络、间距不足、走线/元件离板边太近</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>五、课上一起问过的四个问题</h2>
+        <p>老师不发知识、只发自检题——这些问题都是课上问了、大家一起答出来的，我抄在这里：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>问题</th><th>答案</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0805、0603、0201 是什么意思？</td>
+                <td>贴片元件的<strong>封装尺寸代号</strong>，英制命名，前两位是长、后两位是宽，单位 1/100 英寸。
+                  0805 ≈ 2.0 × 1.25 mm，0603 ≈ 1.6 × 0.8 mm，0201 ≈ 0.6 × 0.3 mm</td>
+              </tr>
+              <tr>
+                <td>引脚上的绿色叉叉是什么？</td>
+                <td><strong>非连接标志</strong>（No-ERC）：告诉 EDA "这个引脚是故意悬空的，别报未连接"。
+                  它不是导线、也不是错误。三脚开关只用 COM + 一个侧脚，另一个侧脚放绿叉就是正确做法</td>
+              </tr>
+              <tr>
+                <td>「网络」是什么？</td>
+                <td>不是 Wi‑Fi。是原理图中<strong>电气上应当连通的一组引脚、导线和同名网络标签</strong>。
+                  EDA 靠网络判断谁和谁导通，并在转 PCB 后生成飞线</td>
+              </tr>
+              <tr>
+                <td>DRC 是干什么的？</td>
+                <td>Design Rule Check，<strong>设计规则检查</strong>：自动筛查线宽、间距、孔径、未连接网络、板边距离等违规。
+                  但"DRC 错误 (0)"不等于一定对，还要人工核对两条红线和 3D 预览</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>六、课后：免费打板</h2>
+        <ol>
+          <li><code>文件 → 导出 → Gerber</code>，同时导出钻孔文件，自动打包的 zip <strong>不要拆开</strong>；</li>
+          <li>打开嘉立创下单助手，把 Gerber zip 拖进去；</li>
+          <li>工艺保持默认：<strong>FR-4 / 1oz 铜 / 绿油白字</strong>；</li>
+          <li>领取<strong>学生免费打样券</strong>，0 元提交；</li>
+          <li>工厂 1–2 天生产 → 快递 3–5 天 → 自己焊元件 → 拨开关，头像亮了。</li>
+        </ol>
+        <div class="note">
+          <strong>和"自己另做一块板"的区别：</strong>课堂任务走的是上面这条免费打板流程（默认绿油白字）；
+          下面附录那块地铁徽章是我自己课后做的创意作品，参数和红线都不一样，两者不要混。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>七、我的执行进度</h2>
+        <div class="placeholder">
+          待补：<strong>三张截图（姓名_原理图.png / 姓名_PCB.png / 姓名_3D.png）</strong>。
+          这一节按老师的操作单整理好了，但我电脑上还没有找到头像徽章的工程和三张截图——
+          拍完/截完丢进 <code>html/images/</code>，我把它们插在这里。
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>要交的东西</th><th>状态</th><th>备注</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>原理图截图</td><td><span class="todo">待补</span></td><td>要有电池座、开关、2 颗 LED、2 颗 100Ω</td></tr>
+              <tr><td>PCB 截图</td><td><span class="todo">待补</span></td><td>45 × 45 板框 + 飞线清零 + DRC 无红错</td></tr>
+              <tr><td>3D 预览截图</td><td><span class="todo">待补</span></td><td>斜 45° 视角，能看出头像轮廓</td></tr>
+              <tr><td>上传到课堂提交表</td><td><span class="todo">待确认</span></td><td>飞书「PCB电子徽章课堂提交」，一人一行</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>附录：我另外做的一块板——城市地铁徽章</h2>
+        <p>
+          这是我自己课后延伸做的<strong>创意作品</strong>（个人任务，不是课堂要交的头像徽章）：
+          84 × 49.85 mm 双面，正面金色地铁路线图（铜箔 + 阻焊开窗重合）、背面 4 个元件。
+          它<strong>不满足课堂的两条红线</strong>（尺寸不是 45 × 45、只有 1 颗 LED 串 1kΩ），所以不能顶替上面的作业。
+        </p>
+        <figure>
+          <img src="images/pcb-concept.png" alt="城市地铁徽章的概念效果图">
+          <figcaption>概念设计图：哑黑板 + 金色线路 + 图例 A/B/C + 年份 2026</figcaption>
+        </figure>
+        <figure>
+          <img src="images/pcb-3d.jpg" alt="嘉立创EDA 3D 预览：黑色板子上的金色地铁路线">
+          <figcaption>嘉立创EDA 3D 预览：板子黑色、焊盘喷镀金色（按此参数打样就是长这样，本次没有下单）</figcaption>
+        </figure>
+        <figure>
+          <img src="images/pcb-layout.jpg" alt="嘉立创EDA 的 PCB 2D 布局截图">
+          <figcaption>2D 布局：红色是底层走线；四个元件都在背面，正面只有图案</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>项目</th><th>参数</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>尺寸</td><td>84 × 49.85 mm，双面</td></tr>
+              <tr><td>板厚 / 铜厚</td><td>1.6 mm / 1 oz</td></tr>
+              <tr><td>阻焊 / 表面</td><td>哑黑 / 沉金</td></tr>
+              <tr><td>元件</td><td>CR2032 电池座、SS12D00 开关、5 mm 红色 LED、1kΩ 电阻</td></tr>
+              <tr><td>状态</td><td>已完成原理图、布局布线、DRC、Gerber 和 BOM；<strong>没有下单打样</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>设计文件：</strong>
+          <a href="files/ditie_gerber.zip">ditie_gerber.zip</a>（Gerber，以后想打样可直接上传）·
+          <a href="files/ditie_bom.csv">ditie_bom.csv</a>（元件清单，含立创料号）
+        </div>
+        <p>
+          这块板学到的一个关键点：<strong>金色不是画上去的，是"铜箔 + 阻焊开窗"两份图案完全重合露出来的</strong>——
+          只铺铜不开窗，板子出来就是纯黑。这和课堂作业里"每颗 LED 各串一颗电阻"一样，
+          都是"漏一步就白做"的那种规则。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>这块板教我的三件事</h2>
+        <ol>
+          <li><strong>先守住红线，再谈好看。</strong>45 × 45 和每颗 LED 各一颗 100Ω，是这道题的及格线，画得再漂亮越过红线也是白做。</li>
+          <li><strong>飞线清零是硬指标。</strong>"看起来连上了"不算，飞线数量必须为 0。</li>
+          <li><strong>DRC 0 也要人工核对。</strong>软件只检查规则；板框对不对、LED 极性、两颗电阻有没有各串一颗，得自己看。</li>
+        </ol>
+      </section>
+
+      <nav class="pager">
+        <a href="midterm.html"><span class="dir">← 上一页</span><span class="name">07 中期创客项目</span></a>
+        <a class="next" href="design.html"><span class="dir">下一页 →</span><span class="name">09 设计思维</span></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    创客课程学习日志 · 张兆卿 · 2026 秋<br>
+    源码托管：<a href="https://gitee.com/zhang-zhaoqing1/abc">gitee.com/zhang-zhaoqing1/abc</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：中期创客项目 · ESP32 智能小车 · HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html">从代码到实物 <span>· HTMLLog</span></a>
+  <nav class="topnav" aria-label="主导航">
+    <a href="index.html">首页</a>
+    <a href="0.html">个人简介</a>
+    <a href="2.html">Git 管理</a>
+    <a href="3.html">3D 设计</a>
+    <a href="7.html">中期项目</a>
+    <a href="8.html">PCB 设计</a>
+  </nav>
+</div></header>
+
+<main class="wrap page">
+  <div class="chapter-nav"><a href="index.html">← 返回首页</a><span>第 7 / 11 章</span></div>
+  <article class="article">
+    <p class="eyebrow">HTMLLog · 中期创客项目</p>
+    <h1>7：中期创客项目</h1>
+    <p class="lede">ESP32 智能小车（OLED 表情屏）：以 ESP32-C3 为主控，TB6612 驱动两路 N20 蜗轮蜗杆电机，0.96 英寸 OLED 显示表情，铜丝手工车架。</p>
+    <ul class="meta">
+      <li><b>日期</b><span>2026 年 11 月 — 12 月（持续补充）</span></li>
+      <li><b>项目名称</b><span>ESP32 智能小车（OLED 表情屏）</span></li>
+      <li><b>项目成员</b><span>贺亮杰</span></li>
+      <li><b>项目介绍</b><span>双路电机驱动 + OLED 表情显示的小车，目标是把结构、电路、供电和程序连成一个可运行的实物。</span></li>
+      <li><b>物料清单</b><span>ESP32-C3 SuperMini、0.96 英寸 OLED、1218-N20 蜗轮蜗杆电机 ×2、TB6612 双路驱动、64T 齿轮、铜丝、拨动开关、锂电池与充放电模块</span></li>
+      <li><b>制作过程</b><span>选型与购置 → 接线图核对 → 铜丝车架与电子件装配 → 通电点亮 → 电机与交互联调（持续）</span></li>
+      <li><b>遇到的问题和解决过程</b><span>待补充；当前已核对共地、供电电压、OLED I2C 与电机控制引脚，详见下方“接线核对与检查清单”</span></li>
+      <li><b>成果演示</b><span>已完成装配并通电点亮 OLED 表情屏；演示视频与运动测试待补充</span></li>
+      <li><b>文件下载</b><span><a href="assets/img/midterm/car_wiring.jpg" download>接线图</a>、<a href="assets/img/midterm/car_build.jpg" download>实物照片</a>、<a href="assets/img/midterm/materials.jpg" download>材料购置截图</a></span></li>
+    </ul>
+
+    <figure>
+      <img src="assets/img/midterm/car_build.jpg" alt="ESP32 智能小车通电后的实物照片">
+      <figcaption>小车实物：铜丝手工车架、白色车轮、ESP32-C3 主控、红色 TB6612 驱动板；OLED 显示两只蓝色眼睛，红色指示灯亮起。</figcaption>
+    </figure>
+
+    <h2>1. 项目目标</h2>
+    <ul class="checklist">
+      <li><b>能移动：</b>左右两路电机独立驱动，实现前进、后退和差速转向；</li>
+      <li><b>有表情：</b>OLED 显示两只眼睛，作为小车状态和“表情”的输出；</li>
+      <li><b>能供电：</b>锂电池 + 充放电模块 + 拨动开关，脱离电脑独立运行；</li>
+      <li><b>结构紧凑：</b>用铜丝手工弯制车架，把主控、驱动、OLED、电机和电源布置在有限空间内；</li>
+      <li><b>可继续扩展：</b>ESP32 保留无线能力，后续可以加入遥控、状态显示或传感器。</li>
+    </ul>
+
+    <h2>2. 物料清单（按购置记录整理）</h2>
+    <table>
+      <tr><th>类别</th><th>物料</th><th>数量</th><th>用途 / 说明</th></tr>
+      <tr><td>主控</td><td>ESP32-C3 SuperMini 开发板</td><td>1</td><td>USB-C；板载 BOOT / RST 按键；3.3V 逻辑</td></tr>
+      <tr><td>显示</td><td>0.96 英寸 OLED，4 针，128 × 64，I2C</td><td>1</td><td>显示两只蓝色眼睛 / 状态</td></tr>
+      <tr><td>电机</td><td>1218-N20 蜗轮蜗杆减速电机</td><td>2</td><td>左右两路驱动</td></tr>
+      <tr><td>传动</td><td>64T 齿轮（购置记录中的 HSP 11184）</td><td>2</td><td>与电机输出配合，实际装配以实物为准</td></tr>
+      <tr><td>驱动</td><td>2 路直流电机驱动模块，双 H 桥，PWM 调速</td><td>1</td><td>即接线图中的红色 TB6612 驱动板</td></tr>
+      <tr><td>结构</td><td>手工铜丝（可编织定型）</td><td>若干</td><td>弯制车架 / 边框</td></tr>
+      <tr><td>电源</td><td>18650 锂电池充放电一体模块 + 锂电池</td><td>1 套</td><td>配合拨动开关给系统供电</td></tr>
+      <tr><td>电源</td><td>14250 充电锂电池（CR2 尺寸）</td><td>—</td><td>材料购置记录中同时购入，最终用途以装配为准</td></tr>
+      <tr><td>开关</td><td>MSK-12D19 1P2T 拨动开关</td><td>1</td><td>电源通断</td></tr>
+      <tr><td>装配</td><td>白色车轮、杜邦线、螺丝 / 扎带等</td><td>若干</td><td>实物照片中可见</td></tr>
+    </table>
+    <p>
+      材料购置记录（淘宝商品列表截图）：
+      <a href="assets/img/midterm/materials.jpg" download>下载 / 查看 materials.jpg</a>。
+      其中 64T 齿轮、14250 锂电池等属于购置清单；具体装在哪个位置，以最终实物为准。
+    </p>
+
+    <h2>3. 接线方案</h2>
+    <figure>
+      <img src="assets/img/midterm/car_wiring.jpg" alt="ESP32-C3、TB6612、OLED、电机和电池的接线图">
+      <figcaption>接线图：OLED 的 SDA / SCL 接 ESP32 的 GPIO8 / GPIO9；TB6612 的 IN1–IN4 接 GPIO3–GPIO0；电机接驱动板两路输出；电池经开关和充放电模块供电。</figcaption>
+    </figure>
+
+    <h3>信号引脚</h3>
+    <table>
+      <tr><th>模块</th><th>模块引脚</th><th>ESP32-C3 引脚</th><th>说明</th></tr>
+      <tr><td>OLED</td><td>GND</td><td>GND</td><td>共地</td></tr>
+      <tr><td>OLED</td><td>VCC</td><td>3V3</td><td>3.3V 供电</td></tr>
+      <tr><td>OLED</td><td>SCL</td><td>GPIO9</td><td>I2C 时钟</td></tr>
+      <tr><td>OLED</td><td>SDA</td><td>GPIO8</td><td>I2C 数据</td></tr>
+      <tr><td>TB6612 驱动</td><td>IN1</td><td>GPIO3</td><td>电机 A 方向 / PWM</td></tr>
+      <tr><td>TB6612 驱动</td><td>IN2</td><td>GPIO2</td><td>电机 A 方向 / PWM</td></tr>
+      <tr><td>TB6612 驱动</td><td>IN3</td><td>GPIO1</td><td>电机 B 方向 / PWM</td></tr>
+      <tr><td>TB6612 驱动</td><td>IN4</td><td>GPIO0</td><td>电机 B 方向 / PWM</td></tr>
+    </table>
+
+    <p>
+      电源部分：锂电池经过充放电模块和拨动开关，给 TB6612 的电机电源端供电；
+      控制逻辑使用 3.3V。ESP32、TB6612、OLED 和电源必须共地，否则 I2C 和电机控制信号会不稳定。
+      电机启动电流较大，调试时要注意电池电压不要被拉低到主控复位。
+    </p>
+
+    <h2>4. 装配过程</h2>
+    <p>
+      结构部分没有用现成底盘，而是用铜丝手工弯制了一个近似立方体的框架。装配顺序大致是：
+    </p>
+    <ol>
+      <li><b>车架：</b>用铜丝弯出底部矩形、两侧立柱和上层横梁，给电机、主控和 OLED 留出安装空间；</li>
+      <li><b>电机与车轮：</b>把两只 N20 蜗轮蜗杆电机固定在车架下部左右两侧，装上白色车轮；</li>
+      <li><b>电子件：</b>ESP32-C3 主控和红色 TB6612 驱动板放在上层，OLED 朝前放置，显示两只蓝色眼睛；</li>
+      <li><b>电源与开关：</b>锂电池和充放电模块布置在车架内，拨动开关放在方便操作的位置；</li>
+      <li><b>连线：</b>按接线图连接电机、驱动、主控、OLED 和电源，确认所有地线连通后再通电；</li>
+      <li><b>通电检查：</b>拨动开关后 OLED 点亮两只蓝色眼睛，红色指示灯亮起，进入下一步联调。</li>
+    </ol>
+
+    <figure>
+      <img src="assets/img/midterm/car_detail.jpg" alt="小车局部特写：OLED 眼睛、电机和铜丝车架">
+      <figcaption>局部特写：OLED 的两只蓝色眼睛、N20 蜗轮蜗杆电机和铜丝车架。照片中红色指示灯处于点亮状态。</figcaption>
+    </figure>
+
+    <h2>5. 控制逻辑</h2>
+    <p>
+      控制上分成两路：一路是 OLED 的 I2C 显示，另一路是 TB6612 的两路电机。
+      电机方向由 IN1/IN2（左路）和 IN3/IN4（右路）的高低电平组合决定，速度可以通过 PWM 调节；
+      两路速度不同就能实现差速转向。OLED 通过 I2C 接收显示数据，当前画面是两只蓝色眼睛。
+    </p>
+    <p>与接线图一致的引脚定义（主控程序与表情动画代码待补充）：</p>
+    <pre><code>// 引脚定义（与接线图一致，最终以程序为准）
+#define OLED_SDA   8
+#define OLED_SCL   9
+#define MOTOR_IN1  3   // TB6612 IN1
+#define MOTOR_IN2  2   // TB6612 IN2
+#define MOTOR_IN3  1   // TB6612 IN3
+#define MOTOR_IN4  0   // TB6612 IN4</code></pre>
+
+    <h2>6. 接线核对与检查清单</h2>
+    <p>当前阶段已核对 / 需要继续验证的点：</p>
+    <ul class="checklist">
+      <li><b>共地：</b>ESP32、TB6612、OLED、电池负极必须连在一起；</li>
+      <li><b>电压：</b>OLED 使用 3.3V；ESP32 逻辑为 3.3V；电机电源按 TB6612 要求接入，避免把高压直接接到逻辑引脚；</li>
+      <li><b>引脚：</b>OLED SDA = GPIO8、SCL = GPIO9；电机 IN1–IN4 = GPIO3、2、1、0；</li>
+      <li><b>电机方向：</b>如果某个轮子反转，先交换该路电机的两根线，或在程序中交换 IN1/IN2（或 IN3/IN4）；</li>
+      <li><b>供电：</b>电机启动时观察主控是否复位、OLED 是否闪烁，必要时给电源增加滤波或分开供电；</li>
+      <li><b>结构：</b>检查车轮转动不蹭线、铜丝车架不短路、开关和电池方便拆装。</li>
+    </ul>
+    <div class="note warn">
+      “遇到的问题和解决过程”目前还没有完整记录。后续会补充实际调试中出现的现象、排查步骤和最终处理办法，
+      避免把检查清单当成已经发生的问题。
+    </div>
+
+    <h2>7. 当前进度与下一步</h2>
+    <table>
+      <tr><th>阶段</th><th>状态</th><th>说明</th></tr>
+      <tr><td>方案与物料</td><td>已完成</td><td>ESP32-C3、OLED、N20 电机、TB6612、64T 齿轮、铜丝、开关、电池与充放电模块已购置</td></tr>
+      <tr><td>接线设计</td><td>已完成</td><td>按接线图核对 OLED 和电机信号引脚</td></tr>
+      <tr><td>结构与装配</td><td>已完成</td><td>铜丝车架、车轮、主控、驱动、OLED、电源已装入小车</td></tr>
+      <tr><td>通电点亮</td><td>已完成</td><td>OLED 显示两只蓝色眼睛，红色指示灯亮起（见实物照片）</td></tr>
+      <tr><td>运动测试</td><td>待补充</td><td>前进、后退、差速转向、调速测试与视频</td></tr>
+      <tr><td>代码与数据</td><td>待补充</td><td>主控程序、引脚定义、表情动画代码和测试记录</td></tr>
+      <tr><td>问题记录</td><td>待补充</td><td>按实际调试过程补充现象、原因和处理办法</td></tr>
+    </table>
+
+    <h2>8. 文件下载</h2>
+    <div class="toolbar">
+      <a class="btn" href="assets/img/midterm/car_wiring.jpg" download>下载接线图</a>
+      <a class="btn ghost" href="assets/img/midterm/car_build.jpg" download>下载实物照片</a>
+      <a class="btn ghost" href="assets/img/midterm/car_detail.jpg" download>下载局部特写</a>
+      <a class="btn ghost" href="assets/img/midterm/materials.jpg" download>下载材料购置截图</a>
+    </div>
+
+    <div class="note">
+      本页面的过程记录基于现有的接线图、实物照片和材料购置记录整理。
+      后续会继续补充：主控代码、运动测试数据、表情动画、演示视频以及真实遇到的问题和解决过程。
+    </div>
+  </article>
+  <nav class="pager"><a href="6.html">← 上一条：6：嵌入式计算</a><a href="8.html">下一条：8：PCB 设计 →</a></nav>
+</main>
+<footer class="site-footer">
+  从代码到实物 · 个人 HTMLLog · 2026 秋
+</footer>
+
+</body>
+</html>

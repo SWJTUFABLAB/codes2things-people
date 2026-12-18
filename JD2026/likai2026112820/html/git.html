@@ -1,0 +1,302 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Git 项目管理 ｜ Likai · HTMLLog</title>
+<meta name="description" content="用 Git 管自己的代码：工作区、暂存区、版本库，以及第一次团队协作的踩坑记录。">
+<meta name="author" content="Likai">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2 · Git 项目管理 ｜ Likai · HTMLLog">
+<meta property="og:description" content="用 Git 管自己的代码：工作区、暂存区、版本库，以及第一次团队协作的踩坑记录。">
+<meta property="og:locale" content="zh_CN">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+/* 在首屏绘制前定好主题，避免闪白 */
+(function () {
+  try {
+    var t = localStorage.getItem('htmllog-theme');
+    if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><div class="progress__bar"></div></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">L</span>
+      <span class="brand__name">Likai <span>· HTMLLog</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html" >首页</a>
+      <a href="index.html#weeks">学习过程</a>
+      <a href="midterm.html" >中期项目</a>
+      <a href="bom.html">物料</a>
+      <a href="issues.html">问题</a>
+      <a class="ext" href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">Gitee</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="切换主题">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 02</span></nav>
+    <h1><span class="num">02</span>Git 项目管理</h1>
+    <div class="article-meta">
+      <span class="tag tag--accent">tool</span>
+      <span>2026 秋 · 第 2 周</span>
+      <span>约 7 分钟</span>
+    </div>
+    <p class="article-summary">
+      第一次认真用版本控制。搞懂了“工作区 → 暂存区 → 版本库 → 远程仓库”这条链，
+      也踩了两个几乎所有人都会踩的坑。这个网站本身就是用这套流程做出来的。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>为什么不用“最终版_v2_真的最终”</h2>
+    <p>
+      我以前管文件的方式是复制粘贴：<code>报告.docx</code>、<code>报告_改.docx</code>、<code>报告_最终.docx</code>、
+      <code>报告_最终_真的.docx</code>。结果是三天之后自己也分不清哪个能交。
+    </p>
+    <p>
+      Git 解决的不是“存文件”，而是<strong>记录每一次变化是什么、为什么改</strong>。
+      它把“当前版本”和“历史”分开：工作目录里永远只有一份文件，历史在 <code>.git</code> 目录里。
+    </p>
+
+    <h2><span class="h2-no">02</span>四个区域</h2>
+    <p>
+      Git 最容易劝退人的地方就是“暂存区”。理解成一条流水线就简单了：改完的文件先放到一个“待提交的篮子”里，
+      确认没问题再一次性打包成一个版本。
+    </p>
+
+    <figure>
+      <svg class="diagram" viewBox="0 0 720 210" role="img" aria-label="Git 四个区域：工作区、暂存区、本地仓库、远程仓库">
+        <defs>
+          <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0l8 4-8 4z" fill="var(--accent)"/>
+          </marker>
+        </defs>
+        <g font-family="ui-monospace, Consolas, monospace" font-size="11" fill="var(--muted)" text-anchor="middle">
+          <text x="176" y="34">git add</text>
+          <text x="352" y="34">git commit</text>
+          <text x="528" y="34">git push</text>
+        </g>
+        <g fill="var(--surface)" stroke="var(--line-strong)">
+          <rect x="8" y="52" width="152" height="80" rx="10"/>
+          <rect x="184" y="52" width="152" height="80" rx="10"/>
+          <rect x="360" y="52" width="152" height="80" rx="10"/>
+          <rect x="536" y="52" width="152" height="80" rx="10"/>
+        </g>
+        <g text-anchor="middle">
+          <text x="84" y="86" font-size="14" fill="var(--ink)">工作区</text>
+          <text x="84" y="108" font-size="11" fill="var(--muted)">改过的文件</text>
+          <text x="260" y="86" font-size="14" fill="var(--ink)">暂存区</text>
+          <text x="260" y="108" font-size="11" fill="var(--muted)">下一次提交的内容</text>
+          <text x="436" y="86" font-size="14" fill="var(--ink)">本地仓库</text>
+          <text x="436" y="108" font-size="11" fill="var(--muted)">一次次的版本</text>
+          <text x="612" y="86" font-size="14" fill="var(--ink)">远程仓库</text>
+          <text x="612" y="108" font-size="11" fill="var(--muted)">Gitee / GitHub</text>
+        </g>
+        <g stroke="var(--accent)" stroke-width="1.6">
+          <path d="M164 92h12" marker-end="url(#arr)"/>
+          <path d="M340 92h12" marker-end="url(#arr)"/>
+          <path d="M516 92h12" marker-end="url(#arr)"/>
+        </g>
+        <g stroke="var(--line-strong)" stroke-dasharray="4 4">
+          <path d="M612 132v34H84v-34"/>
+        </g>
+        <text x="348" y="188" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="var(--muted)" text-anchor="middle">git pull / git clone（往回取）</text>
+      </svg>
+      <figcaption><b>图 1</b> 四个区域与它们之间的三条主干命令</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">03</span>每天用的命令</h2>
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">bash</span></div>
+<pre><code><span class="c"># 第一次：把远程仓库拉到本地</span>
+git clone https://gitee.com/likaiqqqqqq/xxx.git
+cd xxx
+
+<span class="c"># 每天开工前先同步，避免最后撞车</span>
+git pull
+
+<span class="c"># 改完东西，先看清自己改了什么</span>
+git status
+git diff
+
+<span class="c"># 加入暂存区再提交</span>
+git add html/index.html html/git.html
+git commit -m "feat: 补完第 2 周 Git 记录"
+
+<span class="c"># 推到远程</span>
+git push
+
+<span class="c"># 看历史</span>
+git log --oneline --graph</code></pre>
+    </div>
+
+    <h2><span class="h2-no">04</span>踩过的坑</h2>
+    <h3>坑 1：在用户主目录执行 <code>git add .</code></h3>
+    <p>
+      报了一长串 <code>Permission denied</code>，因为主目录里有 AppData、缓存、OneDrive 这些系统目录。
+      教训很直接：<strong>仓库要建在项目文件夹里，不要建在家目录</strong>。
+      真的误操作了，用 <code>git reset</code> 把暂存区清空，不要慌着删文件。
+    </p>
+    <div class="callout callout--warn">
+      <span class="callout__label">注意</span>
+      <p><code>git add .</code> 会把你当前目录下<strong>所有</strong>没被忽略的文件都加进去。提交前一定先 <code>git status</code> 看一眼。</p>
+    </div>
+
+    <h3>坑 2：<code>fatal: pathspec 'main.c' did not match any files</code></h3>
+    <p>
+      文件名是相对于“当前所在目录”的。我当时人在上一级目录，却按子目录里的文件名去 add。
+      解决：<code>pwd</code> 确认位置，或者干脆用文件管理器把路径复制过来。
+    </p>
+
+    <h3>坑 3：把该忽略的东西提交了</h3>
+    <p>
+      编译产物、Keil 的 <code>Objects/</code>、Arduino 的 <code>build/</code>、还有几十兆的视频。
+      仓库一旦大起来，clone 会慢到无法忍受。所以每个项目开头先写 <code>.gitignore</code>：
+    </p>
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">.gitignore</span></div>
+<pre><code><span class="c"># 编译产物</span>
+build/
+Objects/
+*.hex
+*.bin
+*.o
+
+<span class="c"># 系统与编辑器</span>
+.DS_Store
+Thumbs.db
+.vscode/
+
+<span class="c"># 大文件（视频放 B 站，仓库里只放链接）</span>
+*.mp4
+*.mov</code></pre>
+    </div>
+
+    <h2><span class="h2-no">05</span>提交信息怎么写</h2>
+    <p>
+      提交信息是写给三个月后的自己看的。我的规则是：<strong>一句话说清“改了什么”，必要时补一句“为什么”</strong>。
+      前缀用 <code>feat / fix / docs / style</code> 分类，看历史的时候一眼能扫出来。
+    </p>
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">bash</span></div>
+<pre><code><span class="c"># 好</span>
+git commit -m "feat: 第 6 周加入光控步进电机的接线表"
+git commit -m "fix: 修正 PCB 图里 VBUS 与 GND 标反的问题"
+git commit -m "docs: 补上中期项目的物料清单"
+
+<span class="c"># 差（等于没写）</span>
+git commit -m "update"
+git commit -m "改了一下"
+git commit -m "111"</code></pre>
+    </div>
+
+    <h2><span class="h2-no">06</span>团队协作：分支 + Pull Request</h2>
+    <p>
+      多人改同一个仓库时，直接往 <code>master</code> 推是危险的：一个人改坏了，所有人都被卡住。
+      课上的练习流程是“每个人一个分支，改完提 PR，由另一个人 review 后合并”。
+    </p>
+    <ol class="steps">
+      <li><b>建分支</b><span><code>git checkout -b feat/week6</code>，分支名带用途，别用 <code>test</code>。</span></li>
+      <li><b>小步提交</b><span>每完成一个小功能就 commit 一次，不要攒一周。</span></li>
+      <li><b>先同步再推送</b><span><code>git pull --rebase origin master</code>，把冲突在自己机器上解决。</span></li>
+      <li><b>推分支、提 PR</b><span>描述里写清改了什么、怎么验证的、截图。</span></li>
+      <li><b>合并后删分支</b><span>保持仓库干净，<code>git branch -d</code>。</span></li>
+    </ol>
+    <div class="callout">
+      <span class="callout__label">冲突不可怕</span>
+      <p>冲突只是“同一个文件的同一行被两个人改了”。打开文件，删掉 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 这些标记，留下正确的内容，再 <code>git add</code> 一次就解决了。</p>
+    </div>
+
+    <h2><span class="h2-no">07</span>这个网站本身就是产物</h2>
+    <p>
+      按课程要求，日志的入口文件是 <code>html/index.html</code>。整个仓库的结构是这样：
+    </p>
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">tree</span></div>
+<pre><code>codes2things-htmllog/
+├─ html/                 <span class="c"># 发布目录，也是入口所在</span>
+│  ├─ index.html         <span class="c"># 入口页</span>
+│  ├─ about.html … design-thinking.html   <span class="c"># 每周一页</span>
+│  ├─ style.css          <span class="c"># 全站样式（手写，无框架）</span>
+│  ├─ main.js            <span class="c"># 目录、主题、代码复制</span>
+│  └─ assets/            <span class="c"># 图片与封面</span>
+├─ tools/                <span class="c"># 生成脚本与页面片段</span>
+└─ README.md             <span class="c"># 部署说明</span></code></pre>
+    </div>
+    <p>
+      仓库地址：<a href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">gitee.com/likaiqqqqqq</a>。
+      每次写完一周就提交一次，commit 历史按周排下来，正好也是一份工作记录。
+    </p>
+
+    <h2><span class="h2-no">08</span>反思</h2>
+    <p>
+      Git 的命令不多，真正需要练的是习惯：<strong>开工先 pull、提交前先 status、commit message 写人话</strong>。
+      这三条做到，90% 的“代码没了”事故都不会发生。
+    </p>
+    <p>
+      另外我意识到，版本控制对做硬件的人同样重要。PCB 改一版、外壳改一版、固件改一版，
+      如果没有记录，一周之后根本说不清“上次能跑的是哪一版”。
+    </p>
+
+    <h2><span class="h2-no">09</span>独立完成与感受</h2>
+    <p>从克隆仓库、第一次 commit，到处理冲突、提 Pull Request，都是自己一步步敲命令试出来的。中间报错了很多次，每次都要自己读报错信息。独立完成最大的感受是：Git 的命令其实不多，真正要练的是习惯——开工先 pull，提交前先 status，提交信息写清楚。这个网站本身的每次更新也是用这套流程做的，算是把课堂上的东西真的用起来了。</p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="maker.html"><span class="pager__dir">← 上一周</span><span class="pager__title">01 · 什么是创客</span></a>
+      <a class="next" href="3d-design.html"><span class="pager__dir">下一周 →</span><span class="pager__title">03 · 3D 设计</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <strong>Likai · 从代码到实物 · HTMLLog</strong>
+        课程学习日志。每周一页，记录目标、过程、踩过的坑和最后的成品。
+        全站为手写 HTML / CSS / JavaScript，通过 Git 管理，托管在 Gitee。
+      </div>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="bom.html">物料与成本</a>
+        <a href="issues.html">问题日志</a>
+        <a href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+        <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程主页 ↗</a>
+        <a href="https://fab.cba.mit.edu/classes/863.24/people.html" target="_blank" rel="noopener">参考站点 ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Likai · 西南交通大学</span>
+      <span>最后更新 2026-12-18</span>
+      <span>Built with HTML · Git</span>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3：3D 设计 · HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html">从代码到实物 <span>· HTMLLog</span></a>
+  <nav class="topnav" aria-label="主导航">
+    <a href="index.html">首页</a>
+    <a href="0.html">个人简介</a>
+    <a href="2.html">Git 管理</a>
+    <a href="3.html">3D 设计</a>
+    <a href="7.html">中期项目</a>
+    <a href="8.html">PCB 设计</a>
+  </nav>
+</div></header>
+
+<main class="wrap page">
+  <div class="chapter-nav"><a href="index.html">← 返回首页</a><span>第 3 / 11 章</span></div>
+  <article class="article">
+    <p class="eyebrow">HTMLLog · 课程日志</p>
+    <h1>3：3D 设计</h1>
+    <p class="lede">用 Autodesk Fusion 的参数化脚本设计手机支架，从第一版“边充电边用”的固定支架，迭代到可折叠、可 360° 旋转的版本。</p>
+    <ul class="meta">
+      <li><b>日期</b><span>2026 年 11 月 2 日 — 3 日</span></li>
+      <li><b>使用工具</b><span>Autodesk Fusion；参数化脚本 <code>PhoneStand.py</code> / <code>PhoneStandPIP.py</code></span></li>
+      <li><b>设计对象</b><span>桌面手机支架（充电走线 + 折叠旋转）</span></li>
+      <li><b>设计要点</b><span>68° 靠背、底部挡唇、中央走线槽、无支撑打印、插销 + 法兰旋转、钩子 + 方轴折叠</span></li>
+      <li><b>设计过程</b><span>第一版一体式支架 → 发现 FDM 水平贴合面无法直接做整盘旋转 → 第二版拆成底座与支架两件，一次打印后免工具组装</span></li>
+      <li><b>遇到的问题</b><span>大面积水平贴合面会粘连；铰链和旋转结构需要留间隙；折叠厚度受 FDM 结构限制</span></li>
+      <li><b>心得</b><span>建模时同时考虑打印工艺；用参数化脚本改尺寸、重复验证，比手工反复改草图更可靠</span></li>
+      <li><b>图片 / 附件</b><span>下方效果图；STL / F3D / 脚本在 <code>assets/files/3d/</code></span></li>
+    </ul>
+
+    <h2>1. 设计目标</h2>
+    <ul class="checklist">
+      <li><b>托住手机：</b>靠背角度适合看视频，底部挡唇托住手机下沿；</li>
+      <li><b>边充电边用：</b>底部留出走线槽，数据线能直接插到手机底部；</li>
+      <li><b>不挡屏幕和手：</b>支架只接触手机背面和底边，正面和侧边留出空间；</li>
+      <li><b>可打印：</b>用 Bambu Lab A1 / PLA 打印，尽量不依赖支撑；</li>
+      <li><b>可迭代：</b>用 Fusion 脚本把关键尺寸写成参数，修改后重新生成模型和 STL。</li>
+    </ul>
+
+    <h2>2. 第一版：充电手机支架</h2>
+    <p>
+      第一版是一个整体式支架：底座、靠背和两侧加强肋连成一体。核心尺寸如下：
+    </p>
+    <table>
+      <tr><th>项目</th><th>数值</th><th>说明</th></tr>
+      <tr><td>外形尺寸（X × Y × Z）</td><td>100 × 92 × 114.8 mm</td><td>竖放使用，适配 4.7–6.9 英寸手机</td></tr>
+      <tr><td>靠背角度</td><td>68°（相对水平面，后仰 22°）</td><td>看视频、刷脸解锁的角度</td></tr>
+      <tr><td>底板厚度</td><td>6 mm</td><td>底部整板，放置后重心稳</td></tr>
+      <tr><td>靠背 / 后壁 / 侧肋</td><td>5 mm</td><td>内部挖空，用侧肋补刚度</td></tr>
+      <tr><td>挡唇</td><td>高 13 mm、深 5 mm</td><td>托住手机底边</td></tr>
+      <tr><td>充电槽</td><td>宽 18 mm，贯通挡唇与底板前缘</td><td>USB-C / Lightning 线从槽中垂直落下</td></tr>
+      <tr><td>立柱圆角</td><td>R6</td><td>减少尖角，外观更圆润</td></tr>
+    </table>
+
+    <figure>
+      <img src="assets/img/3d/phone_stand_v1.png" alt="第一版充电手机支架渲染图">
+      <figcaption>第一版：一体式充电手机支架（Fusion 渲染图）。</figcaption>
+    </figure>
+
+    <h3>屏幕避让的量化检查</h3>
+    <p>
+      为了确认支架不会挡屏幕，我把 STL 的所有顶点相对“屏幕平面”做前向距离计算，取最大值。
+      结果是支架最靠前的点距屏幕平面约 3.71 mm，也就是说对于厚度大于 3.71 mm 的手机，
+      屏幕前方不存在任何支架结构。挡唇顶面比屏幕底边低 7 mm 以上，底部手势条也能按到。
+      数据保存在 <code>screen_clearance.json</code>。
+    </p>
+
+    <figure>
+      <img src="assets/img/3d/phone_stand_side.png" alt="第一版支架侧视示意图">
+      <figcaption>第一版侧视示意图：靠背、挡唇、手机和屏幕平面的相对位置。</figcaption>
+    </figure>
+
+    <h2>3. 第二版：折叠旋转手机支架</h2>
+    <p>
+      参考款是金属冲压件，靠金属轴和铆钉做转轴。直接把“整块圆盘压在底板上转”搬到 FDM 打印上会失败：
+      两块大面积水平面之间留间隙时，上层材料会下垂并粘在下面，面积一大就掰不开。
+      第二版因此把结构拆成两件，在打印床上并排打印：
+    </p>
+    <ul>
+      <li><b>旋转：</b>支架底部做成 Ø27.4 插销 + Ø34 法兰，底座上开 Ø28 × 4 mm 圆槽；打印完把插销放进槽里，不用螺丝或胶水就能 360° 旋转；</li>
+      <li><b>折叠：</b>背板底部两个 8 mm 宽的钩子钩在 8 × 8 方轴上；打印时用 3 个 1.2 mm 的可掰断定位脚撑住背板，打完掰断即可转动；</li>
+      <li><b>走线：</b>底座前部留 16 mm 走线槽，充电线从手机底部向前弯出；</li>
+      <li><b>配合间隙：</b>径向和铰链间隙统一取 0.4 mm，兼顾打印误差和转动阻尼。</li>
+    </ul>
+
+    <figure>
+      <img src="assets/img/3d/phone_stand_v2.png" alt="第二版折叠旋转手机支架渲染图">
+      <figcaption>第二版：底座与支架两件并排的折叠旋转版（Fusion 渲染图）。</figcaption>
+    </figure>
+
+    <table>
+      <tr><th>项目</th><th>第二版参数</th></tr>
+      <tr><td>底座</td><td>84 × 86 × 6 mm；中央 Ø28 × 4 mm 圆槽；前部 16 mm 走线槽</td></tr>
+      <tr><td>支架 / 背板</td><td>60 × 80 × 3 mm；展开高度约 9.4 cm，折叠厚度约 2.2 cm</td></tr>
+      <tr><td>旋转结构</td><td>Ø27.4 插销 + Ø34 法兰，360° 旋转</td></tr>
+      <tr><td>折叠结构</td><td>钩子 + 8 × 8 方轴；工作角度 68°</td></tr>
+      <tr><td>打印方式</td><td>两件并排、一次打印；免支撑；PLA</td></tr>
+      <tr><td>体积</td><td>两件合计约 70.0 cm³</td></tr>
+    </table>
+
+    <h2>4. 参数化建模</h2>
+    <p>
+      模型不是手工拖出来的，而是由 Fusion 脚本按参数生成。关键尺寸集中在脚本顶部的
+      <code>P</code> 字典里，改完重新运行即可得到新的 <code>.f3d</code>、<code>.step</code>、
+      <code>.stl</code> 和预览图：
+    </p>
+    <pre><code>P = dict(
+    BW=84.0, BD=86.0, BT=6.0, BR=10.0,
+    SOCK_D=28.0, SOCK_Y=55.0, SOCK_DEPTH=4.0,
+    SLOT_W=16.0, SLOT_Y0=18.0, SLOT_Y1=38.0,
+    SPIG_D=27.4, SPIG_H=4.0, FLANGE_D=34.0, FLANGE_H=3.0,
+    PLATE_W=60.0, PLATE_L=80.0, PLATE_T=3.0, ANG=68.0,
+    HOOK_W=22.0, HOOK_D=10.0, HOOK_H=12.0, HOOK_GAP=16.0,
+    CLEAR=0.4, STAND_DX=95.0,
+)</code></pre>
+
+    <div class="toolbar">
+      <a class="btn" href="assets/files/3d/phone_stand_pip.stl" download>下载 STL</a>
+      <a class="btn ghost" href="assets/files/3d/phone_stand_pip.f3d" download>下载 Fusion 模型</a>
+      <a class="btn ghost" href="assets/files/3d/PhoneStandPIP.py" download>下载参数化脚本</a>
+      <a class="btn ghost" href="assets/files/3d/打印说明_折叠旋转版.md" download>下载打印说明</a>
+    </div>
+    <p>
+      打印参数、后处理和已知限制见 <a href="4.html">第 4 章：3D 打印</a>。
+    </p>
+
+    <h2>5. 问题与复盘</h2>
+    <ul>
+      <li><b>为什么不能做成整块圆盘旋转？</b> FDM 打印中，大面积水平贴合面会因为下垂而粘连；竖直面间隙和 45° 斜面才是可靠的分离方式。第二版用插销 + 法兰把旋转配合改成竖直面，避开了这个问题。</li>
+      <li><b>折叠厚度为什么做不到参考图的 2 cm？</b> 参考图是 0.2 mm 钣金加细铆钉；FDM 的铰链由底座、法兰、铰链爪、方轴、背板多层叠加，物理下限在 22 mm 左右，再薄铰链就咬不住。</li>
+      <li><b>如何降低首次打印失败率？</b> 把 <code>PLATE_L</code> 改小到 40 mm 先打印一个“半高样件”，确认铰链和插销松紧后再打全尺寸。</li>
+      <li><b>下一步：</b>收集实际打印后的实物照片、装配过程和松紧度记录，补到第 4 章。</li>
+    </ul>
+
+    <div class="note">
+      当前本页使用的是 Fusion 渲染图和设计数据；实物打印照片、装配照片和实测手感记录会在打印完成后补充。
+    </div>
+  </article>
+  <nav class="pager"><a href="2.html">← 上一条：2：Git 项目管理</a><a href="4.html">下一条：4：3D 打印 →</a></nav>
+</main>
+<footer class="site-footer">
+  从代码到实物 · 个人 HTMLLog · 2026 秋
+</footer>
+
+</body>
+</html>

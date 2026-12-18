@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4：3D 打印 · HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html">从代码到实物 <span>· HTMLLog</span></a>
+  <nav class="topnav" aria-label="主导航">
+    <a href="index.html">首页</a>
+    <a href="0.html">个人简介</a>
+    <a href="2.html">Git 管理</a>
+    <a href="3.html">3D 设计</a>
+    <a href="7.html">中期项目</a>
+    <a href="8.html">PCB 设计</a>
+  </nav>
+</div></header>
+
+<main class="wrap page">
+  <div class="chapter-nav"><a href="index.html">← 返回首页</a><span>第 4 / 11 章</span></div>
+  <article class="article">
+    <p class="eyebrow">HTMLLog · 课程日志</p>
+    <h1>4：3D 打印</h1>
+    <p class="lede">把第 3 章的 Fusion 手机支架导出为 STL，按 Bambu Lab A1 / PLA 的工艺参数准备切片和打印。</p>
+    <ul class="meta">
+      <li><b>日期</b><span>2026 年 11 月 2 日 — 3 日（打印方案整理）</span></li>
+      <li><b>打印设备</b><span>Bambu Lab A1，0.4 mm 喷嘴</span></li>
+      <li><b>材料</b><span>PLA</span></li>
+      <li><b>切片参数</b><span>层高 0.2 mm；3 层墙；15% Gyroid；关闭支撑；第二版开 5 mm Brim</span></li>
+      <li><b>打印过程</b><span>STL 已按打印姿态摆好；两件并排一次打印；打印后掰定位脚、插销入槽、调角度</span></li>
+      <li><b>遇到的问题</b><span>铰链处层高和间隙影响松紧；首次打印建议先打半高样件；大面积水平贴合面会粘连</span></li>
+      <li><b>成品照片</b><span>待补充（当前为 Fusion 渲染图与打印方案）</span></li>
+    </ul>
+
+    <h2>1. 打印对象</h2>
+    <p>
+      打印文件是第二版折叠旋转手机支架：底座和支架两个实体在 STL 中已经按打印姿态并排摆放，
+      导入切片软件后不需要旋转或合并。第一版的一体式支架也做了悬垂面统计和无支撑验证。
+    </p>
+
+    <figure>
+      <img src="assets/img/3d/phone_stand_v2.png" alt="第二版手机支架打印姿态">
+      <figcaption>第二版两件并排的打印姿态：左边是带圆槽的底座，右边是带插销和背板的支架。</figcaption>
+    </figure>
+
+    <h2>2. 切片参数（Bambu Lab A1 / PLA）</h2>
+    <table>
+      <tr><th>参数</th><th>第二版折叠旋转支架</th><th>说明</th></tr>
+      <tr><td>喷嘴 / 层高</td><td>0.4 mm / 0.2 mm</td><td>铰链处不建议用 0.28 mm 以上层高</td></tr>
+      <tr><td>墙数</td><td>3 层</td><td>PLA 结构件，3 层墙足够</td></tr>
+      <tr><td>填充</td><td>15% Gyroid</td><td>承重与省时平衡</td></tr>
+      <tr><td>支撑</td><td>关闭</td><td>模型已做自支撑设计</td></tr>
+      <tr><td>Brim</td><td>开 5 mm</td><td>支架件底面接触面积小，加 Brim 更稳</td></tr>
+      <tr><td>摆放</td><td>导入即用，不要旋转 / 合并</td><td>STL 已按打印姿态导出</td></tr>
+      <tr><td>喷嘴 / 热床温度</td><td>210–220 ℃ / 55–60 ℃</td><td>PLA 常规范围</td></tr>
+    </table>
+
+    <h2>3. 为什么可以不打支撑</h2>
+    <p>
+      第一版支架做了逐面统计：除贴床底面外，朝下表面中 0°–30° 和 30°–45° 的面积都是 0 cm²；
+      最陡的朝下表面约 66.5°，远优于 45° 的自支撑门槛。第二版的旋转和折叠结构也尽量避免大面积水平贴合面：
+      配合面要么是竖直面（径向间隙 0.4 mm），要么是 45° 斜面。
+    </p>
+    <table>
+      <tr><th>朝下表面倾角（相对水平面）</th><th>面积（第一版）</th><th>结论</th></tr>
+      <tr><td>0°–30°</td><td>0 cm²</td><td>不需要支撑</td></tr>
+      <tr><td>30°–45°</td><td>0 cm²</td><td>不需要支撑</td></tr>
+      <tr><td>45°–60°</td><td>0 cm²</td><td>自支撑</td></tr>
+      <tr><td>60°–90°</td><td>199.97 cm²</td><td>自支撑</td></tr>
+    </table>
+
+    <h2>4. 打印后处理</h2>
+    <ol>
+      <li><b>掰定位脚：</b>背板后面有 3 个 1.2 mm 的小方脚，掰断后背板就能绕方轴转动。第一次会“咔”一下脱开，属于正常现象。</li>
+      <li><b>放上支架：</b>把支架底部的 Ø27.4 插销对准底座 Ø28 圆槽，放进去即可 360° 旋转，不需要螺丝、胶水或工具。</li>
+      <li><b>调角度：</b>背板绕方轴转到 68° 是工作位置；不用时压平收纳。</li>
+      <li><b>走线：</b>充电线从手机底部出来，向前弯约 8 mm，从底座前部 16 mm 走线槽穿到桌面。</li>
+    </ol>
+
+    <h2>5. 耗材与时间估算</h2>
+    <table>
+      <tr><th>版本</th><th>体积 / 估算耗材</th><th>预计时间</th></tr>
+      <tr><td>第一版一体式支架</td><td>实心体积 182.6 cm³；按 3 墙 + 15% 填充折算约 130–145 g PLA</td><td>0.2 mm 层高约 6–8 小时</td></tr>
+      <tr><td>第二版折叠旋转支架</td><td>两件合计约 70.0 cm³；约 65–75 g PLA</td><td>0.2 mm 层高约 3–4 小时</td></tr>
+    </table>
+
+    <h2>6. 问题与检查清单</h2>
+    <ul>
+      <li><b>铰链松紧：</b>0.4 mm 间隙是设计值。实际打印偏紧时，第一次掰定位脚稍微用力；偏松时在方轴上缠一圈电工胶带增加阻尼。</li>
+      <li><b>先打样：</b>把 <code>PLATE_L</code> 改小到 40 mm，先打一个半高样件确认铰链和插销配合，再打全尺寸。</li>
+      <li><b>表面防滑：</b>裸机玻璃背板较滑，可以在挡唇顶面和靠背斜面各贴一条 1 mm 硅胶防滑条。</li>
+      <li><b>打印前：</b>确认 STL 两件是分开的实体、没有合并；确认 Brim 只加在需要的位置；确认支撑已关闭。</li>
+      <li><b>记录：</b>打印完成后补充实际照片、用时、耗材重量、首层照片和配合手感。</li>
+    </ul>
+
+    <div class="toolbar">
+      <a class="btn" href="assets/files/3d/phone_stand_pip.stl" download>下载打印 STL</a>
+      <a class="btn ghost" href="assets/files/3d/打印说明_折叠旋转版.md" download>下载完整打印说明</a>
+    </div>
+
+    <div class="note warn">
+      当前页面记录的是打印方案和设计验证；实物打印照片、切片截图和实测数据尚未收集，待实际打印后补充。
+    </div>
+  </article>
+  <nav class="pager"><a href="3.html">← 上一条：3：3D 设计</a><a href="5.html">下一条：5：电子焊接 →</a></nav>
+</main>
+<footer class="site-footer">
+  从代码到实物 · 个人 HTMLLog · 2026 秋
+</footer>
+
+</body>
+</html>

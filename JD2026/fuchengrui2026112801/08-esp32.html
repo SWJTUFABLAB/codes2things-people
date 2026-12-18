@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ESP32 入门 · 付城瑞的个人日志</title>
+<meta name="description" content="从 Nano 换到 ESP32：开发环境、引脚限制，把风扇搬上网页｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="07-midterm-project.html">← 07 · 中期创客项目</a><a rel="next" href="09-learn-embedded.html">09 · 学习嵌入式 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 08 节 · 共 14 节</p>
+  <h1>ESP32 入门</h1>
+  <p class="meta"><span>日期 <time datetime="2026-11-10">2026-11-10</time></span><span>用时 <em>4</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>为什么换 ESP32</h2>
+<p>中期的光控风扇用的是 Arduino Nano，跑得挺好，但有一个硬伤：<strong>没有无线</strong>。期末项目想加一个「手机上看曲线」的功能，Nano 得外挂 WiFi 模块，引脚又不够了。</p>
+<p>实验室正好有一批 ESP32 开发板，就拿一片来试。它比 Nano 贵不了几块钱，但无线、双核、内存都大一个量级：</p>
+<div class="tw"><table><caption>表 8-1　Nano 与 ESP32 的对比（按我关心的项排）</caption><thead><tr><th>项目</th><th>Arduino Nano（ATmega328P）</th><th>ESP32（ESP32-WROOM-32）</th><th>结论</th></tr></thead><tbody><tr><td data-label="项目">主频</td><td data-label="Arduino Nano（ATmega328P）">16 MHz 单核</td><td data-label="ESP32（ESP32-WROOM-32）">240 MHz 双核</td><td data-label="结论">ESP32 快一个量级</td></tr><tr><td data-label="项目">内存</td><td data-label="Arduino Nano（ATmega328P）">2 KB SRAM / 32 KB Flash</td><td data-label="ESP32（ESP32-WROOM-32）">520 KB SRAM / 4 MB Flash</td><td data-label="结论">跑网页够用</td></tr><tr><td data-label="项目">ADC</td><td data-label="Arduino Nano（ATmega328P）">10 bit，6 通道</td><td data-label="ESP32（ESP32-WROOM-32）">12 bit，18 通道（ADC2 与 WiFi 冲突）</td><td data-label="结论">精度更高，但要看脚</td></tr><tr><td data-label="项目">PWM</td><td data-label="Arduino Nano（ATmega328P）">默认 490 Hz / 980 Hz</td><td data-label="ESP32（ESP32-WROOM-32）">LEDC 16 通道，可设 12 bit</td><td data-label="结论">风扇调速更细</td></tr><tr><td data-label="项目">无线</td><td data-label="Arduino Nano（ATmega328P）">无</td><td data-label="ESP32（ESP32-WROOM-32）">WiFi 802.11 b/g/n + 蓝牙</td><td data-label="结论">这次就是为它换的</td></tr><tr><td data-label="项目">价格</td><td data-label="Arduino Nano（ATmega328P）">约 12 元</td><td data-label="ESP32（ESP32-WROOM-32）">约 15 元</td><td data-label="结论">差 3 块</td></tr></tbody></table></div>
+<p>选它不是为了参数好看，而是为了<strong>少接一个模块</strong>：引脚、代码、外壳的复杂度都能一起降。</p>
+</section>
+<section>
+<h2>开发环境</h2>
+<p>用 Arduino IDE 2.x。默认没有 ESP32 支持，要先在「开发板管理器」里加一个索引地址，再装 <code>esp32 by Espressif Systems</code>：</p>
+<pre><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></pre>
+<p>装好后开发板选 <strong>ESP32 Dev Module</strong>，端口选 COM 口。两个小坑：USB 线必须是<strong>带数据的</strong>（很多线只能充电）；如果上传时卡在 <code>Connecting...</code>，按住板上的 <strong>BOOT</strong> 键再点上传。</p>
+</section>
+<section>
+<h2>引脚与限制</h2>
+<p>ESP32 的引脚比 Nano 复杂得多，下面这张表是我实际踩到、或者提前避开的限制：</p>
+<div class="tw"><table><caption>表 8-2　ESP32 的五个「别乱接」</caption><thead><tr><th>限制</th><th>说明</th><th>我的处理</th></tr></thead><tbody><tr><td data-label="限制">GPIO34–39</td><td data-label="说明">只能输入，没有内部上拉</td><td data-label="我的处理">光敏接 GPIO36（ADC1_CH0）</td></tr><tr><td data-label="限制">ADC2</td><td data-label="说明">开了 WiFi 之后不能再用</td><td data-label="我的处理">所有模拟输入都放 ADC1（GPIO32–39）</td></tr><tr><td data-label="限制">Strapping 引脚</td><td data-label="说明">GPIO0 / 2 / 12 / 15 上电电平决定启动模式</td><td data-label="我的处理">照明、风扇这些全避开</td></tr><tr><td data-label="限制">逻辑电平</td><td data-label="说明">3.3 V，不耐 5 V</td><td data-label="我的处理">OLED 用 3.3 V 供电，I²C 上拉到 3.3 V</td></tr><tr><td data-label="限制">默认 I²C</td><td data-label="说明">SDA = GPIO21，SCL = GPIO22</td><td data-label="我的处理">沿用默认，少改代码</td></tr></tbody></table></div>
+<p>最坑的是 ADC2：程序里一开 WiFi，模拟读数就开始乱跳，查了半天才发现引脚在 ADC2 上——手册里写着，只是我当时没看。</p>
+</section>
+<section>
+<h2>第一个联网实验：把风扇搬上网页</h2>
+<p>不依赖实验室路由器，直接让 ESP32 开热点（AP 模式），手机连上去访问 <code>192.168.4.1</code> 看照度和占空比：</p>
+<pre><code class="language-cpp">#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+
+const char* AP_NAME = "Fan-Lux";
+WebServer server(80);
+
+void handleRoot() {
+  float lux  = readLux();
+  int   duty = dutyForLux(lux);
+  String html = "&lt;html&gt;&lt;meta charset=utf-8&gt;";
+  html += "&lt;h2&gt;光控风扇&lt;/h2&gt;";
+  html += "&lt;p&gt;照度 " + String(lux, 1) + " lux&lt;/p&gt;";
+  html += "&lt;p&gt;占空比 " + String(duty) + " %&lt;/p&gt;";
+  html += "&lt;/html&gt;";
+  server.send(200, "text/html", html);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.softAP(AP_NAME);          // 热点，默认 192.168.4.1
+  server.on("/", handleRoot);
+  server.begin();
+}
+void loop() { server.handleClient(); }</code></pre>
+<p>实测手机连上热点后打开页面约 2 秒，页面本身 1.5 KB；刷新一次能拿到新的照度值。ESP32 的内存占用大约 38 KB，留给后面加曲线绘制还有很大余量。</p>
+</section>
+<section>
+<h2>踩坑</h2>
+<div class="tw"><table><thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead><tbody><tr><td data-label="现象">上传一直卡在 Connecting...</td><td data-label="原因">没进下载模式</td><td data-label="解决">按住 BOOT 再点上传，或拔插一次</td></tr><tr><td data-label="现象">WiFi 一开，ADC 读数就乱</td><td data-label="原因">模拟脚在 ADC2 上</td><td data-label="解决">换到 ADC1（GPIO32–39）</td></tr><tr><td data-label="现象">上电直接进下载模式</td><td data-label="原因">GPIO0 被外设拉低/拉高</td><td data-label="解决">换脚，Strapping 引脚留空</td></tr><tr><td data-label="现象">OLED 花屏</td><td data-label="原因">I²C 上拉到 5 V，超过 3.3 V</td><td data-label="解决">上拉改到 3.3 V</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>小结</h2>
+<p>这一节之后我的判断变了：<strong>选平台不是选参数，是选「少一个模块」</strong>。ESP32 多出来的无线能力，直接省掉了一个外挂模块、一堆线和一段调试时间。</p>
+<p>代价是引脚限制变多、需要看手册——下一篇「学习嵌入式」记的就是这段时间的学习方法和路线。</p>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="07-midterm-project.html">← 07 · 中期创客项目</a><a rel="next" href="09-learn-embedded.html">09 · 学习嵌入式 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>学习嵌入式 · 付城瑞的个人日志</title>
+<meta name="description" content="这段时间的学习路线、用的资料、踩过的弯路｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="08-esp32.html">← 08 · ESP32 入门</a><a rel="next" href="10-pcb-design.html">10 · PCB 设计 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 09 节 · 共 14 节</p>
+  <h1>学习嵌入式</h1>
+  <p class="meta"><span>日期 <time datetime="2026-11-17">2026-11-17</time></span><span>用时 <em>5</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>我理解的嵌入式</h2>
+<p>上了几周课以后，我对嵌入式的理解从「单片机编程」扩大成了：<strong>在资源受限、实时性有要求的硬件上，让软件和电路一起稳定工作</strong>。</p>
+<p>它和写普通程序最大的差别有三点：<strong>没有操作系统兜底</strong>（崩溃就是板子不亮）、<strong>时间也是资源</strong>（一个延时 5 ms 可能毁掉整个控制环）、<strong>硬件是变量</strong>（同一份代码换个板子、换个上拉电阻就不一样）。</p>
+</section>
+<section>
+<h2>学习路线</h2>
+<div class="tw"><table><caption>表 9-1　我给自己排的学习路线（不是课程要求）</caption><thead><tr><th>阶段</th><th>内容</th><th>我用来练手的东西</th><th>状态</th></tr></thead><tbody><tr><td data-label="阶段">① 裸机基础</td><td data-label="内容">GPIO、时钟、中断、看门狗</td><td data-label="我用来练手的东西">ESP32 点灯 + 按键中断</td><td data-label="状态">完成</td></tr><tr><td data-label="阶段">② 外设</td><td data-label="内容">ADC、PWM、UART、I²C、SPI</td><td data-label="我用来练手的东西">光敏、OLED、串口打印</td><td data-label="状态">完成</td></tr><tr><td data-label="阶段">③ 实时系统</td><td data-label="内容">FreeRTOS 任务、队列、信号量</td><td data-label="我用来练手的东西">两个任务：采样 + 刷新屏幕</td><td data-label="状态">进行中</td></tr><tr><td data-label="阶段">④ 通信</td><td data-label="内容">WiFi / 蓝牙 / MQTT</td><td data-label="我用来练手的东西">网页看照度、调风扇</td><td data-label="状态">完成</td></tr><tr><td data-label="阶段">⑤ 工程</td><td data-label="内容">电源、电平、EMC、测试</td><td data-label="我用来练手的东西">PCB 上电调试、限流保护</td><td data-label="状态">部分完成</td></tr></tbody></table></div>
+<p>顺序很重要：<strong>先裸机，再外设，最后才上 RTOS</strong>。我先看了两天 FreeRTOS 文档，越看越糊涂，回头把 GPIO 和定时器搞明白再回去，很多概念一下就通了。</p>
+</section>
+<section>
+<h2>用的资料和方法</h2>
+<ul><li><strong>先看数据手册</strong>：ESP32 的技术参考手册里有引脚复用表，ADC2 和 WiFi 冲突这种坑，表里写得清清楚楚。</li><li><strong>官方例程先跑通再改</strong>：不复制网上的「整合版」代码，先用 IDE 自带的例子，能跑之后再一行行加自己的东西。</li><li><strong>一个外设一个最小程序</strong>：每加一个模块（OLED、光敏、风扇）都单独写 20 行验证，不和主程序搅在一起。</li><li><strong>用仪器看时序</strong>：PWM 频率、I²C 波形用逻辑分析仪看，不靠「感觉应该对」。</li><li><strong>记参数</strong>：每个器件、每根线的实测值和现象都记在本站，下次不用重新试。</li></ul>
+<p>这五条里最有用的是<strong>「一个外设一个最小程序」</strong>。它让我每次只面对一个变量，出问题时能立刻定位是哪一部分。</p>
+</section>
+<section>
+<h2>每周投入</h2>
+<div class="tw"><table><caption>表 9-2　课外的投入记录</caption><thead><tr><th>周次</th><th>内容</th><th>时长</th><th>产出</th></tr></thead><tbody><tr><td data-label="周次">W1</td><td data-label="内容">点灯、按键中断、串口</td><td data-label="时长">3 h</td><td data-label="产出">能读出按键状态</td></tr><tr><td data-label="周次">W2</td><td data-label="内容">ADC 读光敏、OLED 显示</td><td data-label="时长">5 h</td><td data-label="产出">屏幕显示 lux</td></tr><tr><td data-label="周次">W3</td><td data-label="内容">PWM 驱动风扇、死区</td><td data-label="时长">4 h</td><td data-label="产出">照度控制转速</td></tr><tr><td data-label="周次">W4</td><td data-label="内容">TCP/网页服务</td><td data-label="时长">4 h</td><td data-label="产出">手机能看数值</td></tr><tr><td data-label="周次">W5</td><td data-label="内容">FreeRTOS 任务拆分</td><td data-label="时长">6 h</td><td data-label="产出">采样与显示解耦（进行中）</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>踩过的三个弯路</h2>
+<ol><li><strong>只看视频不动手。</strong>看别人点灯觉得「这有什么难的」，自己一上手发现连端口都选不对。后来改成「看 10 分钟，写 30 分钟」。</li><li><strong>一上来就 RTOS。</strong>任务调度都没跑明白就写多任务，结果串口输出全乱，反而怀疑是硬件坏了。</li><li><strong>不看手册只查例程。</strong>网上的例程用的是旧版本 API，编译报一堆警告；回官方文档一看，函数名早就换了。</li></ol>
+</section>
+<section>
+<h2>下一步</h2>
+<p>把 FreeRTOS 的两个任务跑稳（采样 50 Hz、显示 5 Hz），然后用期末的 I–V 曲线仪练手：<strong>采集、计算、显示分成三个任务</strong>，用队列传数据。</p>
+<p>再往后的计划是学 SPI 和 DMA（接 SD 卡存数据），以及把整机的功耗测一遍——这两块是接下来做「便携」必须会的。</p>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="08-esp32.html">← 08 · ESP32 入门</a><a rel="next" href="10-pcb-design.html">10 · PCB 设计 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

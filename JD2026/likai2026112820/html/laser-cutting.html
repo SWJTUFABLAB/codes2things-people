@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 · 激光切割 ｜ Likai · HTMLLog</title>
+<meta name="description" content="矢量图、DXF 导出、切割参数与 45×45 mm 徽章的拼装记录。">
+<meta name="author" content="Likai">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="9 · 激光切割 ｜ Likai · HTMLLog">
+<meta property="og:description" content="矢量图、DXF 导出、切割参数与 45×45 mm 徽章的拼装记录。">
+<meta property="og:locale" content="zh_CN">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+/* 在首屏绘制前定好主题，避免闪白 */
+(function () {
+  try {
+    var t = localStorage.getItem('htmllog-theme');
+    if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><div class="progress__bar"></div></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">L</span>
+      <span class="brand__name">Likai <span>· HTMLLog</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html" >首页</a>
+      <a href="index.html#weeks">学习过程</a>
+      <a href="midterm.html" >中期项目</a>
+      <a href="bom.html">物料</a>
+      <a href="issues.html">问题</a>
+      <a class="ext" href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">Gitee</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="切换主题">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 09</span></nav>
+    <h1><span class="num">09</span>激光切割</h1>
+    <div class="article-meta">
+      <span class="tag tag--accent">fab</span>
+      <span>2026 秋 · 第 9 周</span>
+      <span>约 7 分钟</span>
+    </div>
+    <p class="article-summary">
+      把一张喜欢的插画做成 45 × 45 mm 的拼色徽章：先矢量化成 12 个色层，再逐层切割不同颜色的亚克力，最后像拼图一样装起来。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>从位图到矢量</h2>
+    <p>
+      激光切割机只认矢量线，所以第一步是把位图“翻译”成闭合轮廓。
+      直接自动描边（trace）会得到几百个碎小路径，切割出来边缘毛糙，而且颜色层会互相穿插。
+    </p>
+    <p>
+      我用的方法是<strong>按颜色分层</strong>：把图缩到 16 色，每一种颜色单独提取成一个图层，再把每层的轮廓简化、
+      去噪、闭合。最终得到 12 个色层，每层都是独立可切的封闭图形。
+    </p>
+    <figure>
+      <img src="assets/img/laser-45.png" width="450" height="450" alt="45 × 45 毫米拼色卡通人物矢量图预览" loading="lazy">
+      <figcaption><b>图 1</b> 45 × 45 mm 版本。12 个颜色图层，每层含闭合轮廓与填充</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">02</span>尺寸与单位</h2>
+    <p>
+      激光切割最常见的翻车点是单位：CAD 里是毫米，机器按毫米走；但 DXF 本身不存单位，
+      有些软件会默认按英寸解释，结果 45 mm 变成 45 英寸。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>参数</th><th>值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>成品尺寸</td><td class="mono">45.00 × 45.00 mm</td><td>外框正好 45 mm 正方形</td></tr>
+          <tr><td>坐标原点</td><td class="mono">(0, 0) 左下角</td><td>范围 0–45 mm</td></tr>
+          <tr><td>图层数</td><td class="mono">12</td><td>每层一个颜色</td></tr>
+          <tr><td>预览比例</td><td class="mono">12 px / mm</td><td>540 × 540 位图</td></tr>
+          <tr><td>缩放来源</td><td class="mono">80 mm 版本 → 45 mm</td><td>纵向约 1.4% 微调</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      导回软件后第一件事是<strong>量外框</strong>：选中整个图形看尺寸是不是 45.00。不是就先缩放，不要急着切。
+    </p>
+
+    <h2><span class="h2-no">03</span>分层与套色</h2>
+    <p>
+      拼色亚克力的做法是：每一层用一种颜色的板材单独切出来，最后按顺序叠进一个底框里。
+      所以零件之间要留<strong>装配间隙</strong>，否则热胀冷缩或者切割锥度会让它塞不进去。
+    </p>
+    <ul class="checklist">
+      <li>每种颜色单独放一张板，切完立刻贴标签（否则 12 种颜色放一起就分不清了）</li>
+      <li>同一层内的相邻色块留 0.1–0.15 mm 缝隙，避免边缘烧结粘连</li>
+      <li>底框比图形外轮廓大 0.2 mm，方便整体嵌入</li>
+      <li>小块容易吹飞，切之前用美纹纸把板材固定在蜂窝板上</li>
+    </ul>
+
+    <h2><span class="h2-no">04</span>切割参数</h2>
+    <p>
+      参数跟机器功率、镜片状态、板材颜色都有关系，下表只是我们那台机器切 3 mm 亚克力的起点，<strong>正式切之前一定要先在边角试切</strong>。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>材料</th><th>厚度</th><th>功率</th><th>速度</th><th>遍数</th></tr></thead>
+        <tbody>
+          <tr><td>亚克力（切透）</td><td class="mono">3 mm</td><td class="mono">65%</td><td class="mono">12 mm/s</td><td class="mono">1–2</td></tr>
+          <tr><td>亚克力（雕刻）</td><td class="mono">3 mm</td><td class="mono">25%</td><td class="mono">120 mm/s</td><td class="mono">1</td></tr>
+          <tr><td>椴木层板（切透）</td><td class="mono">3 mm</td><td class="mono">80%</td><td class="mono">10 mm/s</td><td class="mono">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <span class="callout__label">调焦</span>
+      <p>焦距不对，切缝会变宽、边缘发黄。用厂家配的焦距尺，或者切一条线看断面是否垂直。</p>
+    </div>
+
+    <h2><span class="h2-no">05</span>拼装</h2>
+    <p>
+      拼装顺序从最深的一层开始，一层一层往上叠。用少量亚克力专用胶（或 UV 胶）点在色块背面，
+      不要涂满——胶水溢出会渗到正面，很难清理。
+    </p>
+    <p>
+      最后压上透明面板，静置半小时。成品是一枚 45 mm 见方的小徽章，可以贴在电脑、水杯或者钥匙扣上。
+    </p>
+
+    <h2><span class="h2-no">06</span>反思</h2>
+    <p>
+      激光切割的“设计”和“制造”离得特别近：图纸上差 0.1 mm，成品上就是塞不进去。
+      这一周让我第一次认真对待“间隙”这个概念——它不是余量，是设计的一部分。
+    </p>
+    <p>
+      另外，分色这件事很像写代码里的“关注点分离”。把一张复杂的图拆成 12 个独立的层之后，
+      每一层都变得可以单独修改、单独重切，这比整张图一起改容易得多。
+    </p>
+
+    <h2><span class="h2-no">07</span>独立完成与感受</h2>
+    <p>从位图描边、按颜色分层，到缩放、检查尺寸，再到切割和拼装，整个过程是自己完成的。12 个色层要一层层切、一层层贴标签，装的时候还要对颜色。独立完成让我对“间隙”有了很具体的认识：图纸上差 0.1 mm，成品上就是塞不进去。耐心和顺序，比机器参数更容易被忽略。</p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="pcb.html"><span class="pager__dir">← 上一周</span><span class="pager__title">08 · PCB 设计</span></a>
+      <a class="next" href="design-thinking.html"><span class="pager__dir">下一周 →</span><span class="pager__title">10 · 设计思维</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <strong>Likai · 从代码到实物 · HTMLLog</strong>
+        课程学习日志。每周一页，记录目标、过程、踩过的坑和最后的成品。
+        全站为手写 HTML / CSS / JavaScript，通过 Git 管理，托管在 Gitee。
+      </div>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="bom.html">物料与成本</a>
+        <a href="issues.html">问题日志</a>
+        <a href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+        <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程主页 ↗</a>
+        <a href="https://fab.cba.mit.edu/classes/863.24/people.html" target="_blank" rel="noopener">参考站点 ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Likai · 西南交通大学</span>
+      <span>最后更新 2026-12-18</span>
+      <span>Built with HTML · Git</span>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

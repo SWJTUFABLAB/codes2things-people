@@ -1,0 +1,523 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中期创客项目 · 学习日志</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back" href="index.html">← 返回首页</a>
+      <span class="topbar-title">板块 07 / 10 · 中期创客项目</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="page">
+      <p class="eyebrow">板块 07 / 10</p>
+      <h1>中期创客项目：向日葵追光装置</h1>
+      <p class="lead">
+        一朵会自己找太阳的向日葵：花头里装一个 5516 光敏模块，由 SG90 舵机带着左右扫描，
+        停在光最强的地方；被遮挡或太阳移走了会自己重找，天黑自动回正待机。
+        外壳是 5 个 FDM 打印件，固件是 ESP32-S2 Mini 上的一段状态机。
+      </p>
+      <p class="meta">最近更新：2026-12-13 · 工程文件：<code>sunflower-tracker</code></p>
+
+      <figure>
+        <img src="images/midterm-preview.png" alt="向日葵追光装置的装配预览渲染图：黄色花瓣花头、白色花杆、方形底座">
+        <figcaption>装配预览：花头（17 片花瓣 + 花心穹顶）／花杆／联轴件／底座，由参数化脚本生成 STL 后渲染</figcaption>
+      </figure>
+
+      <section class="card">
+        <h2>一、团队：两个人 + 一个 AI</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>团队成员</caption>
+            <thead>
+              <tr><th>成员</th><th>身份</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>张兆卿</strong></td><td>团队成员</td></tr>
+              <tr><td><strong>张长瑞</strong></td><td>团队成员</td></tr>
+              <tr><td>AI</td><td>参与商量、起草代码与建模脚本，不碰实物</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>我和张长瑞的分工是同等的，没有谁主导。</strong>
+          这件事从头到尾都是两个人一起干的：
+        </p>
+        <ul>
+          <li><strong>一起定方案</strong>——包括"单光敏扫描"还是"双光敏差分"这种决定；</li>
+          <li><strong>一起改结构</strong>——尺寸、装配关系、免支撑的摆放方向；</li>
+          <li><strong>一起打印、接线、装配、烧录</strong>——有人打印的时候另一个人接线，反着来也一样；</li>
+          <li><strong>一起调固件参数、一起排障</strong>——谁看到现象谁就上手量电压、拆件、换件；</li>
+          <li><strong>一起写文档</strong>——数据、照片、事故经过，两个人各自提供了一部分。</li>
+        </ul>
+        <p>
+          <strong>AI 在这里的角色是"一起商量"的那一方：</strong>
+          帮我们把想法写成需求清单、列出两种方案的成本对比、起草状态机框架和参数化建模脚本。
+          但代码和模型都要在实物上跑过才算成立——老师第一次课的 PPT 里写的是
+          "<strong>无 AI 使用限制</strong>"，所以我们把 AI 参与的部分也写出来，不藏。
+        </p>
+        <div class="note">
+          <strong>唯一"分开"的部分是那两次事故，一人一次，谁干的记在谁头上：</strong>
+          <ul style="margin:.5em 0 0;">
+            <li>升降压模块正负极接反、电解电容炸开 —— <strong>张兆卿</strong>弄的</li>
+            <li>ESP32 芯片被击穿 —— <strong>张长瑞</strong>烧穿的</li>
+          </ul>
+          加起来报废了一个升降压模块和一块开发板。这不是丢人的事，
+          是这个项目里唯一"AI 绝对替不了"的部分。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>二、创意：为什么是"追光"，为什么只有一个光敏</h2>
+        <p>
+          追光这件事本质是<strong>让装置自己找到最亮的方位，然后把头转过去</strong>。
+          常见做法是两个光敏左右各一个，比较两路读数决定往哪转（差分）。我们选了另一条路：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>双光敏差分</th><th>单光敏 + 扫描（我们选的）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>成本</td><td>两个模块 + 中间要挡光板</td><td><strong>一个模块，省一半</strong></td></tr>
+              <tr><td>响应</td><td>一直在跟，转角连续、快</td><td>要扫一遍才知道方向，慢（约 10 秒）</td></tr>
+              <tr><td>能测绝对位置吗</td><td>不能，只知道"偏左还是偏右"</td><td><strong>能，扫描时每个角度都记了光强</strong></td></tr>
+              <tr><td>装配难度</td><td>两个光敏要严格对称、中间要有隔光</td><td>光敏平放进花头背面方槽即可</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>一句话判据：</strong>要"一直跟着"就选差分，要"找到最亮的那个点在哪"就选扫描。
+          这件作品的卖点就是后者——<strong>它不只知道往哪边转，还知道最亮的角度是几度</strong>，
+          串口里能直接打印出来。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>三、物料清单</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>名称</th><th>规格</th><th>数量</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>开发板</td><td>WEMOS LOLIN ESP32-S2 Mini</td><td>1</td></tr>
+              <tr><td>舵机</td><td>SG90（9 g 微型）</td><td>1</td></tr>
+              <tr><td>光敏模块</td><td>5516 光敏电阻模块（带 AO 模拟输出）</td><td>1</td></tr>
+              <tr><td>电源</td><td>5 V / 2 A USB 适配器（单独给舵机）</td><td>1</td></tr>
+              <tr><td>螺丝</td><td>M2×6 自攻 ×4，M2.5×6 ×1，M3×10 自攻 ×5</td><td>—</td></tr>
+              <tr><td>定位销</td><td>Φ3.5×8 打印件 ×3（也可用Φ3.5 圆木棒）</td><td>3</td></tr>
+              <tr><td>打印耗材</td><td>PLA，约 80–100 g</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>四、电路与接线（只有 4 根线）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>5516 模块</th><th>接到</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>VCC</td><td>3V3</td><td>模块是 3.3 V 逻辑</td></tr>
+              <tr><td>GND</td><td>GND</td><td>—</td></tr>
+              <tr><td>AO</td><td><code>GPIO1</code></td><td>模拟量，进 ESP32-S2 的 ADC1</td></tr>
+              <tr><td>DO</td><td>不接</td><td>只用模拟量，不用比较器输出</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>SG90</th><th>接到</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>橙线（信号）</td><td><code>GPIO33</code></td><td>PWM</td></tr>
+              <tr><td>红线（VCC）</td><td><strong>外部 5 V 正极</strong></td><td>不能从开发板 3V3 取电</td></tr>
+              <tr><td>棕线（GND）</td><td>GND</td><td><strong>必须与开发板共地</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>这四条比代码更重要：</strong>
+          <ul style="margin:.5em 0 0;">
+            <li>SG90 堵转电流接近 <strong>1 A</strong>，从 3V3 取电会把开发板电压拉垮 → 反复复位。</li>
+            <li>舵机电源和板子不共地，信号没有参考电平 → 舵机乱抖或不动。</li>
+            <li>板载 LED 在 <code>GPIO15</code>（低电平点亮），BOOT 键在 <code>GPIO0</code>。</li>
+            <li>BOOT 键被我拿来做"强制重新扫描"——不用改接线，按一下就行。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>五、结构设计：5 个零件，全部免支撑</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>零件</th><th>尺寸 / 特征</th><th>作用</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>01_base</code></td><td>SG90 卧式仓 + ESP32 托盘 + 走线槽</td><td>底座</td></tr>
+              <tr><td><code>02_horn_adapter</code></td><td>下接圆舵盘，上接花杆</td><td>舵盘联轴件</td></tr>
+              <tr><td><code>03_stem</code></td><td>Φ11.2 空心管，侧面开走线槽</td><td>花杆，兼作走线通道</td></tr>
+              <tr><td><code>04_flower_head</code></td><td>17 片花瓣 + 花心穹顶（Φ9 通光孔）+ 背面光敏仓</td><td>花头</td></tr>
+              <tr><td><code>05_head_mount</code></td><td>90° 弯头，正面压住光敏模块</td><td>花托</td></tr>
+              <tr><td><code>06_dowel</code></td><td>Φ3.5×8，一次打 3 根</td><td>定位销，防转</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>设计上最花时间的三处（都是打印出来后撞出来的）</h3>
+        <ul>
+          <li>
+            <strong>光怎么进到光敏上。</strong>光敏藏在花头背面，如果直接贴死就测不到光。
+            最后在花心正中开了一个 <strong>Φ9 通光孔</strong>，光穿过花心打在光敏电阻上——
+            从外面看就是花心的那个小点，正好也是向日葵该有的样子。
+          </li>
+          <li>
+            <strong>线怎么走。</strong>花杆做成 <strong>Φ11.2 空心管</strong>，
+            光敏的线从花托中心孔进管子，一路通到底座；管壁另开了 3.4 mm 的走线槽，方便压线和后期补线。
+            不这么做，线就会在花头转动时被绞断。
+          </li>
+          <li>
+            <strong>打印时怎么不塌。</strong>5 个零件全部按"最佳方向"导出，
+            <strong>一个支撑都不需要</strong>：法兰朝下、花瓣平铺贴平台、锥体朝上。
+            代价是花杆和花头要加 5 mm brim 防翘边。
+          </li>
+        </ul>
+
+        <h3>打印参数</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>参数</th><th>值</th><th>为什么</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>层高</td><td>0.2 mm</td><td>外观和强度平衡</td></tr>
+              <tr><td>墙层 / 顶底</td><td>3 层墙，顶底各 4 层</td><td>Φ11.2 薄管要够硬</td></tr>
+              <tr><td>填充</td><td>15 % gyroid</td><td>省料，抗扭</td></tr>
+              <tr><td>支撑</td><td><strong>无</strong></td><td>模型已经按最佳姿态导出</td></tr>
+              <tr><td>brim</td><td>花杆、花头 5 mm；定位销 2 mm</td><td>细长件和花瓣边缘容易翘</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          打整板：<code>00_plate_all.stl</code> 已排在 218×213 mm 内，适配 256×256 的 A1 / P1P / P1S / X1；
+          A1 mini（180×180）放不下，需要单独打花头。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>六、固件：一个五状态的循环</h2>
+        <p>
+          下面两段代码是<strong>AI 起草、我们在实机上一版版调出来的版本</strong>——
+          参数是看着它转、看着串口数字一条条改的，不是拿过来就能跑。
+        </p>
+        <pre><code>开机 ──> 扫描 12°~168°（每 3° 停留 260 ms 测光）
+           │
+           ├─ 全场最亮 &lt; 260 mV ─> 回正 90° 待机，每 60 s 重试
+           └─ 记下最亮角度 ─> 平滑转过去 ─> 保持
+                                    │
+                                    ├─ 光强跌破最佳值 20% ─> 重扫（有人遮挡/换灯）
+                                    ├─ 每 5 分钟 ─> 重扫（跟随太阳移动）
+                                    └─ 变暗 ─> 回正待机</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>状态</th><th>在干什么</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ST_HOME</code></td><td>回正待机，到时间或按键就开扫</td></tr>
+              <tr><td><code>ST_SCAN_MOVE</code></td><td>转到下一个扫描角</td></tr>
+              <tr><td><code>ST_SCAN_WAIT</code></td><td>停稳 260 ms，然后测光、记最亮</td></tr>
+              <tr><td><code>ST_RETURN</code></td><td>平滑转到最亮角度</td></tr>
+              <tr><td><code>ST_HOLD</code></td><td>保持，每 400 ms 检查要不要重扫</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>关键：舵机不能"转完再干别的"</h3>
+        <p>
+          如果用 <code>delay()</code> 等舵机转到位，整块芯片就停住了——扫描时按键没反应、
+          LED 不闪、也没法中途判断。所以我把舵机运动写成了<strong>非阻塞的</strong>：
+          主循环每次进来算一下"这一小段时间该转多少度"，写完 PWM 立刻返回。
+        </p>
+        <pre><code>static void serviceServo() {
+  uint32_t now = millis();
+  float dt = (now - tServo) / 1000.0f;   // 距上次更新的秒数
+  if (dt &lt; 0.015f) return;                // 太快没意义，跳过
+  tServo = now;
+
+  float diff = tgtAngle - curAngle;       // 还差多少度
+  float step = speedDps * dt;             // 这一小段最多转多少度
+  if (fabsf(diff) &lt;= step) curAngle = tgtAngle;      // 够近了直接到位
+  else                     curAngle += (diff &gt; 0 ? step : -step);  // 否则走一步
+
+  float us = SERVO_MIN_US + (SERVO_MAX_US - SERVO_MIN_US) * (curAngle / 180.0f);
+  servo.writeMicroseconds((int)lroundf(us));         // 500~2500 us 对应 0~180°
+}</code></pre>
+        <p>
+          这段的好处是<strong>转速可调</strong>：扫描时给 90°/s 走得快，回位时给 60°/s 走得稳，
+          只改一个变量就行。
+        </p>
+
+        <h3>读光：16 次平均 + 指数平滑</h3>
+        <pre><code>static int readBrightness() {
+  int32_t sum = 0;
+  for (int i = 0; i &lt; ADC_SAMPLES; i++) sum += analogReadMilliVolts(PIN_LDR);
+  float mv = sum / (float)ADC_SAMPLES;              // 16 次取平均，压掉毛刺
+  mvEma = (mvEma &lt;= 0) ? mv : mvEma + EMA_ALPHA * (mv - mvEma);  // 再平滑一次
+  int v = (int)lroundf(mvEma);
+#if !LDR_HIGH_ON_LIGHT
+  v = 3300 - v;                                     // 极性反了就翻过来
+#endif
+  return v;
+}</code></pre>
+        <p>
+          用 <code>analogReadMilliVolts()</code> 而不是 <code>analogRead()</code>，
+          是为了拿到<strong>毫伏</strong>而不是 0~4095 的原始值——
+          这样"多亮算天黑"可以直接写 260 mV，换板子也大致通用。
+        </p>
+
+        <h3>行为参数都在文件顶部</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>参数</th><th>值</th><th>改了会怎样</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ANGLE_MIN / MAX</code></td><td>12° / 168°</td><td>机械限位，防止撞底座</td></tr>
+              <tr><td><code>SCAN_STEP_DEG</code></td><td>3°</td><td>调小更准但更慢</td></tr>
+              <tr><td><code>SCAN_DWELL_MS</code></td><td>260 ms</td><td>调小会测到"舵机还没停稳"的光</td></tr>
+              <tr><td><code>RESCAN_DROP_RATIO</code></td><td>0.20</td><td>跌落多少就重扫</td></tr>
+              <tr><td><code>RESCAN_PERIOD_MS</code></td><td>300000（5 分钟）</td><td>跟随太阳移动的节奏</td></tr>
+              <tr><td><code>DARK_MV</code></td><td>260 mV</td><td>多暗算天黑</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>七、两次把板子烧了的事故</h2>
+        <p>
+          这两件事不写进来，这个项目就是"AI 帮我们想明白，我们照着装好"的故事——不真实。
+          实际上，我们是<strong>烧掉一个升降压模块和一块 ESP32-S2 Mini</strong> 之后，
+          才真正搞懂"供电"这两个字的。而且两次是我们两个人各干的一次，都记在下面。
+        </p>
+
+        <h3>事故一：升降压模块正负极接反，电解电容炸开（张兆卿）</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr>
+                <th>责任人</th>
+                <td><strong>张兆卿</strong>——这颗电容是弄炸的</td>
+              </tr>
+              <tr>
+                <th>怎么发生的</th>
+                <td>给升降压模块接线时，把电源输入的<strong>正负极接反了</strong>，然后直接上电。</td>
+              </tr>
+              <tr>
+                <th>当时什么反应</th>
+                <td>上电的瞬间板子上<strong>"啪"一声</strong>，一颗电解电容的铝壳被顶开/炸裂，
+                  闻到明显的焦糊味，立刻拔电。</td>
+              </tr>
+              <tr>
+                <th>为什么会炸</th>
+                <td>电解电容是<strong>有极性</strong>的。反接时它不再是电容，而近似一条短路，
+                  内部电解液迅速汽化、压力升高，最后从顶部的防爆槽冲出来。
+                  那个"十字刻痕"就是故意留的泄压口——所以炸开而不是像爆竹一样爆裂。</td>
+              </tr>
+              <tr>
+                <th>后果</th>
+                <td>模块报废，得重新买；接线全部拆掉重来。</td>
+              </tr>
+              <tr>
+                <th>学到了什么</th>
+                <td><strong>电解电容的壳体上有一条白色/黑色标带，那一侧是负极</strong>；
+                  接线前先用万用表确认哪根是正，别信线的颜色、也别信自己的记忆。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>事故二：ESP32 开发板接到错误的电压，芯片被击穿（张长瑞）</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr>
+                <th>责任人</th>
+                <td><strong>张长瑞</strong>——这颗芯片是烧穿的</td>
+              </tr>
+              <tr>
+                <th>怎么发生的</th>
+                <td>把开发板接到降压模块的输出上，但<strong>接错了电压</strong>——
+                  输出远高于开发板能承受的 3.3 V。</td>
+              </tr>
+              <tr>
+                <th>当时什么反应</th>
+                <td>板子没正常工作，芯片发烫，之后再怎么插 USB 都<strong>烧不进程序、
+                  串口也认不到</strong>。</td>
+              </tr>
+              <tr>
+                <th>为什么会击穿</th>
+                <td>ESP32-S2 的内核和 IO 是按 <strong>3.3 V</strong> 设计的，
+                  加更高的电压会击穿芯片内部的绝缘层，属于<strong>物理损坏，不可恢复</strong>——
+                  不是重烧固件能救的。</td>
+              </tr>
+              <tr>
+                <th>后果</th>
+                <td>一块开发板报废。这种损失最难受的地方是：<strong>它不会给你任何提示</strong>，
+                  你只会以为"程序写错了"，然后在代码里白找几个小时。</td>
+              </tr>
+              <tr>
+                <th>学到了什么</th>
+                <td>降压模块很多是<strong>可调</strong>的，电位器拧过头，输出可能从 3.3 V 变成 5 V、9 V。
+                  <strong>上电顺序必须是：先给模块通电 → 万用表量输出 → 电压对了 → 再接开发板。</strong>
+                  永远不要"模块和开发板一起接好再上电"。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>把两次事故变成一套固定流程</h3>
+        <p>现在每次上电之前，我们都按这四步走一遍，缺一步都不通电：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>步骤</th><th>做什么</th><th>看什么算对了</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1. 断电目视</td><td>看正负极、看电解电容标带、看模块丝印的 VIN/GND</td><td>线的颜色和丝印一致</td></tr>
+              <tr><td>2. 空载量电压</td><td><strong>只给电源模块通电，不接开发板</strong>，万用表量输出</td><td>读数是 3.3 V（或 5 V），不是 7 V、9 V</td></tr>
+              <tr><td>3. 再接板子</td><td>电压确认无误后才接开发板</td><td>板子上电源灯正常亮，不闪不暗</td></tr>
+              <tr><td>4. 首上电守着</td><td>手放在芯片附近，先闻味道</td><td>不烫、不焦，才算过</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>这两次事故的代价是：一个升降压模块 + 一块 ESP32-S2 Mini + 一晚上的返工。</strong>
+          但它们换来的那条"先量电压再接板子"，比任何教程里的这句话都管用——
+          因为我现在是真的记住了。
+        </div>
+        <div class="placeholder">
+          待补（可选）：<strong>炸开的电容和击穿的板子照片</strong>。
+          如果还留着，各拍一张贴上来（一张我的电容、一张他的芯片），比任何文字都有说服力。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>八、其它小问题（也都是真撞过的）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>现象</th><th>根本原因</th><th>怎么解决</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>舵机一动，开发板就重启</td>
+                <td>舵机从板载 3V3 取电，堵转瞬间接近 1 A，电压被拉塌</td>
+                <td>舵机改独立 5 V 供电，只把 GND 和板子连起来</td>
+              </tr>
+              <tr>
+                <td>遮挡后反而转到更暗的地方</td>
+                <td>5516 模块的 AO 极性是<strong>光越强电压越低</strong>，代码却按相反方向算</td>
+                <td>把 <code>LDR_HIGH_ON_LIGHT</code> 改成 0</td>
+              </tr>
+              <tr>
+                <td>一直左右摆、定不下来</td>
+                <td>测光时舵机还没停稳，读数在晃，最亮角跟着变</td>
+                <td>加大 <code>SCAN_DWELL_MS</code>，并调小 <code>RESCAN_DROP_RATIO</code></td>
+              </tr>
+              <tr>
+                <td>找光不准，差十几度</td>
+                <td>3° 的扫描步长 + 平滑系数让峰值被"抹平"</td>
+                <td>减小 <code>SCAN_STEP_DEG</code>（如 2°），接受慢一点</td>
+              </tr>
+              <tr>
+                <td>转到两边会撞到底座</td>
+                <td>舵机 0~180° 的机械行程比结构允许的大</td>
+                <td>把 <code>ANGLE_MIN/MAX</code> 收到 12°~168°</td>
+              </tr>
+              <tr>
+                <td>天黑以后还在扫</td>
+                <td>室内灯光也超过天黑阈值</td>
+                <td>调高 <code>DARK_MV</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>这张表就是我的排障手册。</strong>
+          它不是"应该注意什么"，而是每一个现象我都真的遇到过、真的改了那个参数才好的——
+          所以顺序也是按我遇到的先后写的。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>九、成果演示</h2>
+        <p>
+          结构长什么样看本页顶部那张装配渲染图（由 <code>models/preview.py</code> 生成）。
+          实物照片和演示视频还在补。
+        </p>
+        <div class="placeholder">
+          待补：<strong>实物照片（正面、背面、底座内部走线）+ 演示视频</strong>。
+          视频按老师建议放 B 站，再把嵌入代码粘进来。录制脚本建议：
+          开机（LED 慢闪开始扫描）→ 用手电从左侧照，花头转过去 → 关灯，回正 90° → 按 BOOT 键强制重扫。
+        </div>
+
+        <h3>怎么判断"它真的成了"</h3>
+        <ul class="checklist">
+          <li class="done">开机 3 秒内开始扫描，扫描期间板载 LED 慢闪</li>
+          <li class="done">手电照哪一侧，花头停在哪一侧</li>
+          <li class="done">串口打印出 <code>[scan] 最佳 xx deg (yyy)</code>，角度和肉眼一致</li>
+          <li class="done">用手挡一下光敏，20 % 跌落内会自动重扫</li>
+          <li class="done">关灯后回正到 90° 并停止扫描</li>
+          <li>连续通电 2 小时不重启（稳定性）</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>十、能力边界（答辩要主动说）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>做不到</th><th>原因</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>只能左右（单轴）追光</td><td>只有一个 SG90，仰角是固定的；太阳升高降低它跟不上</td></tr>
+              <tr><td>只能测水平方位，不测高度角</td><td>单光敏扫描只得到"哪个水平角最亮"</td></tr>
+              <tr><td>追得慢</td><td>每次重扫要扫 53 个点 × 260 ms ≈ 14 秒</td></tr>
+              <tr><td>断电不记忆</td><td>最亮角度存在 RAM 里，重新上电就重新扫</td></tr>
+              <tr><td>阴天/室内灯光会误判</td><td>没做光谱判断，白炽灯也能被追</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>下一步最想加的两样：</strong>
+          第二个舵机做仰角（双轴），以及第二个光敏做差分——
+          两样加完就从"扫描找光"变成"实时跟光"，代价是多花一个舵机和一个模块。
+        </div>
+      </section>
+
+      <nav class="pager">
+        <a href="embedded.html"><span class="dir">← 上一页</span><span class="name">06 嵌入式计算</span></a>
+        <a class="next" href="pcb.html"><span class="dir">下一页 →</span><span class="name">08 PCB 设计</span></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    创客课程学习日志 · 张兆卿 · 2026 秋<br>
+    源码托管：<a href="https://gitee.com/zhang-zhaoqing1/abc">gitee.com/zhang-zhaoqing1/abc</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Git 与版本管理 · 付城瑞的个人日志</title>
+<meta name="description" content="提交、分支、Pages 部署，以及我踩过的四个坑｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="01-what-is-maker.html">← 01 · 什么是创客</a><a rel="next" href="03-3d-design.html">03 · 3D 设计 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 02 节 · 共 14 节</p>
+  <h1>Git 与版本管理</h1>
+  <p class="meta"><span>日期 <time datetime="2026-09-29">2026-09-29</time></span><span>用时 <em>4</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>为什么要版本管理</h2>
+<p>最朴素的原因：改坏了要能退回去。但用下来觉得更值钱的是另外两件事——<strong>能看清自己每次改了什么</strong>，以及<strong>能让别人接手</strong>。</p>
+<p>Git 把文件的变化拆成「快照」，四个区域的关系是理解一切命令的基础：</p>
+<figure><div class="flow"><div class="f"><b>工作区</b><span>你正在编辑的文件</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>暂存区</b><span>git add 之后</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>本地仓库</b><span>git commit 之后</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>远端</b><span>git push 之后</span></div></div><figcaption>图 2-1　一次改动要跨过的四道门</figcaption></figure>
+<p>所有的「口诀」都能从这张图推出来：<code>add</code> 是工作区→暂存区，<code>commit</code> 是暂存区→本地仓库，<code>push</code> 是本地→远端，<code>pull</code> 是反方向。</p>
+</section>
+<section>
+<h2>装好并配置</h2>
+<p>Windows 装 Git for Windows，装完在 Git Bash 里确认版本，然后配置身份。身份写错，所有提交记录都要重写。</p>
+<pre><code>git --version                       # git version 2.51.2.windows.1
+git config --global user.name  "付城瑞"
+git config --global user.email "2026112801@my.swjtu.edu.cn"
+git config --global core.quotepath false     # 中文文件名不转义
+git config --global init.defaultBranch main
+git config --global core.autocrlf true       # Windows 换行符</code></pre>
+<p><code>core.quotepath false</code> 这条特别值得单独拎出来：不设它，<code>git status</code> 里的中文会显示成 <code>\346\226\207</code> 这种八进制，排查问题时非常痛苦。</p>
+</section>
+<section>
+<h2>每天都会用的命令</h2>
+<pre><code>git status                  # 改了哪些文件
+git diff                    # 具体改了什么
+git add -A                  # 全部暂存
+git commit -m "docs: 完成第 3 节"
+git push origin main
+
+git log --oneline --graph -n 20      # 看历史（带分支图）
+git restore &lt;file&gt;                   # 丢弃工作区改动
+git restore --staged &lt;file&gt;          # 撤销暂存</code></pre>
+<p>我的习惯是<strong>先 <code>git status</code> 再 <code>git add</code></strong>，从不直接 <code>add -A</code> 然后提交——因为经常会有误建的文件（<code>.DS_Store</code>、截图、临时导出的 STL）混进来。</p>
+</section>
+<section>
+<h2>分支与合并</h2>
+<p>单人项目其实很少需要分支，但协作必须有。最小的一套：</p>
+<pre><code>git switch -c feat/pcb-rev2        # 新建并切到分支
+# ... 改文件、提交 ...
+git push -u origin feat/pcb-rev2   # 首次推送并建立跟踪
+# 在网页上发起 Pull Request，评审通过后合并回 main
+git switch main
+git pull --rebase origin main</code></pre>
+<p>我们组定了一条土规矩：<strong>main 上永远是可演示的版本</strong>。谁把 main 搞挂了，当天负责修好并说明原因。这条规矩后来救过一次答辩前的演示。</p>
+</section>
+<section>
+<h2>本站的仓库结构</h2>
+<pre><code>codes2things-people/
+└─ JD2026/
+   └─ fuchengrui2026112801/
+      ├─ index.html        课程目录（入口）
+      ├─ 00-about.html … 13-ending.html  每一节一个页面（编号 + 内容命名）
+      ├─ style.css         单文件样式
+      └─ html/index.html   兼容 /html/index.html 入口约定</code></pre>
+<p>目录名用「姓名拼音 + 学号」，全小写、不带空格，避免 Pages 上出现转义 URL。所有链接都是相对路径，所以整个目录可以随便搬。</p>
+<p>推到远端后，GitHub Pages 大约 1 分钟生效，地址是 <code>https://swjtufablab.github.io/codes2things-people/JD2026/fuchengrui2026112801/</code>。</p>
+</section>
+<section>
+<h2>踩过的坑</h2>
+<div class="tw"><table><caption>表 2-1　四个真实报错，两个是自己作出来的</caption><thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead><tbody><tr><td data-label="现象"><code>remote: Support for password authentication was removed</code></td><td data-label="原因">平台不再接受账号密码</td><td data-label="解决">改用 Personal Access Token（勾 repo 权限）或 SSH key</td></tr><tr><td data-label="现象"><code>Updates were rejected</code></td><td data-label="原因">远端有本地没有的提交</td><td data-label="解决">先 <code>git pull --rebase</code> 再 push</td></tr><tr><td data-label="现象">提交者是 <code>unknown &lt;you@localhost&gt;</code></td><td data-label="原因">没配 user.name / user.email</td><td data-label="解决">重配后 <code>git commit --amend --reset-author</code></td></tr><tr><td data-label="现象">空目录推不上去</td><td data-label="原因">Git 只跟踪文件，不跟踪目录</td><td data-label="解决">放一个 <code>.gitkeep</code></td></tr><tr><td data-label="现象">中文文件名乱码</td><td data-label="原因">quotepath 默认开启</td><td data-label="解决"><code>git config --global core.quotepath false</code></td></tr></tbody></table></div>
+<div class="callout"><b>一条经验：</b>报错信息读三遍再搜。我最早那次 <code>Updates were rejected</code>，其实是自己先在网页上改了 README，本地没拉。硬 <code>push -f</code> 会把网页上的改动冲掉——不要用 <code>-f</code> 解决问题。</div>
+</section>
+<section>
+<h2>提交信息怎么写</h2>
+<div class="tw"><table><caption>表 2-2　前缀不是规矩，是为了让 <code>git log</code> 可读</caption><thead><tr><th>前缀</th><th>什么时候用</th><th>例子</th></tr></thead><tbody><tr><td data-label="前缀"><code>feat</code></td><td data-label="什么时候用">新增内容或功能</td><td data-label="例子"><code>feat: 加入第 3 节 3D 设计日志</code></td></tr><tr><td data-label="前缀"><code>fix</code></td><td data-label="什么时候用">修错误（链接、错字、数据）</td><td data-label="例子"><code>fix: 修正 04 节层高数据 0.2mm</code></td></tr><tr><td data-label="前缀"><code>docs</code></td><td data-label="什么时候用">纯文档改动</td><td data-label="例子"><code>docs: 补全期末项目 BOM</code></td></tr><tr><td data-label="前缀"><code>style</code></td><td data-label="什么时候用">只动样式</td><td data-label="例子"><code>style: 表格在窄屏可横向滚动</code></td></tr><tr><td data-label="前缀"><code>chore</code></td><td data-label="什么时候用">杂项、配置</td><td data-label="例子"><code>chore: 加 .gitignore</code></td></tr></tbody></table></div>
+<p>本站的提交历史基本是按这个规范写的，看 <code>git log --oneline</code> 就能知道每一节的进度。</p>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="01-what-is-maker.html">← 01 · 什么是创客</a><a rel="next" href="03-3d-design.html">03 · 3D 设计 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

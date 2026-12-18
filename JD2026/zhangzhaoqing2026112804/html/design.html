@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设计思维 · 学习日志</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back" href="index.html">← 返回首页</a>
+      <span class="topbar-title">板块 09 / 10 · 设计思维</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="page">
+      <p class="eyebrow">板块 09 / 10</p>
+      <h1>设计思维：先想清楚，再动手</h1>
+      <p class="lead">这一节的方法论，我全用在了温室项目上——包括三次把自己拉回来的"砍需求"。</p>
+      <p class="meta">最近更新：2026-12-13</p>
+
+      <section class="card">
+        <h2>一、流程不长，但每一步都要有产出</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>阶段</th><th>问自己什么</th><th>产出（我的项目里）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>共情</td><td>谁在什么场景下难受？</td><td>阳台上养东西的人：热了没人管、干湿靠猜</td></tr>
+              <tr><td>定义</td><td>一句话说清要解决什么？</td><td>"小空间里自动维持温湿度，异常能立刻看见"</td></tr>
+              <tr><td>发散</td><td>有几种做法？</td><td>联网云端 / 蓝牙 + 手机 / 只做本地声光</td></tr>
+              <tr><td>收敛</td><td>选一个，并说清放弃了什么</td><td>选蓝牙本地：放弃远程，换来零配置</td></tr>
+              <tr><td>原型</td><td>最小能验证核心假设的版本是什么？</td><td>面包板 + 屏 + 温湿度，先只验证"读得准"</td></tr>
+              <tr><td>测试</td><td>它真的解决问题了吗？</td><td>手捂传感器看风扇是否跟着升速</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>二、三次"砍需求"，每次都很疼</h2>
+
+        <h3>砍一：放弃联网，改用蓝牙</h3>
+        <p>
+          一开始我想做"手机上随时随地看"。真做起来才发现：联网要配 Wi-Fi 账号密码、
+          要跑一个服务端、要考虑断网重连、还要处理"手机怎么找到它"。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>Wi-Fi 联网</th><th>蓝牙 BLE</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>首次配置</td><td>写 SSID 和密码，换环境要重配</td><td>打开小程序扫一下就连上</td></tr>
+              <tr><td>成本</td><td>ESP8266/ESP32，且要额外供 3.3 V 大电流</td><td>HC-08，十几块，功耗低</td></tr>
+              <tr><td>能干什么</td><td>人在外面也能看</td><td>只在附近能用</td></tr>
+              <tr><td>我要的吗</td><td>场景是阳台，人就在屋里</td><td><strong>对，够用</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          换掉之后省下的是全部后端工作。<strong>这就是"场景决定技术"</strong>——
+          不是蓝牙更先进，是我根本不需要那个能力。
+        </p>
+
+        <h3>砍二：湿度只报警，不调节</h3>
+        <p>
+          我原本想让湿度也自动维持在 60 %。但执行器只有风扇，风扇只能<strong>吹</strong>，
+          只能降湿不能加湿。要加湿就得加水泵、加雾化片、加水位检测、加防干烧……
+          那已经是另一个项目了。
+        </p>
+        <p><strong>最后的选择：</strong>湿度超 80 % 就报警 + 开风扇，不做闭环。承认做不到，比留一个假的"自动调节"按钮好。</p>
+
+        <h3>砍三：不做断电保存</h3>
+        <p>
+          设置断电就恢复默认，每次开机的阈值是写死在代码里的。
+          要做保存得写 Flash，还得处理擦写磨损。<strong>对这门课的时间预算来说，不值。</strong>
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>三、一个很实用的小工具：能力边界表</h2>
+        <p>
+          我现在的习惯是<strong>动手做之前先写一张"做不到"的清单</strong>，
+          和"做得到"的清单放在一起。它的两个好处：
+        </p>
+        <ul>
+          <li><strong>防自己跑偏。</strong>想加功能的时候先看这张表，如果加的功能在"做不到"里，就先问"要不要推翻原设计"。</li>
+          <li><strong>答辩时不慌。</strong>老师问"为什么不联网"，答案早就写在纸上，不是临场编。</li>
+        </ul>
+        <div class="note">
+          <strong>一句话判据：</strong>一个方案好不好，不看它功能多不多，
+          看<strong>它为一个明确场景做了几次痛快的取舍</strong>。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>四、我的反思</h2>
+        <p>
+          我原来以为设计思维是"画很多便利贴然后讲一个好听的故事"。
+          真用下来发现它最硬的部分其实是<strong>收敛</strong>：
+          发散谁都会，难的是在三种做法里挑一个，然后老老实实解释自己放弃了什么。
+        </p>
+        <p>
+          另外一条：<strong>原型一定要丑、要快。</strong>
+          我第一版把线扎得整整齐齐，结果改一次接线要拆十分钟。
+          后来直接摊在桌面上，改起来反而快了。
+        </p>
+      </section>
+
+      <nav class="pager">
+        <a href="pcb.html"><span class="dir">← 上一页</span><span class="name">08 PCB 设计</span></a>
+        <a class="next" href="final.html"><span class="dir">下一页 →</span><span class="name">10 期末创新项目</span></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    创客课程学习日志 · 张兆卿 · 2026 秋<br>
+    源码托管：<a href="https://gitee.com/zhang-zhaoqing1/abc">gitee.com/zhang-zhaoqing1/abc</a>
+  </footer>
+</body>
+</html>

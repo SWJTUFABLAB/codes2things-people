@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D 设计与 3D 打印 · 学习日志</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back" href="index.html">← 返回首页</a>
+      <span class="topbar-title">板块 04 / 10 · 3D 设计与 3D 打印</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="page">
+      <p class="eyebrow">板块 04 / 10</p>
+      <h1>3D 设计与 3D 打印</h1>
+      <p class="lead">从 SolidWorks 里的一条草图，到一个能拿在手上的花瓶；以及第一次打印为什么拉丝。</p>
+      <p class="meta">最近更新：2026-12-13</p>
+
+      <section class="card">
+        <h2>一、这一节我做了什么</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>步骤</th><th>用的软件</th><th>产出文件</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>草图 + 旋转成形建模</td><td>SolidWorks</td><td><code>零件1.SLDPRT</code></td></tr>
+              <tr><td>做上下两部分零件并配合</td><td>SolidWorks</td><td><code>ZZQ01-01-01-01.SLDPRT</code>、<code>ZZQ01-01-01-02.SLDPRT</code></td></tr>
+              <tr><td>导出网格</td><td>SolidWorks → STL / 3MF</td><td><code>花瓶.STL</code>、<code>花瓶.3mf</code></td></tr>
+              <tr><td>切片 + 上机打印</td><td>切片软件 → 打印机</td><td>实物（见下图两张）</td></tr>
+              <tr><td>另一个零件（盖子）</td><td>—</td><td><code>lid.3mf</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          建模上没有想象中难：花瓶这种回转体<strong>一条侧轮廓 + 旋转</strong>就够了，
+          真正花时间的是"壁厚留多少"。壁太薄打出来会透光、会破；太厚又浪费材料、打印时间长。
+          我最后按 1.2 mm 左右留，打印出来强度够、拿在手上不软。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>二、同一个模型，打印了两次</h2>
+        <p>
+          这个花瓶我一共打了两件。模型没变，出来完全是两个结果——这也是这一节我最想记下来的部分。
+        </p>
+
+        <div class="fig-row">
+          <figure>
+            <img src="images/3d-print-fail.jpg" alt="白色花瓶打印件，顶部边缘有大量拉丝和毛刺">
+            <figcaption>第一次（白色）：瓶口一圈全是细丝和毛刺，边缘像被啃过</figcaption>
+          </figure>
+          <figure>
+            <img src="images/3d-print-ok.jpg" alt="金色花瓶打印件，表面光滑无明显拉丝">
+            <figcaption>第二次（金色）：口沿干净，侧面纹理均匀，没有飞丝</figcaption>
+          </figure>
+        </div>
+
+        <h3>问题长什么样</h3>
+        <p>
+          白色那件最明显的是<strong>瓶口外沿一圈挂着很多细丝</strong>，
+          有点像蜘蛛网，用手一捋能拉下来一片；口沿还被带出了缺口。
+          瓶身反而问题不大，只有几道浅浅的接缝。
+        </p>
+
+        <h3>我怎么判断原因</h3>
+        <p>
+          细丝只出现在<strong>喷头要空走一段、又不能出料</strong>的位置，
+          说明喷嘴在移动途中还在往外渗料。这和三个因素有关：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>怀疑对象</th><th>为什么怀疑</th><th>证据等级</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>喷头温度偏高</td><td>温度高，熔料流动性强，空走时更容易滴</td><td>据经验，未单独验证</td></tr>
+              <tr><td>回抽（retraction）不够</td><td>空走前不回抽，喷嘴里的料压不住</td><td>据经验，未单独验证</td></tr>
+              <tr><td>这个位置是"空走"</td><td>瓶口是逐渐收窄的锥面，喷头必须跨过中空区域</td><td>看模型可确认</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          第二次打印时现象消失了，说明原因是可调的参数而不是模型本身——
+          但<strong>我没有做单变量对比实验</strong>，所以不能肯定到底是哪一项起的作用。
+          这一条我按"推测"记录，不当结论用。
+        </p>
+        <div class="placeholder">
+          待补：<strong>两次打印的切片参数截图</strong>（层高、喷头温度、回抽距离与速度、打印速度）。
+          有了这两张截图，才能把"猜"变成"验证"。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>三、建模时踩的三个小坑</h2>
+        <ul>
+          <li>
+            <strong>忘了单位和尺寸。</strong>SolidWorks 默认单位可能是英寸，画出来直接大 25 倍，
+            切片软件里一眼就看出来——所以导出前先看一眼包围盒尺寸。
+          </li>
+          <li>
+            <strong>模型是"封闭"的才能打印。</strong>如果草图没有完全闭合，旋转成形会生成曲面而不是实体，
+            STL 导出后切片软件会提示"模型不封闭"。
+          </li>
+          <li>
+            <strong>平底、平顶很重要。</strong>底面不平就需要加支撑，拆支撑又容易伤表面；
+            我最后在瓶底加了一圈薄底，直接贴在热床上打，省掉支撑。
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>四、顺带做的激光切割</h2>
+        <p>
+          同一门课里还有激光切割。我出了一份切割图纸
+          <code>2026112804 张兆卿.DXF</code>（文件名里带学号 + 姓名，方便老师认领作品）。
+          教训是：<strong>DXF 里不同颜色的线代表切透 / 半刻 / 不加工</strong>，
+          出图前一要确认颜色，二要确认尺寸单位是毫米，否则上机就是一块废料。
+        </p>
+        <div class="placeholder">
+          待补：<strong>切割出来的实物照片</strong>，以及装配起来的样子。
+        </div>
+      </section>
+
+      <nav class="pager">
+        <a href="git.html"><span class="dir">← 上一页</span><span class="name">03 Git</span></a>
+        <a class="next" href="solder.html"><span class="dir">下一页 →</span><span class="name">05 电子焊接</span></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    创客课程学习日志 · 张兆卿 · 2026 秋<br>
+    源码托管：<a href="https://gitee.com/zhang-zhaoqing1/abc">gitee.com/zhang-zhaoqing1/abc</a>
+  </footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
-# mynewlive
+# from_code_to_thing
 
 #### Description
-啊对的新生活
+{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
 
 #### Software Architecture
 Software architecture description

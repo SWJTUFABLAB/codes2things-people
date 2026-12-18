@@ -1,0 +1,106 @@
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 08</span></nav>
+    <h1><span class="num">08</span>PCB 设计</h1>
+    <div class="article-meta">
+      <span class="tag tag--accent">pcb</span>
+      <span>2026 秋 · 第 8 周</span>
+      <span>约 8 分钟</span>
+    </div>
+    <p class="article-summary">
+      把面包板上的电路变成一块真的板子。原理图、封装、布局、布线、DRC、Gerber，每一步都能让板子报废，
+      而大部分错误在上电之前就能查出来。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>原理图先画对</h2>
+    <p>
+      原理图不是“画得好看”，是“连接关系正确”。我用 KiCad，习惯是：先放核心器件（MCU、连接器、电源），
+      再用网络标签（net label）连，最后跑 ERC。
+    </p>
+    <ul class="checklist">
+      <li>每个电源脚旁边有去耦电容（0.1 µF，尽量靠近引脚）</li>
+      <li>所有未使用的引脚明确处理：接地、上拉或标注 NC，不要悬空</li>
+      <li>复位、BOOT、SWD 接口留出来，否则第一次烧录就得飞线</li>
+      <li>ERC 的 warning 也要看，它经常提示“电源输出脚没接”这种真问题</li>
+    </ul>
+
+    <h2><span class="h2-no">02</span>封装：最容易错的地方</h2>
+    <p>
+      原理图的符号只是逻辑，真正决定能不能焊上去的是封装（footprint）。同一个型号可能有 DIP、SOP、QFN 三种封装，
+      买错一个就得重画。我的做法是：<strong>画完封装先 1:1 打印出来，把实物放上去比</strong>。
+    </p>
+    <div class="callout callout--warn">
+      <span class="callout__label">血泪教训</span>
+      <p>有一次把 SOT-23 的引脚顺序按“看起来顺眼”画了，板子回来发现 1 脚和 3 脚反了，只能把芯片翻过来焊。
+      封装一定要对着 datasheet 的顶视图核对，包括 1 脚标记。</p>
+    </div>
+
+    <h2><span class="h2-no">03</span>布局：先摆大件</h2>
+    <p>
+      布局决定了布线难度。顺序是：连接器 → 电源 → 主控 → 外设 → 小元件。
+      连接器的位置由结构决定，先固定；电源模块靠近入口，减少高压/大电流走线长度。
+    </p>
+    <ol class="steps">
+      <li><b>按信号流向摆</b><span>输入 → 处理 → 输出，从左到右或从上到下，别绕圈。</span></li>
+      <li><b>晶振靠近 MCU</b><span>走线短、下面不要走其他信号，周围加地。</span></li>
+      <li><b>去耦电容贴着电源脚</b><span>电容到引脚的距离比容值更重要。</span></li>
+      <li><b>留出安装孔和边距</b><span>孔周围 2 mm 不要放元件，否则螺丝刀会碰到。</span></li>
+    </ol>
+
+    <h2><span class="h2-no">04</span>布线</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>用途</th><th>线宽</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>普通信号</td><td class="mono">0.25 mm</td><td>1 oz 铜，1 A 以内</td></tr>
+          <tr><td>电源</td><td class="mono">0.5 mm</td><td>按 1 A / 1 mm 粗估</td></tr>
+          <tr><td>电机 / 大电流</td><td class="mono">1.0 mm 以上</td><td>或直接铺铜</td></tr>
+          <tr><td>过孔</td><td class="mono">0.3 / 0.6 mm</td><td>孔 / 焊盘</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      布线时优先保证三件事：<strong>电源和地够粗、关键信号够短、回流路径完整</strong>。
+      双层板的一面尽量整片铺地，另一面走信号；顶层和底层的走线不要长时间平行，减少串扰。
+    </p>
+    <p>
+      我这一版把电机驱动的功率地和 MCU 的信号地分开走，最后在电源入口单点汇合。
+      这样电机启动时的大电流不会从 MCU 的地线上流过。
+    </p>
+
+    <h2><span class="h2-no">05</span>DRC 与 Gerber</h2>
+    <ul class="checklist">
+      <li>DRC 全部清零，包括“丝印压焊盘”这种看起来不严重的项</li>
+      <li>板框闭合，原点设在板子左下角</li>
+      <li>Gerber 导出后逐层检查：铜层、阻焊、丝印、钻孔、板框</li>
+      <li>把 Gerber 拖进在线预览（如 PCBWay / 嘉立创的查看器）确认没有镜像或偏移</li>
+      <li>文件名和版本号写清楚，打样备注层数、板厚、铜厚、阻焊颜色</li>
+    </ul>
+
+    <h2><span class="h2-no">06</span>打样回来之后</h2>
+    <p>
+      板子到手第一件事不是上电，是<strong>用万用表测电源和地是否短路</strong>，再目视检查有没有连锡、缺孔。
+      然后先焊电源部分，测出 3.3 V 正常，再焊 MCU，最后焊外设。分段上电，坏一片不会烧一串。
+    </p>
+
+    <h2><span class="h2-no">07</span>反思</h2>
+    <p>
+      PCB 设计是这门课里“错误成本最高”的环节：一次打样要等几天，错了就是几天。
+      所以它逼着我在动手之前把每一处都检查一遍——这种“慢下来”的训练，其实比画得快更有价值。
+    </p>
+
+    <h2><span class="h2-no">08</span>独立完成与感受</h2>
+    <p>原理图、封装、布局、布线、DRC、Gerber 都是自己走完的。第一次打样之前特别紧张，把每个封装对着 datasheet 核了一遍。独立完成的感觉是责任很清楚：板子错了没有人能替你背。也因此养成了几个习惯：封装 1:1 打印比对、上电前先测短路、先焊电源再焊主控。</p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="midterm.html"><span class="pager__dir">← 上一周</span><span class="pager__title">07 · 中期创客项目</span></a>
+      <a class="next" href="laser-cutting.html"><span class="pager__dir">下一周 →</span><span class="pager__title">09 · 激光切割</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>

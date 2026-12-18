@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3D 设计 · 付城瑞的个人日志</title>
+<meta name="description" content="参数化建模、尺寸链与公差，一个能装进传感器的支架｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="02-git.html">← 02 · Git 与版本管理</a><a rel="next" href="04-3d-printing.html">04 · 3D 打印 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 03 节 · 共 14 节</p>
+  <h1>3D 设计</h1>
+  <p class="meta"><span>日期 <time datetime="2026-10-06">2026-10-06</time></span><span>用时 <em>6</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>工具与建模思路</h2>
+<p>用的是 Fusion 360（学生版）。选它不是因为功能最强，而是因为<strong>参数化</strong>：尺寸写在参数表里，改一个数，整个模型跟着变，不用重新画。</p>
+<ul><li>先画草图并完全约束，再拉伸成实体——草图没约束死，后面全在漂。</li><li>能用阵列就不重复画，能用圆角就不留尖角（打印和装配都更友好）。</li><li>零件之间的配合优先用「孔 + 螺丝」，其次卡扣，最后才用胶。</li></ul>
+<p>我给自己定的第一条纪律：<strong>所有关键尺寸都进参数表</strong>，画完在模型里标注一遍，防止「看着差不多」。</p>
+</section>
+<section>
+<h2>练习件：传感器支架</h2>
+<p>练习件是一个把 DHT22 温湿度传感器固定在铝型材上的支架。要求：能卡进 20×20 型材的槽、传感器可拆、走线不打死弯。</p>
+<div class="tw"><table><caption>表 3-1　支架的主要尺寸</caption><thead><tr><th>参数</th><th>取值</th><th>依据</th></tr></thead><tbody><tr><td data-label="参数">外形</td><td data-label="取值">60 × 40 × 18 mm</td><td data-label="依据">避开型材两侧的走线槽</td></tr><tr><td data-label="参数">壁厚</td><td data-label="取值">1.6 mm</td><td data-label="依据">3 层 0.2 mm 打印壁，强度够且不浪费</td></tr><tr><td data-label="参数">M3 通孔</td><td data-label="取值">⌀3.2 mm</td><td data-label="依据">标准通孔，留 0.2 余量</td></tr><tr><td data-label="参数">沉孔</td><td data-label="取值">⌀6.0 × 3.0 mm</td><td data-label="依据">M3 杯头螺丝不凸出</td></tr><tr><td data-label="参数">卡扣过盈</td><td data-label="取值">0.4 mm</td><td data-label="依据">PLA 有弹性，实测卡得住又不至于掰断</td></tr><tr><td data-label="参数">最小圆角</td><td data-label="取值">R2</td><td data-label="依据">小于 R1 打印会糊边</td></tr><tr><td data-label="参数">配合间隙</td><td data-label="取值">0.2 mm</td><td data-label="依据">打印机在 XY 上的典型偏差</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>建模六步</h2>
+<ol><li>新建草图，画底板轮廓，标 60×40，加 R2 圆角，完全约束。</li><li>拉伸 18 mm 成主体，再用「抽壳」把壁厚做成 1.6。</li><li>在底面画 4 个 ⌀3.2 孔，位置用型材槽中心线定位，拉伸切除。</li><li>做沉孔：同心圆 ⌀6，深度 3，切除。</li><li>加卡扣：在背面画 0.4 mm 过盈的斜舌，两侧对称阵列。</li><li>检查最小壁厚和悬垂角（导出前用「制造」里的分析），另存 STL，精度选「高」。</li></ol>
+<p>第六步的检查最容易被跳过，但它是返工率最高的一步——我第一次导出时把单位当成 cm，模型直接放大了 10 倍。</p>
+</section>
+<section>
+<h2>几条设计规则</h2>
+<div class="tw"><table><caption>表 3-2　我的打印件设计规则（针对 0.4 喷嘴 PLA）</caption><thead><tr><th>规则</th><th>取值</th><th>为什么</th></tr></thead><tbody><tr><td data-label="规则">最小壁厚</td><td data-label="取值">≥ 1.2 mm</td><td data-label="为什么">更薄的壁在 0.4 喷嘴下只有 2 圈线，容易破</td></tr><tr><td data-label="规则">最大悬垂角</td><td data-label="取值">≤ 45°</td><td data-label="为什么">超过就要支撑，支撑面粗糙</td></tr><tr><td data-label="规则">孔径补偿</td><td data-label="取值">+0.2 mm</td><td data-label="为什么">FDM 的孔普遍偏小</td></tr><tr><td data-label="规则">螺丝沉孔深度</td><td data-label="取值">≥ 头高 + 0.2</td><td data-label="为什么">不然螺丝顶着装配面</td></tr><tr><td data-label="规则">避免大面积平面</td><td data-label="取值">加 0.5 mm 凸台或纹理</td><td data-label="为什么">大面积首层容易翘</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>期末外壳的三次迭代</h2>
+<div class="tw"><table><caption>表 3-3　v1 打印了两次，v2、v3 各一次</caption><thead><tr><th>版本</th><th>出的问题</th><th>怎么改</th></tr></thead><tbody><tr><td data-label="版本">v1</td><td data-label="出的问题">屏幕窗口小了 0.5 mm，OLED 装不进</td><td data-label="怎么改">窗口按模组外形 +0.6 放大，四角加 1 mm 让位</td></tr><tr><td data-label="版本">v1</td><td data-label="出的问题">USB 口被壁挡住，插不进去</td><td data-label="怎么改">开口改成 12 × 8 的异形口，两侧留 1 mm 倒角</td></tr><tr><td data-label="版本">v2</td><td data-label="出的问题">上盖卡扣太紧，拆一次断一个</td><td data-label="怎么改">过盈从 0.6 降到 0.4，卡舌根部加 R1 圆角</td></tr><tr><td data-label="版本">v3</td><td data-label="出的问题">整体已经能装，但按键手感软</td><td data-label="怎么改">按键柱加长 0.8 mm，底部加 0.3 mm 薄筋</td></tr></tbody></table></div>
+<div class="callout warn"><b>教训：</b>外壳不要一次画完。先打一个 20 mm 见方的「接口试片」，把屏幕窗口、USB 口、按键柱这几个关键尺寸验证一遍，再画整体。试片 20 分钟，整体 3 小时。</div>
+</section>
+<section>
+<h2>踩坑</h2>
+<ul><li><strong>单位。</strong>Fusion 默认可能是 cm，导入切片软件才发现整件 10 倍大。导出前看右下角单位。</li><li><strong>STL 精度。</strong>「中等」精度会把 R1 的圆角切成多边形，装配时卡不住。用「高」。</li><li><strong>非流形。</strong>两个实体只是面贴面、没合并，导出会报错。用「合并」而不是「新建组件」。</li></ul>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="02-git.html">← 02 · Git 与版本管理</a><a rel="next" href="04-3d-printing.html">04 · 3D 打印 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

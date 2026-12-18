@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>设计思维 · 付城瑞的个人日志</title>
+<meta name="description" content="双钻模型、五个访谈、两轮原型｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="10-pcb-design.html">← 10 · PCB 设计</a><a rel="next" href="12-final-project.html">12 · 期末创新项目 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 11 节 · 共 14 节</p>
+  <h1>设计思维</h1>
+  <p class="meta"><span>日期 <time datetime="2026-12-01">2026-12-01</time></span><span>用时 <em>3</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>双钻模型</h2>
+<p>设计思维不是「想创意」，而是把「发散」和「收敛」交替做两遍：</p>
+<figure><div class="layers"><div class="ly"><b>① 发现</b><span>访谈、观察、找现象</span></div><div class="ly cu"><b>② 定义</b><span>收敛成一个具体问题（HMW）</span></div><div class="ly"><b>③ 发展</b><span>大量草图、快速原型</span></div><div class="ly cu"><b>④ 交付</b><span>可用性测试、迭代、定稿</span></div></div><figcaption>图 9-1　双钻：两次发散，两次收敛</figcaption></figure>
+<p>我之前的习惯是直接跳到「③ 发展」，脑子里冒出一个方案就开始画。这节课逼我先把①②做完，结果发现<strong>真正的问题和我以为的不一样</strong>。</p>
+</section>
+<section>
+<h2>共情：五个同学怎么说</h2>
+<p>访谈对象是同班 5 位同学，问题只有一个：「你最近一次想测一个二极管的伏安特性，是怎么做的？」</p>
+<ul><li>3 人说「搭面包板 + 可调电源 + 万用表，手动记点」，平均耗时 20 分钟以上。</li><li>2 人说「直接用仿真软件」，因为「实验室的曲线仪要预约，而且不会用」。</li><li>所有人都提到同一个痛点：<strong>手动记点太无聊，而且容易记错</strong>。</li><li>没有人提到「精度不够」——他们要的是「快」和「看得懂」，不是 6 位半。</li></ul>
+<div class="callout">这条洞察直接推翻了我原来的方案：我本来想做一台高精度曲线仪（16 位、四线法）。访谈之后明白，<strong>用户要的是 5 分钟出图，不是 0.1 % 精度</strong>。</div>
+</section>
+<section>
+<h2>定义</h2>
+<p>把洞察收敛成一句 How Might We：</p>
+<div class="callout"><b>HMW：</b>如何让一个刚学模电的同学，在 5 分钟内看到自己手里那颗二极管的 I–V 曲线，并且能截图交作业？</div>
+<p>三个关键词锁死了设计边界：<strong>5 分钟</strong>（决定交互要极简）、<strong>手里那颗</strong>（决定要能插真实器件）、<strong>截图交作业</strong>（决定要有屏幕或导出）。</p>
+</section>
+<section>
+<h2>三个方案</h2>
+<div class="tw"><table><caption>表 9-1　方案对比（按「用户能不能用起来」排序，不是按精度）</caption><thead><tr><th>方案</th><th>成本</th><th>优点</th><th>缺点</th><th>结论</th></tr></thead><tbody><tr><td data-label="方案">面包板 + 电源 + 万用表</td><td data-label="成本">≈ 0</td><td data-label="优点">手边就有</td><td data-label="缺点">20 分钟、易记错</td><td data-label="结论">否</td></tr><tr><td data-label="方案">商用曲线仪</td><td data-label="成本">2 万+</td><td data-label="优点">精度高、自动化</td><td data-label="缺点">要预约、不会用、不能带走</td><td data-label="结论">否</td></tr><tr><td data-label="方案">自制便携曲线仪</td><td data-label="成本">≈ 90 元</td><td data-label="优点">5 分钟出图、可带走、能改</td><td data-label="缺点">精度一般（±2 %）</td><td data-label="结论">选它</td></tr></tbody></table></div>
+<p>选第三个不是因为它最好，而是因为它的缺点（精度）恰好不是用户在意的那一条。</p>
+</section>
+<section>
+<h2>原型两轮</h2>
+<div class="tw"><table><caption>表 9-2　每轮只改一件事</caption><thead><tr><th>版本</th><th>改动</th><th>为什么</th></tr></thead><tbody><tr><td data-label="版本">P1 纸板</td><td data-label="改动">屏幕在上、旋钮在右、器件座在前</td><td data-label="为什么">验证布局是否符合「左手插器件、右手拧」的习惯</td></tr><tr><td data-label="版本">P2 3D 打印</td><td data-label="改动">屏幕下倾 15°，按键改成两个大键</td><td data-label="为什么">P1 测试时 3 人都低头看屏，倾斜后读数更快</td></tr><tr><td data-label="版本">P2</td><td data-label="改动">去掉「量程切换」，改自动量程</td><td data-label="为什么">P1 中 2 人不知道怎么选量程</td></tr></tbody></table></div>
+<p>P1 是用快递纸板 + 打印的纸贴做的，花了 40 分钟。它暴露的问题（量程选择、屏幕角度）如果等到 PCB 做完才发现，返工成本是 200 倍。</p>
+</section>
+<section>
+<h2>可用性测试</h2>
+<div class="tw"><table><caption>表 9-3　3 名同学，同一批任务</caption><thead><tr><th>任务</th><th>第一版</th><th>第二版</th></tr></thead><tbody><tr><td data-label="任务">开机到看到曲线</td><td data-label="第一版">1 min 52 s</td><td data-label="第二版">38 s</td></tr><tr><td data-label="任务">换一颗器件重测</td><td data-label="第一版">55 s</td><td data-label="第二版">12 s</td></tr><tr><td data-label="任务">找到「保存截图」</td><td data-label="第一版">3 人里 2 人找不到</td><td data-label="第二版">3 人全部 5 s 内找到</td></tr><tr><td data-label="任务">总体满意度（1–5）</td><td data-label="第一版">3.2</td><td data-label="第二版">4.4</td></tr></tbody></table></div>
+<p>「换器件重测」从 55 s 降到 12 s，只做了一件事：把「重新扫描」做成按下器件座的微动开关自动触发，不用再进菜单。</p>
+</section>
+<section>
+<h2>反思</h2>
+<p>设计思维这一节对我最大的影响，是<strong>把「我觉得」换成「我看到的」</strong>。</p>
+<p>以前做东西，方案是从自己脑子里长出来的；现在会先问三个人，再决定画什么。代价是多花半天，收益是少返工两周。</p>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="10-pcb-design.html">← 10 · PCB 设计</a><a rel="next" href="12-final-project.html">12 · 期末创新项目 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>

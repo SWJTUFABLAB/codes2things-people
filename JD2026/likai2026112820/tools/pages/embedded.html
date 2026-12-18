@@ -1,0 +1,153 @@
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 06</span></nav>
+    <h1><span class="num">06</span>嵌入式计算</h1>
+    <div class="article-meta">
+      <span class="tag tag--accent">mcu</span>
+      <span>2026 秋 · 第 6 周</span>
+      <span>约 8 分钟</span>
+    </div>
+    <p class="article-summary">
+      让芯片真的动起来：GPIO、ADC、PWM，以及第一次把一台步进电机控制到指定角度。
+      这一周最大的收获是“分步验证”这个方法本身。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>目标</h2>
+    <p>
+      想做一个“光控开合”的装置：环境变暗时电机正转 90°，变亮时反转 90°。
+      选步进电机而不是普通直流电机，是因为它不需要编码器就能精确控制转角——这对“开 90°”这种需求很关键。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>部件</th><th>型号</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>主控</td><td class="mono">LOLIN S2 mini（ESP32-S2）</td><td>读传感器、发脉冲</td></tr>
+          <tr><td>驱动器</td><td class="mono">DRV8825</td><td>把 3.3 V 逻辑变成电机线圈电流</td></tr>
+          <tr><td>电机</td><td class="mono">42 步进（1.8°/步）</td><td>执行转动</td></tr>
+          <tr><td>传感器</td><td class="mono">光敏电阻模块（AO + DO）</td><td>判断明暗</td></tr>
+          <tr><td>电源</td><td class="mono">12 V / 2 A</td><td>只给 VMOT</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="h2-no">02</span>接线</h2>
+    <p>
+      接线一共 12 根线，看着多，其实分三组：电源、控制信号、电机线圈。
+      关键是<strong>逻辑地和功率地必须共地</strong>，否则 STEP 信号会“悬空”，电机表现为一动不动。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>光敏模块</th><th>接 S2</th><th>DRV8825</th><th>接 S2</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">VCC</td><td class="mono">3V3</td><td class="mono">DIR</td><td class="mono">GPIO2</td></tr>
+          <tr><td class="mono">GND</td><td class="mono">GND</td><td class="mono">STEP</td><td class="mono">GPIO3</td></tr>
+          <tr><td class="mono">DO</td><td class="mono">GPIO10</td><td class="mono">SLP / RST</td><td class="mono">3V3</td></tr>
+          <tr><td class="mono">AO</td><td class="mono">GPIO1</td><td class="mono">EN</td><td class="mono">GPIO9</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout callout--warn">
+      <span class="callout__label">四条保命规则</span>
+      <p>1) 12 V 只进 VMOT，绝不接 5 V / 3V3 / 任何 GPIO；2) SLP 与 RST 必须为 3.3 V，否则电机纹丝不动而且不报错；
+      3) 通电时不要插拔任何线，尤其 VMOT；4) S2 与驱动器必须共地。</p>
+    </div>
+
+    <h2><span class="h2-no">03</span>分步验证</h2>
+    <p>
+      这是我这一周最喜欢的方法：<strong>把系统拆成几个可以单独验证的小程序，每一步都先确认它自己能工作，再往上叠。</strong>
+      这样出问题时，范围永远只有“刚加的那一步”。
+    </p>
+    <ol class="steps">
+      <li><b>只接驱动器 + 电机 + 12 V</b><span>跑自检程序，电机正转一圈、反转一圈。不转就查 SLP/RST、EN、VMOT、Vref。</span></li>
+      <li><b>只接光敏模块</b><span>遮光、照光，看串口打印的 AO 和 DO 怎么变，记下两个状态的实际数值。</span></li>
+      <li><b>全部接上</b><span>跑主程序：暗 → 转 90°；亮 → 转回。阈值先用模块上的电位器调。</span></li>
+      <li><b>换成模拟量 + 迟滞</b><span>解决“临界亮度下电机来回抖”的问题。</span></li>
+    </ol>
+
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">c++ · 核心逻辑</span></div>
+<pre><code>const int STEP_PIN = 3, DIR_PIN = 2, EN_PIN = 9;
+const int LIGHT_DO = 10;
+
+const int STEPS_PER_REV = 200;        <span class="c">// 1.8° 电机，整步 200</span>
+const int MICROSTEP    = 16;          <span class="c">// DRV8825 拨码 1/16</span>
+const int STEPS_90     = STEPS_PER_REV * MICROSTEP / 4;  <span class="c">// 800</span>
+
+void moveSteps(long n, bool dir) {
+  digitalWrite(DIR_PIN, dir);
+  for (long i = 0; i &lt; n; i++) {
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(800);           <span class="c">// 约 1.2 kHz，再快容易丢步</span>
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(800);
+  }
+}
+
+void setup() {
+  pinMode(STEP_PIN, OUTPUT); pinMode(DIR_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+  digitalWrite(EN_PIN, LOW);          <span class="c">// 低电平使能</span>
+  pinMode(LIGHT_DO, INPUT);
+}</code></pre>
+    </div>
+
+    <h2><span class="h2-no">04</span>踩过的坑</h2>
+    <h3>坑 1：电机完全不转，串口也没有报错</h3>
+    <p>
+      查了半小时接线，最后发现 SLP 和 RST 悬空。DRV8825 的这两个脚是低电平有效，悬空时芯片处于睡眠状态，
+      不发热、不报错、不动。把它们都接到 3.3 V 之后正常。
+    </p>
+    <h3>坑 2：只在临界亮度下抖动</h3>
+    <p>
+      数字量 DO 只有一个阈值，光线在阈值附近波动时，输出会在 0/1 之间跳，电机就来回转。
+      解决办法是<strong>迟滞</strong>：用两个阈值，暗于 A 才算暗、亮于 B 才算亮，A 和 B 之间保持当前状态。
+    </p>
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">c++ · 迟滞判断</span></div>
+<pre><code>const int TH_DARK  = 1800;   <span class="c">// 低于此值视为暗（AO 读数）</span>
+const int TH_LIGHT = 2400;   <span class="c">// 高于此值视为亮</span>
+bool isOpen = false;
+
+void loop() {
+  int ao = analogRead(A0);
+  if (!isOpen &amp;&amp; ao &lt; TH_DARK)  { moveSteps(STEPS_90, true);  isOpen = true;  }
+  if ( isOpen &amp;&amp; ao &gt; TH_LIGHT) { moveSteps(STEPS_90, false); isOpen = false; }
+  delay(50);
+}</code></pre>
+    </div>
+    <h3>坑 3：丢步</h3>
+    <p>
+      一开始把脉冲间隔设成 200 μs，空载正常，装上联轴器之后开始丢步。降到 800 μs 就稳了。
+      步进电机的“能转”和“带动负载能转”是两件事，<strong>加减速曲线</strong>比最高速度更重要。
+    </p>
+
+    <h2><span class="h2-no">05</span>结果</h2>
+    <p>
+      最终版本用模拟量 + 自动校准：开机先遮一下、再照一下，自己量出量程，然后按比例设两个阈值。
+      这样换一个环境（教室 / 宿舍）不用重新改代码。电路在面包板上调通之后，这套逻辑直接搬到了中期的装置里。
+    </p>
+    <h2><span class="h2-no">06</span>反思</h2>
+    <p>
+      这一周让我改变最大的是调试方式。以前遇到“不工作”会从头到尾怀疑一遍，现在会先问：
+      <strong>上一次它工作是什么时候？我之后改了什么？</strong>把变量控制住，比换一堆元件有用。
+    </p>
+    <p>
+      另外，硬件调试比软件贵得多：软件错了改一行重新编译，硬件错了可能要拆焊、重新买件。
+      所以“上电前先量一遍”这个习惯，值很多钱。
+    </p>
+
+    <h2><span class="h2-no">07</span>独立完成与感受</h2>
+    <p>读引脚表、接杜邦线、写程序、看串口——每一步都是自己做的。最有用的一条经验是“分步验证”：电机、传感器、合起来，每一步都单独确认。独立完成最直接的感受是，硬件调试比软件“贵”得多，代码写错可以重跑，线接错可能就烧了，所以上电前先量一遍成了我的习惯。</p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="soldering.html"><span class="pager__dir">← 上一周</span><span class="pager__title">05 · 电子焊接</span></a>
+      <a class="next" href="midterm.html"><span class="pager__dir">下一周 →</span><span class="pager__title">07 · 中期创客项目</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>

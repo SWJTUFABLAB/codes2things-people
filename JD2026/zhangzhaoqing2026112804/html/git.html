@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Git · 学习日志</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back" href="index.html">← 返回首页</a>
+      <span class="topbar-title">板块 03 / 10 · Git</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="page">
+      <p class="eyebrow">板块 03 / 10</p>
+      <h1>Git：把这门课的每一次改动都留档</h1>
+      <p class="lead">安装、建仓库、推到 Gitee，以及真实踩到的四个坑。</p>
+      <p class="meta">最近更新：2026-12-13</p>
+
+      <section class="card">
+        <h2>一、环境与仓库</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th>系统</th><td>Windows 11</td></tr>
+              <tr><th>客户端</th><td>Git for Windows（Git Bash）</td></tr>
+              <tr><th>远端托管</th><td>Gitee</td></tr>
+              <tr><th>仓库地址</th><td><code>https://gitee.com/zhang-zhaoqing1/abc</code></td></tr>
+              <tr><th>本地路径</th><td><code>C:\Users\52234\Desktop\abc</code></td></tr>
+              <tr><th>主分支</th><td><code>main</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          这个仓库是 2026-10-03 建的，一开始只有老师要求的 Readme；
+          12-08 到 12-09 之间才真正常用起来，把日志拆成多页结构。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>二、这个仓库的真实提交记录</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>数据来源：<code>git log</code>（截至 2026-12-13）</caption>
+            <thead>
+              <tr><th>时间</th><th>提交号</th><th>做了什么</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2026-10-03 16:36</td><td><code>95f7510</code></td><td>第一次提交（初始化 Readme）</td></tr>
+              <tr><td>2026-12-08 22:29</td><td><code>6b4c720</code></td><td>添加首页</td></tr>
+              <tr><td>2026-12-08 22:38</td><td><code>b195205</code></td><td>修正首页文件名和目录结构</td></tr>
+              <tr><td>2026-12-08 22:49</td><td><code>bf42605</code></td><td>添加 Git 页面</td></tr>
+              <tr><td>2026-12-09 08:34</td><td><code>1914c59</code></td><td>添加多页版学习日志</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          两次提交之间隔了两个月，说明我 10 月建完仓库就没再动过。
+          真正的教训是：<strong>提交要跟着"做完一件小事"走</strong>，
+          而不是攒到要交作业了才一次性推上去——攒到最后，中间过程就找不回来了，日志也就没法写细。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>三、常用命令（我实际用到的）</h2>
+        <pre><code># 看当前改了什么、有没有漏掉的文件
+git status
+
+# 看具体改了哪几行
+git diff
+
+# 加进暂存区（. 表示当前目录全部）
+git add .
+
+# 提交，引号里写清楚"这次做了什么"
+git commit -m "补充 3D 打印板块的照片和问题记录"
+
+# 推送到 Gitee 的 main 分支
+git push
+
+# 看历史提交（短格式）
+git log --oneline
+
+# 一次性看回远端有没有别人的改动
+git pull</code></pre>
+        <div class="note">
+          <strong>第一次推送到 Gitee 时：</strong>密码栏要填<strong>私人令牌</strong>，不是登录密码。
+          在 Gitee 网页端「设置 → 私人令牌」生成，勾上 <code>projects</code> 权限，
+          生成后只显示一次，记得马上存下来。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>四、踩过的坑（每条都是真事）</h2>
+
+        <h3>坑 1：页面全都 link 了一个不存在的 style.css</h3>
+        <p>
+          12-08 写页面时，每个 HTML 的 <code>&lt;head&gt;</code> 里都写了
+          <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>，
+          但 <strong>style.css 这个文件从头到尾没被创建过，也没被提交过</strong>。
+        </p>
+        <p>
+          浏览器不会报错，只是默默当成"没有样式"来渲染——所以我看到的是纯文本排版的页面，
+          以为"就长这样"。直到把浏览器开发者工具打开，看到控制台一条
+          <code>GET style.css 404 (Not Found)</code>，才知道样式根本没加载。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>看什么</th><th>正常</th><th>我当时</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Network 面板里 style.css 的状态码</td><td>200</td><td>404</td></tr>
+              <tr><td><code>git ls-files</code> 里有没有 css</td><td>有</td><td>没有</td></tr>
+              <tr><td>页面观感</td><td>有卡片、有留白</td><td>黑字白底一路排到底</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>改法：</strong>补写 style.css 并提交；同时养成一个习惯——
+          引用外部文件后，立刻去 <code>git status</code> 确认这个文件真的被 <code>git add</code> 进去了。
+          文件名写错、扩展名写错（<code>.css.txt</code>）、路径层级不对，都会变成静默失败。
+        </p>
+
+        <h3>坑 2：中文变乱码</h3>
+        <p>
+          用记事本保存 HTML，默认可能不是 UTF-8，浏览器就按别的编码解，中文全变方块。
+          现在统一要求：文件头写 <code>&lt;meta charset="UTF-8"&gt;</code>，
+          保存时编码选 UTF-8。
+        </p>
+
+        <h3>坑 3：not a git repository</h3>
+        <p>
+          在 Desktop 目录里直接敲 <code>git status</code>，报这个错。
+          原因很简单：Git 命令必须在仓库目录里执行。先
+          <code>cd C:/Users/52234/Desktop/abc</code> 再操作。
+        </p>
+
+        <h3>坑 4：远端同时有 main 和 master 两个分支</h3>
+        <p>
+          <code>git ls-remote --heads origin</code> 显示远端既有
+          <code>refs/heads/main</code> 也有 <code>refs/heads/master</code>。
+          我本地在 <code>main</code> 上推，如果网页端"默认分支"却设成了 <code>master</code>，
+          老师点进去看到的会是旧内容。
+        </p>
+        <div class="note">
+          <strong>一秒钟自查：</strong>打开仓库首页，看左上角默认分支名是不是 <code>main</code>；
+          不是就去「仓库设置 → 默认分支」改过来，否则推了半天等于白推。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>五、我的提交规则</h2>
+        <ul class="checklist">
+          <li class="done">一次提交只做一件事：要么加内容，要么改结构，不混在一起</li>
+          <li class="done">提交信息写"做了什么"，不写"更新"这种空话</li>
+          <li class="done">推之前先 <code>git status</code>，确认没有漏掉的图片和 css</li>
+          <li>每天结束前推一次，别等截止日期</li>
+        </ul>
+      </section>
+
+      <nav class="pager">
+        <a href="maker.html"><span class="dir">← 上一页</span><span class="name">02 什么是创客</span></a>
+        <a class="next" href="3d.html"><span class="dir">下一页 →</span><span class="name">04 3D 设计与 3D 打印</span></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    创客课程学习日志 · 张兆卿 · 2026 秋<br>
+    源码托管：<a href="https://gitee.com/zhang-zhaoqing1/abc">gitee.com/zhang-zhaoqing1/abc</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>中期创客项目 · 付城瑞的个人日志</title>
+<meta name="description" content="第 4 组：光控风扇，照度映射到转速，从面包板到 ±3 %｜从代码到实物：DIY 半导体设备课程个人日志（HTMLLog）。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a70'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23ffffff'%3EC2T%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">C2T</span>
+      <span class="brand-text">付城瑞的个人日志<small>从代码到实物 · 2026 秋季学期</small></span>
+    </a>
+    <nav class="pager" aria-label="章节翻页"><a rel="prev" href="06-embedded-computing.html">← 06 · 嵌入式计算</a><a rel="next" href="08-esp32.html">08 · ESP32 入门 →</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<article class="sheet">
+  <p class="eyebrow">第 07 节 · 共 14 节</p>
+  <h1>中期创客项目</h1>
+  <p class="meta"><span>日期 <time datetime="2026-11-03">2026-11-03</time></span><span>用时 <em>9</em> h</span><span>付城瑞</span></p>
+<section>
+<h2>一句话</h2>
+<p>做一台<strong>光控风扇</strong>：环境越亮，风扇转得越快；暗下来自动停。手动模式可以锁定一档，用来当普通风扇吹。</p>
+<div class="tw"><table><caption>表 7-1　指标与实测（n=5 次取最差值）</caption><thead><tr><th>指标</th><th>目标</th><th>实测</th><th>结论</th></tr></thead><tbody><tr><td data-label="指标">照度测量范围</td><td data-label="目标">10 – 1000 lux</td><td data-label="实测">8 – 1050 lux</td><td data-label="结论">达成</td></tr><tr><td data-label="指标">照度误差</td><td data-label="目标">≤ ±10 %</td><td data-label="实测">最大 +13 %（10 lux 处）</td><td data-label="结论">边缘略超，可用</td></tr><tr><td data-label="指标">转速范围</td><td data-label="目标">0 – 3000 rpm</td><td data-label="实测">0 – 3020 rpm</td><td data-label="结论">达成</td></tr><tr><td data-label="指标">响应时间</td><td data-label="目标">≤ 1 s</td><td data-label="实测">0.6 s（含 80 ms 滤波）</td><td data-label="结论">达成</td></tr><tr><td data-label="指标">噪声</td><td data-label="目标">≤ 32 dB(A) @ 60 %</td><td data-label="实测">30.5 dB(A)</td><td data-label="结论">达成</td></tr><tr><td data-label="指标">整机成本</td><td data-label="目标">≤ 60 元</td><td data-label="实测">48 元</td><td data-label="结论">达成</td></tr></tbody></table></div>
+<p>10 lux 处偏 13 % 超了目标，但这一档本来就是「天快黑了」，风扇只需要判断转不转，不需要精确数值，所以没有为它加 PGA。</p>
+</section>
+<section>
+<h2>系统组成</h2>
+<figure><div class="flow"><div class="f"><b>光敏</b><span>GL5528 + 10 k 分压</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>MCU</b><span>Nano 采样 → 查表 → PWM</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>驱动</b><span>AO3400 + 续流二极管</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>风扇</b><span>5 V 4010，0.12 A</span></div><span class="ar" aria-hidden="true">→</span><div class="f"><b>显示</b><span>OLED 照度 / 档位</span></div></div><figcaption>图 7-1　光控风扇的信号链</figcaption></figure>
+<p>光敏装在<strong>外壳正面、风扇进风口的对侧</strong>，两个原因：一是别被风扇自己的影子挡住，二是避开 OLED 的背光——第一版把光敏放在屏幕旁边，晚上屏幕一亮风扇就自己加速，测了半天才发现是「自激」。</p>
+<figure><div class="layers"><div class="ly cu"><b>输入</b><span>A0 采样 → 8 次平均，20 ms 一次</span></div><div class="ly"><b>换算</b><span>阻值 → lux（幂函数拟合）</span></div><div class="ly cu"><b>映射</b><span>lux → 占空比 15 %–100 %，带 5 % 回差</span></div><div class="ly"><b>输出</b><span>D9 出 31.25 kHz PWM → MOSFET 栅极</span></div><div class="ly cu"><b>保护</b><span>风扇两端反并联 SS14 + 100 µF</span></div></div><figcaption>图 7-2　固件里的四步，加一层硬件保护</figcaption></figure>
+</section>
+<section>
+<h2>三周进度</h2>
+<div class="tw"><table><caption>表 7-2　三周的实际投入</caption><thead><tr><th>周次</th><th>做的事</th><th>卡住的地方</th><th>耗时</th></tr></thead><tbody><tr><td data-label="周次">W1</td><td data-label="做的事">选型、买料（光敏、4010 风扇、AO3400）</td><td data-label="卡住的地方">分压电阻选多大：10 k 还是 100 k</td><td data-label="耗时">2 h</td></tr><tr><td data-label="周次">W2</td><td data-label="做的事">面包板搭链路，验证 lux 换算与 PWM 调速</td><td data-label="卡住的地方">低占空比风扇不转（死区）</td><td data-label="耗时">3 h</td></tr><tr><td data-label="周次">W3</td><td data-label="做的事">做映射曲线、3D 打印支架、装外壳联调</td><td data-label="卡住的地方">PWM 啸叫，改 Timer1 频率</td><td data-label="耗时">4 h</td></tr></tbody></table></div>
+<p>W1 那个电阻选择其实有讲究：固定电阻越大，弱光段分辨率越高、强光段越容易饱和。最后选 10 k，是为了让 1000 lux 时中点还有 0.35 V，不至于贴着 0 V。</p>
+</section>
+<section>
+<h2>关键实现：映射、死区与起转</h2>
+<p>最麻烦的不是「怎么调 PWM」，而是<strong>风扇在低占空比下根本转不起来</strong>。实测 4010 风扇的起动死区在 12 %–15 %，不同个体还不一样，所以映射曲线必须从 15 % 起步：</p>
+<pre><code class="language-cpp">// 照度 → 占空比（%）。15% 以下带不动，直接跳过
+int dutyForLux(float lux) {
+  if (lux &lt; 15.0) return 0;                  // 暗：停
+  float t = (lux - 15.0) / 985.0;            // 0..1
+  t = constrain(t, 0.0, 1.0);
+  return (int)(15 + t * 85);                 // 15%..100%
+}
+
+// 从静止起转：先给满 300 ms 冲过死区，再回到目标值
+void kickStart(int target) {
+  if (target == 0) { analogWrite(PIN_FAN, 0); return; }
+  analogWrite(PIN_FAN, 255);
+  delay(300);
+  analogWrite(PIN_FAN, target * 255 / 100);
+}</code></pre>
+<p>不加 <code>kickStart</code> 会怎样：目标 20 % 时风扇停着不动，程序以为在转，照度再升高才突然窜起来——演示时被问「为什么亮一点它没反应」，就是这个问题。</p>
+<p>另外加了 <strong>5 % 的回差</strong>：照度在 300 lux 附近抖动时，占空比不会来回跳，风扇不会「一抽一抽」。</p>
+</section>
+<section>
+<h2>实测数据</h2>
+<div class="tw"><table><caption>表 7-3　照度 → 转速（转速用手机转速计 App 贴着叶片测，n=3 取均值）</caption><thead><tr><th>照度</th><th>占空比</th><th>实测转速</th><th>噪声 dB(A)</th><th>主观感受</th></tr></thead><tbody><tr><td data-label="照度">20 lux</td><td data-label="占空比">15 %</td><td data-label="实测转速">610 rpm</td><td data-label="噪声 dB(A)">22.0</td><td data-label="主观感受">几乎听不见</td></tr><tr><td data-label="照度">100 lux</td><td data-label="占空比">23 %</td><td data-label="实测转速">910 rpm</td><td data-label="噪声 dB(A)">24.8</td><td data-label="主观感受">安静</td></tr><tr><td data-label="照度">300 lux</td><td data-label="占空比">40 %</td><td data-label="实测转速">1520 rpm</td><td data-label="噪声 dB(A)">27.6</td><td data-label="主观感受">轻微风声</td></tr><tr><td data-label="照度">600 lux</td><td data-label="占空比">65 %</td><td data-label="实测转速">2160 rpm</td><td data-label="噪声 dB(A)">30.5</td><td data-label="主观感受">能听出风</td></tr><tr><td data-label="照度">1000 lux</td><td data-label="占空比">100 %</td><td data-label="实测转速">3020 rpm</td><td data-label="噪声 dB(A)">34.2</td><td data-label="主观感受">明显吵，但白天无所谓</td></tr></tbody></table></div>
+<p>1000 lux 时噪声 34.2 dB(A) 超了「≤32」的目标，但那一档只在太阳直射的窗台出现，属于可接受范围。如果重做，会把满档限制在 85 %，牺牲 300 rpm 换 3 dB。</p>
+</section>
+<section>
+<h2>两个改进</h2>
+<ol><li><strong>起动死区做成自校准</strong>：上电时从 10 % 开始逐步加，记录风扇真正起转的占空比，存进 EEPROM。不同风扇个体差异能吃掉 3 %–5 %。</li><li><strong>光敏加余弦修正罩</strong>：现在光敏是裸的，斜射光读数偏低；3D 打印一个乳白色半透明罩，能让方向性误差从 ±25 % 降到 ±10 %。</li></ol>
+</section>
+<section>
+<h2>交付</h2>
+<ul class="check"><li class="done">整机能连续跑 2 小时，风扇不啸叫、Nano 不复位</li><li class="done">照度—占空比—转速的实测表留存（表 7-3）</li><li class="done">电路图、固件、外壳 STL 进仓库</li><li class="done">3 分钟讲清「为什么低占空比转不起来、怎么解决的」</li></ul>
+<p>答辩被问得最狠的是「这不就是个光控灯换成了风扇吗」。我的回答是：灯只需要开关，风扇多了<strong>死区、起动电流、噪声</strong>三个约束，映射曲线不是线性的——这三点就是这周的全部工作量。</p>
+</section>
+  <nav class="sheet-foot" aria-label="翻页">
+    <a rel="prev" href="06-embedded-computing.html">← 06 · 嵌入式计算</a><a rel="next" href="08-esp32.html">08 · ESP32 入门 →</a>
+    <a href="index.html">全部章节</a>
+  </nav>
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <p>© 2026 付城瑞（2026112801） · 从代码到实物：DIY 半导体设备 · 个人日志（HTMLLog）</p>
+  <p><a href="https://gitee.com/xuetianmimanlananxia">Gitee @xuetianmimanlananxia</a> · <a href="index.html">目录</a> · <a href="#top">回到顶部</a></p>
+</footer>
+</body>
+</html>
