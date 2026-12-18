@@ -222,12 +222,12 @@ def write_index(roster, results):
         course = next(s['course'] for s in roster if s['group'] == group)
         lines.append(f'<h2>{group} · {course}（{cls}）</h2>')
         lines.append('<ul>')
-        for s in roster:
+        for s in sorted(roster, key=lambda x: x['sid']):
             if s['cls'] != cls:
                 continue
             r = by_sid.get(s['sid'], {})
             link, status = r.get('link'), r.get('status')
-            label = f"{s['name']} {s['sid']}"
+            label = f"[{s['sid']}]{s['name']}"
             if status == 'ok' and link:
                 lines.append(f'  <li><a href="{quote(link)}">{label}</a></li>')
             elif status == 'external' and link:
