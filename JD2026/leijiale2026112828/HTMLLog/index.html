@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛博鱼缸 · 中期项目日志</title>
+<style>
+  :root {
+    --bg: #08131f;
+    --panel: #0f2233;
+    --line: #1f4b66;
+    --text: #e8f4ff;
+    --muted: #9bb7cc;
+    --accent: #45d6c8;
+    --accent2: #ffcf6e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #12314a 0, var(--bg) 45%, #050b12 100%);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px 22px 72px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 32px; }
+  .eyebrow { color: var(--accent); letter-spacing: .14em; font-size: 13px; margin: 0 0 8px; }
+  h1 { font-size: clamp(36px, 7vw, 64px); margin: 0; letter-spacing: .04em; }
+  .sub { color: var(--muted); margin: 10px 0 0; }
+  h2 { font-size: 22px; margin: 0 0 14px; color: var(--accent2); }
+  section {
+    background: linear-gradient(180deg, rgba(15,34,51,.92), rgba(10,24,38,.92));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    margin: 18px 0;
+  }
+  p { margin: 0 0 12px; }
+  ul { margin: 8px 0 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: rgba(6,18,29,.55); }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+  .tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { background: rgba(69,214,200,.08); color: var(--accent); font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+  .box { border: 1px solid var(--accent); border-radius: 10px; padding: 9px 12px; background: rgba(69,214,200,.06); font-size: 14px; }
+  .arrow { color: var(--muted); }
+  code, pre { font-family: Consolas, "Courier New", monospace; }
+  pre { background: #050b12; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); font-size: 14px; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; text-align: center; }
+  @media (max-width: 600px) { .wrap { padding-top: 28px; } section { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">2026 秋 · 从代码到实物</p>
+    <h1>赛博鱼缸</h1>
+    <p class="sub">中期创客项目 · HTMLLog · 雷家乐</p>
+  </header>
+
+  <section>
+    <h2>01 项目简介</h2>
+    <p>“赛博鱼缸”是一个把传统鱼缸与嵌入式控制结合的小项目。目标是用传感器监测水温、水质等状态，用主控板驱动灯光、水泵和增氧设备，让鱼缸从“只能看”变成“能感知、能反馈、能远程查看”的桌面装置。</p>
+    <div class="grid">
+      <div class="card"><h3>感知</h3><p>水温传感器、液位/水质传感器，实时采集鱼缸状态。</p></div>
+      <div class="card"><h3>控制</h3><p>主控板读取数据，控制 LED 灯、水泵、增氧泵和蜂鸣提示。</p></div>
+      <div class="card"><h3>交互</h3><p>OLED 显示当前状态，网页/手机端查看数据与开关设备。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 中期目标与进度</h2>
+    <p class="muted"><span class="tag">中期节点</span><span class="tag">桌面原型</span><span class="tag">可演示</span></p>
+    <ul>
+      <li>完成需求拆解和系统方案，明确“感知—控制—交互”三层结构。</li>
+      <li>完成主控、传感器、显示和灯光的基础接线与代码验证。</li>
+      <li>完成鱼缸结构草图与硬件布局，准备进入装配和联调。</li>
+      <li>下一阶段：加入水泵控制、完善供电与防水，补齐演示视频。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>03 系统结构</h2>
+    <div class="flow">
+      <span class="box">水温 / 水质 / 液位传感器</span>
+      <span class="arrow">→</span>
+      <span class="box">ESP32 / Arduino 主控</span>
+      <span class="arrow">→</span>
+      <span class="box">LED 灯 · 水泵 · 增氧泵</span>
+    </div>
+    <div class="flow">
+      <span class="box">电源模块</span>
+      <span class="arrow">→</span>
+      <span class="box">主控 + 执行器</span>
+      <span class="arrow">→</span>
+      <span class="box">OLED / 网页状态显示</span>
+    </div>
+    <p class="muted">主控负责采集与逻辑判断；执行器与主控之间用继电器/MOS 模块隔离，避免水泵和灯带干扰控制信号。</p>
+  </section>
+
+  <section>
+    <h2>04 硬件清单</h2>
+    <table>
+      <thead><tr><th>模块</th><th>型号 / 说明</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>主控</td><td>ESP32 开发板</td><td>采集传感器、控制输出、联网显示</td></tr>
+        <tr><td>温度传感器</td><td>DS18B20 防水探头</td><td>测量水温</td></tr>
+        <tr><td>显示</td><td>0.96 寸 OLED</td><td>显示温度、设备状态</td></tr>
+        <tr><td>灯光</td><td>可调光 LED 灯带</td><td>鱼缸照明 / 氛围灯</td></tr>
+        <tr><td>执行器</td><td>小水泵、增氧泵</td><td>循环、增氧</td></tr>
+        <tr><td>驱动</td><td>继电器模块 / MOS 模块</td><td>隔离控制水泵和灯带</td></tr>
+        <tr><td>结构</td><td>亚克力鱼缸、3D 打印支架</td><td>鱼缸本体与器件固定</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>05 制作过程</h2>
+    <div class="grid">
+      <div class="card"><h3>第 1–2 周 · 调研与方案</h3><p>确定项目方向，拆分“感知、控制、交互”功能，画出系统框图，列出硬件清单。</p></div>
+      <div class="card"><h3>第 3–4 周 · 电路与代码</h3><p>主控最小系统、DS18B20、OLED、LED 的基础接线；编写读取温度和显示状态的测试程序。</p></div>
+      <div class="card"><h3>第 5–6 周 · 结构装配</h3><p>鱼缸布局、传感器固定、灯带安装、电源走线；预留水泵和增氧泵的位置。</p></div>
+      <div class="card"><h3>第 7–8 周 · 联调优化</h3><p>测试防水与供电，调整灯光和泵的控制逻辑，整理演示流程与记录。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 代码片段</h2>
+    <p>下面是中期阶段用于验证“温度读取 + LED 指示”的示例逻辑，后续会加入水泵控制和联网显示。</p>
+<pre><code>#include &lt;OneWire.h&gt;
+#include &lt;DallasTemperature.h&gt;
+
+#define ONE_WIRE_BUS 4
+#define LED_PIN 16
+
+OneWire oneWire(ONE_WIRE_BUS);
+DallasTemperature sensors(&amp;oneWire);
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+  sensors.begin();
+}
+
+void loop() {
+  sensors.requestTemperatures();
+  float t = sensors.getTempCByIndex(0);
+  Serial.print("Water temp: ");
+  Serial.println(t);
+
+  // 温度偏高时点亮 LED 作为提示
+  digitalWrite(LED_PIN, t &gt; 28.0 ? HIGH : LOW);
+  delay(1000);
+}</code></pre>
+    <p class="muted">注：引脚和阈值是中期测试值，最终以实物接线为准。</p>
+  </section>
+
+  <section>
+    <h2>07 遇到的问题与解决</h2>
+    <table>
+      <thead><tr><th>问题</th><th>现象</th><th>处理</th></tr></thead>
+      <tbody>
+        <tr><td>水泵干扰</td><td>启动水泵时主控复位或显示异常</td><td>电源分开供电，控制端加继电器/MOS 隔离，必要时加滤波电容</td></tr>
+        <tr><td>传感器进水</td><td>水温探头接头处可能进水</td><td>接头做防水处理，探头固定在缸壁，远离水泵出水口</td></tr>
+        <tr><td>供电不足</td><td>灯带和水泵同时工作时电压下降</td><td>使用独立电源，主控与执行器共地；先测电流再选电源</td></tr>
+        <tr><td>灯光刺眼</td><td>直射鱼缸，观赏效果差</td><td>灯带装在缸盖内侧，用柔光条或扩散板</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>08 中期成果与下一步</h2>
+    <ul>
+      <li><strong>已完成的阶段成果：</strong>系统方案、硬件清单、基础接线、温度读取与灯光指示测试。</li>
+      <li><strong>下一步：</strong>完成水泵/增氧泵联动，加入网页或 App 状态显示，完善防水和整机装配。</li>
+      <li><strong>最终演示：</strong>展示鱼缸实时状态、手动/自动控制灯光与水泵，并说明系统结构和代码逻辑。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>09 仓库与页面</h2>
+    <p>项目仓库：<a href="https://gitee.com/LEWDSDDAS/lei-jia-le" target="_blank" rel="noopener">https://gitee.com/LEWDSDDAS/lei-jia-le</a></p>
+    <p>本页：<a href="https://gitee.com/LEWDSDDAS/lei-jia-le/blob/master/HTMLLog/index.html" target="_blank" rel="noopener">HTMLLog/index.html</a></p>
+  </section>
+
+  <footer>赛博鱼缸 · 中期项目日志 · 雷家乐 · 2026 秋</footer>
+</div>
+</body>
+</html>

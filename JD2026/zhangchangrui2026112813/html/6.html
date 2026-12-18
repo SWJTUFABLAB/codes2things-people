@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 · 嵌入式计算｜从代码到实物 · 张长瑞的课程日志</title>
+<meta name="description" content="ESP32 是这门课的重头戏。从点亮一颗 LED 到用网页控制它，中间隔着一个下午的抓狂。">
+<meta name="author" content="张长瑞">
+<meta name="theme-color" content="#0f1216">
+<meta property="og:type" content="website">
+<meta property="og:title" content="6 · 嵌入式计算｜从代码到实物 · 张长瑞的课程日志">
+<meta property="og:description" content="ESP32 是这门课的重头戏。从点亮一颗 LED 到用网页控制它，中间隔着一个下午的抓狂。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141619'/%3E%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%23f7f4ee' stroke-width='2.4'/%3E%3Cpath d='M12 23h8' stroke='%23c2451d' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="scrollbar" aria-hidden="true"><i></i></div>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">→</span>
+      <span class="brand-text"><b>从代码到实物</b><small>CODES → THINGS</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="index.html#about">关于</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap chapter">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">首页</a><span class="sep">/</span>
+    <a href="index.html#timeline">日志</a><span class="sep">/</span>
+    <span>06 · 嵌入式计算</span>
+  </nav>
+
+  <header class="chapter-head">
+    <span class="num" aria-hidden="true">06</span>
+    <h1>嵌入式计算：ESP32 与步进电机<br>和两个焊在一起的引脚</h1>
+    <p class="dek">ESP32 是这门课的重头戏。从点亮一颗 LED 到用网页控制它，中间隔着一个下午的抓狂。</p>
+    <div class="chapter-meta">
+      <span>2026 秋 · 第 7–8 次课 · 关键词：ESP32 / PWM / 串口 · HTMLLog</span>
+    </div>
+  </header>
+
+  <article class="article">
+
+<section>
+  <p class="lead">第一次让代码控制真实世界里的东西，兴奋感和挫败感是同时来的。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">01</span>从点灯开始</h2>
+  <p>装工具链、装串口驱动、选板子、烧第一个程序。LED 一闪的那一下，才算真的入门。之后是 GPIO 输入输出、PWM 调光、串口打印调试信息——这些概念在书上都见过，写在代码里跑起来是另一回事。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">02</span>让它联网</h2>
+  <p>ESP32 自带 Wi-Fi，这是它最好玩的地方：板子连上路由器，开一个很小的网页服务，手机浏览器点一下按钮，板上的灯就亮。第一次在宿舍用手机控制桌上的板子，确实有“科技感”。</p>
+  <p>这中间也踩过网络的坑：IP 地址每次重启都变、串口打印的日志要一行行看、烧录失败多半是串口被别的软件占用。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">03</span>让步进电机转起来</h2>
+  <p>用驱动板给步进电机发脉冲，设好细分和转速，电机一格一格地转。它和直流电机不一样：给多少脉冲就走多少步，位置是可控的。看到“代码变成动作”的那一刻，比点灯有意思得多。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">04</span>那个下午：焊在一起的两个引脚</h2>
+  <div class="note">
+    <span class="label">最惨的一次调试</span>
+    <p>代码怎么改都跑不通，串口没有任何输出。换 USB 线、换电脑、重装驱动、换一块板子，一整个下午过去了，人已经开始怀疑自己。</p>
+    <p>准备放弃的时候，把板子举到灯下看了一眼——两个相邻的排针被一坨锡连在了一起。</p>
+    <p>这个问题其实一开始就在，只是它“看起来不像硬件问题”。用吸锡带清掉，重新上电，一切正常。</p>
+  </div>
+  <p>从此我的排查顺序固定了：<b>先量电平，再看波形，最后才怀疑代码。</b>后面调电机、调传感器的时候，这条顺序帮我省掉了好几次一小时的弯路。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">05</span>通关之后</h2>
+  <p>完成培训任务，步进电机按设定角度正反转，验收通过。这也是我第一次完整走完“接线—写码—调试—验收”的流程。</p>
+  <p>下一步想把它用到期中项目里：用光敏电阻读光照，让舵机带着花转向最亮的地方。</p>
+  <ul class="tags">
+    <li>ESP32</li>
+    <li>GPIO / PWM</li>
+    <li>Wi-Fi</li>
+    <li>步进电机</li>
+  </ul>
+</section>
+
+  </article>
+
+<nav class="pager" aria-label="日志翻页">
+  <a class="prev" href="5.html"><small>← 上一篇 · 05</small><b>电子焊接</b></a>
+  <a class="next" href="7.html"><small>下一篇 · 07 →</small><b>中期创客项目</b></a>
+</nav>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <p><b>从代码到实物：造你所想</b> · 个人课程日志（HTMLLog）</p>
+      <p>张长瑞 · 集成电路科学与工程 · 2026 年秋季学期</p>
+      <p>本站为课程作业，文字与图片均由本人整理。</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚链接">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="0.html">个人简介</a>
+      <a href="11.html">期末项目</a>
+      <a href="https://gitee.com/niuniucangku/swju-diy-assignment" target="_blank" rel="noopener">源码仓库</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

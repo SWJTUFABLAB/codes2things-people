@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="我的学习日志 —— 课程学习过程记录">
+<title>嵌入式计算 · 我的学习日志</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LOG</span>
+      <span class="brand-text">我的学习日志</span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="summary.html">汇总</a>
+      <a href="about.html">关于我</a>
+      <a href="index.html#log">学习记录</a>
+      <a href="final.html">期末项目</a>
+      <a href="other.html">其它</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article class="article">
+    <p class="crumb"><a href="index.html">首页</a> / <a href="index.html#log">学习记录</a> / 第 06 次</p>
+    <h1>嵌入式计算</h1>
+    <p class="meta">
+      <span class="chip">第 06 次课</span>
+      <span class="chip chip--done">已记录</span>
+    </p>
+    <p class="article-intro">让程序真正作用到物理世界：读地面、算方向、驱动电机。</p>
+<h2>本节内容</h2>
+<ul>
+  <li>单片机最小系统：电源、时钟、复位、下载口，缺一个板子都跑不起来。</li>
+  <li>GPIO 输入：传感器把地面的黑白变成高低电平，程序只读 0 或 1。</li>
+  <li>PWM 与占空比：占空比决定电机的平均电压，但它不等于实际转速。</li>
+  <li>H 桥与驱动：IN1–IN4 定方向、ENA/ENB 使能，L298N 把逻辑电平变成能带动电机的电流。</li>
+  <li>差速转向：左右轮速度不同车就转，这是双轮小车唯一的转向方式。</li>
+  <li>串口调试：先确认程序活着，再确认读数对不对。</li>
+</ul>
+
+<h2>我的作业</h2>
+<p>嵌入式计算这部分，我实际做的是一辆基于 <strong>STM32F103C8T6</strong> 的红外循迹小车：
+车头左右各一个红外循迹模块，L298N 驱动两路直流减速电机，电池盒供电，
+透明亚克力底盘，控制板用铜柱架高，线缆从上方走。</p>
+
+<table>
+  <thead><tr><th>信号</th><th>引脚</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>左循迹 D0</td><td>PB13</td><td>左侧是否压在黑线上</td></tr>
+    <tr><td>右循迹 D0</td><td>PB12</td><td>右侧是否压在黑线上</td></tr>
+    <tr><td>左电机</td><td>PB6 / PB7</td><td>TIM4 CH1 / CH2 → IN1</td></tr>
+    <tr><td>右电机</td><td>PB8 / PB9</td><td>TIM4 CH3 / CH4 → IN3</td></tr>
+    <tr><td>启动按键</td><td>PA15</td><td>低电平按下</td></tr>
+    <tr><td>串口</td><td>PA9 / PA10</td><td>USART1，接 USB 转串口看打印</td></tr>
+    <tr><td>共地</td><td>GND</td><td>传感器、主控、驱动必须共地</td></tr>
+  </tbody>
+</table>
+
+<p>循迹的判断逻辑就是一张四行的真值表：</p>
+
+<table>
+  <thead><tr><th>左</th><th>右</th><th>情况</th><th>动作</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>0</td><td>两侧都没压线</td><td>直行前进</td></tr>
+    <tr><td>1</td><td>0</td><td>左侧压线</td><td>左轮停、右轮前进（向左修正）</td></tr>
+    <tr><td>0</td><td>1</td><td>右侧压线</td><td>右轮停、左轮前进（向右修正）</td></tr>
+    <tr><td>1</td><td>1</td><td>两侧都压线</td><td>停止</td></tr>
+  </tbody>
+</table>
+
+<p>这里最容易想反的一点是：<strong>压线的那一侧要停，另一侧继续走</strong>。
+直觉上「左边压线就往左拐」，但实际是靠右轮往前推，把车头推回线上。</p>
+
+<p>速度用 TIM4 输出 PWM：时钟 72 MHz，预分频 35、自动重装 99，算下来
+72 MHz ÷ (35+1) ÷ (99+1) = <strong>20 kHz</strong>；比较值 70 对应 70% 占空比。
+调参时先在低占空比下确认左右轮方向，再一级一级往上加。</p>
+
+<table>
+  <thead><tr><th>文件</th><th>职责</th></tr></thead>
+  <tbody>
+    <tr><td>main.c</td><td>初始化、等按键启动、主循环</td></tr>
+    <tr><td>Irtracking.c</td><td>读 PB12 / PB13 两路传感器</td></tr>
+    <tr><td>PWM.c</td><td>初始化 TIM4 四路 PWM 输出</td></tr>
+    <tr><td>motor.c</td><td>前进 / 左转 / 右转 / 停止四个动作</td></tr>
+    <tr><td>Key.c、Delay</td><td>按键读取与延时</td></tr>
+  </tbody>
+</table>
+
+<figure class="figure">
+  <img src="images/car.jpg" alt="循迹小车实物照片">
+  <figcaption>图 1　循迹小车：透明亚克力底盘、两侧减速电机与轮子、带散热片的 L298N、
+  四节电池盒，控制板由铜柱架高。</figcaption>
+</figure>
+
+<p>结构装配、基础行驶、直线循迹、圆形循迹都跑通了，<strong>跑道三圈跑完用时 38 秒</strong>。
+三圈这一项在评分表里占 25 分，是几次测试里权重最高的一项。</p>
+
+<table>
+  <thead><tr><th>测试项</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>结构装配</td><td>完成：电机、轮子、驱动板、电池盒、控制板固定到位</td></tr>
+    <tr><td>基础行驶</td><td>通过：直行、左转、右转、停车四个动作都能执行</td></tr>
+    <tr><td>直线循迹</td><td>通过：在规定直道上能沿黑线前进</td></tr>
+    <tr><td>圆形循迹</td><td>通过：在圆形轨迹上能持续修正方向</td></tr>
+    <tr><td>跑道三圈</td><td><strong>38 s</strong></td></tr>
+  </tbody>
+</table>
+
+<h2>思考与记录</h2>
+<p>写程序之前我以为「左传感器压线 → 左轮动」是理所当然的，接上线才发现正好反了。
+后来才想明白：左传感器压在线上，说明车身往左偏了，要靠右轮继续往前推才能把车头拉回来。
+所以真正要对齐的不只是引脚和变量，还有「哪个轮子负责修正」这件事。</p>
+
+<p>另一条是调参方法：一次只改一个参数。一开始我同时调了直行速度和转向速度，结果车确实变稳了，
+但完全不知道是哪一项起了作用，换个赛道又不行了。改成固定场地、固定电池、一次改一个，才好复现。</p>
+
+<p>两路传感器的局限也很明显：它分不清「黑线在正中间」和「完全丢线」，两种情况读到的都是 0 0，
+处理方式却应该完全不同；交叉线和终点线也认不出来。想跑得更稳，得换多路阵列，或者加上比例控制。</p>
+  </article>
+
+  <nav class="pager" aria-label="翻页">
+    <a class="prev" href="soldering.html"><span class="dir">← 上一条</span>电子焊接</a>
+    <a class="next" href="midterm.html"><span class="dir">下一条 →</span>中期创客项目</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> 黎和金 · 学习日志 · 使用 Git 维护</span>
+    <span><a href="https://gitee.com/li-he-jin/git" target="_blank" rel="noopener">Gitee 仓库</a></span>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

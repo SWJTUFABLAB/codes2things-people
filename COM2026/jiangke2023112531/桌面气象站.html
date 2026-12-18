@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：中期创客项目 · 桌面气象站 | 2023112531 姜科</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">从代码到实物 · 个人日志</a>
+    <span class="who">2023112531 · 姜科</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="pager" aria-label="页面导航">
+    <a class="pager-prev" href="嵌入式计算.html"><span>上一条</span><strong>6：嵌入式计算</strong></a>
+    <a class="pager-home" href="index.html">返回目录</a>
+    <a class="pager-next" href="PCB设计.html"><span>下一条</span><strong>8：PCB 设计</strong></a>
+  </nav>
+
+  <article class="card">
+    <p class="eyebrow">第 7 讲 · 中期创客项目</p>
+    <h1>桌面气象站</h1>
+    <p class="lead">
+      基于 ESP32 的桌面气象站：0.96 寸双色 OLED 显示时间、日期、成都天气与室内外温湿度。
+      室内温湿度由 DHT11 实测，室外天气由 open-meteo 免费接口获取，时间由 DS3231 与 NTP 双重保障。
+    </p>
+    <div class="tag-row" style="margin-top:16px">
+      <span class="tag">ESP32</span>
+      <span class="tag">Arduino</span>
+      <span class="tag">OLED SSD1315</span>
+      <span class="tag">DHT11</span>
+      <span class="tag">DS3231</span>
+      <span class="tag">Open-Meteo</span>
+      <span class="tag tag-warn">面包板裸机 · 无外壳</span>
+    </div>
+
+    <div class="table-wrap" style="margin-top:22px">
+      <table>
+        <tbody>
+          <tr><th>日期</th><td>2026-11-04 选题与选型 · 2026-11-09 硬件搭建与调试 · 2026-12-17 整理文档</td></tr>
+          <tr><th>团队介绍</th><td>姜科（2023112531，2023 级软件工程 1 班），个人独立完成选题、接线、编程与调试</td></tr>
+          <tr><th>项目一句话</th><td>用一块 ESP32 和一块双色 OLED，做出能看时间、看成都天气、看室内外温湿度的桌面小站</td></tr>
+          <tr><th>项目状态</th><td>硬件接线、I2C 设备、DHT11、Wi-Fi、NTP、中文界面均已实现并验证；外壳与部分扩展未做</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="background">项目缘起：从 AI 机器人收缩到桌面气象站</h2>
+    <p>
+      最初我想复刻立创社区的文章《花60元，DIY了一个AI机器人》（ESP-SparkBot：ESP32-S3 + 摄像头 + 麦克风 + 喇叭 + 履带底盘），
+      目标是能接电脑上的大模型进行对话。评估后发现有焊接、供电、音频链路、电脑端服务联调等一大堆工作，
+      工作量远超课程要求，2–3 周内很难稳定演示，于是主动放弃。
+    </p>
+    <p>
+      之后把目标改成“简单、稳、能在 2–3 周内交付演示”的题目，最终选定桌面气象站：
+      它只用一块开发板、一块屏幕和两个小模块，却能把 I2C、单总线、Wi-Fi、HTTP/JSON 和实时时钟这些知识点串起来。
+      这次从复杂方案主动收缩的决策，是项目后来能落地的关键。
+    </p>
+
+    <h2 id="features">成品功能清单（已实现）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>功能</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>时间显示</td><td>DS3231 提供时间，联网时用 NTP 自动校准</td></tr>
+          <tr><td>日期显示</td><td>月-日（<code>MM-DD</code>），黄区右侧右对齐</td></tr>
+          <tr><td>成都天气</td><td>open-meteo 接口，天气现象由 WMO 编码映射为中文（晴 / 多云 / 阴 / 雨 / 雪…）</td></tr>
+          <tr><td>室内温湿度</td><td>DHT11 单总线，接 GPIO4，每 2 秒读一次</td></tr>
+          <tr><td>室外温湿度</td><td>open-meteo 接口，每 10 分钟更新一次</td></tr>
+          <tr><td>双色分区界面</td><td>上半 16 像素黄色为标题栏，下半 48 像素蓝色为内容区</td></tr>
+          <tr><td>离线降级</td><td>断网时仍显示时间与室内温湿度，室外数据保留上次值或显示 <code>--</code></td></tr>
+          <tr><td>上电自恢复</td><td>掉电后 DS3231 靠纽扣电池继续走时；上电后自动重连 Wi-Fi 并校时</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="system">系统总体方案</h2>
+    <div class="figure">
+      <svg viewBox="0 0 880 390" role="img" aria-label="桌面气象站系统框图：ESP32 通过 I2C 连接 OLED 与 DS3231，通过单总线连接 DHT11，并通过 Wi-Fi 访问 Open-Meteo 和 NTP">
+        <defs>
+          <style>
+            .box { fill: #ffffff; stroke: #b9c6cc; stroke-width: 1.5; }
+            .box-accent { fill: #ecf6f5; stroke: #0b6e75; stroke-width: 1.8; }
+            .box-core { fill: #0b6e75; stroke: #084f54; stroke-width: 2; }
+            .t { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 15px; fill: #1d2a33; font-weight: 700; }
+            .s { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 12px; fill: #5c6f7b; }
+            .core-t { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 24px; fill: #ffffff; font-weight: 700; }
+            .core-s { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 12px; fill: #d9f0ee; }
+            .line { fill: none; stroke: #6b8a94; stroke-width: 2.2; }
+            .label { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 11.5px; fill: #0b6e75; font-weight: 700; }
+          </style>
+        </defs>
+
+        <!-- 左侧外设 -->
+        <rect class="box" x="20" y="28" width="195" height="72" rx="12"/>
+        <text class="t" x="117" y="58" text-anchor="middle">0.96″ 双色 OLED</text>
+        <text class="s" x="117" y="80" text-anchor="middle">SSD1315 · I2C 地址 0x3C</text>
+
+        <rect class="box" x="20" y="153" width="195" height="72" rx="12"/>
+        <text class="t" x="117" y="183" text-anchor="middle">DS3231 实时时钟</text>
+        <text class="s" x="117" y="205" text-anchor="middle">I2C 地址 0x68 · CR2032 后备</text>
+
+        <rect class="box" x="20" y="278" width="195" height="72" rx="12"/>
+        <text class="t" x="117" y="308" text-anchor="middle">DHT11 温湿度</text>
+        <text class="s" x="117" y="330" text-anchor="middle">单总线 · DATA 接 GPIO4</text>
+
+        <!-- 主控 -->
+        <rect class="box-core" x="330" y="120" width="215" height="140" rx="16"/>
+        <text class="core-t" x="437" y="160" text-anchor="middle">ESP32</text>
+        <text class="core-s" x="437" y="184" text-anchor="middle">ESP-32S · 双核 · 4MB Flash</text>
+        <text class="core-s" x="437" y="205" text-anchor="middle">Wi-Fi 2.4GHz</text>
+        <text class="core-s" x="437" y="226" text-anchor="middle">U8g2 · RTClib · DHT · ArduinoJson</text>
+        <text class="core-s" x="437" y="245" text-anchor="middle">3.3V 统一供电</text>
+
+        <!-- 右侧网络服务 -->
+        <rect class="box-accent" x="655" y="28" width="205" height="72" rx="12"/>
+        <text class="t" x="757" y="58" text-anchor="middle">Open-Meteo API</text>
+        <text class="s" x="757" y="80" text-anchor="middle">HTTPS · JSON 成都天气</text>
+
+        <rect class="box-accent" x="655" y="153" width="205" height="72" rx="12"/>
+        <text class="t" x="757" y="183" text-anchor="middle">NTP 时间服务器</text>
+        <text class="s" x="757" y="205" text-anchor="middle">ntp.aliyun.com / cn.pool.ntp.org</text>
+
+        <rect class="box" x="655" y="278" width="205" height="72" rx="12"/>
+        <text class="t" x="757" y="308" text-anchor="middle">供电与后备电源</text>
+        <text class="s" x="757" y="330" text-anchor="middle">USB 5V 输入 · 模块统一 3.3V</text>
+
+        <!-- 连线 -->
+        <path class="line" d="M215 64 H270 V165 H330"/>
+        <text class="label" x="226" y="52">I2C（GPIO21/22）</text>
+
+        <path class="line" d="M215 189 H330"/>
+        <text class="label" x="240" y="178">I2C 共用总线</text>
+
+        <path class="line" d="M215 314 H270 V225 H330"/>
+        <text class="label" x="228" y="352">单总线</text>
+
+        <path class="line" d="M545 160 H600 V64 H655"/>
+        <text class="label" x="566" y="115">Wi-Fi · 每 10 分钟</text>
+
+        <path class="line" d="M545 200 H655"/>
+        <text class="label" x="570" y="190">联网后校时</text>
+
+        <path class="line" d="M437 260 V314 H655" stroke-dasharray="5 5"/>
+        <text class="label" x="452" y="304">3.3V / GND 供电</text>
+      </svg>
+      <figcaption>系统框图：ESP32 居中，左侧为 I2C 与单总线外设，右侧为 Wi-Fi 网络服务。</figcaption>
+    </div>
+
+    <h2 id="bom">物料清单（实际使用）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>器件</th><th>具体型号</th><th>数量</th><th>接口 / 地址</th><th>作用</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>主控开发板</td>
+            <td>AI-Thinker <strong>ESP-32S</strong> 模组 + <strong>NodeMCU-32S 30 针</strong>底板（双核 ESP32，4MB Flash，Micro-USB，板载 USB 转串口）</td>
+            <td>1</td>
+            <td>—</td>
+            <td>主控 + Wi-Fi</td>
+          </tr>
+          <tr>
+            <td>OLED 屏</td>
+            <td><strong>GME12864-51</strong>，0.96 寸，驱动 IC <strong>SSD1315</strong>，128×64，<strong>双色 Y-B</strong>（上 16 行黄、下 48 行蓝），4 针 I2C，丝印 <code>GND VDD SCK SDA</code></td>
+            <td>1</td>
+            <td>I2C，0x3C</td>
+            <td>显示</td>
+          </tr>
+          <tr>
+            <td>温湿度传感器</td>
+            <td><strong>DHT11</strong> 模块（3 针，模块自带 10k 上拉）</td>
+            <td>1</td>
+            <td>单总线，GPIO4</td>
+            <td>测室内温湿度</td>
+          </tr>
+          <tr>
+            <td>实时时钟</td>
+            <td><strong>DS3231</strong> 模块（芯片丝印 DS3231SN，带 CR2032 电池座）</td>
+            <td>1</td>
+            <td>I2C，0x68</td>
+            <td>断电走时</td>
+          </tr>
+          <tr>
+            <td>面包板</td>
+            <td>300 孔（30 列 × 10 行，带电源轨），数字编号 1–30</td>
+            <td>1</td>
+            <td>—</td>
+            <td>搭建电路</td>
+          </tr>
+          <tr>
+            <td>杜邦线</td>
+            <td>公对母，20cm，共 5 根（实际够用但偏紧）</td>
+            <td>若干</td>
+            <td>—</td>
+            <td>连线</td>
+          </tr>
+          <tr>
+            <td>电池</td>
+            <td>CR2032（DS3231 模块配套）</td>
+            <td>1</td>
+            <td>—</td>
+            <td>RTC 备份供电</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>成本：</strong>开发板约 20–26 元（自购）；OLED、DHT11、DS3231、面包板、杜邦线均来自实验室。<strong>总自费约 20–30 元。</strong>
+    </div>
+    <p><strong>备选 / 未使用：</strong></p>
+    <ul>
+      <li><strong>LOLIN S2 Mini</strong>（ESP32-S2 单核，无蓝牙，原生 USB，4MB Flash + 2MB PSRAM）：原计划作为主控，调试 I2C 时一直不稳定，换成 ESP-32S 后一次成功。S2 Mini 仍在手上可作备用，<strong>不在最终方案中</strong>。</li>
+      <li>第二个 DHT11：实验室有 2 个，最终只用 1 个，原计划的“双 DHT11 一致性对比实验”因此未做。</li>
+      <li>光敏电阻模块、有源蜂鸣器：曾列入可选清单，<strong>未购买、未实现</strong>。</li>
+    </ul>
+
+    <h2 id="wiring">硬件接线与引脚分配</h2>
+    <h3>ESP32 引脚</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>功能</th><th>ESP32 引脚</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>I2C SDA</td><td><strong>GPIO21</strong></td><td>经典 ESP32 默认 SDA</td></tr>
+          <tr><td>I2C SCL</td><td><strong>GPIO22</strong></td><td>经典 ESP32 默认 SCL</td></tr>
+          <tr><td>DHT11 DATA</td><td><strong>GPIO4</strong></td><td>单总线</td></tr>
+          <tr><td>3V3 / GND</td><td>电源排针</td><td>所有模块统一 3.3V 供电</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>各模块接线</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模块</th><th>模块引脚</th><th>接到</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>OLED</td><td>GND</td><td>GND</td></tr>
+          <tr><td>OLED</td><td>VDD</td><td>3V3</td></tr>
+          <tr><td>OLED</td><td>SCK</td><td>GPIO22（SCL）</td></tr>
+          <tr><td>OLED</td><td>SDA</td><td>GPIO21（SDA）</td></tr>
+          <tr><td>DS3231</td><td>GND</td><td>GND</td></tr>
+          <tr><td>DS3231</td><td>VCC</td><td>3V3</td></tr>
+          <tr><td>DS3231</td><td>SCL</td><td>GPIO22（SCL）</td></tr>
+          <tr><td>DS3231</td><td>SDA</td><td>GPIO21（SDA）</td></tr>
+          <tr><td>DS3231</td><td>SQW / 32K</td><td>悬空不接</td></tr>
+          <tr><td>DHT11</td><td>GND（-）</td><td>GND</td></tr>
+          <tr><td>DHT11</td><td>VCC（+）</td><td><strong>3V3（不可接 5V）</strong></td></tr>
+          <tr><td>DHT11</td><td>DATA（OUT）</td><td>GPIO4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>接线示意</h3>
+    <pre class="diagram">ESP32 开发板（插在面包板上）
+  GPIO21 ──┬── OLED SDA
+           └── DS3231 SDA
+  GPIO22 ──┬── OLED SCK
+           └── DS3231 SCL
+  3V3    ──┬── OLED VDD
+           ├── DS3231 VCC
+           └── DHT11 VCC
+  GND    ──┴── OLED GND / DS3231 GND / DHT11 GND
+  GPIO4  ───── DHT11 DATA</pre>
+
+    <ul>
+      <li>所有模块 <strong>3.3V 供电</strong>，DHT11 的 VCC 千万别接 5V（DATA 高电平会跟随 VCC，5V 可能损伤 ESP32 IO）。</li>
+      <li>OLED 与 DS3231 <strong>共用同一条 I2C 总线</strong>，地址分别为 0x3C、0x68，不冲突；DS3231 的 SQW、32K 引脚不接。</li>
+      <li>面包板<strong>同列竖向连通</strong>、不同列不连通，中间凹槽两侧不连通；公头与模块的针必须插在同一列。</li>
+      <li>面包板电源轨整条横向连通，可当 3V3 / GND 分配点。</li>
+    </ul>
+
+    <h2 id="software">软件环境与依赖</h2>
+    <h3>工具链</h3>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>IDE</th><td>Arduino IDE 2.x</td></tr>
+          <tr><th>开发板包</th><td>esp32 3.3.10-cn（Espressif 中国镜像版）</td></tr>
+          <tr><th>编译器</th><td>esp-x32 2601-cn，xtensa-esp-elf-gcc 14.2.0</td></tr>
+          <tr><th>系统</th><td>Windows</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>开发板设置（工具菜单）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>菜单项</th><th>值</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>开发板</td><td><strong>ESP32 Dev Module</strong></td></tr>
+          <tr><td>Flash Size</td><td>4MB (32Mb)</td></tr>
+          <tr><td>Partition Scheme</td><td><strong>Huge APP (3MB No OTA/1MB SPIFFS)</strong>（装中文全字库必须，默认 1.31MB 可能不够）</td></tr>
+          <tr><td>Upload Speed</td><td>921600（失败降 115200）</td></tr>
+          <tr><td>Port</td><td>板载 USB 转串口对应的 COM 口（需装 CH340 驱动，Win10/11 多数自动装）</td></tr>
+          <tr><td>PSRAM</td><td>Disabled（这块板没有 PSRAM）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>第三方库（库管理器安装）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>库</th><th>作者</th><th>用途</th><th>注意</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>U8g2</strong></td><td>oliver</td><td>OLED 驱动 + 中文字库</td><td>需安装，否则 <code>U8g2lib.h: No such file</code></td></tr>
+          <tr><td><strong>RTClib</strong></td><td>Adafruit</td><td>DS3231 读写</td><td>依赖 Adafruit BusIO 会自动装</td></tr>
+          <tr><td><strong>DHT sensor library</strong></td><td>Adafruit</td><td>DHT11 读取</td><td>依赖 Adafruit Unified Sensor</td></tr>
+          <tr><td><strong>ArduinoJson</strong></td><td>Benoit Blanchon</td><td>解析天气 JSON</td><td>实际装的是 v7，用 <code>JsonDocument doc;</code>；若用 v6 则改成 <code>DynamicJsonDocument doc(2048);</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>ESP32 内置库：</strong><code>WiFi.h</code>、<code>HTTPClient.h</code>、<code>WiFiClientSecure.h</code>、<code>Wire.h</code>、<code>time.h</code>。</p>
+
+    <h2 id="code">代码实现</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>函数 / 段</th><th>职责</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>setup()</code></td><td>初始化 I2C、OLED、DHT、RTC；连接 Wi-Fi；成功后 NTP 校时并拉一次天气；RTC 掉电时用编译时间兜底</td></tr>
+          <tr><td><code>loop()</code></td><td>非阻塞轮询：DHT11 每 2s、天气每 10min、屏幕每 500ms 刷新</td></tr>
+          <tr><td><code>draw()</code></td><td>界面渲染，按黄 / 蓝两区排版</td></tr>
+          <tr><td><code>fetchWeather()</code></td><td>HTTPS GET → JSON 反序列化 → 写入 <code>outT / outH / outCode</code>，失败直接返回保留上次值</td></tr>
+          <tr><td><code>syncTime()</code></td><td>NTP 获取时间并写回 DS3231</td></tr>
+          <tr><td><code>wmoText()</code></td><td>WMO 天气代码 → 中文，含兜底 <code>--</code> 和 <code>未知</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <strong>敏感信息说明：</strong>下面的 <code>WIFI_SSID</code> / <code>WIFI_PASS</code> 是占位符，真实 Wi-Fi 账号密码没有进入仓库；
+      实际运行时替换为自己的 2.4GHz Wi-Fi 信息即可。仓库中同一份固件位于
+      <a href="firmware/weather_station/weather_station.ino">firmware/weather_station/weather_station.ino</a>。
+    </div>
+
+    <details class="fold">
+      <summary>展开完整固件代码（weather_station.ino）</summary>
+      <pre><code>#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;WiFiClientSecure.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+#include &lt;RTClib.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;time.h&gt;
+
+// ====== 请填写自己的 Wi-Fi（不要提交到 git）======
+const char* WIFI_SSID = &quot;你的WiFi名&quot;;
+const char* WIFI_PASS = &quot;你的密码&quot;;
+// ================================================
+
+const char* CITY = &quot;成都&quot;;
+
+// 成都经纬度；timezone=Asia/Shanghai
+const char* API_URL =
+  &quot;https://api.open-meteo.com/v1/forecast?latitude=30.5728&amp;longitude=104.0668&quot;
+  &quot;&amp;current=temperature_2m,relative_humidity_2m,weather_code&amp;timezone=Asia%2FShanghai&quot;;
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+RTC_DS3231 rtc;
+DHT dhtIn(4, DHT11);
+
+float inT = NAN, inH = NAN;      // 室内（DHT11）
+float outT = NAN, outH = NAN;    // 室外（网络）
+int   outCode = -1;              // 天气现象代码
+unsigned long lastDHT = 0, lastWeather = 0;
+
+// WMO 天气代码 -&gt; 中文
+const char* wmoText(int c) {
+  if (c &lt; 0)                return &quot;--&quot;;
+  if (c == 0)               return &quot;晴&quot;;
+  if (c == 1)               return &quot;少云&quot;;
+  if (c == 2)               return &quot;多云&quot;;
+  if (c == 3)               return &quot;阴&quot;;
+  if (c == 45 || c == 48)   return &quot;雾&quot;;
+  if (c &gt;= 51 &amp;&amp; c &lt;= 57)   return &quot;毛毛雨&quot;;
+  if (c &gt;= 61 &amp;&amp; c &lt;= 65)   return &quot;雨&quot;;
+  if (c == 66 || c == 67)   return &quot;冻雨&quot;;
+  if (c &gt;= 71 &amp;&amp; c &lt;= 77)   return &quot;雪&quot;;
+  if (c &gt;= 80 &amp;&amp; c &lt;= 82)   return &quot;阵雨&quot;;
+  if (c == 85 || c == 86)   return &quot;阵雪&quot;;
+  if (c &gt;= 95)              return &quot;雷雨&quot;;
+  return &quot;未知&quot;;
+}
+
+// 联网后用 NTP 校准 DS3231
+void syncTime() {
+  configTime(8 * 3600, 0, &quot;ntp.aliyun.com&quot;, &quot;cn.pool.ntp.org&quot;);
+  struct tm t;
+  if (getLocalTime(&amp;t, 8000)) {
+    rtc.adjust(DateTime(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
+                        t.tm_hour, t.tm_min, t.tm_sec));
+    Serial.println(&quot;NTP ok&quot;);
+  }
+}
+
+// 请求 open-meteo 天气
+void fetchWeather() {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  WiFiClientSecure client;
+  client.setInsecure();               // 跳过证书校验，简化课设实现
+  HTTPClient http;
+  if (!http.begin(client, API_URL)) return;
+  http.setTimeout(8000);
+
+  int code = http.GET();
+  if (code != 200) {
+    Serial.printf(&quot;http %d\n&quot;, code);
+    http.end();
+    return;
+  }
+  String payload = http.getString();
+  http.end();
+
+  JsonDocument doc;
+  if (deserializeJson(doc, payload)) {
+    Serial.println(&quot;json fail&quot;);
+    return;
+  }
+  JsonObject cur = doc[&quot;current&quot;];
+  outT    = cur[&quot;temperature_2m&quot;]       | NAN;
+  outH    = cur[&quot;relative_humidity_2m&quot;] | NAN;
+  outCode = cur[&quot;weather_code&quot;]         | -1;
+  Serial.printf(&quot;成都 %.1fC %.0f%% %s\n&quot;, outT, outH, wmoText(outCode));
+}
+
+// 刷新屏幕
+void draw() {
+  DateTime now = rtc.now();
+  char buf[48];
+  u8g2.clearBuffer();
+
+  // ---------- 黄区 0-15：城市 + 天气 + 日期 ----------
+  u8g2.setFont(u8g2_font_wqy12_t_gb2312);
+  snprintf(buf, sizeof(buf), &quot;%s %s&quot;, CITY, wmoText(outCode));
+  u8g2.drawUTF8(0, 12, buf);
+
+  snprintf(buf, sizeof(buf), &quot;%d-%02d&quot;, now.month(), now.day());
+  u8g2.drawUTF8(128 - u8g2.getUTF8Width(buf), 12, buf);
+
+  u8g2.drawHLine(0, 16, 128);
+
+  // ---------- 蓝区 16-63：时间 + 室内外温湿度 ----------
+  u8g2.setFont(u8g2_font_logisoso20_tn);
+  snprintf(buf, sizeof(buf), &quot;%02d:%02d:%02d&quot;, now.hour(), now.minute(), now.second());
+  u8g2.drawStr((128 - u8g2.getStrWidth(buf)) / 2, 36, buf);
+
+  u8g2.setFont(u8g2_font_wqy12_t_gb2312);
+  if (isnan(inT)) snprintf(buf, sizeof(buf), &quot;室内 --&quot;);
+  else            snprintf(buf, sizeof(buf), &quot;室内 %.0f℃ %.0f%%&quot;, inT, inH);
+  u8g2.drawUTF8(0, 48, buf);
+
+  if (isnan(outT)) snprintf(buf, sizeof(buf), &quot;室外 --&quot;);
+  else             snprintf(buf, sizeof(buf), &quot;室外 %.0f℃ %.0f%%&quot;, outT, outH);
+  u8g2.drawUTF8(0, 60, buf);
+
+  u8g2.sendBuffer();
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(800);
+
+  Wire.begin(21, 22);
+  u8g2.begin();
+  dhtIn.begin();
+
+  if (!rtc.begin()) Serial.println(&quot;RTC fail&quot;);
+  else if (rtc.lostPower()) {
+    rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+    Serial.println(&quot;rtc init&quot;);
+  }
+
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  for (int i = 0; i &lt; 30 &amp;&amp; WiFi.status() != WL_CONNECTED; i++) delay(500);
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print(&quot;ip &quot;); Serial.println(WiFi.localIP());
+    syncTime();
+    fetchWeather();
+    lastWeather = millis();
+  }
+}
+
+void loop() {
+  if (millis() - lastDHT &gt; 2000) {       // DHT11 至少 1s 间隔，取 2s
+    lastDHT = millis();
+    float t = dhtIn.readTemperature();
+    float h = dhtIn.readHumidity();
+    if (!isnan(t)) { inT = t; inH = h; }
+  }
+
+  if (millis() - lastWeather &gt; 600000UL) {  // 10 分钟更新一次天气
+    lastWeather = millis();
+    fetchWeather();
+  }
+
+  draw();
+  delay(500);
+}
+</code></pre>
+    </details>
+
+    <h2 id="ui">界面设计（双色分区）</h2>
+    <p>屏幕物理上分为两段发光颜色，不可更改：<strong>y = 0–15 为黄色，y = 16–63 为蓝色</strong>。</p>
+    <pre class="diagram">┌────────────────────────────────┐  y=0
+│ 成都 多云              12-17    │  黄区（12px 中文，右对齐日期）
+├────────────────────────────────┤  y=16  分隔线
+│          20:14:28              │  蓝区：logisoso20 大号数字，居中
+│ 室内 22℃ 54%                    │  蓝区：12px 中文
+│ 室外 9℃ 61%                     │
+└────────────────────────────────┘  y=63</pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>元素</th><th>字体</th><th>位置</th><th>颜色区</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>城市 + 天气</td><td><code>u8g2_font_wqy12_t_gb2312</code></td><td>(0, 12)</td><td>黄</td></tr>
+          <tr><td>日期 <code>MM-DD</code></td><td>同上</td><td>右对齐，y=12</td><td>黄</td></tr>
+          <tr><td>分隔线</td><td>—</td><td>y=16 横线 128px</td><td>黄蓝交界</td></tr>
+          <tr><td>时间 <code>HH:MM:SS</code></td><td><code>u8g2_font_logisoso20_tn</code></td><td>水平居中，基线 y=36</td><td>蓝</td></tr>
+          <tr><td>室内温湿度</td><td><code>u8g2_font_wqy12_t_gb2312</code></td><td>(0, 48)</td><td>蓝</td></tr>
+          <tr><td>室外温湿度</td><td>同上</td><td>(0, 60)</td><td>蓝</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>中文显示要点</h3>
+    <ul>
+      <li>中文必须用 <code>drawUTF8()</code>，用 <code>drawStr()</code> 会乱码；</li>
+      <li>中文字库 <code>u8g2_font_wqy12_t_gb2312</code>（文泉驿 12px，GB2312 6763 字），编译后约增加 100–200KB；</li>
+      <li><code>℃</code> 若个别版本字库缺失显示空白，可换成“度”；</li>
+      <li>代码与 <code>.ino</code> 文件需保持 UTF-8 编码。</li>
+    </ul>
+
+    <h3>WMO 天气代码映射（open-meteo 的 <code>weather_code</code>）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>代码</th><th>中文</th><th>代码</th><th>中文</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>晴</td><td>61–65</td><td>雨</td></tr>
+          <tr><td>1</td><td>少云</td><td>66–67</td><td>冻雨</td></tr>
+          <tr><td>2</td><td>多云</td><td>71–77</td><td>雪</td></tr>
+          <tr><td>3</td><td>阴</td><td>80–82</td><td>阵雨</td></tr>
+          <tr><td>45 / 48</td><td>雾</td><td>85–86</td><td>阵雪</td></tr>
+          <tr><td>51–57</td><td>毛毛雨</td><td>95–99</td><td>雷雨</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      WMO 标准里 56 / 57 其实是“冻毛毛雨”，我这里先归到“毛毛雨”了，以后要细分可以再改。
+    </div>
+
+    <h2 id="timeline">开发过程时间线</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>日期</th><th>阶段</th><th>做了什么</th><th>关键问题 / 结果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2026-11-04</td><td>选题探索</td><td>想复刻 ESP-SparkBot（ESP32-S3 语音对话机器人）</td><td>评估工作量过大，主动放弃，改为课设级简单项目</td></tr>
+          <tr><td>2026-11-04</td><td>选型</td><td>确定“ESP32 桌面气象站”，列 BOM、查购买渠道、定引脚</td><td>选定 ESP32-WROOM-32、0.96 寸 OLED、DHT 传感器、DS3231</td></tr>
+          <tr><td>2026-11-04 ~ 11-09</td><td>备料</td><td>实验室找到 0.96 寸 OLED（GME12864-51 / SSD1315 / 双色）、DHT11、DS3231；自己有一块 LOLIN S2 Mini</td><td>屏是 SSD1315 且双色，和常见 SSD1306 单色教程不同；S2 Mini 是 ESP32-S2，需单独适配</td></tr>
+          <tr><td>2026-11-09</td><td>硬件搭建（S2 Mini）</td><td>焊排针、接面包板、装 U8g2 库、写 I2C 测试</td><td>排针方向焊反（决定不返工）；<code>U8g2lib.h</code> 缺失（装库解决）；I2C 扫不到地址 → 扫出一堆假地址（0x10、0x36、0x38…）→ 判断总线悬空 / 接触不良 → 更换开发板</td></tr>
+          <tr><td>2026-11-09</td><td>换板点亮</td><td>换成自购的 ESP-32S（NodeMCU-32S 30 针）开发板</td><td>I2C 回到 GPIO21/22，屏幕成功显示；<code>found 0x3C</code></td></tr>
+          <tr><td>2026-11-09</td><td>加 DS3231</td><td>与 OLED 并联同一条 I2C，装 RTClib</td><td>扫描出现 <code>0x68</code>，屏幕上显示日期与时间；实现 NTP 校准（<code>ntp.aliyun.com</code>）</td></tr>
+          <tr><td>2026-11-09</td><td>加 DHT11</td><td>DATA 接 GPIO4，装 Adafruit DHT 库</td><td>成功读出室内温湿度</td></tr>
+          <tr><td>2026-11-09</td><td>改为 1 个 DHT11 + 网络取室外</td><td>只有 1 个 DHT11，室外温度改用 open-meteo 接口</td><td>浏览器先验证接口可用；HTTPS + ArduinoJson 解析 JSON；成功显示“成都”“室外”数据</td></tr>
+          <tr><td>2026-11-09</td><td>解决编译问题</td><td>编译报 <code>internal compiler error: Segmentation fault</code>（GCC 14.2.0 崩在 <code>unordered_map</code>），随后又报 <code>collect2.exe: error: ld returned 5</code></td><td>通过排查 / 重装工具链（并最终换型到能正常编译烧录的状态）解决；期间定位到 <code>.elf</code> 为 0 字节、有 <code>.map</code>、bootloader 已生成等线索</td></tr>
+          <tr><td>2026-11-09</td><td>联网调试</td><td>屏幕显示“NO WIFI”</td><td>按 SSID / 密码、2.4G 频段、双频合一、扫描周边网络等逐项排查，最终连接成功，串口获得 IP</td></tr>
+          <tr><td>2026-11-09</td><td>中文界面美化</td><td>换 <code>u8g2_font_wqy12_t_gb2312</code>，分区排版，<code>wmoText()</code> 中文映射</td><td>需把分区改为 Huge APP；<code>drawUTF8</code> 显示中文；最终界面见上文</td></tr>
+          <tr><td>2026-11-09 晚</td><td>理解代码</td><td>学习 <code>wmoText()</code> 的 WMO 编码映射逻辑</td><td>理解区间判断顺序、兜底返回 <code>--</code> / <code>未知</code> 的意义</td></tr>
+          <tr><td>2026-12-17</td><td>整理文档</td><td>整理学习过程与项目文件</td><td>把固件、接线和总结整理进仓库</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="problems">遇到的问题与解决过程</h2>
+    <p>下表是调试过程中实际记录的问题，按“现象 → 原因 → 解决 → 可提炼的知识点”整理：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>现象</th><th>原因</th><th>解决</th><th>知识点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>编译报 <code>U8g2lib.h: No such file or directory</code></td><td>未安装 U8g2 库</td><td>库管理器安装 U8g2（oliver）</td><td>Arduino 库需先安装；分清“库”与“代码”</td></tr>
+          <tr><td>2</td><td>I2C 一个地址都扫不到</td><td>面包板同列不连通 / 公头与模块针不在同列 / 接触不良</td><td>万用表通断档逐根验证；确认插在同一列</td><td>面包板同列竖通、凹槽两侧不通、电源轨横通</td></tr>
+          <tr><td>3</td><td>扫描出 0x10、0x36、0x38、0x3A、0x3D、0x3F、0x40、0x42 等一堆地址</td><td>总线悬空（SDA/SCL 有一根没接或模块没供电），读到的是噪声假地址</td><td>检查供电与上拉、换线换板；换 ESP-32S 后恢复为单一 <code>0x3C</code></td><td>I2C 需要上拉电阻与可靠共地；多个 ACK 往往是浮空而非真有设备</td></tr>
+          <tr><td>4</td><td>0.96 寸屏与网上教程表现不一致</td><td>驱动 IC 是 SSD1315（非 SSD1306），且是黄蓝双色屏</td><td>用 SSD1306 构造函数兼容；排版按 y=0–15 黄、16–63 蓝设计</td><td>看模块丝印确定驱动 IC；双色是物理分区，无法靠代码改</td></tr>
+          <tr><td>5</td><td>中文显示为乱码 / 空白</td><td>用 <code>drawStr</code> 画中文，或字体不含中文</td><td>改用 <code>drawUTF8</code> + <code>u8g2_font_wqy12_t_gb2312</code></td><td>中文字库、UTF-8、<code>drawUTF8</code> 三者配套</td></tr>
+          <tr><td>6</td><td>换用 LOLIN S2 Mini 时 I2C 失败、串口无输出</td><td>ESP32-S2 的 I2C 需显式 <code>Wire.begin(8, 9)</code>；原生 USB 需开启 <code>USB CDC On Boot</code></td><td>了解差异后改用 ESP-32S 开发板</td><td>同为 ESP32 系列，不同子型号默认引脚 / 下载方式不同</td></tr>
+          <tr><td>7</td><td>编译报 GCC <code>internal compiler error: Segmentation fault</code></td><td>工具链（esp-x32 2601-cn / GCC 14.2.0）编译标准库头文件时崩溃，非代码问题</td><td>重装 / 调整环境后恢复</td><td>“编译器崩溃”≠“代码错误”；看到 <code>internal compiler error</code> 先判断环境</td></tr>
+          <tr><td>8</td><td>链接报 <code>collect2.exe: error: ld returned 5</code></td><td>链接阶段失败（环境 / 工具链不稳定）</td><td>同上，重装工具链</td><td><code>collect2</code> 是链接器包装；<code>ld</code> 失败前常有 <code>.elf</code> 0 字节等线索</td></tr>
+          <tr><td>9</td><td>屏幕显示“NO WIFI”</td><td>双频合一、中文 SSID、密码错误、信号弱或未填 SSID</td><td>用手机 2.4G 热点或改成纯英文 2.4G 名称验证；串口打印 IP</td><td>ESP32 仅支持 2.4G；排查顺序：账号 → 频段 → 信号</td></tr>
+          <tr><td>10</td><td>中文字库加入后提示程序过大</td><td>默认分区只给 app 1.31MB</td><td>改为 <code>Huge APP (3MB No OTA/1MB SPIFFS)</code></td><td>Flash 分区表决定 app 可用空间</td></tr>
+          <tr><td>11</td><td>只有 1 个 DHT11，室外温度怎么办</td><td>原计划两个 DHT11（室内 + 室外）做对比</td><td>室外改用 open-meteo 天气接口，同时带来 HTTP + JSON 技术点</td><td>资源受限时调整方案，反而增加技术含量</td></tr>
+          <tr><td>12</td><td>天气接口要 API Key？</td><td>很多天气 API 需注册</td><td>选 open-meteo：免费、免注册、HTTPS JSON</td><td>选型时优先找低门槛公开接口</td></tr>
+          <tr><td>13</td><td>DHT11 读数只有整数、精度 ±2℃、偶尔 NaN</td><td>DHT11 固有特性；读取间隔小于 1s 会返回 NaN</td><td>每 2s 读一次并用 <code>isnan()</code> 判断</td><td>传感器选型与规格书；数据有效性检查</td></tr>
+          <tr><td>14</td><td>DS3231 断电后时间归零</td><td>模块没有装 CR2032 电池，或电池没电</td><td>装 CR2032；<code>rtc.lostPower()</code> 检测并回退到编译时间</td><td>RTC 的 VBAT 备份机制；<code>lostPower()</code> 的用法</td></tr>
+          <tr><td>15</td><td>直接接 5V 给 DHT11 导致 IO 风险</td><td>DHT11 的 DATA 高电平随 VCC</td><td>统一 3.3V 供电</td><td>3.3V 与 5V 器件混用时的电平风险</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="status">测试与当前状态</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>项目</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>硬件接线（ESP-32S + OLED + DS3231 + DHT11）</td><td><span class="status status-ok">已完成并工作</span></td></tr>
+          <tr><td>屏幕点亮 / I2C 扫描 <code>0x3C</code></td><td><span class="status status-ok">已验证</span></td></tr>
+          <tr><td>DS3231 读时间 / 屏幕显示日期时间</td><td><span class="status status-ok">已验证</span></td></tr>
+          <tr><td>DHT11 读温湿度</td><td><span class="status status-ok">已验证</span></td></tr>
+          <tr><td>Wi-Fi 连接成功</td><td><span class="status status-ok">已验证</span></td></tr>
+          <tr><td>NTP 校时</td><td><span class="status status-ok">代码已实现并随联网运行</span></td></tr>
+          <tr><td>天气接口 + JSON 解析（成都）</td><td><span class="status status-ok">已实现并显示</span>（没专门测过长时间运行）</td></tr>
+          <tr><td>中文双色界面</td><td><span class="status status-ok">已改好并显示正常</span>（屏幕照片见下方，串口日志当时没留）</td></tr>
+          <tr><td>断电保时演示（拔电再上电时间不丢）</td><td><span class="status status-warn">机制已写好</span>（还没专门做一遍拔电测试）</td></tr>
+          <tr><td>外壳 / 成品外观</td><td><span class="status status-todo">未制作</span>（面包板 + 杜邦线裸机状态）</td></tr>
+          <tr><td>两个 DHT11 一致性对比实验</td><td><span class="status status-todo">未做</span>（只有 1 个 DHT11）</td></tr>
+          <tr><td>滑动平均滤波</td><td><span class="status status-todo">未实现</span>（仅讨论过）</td></tr>
+          <tr><td>多页面轮播</td><td><span class="status status-todo">未实现</span>（仅作为可选升级提过）</td></tr>
+          <tr><td>光敏电阻 / 蜂鸣器</td><td><span class="status status-todo">未购买、未实现</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>成果演示</h3>
+    <p>实物照片和屏幕显示已经补上了，演示视频后面再录一段：</p>
+    <figure class="figure">
+      <img src="assets/midterm/station.jpg" alt="桌面气象站整体实物">
+      <figcaption>桌面气象站整体：ESP-32S、面包板、OLED 屏幕、DHT11 和 DS3231。</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="assets/midterm/screen.jpg" alt="桌面气象站屏幕显示">
+      <figcaption>屏幕显示“成都 阴”、日期时间，以及室内 21℃ 20%、室外 13℃ 62%。</figcaption>
+    </figure>
+    <p class="muted">演示视频后面再补。</p>
+    <div class="note">
+      <strong>演示时可以这样试：</strong>先看正常显示的时间和天气，再断开网络，看时间是否照走、室内温湿度是否正常、室外数据是保留上次值还是显示 <code>--</code>；最后断电再上电，看 DS3231 后备电池能不能把时间保住。这几个步骤我还没完整彩排过，演示前要再试一遍。
+    </div>
+
+    <h2 id="next">不足与后续可做</h2>
+    <ol>
+      <li><strong>外壳</strong>：纸盒或亚克力开孔即可，成本极低，答辩观感提升明显。</li>
+      <li><strong>断网 / 断电演示</strong>：答辩现场拔网线 → 时间照走、室外数据保留；拔电源再上电 → 时间不丢（依靠 DS3231 电池）。</li>
+      <li><strong>滑动平均滤波</strong>：对 DHT11 连续 3–5 次采样取均值或中值，抑制 ±1℃ 抖动，可做“滤波前后曲线”对比。</li>
+      <li><strong>多页面轮播</strong>：每 8 秒在“主界面”与“温湿度详情页”之间切换。</li>
+      <li><strong>双 DHT11 一致性实验</strong>（若再借到一个 DHT11）：并排放置 2 小时，记录差值，画散点图，用于说明传感器误差。</li>
+      <li><strong>WMO 56/57 细分</strong>为“冻毛毛雨”，提高映射准确性。</li>
+      <li><strong>HTTPS 证书校验</strong>：当前用 <code>setInsecure()</code> 简化，工程上可改为校验证书。</li>
+      <li><strong>配置 Wi-Fi 免烧录</strong>：用 WiFiManager 库开热点配网。</li>
+    </ol>
+
+    <h2 id="summary">学习总结与文档</h2>
+    <p>
+      完整的学习过程与复盘（选题收缩、硬件搭建、软件实现、踩坑与后续计划）见
+      <a href="docs/学习过程.md">docs/学习过程.md</a>；
+      硬件与代码分别整理在 <a href="hardware/wiring.md">hardware/wiring.md</a>、
+      <a href="hardware/bom.md">hardware/bom.md</a> 和
+      <a href="firmware/weather_station/weather_station.ino">firmware/weather_station/weather_station.ino</a>。
+    </p>
+
+    <h2 id="refs">参考资料</h2>
+    <ul>
+      <li><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">open-meteo 文档</a></li>
+      <li><a href="https://github.com/olikraus/u8g2/wiki" target="_blank" rel="noopener">U8g2 wiki</a></li>
+      <li><a href="https://github.com/adafruit/RTClib" target="_blank" rel="noopener">RTClib</a></li>
+      <li><a href="https://github.com/adafruit/DHT-sensor-library" target="_blank" rel="noopener">Adafruit DHT sensor library</a></li>
+      <li><a href="https://arduinojson.org/" target="_blank" rel="noopener">ArduinoJson</a></li>
+      <li><a href="https://www.szlcsc.com/info/1562什么是创客.html" target="_blank" rel="noopener">立创社区《花60元，DIY了一个AI机器人》</a>（项目起点，已放弃）</li>
+      <li>器件资料：GME12864-51（中景园 0.96 寸双色 OLED，SSD1315）、DS3231 数据手册、DHT11 数据手册</li>
+    </ul>
+  </article>
+
+  <nav class="pager pager-bottom" aria-label="页面导航">
+    <a class="pager-prev" href="嵌入式计算.html"><span>上一条</span><strong>6：嵌入式计算</strong></a>
+    <a class="pager-home" href="index.html">返回目录</a>
+    <a class="pager-next" href="PCB设计.html"><span>下一条</span><strong>8：PCB 设计</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>2023112531 · 姜科 · 从代码到实物：造你所想</span>
+    <span><a href="index.html">日志目录</a></span>
+  </div>
+</footer>
+</body>
+</html>

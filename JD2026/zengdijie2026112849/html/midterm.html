@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期创客项目 · ESP32-C3 桌面宠物</title>
+<style>
+  :root{
+    --fg:#1c1c1e; --muted:#6b7280; --line:#e5e7eb; --soft:#f6f7f9; --accent:#0f766e;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:#fff;color:var(--fg);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    font-size:16px;line-height:1.78;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+
+  header.site{padding:64px 0 0}
+  h1{font-size:clamp(32px,5.5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+  .kicker{
+    font:600 12px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 18px;
+  }
+  .lead{color:#444;font-size:15.5px;max-width:34em;margin:0}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:0 34px;list-style:none;
+    margin:32px 0 0;padding:16px 0 0;border-top:1px solid var(--line);
+  }
+  .meta .k{
+    display:block;margin-bottom:2px;
+    font:600 10.5px/1.4 var(--mono);letter-spacing:.18em;color:var(--muted);
+  }
+  .meta .v{font-size:13.5px}
+
+  .back{margin:0 0 18px;font-size:13.5px}
+  .back a{color:var(--muted);text-decoration:none;letter-spacing:.02em}
+  .back a:hover{color:var(--accent)}
+
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:26px 0 0;padding:0}
+  nav.toc a{
+    display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;
+    color:var(--fg);text-decoration:none;font-size:13.5px;transition:.15s;
+  }
+  nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+
+  main{padding-bottom:96px}
+  section{margin-top:46px;padding-top:30px;border-top:1px solid var(--line)}
+  section h2{font-size:22px;margin:0 0 18px;letter-spacing:-.2px}
+  section h2 .num{display:inline-block;min-width:1.8em;color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{font-size:17px;margin:30px 0 8px}
+  p{margin:10px 0}
+
+  figure{margin:22px 0}
+  img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+  figcaption{margin-top:8px;color:var(--muted);font-size:13px;text-align:center}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 20px}
+
+  table{width:100%;margin:16px 0;border-collapse:collapse;font-size:15px}
+  th,td{padding:8px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:600;white-space:nowrap}
+  table.compact{font-size:14.5px}
+  table.compact th,table.compact td{padding:6px 10px}
+  td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  ol.timeline{padding-left:22px;margin:18px 0}
+  ol.timeline>li{margin:0 0 20px}
+  ol.timeline time{
+    display:inline-block;min-width:6.4em;color:var(--accent);font-variant-numeric:tabular-nums;font-size:14px;
+  }
+  ol.timeline figure{margin:14px 0 4px;max-width:520px}
+  ol.timeline figure img{width:100%}
+
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 18px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.65}
+  code{font-family:ui-monospace,Consolas,"Courier New",monospace}
+
+  footer.site{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px;text-align:center}
+
+  @media print{
+    nav.toc{display:none}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <p class="back"><a href="./index.html">← 返回目录</a></p>
+    <p class="kicker">Chapter 07 / 中期创客项目</p>
+    <h1>ESP32-C3 桌面宠物</h1>
+    <p class="lead">屏幕里是一双眼睛，靠陀螺仪和触摸感知动作——摸、晃、倾斜、拿起，各有反应。不设按键，也没有菜单。</p>
+    <ul class="meta">
+      <li><span class="k">TEAM</span><span class="v">曾荻杰 2026112849 · 靳一鸣 2026112835</span></li>
+      <li><span class="k">ROLE</span><span class="v">软件 / 结构</span></li>
+      <li><span class="k">DATE</span><span class="v">2026-12-01</span></li>
+      <li><span class="k">STATUS</span><span class="v">已完成</span></li>
+    </ul>
+    <nav class="toc">
+      <a href="#overview">01 项目概览</a>
+      <a href="#team">02 团队与分工</a>
+      <a href="#goal">03 选题与目标</a>
+      <a href="#design">04 方案设计</a>
+      <a href="#build">05 制作过程</a>
+      <a href="#problems">06 问题与解决</a>
+      <a href="#result">07 成果</a>
+      <a href="#opensource">08 开源声明</a>
+      <a href="#review">09 复盘</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2><span class="num">01</span>项目概览</h2>
+
+    <table>
+      <tbody>
+        <tr><th>项目名称</th><td>ESP32-C3 桌面宠物</td></tr>
+        <tr><th>作品形态</th><td>128×64 单色 OLED 上显示一双眼睛，MPU6050 感知姿态，TTP223 感知触摸，对摸、晃、倾斜、拿起四种动作给出不同的表情反应，不设按键与菜单；整机由 3D 打印底盘承托</td></tr>
+        <tr><th>团队</th><td>2 人：曾荻杰 2026112849、靳一鸣 2026112835</td></tr>
+        <tr><th>我的角色</th><td>软件与结构：固件烧录、串口调试；SolidWorks 建模并 3D 打印底盘</td></tr>
+        <tr><th>时间</th><td>11 月 19 日确定选题 → 12 月 1 日整机跑通 → 12 月 6 日完成底盘打印</td></tr>
+        <tr><th>状态</th><td>已完成</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="team">
+    <h2><span class="num">02</span>团队与分工</h2>
+
+    <table>
+      <thead>
+        <tr><th>姓名</th><th>学号</th><th>负责部分</th><th>具体工作</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>曾荻杰</td><td class="num">2026112849</td>
+          <td>软件 / 结构</td>
+          <td>烧录固件、串口逐项调试；SolidWorks 建模并 3D 打印底盘</td>
+        </tr>
+        <tr>
+          <td>靳一鸣</td><td class="num">2026112835</td>
+          <td>硬件</td>
+          <td>模块布局、排针焊接、接线与共地、上电前的电源短路检查</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="goal">
+    <h2><span class="num">03</span>选题与目标</h2>
+
+    <h3>3.1 选题</h3>
+    <p>
+      2026 年 11 月 19 日确定选题：做一个桌面上的小装置，屏幕里是一双眼睛，
+      通过 MPU6050 感知姿态、TTP223 感知触摸，对人的动作给出表情反应。
+      验收标准很简单——不看代码、不碰电脑，把装置拿在手里摸一下、晃一下、歪一下、端起来，
+      它每次都有对应的反应。
+    </p>
+
+    <h3>3.2 功能指标</h3>
+    <table class="compact">
+      <thead>
+        <tr><th>#</th><th>功能</th><th>实现方式</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>待机表情</td><td>30 fps 刷新，持续眨眼与视线游移</td></tr>
+        <tr><td>2</td><td>触摸反应</td><td>TTP223 输出高电平，经 8 ms 消抖后触发</td></tr>
+        <tr><td>3</td><td>倾斜跟随</td><td>侧倾超过 14° 触发、回到 8° 以内视为回中，双眼同向移动</td></tr>
+        <tr><td>4</td><td>摇晃反应</td><td>560 ms 窗口内累计 10 次超过阈值判定为摇晃</td></tr>
+        <tr><td>5</td><td>拿起 / 放下</td><td>合加速度低于 4.2 m/s² 持续 420 ms 判为被拿起，回升到 9.2 以上判为放下</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="design">
+    <h2><span class="num">04</span>方案设计</h2>
+
+    <h3>4.1 系统组成</h3>
+    <p>
+      整机以一颗 ESP32-C3 为中心。屏幕与陀螺仪共用一条 I2C 总线，触摸模块直接接 GPIO，
+      三类外设只占用 3 个 IO（GPIO5、GPIO6、GPIO7）。各模块统一 3.3 V 供电并共地。
+    </p>
+
+    <h3>4.2 接线定义</h3>
+    <table class="compact">
+      <thead>
+        <tr><th>模块</th><th>型号</th><th>接口 / 地址</th><th>接到</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>主控</td><td>ESP32-C3 DevKitM-1</td><td>—</td><td>4 MB Flash，板载 USB-Serial/JTAG</td></tr>
+        <tr><td>屏幕</td><td>SSD1306 128×64</td><td>I2C 0x3C</td><td>SDA → GPIO5，SCL → GPIO6</td></tr>
+        <tr><td>陀螺仪</td><td>MPU6050</td><td>I2C 0x68</td><td>SDA → GPIO5，SCL → GPIO6</td></tr>
+        <tr><td>触摸</td><td>TTP223</td><td>数字输出</td><td>OUT → GPIO7</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.3 选型说明</h3>
+    <table class="compact">
+      <thead>
+        <tr><th>部件</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>ESP32-C3</td><td>板载 USB-Serial/JTAG，一根数据线就能烧录和看串口，不用另配下载器；4 MB Flash 足够放下程序</td></tr>
+        <tr><td>SSD1306</td><td>128×64 单色，I2C 只占两根线，用来画一对眼睛</td></tr>
+        <tr><td>MPU6050</td><td>六轴，I2C 地址 0x68，与屏幕共用同一组引脚</td></tr>
+        <tr><td>TTP223</td><td>电容触摸模块直接输出数字电平，读数即可</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.4 关键参数</h3>
+    <table class="compact">
+      <thead>
+        <tr><th>参数</th><th>取值</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>倾斜触发角</td><td class="num">14° / 8°</td><td>双阈值迟滞，避免在临界角反复触发</td></tr>
+        <tr><td>摇晃判定</td><td class="num">6.8 rad/s 或 5.5 m/s²，560 ms 内累计 10 次</td><td>单次峰值容易误触，改为窗口内计次</td></tr>
+        <tr><td>拿起判定</td><td class="num">4.2 m/s² 持续 420 ms</td><td>自由落体时合加速度变小，持续判定排除瞬间抖动</td></tr>
+        <tr><td>加速度 / 陀螺量程</td><td class="num">±8 g / ±1000 °/s</td><td>覆盖手部动作的峰值</td></tr>
+        <tr><td>滤波带宽</td><td class="num">21 Hz</td><td>滤掉高频噪声，保留快速动作</td></tr>
+        <tr><td>触摸消抖</td><td class="num">8 ms</td><td>低通滤波式的软件消抖，消除接触抖动</td></tr>
+        <tr><td>I2C 速率</td><td class="num">400 kHz</td><td>屏幕与陀螺仪共用一条总线，提高刷新率</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.5 结构设计</h3>
+    <p>
+      结构一开始按「整机装进盒子」的思路做：用 SolidWorks 建了外壳和底盘两个零件，导出 3MF。
+      实际装配时发现，外壳把主板和供电部分一起包住之后，供电很不方便——接线和检查都要拆壳，
+      于是放弃了外壳，只保留底盘承托，让供电部分露在外面。
+    </p>
+    <table class="compact">
+      <thead>
+        <tr><th>零件</th><th>尺寸</th><th>结果</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>外壳</td><td class="num">100 × 100 × 100 mm，壁厚 3 mm</td><td>已建模，因供电不便未采用</td></tr>
+        <tr><td>底盘</td><td class="num">100 × 100 × 3 mm，中间开 25 × 20 mm 方孔走线</td><td>2026-12-06 打印完成，实际使用</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid">
+      <figure>
+        <img src="./assets/model-01.png" alt="外壳三维模型">
+        <figcaption>图 4-1 外壳模型（最终未采用）</figcaption>
+      </figure>
+      <figure>
+        <img src="./assets/model-02.png" alt="底盘三维模型">
+        <figcaption>图 4-2 底盘模型（实际打印）</figcaption>
+      </figure>
+    </div>
+
+    <figure>
+      <img src="./assets/base.png" alt="3D 打印出的底盘">
+      <figcaption>图 4-3 打印完成的底盘</figcaption>
+    </figure>
+  </section>
+
+  <section id="build">
+    <h2><span class="num">05</span>制作过程</h2>
+
+    <ol class="timeline">
+      <li>
+        <time>11-19</time><strong>立项</strong>：确定做桌面宠物，列出所需器件与接线方案。
+      </li>
+      <li>
+        <time>11 月下旬</time><strong>硬件</strong>（靳一鸣）：先把排针焊到各模块上，再插到面包板上连线，
+        四个模块共用 3.3 V 与地；上电前用万用表量电源对地，确认无短路。
+        <figure>
+          <img src="./assets/wiring.png" alt="面包板上的模块接线">
+          <figcaption>图 5-1 ESP32-C3 与 MPU6050、触摸模块、OLED 的接线</figcaption>
+        </figure>
+      </li>
+      <li>
+        <time>12-01</time><strong>软件</strong>（曾荻杰）：烧录固件，通过串口逐项验证触摸、倾斜、摇晃、拿起四种反应，整机跑通。
+        <figure>
+          <img src="./assets/screen.png" alt="上电后屏幕显示表情">
+          <figcaption>图 5-2 烧录后上电，屏幕亮起并显示表情</figcaption>
+        </figure>
+      </li>
+      <li>
+        <time>12-06</time><strong>结构</strong>（曾荻杰）：用 SolidWorks 完成底盘与外壳建模，导出 3MF 并打印底盘。
+      </li>
+    </ol>
+
+    <h3>5.1 关键代码</h3>
+    <p>
+      以下片段节选自本项目固件 <code>src/main.cpp</code>，其基础工程为开源项目（MIT 许可，见第 08 节），
+      节选的是触摸消抖与倾斜判定的部分。
+    </p>
+
+    <p>触摸消抖——TTP223 输出已经干净，但接触瞬间仍会抖动，8 ms 内电平再变就重新计时：</p>
+<pre><code>const bool touchRaw = digitalRead(BUTTON_PIN);
+if (touchRaw != touchRawLast) {          // 电平一变就重新计时
+  touchRawLast = touchRaw;
+  touchChangedAt = millis();
+}
+if (millis() - touchChangedAt &gt;= 8) touchStable = touchRaw;  // 稳定 8ms 才采信</code></pre>
+
+    <p>倾斜判定——用双阈值做迟滞，并且在强摇晃的那一帧跳过倾斜判断，避免晃的时候被同时判成歪头：</p>
+<pre><code>float signedTiltAngle = atan2f(accelX, yz) * 180.0f / PI;   // 侧倾角
+if (!strongShakeFrame) {
+  if (tiltSide == 0 &amp;&amp; tiltAngle &gt; 14.0f &amp;&amp; gyroMagnitude &lt; 4.0f) tiltSide = ...;
+  else if (tiltAngle &lt; 8.0f) tiltSide = 0;                  // 回到 8° 内才算回中
+}</code></pre>
+  </section>
+
+  <section id="problems">
+    <h2><span class="num">06</span>问题与解决</h2>
+
+    <table>
+      <thead>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>晃一下的时候它同时"歪头"，两个反应打架</td>
+          <td>摇晃与倾斜取自同一组加速度数据，判定没有分优先级</td>
+          <td>先计算 <code>strongShakeFrame</code>，强摇晃期间跳过倾斜判定</td>
+        </tr>
+        <tr>
+          <td>手只是搭在触摸片上，却反复触发</td>
+          <td>接触抖动被当成多次按下</td>
+          <td>8 ms 软件消抖 + 引脚内部下拉，让空闲电平稳定为低</td>
+        </tr>
+        <tr>
+          <td>屏幕和陀螺仪挂同一条 I2C，动画发卡</td>
+          <td>总线默认 100 kHz，每帧既要读传感器又要刷屏</td>
+          <td>把总线速率提到 400 kHz</td>
+        </tr>
+        <tr>
+          <td>装进外壳后供电很不方便</td>
+          <td>外壳把主板和供电部分一起包住，接线与检查都要拆壳</td>
+          <td>放弃外壳，只保留底盘承托，供电部分外露</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="result">
+    <h2><span class="num">07</span>成果</h2>
+
+    <h3>7.1 已实现的功能</h3>
+    <table class="compact">
+      <thead><tr><th>动作</th><th>它的反应</th></tr></thead>
+      <tbody>
+        <tr><td>待机</td><td>自然眨眼、视线游移，不重复同一个表情</td></tr>
+        <tr><td>摸一下</td><td>触发 <code>isButtonPressed()</code>，切换到被摸的表情</td></tr>
+        <tr><td>左右倾斜</td><td>触发 <code>updateTiltFollow()</code>，双眼按倾斜角度同向跟随</td></tr>
+        <tr><td>快速摇晃</td><td>触发 <code>isShaken()</code>，进入生气 / 眩晕表情</td></tr>
+        <tr><td>端起来 / 放下</td><td>触发 <code>isLifted()</code> / <code>isPutDown()</code>，在待机与被拿起之间切换</td></tr>
+        <tr><td>来回快速歪（彩蛋）</td><td>连续 4 次反向倾斜同样触发 <code>isShaken()</code>，当作被逗晕</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7.2 成品照片</h3>
+    <figure>
+      <img src="./assets/result-happy.png" alt="整机运行中的表情">
+      <figcaption>图 7-1 整机放在底盘上，屏幕显示表情</figcaption>
+    </figure>
+
+    <h3>7.3 资源占用</h3>
+    <table class="compact">
+      <thead><tr><th>项目</th><th>占用</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>程序</td><td class="num">389 KB / 1.31 MB（29.7%）</td><td>ESP32-C3，4 MB Flash</td></tr>
+        <tr><td>静态 RAM</td><td class="num">16.3 KB / 327 KB（5.0%）</td><td>不含运行时峰值</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="opensource">
+    <h2><span class="num">08</span>开源声明</h2>
+
+    <p>
+      固件的表情引擎与动作判定逻辑基于 SukunDev 的 ESP32 桌宠开源工程，遵循 MIT 许可证
+      （Copyright © 2025 SukunDev），许可证文件保留在仓库根目录。
+      第三方库 SSD1306 / MPU6050 / GFX / BusIO / Unified Sensor 各自保留原许可证。
+    </p>
+
+    <table class="compact">
+      <thead><tr><th>部分</th><th>来源</th></tr></thead>
+      <tbody>
+        <tr><td>表情引擎、动作判定逻辑</td><td>原开源工程（MIT）</td></tr>
+        <tr><td>模块布局、排针焊接、接线与共地</td><td>靳一鸣</td></tr>
+        <tr><td>底盘与外壳建模，打印底盘</td><td>曾荻杰</td></tr>
+        <tr><td>固件烧录、串口调试</td><td>曾荻杰</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="review">
+    <h2><span class="num">09</span>复盘</h2>
+
+    <p>
+      两个人分工推进：靳一鸣负责把电路接通，我负责把固件烧进去、在串口上逐项确认每种动作都有反应，
+      再自己建模打印底盘。11 月 19 日确定选题，12 月 1 日整机跑通，12 月 6 日打出底盘。
+      结构上原本做成了完整外壳，但试装后供电不方便，最后只保留底盘——这是这次最直接的一次取舍。
+    </p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>中期创客项目 · ESP32-C3 桌面宠物 · 曾荻杰 2026112849 · 靳一鸣 2026112835</p>
+  </div>
+</footer>
+
+</body>
+</html>

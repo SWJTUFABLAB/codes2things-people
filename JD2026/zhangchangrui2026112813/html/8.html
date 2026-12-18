@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 · PCB 设计｜从代码到实物 · 张长瑞的课程日志</title>
+<meta name="description" content="这学期最上头的一节课：画完能免费打板，一周后真的收到一块印着自己图案的板子。">
+<meta name="author" content="张长瑞">
+<meta name="theme-color" content="#0f1216">
+<meta property="og:type" content="website">
+<meta property="og:title" content="8 · PCB 设计｜从代码到实物 · 张长瑞的课程日志">
+<meta property="og:description" content="这学期最上头的一节课：画完能免费打板，一周后真的收到一块印着自己图案的板子。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141619'/%3E%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%23f7f4ee' stroke-width='2.4'/%3E%3Cpath d='M12 23h8' stroke='%23c2451d' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="scrollbar" aria-hidden="true"><i></i></div>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">→</span>
+      <span class="brand-text"><b>从代码到实物</b><small>CODES → THINGS</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="index.html#about">关于</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap chapter">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">首页</a><span class="sep">/</span>
+    <a href="index.html#timeline">日志</a><span class="sep">/</span>
+    <span>08 · PCB 设计</span>
+  </nav>
+
+  <header class="chapter-head">
+    <span class="num" aria-hidden="true">08</span>
+    <h1>PCB 设计：把 ICEY 画进一块蓝油板</h1>
+    <p class="dek">这学期最上头的一节课：画完能免费打板，一周后真的收到一块印着自己图案的板子。</p>
+    <div class="chapter-meta">
+      <span>2026 秋 · 第 9 次课 · 关键词：原理图 / 铺铜 / 打板 · HTMLLog</span>
+    </div>
+  </header>
+
+  <article class="article">
+
+<section>
+  <p class="lead">在此之前，PCB 对我来说是“买来的东西”。这节课之后，它变成了“可以画的东西”。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">01</span>第一次画板</h2>
+  <p>流程比想象中长：先画原理图，把电源、LED、限流电阻、开关连起来；再转到 PCB，摆器件、走线、铺铜；最后跑 DRC，导出 Gerber 下单。</p>
+  <p>第一版画得很挤，器件挤在中间，走线绕来绕去。助教看了一眼说：先把接口和安装孔定下来，其余的自然就有位置了。这句话比任何教程都管用。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">02</span>ICEY 这块板</h2>
+  <p>我没有做“能用的最小板”，而是把整块板当成一张画布：蓝色阻焊，大面积铺铜做出冰裂纹一样的纹理，中间放上 ICEY 的形象，右下角留给电池座和开关。</p>
+  <div class="fig-pair">
+    <figure class="fig">
+      <img src="assets/img/pcb-1.png" alt="PCB 布线视图，黄色顶层铜箔构成不规则冰裂纹纹理" loading="lazy">
+      <figcaption><span class="n">图 01</span>布线视图：黄色为顶层铜箔，纹理由不规则铺铜区域构成。</figcaption>
+    </figure>
+    <figure class="fig">
+      <img src="assets/img/pcb-2.png" alt="PCB 三维预览，蓝色阻焊、白色丝印，电池座与开关、电阻、LED 就位" loading="lazy">
+      <figcaption><span class="n">图 02</span>3D 预览：蓝色阻焊 + 白色丝印，电池座、拨动开关、电阻、LED 都在位。</figcaption>
+    </figure>
+  </div>
+  <p>难点不在画线，而在于“好看”和“能焊”之间的取舍：纹理要连成片，又不能压到焊盘上；丝印要清楚，又不能挡住测试点。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">03</span>流程</h2>
+  <ol class="steps">
+    <li><strong>原理图</strong>先把电气连接画对，器件位号、封装一起定。</li>
+    <li><strong>布局</strong>先定接口、安装孔、电池座这类“不能动”的器件。</li>
+    <li><strong>走线</strong>电源线加宽，信号线尽量短，避免锐角。</li>
+    <li><strong>铺铜</strong>整板铺地，顺便把图案做出来。</li>
+    <li><strong>DRC</strong>把间距、短路、未连接全部清干净。</li>
+    <li><strong>出图下单</strong>导出 Gerber，交给嘉立创打样。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="h-no">04</span>几个必须记住的细节</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>画板时返工最多的四处</caption>
+      <thead>
+        <tr><th scope="col">细节</th><th scope="col">为什么</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>铺铜留间距</td><td>纹理再好看，和焊盘之间也要留安全距离，否则焊接时容易短路。</td></tr>
+        <tr><td>丝印别压焊盘</td><td>压在焊盘上的丝印印不出来，还会影响上锡。</td></tr>
+        <tr><td>封装先核对</td><td>封装错了，板子回来就是废板——这是最贵的错误。</td></tr>
+        <tr><td>电源走线加宽</td><td>电流大的地方细线会发热，宁愿多占一点面积。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">05</span>AI 在这节课里的位置</h2>
+  <p>这一节我开始大量用 AI：查封装尺寸、解释 DRC 报错、把“画一块板”拆成“先画原理图、再摆器件、最后铺铜”这样的小步骤。它不替我做决定，但能把我卡住的时间从一小时压到十分钟。</p>
+  <p>也踩过它的坑：它给的封装尺寸偶尔是对不上实物封装的。所以但凡涉及尺寸，我都会去立创商城页面核对一遍再用。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">06</span>结果</h2>
+  <p>板子打回来了，颜色和预览一致。焊上器件、装上电池，LED 亮起来。第一块自己画的板，哪怕只是亮个灯，也值得拍张照。</p>
+  <ul class="tags">
+    <li>嘉立创 EDA</li>
+    <li>原理图</li>
+    <li>铺铜</li>
+    <li>DRC</li>
+    <li>Gerber</li>
+  </ul>
+</section>
+
+  </article>
+
+<nav class="pager" aria-label="日志翻页">
+  <a class="prev" href="7.html"><small>← 上一篇 · 07</small><b>中期创客项目</b></a>
+  <a class="next" href="9.html"><small>下一篇 · 09 →</small><b>激光切割</b></a>
+</nav>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <p><b>从代码到实物：造你所想</b> · 个人课程日志（HTMLLog）</p>
+      <p>张长瑞 · 集成电路科学与工程 · 2026 年秋季学期</p>
+      <p>本站为课程作业，文字与图片均由本人整理。</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚链接">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="0.html">个人简介</a>
+      <a href="11.html">期末项目</a>
+      <a href="https://gitee.com/niuniucangku/swju-diy-assignment" target="_blank" rel="noopener">源码仓库</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

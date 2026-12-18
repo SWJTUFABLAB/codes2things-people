@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 · 激光切割｜从代码到实物 · 张长瑞的课程日志</title>
+<meta name="description" content="这一节我把喜欢的一个游戏角色做成了一枚 45 mm 的徽章：能别在包上，图形要认得出是谁。">
+<meta name="author" content="张长瑞">
+<meta name="theme-color" content="#0f1216">
+<meta property="og:type" content="website">
+<meta property="og:title" content="9 · 激光切割｜从代码到实物 · 张长瑞的课程日志">
+<meta property="og:description" content="这一节我把喜欢的一个游戏角色做成了一枚 45 mm 的徽章：能别在包上，图形要认得出是谁。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141619'/%3E%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%23f7f4ee' stroke-width='2.4'/%3E%3Cpath d='M12 23h8' stroke='%23c2451d' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="scrollbar" aria-hidden="true"><i></i></div>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">→</span>
+      <span class="brand-text"><b>从代码到实物</b><small>CODES → THINGS</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="index.html#about">关于</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap chapter">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">首页</a><span class="sep">/</span>
+    <a href="index.html#timeline">日志</a><span class="sep">/</span>
+    <span>09 · 激光切割</span>
+  </nav>
+
+  <header class="chapter-head">
+    <span class="num" aria-hidden="true">09</span>
+    <h1>激光切割：45 毫米的一枚徽章</h1>
+    <p class="dek">这一节我把喜欢的一个游戏角色做成了一枚 45 mm 的徽章：能别在包上，图形要认得出是谁。</p>
+    <div class="chapter-meta">
+      <span>2026 秋 · 第 10 次课 · 关键词：DXF / 灰阶 / 雕刻 · HTMLLog</span>
+    </div>
+  </header>
+
+  <article class="article">
+
+<section>
+  <p class="lead">激光切割听起来像“把图纸丢给机器”，真正花时间的是把一张彩色图片变成机器能读的线条。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">01</span>题目</h2>
+  <p>目标很具体：45 × 45 mm、能别在包上、图形要一眼认得出。直接描线会得到一堆碎线，雕刻出来又脏又乱，所以换了一个思路——<b>不描线，压色阶。</b></p>
+</section>
+
+<section>
+  <h2><span class="h-no">02</span>从一张图到一个 DXF</h2>
+  <ol class="steps">
+    <li><strong>裁图</strong>先按头部和肩部裁一刀，避开原图上的水印和杂边。</li>
+    <li><strong>压灰阶</strong>把图压成 3–4 个灰度层级，每一层对应一个雕刻深度。</li>
+    <li><strong>描闭合轮廓</strong>每一层描成闭合区域，而不是一根根线条——这样雕出来是“一块一块”的，不是线稿。</li>
+    <li><strong>分图层</strong>每层放一个图层，外框单独一个切割层，单位设成毫米。</li>
+    <li><strong>预览</strong>按 DXF 重新绘制一遍，确认尺寸正好 45.00 mm 再上机。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="h-no">03</span>一张表看懂图层</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>图层约定：层号越小越深</caption>
+      <thead>
+        <tr><th scope="col">图层</th><th scope="col">颜色</th><th scope="col">含义</th><th scope="col">用法</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>CUT</code></td><td>红</td><td>45 × 45 外框</td><td>切割外形</td></tr>
+        <tr><td><code>L1_DARK</code></td><td>白</td><td>最暗一阶：背景、暗部头发</td><td>最深刻</td></tr>
+        <tr><td><code>L2_MID</code></td><td>灰</td><td>中间调</td><td>中等功率</td></tr>
+        <tr><td><code>L3_LIGHT</code></td><td>浅灰</td><td>亮部阴影</td><td>浅刻</td></tr>
+        <tr><td><code>L4_PALE</code></td><td>251</td><td>接近高光</td><td>可以不刻</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">04</span>三阶与四阶</h2>
+  <div class="fig-pair">
+    <figure class="fig">
+      <img src="assets/img/badge-3l.png" alt="ICEY 徽章三阶灰度雕刻预览：对比更强、图形更块面化" loading="lazy">
+      <figcaption><span class="n">图 01</span>三阶版：更干净、雕刻时间短，图形更“块”。</figcaption>
+    </figure>
+    <figure class="fig">
+      <img src="assets/img/badge-4l.png" alt="ICEY 徽章四阶灰度雕刻预览：头发层次与眼睛高光更细" loading="lazy">
+      <figcaption><span class="n">图 02</span>四阶版：细节多，头发层次和眼睛高光都在。</figcaption>
+    </figure>
+  </div>
+  <p>两张预览不是原图，而是按 DXF 重新绘制出来的效果——所以在电脑上看到什么，机器上就雕什么。这一点很重要：预览能提前发现“眼睛糊成一团”这类问题。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">05</span>参数记录</h2>
+  <div class="todo">
+    <span class="label">待补充</span>
+    <p>材料、功率、速度、遍数还没抄回来。等下次上机把这几项记下来填进表里，这枚徽章才算是可复现的。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>雕刻参数（待填）</caption>
+      <thead>
+        <tr><th scope="col">项目</th><th scope="col">数值</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>材料 / 厚度</td><td>—</td></tr>
+        <tr><td>切割功率 / 速度</td><td>—</td></tr>
+        <tr><td>L1 雕刻功率 / 速度</td><td>—</td></tr>
+        <tr><td>L2 / L3 雕刻功率</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">06</span>三条经验</h2>
+  <ul>
+    <li><strong>0.2 mm 一个像素。</strong>45 mm 的图按 225 像素采样，小于 0.4 mm 的细节会被合并——在徽章上肉眼基本看不出来，但预览里能看出来。</li>
+    <li><strong>层号越小越深。</strong>只想要剪影效果，就只刻 L1 + L2；要灰阶过渡，四层都刻。不刻的层直接隐藏。</li>
+    <li><strong>先看预览再上机。</strong>预览能省下一块废料，也能省下一次排队。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="h-no">07</span>这套文件还能怎么用</h2>
+  <p>同样的分层可以直接搬到 PCB 上：L1–L4 放顶层丝印，CUT 放板框层——这就是后来那块 ICEY 蓝油板的思路。一份图形文件，两种工艺，算是一次意外的复用。</p>
+</section>
+
+  </article>
+
+<nav class="pager" aria-label="日志翻页">
+  <a class="prev" href="8.html"><small>← 上一篇 · 08</small><b>PCB 设计</b></a>
+  <a class="next" href="10.html"><small>下一篇 · 10 →</small><b>设计思维</b></a>
+</nav>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <p><b>从代码到实物：造你所想</b> · 个人课程日志（HTMLLog）</p>
+      <p>张长瑞 · 集成电路科学与工程 · 2026 年秋季学期</p>
+      <p>本站为课程作业，文字与图片均由本人整理。</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚链接">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="0.html">个人简介</a>
+      <a href="11.html">期末项目</a>
+      <a href="https://gitee.com/niuniucangku/swju-diy-assignment" target="_blank" rel="noopener">源码仓库</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

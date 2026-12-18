@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 · 中期创客项目｜从代码到实物 · 张长瑞的课程日志</title>
+<meta name="description" content="期中项目我和张兆卿一组。参照往届作品，我们决定做一朵“会找光的花”。">
+<meta name="author" content="张长瑞">
+<meta name="theme-color" content="#0f1216">
+<meta property="og:type" content="website">
+<meta property="og:title" content="7 · 中期创客项目｜从代码到实物 · 张长瑞的课程日志">
+<meta property="og:description" content="期中项目我和张兆卿一组。参照往届作品，我们决定做一朵“会找光的花”。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141619'/%3E%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%23f7f4ee' stroke-width='2.4'/%3E%3Cpath d='M12 23h8' stroke='%23c2451d' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="scrollbar" aria-hidden="true"><i></i></div>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">→</span>
+      <span class="brand-text"><b>从代码到实物</b><small>CODES → THINGS</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="index.html#about">关于</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap chapter">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">首页</a><span class="sep">/</span>
+    <a href="index.html#timeline">日志</a><span class="sep">/</span>
+    <span>07 · 中期创客项目</span>
+  </nav>
+
+  <header class="chapter-head">
+    <span class="num" aria-hidden="true">07</span>
+    <h1>中期项目：一朵会找光的花</h1>
+    <p class="dek">期中项目我和张兆卿一组。参照往届作品，我们决定做一朵“会找光的花”。</p>
+    <div class="chapter-meta">
+      <span>2026 秋 · 期中 · 团队：张长瑞 / 张兆卿 · HTMLLog</span>
+    </div>
+  </header>
+
+  <article class="article">
+
+<section>
+  <p class="lead">题目很朴素：一朵装在舵机上的花。上电后左右摇头，找到光最强的一侧就停住，把花朝向那里。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">01</span>它要做什么</h2>
+  <p>结构上有三部分：底座、舵机、花。控制上只有一个闭环：读光照 → 比较 → 转舵机。我们想要的效果是，把台灯从左边移到右边，花会自己转过去“看”灯。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">02</span>团队</h2>
+  <p>中期项目两人一组：我和张兆卿。选题时一起翻往届作品，最后定下“会找光的花”；之后的结构、接线、程序和供电调试也都一起推进。遇到分歧就各做一版，再挑效果更稳的那个。</p>
+  <p>两个人做一个项目，最花时间的不是分工，而是把接口对齐：谁定引脚、谁改舵机库、谁负责供电，先说清楚，不然就会在“到底是谁把板子烧了”这种问题上耗掉一个晚上。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">03</span>系统组成</h2>
+  <div class="flow">
+    <div class="flow-box">光敏电阻<small>模拟量</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box is-key">ESP32<small>采样 / 找最大值</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">舵机<small>摇头 → 停住</small></div>
+    <span class="flow-label">信号：感知 → 决策 → 动作</span>
+  </div>
+  <div class="flow">
+    <div class="flow-box">锂电池<small>7.4 V</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">降压模块<small>降到 5 V</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">ESP32 / 舵机<small>共地</small></div>
+    <span class="flow-label">供电：这一路出过事</span>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">04</span>工作过程</h2>
+  <ol class="steps">
+    <li><strong>归位</strong>上电，舵机先转到中位，避免一上来就撞到限位。</li>
+    <li><strong>扫掠</strong>舵机从左到右分若干个角度停一下，每个角度读一次光敏电阻。</li>
+    <li><strong>找最大</strong>记录光强最大的那个角度。</li>
+    <li><strong>固定</strong>转回该角度并保持，花就朝向了最亮的方向。</li>
+    <li><strong>重扫</strong>光照变化超过阈值时，再扫一遍。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="h-no">05</span>事故：炸掉的电容</h2>
+  <div class="note is-teal">
+    <span class="label">危险记录</span>
+    <p>调试锂电池供电的时候，我们想省事，直接把电池接到降压模块上，再去接 ESP32。降压模块的输入输出接错了，电压也没有先量。</p>
+    <p>上电的一瞬间，ESP32 被击穿，旁边一颗电容直接炸开。声音不大，但足够让人清醒——那一块板子当场报废。</p>
+  </div>
+  <p>后来我们把这次事故当成项目的一部分写进报告，也把规矩定死了：<b>先量电压，再接线；降压模块先空载调到 5 V，再接负载。</b></p>
+</section>
+
+<section>
+  <h2><span class="h-no">06</span>上电前的四条规矩</h2>
+  <ul>
+    <li><b>先量电压</b>万用表量完再往板子上接，尤其是电池和降压模块。</li>
+    <li><b>空载调试</b>电源模块先不带负载，调到目标电压再接线。</li>
+    <li><b>颜色区分</b>正负极用不同颜色的线，接头处缠好，别让裸线碰在一起。</li>
+    <li><b>手离开</b>上电的瞬间手不要碰板子，桌面上别放镊子、螺丝刀这类金属。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="h-no">07</span>实物</h2>
+  <figure class="fig">
+    <img src="assets/img/flower.jpg" alt="寻光小花实物：黄色花瓣的花朵装在粉色立柱上，底座是 3D 打印的红色盖板与橙色盒体，桌面上还放着面包板与杜邦线" loading="lazy">
+    <figcaption><span class="n">图 01</span>寻光小花实物。花心后面固定控制板与传感器，线沿着粉色立柱走进底座；舵机与电路都收在 3D 打印的橙色盒体、红色盖板里。</figcaption>
+  </figure>
+  <p>外壳是分两件打印的：橙色盒体装舵机和电路，红色盖板开孔让立柱穿出来，花朵再固定在立柱顶端。桌上还摊着面包板和杜邦线——合上外壳之前，电路都是在这堆线上调通的。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">08</span>成果演示</h2>
+  <p>花能转，也能找到光：把台灯从左移到右，它会摇过去停住。这段视频是在实验室拍的。</p>
+  <figure class="video">
+    <video controls preload="metadata" playsinline poster="assets/img/flower-demo-poster.jpg">
+      <source src="assets/video/flower-demo.mp4" type="video/mp4">
+      你的浏览器不支持视频播放，<a href="assets/video/flower-demo.mp4">点这里下载</a>。
+    </video>
+    <figcaption><span class="n">视频 01</span>寻光小花演示：手电筒从一侧照过来，花转头跟过去并停住。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="h-no">09</span>收获</h2>
+  <p>供电是整个项目里最容易被低估的部分。程序写错最多是不亮，电源接错是直接报废——一块板子加一颗电容，换来一条写进日志的规矩。</p>
+  <p>硬件上的失误代价最大，也最值得写成规矩。那条“先量电压”，后来每次上电前都会先量一遍。</p>
+</section>
+
+  </article>
+
+<nav class="pager" aria-label="日志翻页">
+  <a class="prev" href="6.html"><small>← 上一篇 · 06</small><b>嵌入式计算</b></a>
+  <a class="next" href="8.html"><small>下一篇 · 08 →</small><b>PCB 设计</b></a>
+</nav>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <p><b>从代码到实物：造你所想</b> · 个人课程日志（HTMLLog）</p>
+      <p>张长瑞 · 集成电路科学与工程 · 2026 年秋季学期</p>
+      <p>本站为课程作业，文字与图片均由本人整理。</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚链接">
+      <a href="index.html">首页</a>
+      <a href="index.html#timeline">日志目录</a>
+      <a href="0.html">个人简介</a>
+      <a href="11.html">期末项目</a>
+      <a href="https://gitee.com/niuniucangku/swju-diy-assignment" target="_blank" rel="noopener">源码仓库</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

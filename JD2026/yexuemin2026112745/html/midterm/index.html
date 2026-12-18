@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="叶学敏">
+    <meta name="description" content="叶学敏的中期创客项目：用 ESP32-S3、INMP441、MAX98357 和 ST7789 制作一台小智 AI 语音助手，并装入 PETG 3D 打印外壳。">
+    <title>小智 AI 语音助手｜中期创客项目</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ea5a25'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Arial' font-size='38' font-weight='700' fill='%23142f2b'%3EY%3C/text%3E%3C/svg%3E">
+    <style>
+        /* ============================================================
+           中期创客项目专页
+           图片放入同级 images/ 文件夹。
+           ============================================================ */
+
+        :root {
+            --paper: #f4efe3;
+            --card: #fbf8ef;
+            --ink: #14211e;
+            --muted: #5f6d67;
+            --line: #dcd4c3;
+            --line-strong: #c8bca7;
+            --accent: #ea5a25;
+            --accent-ink: #b33c17;
+            --teal: #0f6f68;
+            --deep: #112f2b;
+            --yellow: #f1d68b;
+            --sans: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+            --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 84px;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--paper);
+            background-image: radial-gradient(rgba(20, 33, 30, .08) .7px, transparent .8px);
+            background-size: 20px 20px;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--yellow);
+            color: var(--ink);
+        }
+
+        img { display: block; max-width: 100%; height: auto; }
+        a { color: var(--teal); }
+        a:hover { color: var(--accent-ink); }
+
+        :focus-visible {
+            outline: 2px solid var(--teal);
+            outline-offset: 3px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1224px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -70px;
+            left: 16px;
+            z-index: 100;
+            padding: 10px 14px;
+            border-radius: 4px;
+            background: var(--accent);
+            color: var(--ink);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: 12px; }
+
+        .scroll-progress {
+            position: fixed;
+            inset: 0 0 auto 0;
+            z-index: 120;
+            height: 3px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: 0 50%;
+            pointer-events: none;
+        }
+
+        /* ---------- 顶栏 ---------- */
+
+        .site-header {
+            background: var(--deep);
+            color: #f7f1e4;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 72px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: inherit;
+            text-decoration: none;
+        }
+        .brand:hover { color: #fff; }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 5px;
+            background: var(--accent);
+            color: var(--ink);
+            font-family: var(--mono);
+            font-size: .9rem;
+            font-weight: 700;
+            letter-spacing: -.06em;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+        .brand-text strong {
+            font-size: .9rem;
+            letter-spacing: .08em;
+        }
+        .brand-text small {
+            margin-top: 2px;
+            color: #a7bab3;
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .13em;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: .8rem;
+        }
+        .header-course { color: #bdcbc4; }
+        .back-link {
+            color: #f7f1e4;
+            text-decoration: none;
+            padding-bottom: 2px;
+            border-bottom: 1px solid rgba(247, 241, 228, .35);
+        }
+        .back-link:hover { color: var(--yellow); border-color: var(--yellow); }
+
+        /* ---------- Hero ---------- */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 74px 0 82px;
+            border-bottom: 1px solid var(--line);
+            background-color: #f5f0e4;
+            background-image:
+                linear-gradient(rgba(20, 33, 30, .04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(20, 33, 30, .04) 1px, transparent 1px),
+                linear-gradient(118deg, rgba(241, 214, 139, .4), transparent 44%),
+                radial-gradient(circle at 82% 26%, rgba(15, 111, 104, .1), transparent 28rem);
+            background-size: 34px 34px, 34px 34px, 100% 100%, 100% 100%;
+        }
+        .hero::after {
+            content: "JD2026";
+            position: absolute;
+            right: 1%;
+            bottom: -.2em;
+            z-index: 0;
+            color: rgba(17, 47, 43, .045);
+            font-family: var(--mono);
+            font-size: clamp(7rem, 20vw, 19rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -.08em;
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+            gap: 58px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+        }
+        .eyebrow::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            background: var(--accent);
+            flex: none;
+        }
+
+        .hero h1 {
+            margin: 22px 0 16px;
+            color: var(--ink);
+            font-size: clamp(3.2rem, 6.2vw, 5.45rem);
+            font-weight: 900;
+            line-height: 1.03;
+            letter-spacing: -.045em;
+            text-wrap: balance;
+        }
+        .hero h1 .title-line { display: block; }
+        .hero h1 em {
+            color: var(--accent-ink);
+            font-style: normal;
+        }
+
+        .hero-lead {
+            max-width: 34em;
+            margin: 0;
+            color: var(--muted);
+            font-size: clamp(1rem, 1.7vw, 1.16rem);
+            line-height: 1.7;
+        }
+        .hero-facts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 28px;
+            margin: 32px 0 30px;
+        }
+        .fact {
+            padding-top: 10px;
+            border-top: 1px solid var(--line-strong);
+        }
+        .fact dt {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .6rem;
+            letter-spacing: .13em;
+        }
+        .fact dd {
+            margin: 4px 0 0;
+            font-size: .88rem;
+            font-weight: 700;
+            line-height: 1.55;
+        }
+        .fact dd .tbd { font-weight: 400; }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 18px;
+            border: 1.5px solid var(--ink);
+            border-radius: 100px;
+            color: var(--ink);
+            font-size: .84rem;
+            font-weight: 700;
+            line-height: 1.4;
+            text-decoration: none;
+            transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, color .18s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            color: var(--ink);
+        }
+        .btn-primary {
+            background: var(--ink);
+            color: #f8f2e5;
+        }
+        .btn-primary:hover {
+            background: var(--teal);
+            color: #fff;
+            box-shadow: 0 6px 0 rgba(234, 90, 37, .55);
+        }
+        .btn-ghost { background: rgba(251, 248, 239, .55); }
+        .btn-ghost:hover { background: var(--yellow); }
+        .btn-light {
+            background: #f7f1e4;
+            border-color: #f7f1e4;
+            color: var(--ink);
+        }
+        .btn-light:hover {
+            background: var(--yellow);
+            border-color: var(--yellow);
+            color: var(--ink);
+        }
+
+        .hero-visual {
+            position: relative;
+            align-self: center;
+            padding: 24px 34px 34px 8px;
+        }
+
+        .photo-card {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            padding: 12px;
+            background: var(--card);
+            border: 2px solid var(--ink);
+            box-shadow: 14px 14px 0 rgba(17, 47, 43, .9);
+            transform: rotate(1.1deg);
+        }
+        .photo-card::before,
+        .photo-card::after {
+            content: "";
+            position: absolute;
+            z-index: 2;
+            width: 94px;
+            height: 25px;
+            background: repeating-linear-gradient(90deg, rgba(241, 214, 139, .95) 0 7px, rgba(235, 205, 128, .86) 7px 14px);
+            border-left: 1px dashed rgba(91, 73, 32, .25);
+            border-right: 1px dashed rgba(91, 73, 32, .25);
+            box-shadow: 0 1px 2px rgba(20, 33, 30, .15);
+        }
+        .photo-card::before {
+            top: -14px;
+            left: 43%;
+            transform: rotate(-2deg);
+        }
+        .photo-card::after {
+            right: 12%;
+            bottom: -15px;
+            transform: rotate(2.2deg);
+        }
+        .project-photo {
+            margin: 0;
+        }
+        .project-photo img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            background: #0d1513;
+            border: 1px solid var(--line-strong);
+        }
+        .project-photo figcaption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 2px 1px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .56rem;
+            line-height: 1.5;
+            letter-spacing: .04em;
+        }
+
+        .visual-tag {
+            position: absolute;
+            z-index: 3;
+            padding: 6px 9px;
+            border: 1px solid var(--ink);
+            font-family: var(--mono);
+            font-size: .58rem;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: .1em;
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+        .visual-tag-1 {
+            top: -1px;
+            right: -6px;
+            background: var(--accent);
+            color: var(--ink);
+            transform: rotate(5deg);
+        }
+        .visual-tag-2 {
+            bottom: 10px;
+            left: -20px;
+            background: var(--teal);
+            color: #fff;
+            transform: rotate(-4deg);
+        }
+
+        /* ---------- 课程要求对照条 ---------- */
+
+        .req-bar {
+            background: var(--deep);
+            color: #f2ecdf;
+        }
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .req-item {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            column-gap: 14px;
+            row-gap: 2px;
+            padding: 22px 18px 22px 22px;
+            border-left: 1px solid rgba(255, 255, 255, .13);
+        }
+        .req-item:first-child {
+            padding-left: 0;
+            border-left: 0;
+        }
+        .req-no {
+            grid-row: 1 / span 2;
+            color: var(--accent);
+            font-family: var(--mono);
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .req-item strong {
+            font-size: .88rem;
+            line-height: 1.55;
+        }
+        .req-item small {
+            color: #a6bab2;
+            font-family: var(--mono);
+            font-size: .65rem;
+            line-height: 1.5;
+            letter-spacing: .02em;
+        }
+
+        /* ---------- 目录导航 ---------- */
+
+        .toc {
+            position: sticky;
+            top: 0;
+            z-index: 45;
+            background: rgba(247, 243, 233, .93);
+            border-bottom: 1px solid rgba(20, 33, 30, .14);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        .toc-inner {
+            display: flex;
+            gap: 6px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .toc-inner::-webkit-scrollbar { display: none; }
+        .toc a {
+            flex: none;
+            padding: 7px 12px;
+            border: 1px solid transparent;
+            border-radius: 100px;
+            color: var(--muted);
+            font-size: .76rem;
+            font-weight: 700;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+        }
+        .toc a:hover {
+            color: var(--ink);
+            background: rgba(255, 255, 255, .65);
+        }
+        .toc a.is-active {
+            background: var(--teal);
+            color: #fff;
+        }
+
+        /* ---------- 通用版块 ---------- */
+
+        .section {
+            position: relative;
+            padding-top: 86px;
+        }
+
+        .section-head {
+            display: grid;
+            grid-template-columns: 82px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+            margin-bottom: 30px;
+        }
+
+        .section-index {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 7px;
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .05em;
+        }
+        .section-index::after {
+            content: "";
+            width: 36px;
+            height: 1px;
+            background: currentColor;
+        }
+
+        .kicker {
+            margin: 0 0 7px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .62rem;
+            letter-spacing: .16em;
+        }
+
+        .section h2 {
+            margin: 0;
+            color: var(--ink);
+            font-size: clamp(1.8rem, 3.1vw, 2.55rem);
+            font-weight: 900;
+            line-height: 1.22;
+            letter-spacing: -.03em;
+        }
+
+        .section-lead {
+            max-width: 690px;
+            margin: 11px 0 0;
+            color: var(--muted);
+            font-size: .92rem;
+            line-height: 1.75;
+        }
+
+        .panel {
+            padding: 24px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+        .panel-head h3 {
+            margin: 0;
+            font-size: 1.02rem;
+            line-height: 1.5;
+        }
+        .panel-tag {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .56rem;
+            letter-spacing: .12em;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .tbd {
+            color: var(--muted);
+        }
+
+        /* ---------- 01 项目介绍 ---------- */
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .info-card {
+            position: relative;
+            padding: 18px 22px 18px 24px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+        .info-card::before {
+            content: "";
+            position: absolute;
+            top: 18px;
+            bottom: 18px;
+            left: 0;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--accent);
+        }
+        .info-card:nth-child(2)::before { background: var(--teal); }
+        .info-meta {
+            margin-bottom: 3px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .56rem;
+            letter-spacing: .12em;
+        }
+        .info-card h3 {
+            margin: 0 0 5px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        .info-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.75;
+        }
+        .feature-list {
+            display: grid;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .feature-list li {
+            position: relative;
+            padding-left: 14px;
+            color: var(--muted);
+            font-size: .82rem;
+            line-height: 1.65;
+        }
+        .feature-list li::before {
+            content: "";
+            position: absolute;
+            top: .72em;
+            left: 0;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--teal);
+        }
+        .feature-list strong {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        /* ---------- 02 系统方案 ---------- */
+
+        .system-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .system-panel { display: flex; flex-direction: column; }
+
+        .flow {
+            display: grid;
+            flex: 1;
+            grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.08fr) 28px minmax(0, 1.2fr);
+            gap: 4px;
+            align-items: center;
+            padding: 10px 0 6px;
+        }
+        .flow-node {
+            min-width: 0;
+            padding: 15px 10px;
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            background: #f5f0e4;
+            text-align: center;
+        }
+        .node-role {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .54rem;
+            letter-spacing: .12em;
+        }
+        .flow-node strong {
+            display: block;
+            font-size: .92rem;
+            line-height: 1.5;
+        }
+        .flow-node small {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: .67rem;
+            line-height: 1.5;
+        }
+        .flow-node.core {
+            border-color: var(--deep);
+            background: var(--deep);
+            color: #f7f1e4;
+            box-shadow: 0 6px 0 rgba(15, 111, 104, .16);
+        }
+        .flow-node.core .node-role { color: var(--yellow); }
+        .flow-node.core small { color: #b8cac3; }
+        .flow-node.output { background: #e9f0ea; border-color: #b5c8be; }
+        .flow-stack {
+            display: grid;
+            gap: 10px;
+        }
+        .flow-arrow {
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .flow-foot {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 22px;
+            margin-top: 12px;
+            padding-top: 13px;
+            border-top: 1px dashed var(--line-strong);
+            color: var(--muted);
+            font-size: .72rem;
+            line-height: 1.7;
+        }
+
+        .note-panel {
+            background: #edf3ee;
+            border-color: #cddbd2;
+        }
+        .note-panel p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .88rem;
+            line-height: 1.8;
+        }
+        .check-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed #b9c9be;
+        }
+        .check-item {
+            display: grid;
+            grid-template-columns: 9px minmax(0, 1fr);
+            gap: 10px;
+            align-items: start;
+        }
+        .check-mark {
+            width: 7px;
+            height: 7px;
+            margin-top: 8px;
+            border-radius: 50%;
+            background: var(--teal);
+        }
+        .check-item strong {
+            display: block;
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+        .check-item .tbd {
+            display: block;
+            font-size: .74rem;
+            line-height: 1.6;
+        }
+
+        .bom-panel { margin-top: 18px; }
+
+        .bom-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(240px, .55fr);
+            gap: 26px;
+            align-items: center;
+        }
+
+        .bom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .8rem;
+        }
+        .bom-table th {
+            padding: 8px 10px 10px;
+            border-bottom: 1px solid var(--line-strong);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .6rem;
+            font-weight: 400;
+            letter-spacing: .08em;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .bom-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+            line-height: 1.65;
+        }
+        .bom-table tbody tr:last-child td { border-bottom: 0; }
+        .bom-table th:first-child,
+        .bom-table td:first-child { padding-left: 0; }
+        .bom-table th:last-child,
+        .bom-table td:last-child { padding-right: 0; }
+        .cat {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #e9e1d1;
+            color: #374139;
+            font-size: .7rem;
+            font-weight: 700;
+            line-height: 1.7;
+            white-space: nowrap;
+            justify-self: start;
+            align-self: start;
+        }
+
+        .shot img {
+            display: block;
+            width: 100%;
+            border: 1px solid var(--line-strong);
+            border-radius: 5px;
+            background: #0d1513;
+        }
+        .shot.bom-figure {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .shot.bom-figure img {
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+        }
+        .shot.bom-figure figcaption {
+            font-size: .66rem;
+            font-weight: 400;
+            line-height: 1.65;
+        }
+
+        /* ---------- 03 结构设计 ---------- */
+
+        .structure-grid {
+            display: grid;
+            grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+        .design-panel > p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.8;
+        }
+        .print-panel .spec-grid { margin-top: 0; }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .spec-item {
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: #f6f1e6;
+        }
+        .spec-item span {
+            display: block;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .56rem;
+            letter-spacing: .06em;
+        }
+        .spec-item strong {
+            display: block;
+            margin-top: 3px;
+            font-size: .8rem;
+            line-height: 1.55;
+        }
+
+        .shot {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+            margin: 0;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+        .shot figcaption {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            padding: 0 2px 2px;
+            font-size: .76rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+        .fig-no {
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: .54rem;
+            letter-spacing: .09em;
+        }
+
+        /* ---------- 04 制作过程 ---------- */
+
+        .timeline {
+            position: relative;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 14px;
+            bottom: 24px;
+            left: 29px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent), var(--line-strong));
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 18px;
+            padding-left: 84px;
+        }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-dot {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--ink);
+            border-radius: 50%;
+            background: var(--paper);
+            font-family: var(--mono);
+            font-size: .8rem;
+            font-weight: 700;
+            box-shadow: 0 0 0 6px var(--paper);
+        }
+        .timeline-item:first-child .timeline-dot { background: var(--accent); }
+        .timeline-item:last-child .timeline-dot {
+            background: var(--deep);
+            color: #f7f1e4;
+        }
+        .timeline-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 188px;
+            gap: 18px;
+            align-items: stretch;
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+        .timeline-card.no-media { grid-template-columns: 1fr; }
+        .timeline-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 5px 12px;
+            margin-bottom: 8px;
+        }
+        .timeline-stage {
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: .58rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+        }
+        .timeline-date {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .62rem;
+        }
+        .timeline-card h3 {
+            margin: 0 0 6px;
+            font-size: 1.04rem;
+            line-height: 1.45;
+            letter-spacing: -.01em;
+        }
+        .timeline-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.75;
+        }
+        .timeline-media {
+            align-self: center;
+            aspect-ratio: 4 / 3;
+            min-height: 0;
+            flex: none;
+        }
+        .timeline-photo {
+            overflow: hidden;
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            background: #0c1614;
+        }
+        .timeline-photo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ---------- 05 代码与调试 ---------- */
+
+        .debug-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .bug-card {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+        .bug-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .bug-id {
+            flex: none;
+            padding: 4px 7px;
+            border-radius: 2px;
+            background: var(--ink);
+            color: #f7f1e4;
+            font-family: var(--mono);
+            font-size: .55rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+        }
+        .bug-head h3 {
+            margin: 0;
+            font-size: .94rem;
+            line-height: 1.5;
+        }
+        .bug-details {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+        }
+        .bug-details > div {
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+        }
+        .bug-details dt {
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .06em;
+        }
+        .bug-details dd {
+            margin: 0;
+            color: var(--muted);
+            font-size: .82rem;
+            line-height: 1.75;
+        }
+
+        .code-panel {
+            margin-top: 18px;
+            overflow: hidden;
+            border-color: #0d231f;
+            border-radius: 8px;
+            background: #0d211d;
+            color: #dbe6df;
+        }
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+            color: #9eb2ab;
+            font-family: var(--mono);
+            font-size: .6rem;
+            letter-spacing: .08em;
+        }
+        .code-dots {
+            display: flex;
+            gap: 5px;
+        }
+        .code-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #46605a;
+        }
+        .code-dots span:first-child { background: var(--accent); }
+        .code-dots span:nth-child(2) { background: var(--yellow); }
+        .code-body {
+            padding: 22px;
+            background: #0a1b18;
+        }
+        .code-block {
+            margin: 0;
+            color: #b3c6be;
+            font-family: var(--mono);
+            font-size: .74rem;
+            line-height: 1.8;
+            white-space: pre;
+            overflow-x: auto;
+            tab-size: 4;
+        }
+        .code-block code {
+            font-family: inherit;
+        }
+        .code-block .code-key { color: var(--accent); }
+        .code-block .code-comment { color: #789088; }
+        .code-block .code-string { color: #e5ce86; }
+        .source-note {
+            margin: 13px 2px 0;
+            color: var(--muted);
+            font-size: .72rem;
+            line-height: 1.75;
+        }
+        .source-note a {
+            color: var(--teal);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(15, 111, 104, .35);
+        }
+        .source-note a:hover { border-color: var(--teal); }
+        .source-note code {
+            color: #384b44;
+            font-family: var(--mono);
+            font-size: .68rem;
+        }
+
+        /* ---------- 06 成果展示 ---------- */
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .showcase-main,
+        .showcase-test {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 0;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+        .showcase-main img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            border: 1px solid var(--line-strong);
+            border-radius: 5px;
+            background: #0d1513;
+        }
+        .showcase-test img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border: 1px solid var(--line-strong);
+            border-radius: 5px;
+            background: #0d1513;
+        }
+        .showcase-main figcaption,
+        .showcase-test figcaption {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 0 2px 2px;
+            font-size: .78rem;
+            font-weight: 700;
+            line-height: 1.55;
+        }
+
+        .showcase-side {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .highlight-panel {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 22px;
+            border: 1px solid #cddbd2;
+            border-radius: 8px;
+            background: #edf3ee;
+        }
+        .highlight-label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--accent-ink);
+            font-family: var(--mono);
+            font-size: .6rem;
+            font-weight: 700;
+            line-height: 1.5;
+            letter-spacing: .1em;
+        }
+        .highlight-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .highlight-list li {
+            position: relative;
+            padding-left: 14px;
+            color: var(--muted);
+            font-size: .78rem;
+            line-height: 1.65;
+        }
+        .highlight-list li::before {
+            content: "";
+            position: absolute;
+            top: .68em;
+            left: 0;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--teal);
+        }
+        .highlight-list strong {
+            display: block;
+            color: var(--ink);
+            font-size: .82rem;
+        }
+
+        /* ---------- 07 复盘 ---------- */
+
+        .reflect-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .reflect-card {
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+        .reflect-num {
+            display: block;
+            margin-bottom: 10px;
+            color: rgba(17, 47, 43, .13);
+            font-family: var(--mono);
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .reflect-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.02rem;
+        }
+        .reflect-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .85rem;
+            line-height: 1.8;
+        }
+
+        .closing-band {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-top: 22px;
+            padding: 32px 34px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--deep);
+            color: #f7f1e4;
+        }
+        .closing-band::after {
+            content: "";
+            position: absolute;
+            right: -70px;
+            bottom: -120px;
+            width: 280px;
+            height: 280px;
+            border: 42px solid rgba(241, 214, 139, .09);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .closing-copy {
+            position: relative;
+            z-index: 1;
+        }
+        .closing-band .kicker { color: var(--yellow); }
+        .closing-band h2 {
+            margin: 0;
+            color: inherit;
+            font-size: clamp(1.45rem, 3vw, 2.15rem);
+            line-height: 1.35;
+            letter-spacing: -.02em;
+        }
+        .closing-band .btn {
+            position: relative;
+            z-index: 1;
+            flex: none;
+        }
+
+        /* ---------- 页脚 ---------- */
+
+        .site-footer {
+            margin-top: 86px;
+            padding: 30px 0;
+            background: #0c1f1c;
+            color: #dce5de;
+        }
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+        }
+        .footer-name {
+            margin: 0 0 3px;
+            font-size: .86rem;
+            font-weight: 700;
+        }
+        .footer-course {
+            margin: 0;
+            color: #91a59e;
+            font-family: var(--mono);
+            font-size: .6rem;
+            letter-spacing: .04em;
+        }
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 18px;
+            font-size: .76rem;
+        }
+        .site-footer a {
+            color: #f4eee1;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(244, 238, 225, .28);
+        }
+        .site-footer a:hover {
+            color: var(--yellow);
+            border-color: var(--yellow);
+        }
+        .last-updated {
+            color: #80928c;
+            font-family: var(--mono);
+            font-size: .6rem;
+        }
+
+        /* ---------- 响应式 ---------- */
+
+        @media (max-width: 1020px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 42px;
+            }
+            .hero-visual {
+                width: 100%;
+                max-width: 500px;
+                margin: 0 auto;
+                padding-right: 40px;
+            }
+            .intro-grid,
+            .system-layout,
+            .structure-grid,
+            .showcase-grid {
+                grid-template-columns: 1fr;
+            }
+            .bom-layout {
+                grid-template-columns: 1fr;
+            }
+            .showcase-main {
+                width: 100%;
+                max-width: 520px;
+                margin: 0 auto;
+            }
+            .showcase-side {
+                width: 100%;
+                max-width: 680px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .header-course { display: none; }
+            .debug-grid { grid-template-columns: 1fr; }
+            .timeline-card {
+                grid-template-columns: 1fr;
+            }
+            .timeline-media {
+                width: 100%;
+                aspect-ratio: 16 / 9;
+            }
+        }
+
+        @media (max-width: 720px) {
+            html { scroll-padding-top: 74px; }
+            .wrap { padding: 0 20px; }
+            .header-inner { min-height: 64px; }
+            .header-meta { gap: 14px; font-size: .74rem; }
+            .brand-text small { display: none; }
+            .hero { padding: 46px 0 54px; }
+            .hero h1 { margin-top: 18px; }
+            .hero-visual {
+                padding: 20px 24px 26px 4px;
+            }
+            .visual-tag-1 { right: -2px; }
+            .visual-tag-2 { left: -4px; }
+            .req-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .req-item {
+                padding: 16px 12px 16px 16px;
+                border-left: 1px solid rgba(255, 255, 255, .13);
+            }
+            .req-item:nth-child(odd) {
+                padding-left: 0;
+                border-left: 0;
+            }
+            .req-item:nth-child(n + 3) {
+                border-top: 1px solid rgba(255, 255, 255, .13);
+            }
+            .req-no { font-size: 1.1rem; }
+            .req-item strong { font-size: .8rem; }
+            .section { padding-top: 64px; }
+            .section-head {
+                grid-template-columns: 1fr;
+                gap: 3px;
+                margin-bottom: 22px;
+            }
+            .section-index {
+                padding-top: 0;
+            }
+            .section-index::after { display: none; }
+            .panel { padding: 20px; }
+            .flow {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                padding-top: 4px;
+            }
+            .flow-arrow {
+                line-height: 1;
+                transform: rotate(90deg);
+            }
+            .flow-node { padding: 12px 10px; }
+            .shot { padding: 8px; }
+            .timeline-item {
+                padding-left: 66px;
+            }
+            .timeline::before { left: 22px; }
+            .timeline-dot {
+                width: 46px;
+                height: 46px;
+                font-size: .7rem;
+            }
+            .timeline-card { padding: 18px; }
+            .reflect-grid { grid-template-columns: 1fr; }
+            .closing-band { padding: 26px; }
+            .footer-inner { display: block; }
+            .footer-links { margin-top: 16px; }
+        }
+
+        @media (max-width: 560px) {
+            .brand-text strong { font-size: .82rem; }
+            .back-link { font-size: .7rem; }
+            .hero-lead { font-size: .96rem; }
+            .hero-facts { gap: 18px 20px; }
+            .fact dd { font-size: .82rem; }
+            .hero-visual { padding-right: 18px; }
+            .visual-tag-2 { display: none; }
+            .spec-grid { grid-template-columns: 1fr; }
+            .toc a { font-size: .72rem; }
+            .code-body { padding: 14px; }
+            .code-block {
+                font-size: .62rem;
+                line-height: 1.75;
+            }
+
+            .bom-table thead { display: none; }
+            .bom-table,
+            .bom-table tbody,
+            .bom-table tr,
+            .bom-table td {
+                display: block;
+                width: 100%;
+            }
+            .bom-table tr {
+                margin-bottom: 12px;
+                padding: 8px 14px;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                background: #f8f3e8;
+            }
+            .bom-table tr:last-child { margin-bottom: 0; }
+            .bom-table td,
+            .bom-table td:first-child,
+            .bom-table td:last-child {
+                display: grid;
+                grid-template-columns: 72px minmax(0, 1fr);
+                gap: 12px;
+                padding: 6px 0;
+                border: 0;
+                font-size: .8rem;
+            }
+            .bom-table td::before {
+                content: attr(data-label);
+                padding-top: 2px;
+                color: var(--muted);
+                font-family: var(--mono);
+                font-size: .58rem;
+                letter-spacing: .04em;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark" aria-hidden="true">YX</span>
+                <span class="brand-text">
+                    <strong>我的创客日志</strong>
+                    <small>MAKER LOG / 2026</small>
+                </span>
+            </a>
+            <div class="header-meta">
+                <span class="header-course">从代码到实物：DIY半导体设备</span>
+                <a class="back-link" href="../index.html"><span aria-hidden="true">←</span> 返回日志首页</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- ==================== Hero ==================== -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="wrap hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">JD2026 / MIDTERM PROJECT</p>
+                    <h1 id="hero-title"><span class="title-line">小智 <em>AI</em></span><span class="title-line">语音助手</span></h1>
+                    <p class="hero-lead">
+                        一台放在桌上的 AI 语音助手：ESP32-S3 联网并处理语音，INMP441 采集声音，MAX98357 驱动 3W 扬声器，2.0 寸屏显示聆听状态与回复；最终把电子部件装进 PETG 3D 打印外壳。
+                    </p>
+
+                    <dl class="hero-facts">
+                        <div class="fact">
+                            <dt>主控</dt>
+                            <dd>ESP32-S3</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>语音链路</dt>
+                            <dd>INMP441 → MAX98357 → 3W 扬声器</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>显示</dt>
+                            <dd>2.0" ST7789 · 240×320</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>源码</dt>
+                            <dd>xiaozhi-esp32 v2.6.0</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>结构</dt>
+                            <dd>3D 打印 · PETG</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>记录人</dt>
+                            <dd>叶学敏</dd>
+                        </div>
+                    </dl>
+
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#process">查看制作过程 <span aria-hidden="true">↓</span></a>
+                        <a class="btn btn-ghost" href="#showcase">查看成品</a>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="photo-card">
+                        <figure class="project-photo">
+                            <img src="images/final.jpg" width="1080" height="1440" alt="装入 3D 打印外壳后的小智 AI 语音助手，正面 2.0 寸屏幕显示“我在呢。”">
+                            <figcaption><span class="fig-no">FINAL BUILD</span><span>装入 3D 打印外壳后的成品</span></figcaption>
+                        </figure>
+                    </div>
+                    <span class="visual-tag visual-tag-1">JD2026</span>
+                    <span class="visual-tag visual-tag-2">ESP32-S3 · AI</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 课程要求对照 -->
+        <div class="req-bar" role="group" aria-label="课程要求对照">
+            <div class="wrap req-grid">
+                <div class="req-item">
+                    <span class="req-no">01</span>
+                    <strong>ESP32 系列开发板</strong>
+                    <small>系统控制核心</small>
+                </div>
+                <div class="req-item">
+                    <span class="req-no">02</span>
+                    <strong>传感器 · 屏幕</strong>
+                    <small>感知与交互</small>
+                </div>
+                <div class="req-item">
+                    <span class="req-no">03</span>
+                    <strong>3D 打印外壳</strong>
+                    <small>结构设计与加工</small>
+                </div>
+                <div class="req-item">
+                    <span class="req-no">04</span>
+                    <strong>个人 HTMLLog</strong>
+                    <small>开发流程全程记录</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 目录 -->
+        <nav class="toc" aria-label="本页目录">
+            <div class="wrap toc-inner">
+                <a href="#intro" class="is-active">01 项目介绍</a>
+                <a href="#system">02 系统方案</a>
+                <a href="#structure">03 结构设计</a>
+                <a href="#process">04 制作过程</a>
+                <a href="#debug">05 代码与调试</a>
+                <a href="#showcase">06 成果展示</a>
+                <a href="#reflection">07 复盘总结</a>
+            </div>
+        </nav>
+
+        <!-- ==================== 01 项目介绍 ==================== -->
+        <section class="section" id="intro">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">01</span>
+                    <div>
+                        <p class="kicker">ABOUT THE PROJECT</p>
+                        <h2>项目介绍</h2>
+                        <p class="section-lead">项目从哪里来，想做成什么样。</p>
+                    </div>
+                </header>
+
+                <div class="intro-grid">
+                    <article class="info-card">
+                        <div class="info-meta">PROJECT BRIEF</div>
+                        <h3>项目简介</h3>
+                        <p>这是一个基于开源项目 xiaozhi-esp32 的桌面 AI 语音助手。ESP32-S3 负责联网与控制，INMP441 采集语音，MAX98357 驱动 3W 扬声器，2.0 寸 ST7789 屏显示聆听状态、表情和回复文字；最终把电子部件装进 PETG 3D 打印外壳。</p>
+                    </article>
+                    <article class="info-card">
+                        <div class="info-meta">KEY FEATURES</div>
+                        <h3>核心功能</h3>
+                        <ul class="feature-list">
+                            <li><strong>能对话</strong>：INMP441 采集语音，设备通过 Wi-Fi 与 AI 服务交互。</li>
+                            <li><strong>能出声</strong>：MAX98357 驱动 3W 扬声器播报语音回复。</li>
+                            <li><strong>有反馈</strong>：ST7789 屏幕显示聆听状态与对话文字。</li>
+                            <li><strong>能入壳</strong>：PETG 3D 打印外壳集成开发板、屏幕和音频部件。</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 02 系统方案 ==================== -->
+        <section class="section" id="system">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">02</span>
+                    <div>
+                        <p class="kicker">SYSTEM &amp; COMPONENTS</p>
+                        <h2>系统方案</h2>
+                        <p class="section-lead">用一张图讲清输入、主控、输出与供电的关系，再列出物料清单。</p>
+                    </div>
+                </header>
+
+                <div class="system-layout">
+                    <div class="panel system-panel">
+                        <div class="panel-head">
+                            <h3>系统框图</h3>
+                            <span class="panel-tag">BLOCK DIAGRAM</span>
+                        </div>
+                        <div class="flow">
+                            <div class="flow-node">
+                                <span class="node-role">INPUT</span>
+                                <strong>INMP441 麦克风</strong>
+                                <small>I2S 数字音频输入</small>
+                            </div>
+                            <div class="flow-arrow" aria-hidden="true">→</div>
+                            <div class="flow-node core">
+                                <span class="node-role">MCU</span>
+                                <strong>ESP32-S3</strong>
+                                <small>Wi-Fi · 控制 · 音频处理</small>
+                            </div>
+                            <div class="flow-arrow" aria-hidden="true">→</div>
+                            <div class="flow-stack">
+                                <div class="flow-node output">
+                                    <span class="node-role">OUTPUT</span>
+                                    <strong>MAX98357 → 3W 扬声器</strong>
+                                    <small>I2S 音频输出</small>
+                                </div>
+                                <div class="flow-node output">
+                                    <span class="node-role">OUTPUT</span>
+                                    <strong>ST7789 2.0 寸屏</strong>
+                                    <small>240×320 · SPI 显示</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flow-foot">
+                            <span>供电：USB 5V（调试阶段）</span>
+                            <span>音频：I2S Simplex · 输入 16 kHz / 输出 24 kHz</span>
+                            <span>目标芯片：ESP32-S3</span>
+                        </div>
+                    </div>
+
+                    <aside class="panel note-panel">
+                        <div class="panel-head">
+                            <h3>方案说明</h3>
+                            <span class="panel-tag">DESIGN NOTES</span>
+                        </div>
+                        <p>选用 xiaozhi-esp32 2.6.0 已支持的 bread-compact-wifi-lcd 板型：源码包已按 INMP441、MAX98357 和 ST7789 定义好 I2S 与 SPI 引脚。先用面包板逐项验证，再把电子部件装入 3D 打印外壳。</p>
+                        <div class="check-list">
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>音频链路</strong>
+                                    <span class="tbd">INMP441 → ESP32-S3 → MAX98357 → 3W 扬声器</span>
+                                </span>
+                            </div>
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>显示</strong>
+                                    <span class="tbd">ST7789 · 240×320 · SPI</span>
+                                </span>
+                            </div>
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>按键</strong>
+                                    <span class="tbd">BOOT 切换对话 / 配网；音量± 使用 GPIO38 / GPIO39</span>
+                                </span>
+                            </div>
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>结构安装</strong>
+                                    <span class="tbd">调试通过后装入 3D 打印外壳</span>
+                                </span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="panel bom-panel">
+                    <div class="panel-head">
+                        <h3>物料清单</h3>
+                        <span class="panel-tag">BILL OF MATERIALS</span>
+                    </div>
+                    <div class="bom-layout">
+                        <table class="bom-table">
+                            <caption class="sr-only">中期创客项目物料清单</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">类别</th>
+                                    <th scope="col">名称 / 型号</th>
+                                    <th scope="col">数量</th>
+                                    <th scope="col">在项目中的作用</th>
+                                    <th scope="col">备注</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">主控</span></td>
+                                    <td data-label="名称 / 型号">ESP32-S3 开发板</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">主控、Wi-Fi 与音频处理</td>
+                                    <td data-label="备注">—</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">音频输入</span></td>
+                                    <td data-label="名称 / 型号">INMP441 I2S 数字麦克风</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">采集语音</td>
+                                    <td data-label="备注">I2S 数字音频</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">音频输出</span></td>
+                                    <td data-label="名称 / 型号">MAX98357 I2S 功放模块</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">驱动扬声器</td>
+                                    <td data-label="备注">I2S 输入</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">发声</span></td>
+                                    <td data-label="名称 / 型号">3W 扬声器</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">播放语音回复</td>
+                                    <td data-label="备注">与 MAX98357 连接</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">显示</span></td>
+                                    <td data-label="名称 / 型号">2.0 寸 TFT LCD · ST7789</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">显示聆听状态、表情与文字</td>
+                                    <td data-label="备注">240×320 · SPI</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">结构</span></td>
+                                    <td data-label="名称 / 型号">3D 打印外壳</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">固定并收纳电子部件</td>
+                                    <td data-label="备注">PETG · 拓竹 A1</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">连接与调试</span></td>
+                                    <td data-label="名称 / 型号">400 孔面包板、杜邦线 / 跳线、USB 数据线</td>
+                                    <td data-label="数量">1 套</td>
+                                    <td data-label="作用">搭建测试电路与烧录调试</td>
+                                    <td data-label="备注">调试阶段使用</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <figure class="shot bom-figure">
+                            <img src="images/materials.jpg" width="1080" height="1440" loading="lazy" alt="桌面上摆开的材料：ESP32-S3 开发板、ST7789 屏幕、INMP441 麦克风、MAX98357 功放、3W 扬声器、面包板与连接线。">
+                            <figcaption>
+                                <span class="fig-no">PARTS / 材料实拍</span>
+                                ESP32-S3、ST7789 屏幕、INMP441 麦克风、MAX98357 功放、3W 扬声器、面包板与连接线。
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 03 结构设计 ==================== -->
+        <section class="section" id="structure">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">03</span>
+                    <div>
+                        <p class="kicker">STRUCTURE &amp; FABRICATION</p>
+                        <h2>结构设计</h2>
+                        <p class="section-lead">用 Fusion 360 完成外壳建模，再用拓竹 A1 打印 PETG 外壳。</p>
+                    </div>
+                </header>
+
+                <div class="structure-grid">
+                    <div class="panel design-panel">
+                        <div class="panel-head">
+                            <h3>设计思路</h3>
+                            <span class="panel-tag">DESIGN RATIONALE</span>
+                        </div>
+                        <p>外壳采用 3D 打印，用来把 ESP32-S3、2.0 寸屏幕、麦克风、功放与扬声器收进一个桌面机身。先在 Fusion 360 中完成外壳建模，再用拓竹 A1 打印 PETG 外壳；研发阶段先在面包板上把电路调通，最后把电子部件装入外壳。</p>
+                    </div>
+
+                    <div class="panel print-panel">
+                        <div class="panel-head">
+                            <h3>打印与装配</h3>
+                            <span class="panel-tag">3D PRINT / PETG</span>
+                        </div>
+                        <div class="spec-grid">
+                            <div class="spec-item">
+                                <span>建模软件</span>
+                                <strong>Fusion 360</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span>打印设备</span>
+                                <strong>拓竹 A1</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span>外壳材料</span>
+                                <strong>PETG</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span>装配方式</span>
+                                <strong>电子部件装入外壳</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 04 制作过程 ==================== -->
+        <section class="section" id="process">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">04</span>
+                    <div>
+                        <p class="kicker">BUILD LOG</p>
+                        <h2>制作过程</h2>
+                        <p class="section-lead">从选题、设计到装配测试，每一步都留下记录。</p>
+                    </div>
+                </header>
+
+                <ol class="timeline">
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">01</div>
+                        <article class="timeline-card no-media">
+                            <div>
+                                <div class="timeline-meta">
+                                    <span class="timeline-stage">STEP 01</span>
+                                    <span class="timeline-date">2026.12</span>
+                                </div>
+                                <h3>选题与材料准备</h3>
+                                <p>确定制作小智 AI 语音助手，准备 ESP32-S3 开发板、ST7789 屏幕、INMP441 麦克风、MAX98357 功放、扬声器以及面包板等材料。</p>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">02</div>
+                        <article class="timeline-card no-media">
+                            <div>
+                                <div class="timeline-meta">
+                                    <span class="timeline-stage">STEP 02</span>
+                                    <span class="timeline-date">2026.12</span>
+                                </div>
+                                <h3>系统方案与结构设计</h3>
+                                <p>选用 xiaozhi-esp32 2.6.0 的 bread-compact-wifi-lcd 板型，在源码中核对 INMP441、MAX98357 与 ST7789 的引脚；使用 Fusion 360 完成外壳建模，规划拓竹 A1 + PETG 的打印方案。</p>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">03</div>
+                        <article class="timeline-card no-media">
+                            <div>
+                                <div class="timeline-meta">
+                                    <span class="timeline-stage">STEP 03</span>
+                                    <span class="timeline-date">2026.12</span>
+                                </div>
+                                <h3>3D 打印外壳加工</h3>
+                                <p>使用拓竹 A1 打印 PETG 外壳，完成结构件制作。</p>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">04</div>
+                        <article class="timeline-card">
+                            <div>
+                                <div class="timeline-meta">
+                                    <span class="timeline-stage">STEP 04</span>
+                                    <span class="timeline-date">2026.12</span>
+                                </div>
+                                <h3>电路搭建与代码烧录</h3>
+                                <p>在面包板上连接 ESP32-S3、ST7789 屏幕、INMP441 麦克风、MAX98357 功放和扬声器，按源码引脚表完成接线并烧录 xiaozhi-esp32 2.6.0。通电测试后屏幕亮起，显示对话文字。</p>
+                            </div>
+                            <div class="timeline-media timeline-photo">
+                                <img src="images/testing.jpg" width="1080" height="810" loading="lazy" alt="面包板上的测试电路：ESP32-S3 开发板连接 ST7789 屏幕、麦克风与功放，屏幕显示对话文字。">
+                            </div>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">05</div>
+                        <article class="timeline-card">
+                            <div>
+                                <div class="timeline-meta">
+                                    <span class="timeline-stage">STEP 05</span>
+                                    <span class="timeline-date">2026.12</span>
+                                </div>
+                                <h3>整机装配与成果演示</h3>
+                                <p>将调试通过的电子部件装入 3D 打印外壳，完成整机装配；成品屏幕显示“我在呢。”。</p>
+                            </div>
+                            <div class="timeline-media timeline-photo">
+                                <img src="images/final.jpg" width="1080" height="1440" loading="lazy" alt="装入 3D 打印外壳后的成品，屏幕显示“我在呢。”。">
+                            </div>
+                        </article>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ==================== 05 代码与调试 ==================== -->
+        <section class="section" id="debug">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">05</span>
+                    <div>
+                        <p class="kicker">DEBUG LOG</p>
+                        <h2>代码与调试</h2>
+                        <p class="section-lead">记录程序入口、板型配置与调试验证过程。</p>
+                    </div>
+                </header>
+
+                <div class="debug-grid">
+                    <article class="bug-card">
+                        <div class="bug-head">
+                            <span class="bug-id">CONFIG</span>
+                            <h3>板型与硬件匹配</h3>
+                        </div>
+                        <dl class="bug-details">
+                            <div>
+                                <dt>目标</dt>
+                                <dd>ESP32-S3</dd>
+                            </div>
+                            <div>
+                                <dt>板型</dt>
+                                <dd>Bread Compact Wi-Fi + LCD（bread-compact-wifi-lcd）</dd>
+                            </div>
+                            <div>
+                                <dt>显示</dt>
+                                <dd>ST7789 · 240×320 · SPI</dd>
+                            </div>
+                        </dl>
+                    </article>
+                    <article class="bug-card">
+                        <div class="bug-head">
+                            <span class="bug-id">CHECK</span>
+                            <h3>显示与联网验证</h3>
+                        </div>
+                        <dl class="bug-details">
+                            <div>
+                                <dt>显示</dt>
+                                <dd>测试时屏幕点亮并显示对话文字；成品屏幕显示“我在呢。”。</dd>
+                            </div>
+                            <div>
+                                <dt>联网</dt>
+                                <dd>成品状态栏出现 Wi-Fi 图标。</dd>
+                            </div>
+                            <div>
+                                <dt>结论</dt>
+                                <dd>显示驱动与网络连接工作正常。</dd>
+                            </div>
+                        </dl>
+                    </article>
+                </div>
+
+                <div class="panel code-panel">
+                    <div class="code-topbar">
+                        <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span>SOURCE / xiaozhi-esp32 2.6.0</span>
+                    </div>
+                    <div class="code-body">
+                        <pre class="code-block"><code><span class="code-comment">// main.cc：程序入口</span>
+auto&amp; app = Application::GetInstance();
+app.Initialize(); <span class="code-comment">// 初始化</span>
+app.Run();        <span class="code-comment">// 主循环</span>
+
+<span class="code-comment">// 板级配置：config.h</span>
+<span class="code-key">#define</span> AUDIO_I2S_MIC_GPIO_WS   GPIO_NUM_4
+<span class="code-key">#define</span> AUDIO_I2S_MIC_GPIO_SCK  GPIO_NUM_5
+<span class="code-key">#define</span> AUDIO_I2S_MIC_GPIO_DIN  GPIO_NUM_6
+<span class="code-key">#define</span> AUDIO_I2S_SPK_GPIO_DOUT GPIO_NUM_7
+<span class="code-key">#define</span> AUDIO_I2S_SPK_GPIO_BCLK GPIO_NUM_15
+<span class="code-key">#define</span> AUDIO_I2S_SPK_GPIO_LRCK GPIO_NUM_16
+<span class="code-key">#define</span> DISPLAY_MOSI_PIN        GPIO_NUM_47
+<span class="code-key">#define</span> DISPLAY_CLK_PIN         GPIO_NUM_21
+<span class="code-key">#define</span> DISPLAY_DC_PIN          GPIO_NUM_40
+<span class="code-key">#define</span> DISPLAY_CS_PIN          GPIO_NUM_41
+</code></pre>
+                    </div>
+                </div>
+                <p class="source-note">源码参考：<a href="https://github.com/78/xiaozhi-esp32" target="_blank" rel="noopener">78/xiaozhi-esp32</a> v2.6.0（MIT License）· 本次配置板型 <code>bread-compact-wifi-lcd</code> · 相关文件：<code>main.cc</code>、<code>boards/bread-compact-wifi-lcd/config.h</code> 与 <code>compact_wifi_board_lcd.cc</code>。</p>
+
+            </div>
+        </section>
+
+        <!-- ==================== 06 成果展示 ==================== -->
+        <section class="section" id="showcase">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">06</span>
+                    <div>
+                        <p class="kicker">DEMO &amp; OUTCOME</p>
+                        <h2>成果展示</h2>
+                        <p class="section-lead">从面包板调试到桌面成品。</p>
+                    </div>
+                </header>
+
+                <div class="showcase-grid">
+                    <figure class="showcase-main">
+                        <img src="images/final.jpg" width="1080" height="1440" loading="lazy" alt="装入 3D 打印外壳后的小智 AI 语音助手，屏幕显示“我在呢。”。">
+                        <figcaption>
+                            <span class="fig-no">FINAL / 成品</span>
+                            装入 3D 打印外壳后的小智 AI 语音助手，屏幕显示“我在呢。”。
+                        </figcaption>
+                    </figure>
+
+                    <div class="showcase-side">
+                        <figure class="showcase-test">
+                            <img src="images/testing.jpg" width="1080" height="810" loading="lazy" alt="面包板上的调试电路，ESP32-S3 连接 ST7789 屏幕、麦克风与功放。">
+                            <figcaption>
+                                <span class="fig-no">BREADBOARD / 调试阶段</span>
+                                面包板上的主控、显示与音频电路。
+                            </figcaption>
+                        </figure>
+                        <div class="highlight-panel">
+                            <span class="highlight-label">亮点 / HIGHLIGHTS</span>
+                            <ul class="highlight-list">
+                                <li><strong>能对话</strong>INMP441 采集语音，设备联网后与 AI 服务进行交互。</li>
+                                <li><strong>能出声</strong>MAX98357 驱动 3W 扬声器播报语音回复。</li>
+                                <li><strong>能入壳</strong>3D 打印外壳把开发板、屏幕与音频部件集成到桌面机身。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 07 复盘总结 ==================== -->
+        <section class="section" id="reflection">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">07</span>
+                    <div>
+                        <p class="kicker">REFLECTION</p>
+                        <h2>复盘总结</h2>
+                        <p class="section-lead">回顾这次从代码到实物的过程。</p>
+                    </div>
+                </header>
+
+                <div class="reflect-grid">
+                    <article class="reflect-card">
+                        <span class="reflect-num">01</span>
+                        <h3>做成了什么</h3>
+                        <p>完成了硬件选型、面包板接线、程序烧录、3D 打印外壳装配等步骤，把 ESP32-S3、麦克风、功放、屏幕和扬声器做成了一台可以对话的桌面 AI 助手。</p>
+                    </article>
+                    <article class="reflect-card">
+                        <span class="reflect-num">02</span>
+                        <h3>还能怎么改进</h3>
+                        <p>目前直接使用了开源项目已支持的板型配置；后续可以自己调整屏幕界面与交互逻辑，继续优化外壳内部的走线和固定方式，并把 Fusion 360 模型与打印参数整理归档。</p>
+                    </article>
+                </div>
+
+                <div class="closing-band">
+                    <div class="closing-copy">
+                        <p class="kicker">FROM CODE TO OBJECT</p>
+                        <h2>从代码到实物，<br>让一块开发板开口说话。</h2>
+                    </div>
+                    <a class="btn btn-light" href="../index.html"><span aria-hidden="true">←</span> 返回日志首页</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <div>
+                <p class="footer-name">叶学敏 · 2026级半导体2班</p>
+                <p class="footer-course">从代码到实物：DIY半导体设备 · JD2026</p>
+            </div>
+            <div class="footer-links">
+                <a href="../index.html">日志首页</a>
+                <a href="https://gitee.com/ye-xuemin/yxm-log" target="_blank" rel="noopener">Gitee 仓库</a>
+                <span class="last-updated">更新于 2026.12.16</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var progress = document.querySelector('.scroll-progress');
+            var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+            var sections = tocLinks
+                .map(function (link) {
+                    return document.querySelector(link.getAttribute('href'));
+                })
+                .filter(Boolean);
+            var ticking = false;
+
+            function setActive(id) {
+                tocLinks.forEach(function (link) {
+                    link.classList.toggle('is-active', link.getAttribute('href') === '#' + id);
+                });
+            }
+
+            function updatePageState() {
+                var doc = document.documentElement;
+                var max = doc.scrollHeight - window.innerHeight;
+                var ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+                if (progress) {
+                    progress.style.transform = 'scaleX(' + ratio + ')';
+                }
+
+                var current = sections[0];
+                sections.forEach(function (section) {
+                    if (section.getBoundingClientRect().top <= 130) {
+                        current = section;
+                    }
+                });
+                if (current) {
+                    setActive(current.id);
+                }
+            }
+
+            function requestUpdate() {
+                if (ticking) { return; }
+                ticking = true;
+                window.requestAnimationFrame(function () {
+                    updatePageState();
+                    ticking = false;
+                });
+            }
+
+            window.addEventListener('scroll', requestUpdate, { passive: true });
+            window.addEventListener('resize', requestUpdate);
+            updatePageState();
+        })();
+    </script>
+</body>
+</html>

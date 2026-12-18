@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="从代码到实物：DIY半导体设备 课程个人日志">
+<title>电机项目 · 我的学习日志</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LOG</span>
+      <span class="brand-text">我的学习日志</span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">目录</a>
+      <a href="0.html">个人简介</a>
+      <a href="index.html#log">学习记录</a>
+      <a href="13.html">期末项目</a>
+      <a href="other.html">其它</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article class="article">
+
+    <p class="crumb"><a href="index.html">首页</a> / <a href="index.html#log">学习记录</a> / 第 8 次</p>
+    <h1>电机项目</h1>
+    <p class="meta">
+      <span class="chip">第 8 次课</span>
+      <span class="chip chip--done">已记录</span>
+    </p>
+    <p class="article-intro">12 月 1 日这一节做电机驱动。第一次把“单片机输出的信号”和“真正让电机转起来的功率电路”分开看。</p>
+<h2>本节内容</h2>
+<ul>
+  <li>单片机的 IO 口只能输出很小的电流，不能直接带电机，中间要加驱动芯片（如 L298N、L293D）。</li>
+  <li>直流电机的转速可以通过供电电压来调；用 PWM（脉冲宽度调制）改变高电平占空比，就能改变平均电压，让转速连续变化，也能控制转向。</li>
+  <li>PWM 的关键参数是周期和占空比：周期固定，占空比越大，等效的平均电压越高。</li>
+  <li>步进电机按固定步距角一步一步转，靠按顺序给各相绕组通电驱动，适合需要准确角度定位的场合。</li>
+  <li>驱动模块要接独立电源给电机，和单片机共地，信号电平和电流才能对得上。</li>
+</ul>
+
+<h2>我的作业</h2>
+<p>实验用的控制板是 STM32 最小系统板，程序的下载和调试用 ST-Link V2。接线时把单片机的 IO 接到驱动模块的控制端，驱动模块另外接电源，电机接在驱动输出端。</p>
+
+<p>直流电机的程序是输出 PWM 信号到驱动模块，改占空比看转速变化，再用 IO 电平切换正反转；步进电机按相序循环输出脉冲，控制转动的方向和步数。</p>
+
+<h2>遇到的问题</h2>
+<p><strong>电机不转，但驱动板的指示灯是亮的。</strong>先查供电：驱动模块和电机用独立电源，电源电流不够会带不动负载；再查控制信号有没有送到驱动板、两边有没有共地；最后才查电机本身是不是断路。</p>
+
+<p><strong>PWM 占空比调高后，电机抖动、没力气。</strong>检查驱动电源电压够不够、接线端子有没有虚焊；PWM 频率太低也容易抖，适当调高会好一些。</p>
+
+<p><strong>步进电机只嗡嗡响却不转。</strong>多半是相序不对或缺相：核对各相接线，确认程序输出的时序正确，驱动电流也要设置在电机额定电流的范围内。</p>
+
+<figure class="figure">
+  <img src="images/motor-stm32.jpg" alt="STM32 最小系统板和 ST-Link V2 接线照片">
+  <figcaption>图 1　实验用的 STM32 最小系统板和 ST-Link V2。</figcaption>
+</figure>
+
+<h2>思考与记录</h2>
+<p>这次最大的收获是分清了“信号”和“功率”。单片机只负责发指令，真正让电机转起来的是另外一套功率电路和独立电源；之前点灯、读传感器时 IO 口直接就能用，到了电机这里就不行了。这也解释了为什么要共地、为什么驱动模块要单独供电。</p>
+
+<p>PWM 调速不是把电压直接调小，而是靠快速开关得到等效的平均电压；步进电机则要按相序一步步走，时序和步距角要对上。电机不转的时候，从电源、接线、驱动、电机一层层排查，比只盯着代码改有用得多。</p>
+  </article>
+
+  <nav class="pager" aria-label="翻页">
+<a class="prev" href="7.html"><span class="dir">← 上一条</span>嵌入式计算</a>
+<a class="next" href="9.html"><span class="dir">下一条 →</span>中期创客项目</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> 黎和金 · 从代码到实物：DIY半导体设备 · 学习日志</span>
+    <span><a href="https://gitee.com/li-he-jin/git" target="_blank" rel="noopener">Gitee 仓库</a></span>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
