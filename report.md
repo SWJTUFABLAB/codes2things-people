@@ -42,7 +42,7 @@
 - 翟常盟 2026112735（半导体） — https://gitee.com/zhai-changmeng/zcmmidterm.git
 - 郭奕涵 2026112742（半导体） — https://gitee.com/guoyihan2026/git_homework.git
 - 万昊羽 2026112759（半导体） — https://gitee.com/hyhaoshuai/whydiy-experiment-class-log.git
-- 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git；pull失败(沿用旧缓存): fatal: unable to access 'https://github.com/Fa11Leaf/fa11leaf.github.io.git/': Could not resolve host: github.com
+- 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git
 - 王悦牟 2026112777（半导体） — https://gitee.com/wang-yuemu/2026112777-wangyuemu.git
 - 郑鑫 2026112780（半导体） — https://gitee.com/zheng-xin1900/my-projet.git
 - 李舒钰 2026112781（半导体） — https://gitee.com/li-shuyu1564/lsy.git
