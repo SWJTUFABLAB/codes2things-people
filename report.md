@@ -173,7 +173,7 @@
 - 陈梦茹 2026112702（半导体）-> JD2026/chenmengru2026112702/index.html
 - 陈睿康 2026112705（半导体）-> JD2026/chenruikang2026112705/index.html
 - 杜焱操 2026112706（半导体）-> JD2026/duyancao2026112706/index.html
-- 沈裕洲 2026112709（半导体）-> JD2026/shenyuzhou2026112709/index.html
+- 沈裕洲 2026112709（半导体）-> JD2026/shenyuzhou2026112709/index.html — pull失败(沿用旧缓存): fatal: Not possible to fast-forward, aborting.
 - 张嘉恒 2026112712（半导体）-> JD2026/zhangjiaheng2026112712/index.html
 - 唐小涛 2026112714（半导体）-> JD2026/tangxiaotao2026112714/final-task/index.html — 入口在子目录 final-task/index.html
 - 王悠然 2026112716（半导体）-> JD2026/wangyouran2026112716/mini tank/index.html — 入口在子目录 mini tank/index.html
