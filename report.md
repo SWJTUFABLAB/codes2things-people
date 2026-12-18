@@ -167,7 +167,7 @@
 - 朱宏骏 2025114719（半导体）-> JD2026/zhuhongjun2025114719/index.html
 - 赵昱权 2025115116（半导体）-> JD2026/zhaoyuquan2025115116/index.html
 - 孙启涵 2025115498（半导体）-> JD2026/sunqihan2025115498/index.html
-- 李敦峰 2026112698（半导体）-> JD2026/lidunfeng2026112698/index.html
+- 李敦峰 2026112698（半导体）-> JD2026/lidunfeng2026112698/index.html — pull失败(沿用旧缓存): fatal: Not possible to fast-forward, aborting.
 - 金欣然 2026112699（半导体）-> JD2026/jinxinran2026112699/index.html
 - 邹乐 2026112700（半导体）-> JD2026/zoule2026112700/index.html
 - 陈梦茹 2026112702（半导体）-> JD2026/chenmengru2026112702/index.html
