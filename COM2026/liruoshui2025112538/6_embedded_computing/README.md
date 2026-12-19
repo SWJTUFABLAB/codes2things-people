@@ -13,8 +13,8 @@
   - `07ControlDuoji/`：舵机控制
   - `08WIFIDuoji/`：WiFi 远程控制舵机
   - `09MakeANew/`：综合实验，光敏电阻 + LED 闭环控制
-  - 整体说明见 `项目说明.txt`
-- 演示素材：`素材/嵌入式计算1.jpg`、`素材/嵌入式计算2.mp4` ~ `素材/嵌入式计算4.mp4`
+  - 整体说明见 `project_notes.txt`
+- 演示素材：`assets/embedded_1.jpg`、`assets/embedded_2.mp4` ~ `assets/embedded_4.mp4`
 - 遇到的问题与解决：
   - 串口监视器输出乱码。解决：将监视器波特率统一设置为与 `Serial.begin()` 一致的 115200。
   - 程序上传过程停留在 Connecting... 阶段。解决：按住开发板 BOOT 键后再触发上传，待出现连接成功提示后松开。

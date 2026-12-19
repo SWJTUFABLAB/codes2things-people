@@ -68,7 +68,7 @@
 - 李沛航 2025112521（交通天下）-> COM2026/lipeihang2025112521/index.html
 - 李林澤 2025112528（交通天下）-> COM2026/lilinze2025112528/index.html
 - 朱天铭 2025112530（交通天下）-> COM2026/zhutianming2025112530/index.html
-- 李若水 2025112538（交通天下）-> COM2026/liruoshui2025112538/html/index.html — 入口在子目录 html/index.html
+- 李若水 2025112538（交通天下）-> COM2026/liruoshui2025112538/index.html
 - 李秋瑛琦 2025112554（交通天下）-> COM2026/liqiuyingqi2025112554/index.html
 - 李顺凯 2025112555（交通天下）-> COM2026/lishunkai2025112555/index.html
 - 谢金珠 2025114461（交通天下）-> COM2026/xiejinzhu2025114461/index.html
