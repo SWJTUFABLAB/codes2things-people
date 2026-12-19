@@ -30,7 +30,7 @@
 - 陈梓俊 2026112738（半导体） — https://gitee.com/fresh93/my-project.git
 - 谭登志 2026112744（半导体） — https://gitee.com/xxzz9999/xxzz9999.git
 - 陈东 2026112766（半导体） — https://gitee.com/went-down/car.git
-- 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git；pull失败(沿用旧缓存): fatal: unable to access 'https://github.com/Fa11Leaf/fa11leaf.github.io.git/': Empty reply from server
+- 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git
 - 胡子超 2026112786（半导体） — https://gitee.com/lapsedplan/taptostart.git
 - 易鹏 2026112818（集成） — https://gitee.com/waipi/diy-semiconductor-course.git
 - 胡林 2026112821（集成） — https://gitee.com/uafhdk/ufia.git
