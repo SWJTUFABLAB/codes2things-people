@@ -27,14 +27,20 @@
   <div class="section-header"><h2 class="section-title">一、项目概况</h2></div>
   <div class="section-content">
 <p><strong>项目名称</strong>：ChipSort · 桌面芯片分选机（期末黑客松，B2712 半导体 2026 班）</p>
-<p><strong>团队成员与个人贡献</strong>：沈裕洲 —— 结构建模（机械臂底座、夹爪）、切片与打印、固件与上位机联调、页面记录（个人完成）。</p>
+<p><strong>团队成员与分工</strong>：高哲（1 号 · 机械结构与工位搭建）、沈裕洲（2 号 · 电控与接口集成，本人）、唐小涛（3 号 · 运动控制与分拣流程编程）、罗浩（4 号 · 工艺原理还原、联调统筹）。</p>
+<table class="kv">
+<tr><th>1 号</th><td>高哲 · 机械结构与工位搭建：组装调试机械臂本体、加固底座、改造夹爪（防滑垫 / 转接件）、搭来料 Tray 区 / 模拟测试座 / 良品区 / 不良品区、定位治具</td></tr>
+<tr><th>2 号</th><td>沈裕洲 · 电控与接口集成（本人）：多舵机独立 5V/6V 稳压供电与共地、控制器 / 驱动板接线、限位与光电传感器、急停 / 复位按键、PASS/FAIL 模拟测试信号接口</td></tr>
+<tr><th>3 号</th><td>唐小涛 · 运动控制与分拣流程编程：标定各工位点位、轨迹平滑与夹爪开合时序、检测→夹取→测试→取回→分拣→计数闭环、节拍与重试保护</td></tr>
+<tr><th>4 号</th><td>罗浩 · 工艺原理还原、联调统筹：对应真实后道环节、原理讲解、协调机械—电控—程序联调</td></tr>
+</table>
+<p><strong>我具体做的</strong>：2 号的电控与接口（舵机独立供电与共地、控制器 / 驱动板接线、限位 / 光电传感器、急停 / 复位、模拟测试 PASS/FAIL 接口），以及底座、夹爪的参数化建模与打印，固件 / 上位机联调，还有这份 HTML Log 的记录。</p>
 <p><strong>一句话产品定义（POV）</strong>：把封装产线后道的「分选」工位缩到一张课桌上——一台五自由度机械臂加一套自己建模、自己打印的底座和夹爪，ESP32 收到串口 / 网页发来的轨迹帧，机械臂把料从进料位抓起、搬运、按程序放进不同的料格。</p>
 <p><strong>为什么做这个</strong>：第 11 页去芯未半导体看了封装线、也听了封装讲座——芯片封装完要经过测试，再由分选机（Handler）按测试结果把好品、坏品分到不同料盘（bin）。一学期学过的 3D 设计、3D 打印、嵌入式计算和电机控制，正好能拼成一台「桌面小分选机」。</p>
 <table class="kv">
 <tr><th>课程 / 班级</th><td>从代码到实物 · B2712 半导体 2026</td></tr>
 <tr><th>时间</th><td>2026-12-19 ~ 12-20（第 15 周 Hackathon）</td></tr>
 <tr><th>核心产出</th><td>硬件实物原型 + 这份 HTML Log 第 13 页</td></tr>
-<tr><th>作品位置</th><td>9302 展示 / 9318 陈列至第 18 周</td></tr>
 </table>
   </div>
 </section>
@@ -44,7 +50,7 @@
 <p>按时间轴记录，每段带文字和草图 / 照片：</p>
 <h3>周五晚（12/18）· 定题、读材料</h3>
 <ul>
-  <li>领到的材料：一台 ARM5 机械臂（5 个 MG995 舵机、ESP32-DevKitC-32E + 30P 扩展板、9 V 2 A 电源）和几盘 3D 打印件：分选机主体 1–4、爪子、底座。</li>
+  <li>领到的材料：一台 ARM5 机械臂（5 路 MG995 金属齿舵机、ESP32 主控 + 30P 扩展板、9 V 2 A 电源适配器 + DC 直流转接口、螺丝若干）和几盘 3D 打印件：分选机主体 1–4、爪子、底座。</li>
   <li>把 <code>servo_control_serial_esp32.ino</code>（376 行）从头读了一遍：5 路舵机用 LEDC 硬件 PWM（50 Hz、500–2500 µs），<code>targets[]</code> / <code>angles[]</code> 两个数组做 20 ms 一拍的平滑；S2 小臂内部取反，S4 夹爪限位 0–90°。</li>
   <li>上位机 <code>arm_serial_host.py</code>（1194 行）和单文件 Web Serial 版都能拖 5 个关节反算角度、捕捉 / 保存轨迹帧、回放。</li>
   <li>方案定下来：以<strong>轨迹帧</strong>为动作单位——一帧就是 5 个角度，捕捉多帧 = 一段抓放动作。</li>
@@ -62,16 +68,28 @@
   <li>上电先跑串口：<code>h</code> 帮助、<code>s</code> 状态、<code>0 90</code> 单值、<code>1 90 90</code> 两值、<code>0 90 90 90 90 45</code> 五值一次到位。</li>
   <li>网页面板（AP <code>ESP32-Arm</code> / <code>12345678</code>）和 Web Serial 都能下发；记住三个点：S2 反向、夹爪最多 90°、波特率 9600 8N1。</li>
   <li>在 Web Serial 页面里拖关节 → 捕捉 → 连成 12 帧示例轨迹 → 回放，夹爪一开一合、底座左右扫，确认轨迹可以当「一套分选动作」用。</li>
-  <li>下一步（周日早晨）：把料盘摆好，录一条完整的「取料 → 搬运 → 放料」轨迹，并拍成品照片补到这一页。</li>
+  <li>机械臂装好后上电，网页面板显示「已连接 192.168.4.1」，五个关节的角度和串口日志都能实时看到。</li>
+  <li>下一步（周日早晨）：把料盘摆好，录一条完整的「取料 → 搬运 → 放料」轨迹。</li>
 </ul>
 <div class="image-container"><img class="project-image" src="../images/arm5-plate.png" alt="分选机主体打印盘（俯视）：爪指、连杆、带曲柄的齿轮、销钉和一个大支架" loading="lazy" decoding="async"><div class="image-caption">分选机主体打印盘（俯视）：爪指、连杆、带曲柄的齿轮、销钉和一个大支架</div></div>
 <div class="image-container"><img class="project-image" src="../images/arm5-claw.png" alt="分选机爪子打印盘（俯视）：连杆、圆板、L 形臂、大小齿轮和垫圈" loading="lazy" decoding="async"><div class="image-caption">分选机爪子打印盘（俯视）：连杆、圆板、L 形臂、大小齿轮和垫圈</div></div>
+<h3>周六傍晚（12/19）· 成品与卡尺复测</h3>
+<ul>
+  <li>整机装完：四脚底座 + 机械臂主体 + 夹爪，舵机和舵盘装在关节里；桌上接着 ESP32-DevKitC-32E + 30P 扩展板，红灯亮着。</li>
+  <li>卡尺复测打印件：爪指本体长 108.5 mm、根部宽 40.6 mm、厚 5.4 mm，和建模尺寸对得上。</li>
+</ul>
+<div class="image-container"><img class="project-image" src="../images/arm5-build.jpg" alt="装好的机械臂（12/19 下午）：四脚底座、五自由度主体和夹爪，旁边是 ESP32 扩展板" loading="lazy" decoding="async"><div class="image-caption">装好的机械臂（12/19 下午）：四脚底座、五自由度主体和夹爪，旁边是 ESP32 扩展板</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm5-webui-panel.jpg" alt="电脑上的「机械臂 WiFi 控制」面板：左上是可拖拽的机械臂示意，中间是轨迹 / 自定义指令，右边 5 路舵机滑块，底下是 Serial Log" loading="lazy" decoding="async"><div class="image-caption">电脑上的「机械臂 WiFi 控制」面板：左上是可拖拽的机械臂示意，中间是轨迹 / 自定义指令，右边 5 路舵机滑块，底下是 Serial Log</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm5-claw-photo.jpg" alt="夹爪实物特写：桁架爪指插在连杆头上，M3 螺丝当铰点，后面是舵机" loading="lazy" decoding="async"><div class="image-caption">夹爪实物特写：桁架爪指插在连杆头上，M3 螺丝当铰点，后面是舵机</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm5-measure-108.jpg" alt="卡尺量爪指，读数 108.5 mm" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指，读数 108.5 mm</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm5-measure-406.jpg" alt="卡尺量爪指根部，读数 40.6 mm" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指根部，读数 40.6 mm</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm5-measure-54.jpg" alt="卡尺量爪指厚度，读数 5.4 mm" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指厚度，读数 5.4 mm</div></div>
 <h3>周日早晨（12/20）· 待补</h3>
-<div class="todo">待补：装料盘、录完整的分选轨迹、拍成品和现场照片。</div>
+<div class="todo">待补：装料盘、录完整的分选轨迹、拍现场照片。</div>
   </div>
 </section>
 <section class="section">
-  <div class="section-header"><h2 class="section-title">三、技术栈与代码</h2></div>
+  <div class="section-header"><h2 class="section-title">三、硬件清单、技术栈与代码</h2></div>
   <div class="section-content">
 <ul>
   <li><strong>建模 / 打印</strong>：Fusion 360 建底座和夹爪模型；Python 参数化脚本生成 STL；Bambu Studio 切片、PLA 打印。</li>
@@ -79,12 +97,13 @@
   <li><strong>上位机</strong>：Web Serial 单文件网页（<code>arm_serial_host.html</code>，Chrome / Edge）和 Tkinter + pyserial 版（<code>arm_serial_host.py</code>）：关节拖动反解、目标 / 实际回读、轨迹捕捉 / 回放、JSON 存载、自定义指令。</li>
   <li><strong>通信 / 指令</strong>：<code>h</code> <code>s</code>；单值统一设置、两值单舵机设置、五值批量设置；网页 <code>/set</code> <code>/all</code> <code>/status</code> <code>/raw</code>。</li>
 </ul>
+<h3>硬件清单</h3>
 <table class="kv">
-<tr><th>主控</th><td>ESP32-DevKitC-32E（ESP32-WROOM-32E、4 MB Flash、CH340C）+ ESP32 30P 扩展板 ×1</td></tr>
-<tr><th>执行器</th><td>MG995 金属齿舵机 ×5：S0 底座 D21 / S1 大臂 D19 / S2 小臂 D18 / S3 腕部 D5 / S4 夹爪 D17</td></tr>
-<tr><th>供电</th><td>9 V 2 A 适配器 ×1；舵机电源和 ESP32 共地</td></tr>
+<tr><th>主控</th><td>ESP32 主控：ESP32-DevKitC-32E（ESP32-WROOM-32E、4 MB Flash、CH340C）+ 30P 扩展板 ×1</td></tr>
+<tr><th>执行器</th><td>5 路 MG995 金属齿舵机：S0 底座 D21 / S1 大臂 D19 / S2 小臂 D18 / S3 腕部 D5 / S4 夹爪 D17</td></tr>
+<tr><th>供电</th><td>9 V 2 A 电源适配器 ×1 + DC 直流转接口；舵机电源和 ESP32 共地</td></tr>
 <tr><th>结构</th><td>3D 打印 PLA 件：机械臂主体 1–4、爪子、底座 + 4 条插脚、夹爪 7 件</td></tr>
-<tr><th>紧固 / 连线</th><td>M3 螺丝螺母、舵盘、杜邦线</td></tr>
+<tr><th>紧固 / 连线</th><td>螺丝若干（M3 + 螺母）、舵盘、杜邦线</td></tr>
 <tr><th>电脑端</th><td>Chrome / Edge（Web Serial）或 Python 3 + pyserial</td></tr>
 </table>
 <p><strong>核心嵌入式代码</strong>（<code>servo_control_serial_esp32.ino</code>）：指令只改 <code>targets[]</code>，主循环每 20 ms 让 <code>angles[]</code> 朝目标走一步，舵机永远不会「弹」；限位在写数组前统一夹住。</p>
@@ -127,20 +146,7 @@ void loop() {
 <section class="section">
   <div class="section-header"><h2 class="section-title">五、物料回收</h2></div>
   <div class="section-content">
-<p>所有作品将在 9318 教室陈列至第 18 周。之后按通知前往拆解、整理、拍照、记录，完成物料回收，并把回收情况补在这里。</p>
-<div class="todo">待补：物料回收记录（第 18 周后）。</div>
-  </div>
-</section>
-<section class="section">
-  <div class="section-header"><h2 class="section-title">课程要求对照（自查）</h2></div>
-  <div class="section-content">
-<ul>
-  <li>B2712 半导体 2026 班：必须是<strong>半导体设备实物原型</strong>，用上封装工艺讲座和产线参观学到的东西——做的是后道<strong>分选机（Handler）</strong>，能讲清封装工艺流程和分选工位的作用。</li>
-  <li>结构件有自己设计、3D 打印的部件（底座、夹爪 + 打印盘里的主体 / 爪子零件），没有套用市售标准外壳。</li>
-  <li>控制用 ESP32，带动 5 个舵机（执行器）联动；整机尽量不用胶水 / 胶带。</li>
-  <li>HTML Log 期末部分含：Project Profile / Design Log / Tech Stack & Code / Reflections。</li>
-</ul>
-<p>（以上核对自课程文档《从代码到实物：造你所想2026秋期末黑客松活动以及网页日志的通知》）</p>
+<p>所有作品将在 9318 教室陈列至第 18 周。之后按通知前往拆解、整理、拍照、记录，完成物料回收。</p>
   </div>
 </section>
   </div>
@@ -152,7 +158,7 @@ void loop() {
 
   <footer class="sub-footer">
     &copy; 2026 沈裕洲（2026112709）&middot; 西南交通大学 · 集成电路学院 &middot; 从代码到实物：造你所想（COM）<br>
-    构建于 12-19 14:56（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+    构建于 12-19 16:44（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
   </footer>
 </div>
 <script src="../js/main.js"></script>
