@@ -1,36 +1,36 @@
-# 雅迪大仓库
+# Hao Yadi's Personal Log (HTMLLog)
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+> Power Semiconductor Science and Engineering · "From Code to Things" course · 2026
 
-#### Software Architecture
-Software architecture description
+This is the personal HTMLLog of Hao Yadi (Student ID 2026112727) for the "From Code to Things" course. It records a semester of weekly learning and projects in a numbered journal format — including the problems encountered and how they were solved.
 
-#### Installation
+## How to view
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+Open `index.html` at the repository root for the entry list, then click any item to read that journal. All HTML files are **self-contained single files** (images are embedded), so they work offline by double-clicking — no extra setup needed.
 
-#### Instructions
+- [index.html](index.html) — Home / Entries
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Contents
 
-#### Contribution
+| No. | Topic |
+| --- | --- |
+| 00 | About me |
+| 01 | Weekly learning · 3D modeling |
+| 02 | Weekly learning · 3D printing |
+| 03 | Weekly learning · Soldering |
+| 04 | Weekly learning · Embedded systems |
+| 05 | Weekly learning · PCB design |
+| 06 | Weekly learning · Company visit |
+| 07 | Midterm project · Rock-Paper-Scissors machine |
+| 08 | Final project · Wafer spin coater |
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+`中期项目.html` is the earlier standalone midterm record, kept for archive.
 
+## Projects
 
-#### Gitee Feature
+- **Midterm — Rock-Paper-Scissors machine**: An ESP32-S2 Mini with an infrared obstacle sensor and SH1106 OLED display, built into a custom 3D-printed enclosure.
+- **Final — Wafer spin coater**: A desktop prototype of semiconductor photoresist coating, using an ESP32-S3 for vacuum chuck control, PWM motor speed, and timed operation.
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+## Note
+
+This repository is for the course HTMLLog submission and display. The HTML journal pages are the authoritative content.

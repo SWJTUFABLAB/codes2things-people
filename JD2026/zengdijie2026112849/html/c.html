@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 C 语言入门 · 曾荻杰</title>
+<link rel="stylesheet" href="./chapters.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <p class="back"><a href="./index.html">← 返回目录</a></p>
+    <p class="kicker">Chapter 05</p>
+    <h1>C 语言入门</h1>
+    <p class="lead">先搭好环境，写出第一个 C 程序，再跟着 K&amp;R 逐章学。</p>
+    <ul class="meta">
+      <li><span class="k">DATE</span><span class="v">2026-10-23 起</span></li>
+      <li><span class="k">环境</span><span class="v">WSL2 + Debian + GCC</span></li>
+      <li><span class="k">参考书</span><span class="v">The C Programming Language</span></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">01</span>时间与资料</h2>
+    <p>
+      10 月 23 日课程预告：下周开始 C 语言的学习，带好电脑。
+      课程配套资料包括视频和一份工作坊步骤文档；
+      参考书是 Kernighan 与 Ritchie 的《The C Programming Language》中文版。
+    </p>
+    <p>
+      C 语言工作坊步骤文档（Gitee）：
+      <a href="https://gitee.com/fablabswjtu/fablab-activities/blob/master/maker/2026-10-c-language-workshop/docs/2026-10-c-language-workshop-steps.md">2026-10-c-language-workshop-steps.md</a>
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>工作坊流程</h2>
+    <p>工作坊文档面向零基础，命令在 Windows 10/11 + WSL2 + Debian 下实测通过。流程如下：</p>
+    <table>
+      <thead><tr><th>步骤</th><th>内容</th><th>预计耗时</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>打开 PowerShell（管理员）</td><td>2 min</td></tr>
+        <tr><td>2</td><td>安装 Debian（同时启用 WSL2）</td><td>25 min</td></tr>
+        <tr><td>3</td><td>更换镜像源（中科大 USTC）并安装 C 工具链</td><td>15 min</td></tr>
+        <tr><td>4</td><td>创建并运行第一个 C 程序</td><td>20 min</td></tr>
+        <tr><td>5</td><td>修改程序：个性化问候</td><td>20 min</td></tr>
+        <tr><td>6</td><td>安装 VS Code（非必须）</td><td>15 min</td></tr>
+        <tr><td>7</td><td>跟着 K&amp;R 逐章学习并完成习题</td><td>课后持续</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>安装 Debian：<code>wsl --install -d Debian --web-download</code>（提示超时就直接重试，国内访问 GitHub 时常会超时）</li>
+      <li>换源：<code>sudo sed -i 's/deb.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list.d/0000debian.sources</code></li>
+      <li>装工具：<code>sudo apt install -y build-essential gdb make manpages-dev man-db valgrind git</code></li>
+      <li>验证：<code>gcc --version</code>；<code>man strcpy</code></li>
+      <li>源码目录放在 <code>~/cpl/ch01</code> 这样家目录下，不要放在 <code>/mnt/c/</code> 下编译</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>第一个程序</h2>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("Hello, C!\n");
+    return 0;
+}</code></pre>
+    <p>
+      编译：<code>gcc -std=c17 -Wall -Wextra hello.c -o hello</code><br>
+      运行：<code>./hello</code>
+    </p>
+    <p>
+      改一版带输入的程序：用 <code>char name[50];</code> 和
+      <code>scanf("%s", name);</code> 读入名字，再 <code>printf("你好，%s！…")</code> 输出。
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>常用命令</h2>
+    <table>
+      <thead><tr><th>命令</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><code>gcc -std=c17 -Wall -Wextra a.c -o a</code></td><td>编译 C 程序（C17 标准，开警告）</td></tr>
+        <tr><td><code>./a</code></td><td>运行程序</td></tr>
+        <tr><td><code>ls</code> / <code>cd</code> / <code>mkdir</code> / <code>pwd</code></td><td>看文件 / 进目录 / 建目录 / 当前位置</td></tr>
+        <tr><td><code>nano 文件</code></td><td>用 nano 编辑；保存是 <code>Ctrl+O</code>（不是 Ctrl+S）</td></tr>
+        <tr><td><code>man 函数名</code></td><td>查 C 库函数手册</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>学到的内容</h2>
+    <table>
+      <thead><tr><th>主题</th><th>要点</th></tr></thead>
+      <tbody>
+        <tr><td>注释</td><td><code>//</code> 单行、<code>/* */</code> 多行；注释不参与编译；多行注释不能嵌套</td></tr>
+        <tr><td>关键字与常量</td><td>C 的保留字；整型、实型、字符、字符串等常量的写法</td></tr>
+        <tr><td>变量</td><td>定义、赋值、使用；未初始化会读到不确定的值</td></tr>
+        <tr><td>数据类型</td><td>short / int / long / long long、float / double、char 与 ASCII</td></tr>
+        <tr><td>存储规则</td><td>二进制、字节、地址；常见的二 / 八 / 十 / 十六进制</td></tr>
+        <tr><td>输入输出</td><td><code>printf</code> 输出、<code>scanf</code> 输入（注意 <code>&amp;</code>）</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>心得</h2>
+    <p>
+      C 语言入门时最反直觉的是“类型”和“地址”：变量放在内存里，不同类型占的字节不一样，
+      <code>scanf</code> 要传地址所以带 <code>&amp;</code>。
+      后来写 ESP32 的程序时，这些基本概念（类型、指针、字节）都用得上。
+    </p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap"><p>创客实践 · 曾荻杰 2026112849</p></div>
+</footer>
+
+</body>
+</html>

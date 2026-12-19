@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电机项目 · ESP32-S2 + DRV8825 步进电机 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;--card:#fffdfa;--ink:#1e2328;--ink-soft:#5b6670;--line:#e2ddd4;
+    --copper:#b4561f;--copper-soft:#f2e3d7;--teal:#0f6b62;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%), var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:rgba(246,244,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;}
+  .topbar .badge{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:5px;}
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+  .hero{padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);max-width:1120px;margin:0 auto;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:18px;}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{margin:0 0 14px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:-.02em;font-weight:800;}
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:680px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;padding:0;margin:30px 0 0;font-size:14px;}
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:#9aa4ad;}
+  .layout{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;}
+  .toc{position:sticky;top:80px;font-size:13px;padding-top:6px;}
+  .toc-title{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#9aa4ad;margin-bottom:12px;}
+  .toc a{display:block;padding:5px 0 5px 12px;color:var(--ink-soft);text-decoration:none;border-left:2px solid var(--line);transition:.18s;}
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,2.3vw,23px);margin:0 0 18px;letter-spacing:-.01em;}
+  h2 em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.1em;color:var(--copper);border:1px solid var(--copper);border-radius:4px;padding:1px 6px;transform:translateY(-2px);}
+  h3{margin:18px 0 8px;font-size:15.5px;}
+  p{margin:0 0 14px;}
+  .lead{font-size:clamp(15px,1.7vw,16.5px);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink-soft);}
+  .chips li b{color:var(--ink);font-weight:600;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;}
+  th{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf9f6;}
+  td{padding:10px 16px;border-bottom:1px solid #f0ece5;vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{position:absolute;left:3px;top:4px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:1px solid var(--copper);color:var(--copper);font-family:ui-monospace,Consolas,monospace;font-size:11px;display:grid;place-items:center;}
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .steps ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14px;}
+  .steps ul li{margin-bottom:4px;}
+  .figures{display:grid;gap:26px;}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);}
+  figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);}
+  figcaption b{color:var(--ink);font-weight:600;}
+  .safety{background:#fbf3f0;border:1px solid #ecd2c8;border-left:3px solid #c0392b;border-radius:0 var(--radius) var(--radius) 0;padding:18px 22px;margin-bottom:18px;}
+  .safety h3{margin:0 0 10px;color:#c0392b;font-size:15px;}
+  .safety ol{margin:0;padding-left:18px;color:var(--ink-soft);font-size:14px;}
+  .safety li{margin-bottom:6px;}
+  pre.codeblock{background:#1e2328;color:#ece5d9;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.72;margin:12px 0 18px;}
+  pre.codeblock .cm{color:#8fa0ad;}
+  .summary{background:linear-gradient(135deg,#fffdfa,#f7efe6);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;}
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--copper);}
+  .note{font-size:13px;color:var(--ink-soft);background:#fbf9f6;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin-top:12px;}
+  footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,48px) 50px;max-width:1120px;margin:0 auto;font-size:12.5px;color:#9aa4ad;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;}
+  footer a{color:inherit;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}.toc{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 08 / 电机项目</div>
+  <h1>让电机<span>转起来</span></h1>
+  <p class="sub">用 ESP32-S2 发出脉冲、DRV8825 放大电流，驱动 42 步进电机按程序正转一圈、反转一圈——这就是 3D 打印机、雕刻机、相机滑轨里「步进电机 + 驱动器 + 主控」的最小原型。</p>
+  <ul class="meta">
+    <li><span>方案</span>ESP32-S2 + DRV8825</li>
+    <li><span>电机</span>42 步进 · 1.8°/步</li>
+    <li><span>供电</span>12V 开关电源</li>
+    <li><span>形式</span>两人一组 · 约 90 分钟</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#goal">项目目标</a>
+    <a href="#materials">材料与工具</a>
+    <a href="#parts">核心部件</a>
+    <a href="#wiring">接线流程</a>
+    <a href="#power">通电与定电流</a>
+    <a href="#code">烧录程序</a>
+    <a href="#pins">引脚对照</a>
+    <a href="#trouble">排错锦囊</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <section id="goal">
+      <h2><em>01</em>项目目标</h2>
+      <p class="lead">这不是演示课：自己完成接线、量电压、调电流、烧录程序，最后让电机按程序正转一圈、反转一圈，芯片温度正常，接线经得起复盘。</p>
+      <ul class="chips">
+        <li><b>认识</b>套件部件并正确连线</li>
+        <li><b>万用表</b>找出两组线圈</li>
+        <li><b>定电流</b>设定驱动器限流 Vref</li>
+        <li><b>烧录</b>正反转程序</li>
+      </ul>
+      <h3>90 分钟流程</h3>
+      <table>
+        <thead><tr><th>时间</th><th>环节</th><th>做什么</th></tr></thead>
+        <tbody>
+          <tr><td>10 min</td><td>开场 + 安全须知</td><td>听讲，阅读安全规则</td></tr>
+          <tr><td>15 min</td><td>认识部件 + 贴散热片</td><td>对照部件清单逐一清点</td></tr>
+          <tr><td>20 min</td><td>找线圈 + 接线</td><td>逐线核对，全程断电</td></tr>
+          <tr><td>15 min</td><td>通电三查 + 定电流</td><td>量电压、调 Vref</td></tr>
+          <tr><td>20 min</td><td>烧录程序</td><td>让电机正反转</td></tr>
+          <tr><td>10 min</td><td>排错挑战 + 总结</td><td>对照排错表自查</td></tr>
+        </tbody>
+      </table>
+      <div class="safety">
+        <h3>安全第一（必读）</h3>
+        <ol>
+          <li><b>通电时不许插拔任何线</b>：带电插拔的电压尖峰一瞬间就能击穿驱动芯片；动线先拔 12V。</li>
+          <li><b>电源正负极绝不许接反</b>：VMOT 接红（+）、GND 接黑（−），接反模块瞬间报废；接完举手检查再通电。</li>
+          <li><b>金属工具不许横放在通电的板子上</b>：螺丝刀、镊子、剪下的引脚掉在板上就是短路。</li>
+          <li><b>摸芯片之前先试温</b>：烫到不敢碰说明电流设定过大或散热不足，先降温别硬跑。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="materials">
+      <h2><em>02</em>材料与工具</h2>
+      <table>
+        <thead><tr><th>物品</th><th>数量</th><th>作用</th><th>注意</th></tr></thead>
+        <tbody>
+          <tr><td>42 步进电机</td><td>1</td><td>执行器，4 根线两组线圈</td><td>线有插头，不要硬拽</td></tr>
+          <tr><td>DRV8825 驱动模块</td><td>1</td><td>把弱电信号变成推动电机的强电，附散热片</td><td>静电敏感，捏边缘不捏芯片</td></tr>
+          <tr><td>Lolin S2 mini（ESP32-S2）</td><td>1</td><td>主控板，发脉冲信号的大脑</td><td>排针方向以板上丝印为准</td></tr>
+          <tr><td>12V 开关电源</td><td>1</td><td>给电机供电的动力来源（12V ⎓ 2.5A · 30W）</td><td>正负极看标签，别接反</td></tr>
+          <tr><td>DC 接头（母头）</td><td>1</td><td>接电源输出，引出红黑两根线</td><td>红 = +12V，黑 = GND</td></tr>
+          <tr><td>2 位对接端子</td><td>2</td><td>把 DC 导线转接成杜邦线</td><td>压线前确认顶紧</td></tr>
+          <tr><td>杜邦线（公公 / 公母）</td><td>若干</td><td>所有信号与电源连接</td><td>建议红正黑负，其余随意</td></tr>
+          <tr><td>万用表</td><td>1</td><td>找线圈、量电压、定电流</td><td>用前确认档位</td></tr>
+          <tr><td>精密螺丝刀</td><td>1</td><td>拧 Vref 电位器、拆装</td><td>金属杆通电时勿横放板上</td></tr>
+          <tr><td>笔记本电脑 + TypeC 数据线</td><td>1</td><td>写程序、烧录、看串口</td><td>必须是数据线，不能是纯充电线</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="parts">
+      <h2><em>03</em>认识核心部件</h2>
+      <div class="figures">
+        <figure>
+          <img src="assets/motor.jpg" alt="42 步进电机铭牌">
+          <figcaption><b>42 步进电机</b>　机座宽 42mm，步距角 1.8°，转一圈恰好 200 步；4 根线实际是 A、B 两组独立线圈。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/drv8825-front.jpg" alt="DRV8825 驱动模块正面">
+          <figcaption><b>DRV8825 驱动模块</b>　把 STEP/DIR 弱电信号翻译成给两组线圈供电的时序（细分），并用 12V 把电流放大到 1A 以上；黑色芯片上贴散热片，小电位器用来设定电流。</figcaption>
+        </figure>
+      </div>
+      <h3>三个容易困惑的点</h3>
+      <table>
+        <thead><tr><th>问题</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>没有 VDD 引脚</td><td>模块内部自带 3.3V 稳压器，逻辑部分由 12V 自动供电，不需要第二路电源。</td></tr>
+          <tr><td>两个 GND 是相通的</td><td>电机地和逻辑地内部相连，任意一个接 ESP32 的 GND 就算共地。</td></tr>
+          <tr><td>RST 和 SLP 必须拉高</td><td>这两个脚低电平时芯片内部整个复位、输出关闭，而且<strong>不报任何故障</strong>——这是「接线全对电机却不转」的最常见原因。</td></tr>
+        </tbody>
+      </table>
+      <p class="note">ESP32-S2（Lolin S2 mini）只负责一件事：按程序节奏在 STEP 脚发出一串脉冲、在 DIR 脚给出方向电平，其余脚配置驱动器；供电三件套（12V 电源、DC 接头、对接端子）负责把裸线变成可插拔的杜邦头。</p>
+    </section>
+
+    <section id="wiring">
+      <h2><em>04</em>接线流程</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">0</span>
+          <h3>贴散热片（通电前完成）</h3>
+          <p>散热片贴在黑色芯片正上方，背胶面朝芯片；贴好后确认没有碰到旁边任何元件或排针——金属散热片导电，碰到就是短路。</p>
+        </li>
+        <li>
+          <span class="dot">1</span>
+          <h3>用万用表找到两组线圈</h3>
+          <ul>
+            <li>万用表拨电阻档（Ω）或蜂鸣档，两两测量电机引线，找到两对「导通」的组合（1Ω～十几 Ω，蜂鸣档会响）。</li>
+            <li>完全不导通（OL 或超大阻值）的两根线分属不同组，永远不要接进同一组输出。</li>
+            <li>做好 A 组、B 组标记，分别对应 A1/A2 和 B1/B2；组内两根线互换只影响转向，不影响能不能转。</li>
+          </ul>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>电机 → 模块（4 根线）</h3>
+          <p>A 组两根 → A1、A2；B 组两根 → B1、B2。42 电机白色插头间距与杜邦母头相同，可直接对插。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>电源 → 模块（2 根线）</h3>
+          <p>DC 接头插到 12V 电源输出孔，红黑两根线经对接端子转成杜邦线：红 → VMOT，黑 → 旁边的 GND（电源侧地）。</p>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <h3>ESP32 → 模块（8 根控制线 + 共地）</h3>
+          <p>按引脚对照表逐根连接；最后拿一根黑线从 ESP32 的 GND 接到模块 GND——这根「共地线」少接整个系统都不工作，因为电压是相对的，两边必须有同一个参考点。</p>
+        </li>
+        <li>
+          <span class="dot">5</span>
+          <h3>断电自查</h3>
+          <ul>
+            <li>VMOT 红、GND 黑，无反接；电机两组线圈没有跨组混接。</li>
+            <li>8 根控制线逐根对照表格念一遍「GPIO 几 → 模块哪个脚」；ESP32 与模块之间有共地线。</li>
+            <li>散热片已贴、未碰别的引脚；桌面无散落金属工具和剪下的引脚。</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="figures">
+        <figure>
+          <img src="assets/kit-with-tools.jpg" alt="套件与工具全家福">
+          <figcaption><b>图 1 · 材料全家福</b>　开课前逐一清点，缺什么立刻举手。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/full-wiring.jpg" alt="电机项目接线全景">
+          <figcaption><b>图 2 · 接线全景</b>　ESP32-S2 → 8 根控制线 → DRV8825 → 电机，左上角为 DC 接头转出的电源线。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="power">
+      <h2><em>05</em>通电调试与定电流</h2>
+      <h3>通电前三查</h3>
+      <table>
+        <thead><tr><th>检查项</th><th>方法</th><th>正常结果</th></tr></thead>
+        <tbody>
+          <tr><td>查电源</td><td>万用表直流 20V 量程量 DC 接头引线</td><td>约 12V</td></tr>
+          <tr><td>查共地</td><td>蜂鸣档，一支笔接 ESP32 GND，另一支接模块 GND</td><td>应响</td></tr>
+          <tr><td>查线圈</td><td>对照分组标记再确认一遍</td><td>两组各自导通、组间不导通</td></tr>
+        </tbody>
+      </table>
+      <p>三查通过后把 12V 接到 VMOT/GND，<strong>此时先不接 ESP32 的 TypeC</strong>，做范围最小的「安全首通电」：量 VMOT 约 12V，FLT 脚接近 3.3V（高电平 = 无故障），手背轻碰散热片，微温正常、烫手立刻断电。</p>
+
+      <h3>设定电流：拧 Vref（最关键一步）</h3>
+      <p>DRV8825 是恒流驱动：不看给多大电压，而把线圈电流按设定值死死锁住。设定值由小电位器决定，<strong>出厂位置完全随机</strong>，每块新板都必须重新标定。</p>
+      <ol class="steps">
+        <li>
+          <span class="dot">A</span>
+          <h3>两人分工</h3>
+          <p><b>测量员</b>：黑表笔用鳄鱼夹夹牢在任意一处真正的 GND（模块 GND、ESP32 GND 或电源黑线都行，夹好后不再碰），红表笔稳稳顶在电位器金属帽边缘，全程盯表大声报数。<b>操作员</b>：双手持精密螺丝刀从帽中心一字口进入，每次只转约 1/16 圈，听到「停」立刻抬刀。</p>
+        </li>
+        <li>
+          <span class="dot">B</span>
+          <h3>量程与测量点</h3>
+          <p>万用表拨直流电压档（2V 或 20V 手动量程），红表笔轻触电位器金属帽（内部连着滑动端，本身就是 Vref 测试点）；量 Vref 期间电机可以不接，但模块必须通着 12V——内部稳压器和参考电压全靠 VMOT 供电，断电量到的永远是 0。</p>
+        </li>
+        <li>
+          <span class="dot">C</span>
+          <h3>标定并记录</h3>
+          <p>把读数调到目标值附近，最终读数写在便签上贴到自己的板上：换电机、换板子后要重新标定。黑表笔只能夹在真正的 GND 上，<strong>不能夹电机支架或外壳</strong>——它们和电路地隔离，读数会漂移甚至一直为 0。</p>
+        </li>
+      </ol>
+      <div class="figures">
+        <figure>
+          <img src="assets/vref-teamwork.jpg" alt="两人配合标定 Vref">
+          <figcaption><b>图 3 · 两人分工标定 Vref</b>　操作员持模块拧电位器，测量员红表笔顶金属帽、黑表笔压在电源负极侧。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/powered-on.jpg" alt="12V 与 TypeC 接通后的系统状态">
+          <figcaption><b>图 4 · 接通后的系统</b>　12V 电源与 TypeC 数据线全部接通，准备烧录程序。</figcaption>
+        </figure>
+      </div>
+      <h3>Vref 速查表（限流 = Vref × 2）</h3>
+      <table>
+        <thead><tr><th>Vref</th><th>限流</th><th>适合的电机</th></tr></thead>
+        <tbody>
+          <tr><td>0.4 V</td><td>0.8 A</td><td>小机座 / 低电流电机</td></tr>
+          <tr><td>0.5 V</td><td>1.0 A</td><td>教学默认起步值</td></tr>
+          <tr><td>0.6 V</td><td>1.2 A</td><td>常见 42 电机（约 80%）</td></tr>
+          <tr><td>0.75 V</td><td>1.5 A</td><td>1.5A 电机的满额值</td></tr>
+        </tbody>
+      </table>
+      <p class="note">裸板无散热长期约 1A/相，贴散热片可到约 1.5A；设定值永远从额定电流的 70% 起步，以「转 10 秒摸温度」为准。</p>
+    </section>
+
+    <section id="code">
+      <h2><em>06</em>烧录程序</h2>
+      <p>Arduino IDE 2 中安装 esp32 by Espressif Systems 支持包，开发板选 <strong>LOLIN S2 mini</strong>，端口选刚出现的 COM 口；上传失败可按住板上 <strong>BOOT</strong> 键再点上传，出现进度后松开。串口监视器波特率 <strong>115200</strong>。</p>
+
+      <h3>第一个程序：全步进，正转一圈、反转一圈</h3>
+      <p>核心思想：STEP 脚每来一个上升沿，电机就走一步。这段代码只做三件事——① 一个脉冲 = 一步；② DIR 决定方向；③ SLP / RST / EN 是三个开关（SLP、RST 必须拉高，EN 拉低才打开输出）。</p>
+<pre class="codeblock"><span class="cm">/* 第一个步进电机程序：全步进，正转一圈、反转一圈
+ 接线：DIR=2 STEP=3 SLP=4 RST=5 M2=6 M1=7 M0=8 EN=9 */</span>
+
+#define DIR_PIN 2    <span class="cm">// 方向脚：高=顺时针，低=逆时针</span>
+#define STEP_PIN 3   <span class="cm">// 步进脚：每个上升沿走一步</span>
+#define SLEEP_PIN 4  <span class="cm">// 睡眠控制：必须拉高；拉低=输出全关（还不报错！）</span>
+#define RESET_PIN 5  <span class="cm">// 复位控制：必须拉高；拉低=输出全关（还不报错！）</span>
+#define M2_PIN 6     <span class="cm">// ┐ 细分选择三兄弟：全低 = 全步进（200 步/圈）</span>
+#define M1_PIN 7     <span class="cm">// │ 高低组合决定细分倍数</span>
+#define M0_PIN 8     <span class="cm">// ┘</span>
+#define EN_PIN 9     <span class="cm">// 使能脚：低=输出打开，高=输出关闭（电机失去力）</span>
+
+const int stepsPerRevolution = 200;  <span class="cm">// 全步进一圈 = 200 步（1.8° × 200 = 360°）</span>
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+  pinMode(SLEEP_PIN, OUTPUT);
+  pinMode(RESET_PIN, OUTPUT);
+  pinMode(M2_PIN, OUTPUT);
+  pinMode(M1_PIN, OUTPUT);
+  pinMode(M0_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+
+  digitalWrite(SLEEP_PIN, HIGH);   <span class="cm">// SLP 低电平 = 睡眠，输出全关</span>
+  digitalWrite(RESET_PIN, HIGH);   <span class="cm">// RST 低电平 = 复位，输出全关</span>
+  digitalWrite(EN_PIN, LOW);       <span class="cm">// EN 低电平 = 使能输出</span>
+
+  digitalWrite(M0_PIN, LOW);
+  digitalWrite(M1_PIN, LOW);
+  digitalWrite(M2_PIN, LOW);      <span class="cm">// M0/M1/M2 全低 = 全步进模式</span>
+
+  digitalWrite(STEP_PIN, LOW);
+}
+
+void loop() {
+  digitalWrite(DIR_PIN, HIGH);     <span class="cm">// ① 方向 = 顺时针</span>
+  Serial.println("Spin CW...");
+  for (int i = 0; i &lt; stepsPerRevolution; i++) {
+    digitalWrite(STEP_PIN, HIGH);  <span class="cm">// 上升沿！转子走一步</span>
+    delayMicroseconds(2000);
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(2000);
+  }
+  delay(1000);                     <span class="cm">// ③ 停 1 秒（输出仍通电：有保持力矩）</span>
+
+  digitalWrite(DIR_PIN, LOW);      <span class="cm">// 换方向 = 逆时针，再来一圈</span>
+  Serial.println("Spin CCW...");
+  for (int i = 0; i &lt; stepsPerRevolution; i++) {
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(2000);
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(2000);
+  }
+  delay(1000);
+}</pre>
+      <p>速度由 <code>delayMicroseconds(2000)</code> 决定：一个脉冲周期 2000+2000=4000µs，200 步 × 4ms ≈ 0.8 秒一圈（约 75 rpm）。数字改太小电机来不及走，会「丢步」反而抖。全步进下明显的「嗒嗒」声和共振是正常现象，下一步用平滑版治好。</p>
+
+      <h3>平滑版：高细分 + 缓启缓停 + 静止降流</h3>
+      <p>接线一根都不用改，三招一起上：</p>
+      <ul class="chips">
+        <li><b>1/16 细分</b>M2 拉高，一圈 200 步变 3200 步，大冲击拆成 16 次小冲击</li>
+        <li><b>缓启缓停</b>起步、停止各 200 步渐快渐慢，消除换向顿挫</li>
+        <li><b>静止降流</b>停顿拉高 EN 关闭输出，电机和芯片都休息（代价：失去保持力矩）</li>
+      </ul>
+<pre class="codeblock"><span class="cm">/* 改进版：平滑步进 —— 高细分 + 缓启缓停 + 静止降流
+ 接线与第一个程序完全相同。M2=1、M1=0、M0=0 → 1/16 细分 */</span>
+
+#define DIR_PIN 2
+#define STEP_PIN 3
+#define SLEEP_PIN 4
+#define RESET_PIN 5
+#define M2_PIN 6
+#define M1_PIN 7
+#define M0_PIN 8
+#define EN_PIN 9
+
+#define STEPS_PER_REV 3200  <span class="cm">// 一圈步数：1/16 细分 = 200 × 16，改细分数必须同步改这里</span>
+#define HALF_US_MIN 200     <span class="cm">// 全速半步间隔(µs)：400µs/步 ≈ 47rpm，避开共振区</span>
+#define RAMP_STEPS 200      <span class="cm">// 起步和停止各用多少步完成渐变</span>
+
+void stepPulse(int us) {
+  digitalWrite(STEP_PIN, HIGH);
+  delayMicroseconds(us);
+  digitalWrite(STEP_PIN, LOW);
+  delayMicroseconds(us);
+}
+
+void moveSteps(int n, bool cw) {
+  digitalWrite(DIR_PIN, cw ? HIGH : LOW);
+  delayMicroseconds(20);
+  for (int i = 0; i &lt; n; i++) {
+    int us = HALF_US_MIN;
+    int edge = min(i, n - 1 - i);
+    if (edge &lt; RAMP_STEPS) {
+      int startUs = HALF_US_MIN * 4;
+      us = startUs - (long)(startUs - HALF_US_MIN) * edge / RAMP_STEPS;
+    }
+    stepPulse(us);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+  pinMode(SLEEP_PIN, OUTPUT);
+  pinMode(RESET_PIN, OUTPUT);
+  pinMode(M2_PIN, OUTPUT);
+  pinMode(M1_PIN, OUTPUT);
+  pinMode(M0_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+
+  digitalWrite(STEP_PIN, LOW);
+  digitalWrite(SLEEP_PIN, HIGH);
+  digitalWrite(RESET_PIN, HIGH);
+  digitalWrite(EN_PIN, LOW);
+
+  digitalWrite(M2_PIN, HIGH);
+  digitalWrite(M1_PIN, LOW);
+  digitalWrite(M0_PIN, LOW);
+}
+
+void idle(unsigned long ms) {
+  digitalWrite(EN_PIN, HIGH);   <span class="cm">// 关闭输出，线圈断电</span>
+  delay(ms);
+  digitalWrite(EN_PIN, LOW);    <span class="cm">// 恢复输出</span>
+  delay(5);                     <span class="cm">// 等 5ms 让电流重新建立</span>
+}
+
+void loop() {
+  Serial.println("CW");
+  moveSteps(STEPS_PER_REV, true);
+  idle(800);
+  Serial.println("CCW");
+  moveSteps(STEPS_PER_REV, false);
+  idle(800);
+}</pre>
+      <p class="note">改细分最容易踩的坑：细分从 1 改到 1/16 后，<code>STEPS_PER_REV</code> 必须同步 ×16；忘了改，200 个脉冲在 1/16 细分下只走 1/16 圈，看起来就像「又不转了」。真正的速度由每个脉冲的间隔决定，不是步数。</p>
+    </section>
+
+    <section id="pins">
+      <h2><em>07</em>引脚对照表</h2>
+      <table>
+        <thead><tr><th>DRV8825 引脚</th><th>接 ESP32</th><th>作用</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>DIR</td><td>GPIO2</td><td>方向</td><td>高/低 = 两个方向</td></tr>
+          <tr><td>STEP</td><td>GPIO3</td><td>步进脉冲</td><td>每个上升沿走一步</td></tr>
+          <tr><td>SLP</td><td>GPIO4</td><td>睡眠控制</td><td><strong>必须拉高</strong>，低 = 输出全关</td></tr>
+          <tr><td>RST</td><td>GPIO5</td><td>复位控制</td><td><strong>必须拉高</strong>，低 = 输出全关且不报错</td></tr>
+          <tr><td>M2 / M1 / M0</td><td>GPIO6 / 7 / 8</td><td>细分设置</td><td>全 LOW = 全步；M2 高 = 1/16</td></tr>
+          <tr><td>EN</td><td>GPIO9</td><td>输出使能</td><td>低电平 = 工作；高 = 断电，保持力矩消失</td></tr>
+          <tr><td>VMOT / GND</td><td>12V 电源 ±</td><td>功率电源</td><td>进阶阶段就近并 100µF 电解电容</td></tr>
+          <tr><td>GND（另一颗）</td><td>ESP32 GND</td><td>共地</td><td>不接则全部信号无意义</td></tr>
+          <tr><td>A1/A2、B1/B2</td><td>电机两组线圈</td><td>线圈输出</td><td>组内可互换（仅改变转向）</td></tr>
+          <tr><td>FLT</td><td>不接</td><td>故障指示</td><td>高 = 正常；低 = 过流/过热/欠压</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="trouble">
+      <h2><em>08</em>排错锦囊</h2>
+      <table>
+        <thead><tr><th>现象</th><th>最可能的原因</th><th>怎么办</th></tr></thead>
+        <tbody>
+          <tr><td>完全不动、没声音、轴也没力矩</td><td>SLP/RST 被拉低；EN 没拉低；VMOT 没电；Vref 为 0</td><td>量 GPIO4/5/9 应为 3.3/3.3/0V；量 VMOT 应为 12V；量 Vref</td></tr>
+          <tr><td>FLT 是高电平，但电机纹丝不动</td><td>RST=0（复位关闭全部输出，但不算故障，FLT 照样高）</td><td>量 RST 对 GND 是否 3.3V；检查 GPIO5 那根线是否插到别的脚</td></tr>
+          <tr><td>嗡嗡响、只抖动不转</td><td>两组线圈跨相混接；或 Vref 太低力矩不足</td><td>回到找线圈步骤重新分组；把 Vref 小幅调高</td></tr>
+          <tr><td>转几下就停、时转时不转、芯片烫手</td><td>Vref 过高触发过热保护；没贴散热片；缺电容；电源带载掉压</td><td>降 Vref；确认散热片；补电容；让电机转着量 VMOT 是否掉到 10V 以下</td></tr>
+          <tr><td>转是转了，但一直有轻微生涩感</td><td>低细分步进感 + 无加减速；齿槽转矩是固有特性</td><td>改 1/16 细分（M2=1，步数改 3200）并加缓启缓停；剩余颗粒感属物理极限</td></tr>
+          <tr><td>上传失败 / 找不到端口</td><td>没装 ESP32 支持包；数据线是充电线；串口被占用</td><td>装驱动与支持包；换数据线；按住 BOOT 再上传</td></tr>
+        </tbody>
+      </table>
+      <p class="note">静止时芯片也发热是正常的：恒流驱动为了「锁住」转子，静止时依然在给线圈持续通电并高速斩波，发热功率和电流设定关系最大，和转不转关系不大。用手转轴有一卡一卡的感觉，是断电齿槽转矩加通电保持力矩，属于电机固有特性。</p>
+    </section>
+
+    <section id="summary">
+      <h2><em>09</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>独立搭完一套完整的运动控制系统：ESP32 发脉冲、DRV8825 放大电流、步进电机按程序正反转，两种程序的差异就是「细分 + 坡道」的作用。</li>
+          <li>「接线全对却不转」的头号原因是 SLP/RST 被拉低；找线圈绝不能靠线色猜，必须用万用表量出导通组。</li>
+          <li>Vref 每块新板都要重新标定，从额定电流 70% 起步；改细分时一圈步数必须同步改，否则看起来像电机不转。</li>
+          <li>概念可迁移：斩波恒流、细分、STEP/DIR 在工业成品驱动器上全部通用，只是多轴同步改用 EtherCAT 总线。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>流程参考：地火创客工作坊《ESP32 + DRV8825 步进电机入门》</span>
+</footer>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ links.forEach(function(a){ a.classList.remove('active'); }); if(map[en.target.id]) map[en.target.id].classList.add('active'); }
+      });
+    }, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

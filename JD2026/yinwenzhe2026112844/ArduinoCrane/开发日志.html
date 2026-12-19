@@ -210,7 +210,7 @@
       <span><b>学号</b>　________________</span>
       <span><b>记录日期</b>　2026-12-18</span>
       <span><b>产出</b>　固件 / 网页 / 接线说明 / 日志</span>
-      <span><span class="pill todo">功能测试通过 · 角度待复测</span></span>
+      <span><span class="pill todo">功能测试通过 · 引脚/角度待复测</span></span>
     </div>
   </div>
 </header>
@@ -261,7 +261,7 @@
       </ul>
 
       <div class="note">
-        <b>当前状态：</b>WiFi 版固件已经编译并烧录成功；在旧限位 50°~135° 下，手机热点、网页、底座舵机和吊臂舵机均已实测通过，最终供电采用 5V 充电宝。5V 升降压模块未使用，L298N 已确认不能用于电源。2026-12-18 后续根据“角度不足”的反馈，把软件限位扩到 0°~180°；代码已重新编译（941,278 B），<strong>待重新烧录并检查机械极限</strong>。
+        <b>当前状态：</b>WiFi 版固件已经编译并烧录成功；在旧限位 50°~135° 下，手机热点、网页、底座舵机和吊臂舵机均已实测通过，最终供电采用 5V 充电宝。5V 升降压模块未使用，L298N 已确认不能用于电源。2026-12-18 后续根据“角度不足”的反馈，把软件限位扩到 0°~180°；随后按用户要求把底座信号线从 GPIO17 改到 GPIO16。代码已重新编译（941,278 B），<strong>待改线、重新烧录并复测</strong>。
       </div>
 
       <figure class="figure">
@@ -299,7 +299,7 @@
         <div class="flow-arrow">→</div>
         <div class="flow-node"><b>40ms 速度斜坡</b><span>1° / 2° 每步</span></div>
         <div class="flow-arrow">→</div>
-        <div class="flow-node"><b>SG90 PWM</b><span>GPIO17 / GPIO18</span></div>
+        <div class="flow-node"><b>SG90 PWM</b><span>GPIO16 / GPIO18</span></div>
       </div>
 
       <h3>1.1 为什么用 AP 热点，而不是连路由器</h3>
@@ -331,7 +331,7 @@
         <table>
           <thead><tr><th>功能</th><th>当前 WiFi 版</th><th>旧 ESP32-S2 摇杆版</th><th>原始 UNO 版</th></tr></thead>
           <tbody>
-            <tr><td>底座舵机信号（橙/黄）</td><td><code>GPIO17</code></td><td><code>GPIO17</code></td><td>数字引脚 11</td></tr>
+            <tr><td>底座舵机信号（橙/黄）</td><td><code>GPIO16</code></td><td><code>GPIO17</code></td><td>数字引脚 11</td></tr>
             <tr><td>吊臂舵机信号（橙/黄）</td><td><code>GPIO18</code></td><td><code>GPIO18</code></td><td>数字引脚 9</td></tr>
             <tr><td>LED</td><td><code>GPIO21</code></td><td><code>GPIO21</code></td><td>数字引脚 13</td></tr>
             <tr><td>摇杆 X（控制吊臂）</td><td>不使用</td><td><code>GPIO2</code>（ADC1）</td><td><code>A0</code></td></tr>
@@ -356,7 +356,7 @@ GND ──┬── S2 Mini GND
       ├── 1000µF 电容负极
       └── LED 负极
 
-信号：GPIO17 → 底座橙/黄线；GPIO18 → 吊臂橙/黄线；GPIO21 → 330Ω → LED 正极</code></pre>
+信号：GPIO16 → 底座橙/黄线；GPIO18 → 吊臂橙/黄线；GPIO21 → 330Ω → LED 正极</code></pre>
       <div class="warn">
         <b>三条硬规则：</b>① 舵机红线不接 <code>3V3</code>，不接 GPIO；② 外部 5V 接到 VBUS 时，<strong>不要再插 USB</strong>；③ 舵机电流从外部 5V 分线走，不要从开发板的 VBUS 焊盘再分出去。
       </div>
@@ -367,7 +367,7 @@ GND ──┬── S2 Mini GND
           <thead><tr><th>部分</th><th>状态</th><th>备注</th></tr></thead>
           <tbody>
             <tr><td>S2 Mini</td><td><span class="pill ok">已烧录</span></td><td>WiFi 版成功写入；正常运行时串口为 COM4</td></tr>
-            <tr><td>底座舵机</td><td><span class="pill ok">已接线，测试通过</span></td><td>红线/棕线接 5V/GND；橙黄信号线接 GPIO17；方向正确</td></tr>
+            <tr><td>底座舵机</td><td><span class="pill todo">代码改 GPIO16，待改线复测</span></td><td>红线/棕线接 5V/GND；橙黄信号线改接 GPIO16；旧测试在 GPIO17 上通过</td></tr>
             <tr><td>吊臂舵机</td><td><span class="pill ok">已接线，测试通过</span></td><td>红线/棕线接 5V/GND；橙黄信号线接 GPIO18；正常转动</td></tr>
             <tr><td>5V 充电宝</td><td><span class="pill ok">已采用</span></td><td>最终测试电源；WiFi + 两个舵机工作正常</td></tr>
             <tr><td>5V 升降压模块</td><td><span class="pill info">未使用</span></td><td>改用 5V 充电宝；四节五号直供仅作为备选临时方案</td></tr>
@@ -434,7 +434,7 @@ GND ──┬── S2 Mini GND
         <div>
           <h3>4.1 控制项</h3>
           <ul>
-            <li><strong>底座回转</strong>滑杆：0°~180°，控制 GPIO17。</li>
+            <li><strong>底座回转</strong>滑杆：0°~180°，控制 GPIO16。</li>
             <li><strong>吊臂俯仰</strong>滑杆：0°~180°，控制 GPIO18。</li>
             <li><strong>回中 90°</strong>：两个目标同时回到 90°。</li>
             <li><strong>立即停止</strong>：目标设为当前角度。</li>
@@ -496,7 +496,7 @@ GND ──┬── S2 Mini GND
         </div>
         <div class="tl-item">
           <div class="tl-head"><strong>底座舵机接线</strong><span class="tl-date">2026-12-18 00:22</span></div>
-          <p>底座舵机三根线已完成连接：红线正极、棕/黑线负极、橙/黄信号线接 GPIO17。吊臂舵机暂时未接，程序运行不受影响。</p>
+          <p>底座舵机三根线已完成连接：红线正极、棕/黑线负极、橙/黄信号线接 GPIO17（后来改为 GPIO16）。吊臂舵机暂时未接，程序运行不受影响。</p>
         </div>
         <div class="tl-item">
           <div class="tl-head"><strong>第二次烧录：COM3 消失，改用 COM4</strong><span class="tl-date">2026-12-18 00:53</span></div>
@@ -504,11 +504,15 @@ GND ──┬── S2 Mini GND
         </div>
         <div class="tl-item">
           <div class="tl-head"><strong>实机测试全部通过</strong><span class="tl-date">2026-12-18</span></div>
-          <p>手机连接热点 <code>ArduinoCrane-S2</code> 并打开网页正常；底座舵机方向正确，吊臂舵机正常转动；最终使用 5V 充电宝供电完成测试。</p>
+          <p>手机连接热点 <code>ArduinoCrane-S2</code> 并打开网页正常；底座舵机（旧引脚 GPIO17）方向正确，吊臂舵机正常转动；最终使用 5V 充电宝供电完成测试。</p>
         </div>
         <div class="tl-item">
           <div class="tl-head"><strong>角度不足，扩大软件限位</strong><span class="tl-date">2026-12-18 后续</span></div>
           <p>用户反馈舵机转动角度不足。原软件限位 50°~135° 只覆盖 85° 行程；将 <code>SERVO_MIN_ANGLE</code>/<code>SERVO_MAX_ANGLE</code> 改为 0°/180°，网页滑杆与接口限幅同步。代码已重新编译（941,278 B），待烧录后检查机械极限。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-head"><strong>底座信号改到 GPIO16</strong><span class="tl-date">2026-12-18 后续</span></div>
+          <p>按用户要求，把 <code>PIN_SERVO_BASE</code> 从 GPIO17 改为 GPIO16；代码已重新编译（941,278 B）。下一步需要把底座舵机黄线改接 GPIO16，重新烧录后复测。</p>
         </div>
       </div>
     </section>
@@ -559,7 +563,7 @@ GND ──┬── S2 Mini GND
 
     <section id="verify">
       <h2><span class="num">07</span>测试与问题</h2>
-      <h3>7.1 测试结果（2026-12-18，旧限位 50°~135°）</h3>
+      <h3>7.1 测试结果（2026-12-18，旧限位 50°~135°、旧底座引脚 GPIO17）</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>测试项</th><th>状态</th><th>结果 / 备注</th></tr></thead>
@@ -572,6 +576,7 @@ GND ──┬── S2 Mini GND
             <tr><td>手机网页打开</td><td><span class="pill ok">通过</span></td><td>访问 <code>http://192.168.4.1</code> 正常</td></tr>
             <tr><td>底座舵机动作</td><td><span class="pill ok">通过</span></td><td>能正常转动，方向正确</td></tr>
             <tr><td>吊臂舵机</td><td><span class="pill ok">通过</span></td><td>已接 GPIO18，能正常转动</td></tr>
+            <tr><td>底座接口 GPIO16</td><td><span class="pill todo">待复测</span></td><td>代码已改；需改线、烧录后复测</td></tr>
             <tr><td>角度范围 0°~180°</td><td><span class="pill todo">待复测</span></td><td>代码与网页已改；需重新烧录后检查两端机械极限</td></tr>
             <tr><td>5V 充电宝供电</td><td><span class="pill ok">通过</span></td><td>最终测试电源；WiFi + 两个舵机工作正常</td></tr>
             <tr><td>4 节五号直供</td><td><span class="pill info">未采用</span></td><td>改用 5V 充电宝，未作为最终方案</td></tr>
@@ -598,11 +603,11 @@ GND ──┬── S2 Mini GND
 
     <section id="next">
       <h2><span class="num">08</span>当前状态与下一步</h2>
-      <p>旧限位下的功能测试已经完成：手机热点、网页、底座舵机和吊臂舵机均正常，最终使用 5V 充电宝供电。现在需要先重新烧录 0°~180° 版本并检查机械极限，再进入装负载、机械固定、长时间运行和整理线缆的阶段。</p>
+      <p>旧限位下的功能测试已经完成：手机热点、网页、底座舵机和吊臂舵机均正常，最终使用 5V 充电宝供电。现在需要先把底座舵机黄线改接 GPIO16，重新烧录 0°~180° 版本并检查机械极限，再进入装负载、机械固定、长时间运行和整理线缆的阶段。</p>
 
       <h3>8.1 后续顺序</h3>
       <ol>
-        <li>重新烧录 0°~180° 版本；先空载测试两端，确认不会顶死、不会持续嗡嗡响。如果顶住，把限位改小到 5°~175° 或其他机械允许值。</li>
+        <li>把底座舵机黄线改接 GPIO16，再重新烧录 0°~180° 版本；先空载测试两端，确认不会顶死、不会持续嗡嗡响。如果顶住，把限位改小到 5°~175° 或其他机械允许值。</li>
         <li>确认 5V 充电宝输出足够（建议 2A 以上），且舵机与开发板共地；不要同时把外部 5V 和 USB 接到 VBUS。</li>
         <li>如果还没加 1000µF 电容和手动电源开关，先补上；电容尽量靠近舵机电源。</li>
         <li>把两个舵机固定到机构上，先让舵机在 90°中位再装舵机臂；手动检查新的 0°~180° 范围内不顶死。</li>
@@ -613,6 +618,7 @@ GND ──┬── S2 Mini GND
 
       <h3>8.2 待办</h3>
       <ul class="checklist todo">
+        <li>把底座舵机黄线改接 GPIO16，重新烧录并复测。</li>
         <li>重新烧录 0°~180° 版本并复测机械极限。</li>
         <li>增加 1000µF 电容和手动电源开关（如尚未安装）。</li>
         <li>装负载并进行长时间运行测试。</li>

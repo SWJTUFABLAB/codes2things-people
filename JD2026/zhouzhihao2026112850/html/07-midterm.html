@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基于 STM32F103 的蜂箱多分区闭环控制器</title>
+<style>
+  body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:820px;margin:0 auto;
+       padding:28px 18px;line-height:1.8;color:#222;background:#fafafa;}
+  h1{font-size:25px;border-bottom:2px solid #3f6fa8;padding-bottom:8px;}
+  h2{font-size:19px;margin-top:28px;color:#3f6fa8;}
+  p{margin:10px 0;}
+  ul,ol{margin:10px 0;padding-left:24px;}
+  li{margin:5px 0;}
+  table{border-collapse:collapse;width:100%;margin:12px 0;}
+  th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;font-size:15px;}
+  th{background:#eef3f9;}
+  code{background:#eef2f7;padding:2px 6px;border-radius:4px;font-size:14px;}
+  .sub{color:#888;font-size:14px;margin-bottom:24px;}
+  .topnav{font-size:14px;margin-bottom:18px;}
+  .topnav a{color:#3f6fa8;text-decoration:none;margin-right:16px;}
+  .topnav a:hover{text-decoration:underline;}
+  .pager{display:flex;justify-content:space-between;gap:14px;margin-top:36px;}
+  .pager a{flex:1;padding:12px 14px;background:#fff;border:1px solid #e3e3e3;border-radius:8px;
+           text-decoration:none;color:#222;font-size:14px;}
+  .pager a:hover{border-color:#3f6fa8;}
+  .pager .label{color:#3f6fa8;font-size:12px;display:block;margin-bottom:4px;}
+  figure{margin:18px 0 22px;}
+  figure img{width:100%;display:block;border-radius:10px;border:1px solid #e3e3e3;background:#fff;}
+  figcaption{font-size:13px;color:#888;margin-top:6px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="topnav"><a href="index.html">返回首页</a><a href="06-embedded.html">上一条：嵌入式计算</a><a href="08-pcb.html">下一条：PCB 设计</a></div>
+<h1>基于 STM32F103 的蜂箱多分区闭环控制器</h1>
+<p class="sub">《从代码到实物：造你所想》（2026 秋） · 周智豪</p>
+
+<figure class="figure">
+  <img src="assets/midterm.svg" alt="示意图：基于 STM32F103 的蜂箱多分区闭环控制器" loading="lazy">
+  <figcaption>示意图：基于 STM32F103 的蜂箱多分区闭环控制器</figcaption>
+</figure>
+
+<h2>项目简介</h2>
+<p>我和赵辉一起做的是一个基于 STM32F103 的蜂箱多分区闭环控制器：把蜂箱分成多个分区，
+每个分区单独采集温湿度，STM32 根据设定值做闭环控制，驱动加热和通风执行器，OLED 显示各分区的状态。</p>
+
+<h2>团队分工</h2>
+<p>两人小组：我负责 STM32 程序、传感器采集和闭环控制，赵辉负责电路接线、执行器和 3D 打印外壳。</p>
+
+<h2>硬件清单</h2>
+<table>
+<tr><th>元件</th><th>数量</th><th>作用</th></tr>
+<tr><td>STM32F103C8T6</td><td>1</td><td>主控，采集传感器并做闭环控制</td></tr>
+<tr><td>温湿度传感器</td><td>2–3</td><td>每个分区一路，采集温湿度</td></tr>
+<tr><td>0.96 寸 OLED（I2C）</td><td>1</td><td>显示各分区状态</td></tr>
+<tr><td>继电器模块</td><td>1–2</td><td>控制加热片和小风扇</td></tr>
+<tr><td>加热片 / 小风扇</td><td>1–2</td><td>调节蜂箱分区的温度和通风</td></tr>
+<tr><td>3D 打印外壳</td><td>1</td><td>固定主控、OLED 和接线</td></tr>
+<tr><td>杜邦线、洞洞板</td><td>若干</td><td>连接和固定</td></tr>
+</table>
+
+<h2>原理</h2>
+<p>每个分区的温湿度传感器把数据传给 STM32F103，程序把读数和设定值比较，
+用 PID（或阈值控制）输出继电器信号，控制加热片和风扇；OLED 轮换显示各分区的温湿度，
+串口打印调试信息。温度偏低时加热，偏高时通风降温，形成闭环。</p>
+
+<h2>制作过程</h2>
+<ol>
+  <li>先接一路温湿度传感器和 OLED，确认读数、显示都正常；</li>
+  <li>加继电器、加热片和风扇，做单分区闭环控制；</li>
+  <li>把传感器扩展到 2–3 个分区，程序里分别保存设定值和读数；</li>
+  <li>量好 STM32、OLED 和接线尺寸，用 SolidWorks 画外壳；</li>
+  <li>导出 STL，用 A1 mini 打印，把板子和屏幕装进去。</li>
+</ol>
+
+<h2>遇到的问题</h2>
+<p>多路传感器的接线和读数一开始不太稳定，后来给每个分区单独编号、单独校准，读数才稳定。
+继电器吸合时电源会有波动，在电源端加了电容后好一些。第一次打印外壳时内腔尺寸不对，
+板子塞不进去，重新量了尺寸、每边多留 1.5 mm，第二次打印才装进去。</p>
+
+<h2>成果</h2>
+<p>多个分区可以独立显示温湿度，并按设定值进行加热/通风闭环控制；OLED 能轮换显示各分区状态，
+外壳能把 STM32、OLED 和接线装下，放在桌面上可以演示。</p>
+
+<h2>小结</h2>
+<p>这个项目让我体会到闭环控制要同时考虑传感器、执行器和结构：先把单分区调通，再扩展到多分区；
+程序跑通之外，电源、接线和外壳尺寸也会影响最终效果。</p>
+
+<div class="pager"><a href="06-embedded.html"><span class="label">上一页</span>嵌入式计算</a><a href="08-pcb.html"><span class="label">下一页</span>PCB 设计</a></div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>期末黑客松 · 汪鑫的 HTML Log</title>
+  <meta name="theme-color" content="#0d0f12">
+  <link rel="icon" href="assets/icons/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css?v=studio2">
+  <script defer src="assets/site.js?v=studio2"></script>
+</head>
+<body data-page="final">
+  <div data-site-header></div>
+  <main class="container fieldbook" id="main">
+    <section class="page-hero field-hero">
+      <p class="eyebrow"><i></i>08 &nbsp;/&nbsp; HACKATHON</p>
+    <h1>期末黑客松</h1>
+    <div class="page-hero__meta"><span>2026.12.19 — 12.20</span><span>汪鑫</span><span>项目准备中</span></div>
+    <p class="lead">这次我想把每一次改动的原因也留下来。现场先拍下出问题的原型，记下当时的判断，再用同样的条件测试修改后的效果。</p>
+    <a class="button primary" href="#notes">打开现场记录本 &nbsp; ↓</a>
+    </section>
+    <section class="schedule" aria-label="两天的制作计划">
+      <h2>制作日程</h2>
+      <article><time datetime="2026-12-19T09:50">12.19 / 09:50</time><div>
+        <h3>展示小智，确定新选题</h3>
+        <p>中期展示后拍摄带时间、地点的团队合照。和队友确定使用场景、分工与硬件清单，画出第一版草图，完成设计卡。</p>
+      </div></article>
+      <article><time datetime="2026-12-19T13:00">12.19 / 13:00</time><div>
+        <h3>从单独测试到整机联调</h3>
+        <p>分别测试传感器和执行器，记录接线与结构尺寸。晚上合并软硬件，21:30 前跑通核心功能，保存失败版本和修复记录。</p>
+      </div></article>
+      <article><time datetime="2026-12-20T09:50">12.20 / 09:50</time><div>
+        <h3>装配、复测与交付</h3>
+        <p>固定结构、整理线路，复测关键功能。12:00 前完成封箱和个人日志提交。13:30 开始路演，补拍带时间、地点的期末团队合照。</p>
+      </div></article>
+    </section>
+    <details id="notes">
+      <summary>现场记录本 <small>本机草稿</small></summary>
+      <p>仅保存在当前设备的这个浏览器里。请定时导出备份，清除网站数据会丢失草稿。照片请另外保存。导出后还需把内容和照片更新到仓库，老师才能看到。</p>
+      <form autocomplete="off">
+        <label>项目简介<textarea name="profile" rows="3" placeholder="名称、成员、为谁解决什么问题"></textarea></label>
+        <label>我的贡献<textarea name="role" rows="3" placeholder="我负责什么，和谁一起完成了哪次修改？"></textarea></label>
+        <label>周六上午 · 设计<textarea name="design" rows="3" placeholder="方案取舍、草图和中期合照文件名"></textarea></label>
+        <label>周六下午 · 制作<textarea name="build" rows="3" placeholder="自制部件、接线、失败照片与修改前后对比"></textarea></label>
+        <label>周六晚 · 联调<textarea name="debug" rows="3" placeholder="故障现象、排查步骤、修改和复测结果"></textarea></label>
+        <label>周日早晨 · 迭代<textarea name="test" rows="3" placeholder="最终调整、测试结果、演示视频"></textarea></label>
+        <label>硬件与代码<textarea name="code" rows="3" placeholder="硬件型号、引脚、核心代码或仓库链接"></textarea></label>
+        <label>个人反思与团队协作<textarea name="review" rows="3" placeholder="做了哪些取舍？下次会怎么改？路演后补期末合照，回收后补拆解记录。"></textarea></label>
+        <div class="save-row">
+          <output role="status"></output>
+        <button type="button" class="button primary">导出草稿 (.md)</button>
+        </div>
+      </form>
+    </details>
+    <nav class="course-pagination"><a href="project.html">← 中期项目</a><a href="index.html#course-index">课程目录 →</a></nav>
+  </main>
+  <div data-site-footer></div>
+  <script>
+    const notebook = document.querySelector('#notes');
+    // The public booth should never reveal personal drafts.
+    if (window.self !== window.top) {
+      notebook.hidden = true;
+      document.querySelector('a[href="#notes"]').hidden = true;
+    }
+    function openNotes() {
+      if (location.hash === '#notes') notebook.open = true;
+    }
+    openNotes();
+    window.addEventListener('hashchange', openNotes);
+    document.querySelector('a[href="#notes"]').onclick = () => notebook.open = true;
+    const fields = [...notebook.querySelectorAll('textarea')];
+    const statusLine = notebook.querySelector('output');
+    const key = 'wxin.my-project.2026.hackathon.';
+    function notifySaved() {
+      statusLine.textContent = fields.some(el => el.dataset.error)
+        ? '浏览器无法保存部分记录，请立即导出备份。' : '已保存在本机 · 未发布';
+    }
+    for (const field of fields) {
+      try { field.value = localStorage.getItem(key + field.name) || ''; }
+      catch { field.dataset.error = '1'; notifySaved(); }
+      field.oninput = () => {
+        try {
+          localStorage.setItem(key + field.name, field.value);
+          delete field.dataset.error;
+        } catch { field.dataset.error = '1'; }
+        notifySaved();
+      };
+    }
+    if (fields.some(field => field.value)) notifySaved();
+    notebook.querySelector('button').onclick = () => {
+      const content = fields.map(el => '## ' + el.parentNode.firstChild.textContent + '\n\n' + el.value).join('\n\n');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['# 期末黑客松 · 汪鑫\n\n', content], {type:'text/markdown;charset=utf-8'}));
+      link.download = 'Hackathon-2026-' + Date.now() + '.md';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    };
+  </script>
+</body>
+</html>

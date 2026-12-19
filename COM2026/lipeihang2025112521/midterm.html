@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中期创客项目：ESP32-S2 双轴智能云台 · 李沛航 HTMLLog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">从代码到实物 · 课程日志</a>
+      <div class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="midterm.html" class="active">中期项目（双轴云台）</a>
+        <a href="final.html">期末项目（追光向日葵）</a>
+        <a href="works.html">平时实践</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="tag tag-done">中期创客项目</span>
+      <h1 style="margin-top:8px;">ESP32-S2 双轴智能云台控制系统</h1>
+      <div class="meta">主控：LOLIN S2 mini (ESP32-S2) &nbsp;|&nbsp; 执行器：SG90 双舵机 &nbsp;|&nbsp; 控制方式：Wi-Fi AP 网页直连</div>
+      <p>
+        结合 3D 打印结构件与嵌入式控制，制作了一台可通过手机浏览器直接无线操控的双轴云台，支持水平 0°~180°、垂直 30°~150° 平滑转动及快捷复位。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>一、硬件清单与接线</h2>
+      <table>
+        <tr>
+          <th>部件</th>
+          <th>信号引脚</th>
+          <th>供电</th>
+          <th>作用说明</th>
+        </tr>
+        <tr>
+          <td>LOLIN S2 mini (ESP32-S2)</td>
+          <td>—</td>
+          <td>5V (Type-C)</td>
+          <td>开启 Wi-Fi 热点、运行 Web 服务并输出 PWM</td>
+        </tr>
+        <tr>
+          <td>水平舵机 (Pan)</td>
+          <td>GPIO 18</td>
+          <td>VBUS (5V)</td>
+          <td>控制 0° ~ 180° 水平旋转</td>
+        </tr>
+        <tr>
+          <td>垂直舵机 (Tilt)</td>
+          <td>GPIO 16</td>
+          <td>VBUS (5V)</td>
+          <td>控制 30° ~ 150° 垂直俯仰</td>
+        </tr>
+        <tr>
+          <td>云台结构件</td>
+          <td>—</td>
+          <td>PLA 3D 打印</td>
+          <td>底座、转接支架、上层托盘</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>二、制作过程</h2>
+      <div class="timeline">
+        <div class="node">
+          <div class="node-title">第 1 阶段：开发环境搭建与引脚验证</div>
+          <p>配置 Arduino IDE 的 ESP32-S2 环境，完成板载 LED 与基础 PWM 信号测试。</p>
+        </div>
+        <div class="node">
+          <div class="node-title">第 2 阶段：3D 打印结构加工</div>
+          <p>打印底座、连杆与托盘，检查舵机安装孔位与装配公差。</p>
+        </div>
+        <div class="node">
+          <div class="node-title">第 3 阶段：舵机 90° 归中与组装</div>
+          <p>先烧录 90° 归中程序确定中位，再锁紧摇臂与螺丝，防止转动时发生机械卡死。</p>
+        </div>
+        <div class="node">
+          <div class="node-title">第 4 阶段：Wi-Fi 网页控制台与平滑算法</div>
+          <p>搭建 ESP32 AP 热点网页（<code>http://192.168.4.1</code>），加入前端请求节流与后端非阻塞平滑步进（25ms/度）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>三、遇到的问题与解决</h2>
+      <div class="note-box">
+        <strong>1. 舵机启动时板子重启：</strong>SG90 峰值电流较大，接 3.3V 引脚会拉低电压导致复位。改接到 <code>VBUS (5V)</code> 供电后稳定运行。<br>
+        <strong>2. 舵机急停抖动与高频请求卡顿：</strong>通过 <code>millis()</code> 非阻塞时间轮询实现 25ms/度 的平滑步进，到位后停止重复写入；前端滑块增加 50ms 节流与松手同步。<br>
+        <strong>3. 垂直轴限位保护：</strong>前后端同步限制 Tilt 角度在 <code>30° ~ 150°</code>，避免撞击底座。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>四、制作与组装实物记录</h2>
+      <div class="photo-grid">
+        <figure class="photo-item">
+          <img src="images/midterm_1.jpg" alt="代码烧录与联调">
+          <figcaption class="caption">双人协作编写与烧录云台控制代码</figcaption>
+        </figure>
+        <figure class="photo-item">
+          <img src="images/midterm_2.jpg" alt="ESP32与舵机接线">
+          <figcaption class="caption">ESP32-S2 主控板与双舵机接线调试</figcaption>
+        </figure>
+        <figure class="photo-item">
+          <img src="images/midterm_3.jpg" alt="云台结构组装">
+          <figcaption class="caption">双轴舵机与 3D 打印底座装配固定</figcaption>
+        </figure>
+        <figure class="photo-item">
+          <img src="images/midterm_4.jpg" alt="双轴云台合体实物">
+          <figcaption class="caption">双轴云台与 3D 打印底座合体实物</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>五、代码与原始日志</h2>
+      <ul>
+        <li>完整控制源码：<a href="pan_tilt_esp32s2/pan_tilt_esp32s2.ino">pan_tilt_esp32s2/pan_tilt_esp32s2.ino</a></li>
+        <li>早期单页日志：<a href="pan_tilt_esp32s2/log.html">pan_tilt_esp32s2/log.html</a></li>
+      </ul>
+    </section>
+
+    <div class="footer"><a href="works.html">← 上一篇：平时实践</a> &nbsp;|&nbsp; <a href="final.html">下一篇：期末项目 →</a></div>
+  </main>
+</body>
+</html>

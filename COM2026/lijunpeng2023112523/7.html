@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7：嵌入式计算 | 从代码到实物 · HTMLLog</title>
+  <meta name="description" content="“从代码到实物：造你所想”课程个人日志：7：嵌入式计算。">
+  <meta name="author" content="李俊鹏">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header site-header--compact">
+  <div class="container header-inner">
+    <h1 class="site-title">
+      <a href="index.html"><span class="site-title-main">“从代码到实物：造你所想”</span><span class="site-title-sub">课程个人日志网站（HTMLLog）</span></a>
+    </h1>
+    <span class="author-chip">李俊鹏 · 2023112523</span>
+  </div>
+</header>
+  <main class="page-main">
+    <div class="container">
+      <nav class="pager" aria-label="日志翻页">
+        <a class="pager-home" href="index.html">← 返回首页</a>
+        <div class="pager-links">
+          <a href="6.html">上一条：6：电子焊接</a> <a href="8.html">下一条：8：中期创客项目</a>
+        </div>
+      </nav>
+      <section class="card log-card">
+        <h2>7：嵌入式计算</h2>
+        <ul class="field-list">
+        <li><span class="field-label">日期：</span><span class="field-value"></span></li>
+        <li><span class="field-label">要点：</span><span class="field-value">单片机最小系统、GPIO、中断与通信接口（UART/I2C/SPI）。</span></li>
+        <li><span class="field-label">开发板：</span><span class="field-value">LOLIN S2 Mini（ESP32-S2）</span></li>
+        <li><span class="field-label">实验记录：</span><span class="field-value">点灯、读取传感器数据。</span></li>
+        <li><span class="field-label">遇到的问题与解决：</span><span class="field-value"></span></li>
+        <li><span class="field-label">心得：</span><span class="field-value"></span></li>
+        </ul>
+
+      </section>
+        <div class="embedded-lab">
+<section class="card lab-hero" aria-labelledby="lab-title">
+        <p class="eyebrow">Embedded Computing · Lab Notes</p>
+        <h2 id="lab-title">嵌入式计算机实验代码</h2>
+        <p class="lab-lead">本页整理自“实验代码及结果”文件夹中的 8 份实验报告，集中展示 Arduino C++ 代码与实验结果。代码与结果均按原报告整理，点击结果图片可查看原图。</p>
+        <div class="lab-meta">
+          <div class="lab-meta-item"><span>开发板</span><strong>LOLIN S2 Mini（ESP32-S2）</strong></div>
+          <div class="lab-meta-item"><span>开发环境</span><strong>Arduino IDE</strong></div>
+          <div class="lab-meta-item"><span>实验数量</span><strong>8 个（实验一 — 实验八）</strong></div>
+          <div class="lab-meta-item"><span>整理日期</span><strong>2026-12-17</strong></div>
+        </div>
+        <p class="lab-privacy">说明：为保护隐私，实验六、实验八代码中的 WiFi 名称与密码已替换为占位符；复现时请改为自己的网络信息。</p>
+      </section>
+      
+<div class="lab-layout">
+        <aside class="card lab-sidebar" id="experiment-toc" aria-label="实验目录">
+          <h2>实验目录</h2>
+          <nav>
+          <a href="#exp1">实验一 · 串口输出 Hello World</a>
+          <a href="#exp2">实验二 · 数字输出：LED 闪烁</a>
+          <a href="#exp3">实验三 · 数字输入：按键检测</a>
+          <a href="#exp4">实验四 · PWM 呼吸灯（LEDC）</a>
+          <a href="#exp5">实验五 · 光敏电阻光照检测</a>
+          <a href="#exp6">实验六 · WiFi 网页控制 LED</a>
+          <a href="#exp7">实验七 · 舵机往返扫描（ESP32Servo）</a><a href="#exp8">实验八 · WiFi 网页控制舵机</a></nav>
+          <div class="sidebar-note">
+            <p>实验七、实验八的报告以代码为主，未附结果截图。</p>
+            <p><a href="index.html">← 返回日志目录</a></p>
+          </div>
+        </aside>
+        <div class="lab-content">
+      <article class="card lab-entry" id="exp1" aria-labelledby="exp1-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验一</span>
+          <h3 id="exp1-title">串口输出 Hello World</h3>
+        </div>
+        <p class="lab-desc">通过 <code>Serial.begin(115200)</code> 打开串口，并在 <code>loop()</code> 中每 500 ms 发送一次 <code>helloworld!</code>，用于验证开发板与电脑之间的串口通信。</p>
+        <div class="tag-row">
+          <span class="tag">UART 串口</span>
+          <span class="tag">115200 bps</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 17 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp1">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp1" class="language-cpp"><span style="color: #959077">/*use lolin32 lite</span>
+<span style="color: #959077"> * by bloomlj,2022.9.9</span>
+<span style="color: #959077"> * 打开串口查看器，你能看到从esp32发给你的文本问候。</span>
+<span style="color: #959077">*/</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// put your setup code here, to run once:</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//打开串口，设置波特率115200</span>
+<span style="color: #F8F8F2">  Serial.begin(</span><span style="color: #AE81FF">115200</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// put your main code here, to run repeatedly:</span>
+
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"helloworld!"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  delay(</span><span style="color: #AE81FF">500</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">1 张结果图</span>
+        </div>
+        <div class="result-grid result-grid--single">
+        <figure>
+          <a href="assets/exp1-serial.png" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp1-serial.png" width="310" height="276" loading="lazy" decoding="async" alt="串口监视器中连续输出 helloworld! 的截图">
+          </a>
+          <figcaption>打开串口监视器，可以看到开发板每隔 500 ms 输出的 helloworld!。</figcaption>
+        </figure>
+        </div>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article>
+
+      <article class="card lab-entry" id="exp2" aria-labelledby="exp2-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验二</span>
+          <h3 id="exp2-title">数字输出：LED 闪烁</h3>
+        </div>
+        <p class="lab-desc">将 GPIO 40 配置为输出，在 <code>loop()</code> 中交替写入高、低电平并各延时 100 ms，驱动面包板上的 LED 闪烁。</p>
+        <div class="tag-row">
+          <span class="tag">GPIO 输出</span>
+          <span class="tag">digitalWrite</span>
+          <span class="tag">LED</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 23 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp2">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp2" class="language-cpp"><span style="color: #959077">/*esp32 led blink</span>
+<span style="color: #959077"> * 本例用来演示digitalWrite，也就是数字输出的使用方法。esp32中的数字输出与arduino uno是类似的。</span>
+<span style="color: #959077"> * 函数使用方法：https://www.arduino.cc/reference/en/language/functions/digital-io/digitalwrite/</span>
+<span style="color: #959077"> * 使用开发板：ESP32C3，https://wiki.luatos.com/chips/esp32c3/board.html</span>
+<span style="color: #959077"> * 内置led使用的IO口编号为22。</span>
+<span style="color: #959077"> * 下载这一程序到开发板上，你将看到D4 LED开始闪动，亮灭间隔0.1秒。</span>
+<span style="color: #959077"> * by bloomlj,2022.9.9</span>
+<span style="color: #959077"> * update by bloomlj,2024.3.24</span>
+<span style="color: #959077">*/</span>
+<span style="color: #959077">#define LEDPIN 40</span>
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// put your setup code here, to run once:</span>
+<span style="color: #F8F8F2">  pinMode(LEDPIN,OUTPUT);</span>
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// put your main code here, to run repeatedly:</span>
+<span style="color: #F8F8F2">  digitalWrite(LEDPIN,HIGH);</span>
+<span style="color: #F8F8F2">  delay(</span><span style="color: #AE81FF">100</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2"> digitalWrite(LEDPIN,LOW);</span>
+<span style="color: #F8F8F2">  delay(</span><span style="color: #AE81FF">100</span><span style="color: #F8F8F2">);</span>
+
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">2 张结果图</span>
+        </div>
+        <div class="result-grid result-grid--two">
+        <figure>
+          <a href="assets/exp2-led-1.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp2-led-1.jpg" width="1264" height="948" loading="lazy" decoding="async" alt="开发板、面包板与 LED 的接线照片">
+          </a>
+          <figcaption>面包板上的 LED 闪烁实验电路。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp2-led-2.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp2-led-2.jpg" width="1264" height="948" loading="lazy" decoding="async" alt="面包板上的 LED 点亮照片">
+          </a>
+          <figcaption>LED 点亮状态。</figcaption>
+        </figure>
+        </div>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article>
+
+      <article class="card lab-entry" id="exp3" aria-labelledby="exp3-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验三</span>
+          <h3 id="exp3-title">数字输入：按键检测</h3>
+        </div>
+        <p class="lab-desc">将 GPIO 40 配置为输入，在 <code>loop()</code> 中用 <code>digitalRead()</code> 读取按键电平，并通过串口输出；按键按下与松开时，读数在 0 与 1 之间变化。</p>
+        <div class="tag-row">
+          <span class="tag">GPIO 输入</span>
+          <span class="tag">digitalRead</span>
+          <span class="tag">串口输出</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 41 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp3">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp3" class="language-cpp"><span style="color: #959077">/*esp32 数字输入</span>
+<span style="color: #959077"> * 本例用来演示digitalRead()，也就是数字读的使用方法。esp32中的数字读与arduino uno是类似的。</span>
+<span style="color: #959077"> * 数字读，也叫数字输入，数字采样。用来检测一个电路中，某一个点相对于地的电平高低。</span>
+<span style="color: #959077"> * 使用ESP32C3开发板，也适合ESP32S3、ESP32S2、ESP32等。</span>
+<span style="color: #959077"> * 电路连接方式是使用一个自恢复按键开关（pushbutton)和一个3.3K电阻（其它阻值也可以，建议1K以上）串联形成一个电路。电路的一端接入GND，也就是0V。另一端接入VCC，ESP开发板上是3.3V。</span>
+<span style="color: #959077"> * 然后从开关和电阻连接的点，引出一个导线，接入端口2（其它端口也可以）。</span>
+<span style="color: #959077"> * GND ------- button ------ 电阻 ------- 3.3V</span>
+<span style="color: #959077"> *                      |</span>
+<span style="color: #959077"> *                      |</span>
+<span style="color: #959077"> *                   GPIO 2</span>
+<span style="color: #959077"> *</span>
+<span style="color: #959077"> * 效果：打开串口查看器，观察数据。默认显示0或者1（如上图连接，就是1，如果互换GND和3.3V，就是0），按下按钮，数字变为0。</span>
+<span style="color: #959077"> * 1代表检测到电路此处电平为高电平，0代表检测到此处为低电平。</span>
+<span style="color: #959077"> *</span>
+<span style="color: #959077"> * by bloomlj ， codes2things team ,2022.9.9</span>
+<span style="color: #959077">*/</span>
+
+<span style="color: #959077">//定义一个测量用的端口</span>
+<span style="color: #959077">#define BUTTONPIN 40</span>
+
+<span style="color: #959077">//初始化一个全局变量，用来存储按钮的状态。</span>
+<span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> in;</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// put your setup code here, to run once:</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//设置端口为输入。</span>
+<span style="color: #F8F8F2">  pinMode(BUTTONPIN,INPUT);</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//以9600波特率，打开串口</span>
+<span style="color: #F8F8F2">  Serial.begin(</span><span style="color: #AE81FF">9600</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// put your main code here, to run repeatedly:</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//数字读设置好的端口，存到in。</span>
+<span style="color: #F8F8F2">  in </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> digitalRead(BUTTONPIN);</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//串口输出in（也就是发送给电脑），这样在电脑上的Arduino IDE上可以看到in的结果了。</span>
+<span style="color: #F8F8F2">  Serial.println(in);</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//延迟以下，等待硬件执行</span>
+<span style="color: #F8F8F2">  delay(</span><span style="color: #AE81FF">100</span><span style="color: #F8F8F2">);</span>
+
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">2 张结果图</span>
+        </div>
+        <div class="result-grid result-grid--two">
+        <figure>
+          <a href="assets/exp3-plotter.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp3-plotter.jpg" width="1264" height="948" loading="lazy" decoding="async" alt="串口绘图器显示高低电平波形，背景串口监视器输出 0">
+          </a>
+          <figcaption>串口绘图器中的电平波形与串口监视器读数。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp3-serial.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp3-serial.jpg" width="1264" height="948" loading="lazy" decoding="async" alt="串口监视器输出多行 0 和 1 的截图">
+          </a>
+          <figcaption>按键操作时串口监视器输出的 0/1 序列。</figcaption>
+        </figure>
+        </div>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article>
+
+      <article class="card lab-entry" id="exp4" aria-labelledby="exp4-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验四</span>
+          <h3 id="exp4-title">PWM 呼吸灯（LEDC）</h3>
+        </div>
+        <p class="lab-desc">使用 LEDC 通道 0 输出 5 kHz、10 位分辨率的 PWM，在 <code>loop()</code> 中让占空比在 0–1023 之间逐步增减，实现 LED 由暗到亮、再由亮到暗的呼吸效果。</p>
+        <div class="tag-row">
+          <span class="tag">PWM</span>
+          <span class="tag">LEDC</span>
+          <span class="tag">5 kHz</span>
+          <span class="tag">10 位</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 25 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp4">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp4" class="language-cpp"><span style="color: #959077">/* ESP32-S2 呼吸灯 PWM(LEDC)</span>
+<span style="color: #959077"> * 输出PWM模拟调光</span>
+<span style="color: #959077"> */</span>
+<span style="color: #959077">#define APIN 40</span>
+<span style="color: #959077">#define LEDC_CH 0    // 选用LEDC通道 0</span>
+<span style="color: #959077">#define PWM_FREQ 5000</span>
+<span style="color: #959077">#define PWM_BIT 10    // 10bit 范围 0~1023</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  ledcSetup(LEDC_CH, PWM_FREQ, PWM_BIT);</span>
+<span style="color: #F8F8F2">  ledcAttachPin(APIN, LEDC_CH);</span>
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 从暗到亮</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">for</span><span style="color: #F8F8F2"> (</span><span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> fadeValue </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">; fadeValue </span><span style="color: #FF4689">&lt;=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">1023</span><span style="color: #F8F8F2">; fadeValue </span><span style="color: #FF4689">+=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">10</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">    ledcWrite(LEDC_CH, fadeValue);</span>
+<span style="color: #F8F8F2">    delay(</span><span style="color: #AE81FF">20</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 从亮到暗</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">for</span><span style="color: #F8F8F2"> (</span><span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> fadeValue </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">1023</span><span style="color: #F8F8F2">; fadeValue </span><span style="color: #FF4689">&gt;=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">; fadeValue </span><span style="color: #FF4689">-=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">10</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">    ledcWrite(LEDC_CH, fadeValue);</span>
+<span style="color: #F8F8F2">    delay(</span><span style="color: #AE81FF">20</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">4 张结果图</span>
+        </div>
+        <div class="result-grid result-grid--four">
+        <figure>
+          <a href="assets/exp4-pwm-1.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp4-pwm-1.jpg" width="1267" height="1690" loading="lazy" decoding="async" alt="面包板上的蓝色 LED 亮度变化照片（1/4）">
+          </a>
+          <figcaption>PWM 调光过程中 LED 的亮度变化（1/4）。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp4-pwm-2.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp4-pwm-2.jpg" width="1267" height="1690" loading="lazy" decoding="async" alt="面包板上的蓝色 LED 亮度变化照片（2/4）">
+          </a>
+          <figcaption>PWM 调光过程中 LED 的亮度变化（2/4）。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp4-pwm-3.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp4-pwm-3.jpg" width="1267" height="1690" loading="lazy" decoding="async" alt="面包板上的蓝色 LED 亮度变化照片（3/4）">
+          </a>
+          <figcaption>PWM 调光过程中 LED 的亮度变化（3/4）。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp4-pwm-4.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp4-pwm-4.jpg" width="1267" height="1690" loading="lazy" decoding="async" alt="面包板上的蓝色 LED 亮度变化照片（4/4）">
+          </a>
+          <figcaption>PWM 调光过程中 LED 的亮度变化（4/4）。</figcaption>
+        </figure>
+        </div>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article>
+
+      <article class="card lab-entry" id="exp5" aria-labelledby="exp5-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验五</span>
+          <h3 id="exp5-title">光敏电阻光照检测</h3>
+        </div>
+        <p class="lab-desc">通过 GPIO 4 读取 GL5516 光敏电阻分压电路的 ADC 值，连续采样 16 次取平均，换算为电压并按阈值判断光照等级，再通过串口输出。</p>
+        <div class="tag-row">
+          <span class="tag">ADC</span>
+          <span class="tag">GL5516</span>
+          <span class="tag">GPIO 4</span>
+          <span class="tag">16 次平均</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 160 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp5">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp5" class="language-cpp"><span style="color: #959077">// ==================== 宏定义区域 ====================</span>
+<span style="color: #959077">// 定义光敏电阻连接的GPIO引脚编号为4</span>
+<span style="color: #959077">// LOLIN S2 Mini开发板上，GPIO4位于板子右侧，标记为"4"的引脚</span>
+<span style="color: #959077">// 该引脚对应ESP32-S2内部的ADC1通道3 (ADC1_CH3)</span>
+<span style="color: #959077">#define LDR_PIN 4</span>
+<span style="color: #959077">// 定义采样平均次数为16次</span>
+<span style="color: #959077">//  purpose: 对16次采样取平均，抑制随机噪声，提高数据稳定性</span>
+<span style="color: #959077">//  次数越多数据越平滑，但响应速度越慢；16次是精度与速度的折中</span>
+<span style="color: #959077">#define SAMPLES 16</span>
+<span style="color: #959077">// ==================== 全局变量区域 ====================</span>
+<span style="color: #959077">// 本程序未使用全局变量，所有变量均在函数内部定义</span>
+<span style="color: #959077">// ==================== 初始化函数 setup() ====================</span>
+<span style="color: #959077">// 该函数在电源启动或复位后只执行一次，用于硬件初始化配置</span>
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 1. 初始化串口通信，波特率设置为115200 bps</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  作用：建立开发板与电脑之间的数据传输通道</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  115200是常用的标准波特率，速度快且稳定性好</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  串口监视器必须设置为相同波特率才能正常显示</span>
+<span style="color: #F8F8F2">  Serial.begin(</span><span style="color: #AE81FF">115200</span><span style="color: #F8F8F2">);</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 2. 设置ADC衰减系数为11dB（最关键的配置）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  作用：扩展ADC输入电压量程至0-3.3V全范围</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  背景知识：ESP32-S2的ADC默认衰减为0dB，量程仅0-1.0V</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  你的分压电路输出电压范围是0-3.3V，若不设置11dB衰减，</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  当电压超过1V时，ADC读数会固定在4095（饱和），数据完全错误</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  可选衰减模式：</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    ADC_0db   -&gt; 0-1.0V  (默认，不适用)</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    ADC_2_5db -&gt; 0-1.5V  (不适用)</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    ADC_6db   -&gt; 0-2.2V  (强光下仍可能饱和)</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    ADC_11db  -&gt; 0-3.3V  (✓ 完美匹配你的电路)</span>
+<span style="color: #F8F8F2">  analogSetAttenuation(ADC_11db);</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 3. 设置ADC分辨率为12位</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  作用：将模拟电压转换为数字量的精度设置为12位二进制</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  12位分辨率 = 2^12 = 4096个等级，实际输出范围是0-4095</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  最小分辨电压 = 3.3V / 4095 ≈ 0.8mV</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  ESP32-S2还支持13位(0-8191)，但12位是速度与精度的最佳平衡</span>
+<span style="color: #F8F8F2">  analogReadResolution(</span><span style="color: #AE81FF">12</span><span style="color: #F8F8F2">);</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 4. 发送启动提示信息到串口监视器</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  作用：确认程序已正常运行，显示基本配置信息</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  \n 是换行符，让输出格式更清晰</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"================================"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"GL5516 光照传感器系统启动成功"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"硬件: LOLIN S2 Mini + GL5516"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"引脚: GPIO4 (ADC1_CH3)"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"量程: 0-3.3V (11dB衰减)"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"精度: 12位 (0-4095)"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"================================"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"输出格式: 原始值 | 电压(V) | 光照等级"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"--------------------------------"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">}</span>
+<span style="color: #959077">// ==================== 主循环函数 loop() ====================</span>
+<span style="color: #959077">// 该函数在setup()执行完毕后无限循环运行，实现持续测量</span>
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// -------------------- 步骤1：多次采样取平均 --------------------</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 定义长整型变量sum，用于累加16次采样值</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 使用long类型而非int，防止16个4095相加后溢出（最大65535）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">long</span><span style="color: #F8F8F2"> sum </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">;</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// for循环：重复执行16次采样</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  i从0开始，每次循环+1，直到i=15（共16次）后退出</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">for</span><span style="color: #F8F8F2"> (</span><span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> i </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">; i </span><span style="color: #FF4689">&lt;</span><span style="color: #F8F8F2"> SAMPLES; i</span><span style="color: #FF4689">++</span><span style="color: #F8F8F2">) {</span>
+
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 读取GPIO4的模拟电压值，转换为数字量（0-4095）</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  内部过程：ESP32-S2的ADC模块对输入电压进行采样和量化</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  返回结果：int类型整数，范围0（0V）到4095（约3.3V）</span>
+<span style="color: #F8F8F2">    </span><span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> rawValue </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> analogRead(LDR_PIN);</span>
+
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 将本次采样值累加到总和sum中</span>
+<span style="color: #F8F8F2">    sum </span><span style="color: #FF4689">+=</span><span style="color: #F8F8F2"> rawValue;  </span><span style="color: #959077">// 等价于 sum = sum + rawValue;</span>
+
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 延时100微秒，短暂间隔让ADC电路稳定</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  作用：避免连续采样过快导致内部电容充放电不充分</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  100微秒 = 0.1毫秒，对16次采样总耗时仅1.6ms，可忽略</span>
+<span style="color: #F8F8F2">    delayMicroseconds(</span><span style="color: #AE81FF">100</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 计算平均值：总和除以采样次数</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  原理：算术平均滤波，有效抑制随机噪声（如电磁干扰、电源纹波）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  结果：raw变量存储0-4095之间的稳定数值</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> raw </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> sum </span><span style="color: #FF4689">/</span><span style="color: #F8F8F2"> SAMPLES;</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// -------------------- 步骤2：电压值换算 --------------------</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 将ADC原始值转换为实际电压值（单位：伏特V）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  计算公式：电压 = (原始值 / 最大值) × 参考电压</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//        = (raw / 4095) × 3.3</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  示例：若raw=2048（中间值），则电压=1.65V</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  注意：4095.0中的.0强制浮点数运算，避免整数除法精度丢失</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">float</span><span style="color: #F8F8F2"> voltage </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> raw </span><span style="color: #FF4689">*</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">3.3</span><span style="color: #F8F8F2"> </span><span style="color: #FF4689">/</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">4095.0</span><span style="color: #F8F8F2">;</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// -------------------- 步骤3：光照等级判断 --------------------</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 定义字符串变量level，存储光照等级描述</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  String是Arduino的字符串类，支持动态长度和文本操作</span>
+<span style="color: #F8F8F2">  String level;</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 使用if-else if结构，根据原始值raw判断光照强度</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  阈值设定依据：GL5516 + 10kΩ分压电路的特性</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  电路原理回顾：</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    - 强光时：GL5516阻值小（约5kΩ），分压输出电压低，raw值小</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    - 黑暗时：GL5516阻值大（约1MΩ），分压输出电压高，raw值大</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (raw </span><span style="color: #FF4689">&gt;</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">4000</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 原始值接近最大值4095，说明电压接近3.3V</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  对应状态：GL5516阻值极大（&gt;200kΩ），环境极暗或被遮挡</span>
+<span style="color: #F8F8F2">    level </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"极暗/遮挡"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (raw </span><span style="color: #FF4689">&gt;</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">3000</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 电压约2.4V-3.3V，GL5516阻值较大（50kΩ-200kΩ）</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  对应状态：夜晚室内、封闭抽屉等昏暗环境</span>
+<span style="color: #F8F8F2">    level </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"昏暗"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (raw </span><span style="color: #FF4689">&gt;</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">2000</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 电压约1.6V-2.4V，GL5516阻值中等（15kΩ-50kΩ）</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  对应状态：普通室内照明、阴天室内等</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  对应状态：普通室内照明、阴天室内等</span>
+<span style="color: #F8F8F2">    level </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"室内光"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (raw </span><span style="color: #FF4689">&gt;</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">1000</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 电压约0.8V-1.6V，GL5516阻值较小（5kΩ-15kΩ）</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  对应状态：明亮的室内、靠近窗户等</span>
+<span style="color: #F8F8F2">    level </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"明亮"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> {</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// 原始值小于1000，电压低于0.8V，GL5516阻值很小（&lt;5kΩ）</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">//  对应状态：阳光直射、强光手电照射等</span>
+<span style="color: #F8F8F2">    level </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"强光"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">  }</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// -------------------- 步骤4：串口输出结果 --------------------</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 使用Serial.printf格式化输出，类似C语言的printf函数</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  格式说明符：</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    %4d  -&gt; 整数，占4个字符宽度，右对齐（如" 512"或"4095"）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    %.2f -&gt; 浮点数，保留2位小数（如"1.65"）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//    %s   -&gt; 字符串（光照等级描述）</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  \n   -&gt; 换行符，每次输出后换行，便于阅读</span>
+<span style="color: #F8F8F2">  Serial.printf(</span><span style="color: #E6DB74">"%4d | %.2fV | %s</span><span style="color: #AE81FF">\n</span><span style="color: #E6DB74">"</span><span style="color: #F8F8F2">, raw, voltage, level.c_str());</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 注意：level是String类型，printf需要.c_str()转换为C风格字符串</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// -------------------- 步骤5：延时等待 --------------------</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 延时800毫秒（0.8秒）后进行下一次测量</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  作用：控制采样频率，避免串口输出刷屏，便于人工观察</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  800ms意味着每秒约1.25次更新，既实时又易读</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">//  如需更快响应，可减小此值；如需更省电，可增大到1000ms以上</span>
+<span style="color: #F8F8F2">  delay(</span><span style="color: #AE81FF">800</span><span style="color: #F8F8F2">);</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 循环结束，自动跳回loop()函数开头，重复执行上述步骤</span>
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">1 张结果图</span>
+        </div>
+        <div class="result-grid result-grid--single">
+        <figure>
+          <a href="assets/exp5-serial.png" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp5-serial.png" width="275" height="306" loading="lazy" decoding="async" alt="串口监视器输出 493 | 0.40V | 强光 等数据行">
+          </a>
+          <figcaption>串口监视器输出光照原始值、电压与光照等级（示例：强光）。</figcaption>
+        </figure>
+        </div>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article>
+
+      <article class="card lab-entry" id="exp6" aria-labelledby="exp6-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验六</span>
+          <h3 id="exp6-title">WiFi 网页控制 LED</h3>
+        </div>
+        <p class="lab-desc">开发板连接 WiFi 后启动 80 端口的 HTTP 服务器。在浏览器中访问开发板 IP，可通过页面上的两个链接分别控制 GPIO 15 上 LED 的开关。</p>
+        <div class="tag-row">
+          <span class="tag">WiFi</span>
+          <span class="tag">HTTP Server</span>
+          <span class="tag">GPIO 15</span>
+          <span class="tag tag--note">WiFi 凭据已脱敏</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 72 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp6">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp6" class="language-cpp"><span style="color: #959077">#include</span><span style="color: #F8F8F2"> </span><span style="color: #959077">&lt;Arduino.h&gt;</span>
+<span style="color: #959077">#include</span><span style="color: #F8F8F2"> </span><span style="color: #959077">&lt;WiFi.h&gt;</span>
+<span style="color: #66D9EF">const</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">char</span><span style="color: #F8F8F2"> </span><span style="color: #FF4689">*</span><span style="color: #F8F8F2">ssid </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"YOUR_WIFI_SSID"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #66D9EF">const</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">char</span><span style="color: #F8F8F2"> </span><span style="color: #FF4689">*</span><span style="color: #F8F8F2">password </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"YOUR_WIFI_PASSWORD"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">WiFiServer </span><span style="color: #A6E22E">server</span><span style="color: #F8F8F2">(</span><span style="color: #AE81FF">80</span><span style="color: #F8F8F2">);  </span><span style="color: #959077">// 修改这里：WiFiServer，不是NetworkServer</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  Serial.begin(</span><span style="color: #AE81FF">115200</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  pinMode(</span><span style="color: #AE81FF">15</span><span style="color: #F8F8F2">, OUTPUT);  </span><span style="color: #959077">// set the LED pin mode</span>
+<span style="color: #F8F8F2">  delay(</span><span style="color: #AE81FF">10</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// We start by connecting to a WiFi network</span>
+<span style="color: #F8F8F2">  Serial.println();</span>
+<span style="color: #F8F8F2">  Serial.println();</span>
+<span style="color: #F8F8F2">  Serial.print(</span><span style="color: #E6DB74">"Connecting to "</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(ssid);</span>
+<span style="color: #F8F8F2">  WiFi.begin(ssid, password);</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">while</span><span style="color: #F8F8F2"> (WiFi.status() </span><span style="color: #FF4689">!=</span><span style="color: #F8F8F2"> WL_CONNECTED) {</span>
+<span style="color: #F8F8F2">    delay(</span><span style="color: #AE81FF">500</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    Serial.print(</span><span style="color: #E6DB74">"."</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">""</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"WiFi connected."</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"IP address: "</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(WiFi.localIP());</span>
+<span style="color: #F8F8F2">  server.begin();</span>
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  WiFiClient client </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> server.accept();  </span><span style="color: #959077">// 修改这里：WiFiClient，不是NetworkClient</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (client) {                      </span><span style="color: #959077">// if you get a client,</span>
+<span style="color: #F8F8F2">    Serial.println(</span><span style="color: #E6DB74">"New Client."</span><span style="color: #F8F8F2">);  </span><span style="color: #959077">// print a message out the serial port</span>
+<span style="color: #F8F8F2">    String currentLine </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">""</span><span style="color: #F8F8F2">;        </span><span style="color: #959077">// make a String to hold incoming data from the client</span>
+<span style="color: #F8F8F2">    </span><span style="color: #66D9EF">while</span><span style="color: #F8F8F2"> (client.connected()) {    </span><span style="color: #959077">// loop while the client's connected</span>
+<span style="color: #F8F8F2">      </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (client.available()) {     </span><span style="color: #959077">// if there's bytes to read from the client,</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">char</span><span style="color: #F8F8F2"> c </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> client.read();     </span><span style="color: #959077">// read a byte, then</span>
+<span style="color: #F8F8F2">        Serial.write(c);            </span><span style="color: #959077">// print it out the serial monitor</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (c </span><span style="color: #FF4689">==</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">'\n'</span><span style="color: #F8F8F2">) {            </span><span style="color: #959077">// if the byte is a newline character</span>
+<span style="color: #F8F8F2">          </span><span style="color: #959077">// if the current line is blank, you got two newline characters in a row.</span>
+<span style="color: #F8F8F2">          </span><span style="color: #959077">// that's the end of the client HTTP request, so send a response:</span>
+<span style="color: #F8F8F2">          </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.length() </span><span style="color: #FF4689">==</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// HTTP headers always start with a response code (e.g. HTTP/1.1 200 OK)</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// and a content-type so the client knows what's coming, then a blank line:</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"HTTP/1.1 200 OK"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"Content-type:text/html"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println();</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// the content of the HTTP response follows the header:</span>
+<span style="color: #F8F8F2">            client.print(</span><span style="color: #E6DB74">"Click &lt;a href= "</span><span style="color: #FF4689">/</span><span style="color: #F8F8F2">H</span><span style="color: #ED007E; background-color: #1E0010">\</span><span style="color: #E6DB74">"&gt;here&lt;/a &gt; to turn the LED on pin 15 on.&lt;br&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.print(</span><span style="color: #E6DB74">"Click &lt;a href=</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">/L</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">&gt;here&lt;/a &gt; to turn the LED on pin 15 off.&lt;br&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// The HTTP response ends with another blank line:</span>
+<span style="color: #F8F8F2">            client.println();</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// break out of the while loop:</span>
+<span style="color: #F8F8F2">            </span><span style="color: #66D9EF">break</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">          } </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> {  </span><span style="color: #959077">// if you got a newline, then clear currentLine:</span>
+<span style="color: #F8F8F2">            currentLine </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">""</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">          }</span>
+<span style="color: #F8F8F2">        } </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (c </span><span style="color: #FF4689">!=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">'\r'</span><span style="color: #F8F8F2">) {  </span><span style="color: #959077">// if you got anything else but a carriage return character,</span>
+<span style="color: #F8F8F2">          currentLine </span><span style="color: #FF4689">+=</span><span style="color: #F8F8F2"> c;      </span><span style="color: #959077">// add it to the end of the currentLine</span>
+<span style="color: #F8F8F2">        }</span>
+<span style="color: #F8F8F2">        </span><span style="color: #959077">// Check to see if the client request was "GET /H" or "GET /L":</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.endsWith(</span><span style="color: #E6DB74">"GET /H"</span><span style="color: #F8F8F2">)) {</span>
+<span style="color: #F8F8F2">          digitalWrite(</span><span style="color: #AE81FF">15</span><span style="color: #F8F8F2">, HIGH);  </span><span style="color: #959077">// GET /H turns the LED on</span>
+<span style="color: #F8F8F2">        }</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.endsWith(</span><span style="color: #E6DB74">"GET /L"</span><span style="color: #F8F8F2">)) {</span>
+<span style="color: #F8F8F2">          digitalWrite(</span><span style="color: #AE81FF">15</span><span style="color: #F8F8F2">, LOW);   </span><span style="color: #959077">// GET /L turns the LED off</span>
+<span style="color: #F8F8F2">        }</span>
+<span style="color: #F8F8F2">      }</span>
+<span style="color: #F8F8F2">    }</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// close the connection:</span>
+<span style="color: #F8F8F2">    client.stop();</span>
+<span style="color: #F8F8F2">    Serial.println(</span><span style="color: #E6DB74">"Client Disconnected."</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">3 张结果图</span>
+        </div>
+        <div class="result-grid result-grid--web">
+        <figure class="result-wide">
+          <a href="assets/exp6-web.png" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp6-web.png" width="606" height="152" loading="lazy" decoding="async" alt="浏览器页面显示两个控制 LED 开关的链接，地址栏为 192.168.57.27/L">
+          </a>
+          <figcaption>浏览器访问开发板 IP 后显示的 LED 控制页面。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp6-board-1.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp6-board-1.jpg" width="687" height="916" loading="lazy" decoding="async" alt="紫色开发板插着 USB 线，蓝色指示灯亮起">
+          </a>
+          <figcaption>LOLIN S2 Mini 开发板上电运行。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/exp6-board-2.jpg" target="_blank" rel="noopener" title="点击查看原图">
+            <img src="assets/exp6-board-2.jpg" width="693" height="924" loading="lazy" decoding="async" alt="紫色 LOLIN S2 Mini 开发板正面近照">
+          </a>
+          <figcaption>开发板近照。</figcaption>
+        </figure>
+        </div>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article>
+        <article class="card lab-entry" id="exp7" aria-labelledby="exp7-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验七</span>
+          <h3 id="exp7-title">舵机往返扫描（ESP32Servo）</h3>
+        </div>
+        <p class="lab-desc">使用 <code>ESP32Servo</code> 库驱动 SG90 舵机：分配 4 个 PWM 定时器，设置 50 Hz 和 500–2500 μs 脉宽；上电先转到 90°，然后在 <code>loop()</code> 中让舵机在 0°–180° 之间往返扫描。</p>
+        <div class="tag-row">
+          <span class="tag">ESP32Servo</span>
+          <span class="tag">SG90 舵机</span>
+          <span class="tag">PWM</span>
+          <span class="tag">GPIO 5</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 40 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp7">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp7" class="language-cpp"><span style="color: #959077">#include</span><span style="color: #F8F8F2"> </span><span style="color: #959077">&lt;ESP32Servo.h&gt;</span>
+
+<span style="color: #F8F8F2">Servo myservo;  </span><span style="color: #959077">// create servo object to control a servo</span>
+<span style="color: #959077">// 16 servo objects can be created on the ESP32</span>
+
+<span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> pos </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">;    </span><span style="color: #959077">// variable to store the servo position</span>
+<span style="color: #959077">// Recommended PWM GPIO pins on the ESP32 include 2,4,12-19,21-23,25-27,32-33</span>
+<span style="color: #959077">// Possible PWM GPIO pins on the ESP32-S2: 0(used by on-board button),1-17,18(used by on-board LED),19-21,26,33-42</span>
+<span style="color: #959077">// Possible PWM GPIO pins on the ESP32-S3: 0(used by on-board button),1-21,35-45,47,48(used by on-board LED)</span>
+<span style="color: #959077">// Possible PWM GPIO pins on the ESP32-C3: 0(used by on-board button),1-7,8(used by on-board LED),9-10,18-21</span>
+<span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> servoPin </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">5</span><span style="color: #F8F8F2">;</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// Allow allocation of all timers</span>
+<span style="color: #F8F8F2">    ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">1</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">2</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">3</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    myservo.setPeriodHertz(</span><span style="color: #AE81FF">50</span><span style="color: #F8F8F2">);    </span><span style="color: #959077">// standard 50 hz servo</span>
+<span style="color: #F8F8F2">    myservo.attach(servoPin, </span><span style="color: #AE81FF">500</span><span style="color: #F8F8F2">, </span><span style="color: #AE81FF">2500</span><span style="color: #F8F8F2">); </span><span style="color: #959077">// attaches the servo on pin 18 to the servo object</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// using default min/max of 1000us and 2000us</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// different servos may require different min/max settings</span>
+<span style="color: #F8F8F2">    </span><span style="color: #959077">// for an accurate 0 to 180 sweep</span>
+
+<span style="color: #F8F8F2">  myservo.write(</span><span style="color: #AE81FF">90</span><span style="color: #F8F8F2">);    </span><span style="color: #959077">// tell servo to go to 90°</span>
+
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+
+<span style="color: #F8F8F2">    </span><span style="color: #66D9EF">for</span><span style="color: #F8F8F2"> (pos </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">; pos </span><span style="color: #FF4689">&lt;=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">180</span><span style="color: #F8F8F2">; pos </span><span style="color: #FF4689">+=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">1</span><span style="color: #F8F8F2">) { </span><span style="color: #959077">// goes from 0 degrees to 180 degrees</span>
+<span style="color: #F8F8F2">        </span><span style="color: #959077">// in steps of 1 degree</span>
+<span style="color: #F8F8F2">        myservo.write(pos);    </span><span style="color: #959077">// tell servo to go to position in variable 'pos'</span>
+<span style="color: #F8F8F2">        delay(</span><span style="color: #AE81FF">15</span><span style="color: #F8F8F2">);             </span><span style="color: #959077">// waits 15ms for the servo to reach the position</span>
+<span style="color: #F8F8F2">    }</span>
+<span style="color: #F8F8F2">    </span><span style="color: #66D9EF">for</span><span style="color: #F8F8F2"> (pos </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">180</span><span style="color: #F8F8F2">; pos </span><span style="color: #FF4689">&gt;=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">; pos </span><span style="color: #FF4689">-=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">1</span><span style="color: #F8F8F2">) { </span><span style="color: #959077">// goes from 180 degrees to 0 degrees</span>
+<span style="color: #F8F8F2">        myservo.write(pos);    </span><span style="color: #959077">// tell servo to go to position in variable 'pos'</span>
+<span style="color: #F8F8F2">        delay(</span><span style="color: #AE81FF">15</span><span style="color: #F8F8F2">);             </span><span style="color: #959077">// waits 15ms for the servo to reach the position</span>
+<span style="color: #F8F8F2">    }</span>
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">报告未附结果图</span>
+        </div>
+        <p class="lab-result-note">报告未附结果截图；程序运行时，舵机先转到 90°，随后在 0° 到 180° 之间自动往返扫描。</p>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article><article class="card lab-entry" id="exp8" aria-labelledby="exp8-title">
+        <div class="lab-entry-head">
+          <span class="lab-index">实验八</span>
+          <h3 id="exp8-title">WiFi 网页控制舵机</h3>
+        </div>
+        <p class="lab-desc">在实验七的基础上加入 WiFi 与 HTTP 服务器：网页提供 0°、90°、180° 三个按钮，通过 <code>GET /0</code>、<code>GET /90</code>、<code>GET /180</code> 改变舵机角度。</p>
+        <div class="tag-row">
+          <span class="tag">WiFi</span>
+          <span class="tag">HTTP Server</span>
+          <span class="tag">ESP32Servo</span>
+          <span class="tag">SG90 舵机</span>
+          <span class="tag tag--note">WiFi 凭据已脱敏</span>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验代码</h4>
+        </div>
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span class="code-lang">Arduino C++ · 87 行</span>
+            <button class="copy-btn" type="button" data-copy="code-exp8">复制代码</button>
+          </div>
+          <pre tabindex="0"><code id="code-exp8" class="language-cpp"><span style="color: #959077">#include</span><span style="color: #F8F8F2"> </span><span style="color: #959077">&lt;ESP32Servo.h&gt;</span>
+<span style="color: #959077">#include</span><span style="color: #F8F8F2"> </span><span style="color: #959077">&lt;WiFi.h&gt;</span>
+
+<span style="color: #959077">// WiFi配置</span>
+<span style="color: #66D9EF">const</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">char</span><span style="color: #F8F8F2"> </span><span style="color: #FF4689">*</span><span style="color: #F8F8F2">ssid </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"YOUR_WIFI_SSID"</span><span style="color: #F8F8F2">;</span>
+<span style="color: #66D9EF">const</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">char</span><span style="color: #F8F8F2"> </span><span style="color: #FF4689">*</span><span style="color: #F8F8F2">password </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">"YOUR_WIFI_PASSWORD"</span><span style="color: #F8F8F2">;</span>
+
+<span style="color: #F8F8F2">WiFiServer </span><span style="color: #A6E22E">server</span><span style="color: #F8F8F2">(</span><span style="color: #AE81FF">80</span><span style="color: #F8F8F2">);   </span><span style="color: #959077">// 创建web服务器</span>
+<span style="color: #F8F8F2">Servo myservo;           </span><span style="color: #959077">// 创建舵机对象</span>
+<span style="color: #66D9EF">int</span><span style="color: #F8F8F2"> servoPin </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">5</span><span style="color: #F8F8F2">;        </span><span style="color: #959077">// 舵机信号引脚</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">setup</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  Serial.begin(</span><span style="color: #AE81FF">115200</span><span style="color: #F8F8F2">);</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// 分配PWM定时器，ESP32Servo库必需</span>
+<span style="color: #F8F8F2">  ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">1</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">2</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  ESP32PWM</span><span style="color: #FF4689">::</span><span style="color: #F8F8F2">allocateTimer(</span><span style="color: #AE81FF">3</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  myservo.setPeriodHertz(</span><span style="color: #AE81FF">50</span><span style="color: #F8F8F2">);           </span><span style="color: #959077">// 舵机标准50Hz</span>
+<span style="color: #F8F8F2">  myservo.attach(servoPin, </span><span style="color: #AE81FF">500</span><span style="color: #F8F8F2">, </span><span style="color: #AE81FF">2500</span><span style="color: #F8F8F2">);  </span><span style="color: #959077">// 绑定引脚，脉冲范围500~2500us</span>
+<span style="color: #F8F8F2">  myservo.write(</span><span style="color: #AE81FF">90</span><span style="color: #F8F8F2">);                    </span><span style="color: #959077">// 上电默认舵机90度</span>
+
+<span style="color: #F8F8F2">  </span><span style="color: #959077">// WiFi连接</span>
+<span style="color: #F8F8F2">  Serial.println();</span>
+<span style="color: #F8F8F2">  Serial.print(</span><span style="color: #E6DB74">"Connecting to "</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(ssid);</span>
+<span style="color: #F8F8F2">  WiFi.begin(ssid, password);</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">while</span><span style="color: #F8F8F2"> (WiFi.status() </span><span style="color: #FF4689">!=</span><span style="color: #F8F8F2"> WL_CONNECTED) {</span>
+<span style="color: #F8F8F2">    delay(</span><span style="color: #AE81FF">500</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    Serial.print(</span><span style="color: #E6DB74">"."</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">  Serial.println(</span><span style="color: #E6DB74">"</span><span style="color: #AE81FF">\n</span><span style="color: #E6DB74">WiFi connected!"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.print(</span><span style="color: #E6DB74">"ESP32 IP Address: "</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  Serial.println(WiFi.localIP());</span>
+<span style="color: #F8F8F2">  server.begin();</span>
+<span style="color: #F8F8F2">}</span>
+
+<span style="color: #66D9EF">void</span><span style="color: #F8F8F2"> </span><span style="color: #A6E22E">loop</span><span style="color: #F8F8F2">() {</span>
+<span style="color: #F8F8F2">  WiFiClient client </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> server.accept();</span>
+<span style="color: #F8F8F2">  </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (client) {</span>
+<span style="color: #F8F8F2">    Serial.println(</span><span style="color: #E6DB74">"New Client"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">    String currentLine </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">""</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">    </span><span style="color: #66D9EF">while</span><span style="color: #F8F8F2"> (client.connected()) {</span>
+<span style="color: #F8F8F2">      </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (client.available()) {</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">char</span><span style="color: #F8F8F2"> c </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> client.read();</span>
+<span style="color: #F8F8F2">        Serial.write(c);</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (c </span><span style="color: #FF4689">==</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">'\n'</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">          </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.length() </span><span style="color: #FF4689">==</span><span style="color: #F8F8F2"> </span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// HTTP响应头</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"HTTP/1.1 200 OK"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"Content-type:text/html;charset=utf-8"</span><span style="color: #F8F8F2">); </span><span style="color: #959077">// 也在这里加上编码声明</span>
+<span style="color: #F8F8F2">            client.println();</span>
+<span style="color: #F8F8F2">            </span><span style="color: #959077">// 网页内容</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;html&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;head&gt;&lt;meta charset=</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">UTF-8</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">&gt;&lt;title&gt;WiFi舵机控制&lt;/title&gt;&lt;/head&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;body style='font-size:24px'&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;h2&gt;ESP32 Web 舵机控制器&lt;/h2&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;a href=</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">/0</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">&gt;&lt;button style='padding:10px 20px;font-size:20px'&gt;转到0度&lt;/button&gt;&lt;/a&gt; &amp;nbsp;&amp;nbsp;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;a href=</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">/90</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">&gt;&lt;button style='padding:10px 20px;font-size:20px'&gt;转到90度&lt;/button&gt;&lt;/a&gt; &amp;nbsp;&amp;nbsp;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;a href=</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">/180</span><span style="color: #AE81FF">\"</span><span style="color: #E6DB74">&gt;&lt;button style='padding:10px 20px;font-size:20px'&gt;转到180度&lt;/button&gt;&lt;/a&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println(</span><span style="color: #E6DB74">"&lt;/body&gt;&lt;/html&gt;"</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">            client.println();</span>
+<span style="color: #F8F8F2">            </span><span style="color: #66D9EF">break</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">          } </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> {</span>
+<span style="color: #F8F8F2">            currentLine </span><span style="color: #FF4689">=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">""</span><span style="color: #F8F8F2">;</span>
+<span style="color: #F8F8F2">          }</span>
+<span style="color: #F8F8F2">        } </span><span style="color: #66D9EF">else</span><span style="color: #F8F8F2"> </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (c </span><span style="color: #FF4689">!=</span><span style="color: #F8F8F2"> </span><span style="color: #E6DB74">'\r'</span><span style="color: #F8F8F2">) {</span>
+<span style="color: #F8F8F2">          currentLine </span><span style="color: #FF4689">+=</span><span style="color: #F8F8F2"> c;</span>
+<span style="color: #F8F8F2">        }</span>
+
+<span style="color: #F8F8F2">        </span><span style="color: #959077">// 判断网页请求，控制舵机角度</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.endsWith(</span><span style="color: #E6DB74">"GET /0"</span><span style="color: #F8F8F2">)) {</span>
+<span style="color: #F8F8F2">          myservo.write(</span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">        }</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.endsWith(</span><span style="color: #E6DB74">"GET /90"</span><span style="color: #F8F8F2">)) {</span>
+<span style="color: #F8F8F2">          myservo.write(</span><span style="color: #AE81FF">90</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">        }</span>
+<span style="color: #F8F8F2">        </span><span style="color: #66D9EF">if</span><span style="color: #F8F8F2"> (currentLine.endsWith(</span><span style="color: #E6DB74">"GET /180"</span><span style="color: #F8F8F2">)) {</span>
+<span style="color: #F8F8F2">          myservo.write(</span><span style="color: #AE81FF">180</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">        }</span>
+<span style="color: #F8F8F2">      }</span>
+<span style="color: #F8F8F2">    }</span>
+<span style="color: #F8F8F2">    client.stop();</span>
+<span style="color: #F8F8F2">    Serial.println(</span><span style="color: #E6DB74">"Client Disconnected."</span><span style="color: #F8F8F2">);</span>
+<span style="color: #F8F8F2">  }</span>
+<span style="color: #F8F8F2">}</span>
+</code></pre>
+        </div>
+        <div class="lab-block-head">
+          <h4>实验结果</h4>
+          <span class="result-count">报告未附结果图</span>
+        </div>
+        <p class="lab-result-note">报告未附结果截图；串口会输出 WiFi 连接信息，浏览器访问开发板 IP 后可通过三个按钮控制舵机转到 0°、90° 或 180°。</p>
+        <p class="back-to-toc"><a href="#experiment-toc">↑ 返回实验目录</a></p>
+      </article></div>
+      </div>
+    
+        </div>
+    </div>
+  </main>
+<footer class="site-footer">
+  <div class="container">
+    <p>“从代码到实物：造你所想” 课程个人日志 · 李俊鹏 · 2023112523</p>
+    <p><a href="index.html">返回日志目录</a></p>
+  </div>
+</footer>
+  <script src="script.js"></script>
+</body>
+</html>

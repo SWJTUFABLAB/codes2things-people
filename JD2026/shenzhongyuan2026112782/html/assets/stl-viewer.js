@@ -113,6 +113,13 @@
     return parseAsciiStl(new TextDecoder("utf-8").decode(buffer));
   }
 
+  function numberAttr(el, name, fallback) {
+    var raw = el.getAttribute(name);
+    if (raw === null || raw === "") return fallback;
+    var value = parseFloat(raw);
+    return isFinite(value) ? value : fallback;
+  }
+
   var VERTEX_SHADER = [
     "attribute vec3 aPos;",
     "attribute vec3 aNormal;",
@@ -190,8 +197,11 @@
     }
 
     var program, posBuffer, normBuffer, vertexCount = 0, ready = false;
-    var yaw = 0.55, pitch = 0.35, zoom = 0.92, defaultZoom = 0.92;
+    var defaultYaw = numberAttr(figure, "data-yaw", 0.55);
+    var defaultPitch = numberAttr(figure, "data-pitch", 0.35);
+    var yaw = defaultYaw, pitch = defaultPitch, zoom = 0.92, defaultZoom = 0.92;
     var scale = 1, aspect = 1;
+    var halfX = 1, halfY = 1, halfZ = 1;
     var interacted = false;
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -226,9 +236,9 @@
       render();
     }
 
-    function rotationMatrix() {
-      var cy = Math.cos(yaw), sy = Math.sin(yaw);
-      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    function rotationMatrix(y, p) {
+      var cy = Math.cos(y), sy = Math.sin(y);
+      var cp = Math.cos(p), sp = Math.sin(p);
       // R = Rx(pitch) * Ry(yaw)
       return new Float32Array([
         cy, sp * sy, -cp * sy,
@@ -237,13 +247,30 @@
       ]);
     }
 
+    // 用包围盒的 8 个角点估算当前视角下刚好放得下的缩放
+    function fitZoom(y, p) {
+      var m = rotationMatrix(y, p);
+      var maxN = 0.001;
+      for (var i = 0; i < 8; i++) {
+        var x = (i & 1 ? 1 : -1) * halfX;
+        var yy = (i & 2 ? 1 : -1) * halfY;
+        var z = (i & 4 ? 1 : -1) * halfZ;
+        var rx = m[0] * x + m[3] * yy + m[6] * z;
+        var ry = m[1] * x + m[4] * yy + m[7] * z;
+        var rz = m[2] * x + m[5] * yy + m[8] * z;
+        var w = Math.max(0.6, 3.2 - rz);
+        maxN = Math.max(maxN, Math.abs((2.2 * rx) / (aspect * w)), Math.abs((2.2 * ry) / w));
+      }
+      return Math.max(0.35, Math.min(8, 0.86 / maxN));
+    }
+
     function render() {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (!ready) return;
 
       gl.useProgram(program);
-      gl.uniformMatrix3fv(loc.rot, false, rotationMatrix());
+      gl.uniformMatrix3fv(loc.rot, false, rotationMatrix(yaw, pitch));
       gl.uniform1f(loc.scale, scale);
       gl.uniform1f(loc.aspect, aspect);
       gl.uniform1f(loc.zoom, zoom);
@@ -268,8 +295,9 @@
     }
 
     function reset() {
-      yaw = 0.55;
-      pitch = 0.35;
+      yaw = defaultYaw;
+      pitch = defaultPitch;
+      defaultZoom = fitZoom(yaw, pitch);
       zoom = defaultZoom;
       interacted = false;
       render();
@@ -333,16 +361,11 @@
         var cy = (stl.max[1] + stl.min[1]) / 2;
         var cz = (stl.max[2] + stl.min[2]) / 2;
 
-        var halfX = (stl.max[0] - stl.min[0]) / maxExtent;
-        var halfY = (stl.max[1] - stl.min[1]) / maxExtent;
-        var halfZ = (stl.max[2] - stl.min[2]) / maxExtent;
+        halfX = (stl.max[0] - stl.min[0]) / maxExtent;
+        halfY = (stl.max[1] - stl.min[1]) / maxExtent;
+        halfZ = (stl.max[2] - stl.min[2]) / maxExtent;
 
-        // 根据模型长宽高与画布比例算一个刚好放得下的初始缩放
-        var focal = 2.2;
-        var distance = 3.2;
-        var fitH = (0.86 * aspect * distance) / (focal * Math.max(halfX, halfZ, 0.001));
-        var fitV = (0.86 * distance) / (focal * Math.max(halfY, halfZ, 0.001));
-        defaultZoom = Math.max(0.45, Math.min(fitH, fitV, 8));
+        defaultZoom = fitZoom(defaultYaw, defaultPitch);
         zoom = defaultZoom;
 
         for (var i = 0; i < stl.positions.length; i += 3) {

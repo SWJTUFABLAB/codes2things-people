@@ -32,35 +32,137 @@
     <h1>中期创客项目</h1>
     <p class="meta">
       <span class="chip">第 07 次课</span>
-      <span class="chip chip--doing">待补</span>
+      <span class="chip chip--done">已记录</span>
     </p>
-    <p class="article-intro">中期项目按「一次课」来记录：团队、需求、方案、过程、演示。</p>
-<h2>本节内容</h2>
-<ul>
-  <li>中期项目按「一次课」来记录：团队、需求、方案、过程、演示，一样都不能少。</li>
-  <li>需求与约束要写具体：给谁用、解决什么问题、尺寸与预算上限、哪一条不能妥协。</li>
-  <li>原型要迭代：草图 → 低保真原型 → 可用原型，每一轮说明改了什么、为什么改。</li>
-  <li>成果用实物照片、短视频和代码仓库链接说话。</li>
-</ul>
+    <p class="article-intro">和队友一起做的中期项目：手拿着倾斜，托盘自己保持水平。</p>
+<h2>项目是什么</h2>
+<p>中期项目我和王梓睿一起做的是一个<strong>两轴自水平云台</strong>：手拿着底座倾斜时，
+托盘靠载荷上的 MPU6050 做闭环，始终保持在水平位置。横滚（roll）和俯仰（pitch）
+各由一台 42 步进电机驱动，主控是 ESP32-S2 Mini，两颗 DRV8825 做电机驱动。</p>
 
-<h2>我的作业</h2>
-<p><strong>团队：</strong>王梓睿、黎和金，两个人。</p>
+<table>
+  <thead><tr><th>成员</th><th>负责</th></tr></thead>
+  <tbody>
+    <tr><td>黎和金</td><td>代码烧录、核对接线</td></tr>
+    <tr><td>王梓睿</td><td>结构件（3D 建模 / 打印）</td></tr>
+  </tbody>
+</table>
 
-<p><strong>选题：还没定。</strong>目前的进度是确定了两件事，还没确定最关键的那一件。</p>
+<p>目标说得具体一点：不是让托盘在剧烈晃动下保持不动——那需要无刷电机和更高带宽的控制器——
+而是手<strong>慢慢倾斜</strong>时，托盘能明显反向补偿，残余角度控制在 1–2° 以内。
+这是步进电机加 3D 打印结构的物理上限，演示要用慢速倾斜。</p>
 
-<p><strong>已经定下来的：</strong>一是分工方式——一个人负责结构与打印，另一个人负责电路与代码，
-接口尺寸在动手前先约定好，避免外壳打出来装不进板子；二是时间安排——先做需求确认，再出原型，留出返工的时间。</p>
+<table>
+  <thead><tr><th>性能边界</th><th>表现</th></tr></thead>
+  <tbody>
+    <tr><td>手慢慢倾斜（&lt;0.5 Hz，±10°）</td><td>明显反向补偿，残余 1–2°</td></tr>
+    <tr><td>正常手持晃动（1–2 Hz）</td><td>消掉约一半，残余 2–4°</td></tr>
+    <tr><td>快速抖动（&gt;3 Hz）</td><td>跟不上，还会抖</td></tr>
+  </tbody>
+</table>
 
-<p><strong>还没定的：</strong>做什么。我们希望做的东西既有实际用途，又能把我们到目前为止学到的
-3D 打印、焊接、单片机串起来，而不是三样各做一遍、互不相干。这一条定下来之后，
-这一页会按「需求 → 方案 → 迭代 → 演示」的顺序补齐。</p>
+<h2>方案与物料</h2>
+<p>系统分四块：机械结构（3D 打印的底座、握把、横滚框、托盘）、驱动（DRV8825 ×2）、
+主控与传感（ESP32-S2 Mini + MPU6050）、供电（24 V 3 A，经 MP1584 降到 5 V）。</p>
 
-<div class="todo"><strong>待补充：</strong>选题确定后，在这里写：需求与约束、方案草图、前两轮原型的问题、
-最终演示的照片与视频。</div>
+<table>
+  <thead><tr><th>物料</th><th>规格</th><th>数量</th></tr></thead>
+  <tbody>
+    <tr><td>步进电机 42BYGH47</td><td>0.55 N·m，1.8°，5 mm 单轴</td><td>2</td></tr>
+    <tr><td>MPU6050</td><td>GY-521</td><td>1（双 IMU 时 2）</td></tr>
+    <tr><td>轴承 608ZZ</td><td>8×22×7</td><td>2</td></tr>
+    <tr><td>光轴</td><td>8 mm，两端 M4 内牙</td><td>2（横滚切到 91–96，俯仰 120）</td></tr>
+    <tr><td>联轴器</td><td>5 → 8 mm 梅花联轴器</td><td>2</td></tr>
+    <tr><td>打印材料</td><td>PETG，约 330 g</td><td>—</td></tr>
+    <tr><td>电源</td><td>24 V 3 A + MP1584 降压 5 V</td><td>1 套</td></tr>
+    <tr><td>配重</td><td>约 250 g（硬币或 M8 螺母）</td><td>1</td></tr>
+  </tbody>
+</table>
+
+<p>补料约 213 元；原来就有 DRV8825 ×2 和 ESP32-S2 Mini。</p>
+
+<h2>机械结构</h2>
+<p>结构是参数化生成的（<code>frame.scad</code>），改 <code>brg_od</code>（轴承孔）、
+<code>shaft_d</code>（轴孔）重新导出就能改尺寸。打印件共 8 个：底座、握把、横滚框、托盘、
+轴承板 ×2、打印联轴器 ×2，外加轴夹和试打件。PETG、0.2 mm 层高、4 圈壁、35–40 % gyroid 填充；
+横滚框和托盘需要支撑，其余免支撑。</p>
+
+<p>有一件事是设计阶段必须算的：电机 2 在 y ≈ −89 mm 处，0.35 kg 的重量对横滚轴产生约
+<strong>0.30 N·m</strong> 的恒定力矩，占电机保持力矩（约 0.47 N·m）的 64 %。
+所以在配重柱（y = +74 mm）挂 <strong>250 g</strong>，产生约 0.18 N·m 的反向力矩，
+净力矩降到约 0.12 N·m（26 %）。不配重的后果是长期高负载、调参带宽上不去。</p>
+
+<h2>电子与接线</h2>
+<table>
+  <thead><tr><th>ESP32-S2</th><th>接到</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>GPIO5 / GPIO6</td><td>DRV8825 #1 STEP / DIR</td><td>横滚</td></tr>
+    <tr><td>GPIO7 / GPIO8</td><td>DRV8825 #2 STEP / DIR</td><td>俯仰</td></tr>
+    <tr><td>GPIO33 / GPIO34</td><td>MPU6050 SDA / SCL</td><td>I2C 400 kHz</td></tr>
+    <tr><td>3V3</td><td>MPU6050 VCC、两片 DRV8825 VDD</td><td>逻辑供电</td></tr>
+    <tr><td>5V</td><td>MP1584 降压输出</td><td>先调到 5.0 V</td></tr>
+    <tr><td>GND</td><td>公共地</td><td>单点汇合</td></tr>
+  </tbody>
+</table>
+
+<p>DRV8825 设 1/16 微步（MS1 低、MS2 低、MS3 高），Vref 调到 0.6 V 对应约 1.2 A；
+每片 VMOT 旁并 100 µF 电解；SLEEP 和 RESET 并起来接 VDD（悬空会一直休眠，电机不转）；
+EN 直接接 GND 常使能。三条铁律：不通电插拔电机、先调 Vref 再接电机、逻辑地与功率地单点汇合。</p>
+
+<figure class="figure">
+  <img src="images/gimbal-wiring.jpg" alt="两轴自水平云台接线图">
+  <figcaption>图 1　接线图：ESP32-S2 Mini、两片 DRV8825、两台 NEMA17、载荷 MPU6050（可选第二片做底座前馈）。</figcaption>
+</figure>
+
+<h2>固件与调试</h2>
+<p>固件用 Arduino IDE 2.x + ESP32 core 3.x，电机用 FastAccelStepper，姿态用 MPU6050 驱动
+加互补滤波。主程序是 <code>gimbal_s2.ino</code>，引脚、机械参数和增益都在 <code>config.h</code> 里，
+串口命令 <code>T</code>（设零位）、<code>K</code>（改增益）、<code>E</code>（使能）、<code>R</code>（读数）。</p>
+
+<p>标定不能靠闭环自己归零——那样读数永远被控制到零，属于循环论证。做法是先把装置放在水平桌面上，
+读串口的 R/P 值，再用 <code>T</code> 把目标值设成这个数；更直观的是托盘上放手机水平仪微调。</p>
+
+<p>调参顺序是先 P 后 I、死区最后收：<code>K 5 0</code> 确认方向能反向补偿 → Kp 从 10 加到 30，
+开始嗡嗡振荡就退回上一档的 60 % → 加 Ki 到 1–3 消掉静态偏差 → 死区从 0.5 降到 0.3。</p>
+
+<table>
+  <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td>上电就往一边飞</td><td>转向反了</td><td>改 DIR 符号为 −1</td></tr>
+    <tr><td>一直低频摆动</td><td>Kp 太大 / 有背隙</td><td>降 Kp，检查联轴器和轴夹</td></tr>
+    <tr><td>静止时高频嗡鸣</td><td>死区太小</td><td>死区加到 0.5–0.8</td></tr>
+    <tr><td>总是差 1–2° 回不到零</td><td>没有积分 / 有静摩擦</td><td>加 Ki，确认配重</td></tr>
+    <tr><td>一动就丢步</td><td>加速度太大</td><td>降 ACCEL_STEPS</td></tr>
+  </tbody>
+</table>
+
+<h2>验收指标与限制</h2>
+<table>
+  <thead><tr><th>指标</th><th>目标</th></tr></thead>
+  <tbody>
+    <tr><td>静态水平误差</td><td>±0.5°</td></tr>
+    <tr><td>0.5 Hz、±10° 残余</td><td>≤ 2°</td></tr>
+    <tr><td>10° 阶跃调节时间</td><td>≤ 0.5 s</td></tr>
+    <tr><td>最大跟随角速度</td><td>≥ 100°/s</td></tr>
+    <tr><td>连续 30 min 温升</td><td>电机壳 ≤ 70 °C</td></tr>
+  </tbody>
+</table>
+
+<p>已知限制写进了报告的「改进方向」：步进电机响应带宽约 3–5 Hz，手持快速抖动跟不上，要换无刷 + FOC；
+直驱细分 0.1125°/微步，实际受摩擦和背隙限制在 ±0.3° 左右；加速度计在持续加速时会被污染，
+0.1 g 的水平加速度大约带来 5.7° 误差。</p>
 
 <h2>思考与记录</h2>
-<p>这次卡住的不是技术，是选题。两个人坐下来聊的时候发现，「想做的」和「两周内做得完的」差得很远。
-与其先挑一个炫的再砍功能，不如反过来：先定一个明确的使用场景，再把功能压到最少，能解决那一个问题就够了。</p>
+<p>这个项目让我第一次意识到<strong>结构也是算出来的</strong>。配重不是「觉得头重就加块铁」，
+而是把电机重量对转轴的力矩算出来，跟保持力矩比一比，得出 64 % 这个数字，再反推 250 g 配重。
+后面调参时 Kp 上不去、电机发烫，根子其实在这里。</p>
+
+<p>第二个体会是<strong>能力边界要写在最前面</strong>。步进电机加打印结构的带宽就 3–5 Hz，
+这不是调参能解决的。把这条写在 README 第一段，演示时大家就知道该慢慢倾斜，
+而不是上来猛晃然后说「不行」。承认局限不丢分，把局限讲清楚反而显得心里有数。</p>
+
+<p>还有一点是文档。项目交的是四件套：结构（3D 模型、STL、BOM）、固件、接线图、分步装配图。
+如果没有这些，过两周自己都装不回去——这也是这门课一直要求写日志的原因。</p>
   </article>
 
   <nav class="pager" aria-label="翻页">

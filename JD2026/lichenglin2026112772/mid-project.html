@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中期项目：ESP32 天气时钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fb;
+            color: #222;
+            padding:40px 20px;
+        }
+        .container{
+            max-width:1020px;
+            margin:0 auto;
+            background:#fff;
+            padding:40px;
+        }
+        .top-nav{
+            text-align:right;
+            margin-bottom:20px;
+        }
+        .top-nav a{
+            margin-left:18px;
+            color:#222;
+            text-decoration:none;
+        }
+        .top-nav a:hover{
+            text-decoration:underline;
+        }
+        h1{
+            margin-bottom:10px;
+        }
+        .date{
+            color:#888;
+            margin-bottom:30px;
+        }
+        h2{
+            margin:32px 0 12px;
+            font-size:20px;
+        }
+        p{
+            margin-bottom:16px;
+            line-height:1.7;
+        }
+        ul{
+            margin-left:22px;
+            margin-bottom:20px;
+        }
+        li{
+            margin-bottom:8px;
+        }
+        img{
+            max-width:100%;
+            border:1px #ddd solid;
+            border-radius:6px;
+            margin:16px 0;
+        }
+        .img-caption{
+            color:#888;
+            font-size:14px;
+            margin-top:-8px;
+            margin-bottom:16px;
+        }
+        pre{
+            background:#f4f4f4;
+            padding:16px;
+            overflow-x:auto;
+            border-radius:6px;
+            margin:20px 0;
+        }
+        code{
+            font-family:Consolas;
+        }
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin:20px 0;
+            font-size:15px;
+        }
+        th,td{
+            border:1px solid #D6E0EC;
+            padding:10px 12px;
+            vertical-align:top;
+            text-align:left;
+        }
+        th{
+            background:#1F3864;
+            color:#fff;
+        }
+        tr:nth-child(even) td{
+            background:#F7FAFD;
+        }
+        .info-box{
+            background:#F3F7FC;
+            border-left:3px solid #2E75B6;
+            padding:16px 20px;
+            margin:20px 0;
+            border-radius:0 6px 6px 0;
+        }
+        .nav-bottom{
+            margin-top:40px;
+            padding-top:20px;
+            border-top:1px solid #eee;
+        }
+        .nav-bottom a{
+            margin-right:20px;
+            color:#0055cc;
+            text-decoration:none;
+        }
+        .nav-bottom a:hover{
+            text-decoration:underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-nav">
+        <a href="index.html">目录</a>
+        <a href="mid-project.html">中期项目</a>
+    </div>
+    <h1>中期项目：ESP32 天气时钟（桌面天气站）</h1>
+    <p class="date">记录日期：2026-12-18</p>
+
+    <div class="info-box">
+        <p><strong>姓名：</strong>李承林　｜　<strong>学号：</strong>2026112772　｜　<strong>专业：</strong>大功率半导体科学与工程</p>
+        <p><strong>搭档：</strong>罗梓安　｜　<strong>项目名称：</strong>基于 ESP32-S2 Mini 的桌面天气时钟</p>
+    </div>
+
+    <h2>一、项目目标</h2>
+    <p>本项目制作一台桌面天气时钟，以 ESP32-S2 Mini 作为主控，ST7735 1.8 英寸 TFT 彩屏（128×160）为显示终端，实时显示时、分、秒、日期、星期、温度、湿度和光照强度。系统把 NTP 网络授时与 DS1302 硬件时钟结合起来，做到<strong>在线自动对时、离线仍能走时</strong>。</p>
+    <ul>
+        <li>网络授时：NTP 为主，北京时间 UTC+8</li>
+        <li>离线守时：DS1302 备份，断网仍走时</li>
+        <li>环境感知：DHT22 温湿度 + LDR 光照</li>
+        <li>局部刷新：只更新变化区域，降低屏幕闪烁</li>
+    </ul>
+
+    <h2>二、物料清单与接线</h2>
+    <table>
+        <tr><th>序号</th><th>类别</th><th>型号 / 说明</th></tr>
+        <tr><td>01</td><td>主控</td><td>ESP32-S2 Mini，负责联网、运算和显示控制。</td></tr>
+        <tr><td>02</td><td>显示</td><td>ST7735 1.8 英寸 TFT 彩屏，128×160，SPI 接口。</td></tr>
+        <tr><td>03</td><td>温湿度</td><td>DHT22（AM2302），单总线输出，每 2 秒采集一次。</td></tr>
+        <tr><td>04</td><td>实时时钟</td><td>DS1302 模块，需安装纽扣电池以保存时间。</td></tr>
+        <tr><td>05</td><td>光照传感</td><td>光敏电阻 LDR，分压输出接模拟输入。</td></tr>
+        <tr><td>06</td><td>供电</td><td>早期：3.7V 锂电池 + TP4056 充电模块 + MT3608 升压模块；因动态供电不稳定，最终改为 Type-C 直接供电。</td></tr>
+        <tr><td>07</td><td>其他</td><td>杜邦线若干、Type-C 供电线、绿色外壳。</td></tr>
+    </table>
+
+    <p><strong>引脚接线表：</strong></p>
+    <table>
+        <tr><th>模块</th><th>模块引脚</th><th>ESP32-S2 Mini GPIO</th></tr>
+        <tr><td rowspan="6">ST7735 TFT</td><td>CS</td><td>GPIO 6</td></tr>
+        <tr><td>DC</td><td>GPIO 5</td></tr>
+        <tr><td>RST</td><td>GPIO 4</td></tr>
+        <tr><td>SCLK</td><td>GPIO 36</td></tr>
+        <tr><td>MOSI</td><td>GPIO 35</td></tr>
+        <tr><td>BL（背光）</td><td>GPIO 2</td></tr>
+        <tr><td>DHT22</td><td>DATA</td><td>GPIO 7</td></tr>
+        <tr><td rowspan="3">DS1302</td><td>RST</td><td>GPIO 8</td></tr>
+        <tr><td>DAT</td><td>GPIO 9</td></tr>
+        <tr><td>CLK</td><td>GPIO 10</td></tr>
+        <tr><td>LDR 光敏</td><td>模拟输出 AO</td><td>GPIO 11</td></tr>
+    </table>
+    <p>软件环境：Arduino IDE。库：Adafruit GFX Library、Adafruit ST7735 and ST7789 Library、DHT sensor library（配合 Adafruit Unified Sensor）、DS1302 库；WiFi 与 time.h 为 ESP32 内置。</p>
+    <p>接线提醒：ESP32-S2 引脚不耐 5V，所有模块统一 3.3V 供电并共地；DS1302 需安装纽扣电池；WiFi 仅支持 2.4GHz 热点。</p>
+
+    <h2>三、制作过程</h2>
+    <ul>
+        <li><strong>01 硬件接线：</strong>以 ESP32-S2 Mini 为核心，ST7735 的 CS、DC、RST、SCLK、MOSI、BL 分别接 GPIO 6、5、4、36、35、2；DHT22 数据线接 GPIO 7；DS1302 使用 GPIO 8、9、10；光敏电阻 LDR 的模拟输出接 GPIO 11。</li>
+        <li><strong>02 配置环境与点亮屏幕：</strong>在 Arduino IDE 中安装图形、屏幕、温湿度和时钟库，先上传极简点屏程序确认硬件与驱动，再用 <code>setCursor()</code> 与 <code>print()/printf()</code> 显示文字；背光配置为数字输出常亮。</li>
+        <li><strong>03 实现网络授时与离线备份：</strong>连接 2.4GHz WiFi 后用 NTP 获取北京时间（UTC+8）。联网成功时将网络时间写入 DS1302，并每 15 分钟重新同步、校准备份时钟；WiFi 断开时自动读取 DS1302 的本地时间继续走时。</li>
+        <li><strong>04 采集并显示环境数据：</strong>DHT22 每 2 秒采集一次温度和湿度，LDR 通过模拟输入读取光照值。屏幕显示时间、日期、星期、温度、湿度和光照，并用状态栏区分 <code>NTP Online</code> 与 <code>DS1302 Backup</code>。</li>
+        <li><strong>05 局部刷新降低闪烁：</strong>上电后只绘制一次静态界面；之后时间、日期、温度和湿度等数据分别在各自区域用 <code>fillRect()</code> 擦除并重绘。数值未变化时不刷新，时间只在秒值改变时更新，日期每 30 秒刷新一次。</li>
+        <li><strong>06 改进供电并装配整机：</strong>早期用 3.7V 锂电池、TP4056 充电模块和 MT3608 升压模块供电；因动态供电不稳定，最终改为 Type-C 直接供电，并将模块装入绿色外壳完成整机验证。</li>
+    </ul>
+
+    <img src="img/battery-power.jpg" alt="早期锂电池供电方案，18650电池搭配TP4056充电模块与MT3608升压模块">
+    <p class="img-caption">图 1｜早期锂电池供电方案，18650电池搭配TP4056充电模块与MT3608升压模块，测试发现负载波动时供电不稳定。</p>
+
+    <img src="img/wiring-debug.jpg" alt="桌面裸板联调，杜邦线连接ESP32‑S2 Mini、TFT、DHT22、DS1302、LDR，断网DS1302 Backup模式">
+    <p class="img-caption">图 2｜桌面裸板联调，杜邦线连接全部模块；WiFi断开，系统切换DS1302离线备份时钟模式。</p>
+
+    <h2>四、遇到的问题与解决过程</h2>
+    <p>调试贯穿了整个制作过程。我们按照“看现象—查原因—改程序—再复测”的方式逐项排查，典型问题记录如下：</p>
+    <table>
+        <tr><th>序号</th><th>问题 / 现象</th><th>原因分析</th><th>解决过程</th></tr>
+        <tr><td>01</td><td><code>ledcSetup was not declared in this scope</code></td><td>ESP32‑S2 新版环境下，原背光 PWM 函数不可用。</td><td>背光改为数字输出常亮：<code>pinMode(TFT_BL, OUTPUT)</code>；<code>digitalWrite(TFT_BL, HIGH)</code>；去掉 PWM 调光。</td></tr>
+        <tr><td>02</td><td>屏幕白屏、无文字</td><td>TFT_eSPI 的 User_Setup.h 引脚或驱动配置与实际接线不符。</td><td>改用 Adafruit ST7735 库，引脚在代码中直接定义；先上传极简屏幕测试程序，确认硬件与驱动正常后再接入完整工程。</td></tr>
+        <tr><td>03</td><td><code>Adafruit_ST7735 has no member "drawString"</code></td><td>drawString() 是 TFT_eSPI 的函数，Adafruit 库不支持。</td><td>改用 <code>setCursor(x, y)</code> 定位，再用 <code>print() / printf()</code> 输出文字。</td></tr>
+        <tr><td>04</td><td><code>'tft' was not declared in this scope</code></td><td>屏幕对象 tft 只写在局部函数内，未声明为全局变量。</td><td>在文件顶部、#include 之后声明全局实例。</td></tr>
+        <tr><td>05</td><td>画面旋转 90°、文字竖排</td><td>setRotation() 参数与屏幕实际方向不匹配。</td><td>设置为 <code>tft.setRotation(3)</code>；若方向仍不对，再依次尝试 0 / 2。</td></tr>
+        <tr><td>06</td><td>时间显示 0:0:0、星期乱码</td><td>NTP 与 DS1302 的星期编码不一致，网络时间未正确写入或读取。</td><td>统一星期编码：NTP 的 0=周日，DS1302 的 1=周一…7=周日，读写时双向转换；在线读 NTP、离线读 DS1302；时间用 <code>%02d</code> 补零并采用 24 小时制。</td></tr>
+        <tr><td>07</td><td><code>rtc.halt(false)</code> 编译报错</td><td>当前安装的 DS1302 库没有 halt() 方法。</td><td>删除该行，不使用启停时钟功能。</td></tr>
+        <tr><td>08</td><td>屏幕闪烁</td><td>传感器刷新时调用 fillScreen() 全屏清屏重绘。</td><td>上电只绘一次静态背景；各数据区用 <code>fillRect()</code> 局部擦除并重绘，数值未变化时不重绘。</td></tr>
+        <tr><td>09</td><td>屏幕花屏 / 底色异常</td><td>屏幕初始化版本（TAB）与实际屏幕不匹配，出现颜色反、花屏或色块错乱。</td><td>在 <code>INITR_BLACKTAB</code> 与 <code>INITR_GREENTAB</code> 之间切换初始化参数。</td></tr>
+        <tr><td>10</td><td>供电不稳定</td><td>锂电池 + TP4056 + MT3608 的供电方案在动态供电场景下不稳定。</td><td>改为 Type‑C 直接为天气时钟供电，系统运行恢复稳定。</td></tr>
+    </table>
+    <p>排查方法：先上传最小测试程序验证硬件，再逐步叠加功能；每次只改一个变量，复测确认后再继续。</p>
+
+    <h2>五、成果演示</h2>
+    <p>完成程序调试和供电改进后，天气时钟被装入绿色3D打印外壳。上电后屏幕正常点亮：时间持续走秒，日期、星期、温度、湿度、光照与状态栏均正常显示；成品照片中状态栏为 NTP Online，说明设备已联网并获得网络授时。</p>
+    <img src="img/finished-case.jpg" alt="绿色3D打印外壳成品，屏幕横屏显示，联网状态NTP Online，显示时间、温湿度、光照">
+    <p class="img-caption">图 3｜绿色3D打印外壳成品，屏幕横屏显示，联网状态NTP Online：23:27:08，温度13.3℃，湿度54.9%RH，光照6191。</p>
+    <p>照片中，屏幕显示时间 23:27:08、温度 13.3℃、湿度 54.9%RH、光照值 6191，状态栏为 NTP Online。从一块主控、一块屏幕和几根杜邦线开始，到可以稳定运行的完整成品，这次实践让我们把课堂知识真正变成了看得见的作品。</p>
+
+    <h2>六、个人收获</h2>
+    <p>中期制作过程中，我熟悉了 ESP32‑S2 的开发流程，理解了 NTP 网络授时与 DS1302 硬件 RTC 时钟的协同工作逻辑；掌握了 TFT 彩屏的显示与旋转设置，学会用局部刷新解决屏幕闪烁问题。</p>
+    <p>过程中踩了很多库兼容、引脚、供电方面的坑，学会用最小测试程序分模块定位故障，而不是直接修改一大段完整代码。硬件供电的调试也让我意识到，不光写程序重要，电源稳定性是嵌入式项目稳定运行的基础。我和搭档罗梓安分工配合，一起对照日志、分析现象、复现 bug 并查找解决方案，提升了硬件调试和排错的能力。</p>
+
+    <div class="nav-bottom">
+        <a href="index.html">← 返回目录</a>
+        <a href="8‑motor.html">上一页（电机项目）</a>
+        <a href="10‑pcb.html">下一页（PCB设计）</a>
+    </div>
+</div>
+</body>
+</html>

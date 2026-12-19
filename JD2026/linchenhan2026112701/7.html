@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 嵌入式计算</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>从代码到实物：DIY半导体设备 · 个人日志（HTMLLog）</h1>
+    <a href="index.html">返回首页</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="pager">
+    <a href="6.html">← 上一篇：C 语言入门</a>
+    <a href="index.html">目录</a>
+    <a href="8.html">下一篇：电机项目 →</a>
+  </nav>
+
+  <div class="card">
+    <h2 class="page-title">7　嵌入式计算</h2>
+    <p class="meta">姓名：林晨瀚　|　专业班级：半导体体一班　|　学号：2026112701</p>
+
+    <h3>嵌入式和普通程序最大的不同</h3>
+    <p>普通程序跑完就退出，嵌入式程序永远在一个死循环里，一边读输入一边控制输出，不能停、不能崩。风扇程序就是典型：<code>main</code> 里一个 <code>while(1)</code>，循环做三件事——读按键、算档位、更新 PWM 占空比。</p>
+
+    <h3>用 PWM 控制风速的原理</h3>
+    <p>不是靠"降低电压"来调速，而是高速地开关电机：一个周期内通电时间占比（占空比）越高，电机获得的平均能量越多，转速越快。人眼和耳朵感觉不到高频开关，只会觉得风变大了。</p>
+    <table>
+      <tr><th>档位</th><th>占空比</th><th>主观感受</th><th>实测噪声</th></tr>
+      <tr><td>0 停</td><td>0%</td><td>无风</td><td>—</td></tr>
+      <tr><td>1 低</td><td>45%</td><td>近距离明显有风</td><td>低、几乎只有风声</td></tr>
+      <tr><td>2 中</td><td>70%</td><td>桌面范围明显送风</td><td>轻微电机声</td></tr>
+      <tr><td>3 高</td><td>100%</td><td>风量大、有轻微抖动</td><td>可听见的嗡鸣</td></tr>
+    </table>
+
+    <h3>踩坑：PWM 频率选错了</h3>
+    <p>最初用软件模拟 PWM，频率只有几百赫兹。结果是电机"哒哒哒"地响，低速时还抖。原因是频率低于人耳敏感区间，绕组每个周期都被明显激励。<strong>把频率提到 20 kHz 附近后啸叫消失</strong>——电机调速的频率要避开可听频段。</p>
+
+    <h3>调试手段</h3>
+    <ul>
+      <li>通过 USB 串口打印当前档位和占空比，确认程序状态；</li>
+      <li>用万用表直流档量驱动输出的平均电压，反推占空比是否真的生效；</li>
+      <li>出现"改了代码没变化"时，先确认烧录成功、以及有没有按复位键。</li>
+    </ul>
+
+    <div class="img-grid">
+      <figure>
+        <img src="images/fan-bench.jpg" alt="开发板通过 USB 连接，旁边是电机驱动模块" loading="lazy">
+        <figcaption>嵌入式调试台：USB 供电与烧录，驱动模块在左侧</figcaption>
+      </figure>
+    </div>
+
+    <div class="placeholder">本篇结论：嵌入式的关键不是语法，而是"资源有限 + 必须一直运行"这两条约束下如何做设计。</div>
+  </div>
+
+  <footer>林晨瀚 · 集成电路科学与工程学院 半导体体一班 · 学号 2026112701 · 2026 秋</footer>
+</div>
+</body>
+</html>

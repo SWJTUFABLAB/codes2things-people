@@ -18,17 +18,32 @@
 <main>
 <h2>9：中期创客项目</h2>
 <ul class="fields">
-  <li><b>日期：</b><span class="todo">待补充</span></li>
-  <li><b>团队介绍：</b><span class="todo">待补充</span></li>
-  <li><b>项目介绍：</b><span class="todo">待补充</span></li>
-  <li><b>物料清单：</b><span class="todo">待补充</span></li>
-  <li><b>制作过程：</b><span class="todo">待补充</span></li>
-  <li><b>遇到的问题和解决过程：</b><span class="todo">待补充</span></li>
-  <li><b>成果演示：</b><span class="todo">待补充</span></li>
+  <li><b>日期：</b>2026 年 12 月</li>
+  <li><b>团队介绍：</b>组名：新建分组。李文众（负责代码编写）、李圣尧（负责提供材料、3D 打印）。</li>
+  <li><b>项目介绍：</b>CyberAquarium——一台桌面「电子鱼缸」。用 ESP32-S2 Mini 加一块 0.96 寸 128×64 的单色 OLED，复刻 B 站上「赛博鱼缸」的效果：屏幕里两条小鱼巡游，配水草、气泡和闪光星点；整机有五种状态——<code>IDLE</code>（待命）、<code>THINK</code>（thinking...）、<code>WAIT</code>（hey?hey?）、<code>DONE</code>（done!）、<code>ERROR</code>（oops!!!），可以短按板上的 BOOT 键切换，也可以用串口发一行命令切换，用来对应 AI 编程工具的工作状态。受限于单色 128×64 的屏幕，做成了「终端风」的单色版本，而不是原视频里的彩色画面。</li>
+  <li><b>物料清单：</b>ESP32-S2 Mini 开发板（WEMOS S2 Mini / LOLIN S2 Mini）1 块；0.96 寸 128×64 SSD1306 I2C OLED 模块 1 块（背面丝印 GM009605v4.3，四针 GND / VDD / SCK / SDA，地址 0x3C，3.3 V 供电）；母对母杜邦线 4 根；USB-C 数据线 1 根；外壳/结构件由李圣尧用 3D 打印提供（材料由他提供）；软件用 Arduino IDE 2.x、esp32 核心 3.3.10、Adafruit SSD1306 与 Adafruit GFX 库。核心硬件（开发板 + 屏幕 + 杜邦线）合计约 30～40 元。</li>
+  <li><b>制作过程：</b>① 看 B 站视频定方案：复刻「赛博鱼缸」的整体思路，但手头是 ESP32-S2 Mini 和一块黑白 OLED，所以先想清楚能复刻到什么程度；② 认屏幕：从照片背面丝印 GM009605v4.3 和正面四针 GND/VDD/SCK/SDA，确定它是 0.96 寸 SSD1306 I2C 128×64 模块，不是原视频里的彩色 TFT；③ 核对连线：<code>GND→GND</code>、<code>VDD→3V3</code>、<code>SCK→GPIO33</code>、<code>SDA→GPIO35</code>——注意这不是 S2 的默认 I2C 引脚，而且 SDA/SCL 和常见教程是反的；④ 写固件：用 Adafruit GFX 在 128×64 画布上画两条鱼、水草、气泡和星点，加五种状态机、5×7 点阵字体和手绘图标，串口命令支持 <code>IDLE</code>/<code>THINK</code>/<code>WAIT</code>/<code>DONE</code>/<code>ERROR</code>/<code>NEXT</code>/<code>DEMO</code>/<code>HOLD</code>/<code>STOP</code>/<code>HELP</code>/<code>STATUS</code>，另外把 BOOT 键做成状态切换键、板载 LED 随状态闪烁；⑤ 在 Arduino IDE 里选 LOLIN S2 Mini 板型，编译、烧录；⑥ 上电调试，程序启动后自动循环演示五个状态；⑦ 外壳/结构件交给李圣尧 3D 打印。</li>
+  <li><b>遇到的问题和解决过程：</b>一是屏幕不亮：一开始以为是程序或烧录的问题，后来对照照片一根一根核对线序，发现 SDA/SCK 接反、且这根黑线没有插牢；改回 <code>SDA→GPIO35</code>、<code>SCK→GPIO33</code> 并插紧后屏幕就亮了（程序里也做了保护：先探测 0x3C/0x3D 地址，找不到就把 SDA/SCL 交换再试一次）。二是烧录时找不到串口：S2 Mini 没有自动进下载模式，按住 BOOT 键、短按 RST、再松开 BOOT 才出现串口，之后烧录正常；中途还换过一根支持数据的 USB 线。三是插充电宝供电，屏幕亮一会儿就灭：充电宝检测到电流太小会自动断电（ESP32 + OLED 的电流远低于它的维持电流），换成电脑 USB 口或普通 5 V 手机充电头后就一直常亮了。</li>
+  <li><b>成果演示：</b>上电后屏幕自动循环演示五个状态：两条鱼巡游、水草摇动、气泡上升；按 BOOT 键或从串口发命令能立刻切到指定状态（例如发 <code>THINK</code>，屏幕出现 thinking... 和旋转粒子；发 <code>DONE</code>，出现对勾和 done! 并加速）。下面是一段实拍视频。</li>
 </ul>
-<!-- 素材占位：把图片放进 assets/ 后按下面的写法引用，例如
-     <figure><img src="assets/3-1.jpg" alt="3D 模型截图"><figcaption>图 1 参数化零件模型</figcaption></figure>
--->
+<section class="figures">
+<figure>
+  <video controls preload="metadata" poster="assets/9-video-poster.jpg" width="720" height="1280">
+    <source src="assets/9-video.mp4" type="video/mp4">
+    你的浏览器不支持视频播放，可直接下载：<a href="assets/9-video.mp4">9-video.mp4</a>
+  </video>
+  <figcaption>视频：电子鱼缸上电后的实拍——先显示 <code>hey?hey?</code>（WAIT），后切到 <code>done!</code>（DONE），屏幕就是那块 0.96 寸 128×64 的 OLED</figcaption>
+</figure>
+</section>
+<section class="code">
+<h3>源码与说明</h3>
+<ul>
+  <li><a href="assets/9-code/CyberAquarium/CyberAquarium.ino">CyberAquarium.ino</a> —— ESP32-S2 Mini 固件：五状态鱼缸动画、BOOT 键切换、串口命令、I2C 地址自动探测。</li>
+  <li><a href="assets/9-code/README.md">README.md</a> —— 硬件识别、接线表、Arduino IDE 安装步骤、串口命令说明和常见问题。</li>
+  <li><a href="assets/9-code/preview/preview_states.png">preview_states.png</a> —— PC 端渲染的五个状态示意图（非实拍），以及 <a href="assets/9-code/tools/preview_render.py">preview_render.py</a> 渲染脚本。</li>
+  <li><a href="assets/9-code.zip">9-code.zip</a> —— 上面四个文件打包（45 KB）。</li>
+</ul>
+</section>
 </main>
 <footer>
 <p>李文众 · 从代码到实物：DIY半导体设备 · <a href="https://gitee.com/jb2re3du2/igbt.git">Gitee 仓库</a></p>

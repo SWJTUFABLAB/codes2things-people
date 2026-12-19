@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末黑客松项目：智能追光向日葵 · 李沛航 HTMLLog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">从代码到实物 · 课程日志</a>
+      <div class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="midterm.html">中期项目（双轴云台）</a>
+        <a href="final.html" class="active">期末项目（追光向日葵）</a>
+        <a href="works.html">平时实践</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="tag tag-wip">期末黑客松项目</span>
+      <h1 style="margin-top:8px;">智能追光向日葵（Smart Sunflower）</h1>
+      <div class="meta">日期：2026年12月19日 — 12月20日 &nbsp;|&nbsp; 场景：桌面采光/智慧植物追光与暗光提醒</div>
+      <p>
+        基于中期双轴云台改造，利用毛线向日葵花心突起作为天然遮光隔板，配合 4 路光敏电阻自动检测光照方向并转向最亮处；当环境光线过暗时自动点亮提醒 LED 并在网页端预警。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>1. Project Profile（项目概况）</h2>
+      <ul>
+        <li><strong>项目名称：</strong>智能追光向日葵</li>
+        <li><strong>一句话定义（POV）：</strong>一台能自动寻找光源并在环境过暗时主动提醒的桌面追光互动装置。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Design Log（黑客松迭代时间轴）</h2>
+      <div class="timeline">
+        <div class="node">
+          <div class="node-title">周六上午：方案确定与硬件选型</div>
+          <p>确定在双轴云台上加装毛线向日葵外壳与 4 路光敏电阻（1kΩ 分压方案）+ 低亮度提醒 LED，完成引脚规划与接线图绘制。</p>
+        </div>
+        <div class="node">
+          <div class="node-title">周六下午 &amp; 晚间：焊接、组装与联调</div>
+          <p>完成花盘 4 路光敏电阻焊接与热缩管绝缘，底部面包板搭建 4 路独立 1kΩ 分压电路与 LED 限流电路；通过串口读取各方向光敏数值，跑通自动追光与暗光亮灯逻辑。</p>
+        </div>
+        <div class="node">
+          <div class="node-title">周日早上：外壳理线、阈值校准与封箱</div>
+          <p>整理花杆走线并预留云台转动余量，根据现场光线微调 <code>DARK_THRESHOLD</code> 与 <code>DIFF_THRESHOLD</code>，确认自动追光与网页手动控制切换稳定后完成封箱。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Tech Stack &amp; Code（硬件清单与接线）</h2>
+      <table>
+        <tr>
+          <th>器件</th>
+          <th>ESP32-S2 引脚</th>
+          <th>供电</th>
+          <th>说明</th>
+        </tr>
+        <tr>
+          <td>水平舵机 (Pan) / 垂直舵机 (Tilt)</td>
+          <td>GPIO 18 / GPIO 16</td>
+          <td>VBUS (5V)</td>
+          <td>驱动向日葵左右、上下转向</td>
+        </tr>
+        <tr>
+          <td>4 路光敏电阻（上/下/左/右）</td>
+          <td>GPIO 1 / 2 / 3 / 4</td>
+          <td>3V3（各配 1kΩ 电阻接地）</td>
+          <td>ADC1 采集四方向光照强度</td>
+        </tr>
+        <tr>
+          <td>低亮度提醒 LED</td>
+          <td>GPIO 12</td>
+          <td>串 1kΩ 电阻接 GND</td>
+          <td>平均亮度低于阈值时点亮提醒</td>
+        </tr>
+      </table>
+      <div class="note-box">
+        核心控制逻辑：每 80ms 采样 4 路光照均值，比较左右/上下差值控制舵机平滑步进转向；当平均亮度低于设定阈值时暂停追光并点亮 LED，同时支持手机连接 Wi-Fi 切换自动追光与手动遥控模式。
+      </div>
+      <ul>
+        <li>完整控制源码：<a href="sunflower_esp32s2/sunflower_esp32s2.ino">sunflower_esp32s2/sunflower_esp32s2.ino</a></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Reflections（踩坑与思考）</h2>
+      <ul>
+        <li><strong>电阻选型与分压适配：</strong>手头缺少 10kΩ 电阻时改用 1kΩ 电阻搭建 4 路独立分压电路，通过串口实测并调整软件阈值，在手电筒强光照射下反而更不易饱和。</li>
+        <li><strong>防抖与方向校准：</strong>加入亮度差死区阈值与暗光暂停追光逻辑，避免弱光噪点引起云台来回抖动；并在代码中预留方向系数，无需拆线即可完成左右/上下转向校准。</li>
+      </ul>
+    </section>
+
+    <div class="footer"><a href="midterm.html">← 上一篇：中期项目</a> &nbsp;|&nbsp; <a href="index.html">返回首页</a></div>
+  </main>
+</body>
+</html>

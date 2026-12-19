@@ -3,941 +3,2178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESP32 Ultrasonic Radar — 熊凌傲 Portfolio</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#10261e">
+<title>让声波，被看见。｜熊凌傲的创客日志</title>
+<meta name="description" content="熊凌傲的 DIY半导体 创客日志：用 ESP32-S2、HC-SR04 超声波传感器和舵机，做一台能扫描、能测距、能看见点云的超声波雷达云台。">
+<meta property="og:title" content="让声波，被看见。｜熊凌傲的创客日志">
+<meta property="og:description" content="一台 ESP32 超声波雷达云台的制作记录：从零件、接线，到一张会扫描的极坐标图。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310261e'/%3E%3Cpath d='M32 50V14M32 14a36 36 0 0 1 36 36M32 25a25 25 0 0 1 25 25M32 36a14 14 0 0 1 14 14' fill='none' stroke='%2379edb5' stroke-width='4'/%3E%3Ccircle cx='32' cy='50' r='5' fill='%23ff6647'/%3E%3C/svg%3E">
 <style>
-  /* =========================================
-     ESP32 超声波雷达云台 — 作品集页面
-     风格参考：MIT Fab Academy 2025 / AnitaLin
-     ========================================= */
-
   :root {
-    --bg:        #0d1117;
-    --bg-alt:    #161b22;
-    --border:    #30363d;
-    --text:      #c9d1d9;
-    --text-dim:  #8b949e;
-    --accent:    #3fb950;    /* 雷达绿 */
-    --accent-2:  #f778ba;    /* 粉紫 */
-    --warn:      #d29922;
-    --placeholder-bg: #3d2e00;
+    --ink: #10261e;
+    --ink-2: #19392d;
+    --ink-3: #2a4c3e;
+    --ink-soft: #476154;
+    --paper: #f2eddf;
+    --paper-hi: #fbf7ec;
+    --paper-low: #e6deca;
+    --signal: #ff6a4a;
+    --signal-dark: #a93620;
+    --signal-light: #ff9d7f;
+    --mint: #79edb5;
+    --mint-soft: #bdeed5;
+    --mint-dark: #11694f;
+    --line: rgba(16, 38, 30, .19);
+    --line-light: rgba(251, 247, 236, .17);
+    --font-sans: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --page-pad: clamp(22px, 4.6vw, 72px);
+    --max: 1280px;
+    --radius: 20px;
+    --ease: cubic-bezier(.2, .75, .25, 1);
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
   body {
-    font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code',
-                 Consolas, Menlo, monospace;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    font-size: 14px;
-    padding: 40px 20px;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
   }
-
-  .container {
-    max-width: 960px;
-    margin: 0 auto;
+  p, li, dd { text-wrap: pretty; }
+  body.has-lightbox { overflow: hidden; }
+  ::selection { background: var(--signal); color: var(--ink); }
+  a { color: inherit; }
+  button { font: inherit; }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3, h4, p, figure, blockquote, ol, ul, dl, dd { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  code, pre, .mono { font-family: var(--font-mono); }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; border-radius: 4px; }
+  .skip-link {
+    position: fixed; z-index: 200; top: 10px; left: 10px;
+    padding: 10px 16px; border-radius: 8px;
+    background: var(--paper-hi); color: var(--ink); font-weight: 700;
+    transform: translateY(-160%); transition: transform .2s;
   }
-
-  /* ---------- 占位符样式（个人信息） ---------- */
-  .placeholder {
-    display: inline-block;
-    background: var(--placeholder-bg);
-    border: 1px dashed var(--warn);
-    color: var(--warn);
-    padding: 2px 10px;
-    font-size: 12px;
-    font-style: italic;
-    border-radius: 3px;
-    line-height: 1;
+  .skip-link:focus { transform: translateY(0); }
+  .sr-only {
+    position: absolute !important; width: 1px !important; height: 1px !important;
+    padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
   }
-  .placeholder-block {
-    background: var(--placeholder-bg);
-    border: 1px dashed var(--warn);
-    padding: 20px;
-    text-align: center;
-    color: var(--warn);
-    font-style: italic;
-    margin: 10px 0;
-    border-radius: 4px;
+  .wrap { width: min(calc(100% - var(--page-pad) * 2), var(--max)); margin-inline: auto; }
+  .eyebrow {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    font: 700 11px/1.5 var(--font-mono); letter-spacing: .15em; text-transform: uppercase;
+    color: var(--signal-dark);
   }
-
-  /* ---------- ASCII Banner ---------- */
-  .banner {
-    color: var(--accent);
-    font-size: 10px;
-    line-height: 1.2;
-    margin-bottom: 20px;
-    white-space: pre;
-    overflow-x: auto;
-  }
+  .eyebrow::before { content: ""; width: 24px; height: 2px; background: currentColor; flex: none; }
 
   /* ---------- Header ---------- */
-  header {
-    border-bottom: 1px dashed var(--border);
-    padding-bottom: 30px;
-    margin-bottom: 40px;
+  .site-header {
+    position: sticky; top: 0; z-index: 100; height: 72px;
+    background: rgba(16, 38, 30, .95);
+    border-bottom: 1px solid var(--line-light);
+    color: var(--paper-hi);
+    backdrop-filter: blur(16px);
   }
-
-  h1 {
-    font-size: 32px;
-    color: var(--accent);
-    letter-spacing: 2px;
-    margin-bottom: 8px;
+  .site-header__inner {
+    width: min(calc(100% - var(--page-pad) * 2), var(--max));
+    height: 100%; margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
   }
-
-  h1 .arrow { color: var(--text-dim); }
-
-  .subtitle {
-    color: var(--text-dim);
-    font-size: 13px;
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
+  .brand__mark { width: 36px; height: 36px; flex: none; }
+  .brand__name { font-size: 16px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+  .brand__sub { font: 10px/1 var(--font-mono); letter-spacing: .16em; color: var(--mint); white-space: nowrap; }
+  .site-nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
+  .site-nav a {
+    position: relative; padding: 8px 0; text-decoration: none;
+    font-size: 13px; color: rgba(251, 247, 236, .8); white-space: nowrap;
+    transition: color .2s;
   }
-
-  .subtitle .tag {
-    display: inline-block;
-    border: 1px solid var(--border);
-    padding: 2px 8px;
-    margin-right: 8px;
-    color: var(--accent);
-    font-size: 11px;
+  .site-nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px;
+    background: var(--signal); transform: scaleX(0); transform-origin: right; transition: transform .3s var(--ease);
   }
-
-  .status-bar {
-    margin-top: 15px;
-    padding: 10px 15px;
-    background: var(--bg-alt);
-    border-left: 3px solid var(--accent);
-    font-size: 12px;
-    color: var(--text-dim);
+  .site-nav a:hover { color: var(--paper-hi); }
+  .site-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .site-nav a.nav-external { color: var(--mint); font-family: var(--font-mono); font-weight: 700; letter-spacing: .03em; }
+  .nav-toggle {
+    display: none; width: 44px; height: 44px; padding: 0;
+    align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+    background: transparent; color: var(--paper-hi); border: 1px solid var(--line-light); border-radius: 50%;
+    cursor: pointer;
   }
+  .nav-toggle span { display: block; width: 18px; height: 1.5px; background: currentColor; transition: transform .25s, opacity .25s; }
+  .nav-toggle[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .read-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; }
+  .read-progress span { display: block; width: 100%; height: 100%; background: var(--signal); transform: scaleX(0); transform-origin: left; }
 
-  .status-bar .key   { color: var(--accent-2); }
-  .status-bar .value { color: var(--accent); }
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 75% at 82% 52%, rgba(43, 108, 81, .44), transparent 63%),
+      radial-gradient(ellipse 40% 40% at 4% 100%, rgba(255, 106, 74, .1), transparent 70%),
+      var(--ink);
+    color: var(--paper-hi);
+    isolation: isolate;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: .42;
+    background-image: linear-gradient(rgba(189, 238, 213, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(189, 238, 213, .055) 1px, transparent 1px);
+    background-size: 68px 68px;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), transparent 80%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), transparent 80%);
+  }
+  .hero::after {
+    content: "ECHO"; position: absolute; z-index: -1; right: -.045em; bottom: -.19em;
+    font: 900 clamp(10rem, 29vw, 30rem)/1 "Arial Black", var(--font-sans);
+    letter-spacing: -.09em; color: transparent;
+    -webkit-text-stroke: 1px rgba(189, 238, 213, .09);
+    pointer-events: none; user-select: none;
+  }
+  .hero__inner {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center; gap: clamp(26px, 4vw, 62px);
+    padding-top: clamp(46px, 5.6vw, 78px); padding-bottom: clamp(34px, 3.8vw, 50px);
+  }
+  .hero__copy { min-width: 0; }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid rgba(121, 237, 181, .34); border-radius: 99px;
+    padding: 7px 14px 7px 12px; margin-bottom: clamp(24px, 3vw, 34px);
+    font: 700 11px/1.2 var(--font-mono); letter-spacing: .13em; color: var(--mint);
+  }
+  .hero-kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px rgba(255, 106, 74, .17); }
+  .hero-title {
+    font-weight: 900; font-size: clamp(3.6rem, 9.05vw, 8.25rem); line-height: 1.03;
+    letter-spacing: -.065em; margin-left: -.025em;
+  }
+  .hero-title > span { display: block; white-space: nowrap; }
+  .hero-title .title-serif { font-family: var(--font-serif); font-weight: 400; letter-spacing: -.055em; color: var(--mint-soft); }
+  .hero-title .title-dot { display: inline; color: var(--signal); }
+  .hero__lead {
+    margin-top: clamp(24px, 3vw, 34px); max-width: 36em;
+    font-size: clamp(1.02rem, 1.45vw, 1.2rem); line-height: 1.9; color: #d2ddd5;
+  }
+  .hero__lead strong { color: var(--paper-hi); font-weight: 700; }
+  .hero__author {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+    margin-top: 18px; font: 600 12px/1.7 var(--font-mono); letter-spacing: .03em; color: rgba(210, 221, 213, .7);
+  }
+  .hero__author i { width: 16px; height: 1px; background: var(--signal); }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+    min-height: 48px; padding: 10px 20px; border-radius: 99px;
+    border: 1px solid transparent; text-decoration: none; font-weight: 700; font-size: 14px;
+    transition: transform .25s var(--ease), background .25s, border-color .25s, color .25s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn--signal { background: var(--signal); color: #18281e; }
+  .btn--signal:hover { background: #ff8062; }
+  .btn--ghost { border-color: rgba(251, 247, 236, .32); color: var(--paper-hi); }
+  .btn--ghost:hover { border-color: var(--mint); background: rgba(121, 237, 181, .07); color: var(--mint); }
+  .btn--ink { background: var(--ink); color: var(--paper-hi); }
+  .btn--ink:hover { background: var(--ink-2); }
+  .btn__arrow { font-size: 16px; line-height: 1; }
 
-  /* ---------- Author Info (个人信息区) ---------- */
-  .author-card {
-    background: var(--bg-alt);
-    border: 1px solid var(--border);
-    padding: 20px 25px;
-    margin-bottom: 30px;
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 20px;
-    align-items: center;
+  .radar-card {
+    position: relative; overflow: hidden; border-radius: 24px;
+    background: linear-gradient(150deg, #173f31 0%, #0d251d 43%, #081812 100%);
+    border: 1px solid rgba(121, 237, 181, .23);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .06);
+    isolation: isolate;
   }
+  .radar-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .35;
+    background-image: radial-gradient(rgba(121, 237, 181, .18) .6px, transparent .8px);
+    background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 60%);
+    mask-image: linear-gradient(to bottom, #000, transparent 60%);
+  }
+  .radar-card::after {
+    content: ""; position: absolute; width: 12px; height: 12px; right: 18px; top: 18px;
+    border-top: 1px solid rgba(121, 237, 181, .48); border-right: 1px solid rgba(121, 237, 181, .48); pointer-events: none;
+  }
+  .radar-card__head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 22px 0; }
+  .radar-card__id { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .radar-card__id span { font: 700 10px/1 var(--font-mono); letter-spacing: .13em; color: var(--mint); }
+  .radar-card__id strong { font: 700 12px/1 var(--font-mono); letter-spacing: .06em; color: rgba(251, 247, 236, .88); }
+  .radar-badge { display: inline-flex; align-items: center; gap: 7px; font: 600 10px/1 var(--font-mono); color: rgba(251, 247, 236, .68); white-space: nowrap; }
+  .radar-badge i { width: 5px; height: 5px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px rgba(255, 106, 74, .12); }
+  .radar-stage { display: grid; grid-template-columns: minmax(0, 1fr) clamp(78px, 17vw, 98px); align-items: center; padding: 2px 10px 0 4px; }
+  .radar-canvas { grid-area: 1 / 1 / 2 / -1; width: 100%; height: clamp(328px, 30vw, 430px); display: block; }
+  .radar-readouts { grid-area: 1 / 2 / 2 / 3; z-index: 2; display: grid; gap: clamp(22px, 4vw, 38px); align-content: center; pointer-events: none; }
+  .radar-readout { display: flex; flex-direction: column; align-items: flex-start; padding-left: 13px; border-left: 1px solid rgba(251, 247, 236, .17); }
+  .radar-readout--angle { border-left-color: rgba(255, 106, 74, .64); }
+  .radar-readout--dist { border-left-color: rgba(121, 237, 181, .64); }
+  .radar-readout__label { font: 700 9px/1.4 var(--font-mono); letter-spacing: .11em; color: rgba(251, 247, 236, .53); }
+  .radar-readout__cn { font-size: 10px; line-height: 1.5; color: rgba(251, 247, 236, .55); }
+  .radar-readout__value { margin-top: 4px; font: 500 clamp(1.4rem, 2.5vw, 2rem)/1.05 var(--font-mono); letter-spacing: -.05em; color: var(--paper-hi); white-space: nowrap; }
+  .radar-readout--angle .radar-readout__value { color: var(--signal-light); }
+  .radar-readout--dist .radar-readout__value { color: var(--mint); }
+  .radar-readout__value small { margin-left: 3px; font-size: .44em; font-weight: 600; letter-spacing: .03em; color: rgba(251, 247, 236, .58); }
+  .radar-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 16px; border-top: 1px solid var(--line-light); }
+  .radar-note { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(251, 247, 236, .57); }
+  .radar-note i { width: 5px; height: 5px; border-radius: 50%; background: var(--mint); animation: pulse 2.2s ease-in-out infinite; }
+  .radar-toggle {
+    display: inline-flex; align-items: center; gap: 7px; flex: none;
+    padding: 7px 12px; border: 1px solid rgba(251, 247, 236, .24); border-radius: 99px;
+    background: rgba(251, 247, 236, .04); color: var(--paper-hi); font-size: 11px; cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .radar-toggle:hover { border-color: var(--mint); color: var(--mint); background: rgba(121, 237, 181, .08); }
+  .radar-toggle__icon { width: 12px; font-size: 10px; line-height: 1; text-align: center; }
+  @keyframes pulse { 0%, 100% { opacity: .45; box-shadow: 0 0 0 0 rgba(121, 237, 181, .32); } 50% { opacity: 1; box-shadow: 0 0 0 5px rgba(121, 237, 181, 0); } }
 
-  .author-avatar {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-dim);
-    font-size: 11px;
-    text-align: center;
-    border: 2px dashed var(--text-dim);
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line-light);
   }
+  .hero-stats > div { padding: 22px 0 25px; min-width: 0; }
+  .hero-stats > div + div { padding-left: clamp(16px, 3vw, 40px); border-left: 1px solid var(--line-light); }
+  .hero-stats dt { font: 600 10px/1.5 var(--font-mono); letter-spacing: .11em; color: rgba(189, 238, 213, .63); }
+  .hero-stats dd { margin-top: 5px; font: 700 clamp(1.25rem, 2.5vw, 2rem)/1.3 var(--font-mono); letter-spacing: -.035em; color: var(--paper-hi); white-space: nowrap; }
+  .hero-stats dd span { font-size: .46em; font-weight: 500; letter-spacing: 0; color: rgba(189, 238, 213, .63); }
 
-  .author-info h2 {
-    color: var(--accent-2);
-    font-size: 18px;
-    margin-bottom: 8px;
-  }
+  /* ---------- Ticker ---------- */
+  .ticker { overflow: hidden; background: var(--signal); color: var(--ink); border-top: 1px solid rgba(16, 38, 30, .2); }
+  .ticker__track { display: flex; width: max-content; animation: marquee 34s linear infinite; }
+  .ticker:hover .ticker__track { animation-play-state: paused; }
+  .ticker__group { display: flex; align-items: center; flex: none; height: 46px; }
+  .ticker__group span { padding: 0 24px; font: 800 12px/1 var(--font-mono); letter-spacing: .07em; white-space: nowrap; }
+  .ticker__group b { font-size: 13px; font-weight: 900; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
 
-  .author-info .bio {
-    color: var(--text-dim);
-    font-size: 12px;
-    margin-bottom: 10px;
+  /* ---------- Archive ---------- */
+  .archive { padding: clamp(74px, 10vw, 132px) 0 clamp(70px, 8vw, 108px); }
+  .section-heading { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(260px, .68fr); align-items: end; gap: clamp(28px, 6vw, 92px); margin-bottom: clamp(34px, 5vw, 58px); }
+  .section-heading h2 { margin-top: 17px; font-size: clamp(2.55rem, 5.7vw, 5.4rem); line-height: 1.08; letter-spacing: -.055em; font-weight: 900; }
+  .section-heading h2 em { display: inline-block; font-family: var(--font-serif); font-weight: 400; font-style: normal; letter-spacing: -.04em; color: var(--signal-dark); }
+  .section-heading__desc { font-size: 15px; line-height: 1.95; color: var(--ink-soft); padding-bottom: 6px; }
+  .section-heading__desc span { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+  .archive-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .log-card {
+    position: relative; display: flex; flex-direction: column; min-height: 224px; overflow: hidden;
+    padding: 22px 24px 20px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: rgba(251, 247, 236, .72); color: var(--ink); text-decoration: none;
+    transition: transform .35s var(--ease), box-shadow .35s var(--ease), background .35s, border-color .35s;
+    isolation: isolate;
   }
+  .log-card::before {
+    content: attr(data-no); position: absolute; z-index: -1; right: 10px; bottom: -26px;
+    font: 900 8.6rem/1 "Arial Black", var(--font-sans); letter-spacing: -.08em; color: transparent;
+    -webkit-text-stroke: 1px rgba(16, 38, 30, .09); transition: transform .5s var(--ease), -webkit-text-stroke-color .35s;
+  }
+  .log-card:hover { transform: translateY(-4px); background: var(--paper-hi); border-color: rgba(16, 38, 30, .4); box-shadow: 0 18px 38px rgba(34, 40, 28, .1); }
+  .log-card:hover::before { transform: translateX(-7px) translateY(-4px); }
+  .log-card__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .log-card__no { font: 700 12px/1 var(--font-mono); letter-spacing: .04em; color: var(--signal-dark); }
+  .log-card__tag { font: 600 10px/1.2 var(--font-mono); letter-spacing: .08em; color: var(--ink-soft); text-align: right; }
+  .log-card__body { margin-top: 22px; max-width: 82%; }
+  .log-card h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.3; letter-spacing: -.025em; font-weight: 800; }
+  .log-card p { margin-top: 8px; font-size: 13px; line-height: 1.8; color: var(--ink-soft); }
+  .log-card__bottom { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 18px; }
+  .log-card__en { font: 600 10px/1.4 var(--font-mono); letter-spacing: .1em; color: var(--ink-soft); }
+  .log-card__arrow { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; font-size: 14px; transition: transform .3s var(--ease), background .3s, color .3s; }
+  .log-card:hover .log-card__arrow { transform: rotate(-45deg); background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+  .log-card--dark { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+  .log-card--dark:hover { background: var(--ink-2); border-color: var(--ink-2); box-shadow: 0 22px 46px rgba(16, 38, 30, .24); }
+  .log-card--dark::before { -webkit-text-stroke-color: rgba(251, 247, 236, .12); }
+  .log-card--dark .log-card__no, .log-card--dark .log-card__tag { color: var(--mint); }
+  .log-card--dark p { color: #bfd1c7; }
+  .log-card--dark .log-card__en { color: rgba(189, 238, 213, .62); }
+  .log-card--dark .log-card__arrow { border-color: rgba(251, 247, 236, .25); color: var(--mint); }
+  .log-card--dark:hover .log-card__arrow { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+  .log-card--signal { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+  .log-card--signal:hover { background: #ff7c60; border-color: #ff7c60; box-shadow: 0 22px 42px rgba(134, 47, 29, .22); }
+  .log-card--signal::before { -webkit-text-stroke-color: rgba(16, 38, 30, .16); }
+  .log-card--signal .log-card__no, .log-card--signal .log-card__tag { color: rgba(16, 38, 30, .73); }
+  .log-card--signal p { color: rgba(16, 38, 30, .78); }
+  .log-card--signal .log-card__en { color: rgba(16, 38, 30, .73); }
+  .log-card--signal .log-card__arrow { border-color: rgba(16, 38, 30, .4); }
+  .log-card--signal:hover .log-card__arrow { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+  .log-card--blank { background: transparent; border-style: dashed; border-color: rgba(16, 38, 30, .38); box-shadow: none; }
+  .log-card--blank:hover { background: rgba(251, 247, 236, .44); box-shadow: none; transform: translateY(-2px); }
+  .log-card--blank p { max-width: 90%; }
 
-  .author-info .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+  /* ---------- Chapters ---------- */
+  .chapter { position: relative; padding: clamp(72px, 9.5vw, 126px) 0; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
+  .chapter--tint { background: var(--paper-low); }
+  .chapter--paper { background: #ebe4d4; }
+  .chapter--dark { background: radial-gradient(ellipse 65% 60% at 100% 0%, rgba(43, 108, 81, .35), transparent 65%), var(--ink); color: var(--paper-hi); border-top-color: transparent; }
+  .chapter-head { display: grid; grid-template-columns: clamp(108px, 15vw, 196px) minmax(0, 1fr); gap: clamp(16px, 3vw, 38px); margin-bottom: clamp(38px, 5.5vw, 66px); }
+  .chapter-no { font: 400 clamp(4.6rem, 10.5vw, 9.2rem)/.78 Georgia, "Times New Roman", serif; letter-spacing: -.085em; color: var(--signal-dark); align-self: start; user-select: none; }
+  .chapter--dark .chapter-no { color: var(--signal); }
+  .chapter-intro { padding-top: 4px; min-width: 0; }
+  .chapter-intro .eyebrow { margin-bottom: 14px; }
+  .chapter--dark .eyebrow { color: var(--mint); }
+  .chapter h2 { font-size: clamp(2.15rem, 5.2vw, 4.6rem); line-height: 1.12; letter-spacing: -.05em; font-weight: 900; }
+  .chapter h3 { line-height: 1.35; letter-spacing: -.025em; font-weight: 800; }
+  .lead { max-width: 820px; margin-top: 17px; font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 1.9; color: var(--ink-soft); text-wrap: balance; }
+  .chapter--dark .lead { color: #c3d5cb; }
+  .chapter .eyebrow { color: var(--signal-dark); }
+  .chapter--dark .eyebrow { color: var(--mint); }
+  .text-link { color: var(--signal-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .text-link:hover { color: var(--ink); }
 
-  .author-info .links a {
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 12px;
-    border-bottom: 1px dotted var(--accent);
+  /* ---------- 01 Profile ---------- */
+  .profile-grid { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(300px, .78fr); gap: clamp(24px, 5vw, 76px); align-items: start; }
+  .manifesto { padding-top: 6px; }
+  .manifesto__label { font: 700 11px/1 var(--font-mono); letter-spacing: .18em; color: var(--signal-dark); }
+  .manifesto__name { margin-top: 12px; font-size: clamp(2.7rem, 5.2vw, 4.8rem); font-weight: 900; line-height: 1.1; letter-spacing: -.06em; }
+  .manifesto__name span { margin-left: 16px; font: 400 clamp(.9rem, 1.4vw, 1.15rem)/1 Georgia, serif; letter-spacing: .01em; color: var(--ink-soft); white-space: nowrap; }
+  .manifesto__big { max-width: 19em; margin-top: 24px; font-size: clamp(1.27rem, 2vw, 1.8rem); font-weight: 600; line-height: 1.68; letter-spacing: -.02em; }
+  .manifesto__big span { display: inline-block; padding: 0 7px; border-radius: 4px; background: var(--signal); color: var(--ink); transform: rotate(-1deg); }
+  .manifesto__big strong { font-weight: 800; }
+  .manifesto__body { max-width: 39em; margin-top: 20px; color: var(--ink-soft); font-size: 15px; line-height: 2; }
+  .id-card {
+    position: relative; overflow: hidden; padding: 26px; border-radius: 26px;
+    background: var(--ink); color: var(--paper-hi); border: 1px solid var(--ink);
+    box-shadow: 10px 12px 0 rgba(16, 38, 30, .11); transform: rotate(1.3deg);
   }
+  .id-card::after { content: ""; position: absolute; width: 160px; height: 160px; right: -68px; top: -68px; border: 1px solid rgba(121, 237, 181, .3); border-radius: 50%; box-shadow: 0 0 0 24px rgba(121, 237, 181, .04), 0 0 0 48px rgba(121, 237, 181, .035); pointer-events: none; }
+  .id-card__top { position: relative; display: flex; align-items: center; gap: 18px; z-index: 1; }
+  .id-card__top img { width: 82px; height: 82px; object-fit: cover; border-radius: 50%; border: 2px solid var(--mint); padding: 3px; flex: none; }
+  .id-card__role { font: 600 10px/1.4 var(--font-mono); letter-spacing: .1em; color: var(--mint); }
+  .id-card__top h3 { margin-top: 3px; font-size: 26px; letter-spacing: -.02em; }
+  .id-card__top p { margin-top: 1px; font-size: 12px; color: #b5c9bd; }
+  .id-card__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 24px; border-top: 1px solid var(--line-light); }
+  .id-card__facts > div { padding: 14px 0 12px; border-bottom: 1px solid var(--line-light); min-width: 0; }
+  .id-card__facts > div:last-child { grid-column: 1 / -1; border-bottom: 0; padding-bottom: 2px; }
+  .id-card__facts dt { font: 600 9px/1.4 var(--font-mono); letter-spacing: .1em; color: rgba(189, 238, 213, .57); text-transform: uppercase; }
+  .id-card__facts dd { margin-top: 4px; font-size: 13px; color: var(--paper-hi); overflow-wrap: anywhere; }
+  .id-card__facts a { color: var(--mint); text-decoration: underline; text-decoration-color: rgba(121, 237, 181, .42); text-underline-offset: 3px; }
+  .id-card__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .id-card__links a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line-light); border-radius: 99px; text-decoration: none; font-size: 12px; color: var(--paper-hi); transition: background .2s, border-color .2s; }
+  .id-card__links a:hover { background: rgba(121, 237, 181, .11); border-color: var(--mint); }
+  .id-card__links span { color: var(--mint); }
 
-  /* ---------- Section ---------- */
-  section {
-    margin-bottom: 50px;
-  }
+  .brief { display: grid; grid-template-columns: minmax(0, .73fr) minmax(0, 1.27fr); gap: clamp(24px, 4.5vw, 58px); align-items: center; margin-top: clamp(42px, 6vw, 76px); padding-top: clamp(30px, 4vw, 46px); border-top: 1px solid var(--line); }
+  .brief__text h3 { margin-top: 12px; font-size: clamp(1.5rem, 2.5vw, 2rem); }
+  .brief__text p { margin-top: 13px; color: var(--ink-soft); font-size: 14px; line-height: 1.95; }
+  .brief__text code { padding: 2px 6px; border-radius: 4px; background: rgba(16, 38, 30, .08); color: var(--ink); font-size: .9em; }
+  .brief__figure { min-width: 0; }
+  .photo-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; text-align: inherit; color: inherit; }
+  .photo-btn img { width: 100%; height: auto; transition: transform .6s var(--ease), filter .4s; }
+  .brief .photo-btn { overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: 0 15px 34px rgba(28, 36, 25, .11); transform: rotate(-.55deg); }
+  .brief .photo-btn:hover img { transform: scale(1.02); }
+  .brief figcaption { display: flex; gap: 10px; margin-top: 16px; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
+  .brief figcaption span { font: 700 10px/1.8 var(--font-mono); letter-spacing: .07em; color: var(--signal-dark); white-space: nowrap; }
 
-  .section-title {
-    font-size: 18px;
-    color: var(--accent-2);
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 25px;
-  }
+  /* ---------- 02 Maker ---------- */
+  .maker-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(26px, 5.7vw, 82px); align-items: start; }
+  .maker-quote { position: relative; overflow: hidden; padding: clamp(26px, 3.6vw, 48px); border-radius: 26px; background: var(--signal); color: var(--ink); min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; }
+  .maker-quote::before { content: "“"; position: absolute; right: 12px; top: -48px; font: 400 260px/.9 Georgia, serif; color: rgba(16, 38, 30, .13); pointer-events: none; }
+  .maker-quote p { position: relative; z-index: 1; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.35; font-weight: 800; letter-spacing: -.055em; }
+  .maker-quote cite { margin-top: 30px; font: 600 10px/1.4 var(--font-mono); letter-spacing: .12em; font-style: normal; color: rgba(16, 38, 30, .7); }
+  .maker-copy { padding-top: 4px; }
+  .maker-copy > p { color: var(--ink-soft); font-size: 15px; line-height: 2.05; }
+  .maker-copy > p:first-child { color: var(--ink); font-size: clamp(1.2rem, 2vw, 1.65rem); line-height: 1.8; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; }
+  .maker-copy > p + p { margin-top: 14px; }
+  .maker-acts { margin-top: 30px; border-top: 1px solid var(--line); }
+  .maker-act { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .maker-act__no { padding-top: 5px; font: 700 11px/1.6 var(--font-mono); color: var(--signal-dark); }
+  .maker-act h3 { font-size: 18px; }
+  .maker-act p { margin-top: 3px; font-size: 13px; line-height: 1.85; color: var(--ink-soft); }
 
-  .section-title .hash { color: var(--text-dim); margin-right: 8px; }
+  /* ---------- 03 Git ---------- */
+  .git-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: clamp(24px, 4.5vw, 62px); align-items: start; }
+  .terminal { overflow: hidden; border-radius: 20px; background: #0b1c15; border: 1px solid rgba(121, 237, 181, .22); color: #d8e9df; box-shadow: 18px 20px 0 rgba(16, 38, 30, .09), 0 24px 50px rgba(16, 38, 30, .15); }
+  .terminal__bar { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px 10px 18px; border-bottom: 1px solid rgba(251, 247, 236, .11); }
+  .window-dots { display: flex; gap: 6px; flex: none; }
+  .window-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(251, 247, 236, .22); }
+  .window-dots i:first-child { background: var(--signal); }
+  .window-dots i:nth-child(2) { background: var(--signal-light); opacity: .68; }
+  .window-dots i:nth-child(3) { background: var(--mint); opacity: .72; }
+  .terminal__title { flex: 1; font: 500 11px/1.4 var(--font-mono); color: rgba(189, 238, 213, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .copy-btn { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 6px 10px; border: 1px solid rgba(121, 237, 181, .28); border-radius: 7px; background: transparent; color: var(--mint); font-size: 11px; cursor: pointer; transition: background .2s, color .2s; }
+  .copy-btn:hover { background: var(--mint); color: #0b1c15; }
+  .copy-btn.is-copied { background: var(--mint); color: #0b1c15; }
+  .terminal__body { margin: 0; padding: 25px 24px 28px; overflow: auto; font-size: clamp(11.5px, 1.1vw, 13px); line-height: 2.05; color: #d8e9df; tab-size: 2; }
+  .terminal__body .prompt { color: var(--signal-light); font-weight: 700; user-select: none; }
+  .terminal__body .cmd { color: var(--mint); }
+  .terminal__body .arg { color: #d8e9df; }
+  .git-copy h3 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
+  .git-copy > p { margin-top: 16px; color: var(--ink-soft); font-size: 15px; line-height: 2; }
+  .git-points { margin-top: 24px; border-top: 1px solid var(--line); }
+  .git-points li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .git-points span { padding-top: 3px; font: 700 11px/1.6 var(--font-mono); color: var(--signal-dark); }
+  .git-points strong { display: inline-block; margin-right: 8px; font-size: 14px; }
+  .git-points p { display: inline; font-size: 13px; line-height: 1.8; color: var(--ink-soft); }
+  .repo-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding: 18px 20px; border-radius: 16px; background: var(--ink); color: var(--paper-hi); }
+  .repo-callout small { display: block; font: 600 9px/1.4 var(--font-mono); letter-spacing: .12em; color: var(--mint); }
+  .repo-callout strong { display: block; margin-top: 3px; font: 600 14px/1.4 var(--font-mono); color: var(--paper-hi); overflow-wrap: anywhere; }
+  .repo-callout a { display: inline-flex; align-items: center; gap: 10px; padding: 8px 15px; border-radius: 99px; background: var(--signal); color: var(--ink); font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: background .2s, transform .2s; }
+  .repo-callout a:hover { background: var(--mint); transform: translateY(-2px); }
 
-  /* ---------- Card ---------- */
-  .card {
-    background: var(--bg-alt);
-    border: 1px solid var(--border);
-    padding: 25px;
-    margin-bottom: 20px;
-  }
+  /* ---------- 04 Design ---------- */
+  .feature-grid { display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr); gap: clamp(24px, 5vw, 68px); align-items: center; }
+  .hardware-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .hardware-pair figure:last-child { margin-top: 44px; }
+  .hardware-figure .photo-btn { overflow: hidden; border-radius: 16px; background: #d7ceba; border: 1px solid rgba(16, 38, 30, .2); box-shadow: 0 14px 28px rgba(27, 41, 29, .15); }
+  .hardware-figure .photo-btn:hover img { transform: scale(1.035); }
+  .hardware-figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .hardware-figure figcaption { margin-top: 11px; font-size: 11px; line-height: 1.7; color: var(--ink-soft); }
+  .hardware-figure figcaption span { display: block; margin-bottom: 2px; font: 700 9px/1.4 var(--font-mono); letter-spacing: .09em; color: var(--signal-dark); }
+  .design-story { min-width: 0; }
+  .issue-label { display: inline-flex; align-items: center; gap: 8px; font: 700 10px/1.5 var(--font-mono); letter-spacing: .09em; color: var(--signal-dark); }
+  .issue-label span { padding: 3px 7px; border-radius: 4px; background: var(--signal); color: var(--ink); }
+  .design-story h3 { margin-top: 17px; font-size: clamp(2rem, 4.2vw, 3.8rem); line-height: 1.22; letter-spacing: -.055em; }
+  .design-story h3 em { font-family: var(--font-serif); font-size: 1.08em; font-style: normal; font-weight: 400; color: var(--signal-dark); }
+  .design-story > p { margin-top: 19px; color: var(--ink-soft); font-size: 15px; line-height: 2; }
+  .design-story blockquote { margin: 22px 0 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--signal); font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 1.85; font-weight: 600; color: var(--ink); }
+  .takeaways { margin-top: 22px; display: grid; gap: 9px; }
+  .takeaways li { position: relative; padding-left: 22px; font-size: 13px; line-height: 1.85; color: var(--ink-soft); }
+  .takeaways li::before { content: "↳"; position: absolute; left: 0; top: 0; color: var(--signal-dark); font-weight: 700; }
+  .takeaways strong { color: var(--ink); font-weight: 700; }
+  .learning-strip { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: clamp(22px, 4vw, 60px); align-items: start; margin-top: clamp(42px, 5.7vw, 68px); padding-top: clamp(26px, 3vw, 38px); border-top: 1px solid var(--line); }
+  .learning-strip__lead span { font: 700 10px/1.5 var(--font-mono); letter-spacing: .11em; color: var(--signal-dark); }
+  .learning-strip__lead h3 { margin-top: 10px; font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .learning-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .learning-steps li { padding-top: 15px; border-top: 2px solid var(--ink); }
+  .learning-steps span { display: block; margin-bottom: 9px; font: 700 10px/1.4 var(--font-mono); color: var(--signal-dark); }
+  .learning-steps strong { font-size: 15px; }
+  .learning-steps p { margin-top: 5px; font-size: 12px; line-height: 1.85; color: var(--ink-soft); }
+  .source-note { margin-top: 24px; font-size: 11.5px; line-height: 1.8; color: var(--ink-soft); }
 
-  .card h3 {
-    color: var(--accent);
-    margin-bottom: 10px;
-    font-size: 16px;
-  }
+  /* ---------- 05 Soldering ---------- */
+  .solder-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(26px, 5vw, 68px); align-items: start; }
+  .status-tag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; background: var(--ink); color: var(--paper-hi); font: 600 10px/1.2 var(--font-mono); letter-spacing: .07em; }
+  .status-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--signal); }
+  .solder-intro h3 { margin-top: 20px; font-size: clamp(2rem, 3.8vw, 3.35rem); line-height: 1.3; letter-spacing: -.045em; }
+  .solder-intro p { margin-top: 18px; color: var(--ink-soft); font-size: 15px; line-height: 2.05; }
+  .prototype-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .prototype-tags span { padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; color: var(--ink); background: rgba(251, 247, 236, .42); }
+  .checklist { background: var(--paper-hi); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+  .checklist__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; background: var(--ink); color: var(--paper-hi); }
+  .checklist__head strong { font-size: 13px; letter-spacing: .01em; }
+  .checklist__head span { font: 600 9px/1.4 var(--font-mono); letter-spacing: .1em; color: var(--mint); }
+  .solder-check { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 7px 12px; padding: 21px 22px; border-bottom: 1px solid var(--line); }
+  .solder-check:last-child { border-bottom: 0; }
+  .solder-check > span { grid-row: 1 / span 2; padding-top: 3px; font: 700 11px/1.6 var(--font-mono); color: var(--signal-dark); }
+  .solder-check h4 { font-size: 15px; }
+  .solder-check p { font-size: 13px; line-height: 1.85; color: var(--ink-soft); }
+  .solder-next { margin-top: 22px; padding-left: 16px; border-left: 2px solid var(--signal); font-size: 12.5px; line-height: 1.85; color: var(--ink-soft); }
+  .solder-next strong { color: var(--ink); }
 
-  .card p {
-    margin-bottom: 10px;
-    color: var(--text);
-  }
+  /* ---------- 06 Embedded ---------- */
+  .pipeline { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 9px; margin-top: clamp(34px, 4.3vw, 54px); }
+  .pipe-node { min-height: 156px; padding: 17px 17px 16px; border: 1px solid var(--line-light); border-radius: 15px; background: rgba(251, 247, 236, .045); display: flex; flex-direction: column; }
+  .pipe-node__tag { font: 700 9px/1.4 var(--font-mono); letter-spacing: .13em; color: rgba(189, 238, 213, .6); }
+  .pipe-node strong { margin-top: auto; padding-top: 22px; font: 700 clamp(1rem, 1.45vw, 1.28rem)/1.2 var(--font-mono); letter-spacing: -.025em; color: var(--paper-hi); }
+  .pipe-node p { margin-top: 7px; font-size: 11px; line-height: 1.75; color: #a9c2b2; }
+  .pipe-node--sensor { border-color: rgba(255, 106, 74, .46); }
+  .pipe-node--sensor .pipe-node__tag { color: var(--signal-light); }
+  .pipe-node--out { border-color: rgba(121, 237, 181, .4); }
+  .pipe-arrow { display: grid; place-items: center; width: 22px; color: rgba(189, 238, 213, .5); font-size: 18px; font-family: var(--font-mono); }
+  .specs-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(18px, 3vw, 30px); margin-top: clamp(22px, 3.2vw, 34px); }
+  .spec-panel, .formula-panel { padding: clamp(22px, 2.8vw, 33px); border-radius: 20px; border: 1px solid var(--line-light); background: rgba(251, 247, 236, .045); }
+  .panel-kicker { font: 700 9px/1.4 var(--font-mono); letter-spacing: .14em; color: var(--mint); }
+  .spec-panel h3, .formula-panel h3 { margin-top: 10px; font-size: clamp(1.25rem, 2vw, 1.65rem); color: var(--paper-hi); }
+  .table-scroll { overflow-x: auto; margin-top: 17px; }
+  .pin-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+  .pin-table th { padding: 7px 0 9px; border-bottom: 1px solid rgba(251, 247, 236, .24); color: rgba(189, 238, 213, .58); font: 600 9px/1.4 var(--font-mono); letter-spacing: .08em; }
+  .pin-table th + th, .pin-table td + td { padding-left: 12px; }
+  .pin-table td { padding: 11px 0; border-bottom: 1px solid var(--line-light); color: #d3e2d9; white-space: nowrap; }
+  .pin-table td:first-child { color: var(--paper-hi); }
+  .pin-table td code { font-size: 11px; color: var(--mint); }
+  .config-row { display: flex; flex-wrap: wrap; gap: 7px 8px; margin-top: 17px; }
+  .config-row span { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line-light); font-size: 10px; color: #c5d9ce; white-space: nowrap; }
+  .config-row code { color: var(--signal-light); font-size: 10px; }
+  .formula-panel { background: linear-gradient(145deg, rgba(255, 106, 74, .16), rgba(255, 106, 74, .04)); border-color: rgba(255, 106, 74, .3); }
+  .formula-panel .panel-kicker { color: var(--signal-light); }
+  .formula { margin-top: 24px; font: 500 clamp(1.35rem, 2.8vw, 2.45rem)/1.4 var(--font-mono); letter-spacing: -.06em; color: var(--paper-hi); white-space: nowrap; }
+  .formula i { font-style: normal; color: var(--signal-light); }
+  .formula small { margin-left: 8px; font: 400 11px/1 var(--font-mono); letter-spacing: 0; color: rgba(189, 238, 213, .63); }
+  .formula-panel > p { margin-top: 15px; font-size: 12.5px; line-height: 1.9; color: #c2d4c9; }
+  .formula-vars { display: flex; flex-wrap: wrap; gap: 7px 17px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(251, 247, 236, .14); font-size: 10.5px; color: #afc6b9; }
+  .formula-vars b { color: var(--signal-light); font-family: var(--font-mono); font-weight: 600; }
 
-  .card .label {
-    color: var(--text-dim);
-    font-size: 12px;
-  }
+  .code-intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-top: clamp(44px, 6vw, 76px); margin-bottom: 17px; }
+  .code-intro h3 { margin-top: 10px; font-size: clamp(1.55rem, 2.7vw, 2.2rem); color: var(--paper-hi); }
+  .code-intro p { max-width: 360px; font-size: 11.5px; line-height: 1.85; color: #9fbcad; text-align: right; }
+  .workbench { overflow: hidden; border-radius: 20px; border: 1px solid rgba(121, 237, 181, .23); background: #071510; box-shadow: 0 24px 50px rgba(0, 0, 0, .28); }
+  .workbench__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px 0 6px; border-bottom: 1px solid rgba(251, 247, 236, .11); }
+  .tabs { display: flex; align-items: stretch; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+  .tab { position: relative; flex: none; padding: 16px 14px 14px; border: 0; background: transparent; color: rgba(251, 247, 236, .53); font: 600 11px/1.4 var(--font-mono); cursor: pointer; white-space: nowrap; transition: color .2s; }
+  .tab:hover { color: var(--paper-hi); }
+  .tab[aria-selected="true"] { color: var(--mint); }
+  .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: -1px; height: 2px; background: var(--signal); }
+  .workbench__bar > .copy-btn { margin-left: auto; }
+  .tab-panel { min-height: 320px; max-height: 520px; overflow: auto; scrollbar-color: #355749 #0b1c15; }
+  .tab-panel pre { min-width: max-content; margin: 0; padding: 24px 26px 28px; font-size: clamp(11.5px, 1.07vw, 13px); line-height: 1.82; color: #d5e8db; tab-size: 2; }
+  .tab-panel code { font-family: inherit; }
+  .code-path { display: flex; align-items: center; gap: 8px; padding: 11px 26px 0; font: 500 10px/1.5 var(--font-mono); color: rgba(189, 238, 213, .48); }
+  .code-path i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); opacity: .7; }
+  .kw { color: #ff9b81; }
+  .fn { color: #9de8c4; }
+  .num { color: #ffd18a; }
+  .cm { color: #7fa896; font-style: italic; }
+  .py-str { color: #ffd18a; }
 
-  /* ---------- Info Grid ---------- */
-  .info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 15px;
-    margin: 20px 0;
-  }
+  .proof-head { margin-top: clamp(46px, 6vw, 76px); margin-bottom: 18px; }
+  .proof-head h3 { margin-top: 10px; font-size: clamp(1.55rem, 2.7vw, 2.2rem); color: var(--paper-hi); }
+  .proof-grid { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: 16px; align-items: stretch; }
+  .proof-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 19px; border: 1px solid var(--line-light); background: rgba(251, 247, 236, .05); }
+  .proof-card .photo-btn { overflow: hidden; flex: none; height: 460px; display: grid; place-items: center; background: radial-gradient(ellipse at center, #132d23, #081611 78%); }
+  .proof-card img { width: 100%; height: 100%; object-fit: contain; transition: transform .55s var(--ease); }
+  .proof-card .photo-btn:hover img { transform: scale(1.018); }
+  .proof-card figcaption { padding: 17px 20px 19px; border-top: 1px solid var(--line-light); }
+  .proof-card figcaption span { font: 700 9px/1.5 var(--font-mono); letter-spacing: .1em; color: var(--mint); }
+  .proof-card figcaption p { margin-top: 4px; font-size: 12.5px; line-height: 1.85; color: #c1d3c8; }
+  .proof-card figcaption strong { color: var(--paper-hi); font-weight: 700; }
 
-  .info-item {
-    background: var(--bg-alt);
-    border: 1px dashed var(--border);
-    padding: 15px;
-  }
+  /* ---------- 07 Midterm ---------- */
+  .team-banner { display: grid; grid-template-columns: minmax(0, 1.01fr) minmax(0, .99fr); gap: clamp(24px, 4.6vw, 62px); align-items: center; overflow: hidden; position: relative; padding: clamp(26px, 4vw, 46px); border-radius: 26px; background: var(--signal); color: var(--ink); }
+  .team-banner::before { content: "02"; position: absolute; right: -.01em; bottom: -.24em; font: 900 clamp(10rem, 22vw, 20rem)/1 "Arial Black", var(--font-sans); letter-spacing: -.1em; color: transparent; -webkit-text-stroke: 1px rgba(16, 38, 30, .17); pointer-events: none; }
+  .team-brand { position: relative; z-index: 1; min-width: 0; }
+  .team-brand .eyebrow { color: rgba(16, 38, 30, .74); margin-bottom: 27px; }
+  .team-kicker { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: rgba(16, 38, 30, .78); }
+  .team-name { margin-top: 3px; font-size: clamp(3.05rem, 7vw, 6.4rem); font-weight: 900; line-height: 1.15; letter-spacing: -.08em; white-space: nowrap; }
+  .team-members { margin-top: 13px; font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 700; }
+  .team-members span { display: inline-block; margin: 0 7px; font-family: Georgia, serif; font-size: 1.3em; font-weight: 400; }
+  .team-stamp { display: inline-block; margin-top: 25px; padding: 5px 10px; border: 1px solid rgba(16, 38, 30, .55); border-radius: 4px; font: 700 10px/1.3 var(--font-mono); letter-spacing: .08em; transform: rotate(-2deg); }
+  .roster { position: relative; z-index: 1; display: grid; gap: 11px; }
+  .member { padding: 18px 20px 17px; border-radius: 15px; background: rgba(251, 247, 236, .89); color: var(--ink); border: 1px solid rgba(16, 38, 30, .16); }
+  .member__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
+  .member__no { font: 700 10px/1.4 var(--font-mono); color: var(--signal-dark); }
+  .member h4 { font-size: 21px; line-height: 1.3; letter-spacing: -.03em; }
+  .member__role { margin-left: auto; padding: 3px 8px; border-radius: 99px; background: var(--ink); color: var(--mint-soft); font-size: 10px; font-weight: 600; white-space: nowrap; }
+  .member p { margin-top: 7px; font-size: 12.5px; line-height: 1.85; color: var(--ink-soft); }
 
-  .info-item .key {
-    color: var(--accent-2);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 5px;
-  }
+  .timeline-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: clamp(45px, 6vw, 76px); margin-bottom: 27px; }
+  .timeline-head h3 { margin-top: 9px; font-size: clamp(1.55rem, 2.7vw, 2.2rem); }
+  .timeline-head > p { font: 600 10px/1.6 var(--font-mono); letter-spacing: .08em; color: var(--ink-soft); }
+  .timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .timeline li { position: relative; padding-top: 24px; border-top: 2px solid var(--ink); }
+  .timeline li::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+  .timeline time, .timeline__date { display: block; font: 700 12px/1.4 var(--font-mono); letter-spacing: .02em; color: var(--signal-dark); }
+  .timeline li h4 { margin-top: 8px; font-size: 17px; font-weight: 800; }
+  .timeline li p { margin-top: 6px; font-size: 12.5px; line-height: 1.9; color: var(--ink-soft); }
 
-  .info-item .val {
-    color: var(--accent);
-    font-size: 14px;
-  }
+  .gallery-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: clamp(47px, 6vw, 79px); margin-bottom: 22px; }
+  .gallery-head h3 { margin-top: 9px; font-size: clamp(1.55rem, 2.7vw, 2.2rem); }
+  .gallery-count { display: inline-flex; align-items: center; gap: 8px; font: 600 10px/1.5 var(--font-mono); letter-spacing: .08em; color: var(--ink-soft); }
+  .gallery-count strong { color: var(--signal-dark); }
+  .team-gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .team-photo { min-width: 0; }
+  .team-photo:nth-child(1), .team-photo:nth-child(4) { grid-column: span 7; }
+  .team-photo:nth-child(2), .team-photo:nth-child(3) { grid-column: span 5; }
+  .team-photo:nth-child(5), .team-photo:nth-child(6) { grid-column: span 6; }
+  .team-photo .photo-btn { position: relative; overflow: hidden; height: clamp(235px, 29vw, 385px); border-radius: 17px; background: #c8bca5; border: 1px solid rgba(16, 38, 30, .17); }
+  .team-photo .photo-btn::after { content: "＋"; position: absolute; display: grid; place-items: center; right: 12px; top: 12px; width: 29px; height: 29px; border-radius: 50%; background: rgba(16, 38, 30, .78); color: var(--paper-hi); font: 400 18px/1 var(--font-sans); opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; }
+  .team-photo .photo-btn:hover::after, .team-photo .photo-btn:focus-visible::after { opacity: 1; transform: translateY(0); }
+  .team-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .65s var(--ease), filter .4s; }
+  .team-photo .photo-btn:hover img { transform: scale(1.035); filter: saturate(1.05); }
+  .team-photo figcaption { display: flex; gap: 9px; margin-top: 10px; padding: 0 3px; font-size: 12px; line-height: 1.75; color: var(--ink-soft); }
+  .team-photo figcaption span { flex: none; padding-top: 2px; font: 700 9px/1.8 var(--font-mono); letter-spacing: .06em; color: var(--signal-dark); }
+  .midterm-signoff { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 32px; padding: 20px 24px; border-radius: 15px; background: var(--ink); color: var(--paper-hi); }
+  .midterm-signoff time { font: 700 12px/1.4 var(--font-mono); color: var(--signal-light); }
+  .midterm-signoff p { flex: 1; min-width: 190px; font-size: 14px; font-weight: 600; }
+  .midterm-signoff > span:last-child { font-size: 11px; color: #a9c2b2; white-space: nowrap; }
 
-  /* ---------- Code Block ---------- */
-  pre {
-    background: #010409;
-    border: 1px solid var(--border);
-    padding: 18px 20px;
-    overflow-x: auto;
-    font-size: 12.5px;
-    line-height: 1.55;
-    margin: 15px 0;
-    border-radius: 4px;
-  }
+  /* ---------- 08 PCB ---------- */
+  .pcb-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: clamp(26px, 5vw, 68px); align-items: start; }
+  .pcb-copy h3 { margin-top: 19px; font-size: clamp(1.7rem, 3.1vw, 2.6rem); }
+  .pcb-copy > p { margin-top: 15px; color: var(--ink-soft); font-size: 15px; line-height: 2; }
+  .board-note { margin-top: 24px; padding: 16px 18px; border: 1px dashed rgba(16, 38, 30, .42); border-radius: 13px; background: rgba(251, 247, 236, .34); font-size: 12.5px; line-height: 1.9; color: var(--ink-soft); }
+  .board-note strong { color: var(--ink); }
+  .pcb-steps { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+  .pcb-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .pcb-step > span { grid-row: 1 / span 2; padding-top: 3px; font: 700 11px/1.6 var(--font-mono); color: var(--signal-dark); }
+  .pcb-step h4 { font-size: 16px; }
+  .pcb-step p { font-size: 12.5px; line-height: 1.9; color: var(--ink-soft); }
+  .pcb-step code { padding: 1px 5px; border-radius: 4px; background: rgba(16, 38, 30, .08); font-size: .9em; }
+  .board-concept { margin-top: 26px; position: relative; overflow: hidden; padding: 21px 22px 23px; border-radius: 20px; background: #113b2d; color: var(--mint-soft); border: 1px solid #0a2a1f; box-shadow: 8px 9px 0 rgba(16, 38, 30, .1); }
+  .board-concept::before { content: ""; position: absolute; inset: 0; opacity: .3; background-image: linear-gradient(rgba(121, 237, 181, .23) 1px, transparent 1px), linear-gradient(90deg, rgba(121, 237, 181, .23) 1px, transparent 1px); background-size: 19px 19px; pointer-events: none; }
+  .board-concept__top { position: relative; z-index: 1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; font: 600 9px/1.5 var(--font-mono); letter-spacing: .1em; color: #8bd1b0; }
+  .board-concept__top span:last-child { color: #ffd2c4; }
+  .board-concept h4 { position: relative; z-index: 1; margin-top: 13px; font-size: 15px; color: var(--paper-hi); }
+  .board-nodes { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 17px; }
+  .board-nodes span { padding: 6px 9px; border: 1px solid rgba(121, 237, 181, .36); border-radius: 6px; background: rgba(8, 27, 20, .35); font: 500 10px/1.3 var(--font-mono); white-space: nowrap; }
+  .board-nodes b { font-size: 13px; color: var(--signal-light); font-weight: 400; }
 
-  .kw  { color: #ff7b72; }
-  .str { color: #a5d6ff; }
-  .fn  { color: #d2a8ff; }
-  .cm  { color: #8b949e; font-style: italic; }
-  .num { color: #79c0ff; }
-  .var { color: #ffa657; }
+  /* ---------- 09 Design thinking ---------- */
+  .thinking-list { border-top: 2px solid var(--ink); }
+  .think-row { display: grid; grid-template-columns: clamp(48px, 6vw, 82px) minmax(120px, .43fr) minmax(0, 1.2fr); gap: clamp(12px, 2.6vw, 36px); align-items: baseline; padding: clamp(21px, 2.6vw, 30px) 0; border-bottom: 1px solid var(--line); transition: background .25s, padding-left .25s; }
+  .think-row:hover { background: rgba(251, 247, 236, .38); padding-left: 10px; padding-right: 10px; }
+  .think-no { font: 400 clamp(1.8rem, 3.5vw, 3rem)/1 Georgia, serif; letter-spacing: -.07em; color: var(--signal-dark); }
+  .think-row h3 { font-size: clamp(1.25rem, 2vw, 1.55rem); letter-spacing: -.025em; }
+  .think-en { display: block; margin-top: 3px; font: 600 9px/1.4 var(--font-mono); letter-spacing: .11em; color: var(--ink-soft); }
+  .think-row p { font-size: 14.5px; line-height: 1.95; color: var(--ink-soft); }
+  .think-row p strong { color: var(--ink); font-weight: 700; }
+  .thinking-quote { display: flex; align-items: flex-start; gap: 18px; margin-top: clamp(32px, 4vw, 48px); padding: clamp(22px, 3.2vw, 34px); border-radius: 20px; background: var(--ink); color: var(--paper-hi); }
+  .thinking-quote::before { content: "“"; flex: none; font: 400 80px/.78 Georgia, serif; color: var(--signal); }
+  .thinking-quote p { font-family: var(--font-serif); font-size: clamp(1.25rem, 2.3vw, 1.9rem); line-height: 1.65; letter-spacing: -.025em; }
+  .thinking-quote small { display: block; margin-top: 7px; font: 500 10px/1.5 var(--font-mono); letter-spacing: .09em; color: var(--mint); }
 
-  /* ---------- Photo Gallery ---------- */
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 15px;
-    margin: 20px 0;
+  /* ---------- 10 Blank ---------- */
+  .chapter--final { padding-bottom: clamp(76px, 9vw, 122px); }
+  .blank-space {
+    position: relative; display: grid; place-items: center; min-height: clamp(280px, 35vw, 420px);
+    border: 1px dashed rgba(16, 38, 30, .4); border-radius: 22px;
+    background-image: linear-gradient(rgba(16, 38, 30, .045) 1px, transparent 1px);
+    background-size: 100% 32px; background-position: 0 31px;
+    text-align: center; padding: 35px 22px;
   }
-
-  .photo-slot {
-    background: #010409;
-    border: 2px dashed var(--border);
-    height: 180px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-dim);
-    font-size: 11px;
-    font-style: italic;
-    text-align: center;
-  }
-
-  /* ---------- Link List ---------- */
-  .link-list { list-style: none; }
-  .link-list li {
-    padding: 10px 0;
-    border-bottom: 1px dashed var(--border);
-  }
-  .link-list li:last-child { border-bottom: none; }
-  .link-list a {
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .link-list a:hover { color: var(--accent-2); }
-  .link-list .desc {
-    color: var(--text-dim);
-    font-size: 12px;
-    margin-left: 10px;
-  }
-
-  /* ---------- Pinout Table ---------- */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 15px 0;
-    font-size: 13px;
-  }
-
-  th, td {
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-
-  th {
-    color: var(--accent-2);
-    background: var(--bg-alt);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-
-  tr:hover td { background: var(--bg-alt); }
-
-  /* ---------- Hardware List ---------- */
-  .hw-list {
-    list-style: none;
-    margin: 15px 0;
-  }
-  .hw-list li {
-    padding: 8px 15px;
-    background: var(--bg-alt);
-    border-left: 3px solid var(--accent-2);
-    margin-bottom: 8px;
-    font-size: 13px;
-  }
-  .hw-list li .hw-qty {
-    color: var(--accent);
-    margin-left: auto;
-    float: right;
-  }
-
-  /* ---------- Flow Diagram ---------- */
-  .flow {
-    background: #010409;
-    border: 1px solid var(--border);
-    padding: 25px;
-    margin: 15px 0;
-    font-family: 'Courier New', monospace;
-    font-size: 12px;
-    color: var(--text-dim);
-    line-height: 1.8;
-    overflow-x: auto;
-  }
+  .blank-space__inner { max-width: 420px; }
+  .blank-space__stamp { display: inline-grid; place-items: center; width: 52px; height: 52px; margin-bottom: 17px; border: 1px solid rgba(16, 38, 30, .36); border-radius: 50%; font: 400 24px/1 Georgia, serif; color: var(--signal-dark); }
+  .blank-space strong { display: block; font-family: var(--font-serif); font-size: clamp(1.55rem, 2.6vw, 2.1rem); font-weight: 400; letter-spacing: .02em; }
+  .blank-space p { margin-top: 9px; font-size: 12.5px; line-height: 1.9; color: var(--ink-soft); }
 
   /* ---------- Footer ---------- */
-  footer {
-    margin-top: 60px;
-    padding-top: 30px;
-    border-top: 1px dashed var(--border);
-    color: var(--text-dim);
-    font-size: 11px;
-    text-align: center;
-  }
+  .site-footer { position: relative; overflow: hidden; background: #0b1c15; color: var(--paper-hi); padding: clamp(54px, 7vw, 86px) 0 26px; }
+  .site-footer::before { content: ""; position: absolute; width: 520px; height: 520px; right: -180px; bottom: -300px; border: 1px solid rgba(121, 237, 181, .17); border-radius: 50%; box-shadow: 0 0 0 60px rgba(121, 237, 181, .035), 0 0 0 120px rgba(121, 237, 181, .025); pointer-events: none; }
+  .footer-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .7fr); gap: clamp(30px, 6vw, 90px); align-items: end; }
+  .footer-top .eyebrow { color: var(--mint); margin-bottom: 18px; }
+  .footer-title { max-width: 11em; font-size: clamp(2.25rem, 5vw, 4.7rem); line-height: 1.2; font-weight: 900; letter-spacing: -.055em; }
+  .footer-title span { color: var(--signal); }
+  .footer-contact { padding-bottom: 5px; }
+  .footer-contact p { max-width: 26em; font-size: 13px; line-height: 1.95; color: #a9c2b2; }
+  .footer-mail { display: inline-block; margin-top: 16px; padding-bottom: 4px; border-bottom: 1px solid rgba(121, 237, 181, .49); font: 500 clamp(1rem, 1.6vw, 1.3rem)/1.4 var(--font-mono); letter-spacing: -.035em; color: var(--mint); text-decoration: none; overflow-wrap: anywhere; }
+  .footer-mail:hover { color: var(--paper-hi); }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 9px 10px; margin-top: 20px; }
+  .footer-links a { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--line-light); border-radius: 99px; color: #d6e4db; text-decoration: none; font-size: 11px; transition: border-color .2s, color .2s; }
+  .footer-links a:hover { border-color: var(--signal); color: var(--signal-light); }
+  .footer-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 13px 30px; margin-top: clamp(42px, 5vw, 68px); padding-top: 20px; border-top: 1px solid var(--line-light); font-size: 10.5px; line-height: 1.8; color: rgba(189, 238, 213, .55); }
+  .footer-meta nav { display: flex; flex-wrap: wrap; gap: 5px 19px; }
+  .footer-meta a { text-decoration: none; }
+  .footer-meta a:hover { color: var(--mint); }
 
-  .scanline {
-    height: 2px;
-    background: linear-gradient(90deg,
-      transparent, var(--accent), transparent);
-    animation: scan 3s linear infinite;
-    margin: 20px 0;
+  /* ---------- Floating navigation ---------- */
+  .chapter-rail {
+    position: fixed; z-index: 80; right: 18px; top: 50%; transform: translateY(-50%) translateX(14px);
+    display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 7px;
+    border: 1px solid rgba(251, 247, 236, .17); border-radius: 99px; background: rgba(11, 28, 21, .88);
+    box-shadow: 0 13px 30px rgba(0, 0, 0, .19); backdrop-filter: blur(12px);
+    opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s var(--ease);
   }
+  .chapter-rail.is-visible { opacity: 1; pointer-events: auto; transform: translateY(-50%) translateX(0); }
+  .chapter-rail > span { margin-bottom: 2px; font: 700 8px/1.2 var(--font-mono); letter-spacing: .07em; color: var(--mint); writing-mode: vertical-rl; }
+  .chapter-rail a { position: relative; display: grid; place-items: center; width: 27px; height: 25px; border-radius: 99px; color: rgba(251, 247, 236, .55); font: 600 9px/1 var(--font-mono); text-decoration: none; transition: background .2s, color .2s; }
+  .chapter-rail a:hover { color: var(--paper-hi); background: rgba(251, 247, 236, .11); }
+  .chapter-rail a[aria-current="true"] { background: var(--signal); color: var(--ink); }
+  .chapter-rail a::before { content: attr(data-title); position: absolute; right: calc(100% + 13px); top: 50%; transform: translate(5px, -50%); padding: 5px 9px; border-radius: 5px; background: var(--paper-hi); color: var(--ink); font: 600 10px/1.4 var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 5px 15px rgba(0, 0, 0, .16); }
+  .chapter-rail a:hover::before, .chapter-rail a:focus-visible::before { opacity: 1; transform: translate(0, -50%); }
+  .to-top { position: fixed; z-index: 79; right: 22px; bottom: 22px; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line-light); border-radius: 50%; background: rgba(11, 28, 21, .9); color: var(--mint); text-decoration: none; font-size: 19px; box-shadow: 0 8px 22px rgba(0, 0, 0, .19); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s, transform .25s, background .2s, color .2s; }
+  .to-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .to-top:hover { background: var(--signal); color: var(--ink); border-color: var(--signal); }
 
-  @keyframes scan {
-    0%   { transform: translateX(-100%); opacity: 0.3; }
-    50%  { opacity: 1; }
-    100% { transform: translateX(100%); opacity: 0.3; }
-  }
+  /* ---------- Lightbox ---------- */
+  .lightbox { width: min(1120px, calc(100vw - 32px)); max-height: calc(100vh - 30px); padding: 0; border: 1px solid rgba(251, 247, 236, .21); border-radius: 18px; background: #0b1c15; color: var(--paper-hi); box-shadow: 0 28px 90px rgba(0, 0, 0, .55); overflow: visible; }
+  .lightbox::backdrop { background: rgba(5, 14, 10, .88); backdrop-filter: blur(7px); }
+  .lightbox[open] { animation: lightbox-in .25s var(--ease); }
+  @keyframes lightbox-in { from { opacity: 0; transform: scale(.97) translateY(8px); } to { opacity: 1; transform: none; } }
+  .lightbox__inner { position: relative; display: flex; flex-direction: column; max-height: calc(100vh - 32px); padding: 14px 16px 18px; }
+  .lightbox__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 1px 2px 12px; }
+  .lightbox__label { font: 600 10px/1.4 var(--font-mono); letter-spacing: .11em; color: var(--mint); }
+  .lightbox__close { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--line-light); background: transparent; color: var(--paper-hi); font-size: 22px; line-height: 1; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .lightbox__close:hover { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+  .lightbox__body { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 12px; min-height: 0; flex: 1; }
+  .lightbox__figure { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
+  .lightbox__image { width: auto; height: auto; max-width: 100%; max-height: min(68vh, 780px); object-fit: contain; border-radius: 8px; background: #07130e; }
+  .lightbox__caption { align-self: stretch; margin: 13px 4px 0; font-size: 12.5px; line-height: 1.8; color: #c8d9ce; text-align: center; }
+  .lightbox__counter { margin-right: 8px; font: 600 10px/1.5 var(--font-mono); color: var(--mint); }
+  .lightbox__nav { display: grid; place-items: center; width: 36px; height: 46px; padding: 0; border-radius: 9px; border: 1px solid var(--line-light); background: rgba(251, 247, 236, .045); color: var(--paper-hi); font-size: 24px; line-height: 1; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .lightbox__nav:hover { background: var(--mint); color: var(--ink); border-color: var(--mint); }
 
-  /* ---------- Tip Box ---------- */
-  .tip-box {
-    background: rgba(210,153,34,0.08);
-    border: 1px solid var(--warn);
-    border-radius: 4px;
-    padding: 12px 16px;
-    margin: 15px 0;
-    font-size: 12px;
-    color: var(--warn);
+  /* ---------- Motion & small screens ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-title > span { animation: hero-rise .9s var(--ease) both; }
+    .hero-title > span:nth-child(1) { animation-delay: .06s; }
+    .hero-title > span:nth-child(2) { animation-delay: .15s; }
+    .hero-kicker, .hero__lead, .hero__author, .hero-actions { animation: fade-in .85s .2s var(--ease) both; }
+    .radar-card { animation: fade-in 1s .12s var(--ease) both; }
+    @keyframes hero-rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   }
-  .tip-box::before {
-    content: '📌 ';
+  @media (min-width: 1380px) { .chapter-rail { display: flex; } }
+  @media (max-width: 1379px) { .chapter-rail { display: none; } }
+  @media (max-width: 1100px) {
+    .hero__inner { grid-template-columns: 1fr; gap: 38px; padding-top: 54px; padding-bottom: 44px; }
+    .hero__copy { max-width: 760px; }
+    .hero-title { font-size: clamp(3.6rem, 12.7vw, 8.25rem); }
+    .radar-card { width: min(100%, 590px); justify-self: start; }
+    .radar-canvas { height: clamp(330px, 48vw, 420px); }
+    .radar-readouts { gap: 28px; }
+  }
+  @media (max-width: 960px) {
+    .section-heading { grid-template-columns: 1fr; gap: 18px; }
+    .section-heading__desc { max-width: 600px; }
+    .profile-grid, .maker-grid, .git-grid, .feature-grid, .solder-grid, .pcb-grid, .team-banner { grid-template-columns: 1fr; }
+    .id-card { max-width: 470px; transform: rotate(.65deg); }
+    .maker-quote { min-height: 300px; }
+    .hardware-pair { max-width: 640px; }
+    .terminal { max-width: 720px; }
+    .team-name { font-size: clamp(3.2rem, 10.3vw, 6rem); }
+    .roster { max-width: 590px; }
+    .specs-grid { grid-template-columns: 1fr; }
+    .learning-strip { grid-template-columns: 1fr; gap: 22px; }
+    .footer-top { grid-template-columns: 1fr; gap: 28px; }
+    .footer-title { max-width: 12em; }
+  }
+  @media (max-width: 900px) {
+    .nav-toggle { display: inline-flex; }
+    .site-nav {
+      position: absolute; display: none; left: 0; right: 0; top: 72px;
+      flex-direction: column; align-items: stretch; gap: 0;
+      padding: 8px var(--page-pad) 19px;
+      background: #0b1c15; border-bottom: 1px solid var(--line-light);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, .22);
+    }
+    .site-nav.is-open { display: flex; }
+    .site-nav a { padding: 13px 0; border-bottom: 1px solid var(--line-light); font-size: 14px; }
+    .site-nav a:last-child { border-bottom: 0; }
+    .site-nav a::after { display: none; }
+    .chapter-rail { display: none; }
+  }
+  @media (max-width: 720px) {
+    html { scroll-padding-top: 76px; }
+    .brand__sub { display: none; }
+    .hero-title { font-size: clamp(3.55rem, 15.2vw, 7rem); }
+    .hero__lead { font-size: 15px; line-height: 1.85; }
+    .hero-stats { grid-template-columns: 1fr 1fr; }
+    .hero-stats > div { padding: 17px 0 18px; }
+    .hero-stats > div + div { padding-left: 18px; }
+    .hero-stats > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .hero-stats > div:nth-child(n+3) { border-top: 1px solid var(--line-light); }
+    .hero-stats dd { font-size: 1.28rem; }
+    .archive-grid { grid-template-columns: 1fr; }
+    .log-card { min-height: 208px; }
+    .chapter-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 34px; }
+    .chapter-no { font-size: 4.9rem; line-height: .86; }
+    .chapter h2 { font-size: clamp(2.05rem, 9.3vw, 3.2rem); }
+    .brief { grid-template-columns: 1fr; }
+    .brief__figure { order: 2; }
+    .profile-grid { gap: 33px; }
+    .manifesto__name { font-size: clamp(2.8rem, 13vw, 4rem); }
+    .manifesto__big { font-size: 1.25rem; line-height: 1.75; }
+    .id-card { padding: 23px 21px; box-shadow: 7px 8px 0 rgba(16, 38, 30, .11); }
+    .id-card__top img { width: 70px; height: 70px; }
+    .brief .photo-btn { transform: none; }
+    .maker-quote { min-height: 270px; }
+    .maker-quote p { font-size: clamp(2rem, 9vw, 3rem); }
+    .learning-steps { grid-template-columns: 1fr; gap: 17px; }
+    .hardware-pair { gap: 9px; }
+    .hardware-pair figure:last-child { margin-top: 23px; }
+    .hardware-figure figcaption { font-size: 10px; }
+    .timeline { grid-template-columns: 1fr; gap: 0; padding-left: 21px; border-left: 2px solid var(--ink); }
+    .timeline li { padding: 0 0 26px 5px; border-top: 0; }
+    .timeline li:last-child { padding-bottom: 0; }
+    .timeline li::before { top: 4px; left: -27px; }
+    .team-gallery { grid-template-columns: 1fr; gap: 18px; }
+    .team-photo:nth-child(n) { grid-column: auto; }
+    .team-photo .photo-btn { height: auto; aspect-ratio: 4 / 3; }
+    .team-photo .photo-btn::after { opacity: 1; transform: none; }
+    .proof-grid { grid-template-columns: 1fr; }
+    .proof-card .photo-btn { height: auto; display: block; }
+    .proof-card img { height: auto; aspect-ratio: auto; object-fit: contain; }
+    .team-banner { padding: 25px 22px; }
+    .team-name { font-size: clamp(2.95rem, 13vw, 5.3rem); }
+    .member { padding: 16px; }
+    .midterm-signoff > span:last-child { white-space: normal; }
+    .code-intro { display: block; }
+    .code-intro p { max-width: none; text-align: left; margin-top: 8px; }
+    .tab-panel pre { padding: 20px 18px 23px; }
+    .code-path { padding-left: 18px; padding-right: 18px; }
+    .think-row { grid-template-columns: 42px minmax(0, 1fr); gap: 5px 13px; align-items: center; }
+    .think-row p { grid-column: 2; }
+    .think-row:hover { padding-left: 0; padding-right: 0; background: transparent; }
+    .to-top { width: 38px; height: 38px; right: 13px; bottom: 14px; }
+  }
+  @media (max-width: 520px) {
+    .hero__inner { padding-top: 42px; padding-bottom: 37px; gap: 29px; }
+    .hero-kicker { font-size: 10px; margin-bottom: 21px; }
+    .hero-title { letter-spacing: -.065em; }
+    .hero-actions .btn { min-height: 45px; padding: 9px 17px; font-size: 13px; }
+    .radar-card { border-radius: 19px; }
+    .radar-card__head { padding: 16px 15px 0; }
+    .radar-card__id { gap: 6px; }
+    .radar-card__id strong { font-size: 11px; }
+    .radar-badge { font-size: 9px; }
+    .radar-stage { grid-template-columns: minmax(0, 1fr) 78px; padding-right: 8px; padding-left: 3px; }
+    .radar-canvas { height: 330px; }
+    .radar-readouts { gap: 24px; }
+    .radar-readout { padding-left: 9px; }
+    .radar-readout__value { font-size: 1.22rem; }
+    .radar-readout__label { font-size: 8px; }
+    .radar-card__foot { padding: 10px 14px 13px; }
+    .radar-note { font-size: 10px; }
+    .radar-toggle { padding: 6px 10px; font-size: 10px; }
+    .ticker__group { height: 42px; }
+    .ticker__group span { padding: 0 18px; font-size: 11px; }
+    .archive { padding-top: 64px; }
+    .section-heading h2 { font-size: 2.6rem; }
+    .log-card { padding: 20px 19px 18px; }
+    .log-card__body { max-width: 87%; }
+    .px-0 { padding-left: 0; padding-right: 0; }
+    .hardware-pair { grid-template-columns: 1fr; gap: 20px; max-width: 430px; }
+    .hardware-pair figure:last-child { margin-top: 0; }
+    .hardware-figure figcaption { font-size: 11px; }
+    .id-card__facts { gap: 0 13px; }
+    .id-card__facts dd { font-size: 12px; }
+    .terminal__body { padding: 20px 16px 23px; font-size: 10.6px; line-height: 2.15; }
+    .terminal__bar { padding-left: 13px; padding-right: 11px; }
+    .repo-callout { padding: 16px; }
+    .repo-callout strong { font-size: 12px; }
+    .checklist__head { padding: 14px 16px; }
+    .solder-check { grid-template-columns: 29px minmax(0, 1fr); padding: 17px 16px; }
+    .solder-intro h3 { font-size: 2rem; }
+    .pipeline { grid-template-columns: 1fr; gap: 0; }
+    .pipe-node { min-height: 0; padding: 15px 16px; }
+    .pipe-node strong { padding-top: 11px; }
+    .pipe-arrow { width: auto; height: 26px; transform: rotate(90deg); }
+    .spec-panel, .formula-panel { padding: 20px 17px; }
+    .formula { font-size: 1.25rem; }
+    .workbench__bar { padding-right: 8px; }
+    .tab { padding-left: 10px; padding-right: 10px; font-size: 10.5px; }
+    .tab[aria-selected="true"]::after { left: 9px; right: 9px; }
+    .workbench__bar .copy-btn { padding: 5px 8px; font-size: 10px; }
+    .team-name { letter-spacing: -.07em; }
+    .member__role { margin-left: 0; }
+    .pcb-step { grid-template-columns: 32px minmax(0, 1fr); }
+    .thinking-quote { padding: 22px 19px; gap: 12px; }
+    .thinking-quote::before { font-size: 60px; }
+    .lightbox { width: calc(100vw - 18px); }
+    .lightbox__inner { padding: 10px 8px 14px; }
+    .lightbox__body { grid-template-columns: 30px minmax(0, 1fr) 30px; gap: 4px; }
+    .lightbox__nav { width: 28px; height: 44px; border-radius: 7px; font-size: 20px; }
+    .lightbox__image { max-height: 61vh; }
+    .lightbox__caption { margin-top: 10px; font-size: 11.5px; }
+    .footer-meta { display: block; }
+    .footer-meta nav { margin-top: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .ticker__track { animation: none; transform: none; }
   }
 </style>
 </head>
-<body>
-<div class="container">
+<body id="top">
+<a class="skip-link" href="#archive">跳到日志索引</a>
 
-<!-- ====================================================================
-     熊凌傲 · DIY半导体 · HTML 日志
-     课程要求板块：
-       [01] 个人简介
-       [02] 什么是创客
-       [03] Git 版本控制
-       [04] 3D设计、3D打印
-       [05] 电子焊接
-       [06] 嵌入式计算（★ 本课程的核心实践）
-       [07] 中期创客项目
-       [08] PCB设计
-       [09] 设计思维
-===================================================================== -->
-
-<!-- ==================== Banner ==================== -->
-<pre class="banner">
-   _____ ____  _____ ______ _______
-  | ____|  _ \| ____|  _  \  ___|
-  |  _| | |_) |  _| | |_) | |__
-  | |___|  _ <| |___|  _ <|  __|
-  |_____|_| \_____|_| \_____|
-
-              .     .
-           .   \   /   .
-            .   \ /   .
-          - - - * - - -    0°
-                 |
-                 |  HC-SR04 Ultrasonic
-                 |  Servo Motor 0~180°
-            --- ESP32-S2 LOLIN S2 Mini ---
-</pre>
-
-<!-- ==================== 作者卡片 ==================== -->
-<div class="author-card">
-  <div class="author-avatar" style="border:none;border-radius:50%;overflow:hidden;">
-    <img src="images/avatar.png" style="width:80px;height:80px;object-fit:cover;border-radius:50%;">
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="#top" aria-label="熊凌傲的创客日志，回到顶部">
+      <svg class="brand__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 22V5M18 5a17 17 0 0 1 17 17M18 11a11 11 0 0 1 11 11M18 17a5 5 0 0 1 5 5" stroke="#79edb5" stroke-width="1.6"/>
+        <circle cx="18" cy="22" r="3.2" fill="#ff6a4a"/>
+        <path d="M18 22 8 12" stroke="#ff6a4a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="brand__name">熊凌傲</span>
+      <span class="brand__sub">/ 创客日志</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航菜单">
+      <span></span><span></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      <a href="#archive">日志索引</a>
+      <a href="#embedded">嵌入式实践</a>
+      <a href="#midterm">中期项目</a>
+      <a href="#about">关于我</a>
+      <a class="nav-external" href="https://gitee.com/xiong-lingao/diy" target="_blank" rel="noopener noreferrer">Gitee <span aria-hidden="true">↗</span></a>
+    </nav>
   </div>
-  <div class="author-info">
-    <h2>熊凌傲</h2>
-    <div class="bio">
-      西南交通大学 · 集成电路2班 · 大一
-    </div>
-    <div class="bio">
-      DIY半导体 <span style="color:var(--text-dim)">·</span> 2026.12.12 完成作品
-    </div>
-    <div class="links">
-      <a href="https://gitee.com/xiong-lingao/diy.git" target="_blank">Gitee 仓库</a>
-      <a href="mailto:ainilaoji0310@163.com">ainilaoji0310@163.com</a>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== Header ==================== -->
-<header>
-  <h1>DIY Semiconductor · HTML Log <span class="arrow">></span></h1>
-  <div class="subtitle">
-    <span class="tag">COURSE.2026</span>
-    <span class="tag">MAKER</span>
-    <span class="tag">EMBEDDED</span>
-    <span class="tag">PCB</span>
-    <span class="tag">3DPRINT</span>
-  </div>
-  <div class="status-bar">
-    <span class="key">AUTHOR:</span>   <span class="value">熊凌傲</span> &nbsp;│&nbsp;
-    <span class="key">COURSE:</span>   <span class="value">DIY半导体</span> &nbsp;│&nbsp;
-    <span class="key">CLASS:</span>    <span class="value">集成电路2班</span> &nbsp;│&nbsp;
-    <span class="key">DATE:</span>    <span class="value">2026.12.12</span>
-  </div>
+  <div class="read-progress" aria-hidden="true"><span id="read-progress"></span></div>
 </header>
 
-<div class="scanline"></div>
+<main>
+  <!-- ==================== HERO ==================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__inner">
+      <div class="hero__copy">
+        <p class="hero-kicker"><i></i>DIY半导体 · 2026 创客日志</p>
+        <h1 class="hero-title" id="hero-title">
+          <span>让声波，</span>
+          <span class="title-serif">被看见<span class="title-dot">。</span></span>
+        </h1>
+        <p class="hero__lead">一台 <strong>ESP32 超声波雷达云台</strong>的制作日志。<br>从零件、跳线和一次“装不上”，到一张会扫描的极坐标图。</p>
+        <p class="hero__author"><span>熊凌傲</span><i aria-hidden="true"></i><span>西南交通大学 · 集成电路2班 · 大一</span></p>
+        <div class="hero-actions">
+          <a class="btn btn--signal" href="#midterm">查看制作记录 <span class="btn__arrow" aria-hidden="true">↓</span></a>
+          <a class="btn btn--ghost" href="https://gitee.com/xiong-lingao/diy" target="_blank" rel="noopener noreferrer">浏览 Gitee 仓库 <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
 
-<!-- ================================================================
-     [01] 个人简介
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[01]</span>个人简介 / PERSONAL INTRO</h2>
-
-  <div class="card">
-    <h3>👋 你好，我是熊凌傲</h3>
-    <p>
-      我是西南交通大学 <strong>集成电路2班</strong> 的大一新生，
-      第一次系统接触硬件、焊接、嵌入式编程和 PCB 设计。
-      这门 <span style="color:var(--accent)">DIY半导体</span> 课程让我从"只会写代码"
-      变成了"能亲手造东西"——面包板、电烙铁、3D 打印机、示波器，
-      每一件工具都是新鲜的体验。
-    </p>
-    <p>
-      这份 HTML 日志记录了我一学期来的每一次练习：从
-      <span style="color:var(--accent-2)">"什么是创客"</span> 的理论讨论，
-      到 <span style="color:var(--accent)">ESP32 超声波雷达云台</span> 的完整制作，
-      从 <span style="color:var(--accent-2)">第一次焊歪的电阻</span>，
-      到能独立看懂 PCB 原理图。
-    </p>
-    <p class="label">→ 座右铭：动手之前，先把想做的东西画下来。</p>
-  </div>
-
-  <div class="card">
-    <h3>📋 课程任务书</h3>
-    <img src="images/assignment.png"
-         style="width:100%;border:1px solid var(--border);border-radius:4px;background:#fff;padding:10px;">
-    <p class="label" style="margin-top:10px;">
-      课程要求 HTML 日志覆盖 10 个板块 + 日常 Git 更新。本次提交包含板块 1–9。
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     [02] 什么是创客
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[02]</span>什么是创客 / WHAT IS A MAKER</h2>
-
-  <div class="card">
-    <p>
-      <strong>创客（Maker）</strong> 是一群<strong>不再满足于"消费"产品，
-      而是想要"创造"产品</strong>的人。他们用 Arduino、3D 打印机、电烙铁、
-      开源硬件和互联网上免费的知识，把脑子里的想法变成真实可触摸的东西。
-    </p>
-    <p>我理解的创客有三个关键词：</p>
-    <table>
-      <thead>
-        <tr><th>关键词</th><th>含义</th><th>我的例子</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong style="color:var(--accent)">动手</strong></td><td>不只看教程，亲手焊、亲手写、亲手调</td><td>焊 HC-SR04 接线时反复改了 3  次</td></tr>
-        <tr><td><strong style="color:var(--accent)">开放</strong></td><td>站在前人肩膀上，用开源方案</td><td>ESP32Servo 库、Matplotlib 雷达模板</td></tr>
-        <tr><td><strong style="color:var(--accent)">迭代</strong></td><td>第一次做不好没关系，改到能跑</td><td>舵机支架失败 2 次，第 3 次才装上</td></tr>
-      </tbody>
-    </table>
-    <p class="label">
-      → 参考：MIT Fab Academy — 全球创客教育的标杆课程。
-      本作品集的网站风格也参考了 Fab Academy 学生作品页。
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     [03] Git 版本控制
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[03]</span>Git 版本控制 / VERSION CONTROL</h2>
-
-  <div class="card">
-    <h3>为什么要用 Git</h3>
-    <p>
-      写代码的时候改来改去、焊板子的时候接错一根线、调舵机的时候把延时改了又改——
-      如果没有版本控制，每次"改坏了"就只能从头来。Git 就是给<strong>每一次重要修改拍快照</strong>，
-      随时可以回到上一个能跑的版本。
-    </p>
-
-    <h3 style="margin-top:20px;">我的日常 Git 工作流</h3>
-<pre>
-<span class="cm"># 1. 每次做完一件事就提交</span>
-git add .
-git commit -m <span class="str">"舵机扫描能跑了，角度 0→180→0"</span>
-
-<span class="cm"># 2. 推送到 Gitee 远程仓库</span>
-git push origin master
-
-<span class="cm"># 3. 某天搞坏了，回到上一个好版本</span>
-git log --oneline          <span class="cm"># 查看历史快照</span>
-git checkout <span class="num">a1b2c3d</span>            <span class="cm"># 回到指定版本</span>
-</pre>
-
-    <h3 style="margin-top:20px;">我的仓库</h3>
-    <ul class="link-list">
-      <li><a href="https://gitee.com/xiong-lingao/diy.git" target="_blank">→ xiong-lingao/diy</a>
-        <span class="desc">· Gitee 仓库（日常更新）</span></li>
-      <li><a href="https://gitee.com/kai080914/school-program" target="_blank">· school-program</a>
-        <span class="desc">· 同学的仓库（参考）</span></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ================================================================
-     [04] 3D 设计、3D 打印
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[04]</span>3D 设计与打印 / 3D DESIGN & PRINTING</h2>
-
-  <div class="card">
-    <h3>为什么需要 3D 打印</h3>
-    <p>
-      做雷达云台需要一个支架把舵机和 HC-SR04 传感器固定住。
-      网上买的现成支架要么孔位不对，要么尺寸不合适，
-      所以决定 <strong>自己 3D 打印一个</strong>。
-    </p>
-
-    <h3 style="margin-top:20px;">遇到的问题</h3>
-    <p>▶ <strong>外壳与云台尺寸不匹配</strong></p>
-    <p class="label">
-      最初选的开源舵机支架和我手上的 MG90S 孔位对不上，
-      前两款模型都打印出来了但装不上。在 Thingiverse 和 Printables
-      上反复筛选对比安装孔尺寸，终于找到了一款孔距完全匹配的，
-      打印一次成功。
-    </p>
-
-    <h3 style="margin-top:20px;">3D 打印小贴士（踩坑总结）</h3>
-    <table>
-      <thead><tr><th>问题</th><th>原因</th><th>解决</th></tr></thead>
-      <tbody>
-        <tr><td>打印翘边</td><td>热收缩，底板不够热</td><td>加热床到 60°C 以上</td></tr>
-        <tr><td>层纹明显</td><td>层高太大</td><td>改用 0.2mm 层厚</td></tr>
-        <tr><td>尺寸偏小</td><td>冷却收缩</td><td>建模时放大 1–2% 补偿</td></tr>
-        <tr><td>孔位对不上</td><td>没有卡尺量过</td><td>打印前先用游标卡尺量实物</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<!-- ================================================================
-     [05] 电子焊接
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[05]</span>电子焊接 / ELECTRONIC SOLDERING</h2>
-
-  <div class="card">
-    <p>
-      这门课第一次拿起电烙铁之前，我以为"焊东西很简单"——
-      插上去加热、涂焊锡、拔下来就完了。实际做了才发现：
-    </p>
-    <table>
-      <thead><tr><th>阶段</th><th>我的状态</th></tr></thead>
-      <tbody>
-        <tr><td>第一次焊电阻</td><td>焊出来一坨锡，电阻站不起来</td></tr>
-        <tr><td>焊 HC-SR04 接线</td><td>前 3 根线焊歪了，剪掉重焊</td></tr>
-        <tr><td>现在</td><td>能在 2mm 间距的排针上焊得干净漂亮</td></tr>
-      </tbody>
-    </table>
-
-    <h3 style="margin-top:20px;">实操图片（接线效果）</h3>
-    <div class="gallery">
-      <img src="images/hw1.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
-      <img src="images/hw2.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
+      <div class="radar-card" aria-labelledby="radar-card-title">
+        <div class="radar-card__head">
+          <div class="radar-card__id"><span>FIG. 01</span><strong id="radar-card-title">ECHO MONITOR</strong></div>
+          <span class="radar-badge"><i></i>交互示意 · 非实时</span>
+        </div>
+        <div class="radar-stage" id="radar-stage">
+          <canvas class="radar-canvas" id="radar-canvas" width="520" height="430" role="img" aria-label="交互式超声波雷达示意图：扫描线在零到一百八十度之间摆动，绿色回波点显示模拟障碍物的距离。这是交互示意，不是实时串口数据。">
+            你的浏览器没有显示交互式雷达示意。实拍的极坐标雷达界面见第 06 节“嵌入式计算”。
+          </canvas>
+          <div class="radar-readouts" aria-label="雷达模拟读数">
+            <div class="radar-readout radar-readout--angle">
+              <span class="radar-readout__label">ANGLE</span>
+              <span class="radar-readout__cn">扫描角度</span>
+              <output class="radar-readout__value" id="radar-angle">042<small>°</small></output>
+            </div>
+            <div class="radar-readout radar-readout--dist">
+              <span class="radar-readout__label">DISTANCE</span>
+              <span class="radar-readout__cn">模拟距离</span>
+              <output class="radar-readout__value" id="radar-distance">28.0<small>cm</small></output>
+            </div>
+          </div>
+        </div>
+        <div class="radar-card__foot">
+          <span class="radar-note"><i></i>模拟回波 · 非实时遥测</span>
+          <button class="radar-toggle" id="radar-toggle" type="button" aria-label="暂停或继续雷达扫描示意">
+            <span class="radar-toggle__icon" id="radar-toggle-icon" aria-hidden="true">Ⅱ</span>
+            <span id="radar-toggle-label">暂停扫描</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <p class="label" style="margin-top:10px;">
-      面包板 + 杜邦线 + ESP32 + HC-SR04 + 舵机 —— 一开始全是面包板搭建，
-      后续如果稳定了可以考虑做 PCB。
-    </p>
+    <div class="wrap">
+      <dl class="hero-stats" aria-label="作品关键数据">
+        <div><dt>SCAN RANGE / 扫描范围</dt><dd>0–180<span>°</span></dd></div>
+        <div><dt>SCAN STEP / 角度步进</dt><dd>2<span>°</span></dd></div>
+        <div><dt>UART / 串口波特率</dt><dd>115200<span> bps</span></dd></div>
+        <div><dt>COMPLETED / 作品完成</dt><dd>2026.12.12</dd></div>
+      </dl>
+    </div>
+  </section>
 
-    <h3 style="margin-top:20px;">接线表</h3>
-    <table>
-      <thead>
-        <tr><th>ESP32 (LOLIN S2 Mini)</th><th>→</th><th>外设</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>3.3V</td><td>→</td><td>HC-SR04 VCC + 舵机 VCC</td></tr>
-        <tr><td>GND</td><td>→</td><td>HC-SR04 GND + 舵机 GND</td></tr>
-        <tr><td>GPIO17</td><td>→</td><td>舵机 PWM 信号线</td></tr>
-        <tr><td>GPIO18</td><td>→</td><td>HC-SR04 TRIG（触发）</td></tr>
-        <tr><td>GPIO19</td><td>→</td><td>HC-SR04 ECHO（回波）</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<!-- ================================================================
-     [06] 嵌入式计算 ★ 核心实践
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[06]</span>嵌入式计算 / EMBEDDED COMPUTING ★</h2>
-
-  <div class="card">
-    <h3>ESP32 超声波雷达云台 —— 核心项目</h3>
-    <p>
-      这是我这门课投入时间最多、学到东西最多的一个作品：
-      用 <strong>ESP32-S2 (LOLIN S2 Mini)</strong> 做主控，
-      舵机携带 HC-SR04 超声波传感器在 <span style="color:var(--accent)">0°~180°</span>
-      范围内来回扫描，测距数据通过串口发送到 Python 客户端，
-      实时绘制 <span style="color:var(--accent-2)">极坐标雷达图</span>。
-    </p>
-
-    <div class="info-grid">
-      <div class="info-item">
-        <div class="key">Scan Range</div>
-        <div class="val">0° ↔ 180°</div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <div class="ticker__group">
+        <span>ESP32-S2</span><b>✦</b><span>HC-SR04</span><b>✦</b><span>0–180° 往复扫描</span><b>✦</b><span>115200 baud</span><b>✦</b><span>DIY半导体</span><b>✦</b><span>双帝称霸组</span><b>✦</b><span>MAKE IT REAL</span><b>✦</b>
       </div>
-      <div class="info-item">
-        <div class="key">Distance Range</div>
-        <div class="val">2 ~ 400 cm</div>
-      </div>
-      <div class="info-item">
-        <div class="key">Sample Rate</div>
-        <div class="val">~20 次/秒</div>
-      </div>
-      <div class="info-item">
-        <div class="key">Components</div>
-        <div class="val">ESP32 + HC-SR04 + Servo</div>
+      <div class="ticker__group">
+        <span>ESP32-S2</span><b>✦</b><span>HC-SR04</span><b>✦</b><span>0–180° 往复扫描</span><b>✦</b><span>115200 baud</span><b>✦</b><span>DIY半导体</span><b>✦</b><span>双帝称霸组</span><b>✦</b><span>MAKE IT REAL</span><b>✦</b>
       </div>
     </div>
   </div>
 
-  <!-- 实物照片 -->
-  <div class="card">
-    <h3>📷 运行效果</h3>
-    <div class="gallery">
-      <img src="images/radar.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
-      <img src="images/serial.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
+  <!-- ==================== LOG INDEX ==================== -->
+  <section class="archive" id="archive" aria-labelledby="archive-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">00 / Index · 日志索引</p>
+          <h2 id="archive-title">一份还在生长的<br><em>工作笔记。</em></h2>
+        </div>
+        <p class="section-heading__desc">
+          十个章节，记录从认识创客、使用 Git，到把一台 ESP32 超声波雷达做出来的过程。
+          <span>课程要求的板块全部保留；没有真实记录的部分，不提前写成成果。</span>
+        </p>
+      </div>
+
+      <div class="archive-grid">
+        <a class="log-card" href="#about" data-no="01">
+          <div class="log-card__top"><span class="log-card__no">[01]</span><span class="log-card__tag">START HERE</span></div>
+          <div class="log-card__body"><h3>个人简介</h3><p>熊凌傲，西南交通大学集成电路2班大一学生。从好奇心开始的一次动手实践。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">PROFILE / 我是谁</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card" href="#maker" data-no="02">
+          <div class="log-card__top"><span class="log-card__no">[02]</span><span class="log-card__tag">MAKER NOTE</span></div>
+          <div class="log-card__body"><h3>什么是创客</h3><p>把「想到了」往前再推一步：看见问题，动手做出原型，再在现实中迭代。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">WHAT IS A MAKER</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card" href="#git" data-no="03">
+          <div class="log-card__top"><span class="log-card__no">[03]</span><span class="log-card__tag">WORKFLOW</span></div>
+          <div class="log-card__body"><h3>Git</h3><p>把页面、固件和上位机代码放进同一个仓库，让每次更新都有迹可循。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">VERSION CONTROL</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card" href="#design" data-no="04">
+          <div class="log-card__top"><span class="log-card__no">[04]</span><span class="log-card__tag">FIT MATTERS</span></div>
+          <div class="log-card__body"><h3>3D 设计与 3D 打印</h3><p>外壳与云台不相符：从「装不上」到找到合适的结构件，先让尺寸对齐。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">DESIGN + FABRICATION</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card" href="#soldering" data-no="05">
+          <div class="log-card__top"><span class="log-card__no">[05]</span><span class="log-card__tag">FIELD NOTES</span></div>
+          <div class="log-card__body"><h3>电子焊接</h3><p>当前原型用面包板和杜邦线连接；焊接部分先留下四个亲手检查的要点。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">SOLDERING</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card log-card--dark" href="#embedded" data-no="06">
+          <div class="log-card__top"><span class="log-card__no">[06]</span><span class="log-card__tag">CORE BUILD</span></div>
+          <div class="log-card__body"><h3>嵌入式计算</h3><p>ESP32-S2、HC-SR04、舵机与 Python：让回声变成距离，再把距离放回角度里。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">EMBEDDED COMPUTING</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card log-card--signal" href="#midterm" data-no="07">
+          <div class="log-card__top"><span class="log-card__no">[07]</span><span class="log-card__tag">TEAM OF TWO</span></div>
+          <div class="log-card__body"><h3>中期创客项目</h3><p>双帝称霸组：熊凌傲 × 曹志凯。团队介绍、制作过程、实物与屏幕上的成果。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">MIDTERM PROJECT</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card" href="#pcb" data-no="08">
+          <div class="log-card__top"><span class="log-card__no">[08]</span><span class="log-card__tag">LEARNING NOTE</span></div>
+          <div class="log-card__body"><h3>PCB 设计</h3><p>从面包板到载板：原理图、布局布线和打样验证，先把下一步的路看清楚。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">PCB DESIGN</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card" href="#thinking" data-no="09">
+          <div class="log-card__top"><span class="log-card__no">[09]</span><span class="log-card__tag">REFLECTION</span></div>
+          <div class="log-card__body"><h3>设计思维</h3><p>用这次真实的制作经历，重走观察、定义、构思、原型与迭代。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">DESIGN THINKING</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+        <a class="log-card log-card--blank" href="#final" data-no="10">
+          <div class="log-card__top"><span class="log-card__no">[10]</span><span class="log-card__tag">留白 · 待补充</span></div>
+          <div class="log-card__body"><h3>期末创新项目</h3><p>这一页先留白，等真实的项目发生后再写。</p></div>
+          <div class="log-card__bottom"><span class="log-card__en">FINAL PROJECT / RESERVED</span><span class="log-card__arrow" aria-hidden="true">→</span></div>
+        </a>
+      </div>
     </div>
-    <p class="label" style="margin-top:10px;">
-      左：Python 极坐标雷达界面（绿色点云 = 障碍物）；
-      右：ESP32 串口监视器实时输出距离数据
-    </p>
-  </div>
+  </section>
 
-  <!-- HC-SR04 原理 -->
-  <div class="card">
-    <h3>HC-SR04 测距原理</h3>
-    <div class="flow">
-<span style="color:var(--accent)">         10μs HIGH 触发
-  ──────────────────────────┐
-                            ▼
-       TRIG ──────────────────────────►
-                            ▲
-     ECHO ◄─────────────────┘
-                            │
-                  HIGH 电平持续时间 = 超声波往返时间
+  <!-- ==================== 01 PROFILE ==================== -->
+  <section class="chapter" id="about" aria-labelledby="about-title" data-chapter="about">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">01</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Profile / 我是谁</p>
+          <h2 id="about-title">个人简介</h2>
+          <p class="lead">从一名集成电路专业的大一新生，到愿意把想法接上电、做成实物的人。</p>
+        </div>
+      </header>
 
-  距离 = (343 m/s × time) / 2 = time(μs) × 0.0343 / 2 (cm)</span>
+      <div class="profile-grid">
+        <div class="manifesto">
+          <p class="manifesto__label">HELLO, I'M</p>
+          <p class="manifesto__name">熊凌傲<span>Xiong Lingao</span></p>
+          <p class="manifesto__big">我在西南交通大学<span>集成电路2班</span>读大一。在 <strong>DIY半导体</strong> 这门课里，我开始把好奇心从纸面推到桌面上。</p>
+          <p class="manifesto__body">这份日志记录的是一段正在发生的实践：认识创客、学习用 Git 管理项目、查资料解决结构适配，再把一台 ESP32 超声波雷达云台做出来。它不只是一张「作品完成」的纪念照，也是一份可以继续补充、继续修改的工作笔记。</p>
+        </div>
+
+        <aside class="id-card" aria-label="熊凌傲的个人名片">
+          <div class="id-card__top">
+            <img src="images/avatar.jpg" width="200" height="200" alt="熊凌傲的 Gitee 头像" fetchpriority="low">
+            <div>
+              <span class="id-card__role">MAKER / 熊凌傲</span>
+              <h3>熊凌傲</h3>
+              <p>大一 · 集成电路2班</p>
+            </div>
+          </div>
+          <dl class="id-card__facts">
+            <div><dt>学校 / SCHOOL</dt><dd>西南交通大学</dd></div>
+            <div><dt>课程 / COURSE</dt><dd>DIY半导体</dd></div>
+            <div><dt>作品完成 / DATE</dt><dd>2026.12.12</dd></div>
+            <div><dt>邮箱 / EMAIL</dt><dd><a href="mailto:ainilaoji0310@163.com">ainilaoji0310@163.com</a></dd></div>
+          </dl>
+          <div class="id-card__links">
+            <a href="https://gitee.com/xiong-lingao/diy" target="_blank" rel="noopener noreferrer">项目仓库 <span aria-hidden="true">↗</span></a>
+            <a href="https://gitee.com/xiong-lingao/projects" target="_blank" rel="noopener noreferrer">Gitee 仓库列表 <span aria-hidden="true">↗</span></a>
+          </div>
+        </aside>
+      </div>
+
+      <div class="brief">
+        <div class="brief__text">
+          <p class="eyebrow">The Brief / 任务书</p>
+          <h3>课程给这份日志的题目</h3>
+          <p>要求至少包含十个板块：个人简介、什么是创客、Git、3D 设计与 3D 打印、电子焊接、嵌入式计算、中期创客项目、PCB 设计、设计思维，以及期末创新项目。</p>
+          <p>日志写成 HTML，日常用 Git 更新，入口文件为 <code>/html/index.html</code>。这份页面保留了全部板块；第 10 节暂时留白。</p>
+        </div>
+        <figure class="brief__figure">
+          <button class="photo-btn" type="button" data-photo="images/assignment.png" data-alt="课程任务书截图：GIT + HTML 日志撰写" data-caption="课程任务书：用 Git 管理 HTML 日志，记录制作过程；十个板块至少包括期末创新项目。">
+            <img src="images/assignment.png" width="1854" height="1118" alt="课程任务书截图：标题为 GIT + HTML 日志撰写，列出 Git、HTML 日志板块和过程要求。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>THE BRIEF</span>课程任务书原图 · 点击放大</figcaption>
+        </figure>
+      </div>
     </div>
-<pre>
-<span class="kw">void</span> <span class="fn">setup</span>() {
-  <span class="fn">Serial</span>.begin(<span class="num">115200</span>);
-  <span class="fn">pinMode</span>(TRIG, OUTPUT);
-  <span class="fn">pinMode</span>(ECHO, INPUT);
-  radarServo.<span class="fn">attach</span>(SERVO_PIN);
-}
+  </section>
 
-<span class="kw">float</span> <span class="fn">measureDistance</span>() {
-  <span class="fn">digitalWrite</span>(TRIG, LOW);
+  <!-- ==================== 02 MAKER ==================== -->
+  <section class="chapter chapter--tint" id="maker" aria-labelledby="maker-title" data-chapter="maker">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">02</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Maker / 我怎样理解创客</p>
+          <h2 id="maker-title">什么是创客</h2>
+          <p class="lead">不是一个遥远的称号，而是一种面对问题时更主动的做法。</p>
+        </div>
+      </header>
+
+      <div class="maker-grid">
+        <blockquote class="maker-quote">
+          <p>创客，是把<br>「想到了」<br>变成「做到了」<br>的人。</p>
+          <cite>— 我的理解 / MY DEFINITION</cite>
+        </blockquote>
+        <div class="maker-copy">
+          <p>我没有把创客理解成某种遥不可及的身份。它更像一种做事方式：先看见一个真实的问题，再用手边的工具做出回应。</p>
+          <p>这次，问题很具体：怎样让超声波测到的不只是一个数字，而是一张能看出障碍物方向的图？我的回答是让传感器转起来，把每个角度的距离画进同一张极坐标图。</p>
+          <div class="maker-acts">
+            <article class="maker-act">
+              <span class="maker-act__no">01</span>
+              <div><h3>先看见问题</h3><p>一次测距只是一个数字。怎样看见周围一圈的障碍？这个疑问成了雷达的起点。</p></div>
+            </article>
+            <article class="maker-act">
+              <span class="maker-act__no">02</span>
+              <div><h3>再动手做出来</h3><p>让舵机带着传感器转动，用 ESP32 读取回波，把 0–180° 的距离数据画到同一张图上。</p></div>
+            </article>
+            <article class="maker-act">
+              <span class="maker-act__no">03</span>
+              <div><h3>在现实里迭代</h3><p>代码跑通只是开始。外壳与云台不匹配，就到平台上反复比对，直到找到合适的那一个。</p></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 03 GIT ==================== -->
+  <section class="chapter" id="git" aria-labelledby="git-title" data-chapter="git">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">03</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Git / 版本与记录</p>
+          <h2 id="git-title">Git</h2>
+          <p class="lead">一次提交，就是给这段制作过程留下一张可以回头查看的快照。</p>
+        </div>
+      </header>
+
+      <div class="git-grid">
+        <div class="terminal" aria-label="Git 常用命令示例">
+          <div class="terminal__bar">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="terminal__title">esp32-radar — master</span>
+            <button class="copy-btn" type="button" data-copy-target="git-commands" aria-label="复制 Git 命令">复制命令</button>
+          </div>
+          <pre class="terminal__body" id="git-commands"><span class="prompt">$ </span><span class="cmd">git init</span>
+<span class="prompt">$ </span><span class="cmd">git remote add origin</span> <span class="arg">https://gitee.com/xiong-lingao/diy.git</span>
+<span class="prompt">$ </span><span class="cmd">git add</span> <span class="arg">.</span>
+<span class="prompt">$ </span><span class="cmd">git commit -m</span> <span class="arg">"重做 HTML 创客日志"</span>
+<span class="prompt">$ </span><span class="cmd">git push -u origin master</span></pre>
+        </div>
+
+        <div class="git-copy">
+          <h3>把作品和过程<br>放在同一个仓库里。</h3>
+          <p>页面、ESP32 固件和 Python 上位机都放在 <strong>gitee.com/xiong-lingao/diy</strong> 的 <code>master</code> 分支里。每次改动完成再提交、推送，代码和日志就能一起更新。</p>
+          <ul class="git-points">
+            <li><span>01</span><p><strong>记录</strong>保存的不只是最终版本，也包括每一次修改的来由。</p></li>
+            <li><span>02</span><p><strong>发布</strong>本地提交后推送到 Gitee，让作品和制作过程都能被看见。</p></li>
+            <li><span>03</span><p><strong>回溯</strong>当某次修改不合适时，可以查看历史，找到之前能运行的版本。</p></li>
+          </ul>
+          <div class="repo-callout">
+            <div><small>MY REPOSITORY</small><strong>xiong-lingao / diy</strong></div>
+            <a href="https://gitee.com/xiong-lingao/diy" target="_blank" rel="noopener noreferrer">在 Gitee 查看 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 04 3D DESIGN & PRINTING ==================== -->
+  <section class="chapter chapter--paper" id="design" aria-labelledby="design-title" data-chapter="design">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">04</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Design + Fabrication / 3D 设计与 3D 打印</p>
+          <h2 id="design-title">3D 设计与 3D 打印</h2>
+          <p class="lead">设计图上看起来合适，不等于装到云台上就合适。真实尺寸，是结构件要过的第一关。</p>
+        </div>
+      </header>
+
+      <div class="feature-grid">
+        <div class="hardware-pair">
+          <figure class="hardware-figure">
+            <button class="photo-btn" type="button" data-photo="images/hardware-01.jpg" data-alt="雷达样机装配近景：红色支架固定 HC-SR04 与舵机" data-caption="装配近景：红色外壳、HC-SR04 超声波模块，以及桌上的面包板与跳线。">
+              <img src="images/hardware-01.jpg" width="1706" height="1280" alt="桌面上的雷达样机：红色 3D 打印支架固定着银色双探头 HC-SR04 超声波模块，后方是接线面包板与笔记本电脑。" loading="lazy" decoding="async">
+            </button>
+            <figcaption><span>FIG. 01 / 装配近景</span>红色外壳、HC-SR04 与面包板。</figcaption>
+          </figure>
+          <figure class="hardware-figure">
+            <button class="photo-btn" type="button" data-photo="images/hardware-02.jpg" data-alt="雷达样机另一角度的接线与装配照片" data-caption="另一角度的装配现场：传感器朝向桌面，红色外壳与面包板之间的多根杜邦线清晰可见。">
+              <img src="images/hardware-02.jpg" width="1706" height="1280" alt="另一角度的雷达样机：红色支架托着双探头超声波模块，许多彩色杜邦线连接到后方白色面包板。" loading="lazy" decoding="async">
+            </button>
+            <figcaption><span>FIG. 02 / 走线检查</span>另一角度的外壳与接线。</figcaption>
+          </figure>
+        </div>
+
+        <div class="design-story">
+          <p class="issue-label"><span>ISSUE / 01</span>这次真正遇到的卡点</p>
+          <h3>外壳与云台，<br><em>不相符。</em></h3>
+          <p>把结构件和云台放到一起时，我发现外壳与云台对不上。这不是再改一行代码就能解决的事——尺寸不合适，就是装不起来。</p>
+          <p>于是我去模型平台上找了很久，反复比对，最终找到了合适的那一个。红色的支架托住 HC-SR04 和舵机，零件才真正成了桌面上的一台小机器。</p>
+          <blockquote>「不是所有问题都写在代码里。有些答案，要先在结构上找。」</blockquote>
+          <ul class="takeaways">
+            <li><strong>先对齐接口。</strong>安装孔、舵机轴位、传感器的转动净空，都要在实物上复核。</li>
+            <li><strong>检索也是解决路径。</strong>现成件能解决问题，就认真比对，找到合适的那一个。</li>
+            <li><strong>把卡点记下来。</strong>问题描述得越具体，下一次选型就越有方向。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="learning-strip">
+        <div class="learning-strip__lead">
+          <span>DESIGN → PRINT → FIT</span>
+          <h3>从数字模型<br>到手里的一件实物</h3>
+        </div>
+        <ol class="learning-steps">
+          <li><span>01 / DESIGN</span><strong>3D 设计</strong><p>用三维模型描述外形与安装关系；先确认尺寸和装配逻辑，而不仅是外观。</p></li>
+          <li><span>02 / PRINT</span><strong>3D 打印</strong><p>切片把模型变成一条条打印路径，层高、支撑与摆放方式都会影响成品。</p></li>
+          <li><span>03 / CHECK</span><strong>装配合验</strong><p>打印件只是候选答案。装到云台上，孔位、轴位和转动空间说了算。</p></li>
+        </ol>
+      </div>
+      <p class="source-note">记录说明：本仓库没有收录本次支架的建模或切片文件；以上是围绕真实的外壳适配经历整理的日志与学习要点。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 05 SOLDERING ==================== -->
+  <section class="chapter chapter--tint" id="soldering" aria-labelledby="soldering-title" data-chapter="soldering">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">05</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Soldering / 电子焊接</p>
+          <h2 id="soldering-title">电子焊接</h2>
+          <p class="lead">连接可靠，是电路能长期工作的前提。先把每一步该看什么弄清楚，再拿起电烙铁。</p>
+        </div>
+      </header>
+
+      <div class="solder-grid">
+        <div class="solder-intro">
+          <span class="status-tag"><i></i>当前记录 / PROTOTYPE STAGE</span>
+          <h3>先把连接做通，<br>再把焊点做好。</h3>
+          <p>这台雷达原型目前用面包板和杜邦线搭建，照片记录的是插接与走线，不是焊接成品。焊接练习还没有留下实操记录，所以先把之后动手时要逐项验证的检查清单放在这里。</p>
+          <div class="prototype-tags" aria-label="当前原型连接关键词">
+            <span>面包板</span><span>杜邦线</span><span>可插拔连接</span>
+          </div>
+          <p class="solder-next"><strong>接下来：</strong>把面包板上已经验证的连接迁移到焊接练习或载板上，再回来补上真实的焊点照片、问题与结果。</p>
+        </div>
+
+        <div class="checklist" aria-labelledby="solder-list-title">
+          <div class="checklist__head"><strong id="solder-list-title">拿起烙铁前，先记住这四步</strong><span>SOLDER CHECKLIST</span></div>
+          <div class="solder-check"><span>01</span><h4>清洁与预热</h4><p>烙铁头先上锡保护，焊盘与引脚保持洁净；让烙铁头在焊接温度稳定下来。</p></div>
+          <div class="solder-check"><span>02</span><h4>同时加热</h4><p>烙铁同时接触焊盘与引脚，让两边都达到润湿温度，而不是只把焊锡熔化在烙铁头上。</p></div>
+          <div class="solder-check"><span>03</span><h4>送锡、撤离</h4><p>焊锡送入加热处，充分润湿后先撤锡丝、再撤烙铁，让焊点自然冷却成光滑的小圆锥。</p></div>
+          <div class="solder-check"><span>04</span><h4>目检与复测</h4><p>查看有无连锡、虚焊、拉尖或漏焊；必要时用万用表确认电气连接，再通电。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 06 EMBEDDED COMPUTING ==================== -->
+  <section class="chapter chapter--dark" id="embedded" aria-labelledby="embedded-title" data-chapter="embedded">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">06</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Embedded Computing / 核心制作</p>
+          <h2 id="embedded-title">嵌入式计算</h2>
+          <p class="lead">让传感器“转起来、测得到、传得出、看得见”：这是整个作品最核心的一段链路。</p>
+        </div>
+      </header>
+
+      <ol class="pipeline" aria-label="雷达系统的四段数据链路">
+        <li class="pipe-node pipe-node--sensor">
+          <span class="pipe-node__tag">01 / SENSE</span>
+          <strong>HC-SR04</strong>
+          <p>10 μs 触发脉冲，发射超声波并接收回波。</p>
+        </li>
+        <li class="pipe-arrow" aria-hidden="true">→</li>
+        <li class="pipe-node">
+          <span class="pipe-node__tag">02 / CONTROL</span>
+          <strong>ESP32-S2</strong>
+          <p>LOLIN S2 Mini 读取 ECHO，PWM 带动舵机逐角度扫描。</p>
+        </li>
+        <li class="pipe-arrow" aria-hidden="true">→</li>
+        <li class="pipe-node">
+          <span class="pipe-node__tag">03 / LINK</span>
+          <strong>USB Serial</strong>
+          <p>115200 bps，逐行发送 <code>angle,distance</code>。</p>
+        </li>
+        <li class="pipe-arrow" aria-hidden="true">→</li>
+        <li class="pipe-node pipe-node--out">
+          <span class="pipe-node__tag">04 / VISUALIZE</span>
+          <strong>Python</strong>
+          <p>pyserial 读取串口，matplotlib 在极坐标中绘制点云。</p>
+        </li>
+      </ol>
+
+      <div class="specs-grid">
+        <div class="spec-panel">
+          <p class="panel-kicker">PINOUT / 固件里的三根信号线</p>
+          <h3>每个引脚，在代码里都有名字。</h3>
+          <div class="table-scroll">
+            <table class="pin-table">
+              <thead><tr><th scope="col">功能</th><th scope="col">固件宏</th><th scope="col">LOLIN S2 Mini</th></tr></thead>
+              <tbody>
+                <tr><td>舵机 PWM 信号</td><td><code>SERVO_PIN</code></td><td>GPIO17</td></tr>
+                <tr><td>超声波触发</td><td><code>TRIG_PIN</code></td><td>GPIO18</td></tr>
+                <tr><td>超声波回波</td><td><code>ECHO_PIN</code></td><td>GPIO19</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="config-row" aria-label="主要固件参数">
+            <span><code>SCAN_START</code> 0°</span>
+            <span><code>SCAN_END</code> 180°</span>
+            <span><code>SCAN_STEP</code> 2°</span>
+            <span><code>STEP_DELAY_MS</code> 25 ms</span>
+            <span><code>MAX_DISTANCE_CM</code> 400 cm</span>
+          </div>
+        </div>
+
+        <div class="formula-panel">
+          <p class="panel-kicker">TIME OF FLIGHT / 回波计时</p>
+          <h3>距离，藏在回波的时间里。</h3>
+          <p class="formula" aria-label="距离等于回波高电平时间乘以零点零三四三，再除以二"><i>d</i> = <i>t</i> × 0.0343 ÷ 2 <small>d: cm · t: μs</small></p>
+          <p>ESP32 发出 10 μs 的 TRIG 高电平后，用 <code>pulseIn()</code> 测量 ECHO 保持高电平的时间。声波走了往返两程，所以最后要除以 2。</p>
+          <div class="formula-vars"><span><b>343 m/s</b> 声速</span><span><b>0.0343 cm/μs</b> 换算系数</span><span><b>÷ 2</b> 往返路程</span></div>
+        </div>
+      </div>
+
+      <div class="code-intro">
+        <div><p class="eyebrow">From Source / 源码节选</p><h3>读一读，它到底怎样工作。</h3></div>
+        <p>以下片段取自本仓库的 <code>firmware/radar.ino</code> 与 <code>visualizer/radar.py</code>，保留原有变量名与注释。</p>
+      </div>
+
+      <div class="workbench" aria-label="项目源码节选">
+        <div class="workbench__bar">
+          <div class="tabs" role="tablist" aria-label="源码片段切换">
+            <button class="tab" id="tab-measure" type="button" role="tab" aria-selected="true" aria-controls="panel-measure" tabindex="0">01 测距</button>
+            <button class="tab" id="tab-scan" type="button" role="tab" aria-selected="false" aria-controls="panel-scan" tabindex="-1">02 扫描</button>
+            <button class="tab" id="tab-plot" type="button" role="tab" aria-selected="false" aria-controls="panel-plot" tabindex="-1">03 绘图</button>
+          </div>
+          <button class="copy-btn" id="copy-code" type="button" aria-label="复制当前源码片段">复制代码</button>
+        </div>
+
+        <div class="tab-panel" id="panel-measure" role="tabpanel" aria-labelledby="tab-measure" tabindex="0">
+          <div class="code-path"><i></i>firmware/radar.ino · measureDistance()</div>
+          <pre><code><span class="kw">float</span> <span class="fn">measureDistance</span>() {
+  <span class="fn">digitalWrite</span>(TRIG_PIN, LOW);
   <span class="fn">delayMicroseconds</span>(<span class="num">2</span>);
-  <span class="fn">digitalWrite</span>(TRIG, HIGH);
+  <span class="fn">digitalWrite</span>(TRIG_PIN, HIGH);
   <span class="fn">delayMicroseconds</span>(<span class="num">10</span>);
-  <span class="fn">digitalWrite</span>(TRIG, LOW);
-  <span class="kw">long</span> t = <span class="fn">pulseIn</span>(ECHO, HIGH, <span class="num">30000</span>);
-  <span class="kw">return</span> t * <span class="num">0.0343</span> / <span class="num">2.0</span>;
-}
-</pre>
-  </div>
+  <span class="fn">digitalWrite</span>(TRIG_PIN, LOW);
 
-  <!-- 固件主循环 -->
-  <div class="card">
-    <h3>固件主循环 —— 扫描状态机</h3>
-<pre>
-<span class="cm">// 舵机在 0° → 180° → 0° 之间来回扫</span>
-<span class="kw">int</span> angle = <span class="num">0</span>;
-<span class="kw">bool</span> right = <span class="kw">true</span>;
-
-<span class="kw">void</span> <span class="fn">loop</span>() {
-  radarServo.<span class="fn">write</span>(angle);            <span class="cm">// 舵机转到当前角度</span>
-  <span class="fn">delay</span>(<span class="num">25</span>);                         <span class="cm">// 等舵机到位</span>
-
-  <span class="kw">float</span> d = <span class="fn">measureDistance</span>();
-  <span class="kw">if</span> (d > <span class="num">0</span>) {
-    Serial.<span class="fn">print</span>(angle); Serial.<span class="fn">print</span>(<span class="str">","</span>);
-    Serial.<span class="fn">println</span>(d, <span class="num">1</span>);       <span class="cm">// 输出 "角度,距离"</span>
+  <span class="kw">long</span> duration = <span class="fn">pulseIn</span>(ECHO_PIN, HIGH, SONIC_TIMEOUT_US);
+  <span class="kw">if</span> (duration == <span class="num">0</span>) {
+    <span class="kw">return</span> <span class="num">-1.0</span>;  <span class="cm">// 超时无回波</span>
   }
 
-  <span class="cm">// 更新角度</span>
-  angle += right ? <span class="num">2</span> : -<span class="num">2</span>;
-  <span class="kw">if</span> (angle >= <span class="num">180</span>) right = <span class="kw">false</span>;
-  <span class="kw">if</span> (angle <= <span class="num">0</span>)   right = <span class="kw">true</span>;
-}
-</pre>
+  <span class="cm">// 距离 = 声速(0.034cm/us) × 时间 / 2</span>
+  <span class="kw">float</span> distance = duration * <span class="num">0.0343</span> / <span class="num">2.0</span>;
+  <span class="kw">return</span> distance;
+}</code></pre>
+        </div>
+
+        <div class="tab-panel" id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" tabindex="0" hidden>
+          <div class="code-path"><i></i>firmware/radar.ino · loop()</div>
+          <pre><code><span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// 1. 控制舵机转到当前角度</span>
+  radarServo.<span class="fn">write</span>(currentAngle);
+  <span class="fn">delay</span>(STEP_DELAY_MS);  <span class="cm">// 等待舵机到位</span>
+
+  <span class="cm">// 2. 触发超声波测距</span>
+  <span class="kw">float</span> distance = <span class="fn">measureDistance</span>();
+
+  <span class="cm">// 3. 串口输出：角度,距离</span>
+  <span class="kw">if</span> (distance &gt; <span class="num">0</span> &amp;&amp; distance &lt;= MAX_DISTANCE_CM) {
+    Serial.<span class="fn">print</span>(currentAngle);
+    Serial.<span class="fn">print</span>(<span class="py-str">","</span>);
+    Serial.<span class="fn">println</span>(distance, <span class="num">1</span>);  <span class="cm">// 保留1位小数</span>
+  }
+
+  <span class="cm">// 4. 更新角度（来回扫描）</span>
+  <span class="kw">if</span> (goingRight) {
+    currentAngle += SCAN_STEP;
+    <span class="kw">if</span> (currentAngle &gt;= SCAN_END) {
+      currentAngle = SCAN_END;
+      goingRight = <span class="kw">false</span>;
+    }
+  } <span class="kw">else</span> {
+    currentAngle -= SCAN_STEP;
+    <span class="kw">if</span> (currentAngle &lt;= SCAN_START) {
+      currentAngle = SCAN_START;
+      goingRight = <span class="kw">true</span>;
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="tab-panel" id="panel-plot" role="tabpanel" aria-labelledby="tab-plot" tabindex="0" hidden>
+          <div class="code-path"><i></i>visualizer/radar.py · RadarVisualizer.update_animation()</div>
+          <pre><code>    <span class="kw">def</span> <span class="fn">update_animation</span>(self, frame, ax, scan_line, point_collection):
+        <span class="cm">"""matplotlib 动画更新回调"""</span>
+        <span class="cm"># 尽可能多地读取串口缓冲</span>
+        last_point = <span class="kw">None</span>
+        <span class="kw">while</span> <span class="kw">True</span>:
+            data = self.<span class="fn">read_serial</span>()
+            <span class="kw">if</span> data <span class="kw">is</span> <span class="kw">None</span>:
+                <span class="kw">break</span>
+            angle, dist = data
+            self.scan_line_angle = angle
+            last_point = (angle, dist)
+
+        <span class="cm"># 添加新点</span>
+        <span class="kw">if</span> last_point:
+            self.points.<span class="fn">append</span>(last_point)
+
+        <span class="cm"># 限制点数量（防止内存膨胀）</span>
+        <span class="kw">if</span> <span class="fn">len</span>(self.points) &gt; POINT_LIFETIME * <span class="num">100</span>:
+            self.points = self.points[-POINT_LIFETIME * <span class="num">50</span>:]
+
+        <span class="cm"># 转换为弧度/米 并绘制</span>
+        <span class="kw">if</span> self.points:
+            angles_rad = np.<span class="fn">deg2rad</span>([p[<span class="num">0</span>] <span class="kw">for</span> p <span class="kw">in</span> self.points])
+            distances  = [p[<span class="num">1</span>] <span class="kw">for</span> p <span class="kw">in</span> self.points]
+            point_collection.<span class="fn">set_offsets</span>(
+                np.<span class="fn">column_stack</span>([angles_rad, distances])
+            )
+        <span class="kw">else</span>:
+            point_collection.<span class="fn">set_offsets</span>(np.<span class="fn">empty</span>((<span class="num">0</span>, <span class="num">2</span>)))
+
+        <span class="cm"># 更新扫描线</span>
+        scan_line.<span class="fn">set_data</span>(
+            [np.<span class="fn">deg2rad</span>(self.scan_line_angle), np.<span class="fn">deg2rad</span>(self.scan_line_angle)],
+            [<span class="num">0</span>, MAX_RANGE]
+        )
+
+        <span class="kw">return</span> scan_line, point_collection</code></pre>
+        </div>
+      </div>
+
+      <div class="proof-head">
+        <p class="eyebrow">Evidence / 实拍记录</p>
+        <h3>两块屏幕，一条跑通的链路。</h3>
+      </div>
+      <div class="proof-grid">
+        <figure class="proof-card">
+          <button class="photo-btn" type="button" data-photo="images/serial.jpg" data-alt="电脑屏幕上的串口监视器与距离读数" data-caption="串口监视器实拍：多次距离读数出现在屏幕上，数值会随测量而变化。">
+            <img src="images/serial.jpg" width="1706" height="1280" alt="电脑屏幕实拍：Arduino IDE 的串口监视器依次显示距离 6.2 cm、7.5 cm、4.6 cm、9.8 cm 等读数。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>01 / SERIAL MONITOR</span><p><strong>数据正在传出来。</strong>串口监视器里连续出现 6.2 cm、7.5 cm、9.8 cm 等距离读数。</p></figcaption>
+        </figure>
+        <figure class="proof-card">
+          <button class="photo-btn" type="button" data-photo="images/radar.jpg" data-alt="Python 上位机显示的极坐标超声波雷达点云" data-caption="ESP32 Ultrasonic Radar 上位机实拍：绿色点云分布在零到一百八十度的半圆极坐标中。">
+            <img src="images/radar.jpg" width="918" height="984" alt="电脑屏幕上的 Python 极坐标雷达：标题为 ESP32 Ultrasonic Radar，绿色点云落在半圆极坐标网格上。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>02 / POLAR PLOT</span><p><strong>数据变成了点云。</strong>绿色回波点把不同角度、不同距离，放进了同一张半圆雷达图。</p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 07 MIDTERM PROJECT ==================== -->
+  <section class="chapter" id="midterm" aria-labelledby="midterm-title" data-chapter="midterm">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">07</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Midterm Project / 中期创客项目</p>
+          <h2 id="midterm-title">中期创客项目</h2>
+          <p class="lead">一台 ESP32 超声波雷达云台，两个人共同完成。把团队、过程和成果都写进这一节。</p>
+        </div>
+      </header>
+
+      <div class="team-banner" aria-labelledby="team-name">
+        <div class="team-brand">
+          <p class="eyebrow">Team / 团队介绍</p>
+          <p class="team-kicker">两人小组 · 一个共同作品</p>
+          <h3 class="team-name" id="team-name">双帝称霸组</h3>
+          <p class="team-members">熊凌傲 <span aria-hidden="true">×</span> 曹志凯</p>
+          <span class="team-stamp">TEAM 02 · MIDTERM · 2026</span>
+        </div>
+        <div class="roster" aria-label="团队成员与分工">
+          <article class="member">
+            <div class="member__head"><span class="member__no">01</span><h4>熊凌傲</h4><span class="member__role">硬件搭建与装配</span></div>
+            <p>负责面包板接线、舵机与超声波模块的搭建和装配。把桌上的零件装成一台能工作的雷达。</p>
+          </article>
+          <article class="member">
+            <div class="member__head"><span class="member__no">02</span><h4>曹志凯</h4><span class="member__role">程序与雷达上位机</span></div>
+            <p>负责代码编写、舵机扫描与测距逻辑，以及 Python 雷达上位机。让角度和距离变成屏幕上的点云。</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="timeline-head">
+        <div><p class="eyebrow">Process / 制作过程</p><h3>从一次读数，到两个人一起联调。</h3></div>
+        <p>2026.12.09 — 12.18</p>
+      </div>
+      <ol class="timeline" aria-label="中期项目时间线">
+        <li>
+          <time datetime="2026-12-09">12.09</time>
+          <h4>让数据先说话</h4>
+          <p>串口监视器里出现连续的距离读数。测距这一步有了看得见的回应，后面的可视化才有基础。</p>
+        </li>
+        <li>
+          <time datetime="2026-12-11">12.11</time>
+          <h4>零件成为实物</h4>
+          <p>红色外壳、HC-SR04、舵机、面包板和跳线，被装配在同一个桌面上，开始整机调试。</p>
+        </li>
+        <li>
+          <time datetime="2026-12-12">12.12</time>
+          <h4>作品完成</h4>
+          <p>ESP32 超声波雷达云台在这一天完成。从想法、接线到屏幕上的雷达图，作品终于成形。</p>
+        </li>
+        <li>
+          <time datetime="2026-12-18">12.18</time>
+          <h4>一起联调与复盘</h4>
+          <p>双帝称霸组围在桌前检查接线，一起盯着电脑上的极坐标界面，继续调整、理解和打磨这台小机器。</p>
+        </li>
+      </ol>
+
+      <div class="gallery-head">
+        <div><p class="eyebrow">Process in Frames / 过程留影</p><h3>桌边的六个瞬间。</h3></div>
+        <span class="gallery-count"><strong>06</strong> PHOTOS / 点击可放大</span>
+      </div>
+      <div class="team-gallery" aria-label="双帝称霸组中期项目过程照片">
+        <figure class="team-photo">
+          <button class="photo-btn" type="button" data-photo="images/team-01.jpg" data-alt="熊凌傲和曹志凯一起看着笔记本电脑上的雷达图" data-caption="双帝称霸组的中期项目现场：两个人一起看着电脑屏幕上的极坐标雷达界面。">
+            <img src="images/team-01.jpg" width="1706" height="1280" alt="两个人坐在桌前一起看着笔记本电脑，电脑屏幕上显示着半圆雷达图，桌面放着雷达样机与面包板。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>01</span>一起盯着屏幕，核对极坐标雷达的显示。</figcaption>
+        </figure>
+        <figure class="team-photo">
+          <button class="photo-btn" type="button" data-photo="images/team-02.jpg" data-alt="两位组员从另一个角度查看雷达扫描结果" data-caption="双帝称霸组的中期项目现场：换个角度，继续观察这次扫描的结果。">
+            <img src="images/team-02.jpg" width="1706" height="1280" alt="两人围坐在桌前，从另一角度看电脑屏幕上的雷达图，桌上摆着白色面包板和红色支架的雷达样机。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>02</span>换个角度，继续看这次扫描的结果。</figcaption>
+        </figure>
+        <figure class="team-photo">
+          <button class="photo-btn" type="button" data-photo="images/team-03.jpg" data-alt="组员在桌前连接和检查雷达的杜邦线" data-caption="中期项目制作过程：坐在桌边，把跳线和杜邦线接到面包板上。">
+            <img src="images/team-03.jpg" width="1706" height="1280" alt="一位穿灰色卫衣的同学俯身在桌边操作，双手正在整理连接到面包板的彩色杜邦线，旁边是红色支架的雷达样机。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>03</span>桌边的接线与检查，把每根跳线接好。</figcaption>
+        </figure>
+        <figure class="team-photo">
+          <button class="photo-btn" type="button" data-photo="images/team-04.jpg" data-alt="组员专注接线，桌面上摆着面包板与红色支架雷达" data-caption="中期项目制作过程：低头整理接线，让面包板到传感器和舵机的连接更可靠。">
+            <img src="images/team-04.jpg" width="1706" height="1280" alt="从侧上方拍摄的制作现场：穿灰色卫衣的同学双手整理线束，桌上白色面包板连着杜邦线，红色支架托着 HC-SR04。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>04</span>把线接好，再把问题一点点找出来。</figcaption>
+        </figure>
+        <figure class="team-photo">
+          <button class="photo-btn" type="button" data-photo="images/team-05.jpg" data-alt="桌前调试时，电脑上的雷达图与桌上的实物同框" data-caption="中期项目联调现场：电脑上的雷达界面与桌面上的样机同框，屏幕上的点云随着测量更新。">
+            <img src="images/team-05.jpg" width="1706" height="1279" alt="从侧后方看到一位同学坐在笔记本电脑前，屏幕上显示半圆雷达图，桌面前景摆着红色支架的超声波雷达和面包板。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>05</span>电脑上的雷达界面，和桌上的实物同框。</figcaption>
+        </figure>
+        <figure class="team-photo">
+          <button class="photo-btn" type="button" data-photo="images/team-06.jpg" data-alt="另一位组员观察电脑上的极坐标雷达输出" data-caption="中期项目联调现场：在桌前观察屏幕上的雷达点云，核对实物的测量状态。">
+            <img src="images/team-06.jpg" width="1706" height="1279" alt="从后方俯拍一位同学在笔记本电脑前观察，屏幕上显示半圆极坐标雷达图，前景可见超声波模块、舵机、面包板和明亮跳线。" loading="lazy" decoding="async">
+          </button>
+          <figcaption><span>06</span>继续守着屏幕，观察点云与实物状态。</figcaption>
+        </figure>
+      </div>
+
+      <div class="midterm-signoff">
+        <time datetime="2026-12-12">2026.12.12</time>
+        <p>ESP32 超声波雷达云台 · 作品完成</p>
+        <span>双帝称霸组 · 熊凌傲 × 曹志凯</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 08 PCB DESIGN ==================== -->
+  <section class="chapter chapter--paper" id="pcb" aria-labelledby="pcb-title" data-chapter="pcb">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">08</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">PCB Design / 从原型再往前一步</p>
+          <h2 id="pcb-title">PCB 设计</h2>
+          <p class="lead">如果要把面包板上的雷达变成更稳定、更便携的设备，下一步可以把它做成一块载板。</p>
+        </div>
+      </header>
+
+      <div class="pcb-grid">
+        <div class="pcb-copy">
+          <h3>从飞线，到一块真正的板。</h3>
+          <p>面包板让想法很快接起来，但跳线多、占用空间大，也不适合长期移动。PCB 设计要做的，就是把已经验证过的连接关系固定成铜箔走线，让下一版硬件更可靠、更容易复现。</p>
+          <p>目前本仓库没有 PCB 设计文件、Gerber 或打样实物，所以这里记录的是学习笔记与下一步构想，等真正动手做板后再补上过程和结果。</p>
+          <div class="board-note"><strong>阶段说明：</strong>原型停留在面包板阶段。PCB 部分为课程学习笔记；所有构想仍需经过原理图核对、布局布线与实际测试。</div>
+          <div class="board-concept" aria-label="下一代载板的功能构想，并非实际电路板">
+            <div class="board-concept__top"><span>NEXT BOARD / 功能构想</span><span>CONCEPT ONLY · 尚未打样</span></div>
+            <h4>把常用的接口与供电收进一块载板</h4>
+            <div class="board-nodes">
+              <span>ESP32-S2</span><b aria-hidden="true">＋</b><span>HC-SR04 接口</span><b aria-hidden="true">＋</b><span>舵机接口</span><b aria-hidden="true">＋</b><span>供电与去耦</span>
+            </div>
+          </div>
+        </div>
+
+        <ol class="pcb-steps" aria-label="PCB 设计三步学习笔记">
+          <li class="pcb-step">
+            <span>01</span>
+            <h4>原理图｜把连接关系画清楚</h4>
+            <p>先定义每个网络的去向：主控的 GPIO、超声波 TRIG/ECHO、舵机 PWM 和地线。特别核对模块的供电电压、ECHO 回波电平与驱动电流，别让 5V 信号直接威胁 3.3V 引脚。</p>
+          </li>
+          <li class="pcb-step">
+            <span>02</span>
+            <h4>布局布线｜让元件与走线各就各位</h4>
+            <p>先摆接口和去耦电容，再安排信号走线；电源与地线要留足宽度，敏感信号尽量短。完成后运行 <code>DRC</code> 检查间距、短路和未连接网络。</p>
+          </li>
+          <li class="pcb-step">
+            <span>03</span>
+            <h4>打样验证｜从文件到能通电的实物</h4>
+            <p>确认封装与 BOM，导出 Gerber 与钻孔文件，打样回来后先检查电源短路，再逐级焊接、通电和复测。只有上电跑通，设计才算完成闭环。</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 09 DESIGN THINKING ==================== -->
+  <section class="chapter" id="thinking" aria-labelledby="thinking-title" data-chapter="thinking">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">09</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Design Thinking / 回看这次制作</p>
+          <h2 id="thinking-title">设计思维</h2>
+          <p class="lead">不是把五个词背下来，而是用它们解释：这台小雷达为什么能从一个疑问，变成桌上的作品。</p>
+        </div>
+      </header>
+
+      <ol class="thinking-list">
+        <li class="think-row">
+          <span class="think-no" aria-hidden="true">01</span>
+          <div><h3>观察</h3><span class="think-en">EMPATHIZE / OBSERVE</span></div>
+          <p>一次静态测距只给出一个数字。我想知道：<strong>能不能不止测到“多远”，还能看出“在哪个方向”？</strong>问题从真实的好奇和局限里长出来。</p>
+        </li>
+        <li class="think-row">
+          <span class="think-no" aria-hidden="true">02</span>
+          <div><h3>定义</h3><span class="think-en">DEFINE</span></div>
+          <p>把模糊的愿望收成一个能动手的目标：<strong>用舵机带动 HC-SR04 在 0–180° 逐角度测距，再把角度和距离画成极坐标图。</strong></p>
+        </li>
+        <li class="think-row">
+          <span class="think-no" aria-hidden="true">03</span>
+          <div><h3>构思</h3><span class="think-en">IDEATE</span></div>
+          <p>选择 ESP32-S2 做控制核心，把系统拆成感知、执行、串口传输和 Python 可视化四段。每一段都能单独检查，再连成完整链路。</p>
+        </li>
+        <li class="think-row">
+          <span class="think-no" aria-hidden="true">04</span>
+          <div><h3>原型</h3><span class="think-en">PROTOTYPE</span></div>
+          <p>用面包板把模块接成实物，让传感器真正转起来；测距、扫描和上位机界面在反复调试中逐渐跑通，屏幕上终于出现了绿色点云。</p>
+        </li>
+        <li class="think-row">
+          <span class="think-no" aria-hidden="true">05</span>
+          <div><h3>迭代</h3><span class="think-en">TEST &amp; ITERATE</span></div>
+          <p><strong>现实给了代码之外的一课：</strong>外壳与云台不匹配。到模型平台反复查找、比对，找到合适的结构件；之后和同伴继续联调，让作品从“做出来”走向“讲得清、演得了”。</p>
+        </li>
+      </ol>
+
+      <div class="thinking-quote">
+        <div>
+          <p>先让想法跑起来，再在真实世界里把它改对。</p>
+          <small>— 这次制作留给我的一句话 / REFLECTION</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 10 FINAL PROJECT — RESERVED ==================== -->
+  <section class="chapter chapter--final" id="final" aria-labelledby="final-title" data-chapter="final">
+    <div class="wrap">
+      <header class="chapter-head">
+        <div class="chapter-no" aria-hidden="true">10</div>
+        <div class="chapter-intro">
+          <p class="eyebrow">Final Project / 待续</p>
+          <h2 id="final-title">期末创新项目</h2>
+        </div>
+      </header>
+      <div class="blank-space" role="note" aria-label="期末创新项目暂时留白">
+        <div class="blank-space__inner">
+          <span class="blank-space__stamp" aria-hidden="true">10</span>
+          <strong>这一页，先留白。</strong>
+          <p>等期末项目真正开始，再把真实的团队、过程与成果写进来。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" aria-labelledby="footer-title">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <p class="eyebrow">To Be Continued / 未完待续</p>
+        <h2 class="footer-title" id="footer-title">把想法做出来，再把它<span>记录下来。</span></h2>
+      </div>
+      <div class="footer-contact">
+        <p>这份日志会随课程继续更新。关于雷达、接线或页面里的内容，欢迎写信交流。</p>
+        <a class="footer-mail" href="mailto:ainilaoji0310@163.com">ainilaoji0310@163.com <span aria-hidden="true">↗</span></a>
+        <div class="footer-links">
+          <a href="https://gitee.com/xiong-lingao/diy" target="_blank" rel="noopener noreferrer">项目仓库 diy <span aria-hidden="true">↗</span></a>
+          <a href="https://gitee.com/xiong-lingao/projects" target="_blank" rel="noopener noreferrer">Gitee 仓库列表 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-meta">
+      <span>© 2026 熊凌傲 · DIY半导体 · 西南交通大学集成电路2班</span>
+      <nav aria-label="参考与致谢">
+        <span>灵感与参考：</span>
+        <a href="https://fab.cba.mit.edu/classes/863.25/people/AnitaLin/" target="_blank" rel="noopener noreferrer">Anita Lin · MIT Fab Academy 2025 ↗</a>
+        <a href="https://gitee.com/kai080914/school-program" target="_blank" rel="noopener noreferrer">曹志凯 · 课程日志 ↗</a>
+      </nav>
+    </div>
   </div>
-
-  <!-- Python 可视化 -->
-  <div class="card">
-    <h3>Python 雷达可视化</h3>
-    <p>
-      ESP32 通过串口每 <code>25ms</code> 输出一行数据（<code>angle,dist\n</code>），
-      Python 端用 <code>pyserial</code> 实时读取，再用 <code>matplotlib</code>
-      极坐标投影绘制。
-    </p>
-<pre>
-<span class="kw">import</span> serial
-<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
-<span class="kw">import</span> numpy <span class="kw">as</span> np
-
-<span class="kw">def</span> <span class="fn">update</span>(frame):
-    <span class="kw">while</span> ser.in_waiting:
-        line = ser.<span class="fn">readline</span>().decode().<span class="fn">strip</span>()
-        <span class="kw">if</span> <span class="str">','</span> <span class="kw">in</span> line:
-            a, d = line.<span class="fn">split</span>(<span class="str">','</span>)
-            points.<span class="fn">append</span>((<span class="fn">float</span>(a), <span class="fn">float</span>(d)))
-    rad = np.<span class="fn">deg2rad</span>([p[<span class="num">0</span>] <span class="kw">for</span> p <span class="kw">in</span> points])
-    r   = [p[<span class="num">1</span>] <span class="kw">for</span> p <span class="kw">in</span> points]
-    scatter.<span class="fn">set_offsets</span>(np.<span class="fn">column_stack</span>([rad, r]))
-
-fig = plt.<span class="fn">figure</span>(facecolor=<span class="str">'#0a0a1a'</span>)
-ax  = fig.<span class="fn">add_subplot</span>(<span class="num">111</span>, projection=<span class="str">'polar'</span>)
-ax.<span class="fn">set_theta_zero_location</span>(<span class="str">'N'</span>)
-ax.<span class="fn">set_theta_direction</span>(-<span class="num">1</span>)
-</pre>
-  </div>
-
-  <!-- 调试记录 -->
-  <div class="card">
-    <h3>🐛 踩过的坑</h3>
-
-    <p>▶ <strong>舵机抖动 / 噪音大</strong></p>
-    <p class="label">
-      STEP_DELAY_MS 太小，舵机还没到位就被要求转向下一角度。
-      增大延时到 30ms 以上解决。
-    </p>
-
-    <p style="margin-top:15px;">▶ <strong>距离读数跳变</strong></p>
-    <p class="label">
-      舵机启动电流大，供电瞬间降压导致 HC-SR04 不稳定。
-      确认 ESP32 板载 3.3V LDO 能提供足够电流后解决。
-    </p>
-
-    <p style="margin-top:15px; color:var(--accent-2);">▶ <strong>外壳与云台尺寸不匹配（自己踩的）</strong></p>
-    <p class="label">
-      前两款 3D 打印的支架孔位都对不上，浪费了时间和耗材。
-      后来养成习惯：打印前先用游标卡尺量实物再建模。
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     [07] 中期创客项目
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[07]</span>中期创客项目 / MID-TERM PROJECT</h2>
-
-  <div class="card">
-    <h3>项目回顾</h3>
-    <p>
-      中期阶段我选的主题是 <strong>超声波测距模块的应用探索</strong>。
-      那时候还没做完整的雷达云台，只是把 HC-SR04 连到 ESP32 上，
-      用串口监视器看距离读数是不是稳定。
-    </p>
-    <p>
-      中期展示时演示了：
-    </p>
-    <ul style="padding-left:25px;color:var(--text);">
-      <li>① 静态测距精度测试（对着白纸、塑料、金属分别测）</li>
-      <li>② 不同角度对反射的影响（超声波是锥形波束）</li>
-      <li>③ 然后就有了"让传感器转起来扫一圈"的想法 → 这就是雷达云台的来源</li>
-    </ul>
-    <p class="label" style="margin-top:10px;">
-      → 中期报告里记录了一个重要发现：金属表面反射最强、吸收最弱的物体（例如泡沫）读不到距离。
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     [08] PCB 设计
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[08]</span>PCB 设计 / PCB DESIGN</h2>
-
-  <div class="card">
-    <h3>什么时候需要 PCB</h3>
-    <p>
-      一开始全用面包板 + 杜邦线。面包板方便但有问题：
-      线一多就乱、插拔容易松、长期固定的项目不够稳定。
-      PCB（印制电路板）就是把这些"临时接线"变成"永久连线"。
-    </p>
-
-    <h3 style="margin-top:20px;">我学到的 PCB 基础</h3>
-    <table>
-      <thead><tr><th>概念</th><th>说明</th><th>我的雷达用到了吗</th></tr></thead>
-      <tbody>
-        <tr><td>原理图（Schematic）</td><td>用符号画出电路逻辑</td><td>面包板上的接线表就是原理图的"文字版"</td></tr>
-        <tr><td>PCB Layout</td><td>把元件摆到板子上，连线走铜箔</td><td>雷达项目还没做 PCB，用的面包板</td></tr>
-        <tr><td>Gerber 文件</td><td>给工厂的生产文件</td><td>未涉及</td></tr>
-        <tr><td>跳线 / 0Ω 电阻</td><td>走不通时的"过桥"方案</td><td>面包板上常用</td></tr>
-      </tbody>
-    </table>
-
-    <h3 style="margin-top:20px;">未来可以做的改进</h3>
-    <p class="label">
-      如果把雷达云台做成真正的产品，可以设计一个小型 PCB：
-      直接把 ESP32-S2 芯片、HC-SR04 接口、舵机接口都焊在板子上，
-      去掉面包板和大部分杜邦线。那将是下一个阶段的目标。
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     [09] 设计思维
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[09]</span>设计思维 / DESIGN THINKING</h2>
-
-  <div class="card">
-    <h3>从"想做"到"做成"的 5 步</h3>
-
-<pre>
-<span class="cm"># 1. 共情 —— 我想解决什么问题</span>
-  → 想让 ESP32 看到周围的物体（不像人有眼睛）
-
-<span class="cm"># 2. 定义 —— 把模糊想法变清晰</span>
-  → 用舵机 + 超声波传感器，做一个能扫描 180° 的迷你雷达
-
-<span class="cm"># 3. 创意 —— 头脑风暴方案</span>
-  → 方案 A: 工业雷达模块（贵、难买）
-  → 方案 B: ESP32 + HC-SR04（便宜、教程多、可行）✓
-
-<span class="cm"># 4. 原型 —— 做最小可验证版本</span>
-  → 第 1 版：ESP32 + HC-SR04 + 舵机，串口打印角度和距离 ✓
-
-<span class="cm"># 5. 测试 —— 发现问题再迭代</span>
-  → 加 Python 可视化界面 ✓
-  → 解决支架尺寸不匹配 ✓
-  → 继续优化扫描速度和角度精度（待做）
-</pre>
-
-    <p style="margin-top:15px; color:var(--accent-2);">
-      💡 最大的体会：<strong>不要等"完美"了才动手。</strong>
-      先跑起来，有问题再改。第一次焊的板子肯定有瑕疵，
-      第一次写的代码肯定能跑起来但不优雅——这些都是正常的。
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     [10] 参考链接 + Footer
-================================================================ -->
-<section>
-  <h2 class="section-title"><span class="hash">[10]</span>参考链接 / REFERENCES</h2>
-  <ul class="link-list">
-    <li><a href="https://gitee.com/xiong-lingao/diy.git" target="_blank">→ xiong-lingao/diy @ Gitee</a>
-      <span class="desc">· 我的代码仓库（日常 Git 更新）</span></li>
-    <li><a href="https://fab.cba.mit.edu/classes/863.25/people/AnitaLin/">→ AnitaLin @ MIT Fab Academy 2025</a>
-      <span class="desc">· 本页面风格参考 · 创客教育标杆</span></li>
-    <li><a href="https://docs.arduino.cc/hardware/espressiv/esp32/boards/LOLIN_S2_MINI">→ ESP32-S2 Mini 文档</a>
-      <span class="desc">· 开发板规格和引脚</span></li>
-    <li><a href="https://electropeak.com/learn/interfacing-hc-sr04-ultrasonic-sensor-with-esp32/">→ HC-SR04 + ESP32 接线教程</a>
-      <span class="desc">· 原理和代码参考</span></li>
-  </ul>
-</section>
-
-<!-- ==================== Footer ==================== -->
-<footer>
-<pre>
- _   _                 _                _
-| | | |               | |              | |
-| |_| | ___   _  __ _| | _____ _   _   | |
-|  _  |/ _ \ | |/ _` | |/ / _ \ | | |  | |
-| | | |  __/ | | (_| |   <  __/ |_| |  |_|
-|_| |_|\___| |_|\__,_|_|\_\___|\__,_|  (_)
-
-  BUILT WITH ESP32 · HC-SR04 · MATPLOTLIB · GIT · MONOSPACE
-</pre>
-  <p>→ 熊凌傲 · DIY半导体 · 2026 · 西南交通大学 · 集成电路2班</p>
-  <p class="label" style="margin-top:5px;">ainilaoji0310@163.com · https://gitee.com/xiong-lingao/diy.git</p>
 </footer>
 
-</div>
+<aside class="chapter-rail" id="chapter-rail" aria-label="章节快速导航">
+  <span>CH.</span>
+  <a href="#about" data-title="01 个人简介">01</a>
+  <a href="#maker" data-title="02 什么是创客">02</a>
+  <a href="#git" data-title="03 Git">03</a>
+  <a href="#design" data-title="04 3D 设计与 3D 打印">04</a>
+  <a href="#soldering" data-title="05 电子焊接">05</a>
+  <a href="#embedded" data-title="06 嵌入式计算">06</a>
+  <a href="#midterm" data-title="07 中期创客项目">07</a>
+  <a href="#pcb" data-title="08 PCB 设计">08</a>
+  <a href="#thinking" data-title="09 设计思维">09</a>
+  <a href="#final" data-title="10 期末创新项目 · 留白">10</a>
+</aside>
+<a class="to-top" id="to-top" href="#top" aria-label="回到页面顶部">↑</a>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+  <div class="lightbox__inner">
+    <div class="lightbox__top">
+      <span class="lightbox__label">LOG ARCHIVE / 原始影像</span>
+      <button class="lightbox__close" id="lightbox-close" type="button" aria-label="关闭照片">×</button>
+    </div>
+    <div class="lightbox__body">
+      <button class="lightbox__nav" id="lightbox-prev" type="button" aria-label="查看上一张照片">‹</button>
+      <figure class="lightbox__figure">
+        <img class="lightbox__image" id="lightbox-image" width="1400" height="1050" alt="">
+        <figcaption class="lightbox__caption" id="lightbox-caption"><span class="lightbox__counter" id="lightbox-counter"></span><span id="lightbox-text"></span></figcaption>
+      </figure>
+      <button class="lightbox__nav" id="lightbox-next" type="button" aria-label="查看下一张照片">›</button>
+    </div>
+  </div>
+</dialog>
+<p class="sr-only" id="live-status" aria-live="polite"></p>
+
+<script>
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Mobile navigation ---------- */
+  var navToggle = document.getElementById('nav-toggle');
+  var siteNav = document.getElementById('site-nav');
+  function setNav(open) {
+    if (!navToggle || !siteNav) return;
+    siteNav.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+  }
+  if (navToggle && siteNav) {
+    navToggle.addEventListener('click', function () {
+      setNav(!siteNav.classList.contains('is-open'));
+    });
+    siteNav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setNav(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
+        setNav(false);
+        navToggle.focus();
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 900) setNav(false);
+    });
+  }
+
+  /* ---------- Reading progress, chapter rail, back-to-top ---------- */
+  var progress = document.getElementById('read-progress');
+  var rail = document.getElementById('chapter-rail');
+  var toTop = document.getElementById('to-top');
+  var railLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll('a')) : [];
+  var chapters = railLinks.map(function (link) {
+    return document.querySelector(link.getAttribute('href'));
+  });
+  var scrollScheduled = false;
+  function updateScrollUi() {
+    scrollScheduled = false;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = max > 0 ? Math.max(0, Math.min(1, y / max)) : 0;
+    if (progress) progress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    var showRail = y > window.innerHeight * 0.62;
+    if (rail) rail.classList.toggle('is-visible', showRail);
+    if (toTop) toTop.classList.toggle('is-visible', y > window.innerHeight * 0.85);
+    var marker = Math.max(110, window.innerHeight * 0.38);
+    var activeId = '';
+    chapters.forEach(function (section) {
+      if (!section) return;
+      var rect = section.getBoundingClientRect();
+      if (rect.top <= marker && rect.bottom > marker) activeId = section.id;
+    });
+    railLinks.forEach(function (link) {
+      if (link.getAttribute('href') === '#' + activeId) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function onScroll() {
+    if (!scrollScheduled) {
+      scrollScheduled = true;
+      window.requestAnimationFrame(updateScrollUi);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  updateScrollUi();
+
+  /* ---------- Source code tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(nextTab, focusTab) {
+    tabs.forEach(function (tab) {
+      var selected = tab === nextTab;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !selected;
+    });
+    if (focusTab) nextTab.focus();
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { selectTab(tab, false); });
+    tab.addEventListener('keydown', function (event) {
+      var nextIndex = null;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      if (nextIndex !== null) {
+        event.preventDefault();
+        selectTab(tabs[nextIndex], true);
+      }
+    });
+  });
+
+  /* ---------- Clipboard helpers ---------- */
+  var liveStatus = document.getElementById('live-status');
+  function announce(message) { if (liveStatus) liveStatus.textContent = message; }
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function flashCopy(button, ok) {
+    var original = button.getAttribute('data-original-label') || button.textContent;
+    button.setAttribute('data-original-label', original);
+    button.textContent = ok ? '已复制 ✓' : '复制失败，请手动选择';
+    button.classList.toggle('is-copied', ok);
+    announce(ok ? '已复制到剪贴板' : '复制失败，请手动选择内容');
+    window.setTimeout(function () {
+      button.textContent = original;
+      button.classList.remove('is-copied');
+    }, 1900);
+  }
+  var copyGit = document.querySelector('[data-copy-target="git-commands"]');
+  if (copyGit) {
+    copyGit.addEventListener('click', function () {
+      var source = document.getElementById('git-commands');
+      if (!source) return;
+      var clone = source.cloneNode(true);
+      Array.prototype.forEach.call(clone.querySelectorAll('.prompt'), function (node) { node.remove(); });
+      var text = clone.textContent.replace(/^\s+|\s+$/g, '') + '\n';
+      copyText(text).then(function (ok) { flashCopy(copyGit, ok); });
+    });
+  }
+  var copyCode = document.getElementById('copy-code');
+  if (copyCode) {
+    copyCode.addEventListener('click', function () {
+      var visiblePanel = document.querySelector('.tab-panel:not([hidden]) code');
+      if (!visiblePanel) return;
+      var text = visiblePanel.textContent.replace(/\s+$/, '') + '\n';
+      copyText(text).then(function (ok) { flashCopy(copyCode, ok); });
+    });
+  }
+
+  /* ---------- Photo lightbox ---------- */
+  var photoButtons = Array.prototype.slice.call(document.querySelectorAll('[data-photo]'));
+  var lightbox = document.getElementById('lightbox');
+  if (lightbox && photoButtons.length) {
+    var lightboxImage = document.getElementById('lightbox-image');
+    var lightboxText = document.getElementById('lightbox-text');
+    var lightboxCounter = document.getElementById('lightbox-counter');
+    var lightboxClose = document.getElementById('lightbox-close');
+    var lightboxPrev = document.getElementById('lightbox-prev');
+    var lightboxNext = document.getElementById('lightbox-next');
+    var currentPhoto = 0;
+    var lastTrigger = null;
+    var showPhoto = function (index) {
+      currentPhoto = (index + photoButtons.length) % photoButtons.length;
+      var trigger = photoButtons[currentPhoto];
+      var thumbnail = trigger.querySelector('img');
+      lightboxImage.src = trigger.getAttribute('data-photo');
+      lightboxImage.alt = trigger.getAttribute('data-alt') || (thumbnail ? thumbnail.alt : '');
+      lightboxText.textContent = trigger.getAttribute('data-caption') || '';
+      lightboxCounter.textContent = String(currentPhoto + 1).padStart(2, '0') + ' / ' + String(photoButtons.length).padStart(2, '0');
+    };
+    photoButtons.forEach(function (button, index) {
+      var previewAlt = button.getAttribute('data-alt') || (button.querySelector('img') ? button.querySelector('img').alt : '');
+      if (previewAlt) button.setAttribute('aria-label', '放大查看：' + previewAlt);
+      button.addEventListener('click', function () {
+        lastTrigger = button;
+        showPhoto(index);
+        document.body.classList.add('has-lightbox');
+        if (typeof lightbox.showModal === 'function') lightbox.showModal();
+        else lightbox.setAttribute('open', '');
+      });
+    });
+    lightboxClose.addEventListener('click', function () { lightbox.close(); });
+    lightboxPrev.addEventListener('click', function () { showPhoto(currentPhoto - 1); });
+    lightboxNext.addEventListener('click', function () { showPhoto(currentPhoto + 1); });
+    lightbox.addEventListener('click', function (event) {
+      if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); showPhoto(currentPhoto - 1); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); showPhoto(currentPhoto + 1); }
+    });
+    lightbox.addEventListener('close', function () {
+      document.body.classList.remove('has-lightbox');
+      if (lastTrigger) lastTrigger.focus();
+    });
+  }
+
+  /* ---------- Interactive radar illustration (simulated data) ---------- */
+  var canvas = document.getElementById('radar-canvas');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var stage = document.getElementById('radar-stage');
+    var readouts = stage ? stage.querySelector('.radar-readouts') : null;
+    var angleEl = document.getElementById('radar-angle');
+    var distanceEl = document.getElementById('radar-distance');
+    var toggle = document.getElementById('radar-toggle');
+    var toggleIcon = document.getElementById('radar-toggle-icon');
+    var toggleLabel = document.getElementById('radar-toggle-label');
+    var RAD = Math.PI / 180;
+    var DISPLAY_RANGE_CM = 60;
+    var START_ANGLE = 42;
+    var speed = 66; // degrees per second for the illustration
+    var radar = { angle: START_ANGLE, direction: 1, running: !reduceMotion, visible: true, w: 0, h: 0, dpr: 1, cx: 0, cy: 0, radius: 0 };
+
+    function fraction(value) { return value - Math.floor(value); }
+    function seeded(index) { return fraction(Math.sin(index * 127.1 + 311.7) * 43758.5453123); }
+    function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+    function simulatedEcho(angle) {
+      var rad = angle * RAD;
+      return 26 + 7 * Math.cos(rad * 2.1 + 0.5) + 4 * Math.sin(rad * 4.1) + 3.5 * Math.exp(-Math.pow((angle - 92) / 18, 2));
+    }
+    var echoes = [];
+    for (var echoIndex = 0; echoIndex <= 90; echoIndex++) {
+      var baseAngle = echoIndex * 2;
+      if (seeded(echoIndex * 3 + 9) < 0.075) continue;
+      var jitterAngle = (seeded(echoIndex * 5 + 4) - 0.5) * 1.5;
+      var echoAngle = clamp(baseAngle + jitterAngle, 0, 180);
+      var distanceCm = clamp(simulatedEcho(echoAngle) + (seeded(echoIndex * 11 + 2) - 0.5) * 4.5, 6, DISPLAY_RANGE_CM - 3);
+      echoes.push({ angle: echoAngle, cm: distanceCm, size: 1.75 + seeded(echoIndex * 7 + 1) * 1.45 });
+    }
+
+    function syncToggle() {
+      if (!toggle) return;
+      toggleLabel.textContent = radar.running ? '暂停扫描' : '继续扫描';
+      toggleIcon.textContent = radar.running ? 'Ⅱ' : '▶';
+    }
+    function setReadout() {
+      if (angleEl) angleEl.innerHTML = String(Math.round(radar.angle)).padStart(3, '0') + '<small>°</small>';
+      if (distanceEl) distanceEl.innerHTML = simulatedEcho(radar.angle).toFixed(1) + '<small>cm</small>';
+    }
+    function layoutRadar() {
+      var rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      radar.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      radar.w = rect.width;
+      radar.h = rect.height;
+      canvas.width = Math.round(rect.width * radar.dpr);
+      canvas.height = Math.round(rect.height * radar.dpr);
+      var usable = rect.width;
+      if (readouts) {
+        var readRect = readouts.getBoundingClientRect();
+        usable = Math.max(120, readRect.left - rect.left - 8);
+      }
+      radar.radius = Math.max(92, Math.min(usable * 0.59, (rect.height - 48) / 2));
+      radar.radius = Math.min(radar.radius, usable - 14);
+      radar.cx = (usable - radar.radius) / 2 + 3;
+      radar.cy = rect.height / 2 + 2;
+    }
+    function drawRadar() {
+      if (!radar.w || !radar.h) return;
+      ctx.setTransform(radar.dpr, 0, 0, radar.dpr, 0, 0);
+      ctx.clearRect(0, 0, radar.w, radar.h);
+      var cx = radar.cx, cy = radar.cy, radius = radar.radius, angle = radar.angle;
+      var dir = radar.direction;
+
+      // A soft glow under the half-disc.
+      var glow = ctx.createRadialGradient(cx, cy, radius * .08, cx, cy, radius);
+      glow.addColorStop(0, 'rgba(121, 237, 181, .10)');
+      glow.addColorStop(0.65, 'rgba(121, 237, 181, .035)');
+      glow.addColorStop(1, 'rgba(121, 237, 181, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, radius, -Math.PI / 2, Math.PI / 2); ctx.lineTo(cx, cy); ctx.closePath(); ctx.fill();
+
+      // Sweep trail: slices behind the moving beam.
+      var trail = 23;
+      var slices = 22;
+      for (var slice = 0; slice < slices; slice++) {
+        var offset1 = slice * trail / slices;
+        var offset2 = (slice + 1) * trail / slices;
+        var a1 = clamp(angle - dir * offset1, 0, 180) * RAD;
+        var a2 = clamp(angle - dir * offset2, 0, 180) * RAD;
+        ctx.fillStyle = 'rgba(121, 237, 181, ' + (0.009 + 0.048 * (1 - slice / slices)).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.sin(a1) * radius, cy - Math.cos(a1) * radius);
+        ctx.lineTo(cx + Math.sin(a2) * radius, cy - Math.cos(a2) * radius);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Concentric rings.
+      ctx.lineWidth = 1;
+      for (var ring = 1; ring <= 5; ring++) {
+        var fractionR = ring / 5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * fractionR, -Math.PI / 2, Math.PI / 2);
+        ctx.strokeStyle = ring === 5 ? 'rgba(189, 238, 213, .48)' : 'rgba(189, 238, 213, .17)';
+        ctx.stroke();
+      }
+      // Angular rays every 30 degrees.
+      for (var ray = 0; ray <= 180; ray += 30) {
+        var rAngle = ray * RAD;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.sin(rAngle) * radius, cy - Math.cos(rAngle) * radius);
+        ctx.strokeStyle = ray === 0 || ray === 180 ? 'rgba(189, 238, 213, .27)' : 'rgba(189, 238, 213, .14)';
+        ctx.stroke();
+      }
+
+      // Degree labels and range labels around the dial.
+      ctx.font = '11px "Cascadia Code", Consolas, monospace';
+      ctx.fillStyle = 'rgba(219, 237, 225, .63)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      [0, 30, 60, 90, 120, 150, 180].forEach(function (deg) {
+        var rad = deg * RAD;
+        var distance = radius + 17;
+        var x = cx + Math.sin(rad) * distance;
+        var y = cy - Math.cos(rad) * distance;
+        if (deg === 0) y += 4;
+        if (deg === 180) y -= 4;
+        ctx.fillText(deg + '°', x, y);
+      });
+      ctx.font = '10px "Cascadia Code", Consolas, monospace';
+      ctx.fillStyle = 'rgba(189, 238, 213, .44)';
+      ctx.textAlign = 'right';
+      [15, 30, 45, 60].forEach(function (value) {
+        var y = cy - radius * value / DISPLAY_RANGE_CM;
+        ctx.fillText(String(value), cx - 8, y);
+      });
+
+      // Echo points. Points that the beam has just passed glow more brightly.
+      for (var pointIndex = 0; pointIndex < echoes.length; pointIndex++) {
+        var echo = echoes[pointIndex];
+        var behind = dir > 0 ? angle - echo.angle : echo.angle - angle;
+        var recent = behind >= 0 ? Math.exp(-behind / 25) : 0;
+        var opacity = 0.28 + 0.72 * recent;
+        var pointRad = echo.angle * RAD;
+        var pointRadius = (echo.cm / DISPLAY_RANGE_CM) * radius;
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = '#78f0b6';
+        if (recent > 0.5) { ctx.shadowColor = 'rgba(121, 237, 181, .85)'; ctx.shadowBlur = 9; }
+        ctx.beginPath();
+        ctx.arc(cx + Math.sin(pointRad) * pointRadius, cy - Math.cos(pointRad) * pointRadius, echo.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Active sweep line and a small echo marker at the contour.
+      var sweepRad = angle * RAD;
+      var sweepEndX = cx + Math.sin(sweepRad) * radius;
+      var sweepEndY = cy - Math.cos(sweepRad) * radius;
+      ctx.save();
+      ctx.strokeStyle = '#ff7a57';
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(255, 106, 74, .8)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sweepEndX, sweepEndY); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ff8a69';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+      var markerRadius = (simulatedEcho(angle) / DISPLAY_RANGE_CM) * radius;
+      ctx.globalAlpha = .92;
+      ctx.strokeStyle = '#ffab8f'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(cx + Math.sin(sweepRad) * markerRadius, cy - Math.cos(sweepRad) * markerRadius, 4.6, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    var lastTime = 0;
+    function radarFrame(now) {
+      if (!lastTime) lastTime = now;
+      var dt = Math.min((now - lastTime) / 1000, .06);
+      lastTime = now;
+      if (radar.running && radar.visible) {
+        radar.angle += radar.direction * speed * dt;
+        if (radar.angle >= 180) { radar.angle = 360 - radar.angle; radar.direction = -1; }
+        if (radar.angle <= 0) { radar.angle = -radar.angle; radar.direction = 1; }
+        if (radar.visible) { setReadout(); drawRadar(); }
+      }
+      window.requestAnimationFrame(radarFrame);
+    }
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        radar.running = !radar.running;
+        syncToggle();
+        if (radar.running) { drawRadar(); announce('雷达扫描示意继续'); }
+        else announce('雷达扫描示意已暂停');
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { layoutRadar(); drawRadar(); }).observe(canvas);
+    window.addEventListener('resize', function () { layoutRadar(); drawRadar(); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { radar.visible = entry.isIntersecting; });
+      }, { threshold: 0.01 }).observe(canvas);
+    }
+    if (window.matchMedia) {
+      var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var handleMotion = function (event) {
+        if (event.matches) { radar.running = false; syncToggle(); }
+      };
+      if (motionQuery.addEventListener) motionQuery.addEventListener('change', handleMotion);
+      else if (motionQuery.addListener) motionQuery.addListener(handleMotion);
+    }
+    syncToggle();
+    setReadout();
+    layoutRadar();
+    drawRadar();
+    window.requestAnimationFrame(radarFrame);
+  }
+})();
+</script>
 </body>
 </html>

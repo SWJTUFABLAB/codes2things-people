@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日志记录面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f4f7fa;
+            padding: 16px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h2 {
+            margin-bottom: 12px;
+            color: #222;
+        }
+        .stat-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            background: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px #00000015;
+        }
+        .input-card {
+            background: #fff;
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px #00000015;
+            margin-bottom: 16px;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        textarea {
+            flex: 1;
+            min-width: 220px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        select, input {
+            padding: 7px 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        button {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .filter-area {
+            background: #fff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .log-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 5px solid #9ca3af;
+            position: relative;
+        }
+        .log-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .log-tag {
+            display: inline-block;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fff;
+            margin-left: 6px;
+        }
+        .log-msg {
+            font-size: 14px;
+        }
+        .log-opt {
+            position: absolute;
+            right:12px;
+            top:12px;
+            display: none;
+            gap:6px;
+        }
+        .log-item:hover .log-opt {
+            display:flex;
+        }
+        .log-opt button {
+            background: #888;
+            font-size:12px;
+            padding:4px 8px;
+        }
+        pre{
+            background:#222;
+            color:#fff;
+            padding:10px;
+            border-radius:6px;
+            overflow-x:auto;
+            margin:8px 0;
+        }
+        .pic-box{
+            margin:8px 0;
+        }
+        .pic-box img{
+            max-width:100%;
+            border-radius:6px;
+        }
+        .level-normal { border-left-color:#9ca3af; }
+        .level-done { border-left-color:#22c55e; }
+        .level-warn { border-left-color:#f59e0b; }
+        .level-error { border-left-color:#ef4444; }
+        .tag-normal { background:#9ca3af; }
+        .tag-done { background:#22c55e; }
+        .tag-warn { background:#f59e0b; }
+        .tag-error { background:#ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>日志记录面板</h2>
+        <div class="stat-bar">
+            <div class="stat-item">总记录：<span id="total">0</span></div>
+            <div class="stat-item">今日新增：<span id="today">0</span></div>
+            <div class="stat-item">异常项：<span id="errCount">0</span></div>
+        </div>
+        <div class="input-card">
+            <div class="row">
+                <textarea id="logText" placeholder="输入日志内容，Ctrl+Enter 快速提交" rows="3"></textarea>
+            </div>
+            <div class="row">
+                <select id="logLevel">
+                    <option value="normal">普通</option>
+                    <option value="done">完成</option>
+                    <option value="warn">注意</option>
+                    <option value="error">异常</option>
+                </select>
+                <input id="logTag" placeholder="标签（可选）">
+                <button onclick="addLog()">添加日志</button>
+                <button onclick="exportLog()">导出 TXT</button>
+                <button onclick="clearAll()">清空全部</button>
+            </div>
+        </div>
+        <div class="filter-area">
+            <input id="searchInput" placeholder="搜索日志关键词">
+            <select id="filterLevel">
+                <option value="">全部级别</option>
+                <option value="normal">普通</option>
+                <option value="done">完成</option>
+                <option value="warn">注意</option>
+                <option value="error">异常</option>
+            </select>
+        </div>
+        <div id="logList"></div>
+    </div>
+<script>
+//预置一周项目日志
+const DEFAULT_LOGS = [
+    {"time":"2026/12/14 周一","msg":"项目概述：项目名称基于ESP32控制的3D打印自动转动手摇玩具；目标：完成玩具建模、设计电机转接件、3D打印、ESP32电机调速，实现电机带动手摇玩具自动旋转，完成机电结合课程项目。","level":"normal","tag":"项目规划"},
+    {"time":"2026/12/14 周一","msg":"确定整体方案，在手摇玩具基础改造，ESP32搭配电机驱动模块控制减速电机，替代手摇输入，完成玩具主体三维建模，规划电机安装位置。","level":"done","tag":"建模"},
+    {"time":"2026/12/15 周二","msg":"自主设计电机轴承专用转接元件，修改内孔、壁厚尺寸，设计电机固定支架，预留装配间隙，防止转动卡滞，全部零件导出STL模型。","level":"done","tag":"结构设计"},
+    {"time":"2026/12/16 周三","msg":"切片设置参数，开始3D打印零件；遇到打印翘边、支撑难拆除、零件变形；调整热床、裙边、打印速度，重打不合格件；清理支撑，打磨装配接触面。","level":"warn","tag":"3D打印"},
+    {"time":"2026/12/17 周四","msg":"硬件接线调试，上电电机无法转动；排查得知ESP32不能直接驱动电机、引脚代码不匹配、供电不足；加装电机驱动板，重新核对线路，编写电机基础测试代码。<div class='pic-box'>【此处替换接线照片：把src改成Gitee图片地址】<img src='' alt='ESP32硬件接线实拍'></div>","level":"error","tag":"电控调试"},
+    {"time":"2026/12/18 周五","msg":"整机机械装配，组装自制转接件、电机、玩具主体；调试ESP32的PWM参数调节电机转速，解决转速过快打滑、低速带不动负载，设置平稳转动速度，调整装配解决卡顿。\nESP32电机旋转核心代码：<pre>
+// ESP32 直流电机调速代码
+#define IN1  14
+#define IN2  27
+#define ENA  26
+
+void setup() {
+  pinMode(IN1,OUTPUT);
+  pinMode(IN2,OUTPUT);
+  pinMode(ENA,OUTPUT);
+}
+
+//电机正转，speed：0‑255
+void motorForward(int speed){
+  digitalWrite(IN1,HIGH);
+  digitalWrite(IN2,LOW);
+  analogWrite(ENA,speed);
+}
+
+void loop() {
+  motorForward(120); //设置合适转速
+}
+</pre>
+<div class='pic-box'>【此处替换转接件装配照片，修改src】<img src='' alt='电机转接件装配实拍'></div>","level":"done","tag":"联调"},
+    {"time":"2026/12/19 周六","msg":"长时间整机试运行，测试转接件会不会松脱；优化代码增加软启动逻辑；固定ESP32、驱动电机，整理走线，提升装置完整性。","level":"done","tag":"整机测试"},
+    {"time":"2026/12/20 周日","msg":"项目收尾，完成演示测试；拍摄实物照片与演示视频；整理报告材料，准备课程展示。<div class='pic-box'>【此处替换成品照片，修改src】<img src='' alt='玩具成品展示'></div>","level":"done","tag":"项目收尾"},
+    {"time":"2026/12/20 周日","msg":"问题复盘汇总：1.电机不转：ESP32输出电流不足，加装驱动板；2.转速不合适：修改PWM占空比；3.转接件松紧异常：迭代建模尺寸；4.打印翘边变形：开启热床、增加裙边；5.装配卡顿：打磨接触面保证同轴。","level":"warn","tag":"问题总结"},
+    {"time":"2026/12/20 周日","msg":"项目小结：一周完成从方案构思、三维建模、3D打印、硬件接线、调速编程、整机联调；克服打印故障、电机启动失败、打滑卡顿；理解机械结构与电控程序互相约束，锻炼机电一体化实践能力。","level":"normal","tag":"收获总结"}
+];
+
+let logs = JSON.parse(localStorage.getItem("myLogData")) || [];
+if(logs.length === 0){
+    logs = DEFAULT_LOGS;
+    save();
+}
+const levelName = {normal:"普通", done:"完成", warn:"注意", error:"异常"};
+function save(){
+    localStorage.setItem("myLogData", JSON.stringify(logs));
+}
+function getDayStr(d){
+    return d.toLocaleDateString();
+}
+function refreshStat(){
+    const nowDay = getDayStr(new Date());
+    let t = logs.length;
+    let td = logs.filter(x=> getDayStr(new Date(x.time)) === nowDay).length;
+    let er = logs.filter(x=> x.level === "error").length;
+    document.getElementById("total").innerText = t;
+    document.getElementById("today").innerText = td;
+    document.getElementById("errCount").innerText = er;
+}
+function render(){
+    const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+    const lv = document.getElementById("filterLevel").value;
+    let showList = logs;
+    if(lv) showList = showList.filter(i=>i.level === lv);
+    if(kw) showList = showList.filter(i=> i.msg.toLowerCase().includes(kw) || (i.tag && i.tag.toLowerCase().includes(kw)));
+    const wrap = document.getElementById("logList");
+    wrap.innerHTML = "";
+    showList.forEach((item, idx)=>{
+        const div = document.createElement("div");
+        div.className = `log-item level-${item.level}`;
+        div.innerHTML = `
+            <div class="log-info">
+                ${item.time}
+                <span class="log-tag tag-${item.level}">${levelName[item.level]}</span>
+                ${item.tag ? "｜标签："+item.tag : ""}
+            </div>
+            <div class="log-msg">${item.msg}</div>
+            <div class="log-opt">
+                <button onclick="copyText('${item.msg.replace(/'/g,"\\'")}')">复制</button>
+                <button onclick="delLog(${idx})">删除</button>
+            </div>
+        `;
+        wrap.appendChild(div);
+    })
+    refreshStat();
+}
+function addLog(){
+    const msg = document.getElementById("logText").value.trim();
+    if(!msg) return;
+    const level = document.getElementById("logLevel").value;
+    const tag = document.getElementById("logTag").value.trim();
+    const time = new Date().toLocaleString();
+    logs.push({time, msg, level, tag});
+    save();
+    document.getElementById("logText").value = "";
+    document.getElementById("logTag").value = "";
+    render();
+}
+function delLog(i){
+    logs.splice(i,1);
+    save();
+    render();
+}
+function copyText(txt){
+    navigator.clipboard.writeText(txt);
+    alert("已复制");
+}
+function exportLog(){
+    let text = logs.map(x=>`[${x.time}] [${levelName[x.level]}] ${x.tag||""} | ${x.msg}`).join("\n");
+    const blob = new Blob(["\ufeff"+text], {type:"text/plain;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "log.txt";
+    a.click();
+}
+function clearAll(){
+    if(confirm("确定清空所有日志吗？")){
+        logs = [];
+        save();
+        render();
+    }
+}
+document.getElementById("logText").onkeydown = e=>{
+    if(e.ctrlKey && e.key === "Enter") addLog();
+}
+document.getElementById("searchInput").oninput = render;
+document.getElementById("filterLevel").onchange = render;
+render();
+</script>
+</body>
+</html>
+

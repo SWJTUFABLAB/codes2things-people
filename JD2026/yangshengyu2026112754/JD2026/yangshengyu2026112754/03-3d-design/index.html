@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 设计 · 戒指与弧形铭牌 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;--card:#fffdfa;--ink:#1e2328;--ink-soft:#5b6670;--line:#e2ddd4;
+    --copper:#b4561f;--copper-soft:#f2e3d7;--teal:#0f6b62;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%), var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:rgba(246,244,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;}
+  .topbar .badge{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:5px;}
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+  .hero{padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);max-width:1120px;margin:0 auto;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:18px;}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{margin:0 0 14px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:-.02em;font-weight:800;}
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:660px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;padding:0;margin:30px 0 0;font-size:14px;}
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:#9aa4ad;}
+  .layout{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;}
+  .toc{position:sticky;top:80px;font-size:13px;padding-top:6px;}
+  .toc-title{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#9aa4ad;margin-bottom:12px;}
+  .toc a{display:block;padding:5px 0 5px 12px;color:var(--ink-soft);text-decoration:none;border-left:2px solid var(--line);transition:.18s;}
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,2.3vw,23px);margin:0 0 18px;letter-spacing:-.01em;}
+  h2 em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.1em;color:var(--copper);border:1px solid var(--copper);border-radius:4px;padding:1px 6px;transform:translateY(-2px);}
+  p{margin:0 0 14px;}
+  .lead{font-size:clamp(15px,1.7vw,16.5px);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink-soft);}
+  .chips li b{color:var(--ink);font-weight:600;}
+  .bom{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;}
+  .bom th{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf9f6;}
+  .bom td{padding:10px 16px;border-bottom:1px solid #f0ece5;}
+  .bom tr:last-child td{border-bottom:none;}
+  .bom .file{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--copper);}
+  .note{font-size:13.5px;color:var(--ink-soft);border-top:1px dashed var(--line);margin-top:16px;padding-top:12px;}
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{position:absolute;left:3px;top:4px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:1px solid var(--copper);color:var(--copper);font-family:ui-monospace,Consolas,monospace;font-size:11px;display:grid;place-items:center;}
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .figures{display:grid;gap:26px;}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);}
+  figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);}
+  figcaption b{color:var(--ink);font-weight:600;}
+  .download{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--copper);text-decoration:none;border:1px solid var(--copper);border-radius:10px;padding:10px 16px;}
+  .download:hover{background:var(--copper-soft);}
+  .summary{background:linear-gradient(135deg,#fffdfa,#f7efe6);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;}
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--copper);}
+  footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,48px) 50px;max-width:1120px;margin:0 auto;font-size:12.5px;color:#9aa4ad;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}.toc{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 03 / 3D 设计</div>
+  <h1>戒指与<span>弧形铭牌</span></h1>
+  <p class="sub">用 Fusion 360 完成首饰类小零件建模：素圈戒指以草图截面旋转成型，弧形铭牌在弧面上放置立体文字，最终导出可切片的模型文件。</p>
+  <ul class="meta">
+    <li><span>工具</span>Fusion 360</li>
+    <li><span>模型</span>戒指 · DAVE 铭牌</li>
+    <li><span>交付</span>可打印 .3mf 模型</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#intro">建模成果</a>
+    <a href="#bom">模型清单</a>
+    <a href="#flow">建模思路</a>
+    <a href="#figures">模型截图</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <section id="intro">
+      <h2><em>01</em>建模成果</h2>
+      <p class="lead">本课在 Fusion 360 中完成两件小模型：素圈戒指按手围尺寸旋转出环形主体；弧形铭牌先拉伸出弧形带体，再在弧面上凸起「DAVE」字样。模型检查无破面、壁厚均匀后导出 3mf，交给切片软件继续打印。</p>
+      <ul class="chips">
+        <li><b>戒指</b>素圈环形</li>
+        <li><b>铭牌</b>弧面立体文字</li>
+        <li><b>成型</b>旋转 / 拉伸</li>
+        <li><b>交付</b>.3mf 模型文件</li>
+      </ul>
+    </section>
+
+    <section id="bom">
+      <h2><em>02</em>模型清单</h2>
+      <table class="bom">
+        <thead>
+          <tr><th>模型</th><th>说明</th><th>源文件</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>素圈戒指</td>
+            <td>矩形截面环形主体，内壁按手围尺寸留出余量</td>
+            <td class="file">戒指2.3mf</td>
+          </tr>
+          <tr>
+            <td>DAVE 弧形铭牌</td>
+            <td>弧形带体上凸起蓝色「DAVE」字样，随曲面贴合</td>
+            <td>模型截图（未单独导出）</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="flow">
+      <h2><em>03</em>建模思路</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>测量与草图</h3>
+          <p>按手围和桌面宽度测量尺寸，在基准面上画出截面轮廓，确定壁厚与内外径。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>生成主体</h3>
+          <p>戒指用截面绕中心轴旋转成型；铭牌先拉伸出弧形带体，再在弧面放置文字并凸起。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>尺寸与公差</h3>
+          <p>配合部位留出打印公差，避免实物松垮或卡死；圆角和尖角按打印可行度调整。</p>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <h3>导出模型</h3>
+          <p>检查曲面无破面、壁厚均匀后导出 3mf，交给切片软件排版打印。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="figures">
+      <h2><em>04</em>模型截图</h2>
+      <div class="figures">
+        <figure>
+          <img src="assets/ring-model.png" alt="Fusion 视图中的素圈戒指模型">
+          <figcaption><b>图 1 · 戒指模型</b>　Fusion 视图中的素圈环形主体，截面为矩形，内外径按手围尺寸留出余量。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/dave-band.jpeg" alt="DAVE 弧形铭牌模型截图">
+          <figcaption><b>图 2 · DAVE 弧形铭牌</b>　弧形带体上凸起蓝色「DAVE」字样，文字随曲面弧度排布。</figcaption>
+        </figure>
+      </div>
+      <a class="download" href="assets/戒指2.3mf" download>⬇ 下载戒指模型（戒指2.3mf）</a>
+    </section>
+
+    <section id="summary">
+      <h2><em>05</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>从草图到可打印模型走通了旋转、拉伸、弧面文字几条基本建模路径。</li>
+          <li>环形件的关键是截面尺寸与壁厚，弧面文字要检查是否与曲面贴合、有无悬空。</li>
+          <li>戒指模型文件已随页面保存，可直接导入切片软件继续打印。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ links.forEach(function(a){ a.classList.remove('active'); }); if(map[en.target.id]) map[en.target.id].classList.add('active'); }
+      });
+    }, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

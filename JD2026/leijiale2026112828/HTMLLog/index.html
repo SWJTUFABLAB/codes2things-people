@@ -185,12 +185,89 @@ void loop() {
   </section>
 
   <section>
-    <h2>09 仓库与页面</h2>
+    <h2>09 STM32 红外循迹小车</h2>
+    <p class="muted"><span class="tag">2026-12-18 更新</span><span class="tag">STM32</span><span class="tag">红外循迹</span></p>
+    <p>这一阶段做了一个基于 STM32 的红外循迹小车：用左右两路红外对管识别黑色引导线，STM32 读取传感器状态后输出 PWM 控制左右电机差速，让小车沿着黑线前进、转弯和停止。</p>
+    <table>
+      <thead><tr><th>部分</th><th>器件 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td>主控</td><td>STM32F103C8T6 最小系统板</td></tr>
+        <tr><td>循迹传感器</td><td>2 路红外循迹模块（TCRT5000 类），左右各一路</td></tr>
+        <tr><td>电机驱动</td><td>TB6612FNG / L298N 等双路驱动模块</td></tr>
+        <tr><td>执行器</td><td>2 个直流减速电机 + 车轮，前万向轮</td></tr>
+        <tr><td>电源</td><td>电池盒 / 锂电池，电机电源与主控共地</td></tr>
+      </tbody>
+    </table>
+    <p><strong>制作过程：</strong></p>
+    <ul>
+      <li>把两个电机固定在底盘两侧，装上轮子和万向轮，保证车体不歪。</li>
+      <li>安装左右红外模块，使探头距离地面约 <strong>1–2 cm</strong>，并留出调高度的位置。</li>
+      <li>按驱动模块接线：电机接 OUT1/OUT2，驱动输入接 STM32 的 PWM 和方向脚，电源与主控共地。</li>
+      <li>先让车直行：左右 PWM 给相同值；再让一侧变慢/反转，测试转弯。</li>
+      <li>最后把红外状态和电机动作对应起来：左偏右转、右偏左转、两边都压线直行。</li>
+    </ul>
+    <p><strong>循迹思路：</strong>黑线会吸收红外，红外模块输出随反射强弱变化；STM32 循环读取左右传感器，再用差速控制转向。</p>
+<pre><code>// STM32 HAL 示例：左右电机 PWM 输出
+__HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_1, 300);  // 左电机速度
+__HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_2, 300);  // 右电机速度
+
+// 读到左侧压线时，右侧电机加速、左侧减速，让车向右修正
+if (left_sensor == LINE &amp;&amp; right_sensor == NO_LINE) {
+    __HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_1, 150);
+    __HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_2, 450);
+}</code></pre>
+    <p class="muted">实际引脚、PWM 通道和传感器高低电平以所用模块和接线为准。</p>
+  </section>
+
+  <section>
+    <h2>10 手搓贴片电阻与发光元件</h2>
+    <p>为了把发光元件和限流电阻装到小板上，练习了手工焊接 0805 及以上的贴片电阻、发光二极管。</p>
+    <div class="grid">
+      <div class="card"><h3>准备</h3><p>烙铁、细锡丝、镊子、助焊剂、吸锡带/吸锡器、万用表；先确认电阻阻值和 LED 正负极。</p></div>
+      <div class="card"><h3>焊接步骤</h3><p>先在一个焊盘上少量上锡，用镊子把元件放正并固定一端，再焊另一端；最后补焊、检查。</p></div>
+      <div class="card"><h3>检查</h3><p>看有没有虚焊、连锡、立碑、偏移；用万用表通断档测电阻，用二极管档测 LED。</p></div>
+    </div>
+    <ul>
+      <li>贴片电阻没有正负极；LED 有正负极，长脚/标记端为阳极，焊前先核对。</li>
+      <li>焊 LED 时烙铁接触时间不要太长，避免热损伤。</li>
+      <li>先焊电阻，再焊 LED；焊完用助焊剂清理，检查相邻焊盘有没有连锡。</li>
+      <li>第一次上电前先用万用表检查电源和地是否短路，再串限流电阻测试发光。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>11 让电机转起来</h2>
+    <p>电机测试按“先单路、再双路，先低速、再调速”的顺序进行：</p>
+    <ul>
+      <li>确认电机驱动模块的 VM 电源、GND、逻辑电源和使能脚都接好；电机和主控必须共地。</li>
+      <li>先只接一个电机，给一个固定 PWM，确认转向正确；再测另一个电机。</li>
+      <li>用 PWM 占空比改变速度，用方向脚改变正反转；不要一开始就给满占空比。</li>
+      <li>如果电机不转：依次检查电源电压、使能/STBY、电机线、PWM 输出和共地；用串口打印当前 PWM 值辅助判断。</li>
+      <li>如果电机抖动或主控复位：检查电池供电能力，电机电源与主控电源分开，必要时加电容滤波。</li>
+    </ul>
+<pre><code>// 单路电机测试：PWM 从低速开始
+__HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_1, 250);
+HAL_Delay(1000);
+__HAL_TIM_SET_COMPARE(&amp;htim2, TIM_CHANNEL_1, 500);
+HAL_Delay(1000);</code></pre>
+    <p class="muted">第一次测试建议把车轮架空，防止小车突然冲出桌面。</p>
+  </section>
+
+  <section>
+    <h2>12 更新记录</h2>
+    <ul>
+      <li><strong>2026-12-16：</strong>创建 HTMLLog 页面，整理赛博鱼缸的项目简介、系统结构、硬件清单和中期进度。</li>
+      <li><strong>2026-12-18：</strong>补充 STM32 红外循迹小车的制作过程、贴片电阻/LED 手工焊接记录、电机驱动与调速测试过程。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>13 仓库与页面</h2>
     <p>项目仓库：<a href="https://gitee.com/LEWDSDDAS/lei-jia-le" target="_blank" rel="noopener">https://gitee.com/LEWDSDDAS/lei-jia-le</a></p>
     <p>本页：<a href="https://gitee.com/LEWDSDDAS/lei-jia-le/blob/master/HTMLLog/index.html" target="_blank" rel="noopener">HTMLLog/index.html</a></p>
   </section>
 
-  <footer>赛博鱼缸 · 中期项目日志 · 雷家乐 · 2026 秋</footer>
+  <footer>赛博鱼缸 · 中期项目日志 · 雷家乐 · 2026 秋 · 2026-12-18 更新</footer>
 </div>
 </body>
 </html>

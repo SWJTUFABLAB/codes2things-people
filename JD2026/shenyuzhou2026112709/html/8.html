@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8 · 电机项目 — 沈裕洲 · 个人网页日志</title>
+<link rel="stylesheet" href="../css/project.css">
+</head>
+<body>
+<div class="cursor" id="cursor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#0066cc" stroke-width="1.5" stroke-linecap="round"><path d="M7 2.5V5M12 2.5V5M17 2.5V5M7 19v2.5M12 19v2.5M17 19v2.5M2.5 7H5M2.5 12H5M2.5 17H5M19 7h2.5M19 12h2.5M19 17h2.5"/></g><rect x="5" y="5" width="14" height="14" rx="2.5" fill="#0066cc"/><path d="M8.2 8.4L13.2 12L8.2 15.6Z" fill="#fff"/><line x1="13.8" y1="8.4" x2="13.8" y2="15.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="6.2" y1="12" x2="8.2" y2="12" stroke="#fff" stroke-width="1.2"/><line x1="13.8" y1="12" x2="17.8" y2="12" stroke="#fff" stroke-width="1.2"/></svg></div>
+<div class="neural-bg"><canvas id="neuralCanvas"></canvas></div>
+
+<nav class="nav"><a href="../index.html" class="back-btn">&larr; 返回项目档案</a></nav>
+
+<div class="container">
+  <header class="project-header">
+    <div class="project-number">[08]</div>
+    <h1 class="project-title">电机项目</h1>
+    <div class="project-status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">已完成 · 2026</span>
+    </div>
+  </header>
+
+  <div class="content-container">
+<section class="section">
+  <div class="section-header"><h2 class="section-title">一、这节课做什么</h2></div>
+  <div class="section-content">
+<p>两人一组，用 ESP32 主控 + DRV8825 驱动模块 + 42 步进电机，从认件、接线、量电压、调电流到烧录程序，让电机按程序正转一圈、反转一圈。</p>
+<div class="image-container"><img class="project-image" src="../images/stepper-kit.jpg" alt="我手上的套件：Lolin S2 Mini（ESP32-S2 主控）、带散热片的 DRV8825 驱动模块、42 步进电机和线束" loading="lazy" decoding="async"><div class="image-caption">我手上的套件：Lolin S2 Mini（ESP32-S2 主控）、带散热片的 DRV8825 驱动模块、42 步进电机和线束</div></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">二、套件清单</h2></div>
+  <div class="section-content">
+<table class="kv">
+<tr><th>42 步进电机</th><td>执行器：4 根线两组线圈，每步 1.8°，一圈 200 步</td></tr>
+<tr><th>DRV8825 驱动模块</th><td>翻译官兼放大器：把 STEP/DIR 弱电信号翻译成线圈供电时序，并用 12V 把电流放大到 1A 以上</td></tr>
+<tr><th>Lolin S2 Mini（ESP32-S2）</th><td>主控：在 STEP 引脚发脉冲、DIR 引脚给方向，其余 6 个脚配置驱动器</td></tr>
+<tr><th>12V 开关电源 + DC 接头 + 对接端子</th><td>动力来源：DC 接头引红（+12V）黑（GND）两根线，对接端子转成杜邦头</td></tr>
+<tr><th>杜邦线</th><td>信号与电源连接，红正黑负</td></tr>
+<tr><th>万用表</th><td>找线圈、量电压、定电流</td></tr>
+<tr><th>精密螺丝刀</th><td>拧 Vref 电位器、拆装</td></tr>
+<tr><th>笔记本电脑 + TypeC 数据线</th><td>写程序、烧录、看串口；必须是数据线</td></tr>
+</table>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">三、安全四条（必读）</h2></div>
+  <div class="section-content">
+<ul>
+  <li><strong>通电时不许插拔任何线</strong>（电机线、电源线、杜邦线）：带电插拔的电压尖峰一瞬间能击穿驱动芯片，要动线先拔 12V 电源。</li>
+  <li><strong>电源正负极绝不许接反</strong>：VMOT 接红（+）、GND 接黑（−），接反一秒报废；接完先举手让讲师检查再通电。</li>
+  <li><strong>金属工具不许横放在通电的板子上</strong>：螺丝刀、镊子、剪掉的引脚掉在板上就是短路。</li>
+  <li><strong>摸芯片之前先试温</strong>：烫到不敢碰 = 电流设定过大或散热不足，先降温别硬跑。</li>
+</ul>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">四、原理：为什么这么接</h2></div>
+  <div class="section-content">
+<ul>
+  <li><strong>步进电机</strong>：名字里的 42 指机座宽 42 mm，不是连续转的普通马达，而是收到一个脉冲就精确转 1.8°，一圈恰好 200 步；4 根线是两组独立线圈（A 组、B 组），驱动器轮流给两组通电，转子就一步步转。</li>
+  <li><strong>驱动模块</strong>：ESP32 引脚只能输出几毫安弱电，推不动电机；DRV8825 把 STEP/DIR 信号翻译成给两组线圈供电的时序（细分），并用 12V 电源把电流放大到 1A 以上。</li>
+  <li><strong>没有 VDD 引脚</strong>：模块内部自带 3.3V 稳压器，逻辑部分由 12V 自动供电，不需要接第二路电源。</li>
+  <li><strong>两个 GND 是相通的</strong>：电机地和逻辑地内部相连，任意一个接 ESP32 的 GND 就算共地。</li>
+  <li><strong>RST 和 SLP 必须拉高</strong>：这两个脚低电平（或悬空）时芯片内部整个复位/睡眠、输出全关，而且不会报任何故障——这是新手「接线全对电机却不转」的最常见原因。</li>
+</ul>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">五、接线（全程断电）</h2></div>
+  <div class="section-content">
+<ol>
+  <li><strong>贴散热片</strong>：通电之前贴到黑色芯片正上方，背胶面朝芯片；确认散热片没碰到旁边任何元件或排针（金属散热片导电，碰到就是短路）。</li>
+  <li><strong>找两组线圈</strong>：万用表拨电阻/蜂鸣档，任意两根线组合量，找到两对导通的组合（1~十几 Ω）；剩下不导通的组合分属不同组，永远不要接进同一组输出。标好 A 组、B 组，分别接 A1/A2 和 B1/B2（组内两根互换只影响转向）。</li>
+  <li><strong>电源到模块</strong>：DC 接头插到 12V 电源输出孔；红、黑两根裸线在对接端子里与杜邦线对插压紧，红杜邦线插 VMOT，黑杜邦线插旁边那个 GND。</li>
+  <li><strong>控制线 8 根 + 共地</strong>：按下面引脚表逐根接；最后拿一根黑色杜邦线从 ESP32 的 GND 接到模块右侧的 GND（共地少接整个系统都不工作）。</li>
+</ol>
+<table class="kv">
+<tr><th>DIR → GPIO2</th><td>方向：高/低 = 两个方向</td></tr>
+<tr><th>STEP → GPIO3</th><td>步进脉冲：每个上升沿走一步</td></tr>
+<tr><th>SLP → GPIO4</th><td>睡眠控制：必须拉高，低 = 输出全关</td></tr>
+<tr><th>RST → GPIO5</th><td>复位控制：必须拉高，低 = 输出全关且不报错</td></tr>
+<tr><th>M2 / M1 / M0 → GPIO6 / 7 / 8</th><td>细分设置：全低 = 全步；M2 高 = 1/16 细分</td></tr>
+<tr><th>EN → GPIO9</th><td>输出使能：低 = 工作，高 = 断电（失去保持力矩）</td></tr>
+<tr><th>VMOT / GND</th><td>12V 电源 ±（进阶阶段就近并 100µF 电解电容）</td></tr>
+<tr><th>GND（另一颗）</th><td>接 ESP32 GND 共地</td></tr>
+<tr><th>A1/A2、B1/B2</th><td>电机两组线圈，组内可互换</td></tr>
+<tr><th>FLT</th><td>不接：高 = 正常，低 = 过流/过热/欠压</td></tr>
+</table>
+<p><strong>我的板子是紫色 Lolin S2 Mini 兼容板</strong>，引脚丝印很小，接线前对着背面丝印核一遍。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">六、通电三查 + 定 Vref（限流）</h2></div>
+  <div class="section-content">
+<p><strong>通电三查</strong>：① 万用表直流电压档量 DC 接头引线 ≈12V；② 蜂鸣档量 ESP32 GND ↔ 模块 GND 应响；③ 线圈分组和电源正负极再确认一遍。之后先把 12V 接上、先不接 ESP32 的 TypeC，量 VMOT ≈ 12V、FLT ≈ 3.3V（无故障）；手背轻碰散热片，微温正常，烫手立刻断电。</p>
+<p><strong>为什么每块新板都要重新标定 Vref</strong>：电位器出厂位置随机的——可能是 0V（电机纹丝不动），可能接近满格（芯片烫手）。DRV8825 是恒流驱动，限流 = Vref × 2。</p>
+<table class="kv">
+<tr><th>Vref 0.4 V</th><td>0.8 A（小机座/低电流电机）</td></tr>
+<tr><th>Vref 0.5 V</th><td>1.0 A（教学默认起步值）</td></tr>
+<tr><th>Vref 0.6 V</th><td>1.2 A（常见 42 电机，约 80%）</td></tr>
+<tr><th>Vref 0.75 V</th><td>1.5 A（1.5A 电机的满额值）</td></tr>
+</table>
+<ol>
+  <li>万用表拨直流电压档（2V/20V 手动量程），黑表笔用鳄鱼夹夹死在任意 GND（模块 GND、ESP32 GND、电源黑线都行），整场不再碰它。</li>
+  <li>红表笔轻触电位器的金属调节帽边缘（正中间的一字口留给螺丝刀），全程盯表报数。</li>
+  <li>通电状态下用精密螺丝刀从一字口进入，每次只转约 1/16 圈，等读数稳定再动。</li>
+  <li>调到目标值（教学先设 0.5V ≈ 1A，从额定电流 70% 起步，以「转 10 秒摸温度」为准），把最终读数贴到自己的板上，换电机/换板要重新标定。</li>
+</ol>
+<p>别追求精确到第三位小数；电位器行程很短，轻轻一动读数就会跳一大截，正常。表笔滑到旁边排针上可能短路，宁可慢不许抢。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">七、烧录程序：正转一圈、反转一圈</h2></div>
+  <div class="section-content">
+<p>Arduino IDE 2 + esp32 支持包，工具里板子选 LOLIN S2 mini、端口选 COMx。第一个程序故意写得最简单，方便看清「脉冲 → 步进」：</p>
+<pre><code>/* ESP32 + DRV8825：全步进，正转一圈、反转一圈 */
+#define DIR_PIN   2   // 方向：高 = 顺时针，低 = 逆时针
+#define STEP_PIN  3   // 步进：每个上升沿走一步
+#define SLEEP_PIN 4   // 睡眠：必须拉高，拉低 = 输出全关
+#define RESET_PIN 5   // 复位：必须拉高，拉低 = 输出全关且不报错
+#define M2_PIN    6
+#define M1_PIN    7
+#define M0_PIN    8   // M0/M1/M2 全低 = 全步进（200 步/圈）
+#define EN_PIN    9   // 使能：低 = 输出打开
+
+const int stepsPerRevolution = 200;   // 全步进一圈 = 200 步
+
+void setup() {
+  Serial.begin(115200);
+  int pins[] = {STEP_PIN, DIR_PIN, SLEEP_PIN, RESET_PIN, M2_PIN, M1_PIN, M0_PIN, EN_PIN};
+  for (int p : pins) pinMode(p, OUTPUT);
+  digitalWrite(SLEEP_PIN, HIGH);   // 唤醒
+  digitalWrite(RESET_PIN, HIGH);   // 解除复位
+  digitalWrite(EN_PIN, LOW);       // 使能
+  digitalWrite(M2_PIN, LOW);
+  digitalWrite(M1_PIN, LOW);
+  digitalWrite(M0_PIN, LOW);
+  digitalWrite(STEP_PIN, LOW);
+}
+
+void loop() {
+  digitalWrite(DIR_PIN, HIGH);      // 顺时针
+  for (int i = 0; i &lt; stepsPerRevolution; i++) {
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(2000);
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(2000);
+  }
+  delay(1000);
+
+  digitalWrite(DIR_PIN, LOW);       // 逆时针
+  for (int i = 0; i &lt; stepsPerRevolution; i++) {
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(2000);
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(2000);
+  }
+  delay(1000);
+}
+</code></pre>
+<p><strong>这段代码只做三件事</strong>：① STEP 上升沿 = 走一步（脉冲周期 2000+2000 = 4000 µs，200 步 ≈ 0.8 s/圈，约 75 rpm）；② DIR 决定转向；③ SLP/RST 拉高、EN 拉低，M0/M1/M2 全低 = 全步进。上传失败时按住 BOOT 再点上传；串口监视器波特率 115200。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">八、体验任务：换上平滑版</h2></div>
+  <div class="section-content">
+<p>改进版把三招一起用上，<strong>接线一根都不用改</strong>：</p>
+<ul>
+  <li><strong>提高细分</strong>：M2 拉高 = 1/16 细分，一圈从 200 步变 3200 步，一次大冲击拆成 16 次小冲击，声音从「嗒嗒」变成几乎听不见的「沙沙」，运行速度约 47 rpm，避开 10~20 rpm 的中频共振区。</li>
+  <li><strong>缓启缓停</strong>：起步、停止各 200 步渐快/渐慢，消除起步和换向的「哐当」顿挫。</li>
+  <li><strong>静止降流</strong>：停顿时拉高 EN 关闭输出，电机和芯片都休息（代价是失去保持力矩）。</li>
+</ul>
+<p>改细分要同步把 STEPS_PER_REV 改成 3200——忘了改的话，200 个脉冲在 1/16 细分下只走 1/16 圈，看起来像「又不转了」。速度由脉冲间隔决定：HALF_US_MIN = 200 µs（200+200 = 400 µs/步），3200 步约 1.3 秒一圈。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">九、常见问题（排错）</h2></div>
+  <div class="section-content">
+<table class="kv">
+<tr><th>完全不动、没声音、轴也没力矩</th><td>SLP/RST 被拉低、EN 没拉低、VMOT 没电，或 Vref 为 0——量 GPIO4/5/9 应为 3.3/3.3/0V，VMOT 应为 12V，再量 Vref</td></tr>
+<tr><th>嗡嗡响、只抖动不转</th><td>两组线圈跨相混接，或 Vref 太低——重新分组；把 Vref 小幅调高</td></tr>
+<tr><th>转几下就停、时转时不转、芯片烫手</th><td>Vref 过高触发过热保护、没贴散热片、缺 100µF 电容——降 Vref，确认散热片</td></tr>
+<tr><th>拧电位器读数始终是 0</th><td>12V 没接通（内部稳压器从 VMOT 取电）、红表笔插在 mA 孔、电位器顶死在 0 端——先量 VMOT 12V 在不在、红表笔插 V/Ω 孔</td></tr>
+<tr><th>上传失败 / 找不到端口</th><td>没装 ESP32 支持包、用了充电线、串口被占用——装支持包、换数据线、按住 BOOT 再上传</td></tr>
+<tr><th>改了代码，现象没变化</th><td>Arduino IDE 里旧 sketch 的缓冲把新文件覆盖了——关掉旧 sketch 再打开新目录</td></tr>
+</table>
+  </div>
+</section>
+  </div>
+
+  <div class="page-nav">
+    <a href="7.html">&larr; [7] 嵌入式计算</a>
+    <a href="9.html">[9] 中期创客项目 &rarr;</a>
+  </div>
+
+  <footer class="sub-footer">
+    &copy; 2026 沈裕洲（2026112709）&middot; 西南交通大学 · 集成电路学院 &middot; 从代码到实物：造你所想（COM）<br>
+    构建于 12-13 21:20（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+  </footer>
+</div>
+<script src="../js/main.js"></script>
+</body>
+</html>

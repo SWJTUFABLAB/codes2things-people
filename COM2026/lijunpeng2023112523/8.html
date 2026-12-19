@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8：中期创客项目 | 从代码到实物 · HTMLLog</title>
+  <meta name="description" content="“从代码到实物：造你所想”课程个人日志：8：中期创客项目。包含完整的 ESP32 双芯片智能种植环境装置项目报告和 3D 结构建模内容。">
+  <meta name="author" content="李俊鹏">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="midterm-report.css">
+</head>
+<body>
+  <header class="site-header site-header--compact">
+    <div class="container header-inner">
+      <h1 class="site-title">
+        <a href="index.html"><span class="site-title-main">“从代码到实物：造你所想”</span><span class="site-title-sub">课程个人日志网站（HTMLLog）</span></a>
+      </h1>
+      <span class="author-chip">李俊鹏 · 2023112523</span>
+    </div>
+  </header>
+  <main class="page-main">
+    <div class="container">
+      <nav class="pager" aria-label="日志翻页">
+        <a class="pager-home" href="index.html">← 返回首页</a>
+        <div class="pager-links">
+          <a href="7.html">上一条：7：嵌入式计算</a> <a href="9.html">下一条：9：PCB设计</a>
+        </div>
+      </nav>
+      <div class="report-toolbar">
+        <span class="report-toolbar-title">8：中期创客项目 · 完整项目报告</span>
+        <a class="report-btn report-btn--ghost" href="assets/midterm-project.docx">下载 Word 文档</a>
+      </div>
+    </div>
+    <div class="container">
+      <div class="midterm-report">
+<div class="page">
+
+  <header class="masthead">
+    <div class="course-name">从代码到实物</div>
+    <h1>期中项目：ESP32 双芯片智能种植环境装置</h1>
+    <div class="subtitle">主机管光，副机管温湿度；两块 S2 Mini 各自运行、各自出网页，结构件自行建模打印。</div>
+    <div class="meta">
+      <span>课程：从代码到实物</span>
+      <span>学号：2023112503</span>
+      <span>姓名：潘禹奇</span>
+      <span>成员：李俊鹏（2023112523）</span>
+    </div>
+  </header>
+
+  <p class="lede">这个项目把课程里的三块内容串成了一件能摆在桌上的实物：光敏、DHT11 这些元件来自电子焊接与嵌入式实验，外壳与遮阳翻板是 3D 打印件，程序则在 E1 到 E8 八个实验代码的基础上整合。下面按结构、硬件、功能、代码几部分记录完成情况。</p>
+
+  <nav class="toc"><a href="#s1">一 项目概述</a><a href="#s2">二 系统组成</a><a href="#s3">三 3D 建模与结构设计</a><a href="#s4">四 制作过程与实物</a><a href="#s5">五 硬件接线</a><a href="#s6">六 功能设计</a><a href="#s7">七 程序实现</a><a href="#s8">八 关键技术处理</a></nav><section id="s1">
+    <div class="sec-head">
+      <span class="sec-no">一</span>
+      <h2>项目概述</h2>
+    </div>
+    <table class="tbl">
+      <tbody>
+        <tr>
+          <th style="width:22%"><span>项目名称</span></th>
+          <td><span>ESP32 双芯片智能种植环境装置（光控花盆 + 温湿度调控台）</span></td>
+        </tr>
+        <tr>
+          <th><span>要解决的问题</span></th>
+          <td><span>桌面绿植在强光下容易晒伤、光线不足时又长势差；同时环境温度过高或过低都影响生长，人工看护难以持续。装置用两块独立的板子分别接管"光"和"温湿度"，做到无人值守。</span></td>
+        </tr>
+        <tr>
+          <th><span>主控</span></th>
+          <td><span>LOLIN S2 Mini（ESP32-S2）× 2，一块作主机、一块作副机</span></td>
+        </tr>
+        <tr>
+          <th><span>传感器与执行器</span></th>
+          <td><span>光敏电阻 GL5516、数字温湿度传感器 DHT11、SG90 舵机 × 2、LED × 2（补光 / 补温）</span></td>
+        </tr>
+        <tr>
+          <th><span>制作手段</span></th>
+          <td><span>外壳与翻板 3D 建模打印；电路在面包板上搭建并焊接排针与限流电阻；程序用 Arduino IDE 编写</span></td>
+        </tr>
+        <tr>
+          <th><span>小组成员</span></th>
+          <td><span>潘禹奇（2023112503）、李俊鹏（2023112523）</span></td>
+        </tr>
+        <tr>
+          <th><span>两人分工</span></th>
+          <td><span>主机（光控与网页控制）与副机（温湿度与散热）分头开发，结构建模、打印与焊接两人共同完成</span></td>
+        </tr>
+        <tr>
+          <th><span>资料管理</span></th>
+          <td><span>代码与文档纳入 Git 管理，课程过程记录在本站各讲页面中</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s2">
+    <div class="sec-head">
+      <span class="sec-no">二</span>
+      <h2>系统组成</h2>
+    </div>
+    <p class="sec-desc">
+      两块板之间没有任何连线，也不交换数据。这样任一块断电，另一块照常工作，演示时不会因为一个故障整体停摆；
+      两人也可以各改各的代码，不用等对方。
+    </p>
+    <div class="cards">
+      <div class="card">
+        <div class="role">主机 · S2 MINI</div>
+        <h4>光控花盆</h4>
+        <ul>
+          <li>光敏分压采集光照，12 位 ADC、8 次平均</li>
+          <li>强光时舵机放下遮阳翻板，回差后收起</li>
+          <li>昏暗时 LED 正弦呼吸补光</li>
+          <li>网页显示数据，可切自动 / 手动</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="role">副机 · S2 MINI</div>
+        <h4>温湿度调控台</h4>
+        <ul>
+          <li>DHT11 每 2 秒采集温度与湿度</li>
+          <li>高温时舵机带动扇叶 30°~150° 摆动</li>
+          <li>低温时点亮暖光 LED 补温</li>
+          <li>全自动运行，网页只读观测</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3">
+  <div class="sec-head">
+    <span class="sec-no">三</span>
+    <h2>3D 建模与结构设计</h2>
+  </div>
+  <p class="sec-desc">项目前期先做过一版圆形花盆（v1），后来按两块面包板、两个舵机和两条走线槽的布局要求，重做成外形 150×80×150 mm 的长方体版（v2）。外壳结构由 7 个参数化零件组成，装配总高约 218.5 mm（含遮阳板）。</p>
+
+  <h3 class="sub"><span class="sn">3.1</span>七个打印件</h3>
+  <table class="tbl">
+    <thead>
+      <tr><th style="width:25%"><span>零件</span></th><th style="width:20%"><span>尺寸（mm）</span></th><th><span>作用</span></th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span>01 种植箱</span></td><td class="mono"><span>165×98×94</span></td><td><span>土箱、风扇舵机口袋、走线槽上半、光敏立杆</span></td></tr>
+      <tr><td><span>02 电子仓</span></td><td class="mono"><span>150×88×78</span></td><td><span>双层面包板搁条、前检修口、走线槽下半、USB 缺口</span></td></tr>
+      <tr><td><span>03 检修门</span></td><td class="mono"><span>106×60×10.6</span></td><td><span>压入式前门</span></td></tr>
+      <tr><td><span>04 遮阳桅杆</span></td><td class="mono"><span>42×20×86</span></td><td><span>侧边竖装 SG90 舵机</span></td></tr>
+      <tr><td><span>05 遮阳板</span></td><td class="mono"><span>170×80×7.2</span></td><td><span>0° 盖住箱口，180° 转到侧面</span></td></tr>
+      <tr><td><span>06 风扇摆臂</span></td><td class="mono"><span>44×34×44</span></td><td><span>后舵机带动 40 mm 风扇</span></td></tr>
+      <tr><td><span>07 光敏座</span></td><td class="mono"><span>16×12×6</span></td><td><span>U 形卡座，粘在光敏立杆顶部</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub"><span class="sn">3.2</span>装配预览</h3>
+  <div class="duo">
+    <figure>
+      <img src="assets/3dbox-assembly-shade-fan.png" alt="长方体花盆装配预览：遮阳板与风扇展开">
+      <figcaption><b>遮阳与风扇</b>：侧边舵机控制遮阳板，后边舵机带动 40 mm 风扇。</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/3dbox-assembly-back.png" alt="长方体花盆背面装配预览">
+      <figcaption><b>背面</b>：两条独立走线槽沿后壁布置，线缆不再压在土面上。</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <img src="assets/3dbox-assembly-collapsed.png" alt="长方体花盆收拢状态预览">
+    <figcaption><b>收拢状态</b>：遮阳板转到侧面，风扇收到箱后。</figcaption>
+  </figure>
+
+  <h3 class="sub"><span class="sn">3.3</span>参数化建模与打印</h3>
+  <p class="sec-desc">外形、土仓、电子仓、搁条、走线槽和舵机口袋等尺寸都写在 <span style="font-family:var(--mono);font-size:13px">generate_box.py</span> 的参数区里，改尺寸后可重新生成全部 7 个 STL；<span style="font-family:var(--mono);font-size:13px">verify_stl.py</span> 再检查闭合性、面数、体积和包围盒。</p>
+  <div class="code-head">
+    <span class="fname">generate_box.py · 参数摘录</span>
+    <span class="fmeta">Python / numpy</span>
+  </div>
+  <div class="code">
+    <span class="cl">L, WD, HT = 150.0, 80.0, 150.0</span>
+    <span class="cl">X0, X1, Y0, Y1 = -75.0, 75.0, -40.0, 40.0</span>
+    <span class="cl">WT = 3.0</span>
+    <span class="cl">DUC_X = (-40.0, 40.0)</span>
+    <span class="cl">SHELF = ((9.0, 12.0), (39.0, 42.0))</span>
+    <span class="cl">SH_L, SH_W, SH_T, SH_LIP = 170.0, 80.0, 3.0, 4.0</span>
+    <span class="cl">FAN_D = 40.0</span>
+  </div>
+  <p class="sec-desc">打印使用 Bambu Lab A1 mini：0.4 mm 喷嘴、0.2 mm 层高、3 圈墙、15% gyroid 填充；遮阳板和桅杆用 PETG，其余 PLA，总耗材约 0.58 kg。</p>
+  <p class="dl-links">
+    <a href="assets/3dbox-stl.zip">下载 7 个 STL 零件（zip）</a> ·
+    <a href="assets/generate_box.py">下载 generate_box.py</a> ·
+    <a href="assets/verify_stl.py">下载 verify_stl.py</a>
+  </p>
+</section><section id="s4">
+    <div class="sec-head">
+      <span class="sec-no">四</span>
+      <h2>制作过程与实物</h2>
+    </div>
+
+    <h3 class="sub"><span class="sn">4.1</span>先在面包板上验证电路</h3>
+    <p class="sec-desc">
+      正式装配前，两块板各自在面包板上跑通。这一步主要确认三件事：光敏分压的读数范围、舵机外接 5V 后不干扰主控、
+      DHT11 能稳定读出数据。
+    </p>
+    <div class="duo">
+      <figure>
+        <img src="assets/midterm-circuit-1.jpg" alt="主机光敏与舵机接线测试">
+        <figcaption><b>主机测试</b>：S2 Mini 插在面包板上，光敏分压接 GPIO4，红色 LED 串限流电阻接 GPIO14，舵机信号接 GPIO5、电源单独走 5V。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/midterm-circuit-2.jpg" alt="副机温湿度与舵机接线测试">
+        <figcaption><b>副机测试</b>：DHT11 蓝色模块接 GPIO16，舵机接 GPIO7，串口同时打印温度与湿度，确认读数不跳变。</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="sub"><span class="sn">4.2</span>把电路装进打印件</h3>
+    <figure>
+      <img src="assets/midterm-assembly.jpg" alt="电路装入 3D 打印外壳">
+      <figcaption><b>装配阶段</b>：粉色外壳分上下两层，面包板与主控嵌进内腔，传感器与舵机从顶面开孔伸出，杜邦线在腔内绕行，避免压到元件。</figcaption>
+    </figure>
+
+    <h3 class="sub"><span class="sn">4.3</span>成品</h3>
+    <div class="duo">
+      <figure>
+        <img src="assets/midterm-finished-1.jpg" alt="成品整体外观">
+        <figcaption><b>整机</b>：上半绿色盒体放种植区与执行机构，下半粉色盒体作电路仓。顶部可见遮阳舵机、风扇舵机与三叶扇片，右侧为 DHT11 探头。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/midterm-finished-2.jpg" alt="遮阳翻板放下状态">
+        <figcaption><b>遮阳动作</b>：光照超过阈值时，舵机把浅色翻板翻到盆口上方，挡住直射光；光照回落后翻板自动抬起复位。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="s5">
+    <div class="sec-head">
+      <span class="sec-no">五</span>
+      <h2>硬件接线</h2>
+    </div>
+    <p class="sec-desc">
+      两块板引脚各自独立分配。S2 Mini 的 GPIO19、GPIO20 是 USB 数据线，GPIO0 是 BOOT 引脚，三者都不占用。
+    </p>
+
+    <p class="cap">主机 · 光控花盆</p>
+    <table class="tbl">
+      <thead>
+        <tr><th style="width:26%"><span>模块</span></th><th style="width:14%"><span>引脚</span></th><th style="width:30%"><span>接到</span></th><th><span>说明</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span>光敏 GL5516</span></td><td><span>一端</span></td><td class="mono"><span>3.3V 经 10kΩ</span></td><td><span>电阻接 3.3V，中点作信号</span></td></tr>
+        <tr><td><span>光敏 GL5516</span></td><td><span>另一端</span></td><td class="mono"><span>GND</span></td><td><span>强光时阻值小，读数小</span></td></tr>
+        <tr><td><span>分压中点</span></td><td><span>信号</span></td><td class="mono"><span>GPIO4</span></td><td><span>ADC 输入，12 位</span></td></tr>
+        <tr><td><span>补光 LED</span></td><td><span>正极</span></td><td class="mono"><span>GPIO14 经 220Ω</span></td><td><span>限流电阻不可省</span></td></tr>
+        <tr><td><span>补光 LED</span></td><td><span>负极</span></td><td class="mono"><span>GND</span></td><td><span>—</span></td></tr>
+        <tr><td><span>SG90 遮阳舵机</span></td><td><span>橙 信号</span></td><td class="mono"><span>GPIO5</span></td><td><span>PWM 50Hz</span></td></tr>
+        <tr><td><span>SG90 遮阳舵机</span></td><td><span>红 电源</span></td><td class="mono"><span>外部 5V</span></td><td><span>不能接 3.3V</span></td></tr>
+        <tr><td><span>SG90 遮阳舵机</span></td><td><span>棕 地</span></td><td class="mono"><span>GND 共地</span></td><td><span>必须与主控共地</span></td></tr>
+      </tbody>
+    </table>
+
+    <p class="cap" style="margin-top:24px">副机 · 温湿度调控台</p>
+    <table class="tbl">
+      <thead>
+        <tr><th style="width:26%"><span>模块</span></th><th style="width:14%"><span>引脚</span></th><th style="width:30%"><span>接到</span></th><th><span>说明</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span>DHT11</span></td><td><span>VCC</span></td><td class="mono"><span>3.3V</span></td><td><span>模块版自带上拉；裸件补 10kΩ</span></td></tr>
+        <tr><td><span>DHT11</span></td><td><span>DATA</span></td><td class="mono"><span>GPIO16</span></td><td><span>数字信号，每 2 秒读一次</span></td></tr>
+        <tr><td><span>DHT11</span></td><td><span>GND</span></td><td class="mono"><span>GND</span></td><td><span>—</span></td></tr>
+        <tr><td><span>SG90 风扇舵机</span></td><td><span>橙 信号</span></td><td class="mono"><span>GPIO7</span></td><td><span>带动扇叶往复摆动</span></td></tr>
+        <tr><td><span>SG90 风扇舵机</span></td><td><span>红 电源</span></td><td class="mono"><span>外部 5V</span></td><td><span>与主控共地</span></td></tr>
+        <tr><td><span>补温暖光 LED</span></td><td><span>正极</span></td><td class="mono"><span>GPIO15 经 220Ω</span></td><td><span>低温时点亮</span></td></tr>
+        <tr><td><span>补温暖光 LED</span></td><td><span>负极</span></td><td class="mono"><span>GND</span></td><td><span>—</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s6">
+    <div class="sec-head">
+      <span class="sec-no">六</span>
+      <h2>功能设计</h2>
+    </div>
+    <p class="sec-desc">
+      两块板各六个与四个功能点，都是"采集 — 判断 — 动作"的闭环，判断全部带回差。
+    </p>
+
+    <h3 class="sub"><span class="sn">6.1</span>主机：智能光控花盆</h3>
+    <ul class="flist">
+      <li>
+        <span class="ft"><i>01</i>光照采集</span>
+        <p>光敏电阻与 10kΩ 固定电阻分压，中点接入 ADC。采样配置为 12 位分辨率、11dB 衰减，覆盖 0~3.3V；每次连续读 8 次取平均抑制噪声，采集周期 100ms。串口每秒打印原始值、换算电压与光照等级，用于现场标定阈值。</p>
+      </li>
+      <li>
+        <span class="ft"><i>02</i>强光自动遮阳</span>
+        <p>读数低于 1000 判定为强光，舵机把遮阳翻板从 0° 翻到 90°；读数回升到 1300 以上才收回。采用每 10ms 移动 1° 的渐变方式，避免角度直接跳变带来的电流冲击。</p>
+      </li>
+      <li>
+        <span class="ft"><i>03</i>昏暗自动补光</span>
+        <p>读数高于 3000 判定为光照不足，LED 按正弦规律呼吸补光，相位每帧递增 0.035，PWM 在 0~1023 之间连续变化，一个周期约 2 秒。读数降到 2700 以下熄灯。</p>
+      </li>
+      <li>
+        <span class="ft"><i>04</i>自动与手动双模式</span>
+        <p>上电默认自动模式，遮阳与补光全由光照驱动。网页上点一次"切换模式"进入手动，自动逻辑暂停，翻板与灯由按钮直接控制。手动模式下点任一动作按钮，系统也会自动切到手动，避免操作立刻被自动逻辑覆盖。</p>
+      </li>
+      <li>
+        <span class="ft"><i>05</i>网页监控与控制</span>
+        <p>连上无线网络后启动 80 端口网页服务。页面分两块：数据面板显示光照原始值、电压、等级、翻板状态、舵机角度、灯状态与模式；控制区提供模式切换、收起 / 放下翻板、开灯 / 关灯五个入口。页面每 2 秒刷新，内容由主控动态生成，不依赖任何外部资源。</p>
+      </li>
+      <li>
+        <span class="ft"><i>06</i>串口运行日志</span>
+        <p>每秒输出一行状态，含读数、电压、等级、模式、角度与灯状态，便于开发期排查与课堂演示时展示内部状态。</p>
+      </li>
+    </ul>
+
+    <h3 class="sub"><span class="sn">6.2</span>副机：温湿度监测与散热</h3>
+    <ul class="flist">
+      <li>
+        <span class="ft"><i>01</i>温湿度采集</span>
+        <p>DHT11 转换速度慢，读取周期定为 2 秒。程序对返回值做有效性判断，读失败时置标志位并在网页明确提示"传感器读取失败"，不拿错误数值继续参与判断。</p>
+      </li>
+      <li>
+        <span class="ft"><i>02</i>高温自动散热</span>
+        <p>温度达到 28℃ 启动风扇，回落到 26℃ 以下停止。两者相差 2℃，构成滞回，避免温度在临界点附近抖动导致风扇反复启停。</p>
+      </li>
+      <li>
+        <span class="ft"><i>03</i>低温灯光补温</span>
+        <p>温度降到 18℃ 及以下点亮暖光 LED 补温，回到 20℃ 及以上熄灭。与风扇逻辑完全独立，同样带回差，18~28℃ 之间两个执行器都处于关闭状态。</p>
+      </li>
+      <li>
+        <span class="ft"><i>04</i>舵机模拟风扇摆动</span>
+        <p>受执行器限制，用舵机带动扇叶往复摆动模拟摇头送风：每 25ms 走 2°，在 30°~150° 之间来回；停风后平滑回到 30° 休息位。以有限元件完成了"感知温度—触发动作—产生可见效果"的闭环。</p>
+      </li>
+      <li>
+        <span class="ft"><i>05</i>只读网页与串口日志</span>
+        <p>副机网页没有任何控制按钮，只展示温度、湿度、风扇状态、补温灯状态、舵机角度与两组阈值，方便讲解时对照；串口每秒打印同样的内容。</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="s7">
+    <div class="sec-head">
+      <span class="sec-no">七</span>
+      <h2>程序实现</h2>
+    </div>
+    <p class="sec-desc">
+      两份代码结构一致：配置区、采集、判断、执行、网页、主循环。依赖库为 ESP32Servo，副机另需 DHT sensor library 与 Adafruit Unified Sensor。
+    </p>
+
+    <h3 class="sub"><span class="sn">7.1</span>主机：intellectual_vase.ino</h3>
+    <div class="code-head">
+      <span class="fname">intellectual_vase.ino</span>
+      <span class="fmeta">ESP32-S2 · Arduino · 272 行</span>
+    </div>
+    <div class="code">
+<span class="cl"><span class="cm">/*</span></span>
+<span class="cl"><span class="cm"> * ============================================================</span></span>
+<span class="cl"><span class="cm"> * 项目：ESP32 智能光控花盆（自动遮阳 + 补光 + WiFi 双模式控制）</span></span>
+<span class="cl"><span class="cm"> * 课程：从代码到实物        作者：潘禹奇   学号：2023112503</span></span>
+<span class="cl"><span class="cm"> * 硬件：ESP32-S2 (LOLIN S2 Mini) / ESP32-C3</span></span>
+<span class="cl"><span class="cm"> * 依赖库：ESP32Servo（Arduino 库管理器搜索安装）</span></span>
+<span class="cl"><span class="cm"> * 模式：自动模式（光控全自动）/ 手动模式（网页控制），网页一键切换</span></span>
+<span class="cl"><span class="cm"> * 复用实验：E1 串口 / E4 呼吸灯 / E5 光敏 / E6 WiFi / E7-E8 舵机</span></span>
+<span class="cl"><span class="cm"> * ============================================================</span></span>
+<span class="cl"><span class="cm"> */</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="pp">#include &lt;WiFi.h&gt;</span></span>
+<span class="cl"><span class="pp">#include &lt;WebServer.h&gt;</span></span>
+<span class="cl"><span class="pp">#include &lt;ESP32Servo.h&gt;</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 用户配置区 ====================</span></span>
+<span class="cl"><span class="kw">const</span> <span class="kw">char</span> *<span class="ct">WIFI_SSID</span> = <span class="st">"iQOO Z8"</span>;        <span class="cm">// 改成你的热点/WiFi</span></span>
+<span class="cl"><span class="kw">const</span> <span class="kw">char</span> *<span class="ct">WIFI_PASS</span> = <span class="st">"12345678"</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ESP32-S2 引脚</span></span>
+<span class="cl"><span class="pp">#define PIN_LDR     4      // 光敏分压中点（ADC）</span></span>
+<span class="cl"><span class="pp">#define PIN_LED    14      // 补光 LED（PWM）</span></span>
+<span class="cl"><span class="pp">#define PIN_SERVO   5      // 舵机信号</span></span>
+<span class="cl"><span class="cm">// 若用 ESP32-C3，改这两行：</span></span>
+<span class="cl"><span class="cm">// #define PIN_LED    8</span></span>
+<span class="cl"><span class="cm">// #define PIN_SERVO  6</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// 舵机角度（按实物安装方向调整）</span></span>
+<span class="cl"><span class="pp">#define SHADE_OPEN    0    // 收起，不遮挡</span></span>
+<span class="cl"><span class="pp">#define SHADE_CLOSED 90    // 放下，遮挡强光</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// 光照阈值（0-4095，必须按实物标定）</span></span>
+<span class="cl"><span class="pp">#define LIGHT_STRONG      1000   // 低于此值 = 强光 → 放下遮阳板</span></span>
+<span class="cl"><span class="pp">#define LIGHT_STRONG_BACK 1300   // 回升到此值以上才收起（滞回）</span></span>
+<span class="cl"><span class="pp">#define LIGHT_DARK        3000   // 高于此值 = 昏暗 → 呼吸补光</span></span>
+<span class="cl"><span class="pp">#define LIGHT_DARK_BACK   2700   // 降到此值以下才停灯（滞回）</span></span>
+<span class="cl"><span class="cm">// ==================================================</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="ty">Servo</span> servo;</span>
+<span class="cl"><span class="ty">WebServer</span> <span class="fn">server</span>(<span class="nu">80</span>);</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">enum</span> <span class="ty">Mode</span> { <span class="ct">MODE_AUTO</span>, <span class="ct">MODE_MANUAL</span> };</span>
+<span class="cl"><span class="ty">Mode</span> mode = <span class="ct">MODE_AUTO</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">bool</span>  shadeClosed   = <span class="kw">false</span>;   <span class="cm">// 遮阳板状态：true=放下</span></span>
+<span class="cl"><span class="kw">bool</span>  ledBreathing  = <span class="kw">false</span>;   <span class="cm">// 补光是否呼吸模式</span></span>
+<span class="cl"><span class="kw">int</span>   ledBrightness = <span class="nu">0</span>;       <span class="cm">// 手动亮度 0~255（0=关）</span></span>
+<span class="cl"><span class="kw">int</span>   ledPWM        = <span class="nu">0</span>;       <span class="cm">// 实际 PWM 0~1023</span></span>
+<span class="cl"><span class="kw">float</span> ledPhase      = <span class="nu">0</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">int</span>  rawLight = <span class="nu">0</span>;</span>
+<span class="cl"><span class="kw">int</span>  servoNow = <span class="ct">SHADE_OPEN</span>;</span>
+<span class="cl"><span class="kw">int</span>  servoRun = <span class="ct">SHADE_OPEN</span>;</span>
+<span class="cl"><span class="kw">bool</span> wifiOK   = <span class="kw">false</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">unsigned</span> <span class="kw">long</span> lastSample = <span class="nu">0</span>, lastLog = <span class="nu">0</span>, wifiStart = <span class="nu">0</span>, servoTime = <span class="nu">0</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 光敏采样（复用 E5） ====================</span></span>
+<span class="cl"><span class="kw">int</span> <span class="fn">readLight</span>() {</span>
+<span class="cl">  <span class="kw">long</span> sum = <span class="nu">0</span>;</span>
+<span class="cl">  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">8</span>; i++) {          <span class="cm">// 8 次平均，抑制噪声</span></span>
+<span class="cl">    sum += <span class="fn">analogRead</span>(<span class="ct">PIN_LDR</span>);</span>
+<span class="cl">    <span class="fn">delayMicroseconds</span>(<span class="nu">100</span>);</span>
+<span class="cl">  }</span>
+<span class="cl">  <span class="kw">return</span> (<span class="kw">int</span>)(sum / <span class="nu">8</span>);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="ty">String</span> <span class="fn">lightLevel</span>(<span class="kw">int</span> raw) {</span>
+<span class="cl">  <span class="kw">if</span> (raw &gt; <span class="nu">4000</span>) <span class="kw">return</span> <span class="st">"极暗/遮挡"</span>;</span>
+<span class="cl">  <span class="kw">if</span> (raw &gt; <span class="nu">3000</span>) <span class="kw">return</span> <span class="st">"昏暗"</span>;</span>
+<span class="cl">  <span class="kw">if</span> (raw &gt; <span class="nu">2000</span>) <span class="kw">return</span> <span class="st">"室内光"</span>;</span>
+<span class="cl">  <span class="kw">if</span> (raw &gt; <span class="nu">1000</span>) <span class="kw">return</span> <span class="st">"明亮"</span>;</span>
+<span class="cl">  <span class="kw">return</span> <span class="st">"强光"</span>;</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 自动控制逻辑（带滞回） ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">updateAuto</span>(<span class="kw">int</span> raw) {</span>
+<span class="cl">  <span class="cm">// 遮阳板：强光放下，回升后收起</span></span>
+<span class="cl">  <span class="kw">if</span> (shadeClosed) {</span>
+<span class="cl">    <span class="kw">if</span> (raw &gt; <span class="ct">LIGHT_STRONG_BACK</span>) shadeClosed = <span class="kw">false</span>;</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="kw">if</span> (raw &lt; <span class="ct">LIGHT_STRONG</span>) shadeClosed = <span class="kw">true</span>;</span>
+<span class="cl">  }</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 补光：昏暗呼吸，变亮后关闭</span></span>
+<span class="cl">  <span class="kw">if</span> (raw &gt; <span class="ct">LIGHT_DARK</span>) {</span>
+<span class="cl">    ledBreathing = <span class="kw">true</span>;</span>
+<span class="cl">  } <span class="kw">else</span> <span class="kw">if</span> (raw &lt; <span class="ct">LIGHT_DARK_BACK</span>) {</span>
+<span class="cl">    ledBreathing = <span class="kw">false</span>;</span>
+<span class="cl">    ledBrightness = <span class="nu">0</span>;</span>
+<span class="cl">  }</span>
+<span class="cl">  <span class="cm">// 中间区域保持上一次状态（滞回，防阈值抖动）</span></span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 舵机平滑移动 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">updateServo</span>() {</span>
+<span class="cl">  servoRun = shadeClosed ? <span class="ct">SHADE_CLOSED</span> : <span class="ct">SHADE_OPEN</span>;</span>
+<span class="cl">  <span class="kw">if</span> (servoNow == servoRun) <span class="kw">return</span>;</span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">millis</span>() - servoTime &lt; <span class="nu">10</span>) <span class="kw">return</span>;          <span class="cm">// 每 10ms 走 1°</span></span>
+<span class="cl">  servoTime = <span class="fn">millis</span>();</span>
+<span class="cl">  servoNow += (servoRun &gt; servoNow) ? <span class="nu">1</span> : -<span class="nu">1</span>;</span>
+<span class="cl">  servo.<span class="fn">write</span>(servoNow);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 补光 PWM（呼吸 or 常亮） ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">updateLED</span>() {</span>
+<span class="cl">  <span class="kw">if</span> (ledBreathing) {</span>
+<span class="cl">    ledPhase += <span class="nu">0.035</span>;</span>
+<span class="cl">    <span class="kw">if</span> (ledPhase &gt; <span class="nu">6.283</span>) ledPhase -= <span class="nu">6.283</span>;</span>
+<span class="cl">    ledPWM = (<span class="kw">int</span>)((<span class="fn">sin</span>(ledPhase) + <span class="nu">1.0</span>) * <span class="nu">0.5</span> * <span class="nu">1023</span>);</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    ledPWM = ledBrightness * <span class="nu">4</span>;                   <span class="cm">// 0~255 → 0~1023</span></span>
+<span class="cl">  }</span>
+<span class="cl">  <span class="fn">analogWrite</span>(<span class="ct">PIN_LED</span>, ledPWM);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== WiFi（非阻塞，连不上也不影响自动运行） ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleWiFi</span>() {</span>
+<span class="cl">  <span class="kw">if</span> (!wifiOK) {</span>
+<span class="cl">    <span class="kw">if</span> (<span class="ty">WiFi</span>.<span class="fn">status</span>() == <span class="ct">WL_CONNECTED</span>) {</span>
+<span class="cl">      wifiOK = <span class="kw">true</span>;</span>
+<span class="cl">      server.<span class="fn">begin</span>();</span>
+<span class="cl">      <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"[WiFi] 已连接，IP: %s\n"</span>, <span class="ty">WiFi</span>.<span class="fn">localIP</span>().<span class="fn">toString</span>().<span class="fn">c_str</span>());</span>
+<span class="cl">    } <span class="kw">else</span> <span class="kw">if</span> (<span class="fn">millis</span>() - wifiStart &gt; <span class="nu">20000</span>) {</span>
+<span class="cl">      wifiStart = <span class="fn">millis</span>();</span>
+<span class="cl">      <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"[WiFi] 连接超时，离线自动运行，稍后重试"</span>);</span>
+<span class="cl">      <span class="ty">WiFi</span>.<span class="fn">disconnect</span>();</span>
+<span class="cl">      <span class="ty">WiFi</span>.<span class="fn">begin</span>(<span class="ct">WIFI_SSID</span>, <span class="ct">WIFI_PASS</span>);</span>
+<span class="cl">    }</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="kw">if</span> (<span class="ty">WiFi</span>.<span class="fn">status</span>() != <span class="ct">WL_CONNECTED</span>) {          <span class="cm">// 掉线重连</span></span>
+<span class="cl">      wifiOK = <span class="kw">false</span>;</span>
+<span class="cl">      wifiStart = <span class="fn">millis</span>();</span>
+<span class="cl">      <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"[WiFi] 连接断开，重连中"</span>);</span>
+<span class="cl">      <span class="ty">WiFi</span>.<span class="fn">begin</span>(<span class="ct">WIFI_SSID</span>, <span class="ct">WIFI_PASS</span>);</span>
+<span class="cl">    } <span class="kw">else</span> {</span>
+<span class="cl">      server.<span class="fn">handleClient</span>();</span>
+<span class="cl">    }</span>
+<span class="cl">  }</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 网页 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleRoot</span>() {</span>
+<span class="cl">  <span class="ty">String</span> html;</span>
+<span class="cl">  html.<span class="fn">reserve</span>(<span class="nu">2600</span>);</span>
+<span class="cl">  <span class="kw">float</span> voltage = rawLight * <span class="nu">3.3</span> / <span class="nu">4095.0</span>;</span>
+<span class="cl"></span>
+<span class="cl">  html += <span class="st">"&lt;!DOCTYPE html&gt;&lt;html lang='zh-CN'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;meta name='viewport' content='width=device-width,initial-scale=1'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;meta http-equiv='refresh' content='2'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;title&gt;ESP32 智能光控花盆&lt;/title&gt;&lt;style&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"body{font-family:system-ui,'Microsoft YaHei';margin:0;padding:18px;background:#faf9f5;color:#232a33}"</span>;</span>
+<span class="cl">  html += <span class="st">"h2{margin:0 0 14px;font-size:20px}"</span>;</span>
+<span class="cl">  html += <span class="st">".box{border:1px solid #dcd6c8;background:#f2efe7;padding:14px;margin-bottom:12px}"</span>;</span>
+<span class="cl">  html += <span class="st">".row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #dcd6c8}"</span>;</span>
+<span class="cl">  html += <span class="st">".row:last-child{border-bottom:none}"</span>;</span>
+<span class="cl">  html += <span class="st">".k{color:#55606c}.v{font-weight:700}"</span>;</span>
+<span class="cl">  html += <span class="st">"a{display:inline-block;padding:10px 16px;margin:6px 8px 0 0;background:#b7791f;color:#fff;text-decoration:none;border-radius:3px;font-size:15px}"</span>;</span>
+<span class="cl">  html += <span class="st">"a.off{background:#8a93a0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;h2&gt;智能光控花盆&lt;/h2&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 数据面板</span></span>
+<span class="cl">  html += <span class="st">"&lt;div class='box'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;光照原始值&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(rawLight) + <span class="st">" / 4095&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;换算电压&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(voltage, <span class="nu">2</span>) + <span class="st">" V&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;光照等级&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="fn">lightLevel</span>(rawLight) + <span class="st">"&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;遮阳板&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(shadeClosed ? <span class="st">"放下（遮挡）"</span> : <span class="st">"收起"</span>) + <span class="st">"&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;舵机角度&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(servoNow) + <span class="st">"°&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;补光灯&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(ledBreathing ? <span class="st">"呼吸中"</span> : (ledBrightness &gt; <span class="nu">0</span> ? <span class="st">"常亮"</span> : <span class="st">"关闭"</span>)) + <span class="st">"&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;运行模式&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(mode == <span class="ct">MODE_AUTO</span> ? <span class="st">"自动"</span> : <span class="st">"手动"</span>) + <span class="st">"&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;/div&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 控制按钮</span></span>
+<span class="cl">  html += <span class="st">"&lt;div class='box'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;a href='/mode'&gt;"</span> + <span class="ty">String</span>(mode == <span class="ct">MODE_AUTO</span> ? <span class="st">"切换到手动模式"</span> : <span class="st">"切换到自动模式"</span>) + <span class="st">"&lt;/a&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;a href='/shade/open'&gt;收起遮阳板&lt;/a&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;a href='/shade/close'&gt;放下遮阳板&lt;/a&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;a href='/led/on'&gt;开灯&lt;/a&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;a href='/led/off' class='off'&gt;关灯&lt;/a&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;/div&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  html += <span class="st">"&lt;p style='color:#8a93a0;font-size:13px'&gt;自动模式：强光 &amp;lt; "</span> + <span class="ty">String</span>(<span class="ct">LIGHT_STRONG</span>)</span>
+<span class="cl">        + <span class="st">" 放下遮阳板；昏暗 &amp;gt; "</span> + <span class="ty">String</span>(<span class="ct">LIGHT_DARK</span>) + <span class="st">" 呼吸补光。"</span></span>
+<span class="cl">        + <span class="st">"手动模式：由本页按钮控制，自动逻辑暂停。&lt;/p&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;/body&gt;&lt;/html&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  server.<span class="fn">send</span>(<span class="nu">200</span>, <span class="st">"text/html; charset=utf-8"</span>, html);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">redirectHome</span>() {</span>
+<span class="cl">  server.<span class="fn">sendHeader</span>(<span class="st">"Location"</span>, <span class="st">"/"</span>);</span>
+<span class="cl">  server.<span class="fn">send</span>(<span class="nu">302</span>, <span class="st">"text/plain"</span>, <span class="st">""</span>);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleMode</span>()  { mode = (mode == <span class="ct">MODE_AUTO</span>) ? <span class="ct">MODE_MANUAL</span> : <span class="ct">MODE_AUTO</span>; <span class="fn">redirectHome</span>(); }</span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleShadeOpen</span>()  { mode = <span class="ct">MODE_MANUAL</span>; shadeClosed = <span class="kw">false</span>; <span class="fn">redirectHome</span>(); }</span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleShadeClose</span>() { mode = <span class="ct">MODE_MANUAL</span>; shadeClosed = <span class="kw">true</span>;  <span class="fn">redirectHome</span>(); }</span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleLedOn</span>()  { mode = <span class="ct">MODE_MANUAL</span>; ledBreathing = <span class="kw">false</span>; ledBrightness = <span class="nu">160</span>; <span class="fn">redirectHome</span>(); }</span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleLedOff</span>() { mode = <span class="ct">MODE_MANUAL</span>; ledBreathing = <span class="kw">false</span>; ledBrightness = <span class="nu">0</span>;   <span class="fn">redirectHome</span>(); }</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 串口状态（复用 E1） ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">printStatus</span>() {</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"raw=%4d | %.2fV | %s | %s | 舵机=%3d° | 灯=%s\n"</span>,</span>
+<span class="cl">                rawLight,</span>
+<span class="cl">                rawLight * <span class="nu">3.3</span> / <span class="nu">4095.0</span>,</span>
+<span class="cl">                <span class="fn">lightLevel</span>(rawLight).<span class="fn">c_str</span>(),</span>
+<span class="cl">                mode == <span class="ct">MODE_AUTO</span> ? <span class="st">"自动"</span> : <span class="st">"手动"</span>,</span>
+<span class="cl">                servoNow,</span>
+<span class="cl">                ledBreathing ? <span class="st">"呼吸"</span> : (ledBrightness &gt; <span class="nu">0</span> ? <span class="st">"常亮"</span> : <span class="st">"关"</span>));</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 初始化 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">setup</span>() {</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">begin</span>(<span class="nu">115200</span>);</span>
+<span class="cl">  <span class="fn">delay</span>(<span class="nu">200</span>);</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"\n===== ESP32 智能光控花盆启动 ====="</span>);</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 光敏 ADC（复用 E5 配置）</span></span>
+<span class="cl">  <span class="fn">analogSetAttenuation</span>(<span class="ty">ADC_11db</span>);</span>
+<span class="cl">  <span class="fn">analogReadResolution</span>(<span class="nu">12</span>);</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 补光 LED PWM（复用 E4 配置）</span></span>
+<span class="cl">  <span class="fn">pinMode</span>(<span class="ct">PIN_LED</span>, <span class="ct">OUTPUT</span>);</span>
+<span class="cl">  <span class="fn">analogWriteResolution</span>(<span class="nu">10</span>);   <span class="cm">// 全局 10 位 PWM，范围 0~1023</span></span>
+<span class="cl"></span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 舵机（复用 E7/E8）</span></span>
+<span class="cl">  <span class="ct">ESP32PWM</span>::<span class="fn">allocateTimer</span>(<span class="nu">0</span>);</span>
+<span class="cl">  <span class="ct">ESP32PWM</span>::<span class="fn">allocateTimer</span>(<span class="nu">1</span>);</span>
+<span class="cl">  <span class="ct">ESP32PWM</span>::<span class="fn">allocateTimer</span>(<span class="nu">2</span>);</span>
+<span class="cl">  <span class="ct">ESP32PWM</span>::<span class="fn">allocateTimer</span>(<span class="nu">3</span>);</span>
+<span class="cl">  servo.<span class="fn">setPeriodHertz</span>(<span class="nu">50</span>);</span>
+<span class="cl">  servo.<span class="fn">attach</span>(<span class="ct">PIN_SERVO</span>, <span class="nu">500</span>, <span class="nu">2500</span>);</span>
+<span class="cl">  servo.<span class="fn">write</span>(<span class="ct">SHADE_OPEN</span>);</span>
+<span class="cl">  servoNow = <span class="ct">SHADE_OPEN</span>;</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// WiFi（非阻塞连接）</span></span>
+<span class="cl">  <span class="ty">WiFi</span>.<span class="fn">mode</span>(<span class="ct">WIFI_STA</span>);</span>
+<span class="cl">  <span class="ty">WiFi</span>.<span class="fn">begin</span>(<span class="ct">WIFI_SSID</span>, <span class="ct">WIFI_PASS</span>);</span>
+<span class="cl">  wifiStart = <span class="fn">millis</span>();</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"[WiFi] 正在连接 %s ...\n"</span>, <span class="ct">WIFI_SSID</span>);</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 网页路由</span></span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/"</span>, handleRoot);</span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/mode"</span>, handleMode);</span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/shade/open"</span>, handleShadeOpen);</span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/shade/close"</span>, handleShadeClose);</span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/led/on"</span>, handleLedOn);</span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/led/off"</span>, handleLedOff);</span>
+<span class="cl">  server.<span class="fn">onNotFound</span>(handleRoot);</span>
+<span class="cl"></span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"初始化完成，当前为自动模式"</span>);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 主循环 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">loop</span>() {</span>
+<span class="cl">  <span class="fn">handleWiFi</span>();          <span class="cm">// 网络优先，避免页面卡顿</span></span>
+<span class="cl"></span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">millis</span>() - lastSample &gt;= <span class="nu">100</span>) {      <span class="cm">// 每 100ms 采样一次</span></span>
+<span class="cl">    lastSample = <span class="fn">millis</span>();</span>
+<span class="cl">    rawLight = <span class="fn">readLight</span>();</span>
+<span class="cl">    <span class="kw">if</span> (mode == <span class="ct">MODE_AUTO</span>) <span class="fn">updateAuto</span>(rawLight);   <span class="cm">// 仅自动模式执行光控逻辑</span></span>
+<span class="cl">  }</span>
+<span class="cl"></span>
+<span class="cl">  <span class="fn">updateServo</span>();</span>
+<span class="cl">  <span class="fn">updateLED</span>();</span>
+<span class="cl"></span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">millis</span>() - lastLog &gt;= <span class="nu">1000</span>) {        <span class="cm">// 每秒打印一次状态</span></span>
+<span class="cl">    lastLog = <span class="fn">millis</span>();</span>
+<span class="cl">    <span class="fn">printStatus</span>();</span>
+<span class="cl">  }</span>
+<span class="cl">}</span>
+    </div>
+
+    <h3 class="sub"><span class="sn">7.2</span>副机：vase_wind.ino</h3>
+    <div class="code-head">
+      <span class="fname">vase_wind.ino</span>
+      <span class="fmeta">ESP32-S2 · Arduino · 232 行</span>
+    </div>
+    <div class="code">
+<span class="cl"><span class="cm">/*</span></span>
+<span class="cl"><span class="cm"> * ============================================================</span></span>
+<span class="cl"><span class="cm"> * 项目：ESP32-S2 Mini 温湿度采集 + 舵机风扇散热 + 低温灯光补温【全自动版】</span></span>
+<span class="cl"><span class="cm"> * 课程：从代码到实物        作者：潘禹奇   学号：2023112503</span></span>
+<span class="cl"><span class="cm"> * 硬件：ESP32-S2 Mini (LOLIN) + DHT11 + SG90 + 暖光LED(补温)</span></span>
+<span class="cl"><span class="cm"> * 依赖：DHT sensor library(Adafruit) / Adafruit Unified Sensor / ESP32Servo</span></span>
+<span class="cl"><span class="cm"> * 引脚：DHT11 DATA → GPIO16；舵机信号 → GPIO7；补温LED → GPIO15</span></span>
+<span class="cl"><span class="cm"> * 注意：GPIO19/20 USB数据线、GPIO0 BOOT引脚，禁止占用</span></span>
+<span class="cl"><span class="cm"> * ============================================================</span></span>
+<span class="cl"><span class="cm"> */</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="pp">#include &lt;WiFi.h&gt;</span></span>
+<span class="cl"><span class="pp">#include &lt;WebServer.h&gt;</span></span>
+<span class="cl"><span class="pp">#include &lt;ESP32Servo.h&gt;</span></span>
+<span class="cl"><span class="pp">#include &lt;DHT.h&gt;</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 用户配置区 ====================</span></span>
+<span class="cl"><span class="kw">const</span> <span class="kw">char</span> *<span class="ct">WIFI_SSID</span> = <span class="st">"iQOO Z8"</span>;</span>
+<span class="cl"><span class="kw">const</span> <span class="kw">char</span> *<span class="ct">WIFI_PASS</span> = <span class="st">"12345678"</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="pp">#define PIN_DHT     16</span></span>
+<span class="cl"><span class="pp">#define DHT_TYPE    DHT11</span></span>
+<span class="cl"><span class="pp">#define PIN_SERVO    7</span></span>
+<span class="cl"><span class="pp">#define PIN_HEAT_LED 15    // 补温暖灯引脚</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// 风扇摆动角度</span></span>
+<span class="cl"><span class="pp">#define FAN_MIN    30</span></span>
+<span class="cl"><span class="pp">#define FAN_MAX   150</span></span>
+<span class="cl"><span class="pp">#define FAN_REST   30</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// 温度阈值（滞回）</span></span>
+<span class="cl"><span class="pp">#define TEMP_ON      28.0    // ≥28℃ 开风扇</span></span>
+<span class="cl"><span class="pp">#define TEMP_OFF     26.0    // ≤26℃ 关风扇</span></span>
+<span class="cl"><span class="pp">#define TEMP_LOW_ON  18.0    // ≤18℃ 开启补温灯</span></span>
+<span class="cl"><span class="pp">#define TEMP_LOW_OFF 20.0    // ≥20℃ 关闭补温灯</span></span>
+<span class="cl"><span class="cm">// ==================================================</span></span>
+<span class="cl"></span>
+<span class="cl"><span class="ty">Servo</span> servo;</span>
+<span class="cl"><span class="ty">WebServer</span> <span class="fn">server</span>(<span class="nu">80</span>);</span>
+<span class="cl"><span class="ct">DHT</span> <span class="fn">dht</span>(<span class="ct">PIN_DHT</span>, <span class="ct">DHT_TYPE</span>);</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">bool</span>  fanOn      = <span class="kw">false</span>;</span>
+<span class="cl"><span class="kw">bool</span>  heatLedOn  = <span class="kw">false</span>;</span>
+<span class="cl"><span class="kw">int</span>   fanAngle   = <span class="ct">FAN_REST</span>;</span>
+<span class="cl"><span class="kw">int</span>   fanDir     = <span class="nu">1</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">float</span> temp  = <span class="nu">0.0</span>;</span>
+<span class="cl"><span class="kw">float</span> hum   = <span class="nu">0.0</span>;</span>
+<span class="cl"><span class="kw">bool</span>  dhtOK = <span class="kw">false</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="kw">bool</span> wifiOK = <span class="kw">false</span>;</span>
+<span class="cl"><span class="kw">unsigned</span> <span class="kw">long</span> lastDht = <span class="nu">0</span>, lastLog = <span class="nu">0</span>, wifiStart = <span class="nu">0</span>, fanTime = <span class="nu">0</span>;</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 温湿度读取 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">readDHT</span>() {</span>
+<span class="cl">  <span class="kw">float</span> t = dht.<span class="fn">readTemperature</span>();</span>
+<span class="cl">  <span class="kw">float</span> h = dht.<span class="fn">readHumidity</span>();</span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">isnan</span>(t) || <span class="fn">isnan</span>(h)) {</span>
+<span class="cl">    dhtOK = <span class="kw">false</span>;</span>
+<span class="cl">    <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"[DHT] 读取失败，检查 DATA 线/供电/上拉电阻"</span>);</span>
+<span class="cl">    <span class="kw">return</span>;</span>
+<span class="cl">  }</span>
+<span class="cl">  dhtOK = <span class="kw">true</span>;</span>
+<span class="cl">  temp = t;</span>
+<span class="cl">  hum  = h;</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 全自动控制逻辑：高温风扇 + 低温补温灯 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">updateAuto</span>() {</span>
+<span class="cl">  <span class="kw">if</span> (!dhtOK) <span class="kw">return</span>;</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 高温风扇逻辑</span></span>
+<span class="cl">  <span class="kw">if</span> (fanOn) {</span>
+<span class="cl">    <span class="kw">if</span> (temp &lt;= <span class="ct">TEMP_OFF</span>) fanOn = <span class="kw">false</span>;</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="kw">if</span> (temp &gt;= <span class="ct">TEMP_ON</span>)  fanOn = <span class="kw">true</span>;</span>
+<span class="cl">  }</span>
+<span class="cl"></span>
+<span class="cl">  <span class="cm">// 低温补温灯滞回逻辑</span></span>
+<span class="cl">  <span class="kw">if</span> (heatLedOn) {</span>
+<span class="cl">    <span class="kw">if</span> (temp &gt;= <span class="ct">TEMP_LOW_OFF</span>) heatLedOn = <span class="kw">false</span>;</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="kw">if</span> (temp &lt;= <span class="ct">TEMP_LOW_ON</span>) heatLedOn = <span class="kw">true</span>;</span>
+<span class="cl">  }</span>
+<span class="cl">  <span class="fn">digitalWrite</span>(<span class="ct">PIN_HEAT_LED</span>, heatLedOn ? <span class="ct">HIGH</span> : <span class="ct">LOW</span>);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 舵机往复摆动，模拟风扇摇头 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">updateFan</span>() {</span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">millis</span>() - fanTime &lt; <span class="nu">25</span>) <span class="kw">return</span>;</span>
+<span class="cl">  fanTime = <span class="fn">millis</span>();</span>
+<span class="cl"></span>
+<span class="cl">  <span class="kw">if</span> (fanOn) {</span>
+<span class="cl">    fanAngle += fanDir * <span class="nu">2</span>;</span>
+<span class="cl">    <span class="kw">if</span> (fanAngle &gt;= <span class="ct">FAN_MAX</span>) { fanAngle = <span class="ct">FAN_MAX</span>; fanDir = -<span class="nu">1</span>; }</span>
+<span class="cl">    <span class="kw">if</span> (fanAngle &lt;= <span class="ct">FAN_MIN</span>) { fanAngle = <span class="ct">FAN_MIN</span>; fanDir = <span class="nu">1</span>; }</span>
+<span class="cl">    servo.<span class="fn">write</span>(fanAngle);</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="kw">if</span> (fanAngle &gt; <span class="ct">FAN_REST</span>) {</span>
+<span class="cl">      fanAngle -= <span class="nu">2</span>;</span>
+<span class="cl">      <span class="kw">if</span> (fanAngle &lt; <span class="ct">FAN_REST</span>) fanAngle = <span class="ct">FAN_REST</span>;</span>
+<span class="cl">      servo.<span class="fn">write</span>(fanAngle);</span>
+<span class="cl">    } <span class="kw">else</span> <span class="kw">if</span> (fanAngle &lt; <span class="ct">FAN_REST</span>) {</span>
+<span class="cl">      fanAngle += <span class="nu">2</span>;</span>
+<span class="cl">      <span class="kw">if</span> (fanAngle &gt; <span class="ct">FAN_REST</span>) fanAngle = <span class="ct">FAN_REST</span>;</span>
+<span class="cl">      servo.<span class="fn">write</span>(fanAngle);</span>
+<span class="cl">    }</span>
+<span class="cl">  }</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== WiFi 非阻塞管理 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleWiFi</span>() {</span>
+<span class="cl">  <span class="kw">if</span> (!wifiOK) {</span>
+<span class="cl">    <span class="kw">if</span> (<span class="ty">WiFi</span>.<span class="fn">status</span>() == <span class="ct">WL_CONNECTED</span>) {</span>
+<span class="cl">      wifiOK = <span class="kw">true</span>;</span>
+<span class="cl">      server.<span class="fn">begin</span>();</span>
+<span class="cl">      <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"[WiFi] 已连接，IP: %s\n"</span>, <span class="ty">WiFi</span>.<span class="fn">localIP</span>().<span class="fn">toString</span>().<span class="fn">c_str</span>());</span>
+<span class="cl">    } <span class="kw">else</span> <span class="kw">if</span> (<span class="fn">millis</span>() - wifiStart &gt; <span class="nu">20000</span>) {</span>
+<span class="cl">      wifiStart = <span class="fn">millis</span>();</span>
+<span class="cl">      <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"[WiFi] 连接超时，离线自动运行，稍后重试"</span>);</span>
+<span class="cl">      <span class="ty">WiFi</span>.<span class="fn">disconnect</span>();</span>
+<span class="cl">      <span class="ty">WiFi</span>.<span class="fn">begin</span>(<span class="ct">WIFI_SSID</span>, <span class="ct">WIFI_PASS</span>);</span>
+<span class="cl">    }</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="kw">if</span> (<span class="ty">WiFi</span>.<span class="fn">status</span>() != <span class="ct">WL_CONNECTED</span>) {</span>
+<span class="cl">      wifiOK = <span class="kw">false</span>;</span>
+<span class="cl">      wifiStart = <span class="fn">millis</span>();</span>
+<span class="cl">      <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"[WiFi] 连接断开，重连中"</span>);</span>
+<span class="cl">      <span class="ty">WiFi</span>.<span class="fn">begin</span>(<span class="ct">WIFI_SSID</span>, <span class="ct">WIFI_PASS</span>);</span>
+<span class="cl">    } <span class="kw">else</span> {</span>
+<span class="cl">      server.<span class="fn">handleClient</span>();</span>
+<span class="cl">    }</span>
+<span class="cl">  }</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 网页（仅查看，无任何控制按钮） ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">handleRoot</span>() {</span>
+<span class="cl">  <span class="ty">String</span> html;</span>
+<span class="cl">  html.<span class="fn">reserve</span>(<span class="nu">2200</span>);</span>
+<span class="cl"></span>
+<span class="cl">  html += <span class="st">"&lt;!DOCTYPE html&gt;&lt;html lang='zh-CN'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;meta name='viewport' content='width=device-width,initial-scale=1'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;meta http-equiv='refresh' content='2'&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;title&gt;温湿度全自动调控&lt;/title&gt;&lt;style&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"body{font-family:system-ui,'Microsoft YaHei';margin:0;padding:18px;background:#faf9f5;color:#232a33}"</span>;</span>
+<span class="cl">  html += <span class="st">"h2{margin:0 0 14px;font-size:20px}"</span>;</span>
+<span class="cl">  html += <span class="st">".box{border:1px solid #dcd6c8;background:#f2efe7;padding:14px;margin-bottom:12px}"</span>;</span>
+<span class="cl">  html += <span class="st">".row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #dcd6c8}"</span>;</span>
+<span class="cl">  html += <span class="st">".row:last-child{border-bottom:none}"</span>;</span>
+<span class="cl">  html += <span class="st">".k{color:#55606c}.v{font-weight:700}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;h2&gt;温湿度全自动调控（散热+补温）&lt;/h2&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  html += <span class="st">"&lt;div class='box'&gt;"</span>;</span>
+<span class="cl">  <span class="kw">if</span> (dhtOK) {</span>
+<span class="cl">    html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;温度&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(temp, <span class="nu">1</span>) + <span class="st">" ℃&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">    html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;湿度&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(hum, <span class="nu">1</span>) + <span class="st">" %RH&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;温湿度&lt;/span&gt;&lt;span class='v' style='color:#b03030'&gt;传感器读取失败&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  }</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;风扇状态&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(fanOn ? <span class="st">"摇头散热中"</span> : <span class="st">"关闭"</span>) + <span class="st">"&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;补温灯状态&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(heatLedOn ? <span class="st">"点亮补温"</span> : <span class="st">"关闭"</span>) + <span class="st">"&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;舵机角度&lt;/span&gt;&lt;span class='v'&gt;"</span> + <span class="ty">String</span>(fanAngle) + <span class="st">"°&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;高温阈值&lt;/span&gt;&lt;span class='v'&gt;≥ "</span> + <span class="ty">String</span>(<span class="ct">TEMP_ON</span>,<span class="nu">1</span>) + <span class="st">"℃开风扇 / ≤ "</span> + <span class="ty">String</span>(<span class="ct">TEMP_OFF</span>,<span class="nu">1</span>) + <span class="st">"℃关风扇&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;div class='row'&gt;&lt;span class='k'&gt;低温阈值&lt;/span&gt;&lt;span class='v'&gt;≤ "</span> + <span class="ty">String</span>(<span class="ct">TEMP_LOW_ON</span>,<span class="nu">1</span>) + <span class="st">"℃开补温 / ≥ "</span> + <span class="ty">String</span>(<span class="ct">TEMP_LOW_OFF</span>,<span class="nu">1</span>) + <span class="st">"℃关补温&lt;/span&gt;&lt;/div&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;/div&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  html += <span class="st">"&lt;p style='color:#8a93a0;font-size:13px'&gt;全自动模式，无手动控制；系统根据温度自动开启散热风扇或者补温灯光。&lt;/p&gt;"</span>;</span>
+<span class="cl">  html += <span class="st">"&lt;/body&gt;&lt;/html&gt;"</span>;</span>
+<span class="cl"></span>
+<span class="cl">  server.<span class="fn">send</span>(<span class="nu">200</span>, <span class="st">"text/html; charset=utf-8"</span>, html);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 串口状态打印 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">printStatus</span>() {</span>
+<span class="cl">  <span class="kw">if</span> (dhtOK) {</span>
+<span class="cl">    <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"温度=%.1f℃ | 湿度=%.1f%% | 风扇=%s | 补温灯=%s | 角度=%3d°\n"</span>,</span>
+<span class="cl">                  temp, hum,</span>
+<span class="cl">                  fanOn ? <span class="st">"开"</span> : <span class="st">"关"</span>,</span>
+<span class="cl">                  heatLedOn ? <span class="st">"开"</span> : <span class="st">"关"</span>,</span>
+<span class="cl">                  fanAngle);</span>
+<span class="cl">  } <span class="kw">else</span> {</span>
+<span class="cl">    <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"[DHT] 无有效数据 | 风扇=%s | 补温灯=%s\n"</span>,</span>
+<span class="cl">                  fanOn ? <span class="st">"开"</span> : <span class="st">"关"</span>,</span>
+<span class="cl">                  heatLedOn ? <span class="st">"开"</span> : <span class="st">"关"</span>);</span>
+<span class="cl">  }</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 初始化 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">setup</span>() {</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">begin</span>(<span class="nu">115200</span>);</span>
+<span class="cl">  <span class="fn">delay</span>(<span class="nu">300</span>);</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"\n===== 温湿度全自动调控 启动（ESP32-S2 Mini）====="</span>);</span>
+<span class="cl"></span>
+<span class="cl">  <span class="fn">pinMode</span>(<span class="ct">PIN_HEAT_LED</span>, <span class="ct">OUTPUT</span>);</span>
+<span class="cl">  <span class="fn">digitalWrite</span>(<span class="ct">PIN_HEAT_LED</span>, <span class="ct">LOW</span>);</span>
+<span class="cl"></span>
+<span class="cl">  dht.<span class="fn">begin</span>();</span>
+<span class="cl"></span>
+<span class="cl">  <span class="ct">ESP32PWM</span>::<span class="fn">allocateTimer</span>(<span class="nu">0</span>);</span>
+<span class="cl">  servo.<span class="fn">setPeriodHertz</span>(<span class="nu">50</span>);</span>
+<span class="cl">  servo.<span class="fn">attach</span>(<span class="ct">PIN_SERVO</span>, <span class="nu">500</span>, <span class="nu">2500</span>);</span>
+<span class="cl">  servo.<span class="fn">write</span>(<span class="ct">FAN_REST</span>);</span>
+<span class="cl">  fanAngle = <span class="ct">FAN_REST</span>;</span>
+<span class="cl"></span>
+<span class="cl">  <span class="ty">WiFi</span>.<span class="fn">mode</span>(<span class="ct">WIFI_STA</span>);</span>
+<span class="cl">  <span class="ty">WiFi</span>.<span class="fn">begin</span>(<span class="ct">WIFI_SSID</span>, <span class="ct">WIFI_PASS</span>);</span>
+<span class="cl">  wifiStart = <span class="fn">millis</span>();</span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">printf</span>(<span class="st">"[WiFi] 正在连接 %s ...\n"</span>, <span class="ct">WIFI_SSID</span>);</span>
+<span class="cl"></span>
+<span class="cl">  server.<span class="fn">on</span>(<span class="st">"/"</span>, handleRoot);</span>
+<span class="cl">  server.<span class="fn">onNotFound</span>(handleRoot);</span>
+<span class="cl"></span>
+<span class="cl">  <span class="ty">Serial</span>.<span class="fn">println</span>(<span class="st">"初始化完成，全自动运行"</span>);</span>
+<span class="cl">}</span>
+<span class="cl"></span>
+<span class="cl"><span class="cm">// ==================== 主循环 ====================</span></span>
+<span class="cl"><span class="kw">void</span> <span class="fn">loop</span>() {</span>
+<span class="cl">  <span class="fn">handleWiFi</span>();</span>
+<span class="cl"></span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">millis</span>() - lastDht &gt;= <span class="nu">2000</span>) {</span>
+<span class="cl">    lastDht = <span class="fn">millis</span>();</span>
+<span class="cl">    <span class="fn">readDHT</span>();</span>
+<span class="cl">    <span class="fn">updateAuto</span>();</span>
+<span class="cl">  }</span>
+<span class="cl"></span>
+<span class="cl">  <span class="fn">updateFan</span>();</span>
+<span class="cl"></span>
+<span class="cl">  <span class="kw">if</span> (<span class="fn">millis</span>() - lastLog &gt;= <span class="nu">1000</span>) {</span>
+<span class="cl">    lastLog = <span class="fn">millis</span>();</span>
+<span class="cl">    <span class="fn">printStatus</span>();</span>
+<span class="cl">  }</span>
+<span class="cl">}</span>
+    </div>
+
+    <div class="note">
+      <b>编译提示：</b>ESP32 core 2.0.17 的 <span style="font-family:var(--mono);font-size:13px">analogWriteResolution()</span> 只接受一个参数，写成 <span style="font-family:var(--mono);font-size:13px">analogWriteResolution(10)</span>；
+      副机若报 <span style="font-family:var(--mono);font-size:13px">DHT.h: No such file</span>，在库管理器安装 DHT sensor library 与 Adafruit Unified Sensor 即可。
+    </div>
+  </section>
+
+  <section id="s8">
+    <div class="sec-head">
+      <span class="sec-no">八</span>
+      <h2>关键技术处理</h2>
+    </div>
+    <ul class="flist">
+      <li>
+        <span class="ft">非阻塞运行</span>
+        <p>呼吸灯、舵机扫动、传感器采样、网页响应若用 delay 串行执行，页面会卡、动作会迟滞。所有周期任务都改成基于 millis() 的时间片判断，主循环快速返回。</p>
+      </li>
+      <li>
+        <span class="ft">阈值滞回</span>
+        <p>光照 1000/1300 与 3000/2700、温度 28/26 与 18/20，都是双阈值。单一阈值时参数在临界点小幅波动会让舵机反复启停，既吵又容易堵转发热。</p>
+      </li>
+      <li>
+        <span class="ft">执行器平滑驱动</span>
+        <p>舵机按固定步长与固定间隔逼近目标，不直接跳角度。降低了瞬时电流峰值，供电更稳，动作看起来也更自然。</p>
+      </li>
+      <li>
+        <span class="ft">网络异常降级</span>
+        <p>WiFi 连接带 20 秒超时，超时后转入离线自动运行并定期重试；运行中掉线会自动重连。没有网络时装置仍是一台能动作的实物，而不是一块停住的板子。</p>
+      </li>
+    </ul>
+  </section>
+
+  </div>
+
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>“从代码到实物：造你所想” 课程个人日志 · 李俊鹏 · 2023112523</p>
+      <p><a href="index.html">返回日志目录</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08 · PCB 设计 · 林昊旻的 HTMLLog</title>
+  <meta name="description" content="从原理图到 Gerber：布局、布线、DRC、打样参数，以及第一次上电的排查顺序。">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#article">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="林昊旻的 HTMLLog 首页">
+      <span class="brand-mark">林</span>
+      <span class="brand-text"><strong>林昊旻</strong><small>HTMLLog · JD2026</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a class="nav-link" href="index.html">首页</a>
+      <a class="nav-link" href="07-midterm.html">中期项目</a>
+      <a class="nav-link" href="10-final.html">期末项目</a>
+      <a class="nav-link nav-ext" href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <section class="article-hero">
+    <span class="ghost-num" aria-hidden="true">08</span>
+    <div class="wrap">
+      <p class="kicker"><span class="dot"></span> LOG 08 / 10 · 第 12 周</p>
+      <h1>PCB 设计</h1>
+      <p class="lead">第一次把原理图变成一块自己的板子。DRC 过了不等于能焊，能焊也不等于能用——中间还有打样和上电两步。</p>
+      <div class="article-meta">
+        <span class="chip">2026-11-18 · 12-13 更新</span>
+        <span class="sep">/</span>
+        <span class="chip">约 10 分钟</span>
+        <span class="sep">/</span>
+        <span class="status run">练习完成</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page-layout">
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <nav aria-label="本页目录">
+        <a href="#why">为什么要画 PCB</a>
+        <a href="#flow">设计流程</a>
+        <a href="#schematic">原理图</a>
+        <a href="#layout">布局</a>
+        <a href="#route">布线规则</a>
+        <a href="#stack">叠层与打样</a>
+        <a href="#bringup">上电顺序</a>
+        <a href="#pitfalls">踩坑记录</a>
+        <a href="#result">成果</a>
+        <a href="#reflect">复盘</a>
+      </nav>
+      <p class="toc-back"><a href="index.html">← 返回目录</a></p>
+    </aside>
+
+    <article class="article-main prose" id="article">
+
+      <h2 id="why">为什么要画 PCB</h2>
+      <p>
+        中期的桌面伴侣是杜邦线接出来的：能显示，但线一多就乱，挪一下桌子屏幕就花。有一次调 DHT11，
+        查了十分钟才发现是一根杜邦线松了。
+      </p>
+      <p>
+        PCB 解决的就是这类问题：<strong>把“连接”从手工变成结构</strong>。线不再是飞在空中的，
+        而是铜箔长在板子里；接口有固定的位置和丝印；整机也更薄、更耐震。
+      </p>
+      <p>
+        这块板是一次 PCB 练习：以中期的桌面伴侣主控为对象，把 ESP32-S2 Mini、ST7789 显示接口、
+        DHT11 / PIR、两路舵机和锂电充电画到一块 50 × 60 mm 的板上。它不是期末项目的最终版，
+        只是用来走一遍原理图到 Gerber 的流程。
+      </p>
+
+      <h2 id="flow">设计流程</h2>
+      <ol class="steps">
+        <li>
+          <b>画原理图</b>
+          <p>先确定每个模块怎么连，电源怎么走。原理图没理清，布局一定乱。</p>
+        </li>
+        <li>
+          <b>绑定封装</b>
+          <p>每个器件都要有对应的 footprint。封装错了，板子回来就装不上，这是最贵的错误。</p>
+        </li>
+        <li>
+          <b>布局</b>
+          <p>先放连接器和安装孔，再放主控、电源、驱动等大件，最后放阻容。</p>
+        </li>
+        <li>
+          <b>布线</b>
+          <p>先电源、后信号；先关键信号（USB、SPI、舵机），后普通 IO。</p>
+        </li>
+        <li>
+          <b>铺铜与 DRC</b>
+          <p>铺地、加过孔、跑 DRC。DRC 报错必须逐条确认，不能批量忽略。</p>
+        </li>
+        <li>
+          <b>导出 Gerber 与 BOM</b>
+          <p>检查层是否正确、板框是否闭合、钻孔文件是否包含，再打包给板厂。</p>
+        </li>
+      </ol>
+
+      <h2 id="schematic">原理图</h2>
+      <p>
+        原理图按功能分成五块：电源与充电、主控、显示接口、传感器接口、舵机接口。
+        每块单独画，再用网络标签连起来，比一根根拉线清楚得多。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col style="width:17%">
+            <col style="width:40%">
+            <col style="width:43%">
+          </colgroup>
+          <thead>
+            <tr><th>功能块</th><th>主要器件</th><th>关键连接</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>电源 / 充电</td><td>USB-C、充放电升压板、锂电保护、电解电容</td><td>3.7 V → 5 V；USB 与电池防倒灌</td></tr>
+            <tr><td>主控</td><td>ESP32-S2 Mini、复位 / BOOT 按键</td><td>3.3 V、EN 上拉、USB D+/D−</td></tr>
+            <tr><td>显示</td><td>ST7789 8 pin 排线座、背光控制</td><td>SPI 四线 + DC / RES / BLK</td></tr>
+            <tr><td>传感器</td><td>DHT11、PIR 接口</td><td>3.3 V / 5 V 供电，数字输入</td></tr>
+            <tr><td>舵机</td><td>2 × 3 pin 接口、去耦电容</td><td>5 V 独立供电，PWM 信号共地</td></tr>
+            <tr><td>调试</td><td>UART 排针、I2C 排针</td><td>TX/RX/GND/3V3，方便接逻辑分析仪</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="ico">i</span>
+        <div>
+          <span class="callout-title">先查数据手册，再画符号</span>
+          <p>ESP32 的 EN 需要上拉 + 电容做复位延时；ST7789 的 BLK 背光脚别忘了；两个舵机不要从 3.3 V 取电。这类“看起来不重要”的脚，漏掉就会导致“板子完全不亮”或“一动就复位”。</p>
+        </div>
+      </div>
+
+      <h2 id="layout">布局</h2>
+      <p>
+        布局决定了布线难度的一大半。我的顺序是：<strong>连接器 → 安装孔 → 大件 → 小件</strong>。
+        先把“不能动”的东西放好，剩下的空间才是可以优化的。
+      </p>
+      <figure class="figure">
+        <div class="fig-frame">
+          <img src="assets/img/pcb-layout.svg" alt="PCB 顶层布局：左侧 USB-C 与电源，中间 ESP32-S2 模组，右侧充电与升压，上下为屏幕与传感器排针" width="800" height="420">
+        </div>
+        <figcaption>图 1 · 练习板顶层布局（自绘）：50 × 60 mm，两层板</figcaption>
+      </figure>
+      <ul>
+        <li><strong>USB-C 靠板边</strong>，插头不能和外壳干涉；外壳开孔比接口大 0.5 mm。</li>
+        <li><strong>充电 / 升压靠近电池接口</strong>，大电流路径短，减少压降和干扰。</li>
+        <li><strong>天线区域净空</strong>，模组天线下方不走线、不铺铜，离电池和金属件尽量远。</li>
+        <li><strong>去耦电容贴着电源脚</strong>，0.1 µF 最近，10 µF 稍远，过孔直接下地。</li>
+        <li><strong>安装孔周围留禁布区</strong>，螺丝头会压到走线。</li>
+        <li><strong>丝印不要压焊盘</strong>，否则焊接时会浮在锡上，难看还可能影响上锡。</li>
+      </ul>
+
+      <h2 id="route">布线规则</h2>
+      <p>
+        第一次画板最容易犯的错是“能连上就行”。实际上线宽、间距、过孔都对应着电流和工艺能力，
+        不是随便设的。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>类型</th><th>线宽</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>普通信号</td><td>0.25–0.3 mm</td><td>I2C、UART、传感器 IO</td></tr>
+            <tr><td>电源 3.3 V / 5 V</td><td>0.8 mm</td><td>主控与传感器供电</td></tr>
+            <tr><td>舵机 / 电池</td><td>1.2–1.5 mm</td><td>瞬时 1 A 以上，1 oz 铜厚下留足余量</td></tr>
+            <tr><td>间距</td><td>≥ 0.2 mm</td><td>板厂能力 0.15，设计留余量</td></tr>
+            <tr><td>过孔</td><td>0.3 / 0.6 mm</td><td>孔径 / 外径；电源过孔多打几个</td></tr>
+            <tr><td>铺铜</td><td>底层整片地</td><td>顶层也铺，但注意不要形成孤立铜岛</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        布线顺序上，我先走 USB 的 D+/D−（等长、尽量短），再走舵机的 5 V 大电流线，最后走 SPI / I2C 和普通 IO。
+        关键信号先走，避免后面被大电流线挤到角落。
+      </p>
+
+      <h2 id="stack">叠层与打样</h2>
+      <p>
+        这块板用两层就够：顶层走信号和器件，底层整片地。两层板便宜、打样快，对 50 mm 级别的板子完全够用。
+      </p>
+
+      <figure class="figure">
+        <div class="fig-frame">
+          <svg viewBox="0 0 760 260" role="img" aria-labelledby="stackTitle stackDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="stackTitle">两层板叠层</title>
+            <desc id="stackDesc">从上到下依次为顶层铜、FR4 基材、底层铜，总厚度 1.6 毫米。</desc>
+            <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif">
+              <text x="380" y="28" text-anchor="middle" font-family="'Cascadia Code',Consolas,monospace" font-size="10.5" letter-spacing="3" fill="#9a9588">2-LAYER STACKUP</text>
+
+              <rect x="150" y="58" width="360" height="12" fill="#d9a94c"/>
+              <rect x="150" y="70" width="360" height="96" fill="#0f766e" opacity="0.85"/>
+              <rect x="150" y="166" width="360" height="12" fill="#d9a94c"/>
+
+              <text x="330" y="52" text-anchor="middle" font-size="12" fill="#17191c">顶层铜 · 1 oz（信号 + 器件）</text>
+              <text x="330" y="124" text-anchor="middle" font-size="12" fill="#fdfbf5">FR4 · 1.6 mm</text>
+              <text x="330" y="196" text-anchor="middle" font-size="12" fill="#17191c">底层铜 · 1 oz（整片地）</text>
+
+              <line x1="560" y1="58" x2="560" y2="178" stroke="#9a9588" stroke-width="1"/>
+              <path d="M554 58 H566 M554 178 H566"/>
+              <text x="578" y="122" font-size="10.5" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">1.6 mm</text>
+
+              <text x="150" y="222" font-size="10.5" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">绿油 + 白色丝印</text>
+              <text x="150" y="242" font-size="10.5" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">表面处理：HASL 有铅 / 无铅</text>
+              <text x="560" y="222" font-size="10.5" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">最小线宽 / 间距：0.15 / 0.15 mm</text>
+              <text x="560" y="242" font-size="10.5" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">板框：50 × 60 mm</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>图 2 · 两层板叠层与工艺参数</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>打样参数</th><th>取值</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>层数 / 板厚</td><td>2 层 / 1.6 mm</td><td>最常规的组合，价格低</td></tr>
+            <tr><td>铜厚</td><td>1 oz</td><td>舵机峰值 1 A 以内够用</td></tr>
+            <tr><td>尺寸</td><td>50 × 60 mm</td><td>5 片起打，留一片做对比</td></tr>
+            <tr><td>阻焊 / 丝印</td><td>绿色 / 白色</td><td>对比度高，好检查</td></tr>
+            <tr><td>表面处理</td><td>HASL 有铅</td><td>手工焊接友好；无铅更环保但难焊一点</td></tr>
+            <tr><td>最小线宽 / 间距</td><td>0.15 / 0.15 mm</td><td>设计用 0.25 / 0.2，留余量</td></tr>
+            <tr><td>过孔</td><td>0.3 / 0.6 mm</td><td>不要用 0.2 的孔，板厂加价</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="bringup">上电顺序</h2>
+      <p>
+        板子回来先别急着插 USB。按下面的顺序，每一步都确认后再进行下一步，能避免“一上电就冒烟”。
+      </p>
+      <ol class="steps">
+        <li>
+          <b>目视 + 万用表短路检查</b>
+          <p>看有没有连锡、立碑、焊盘翘起；万用表测 5 V 与 GND、3.3 V 与 GND 是否短路。</p>
+        </li>
+        <li>
+          <b>只焊电源部分</b>
+          <p>先焊 USB、充电升压、电容，不焊主控和舵机接口；上电测 5 V / 3.3 V 是否正常，纹波是否可接受。</p>
+        </li>
+        <li>
+          <b>焊主控，测电流</b>
+          <p>串一个毫安表，电流应在几十 mA 量级；电流过大立刻断电，查短路。</p>
+        </li>
+        <li>
+          <b>烧录最小程序</b>
+          <p>只点灯，确认能识别串口、能下载、能运行。不要一上来就跑整机固件。</p>
+        </li>
+        <li>
+          <b>逐模块加装</b>
+          <p>屏幕 → 传感器 → 舵机，每加一个测一次，出问题能立刻定位到刚加的那部分。</p>
+        </li>
+      </ol>
+      <div class="callout warn">
+        <span class="ico">!</span>
+        <div>
+          <span class="callout-title">第一次上电用限流电源</span>
+          <p>有条件的话用带限流的实验室电源，限流设 200 mA。板子有短路时电压会被拉低，而不是把芯片烧掉。</p>
+        </div>
+      </div>
+
+      <h2 id="pitfalls">踩坑记录</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>问题</th><th>原因</th><th>处理</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>SOT-23 封装引脚顺序反了</td><td>符号按“习惯”画的，没对数据手册</td><td>逐脚对照 datasheet，改封装后重新打样</td></tr>
+            <tr><td>USB-C 与外壳干涉</td><td>接口离板边太远</td><td>接口内缩量改为 0，外壳开孔加 0.5 mm 余量</td></tr>
+            <tr><td>舵机线发热</td><td>线宽只画了 0.6 mm</td><td>改 1.2 mm，并在舵机端加 470 µF</td></tr>
+            <tr><td>屏幕排线座方向反了</td><td>封装镜像，没对实物</td><td>打印 1:1 纸样，把屏幕排线放上去比</td></tr>
+            <tr><td>DRC 一堆 warning 直接忽略</td><td>想快点出 Gerber</td><td>逐条确认；真正的间距错误会导致短路</td></tr>
+            <tr><td>地平面被走线割裂</td><td>信号线从板子中间穿过</td><td>底层补地过孔，关键信号包地</td></tr>
+            <tr><td>丝印压住焊盘</td><td>摆放位号时没开 DRC 检查</td><td>移动位号；丝印与焊盘留 0.2 mm</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        最贵的一次错误是封装。打样一次几十块、等一周，回来发现某个器件装不上，只能飞线或者重新打。
+        现在我养成了一个习惯：<strong>每个新封装都打印 1:1 纸样，把实物放上去比一下</strong>。
+      </p>
+
+      <h2 id="result">成果</h2>
+      <p>
+        练习板设计完成，Gerber 导出用于检查，尺寸 50 × 60 mm；没有打样，也没有焊首板。
+        这次练习把中期的飞线收成三组接口：屏幕排线、传感器、舵机电源。
+      </p>
+      <div class="photo-grid">
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>PCB 3D 预览</b>
+          <small>EDA 里导出，能看清丝印与接口</small>
+        </div>
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>打样实物</b>
+          <small>这次练习没有打样，留空；以后打样再补</small>
+        </div>
+      </div>
+
+      <h2 id="reflect">复盘</h2>
+      <p>
+        画 PCB 和写代码很像：语法（连线）对了不代表逻辑（布局）对。DRC 只能检查“规则”，
+        检查不了“这个电容是不是离芯片太远”“这条大电流线会不会把地切碎”。这些要靠经验和复盘。
+      </p>
+      <p>
+        下一步想把板子改成四层：电源和地各一层，信号两层。这样地更完整，舵机启动的干扰也小。
+        但那是以后的事了，先把这块练习板跑稳。
+      </p>
+
+      <nav class="page-nav" aria-label="翻页">
+        <a class="prev" href="07-midterm.html"><span class="dir">← PREV</span><span class="name">07 · 中期创客项目</span></a>
+        <a class="next" href="09-design-thinking.html"><span class="dir">NEXT →</span><span class="name">09 · 设计思维</span></a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0;">
+      <span>© <span data-year>2026</span> 林昊旻 · 集成电路科学与工程学院</span>
+      <span><a href="index.html">返回目录</a> · <a href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库 ↗</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

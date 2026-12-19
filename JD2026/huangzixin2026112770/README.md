@@ -2,7 +2,11 @@
 
 黄子歆 · 2026112770 · 大功率半导体专业 · 半导体03班
 
-期末项目拟改用 8 英寸厚纸板和清水，增加称重检测。现有 R1 图纸和低速程序保留为早期设计，尚未按新尺寸改版。
+**12 月 18 日 · 旋涂机 R2 试装**　部分孔洞堵塞，零件也没打齐。下次先试打孔槽，再按爆炸图核对数量。
+
+[试装记录](records/13.html#r2) · [彩色爆炸图](spin/r2/exploded.png) · [彩色 3D 模型](spin/r2/model.html)（下载后用浏览器打开）
+
+<img src="spin/r2/case.jpg" width="48%" alt="外壳与驱动器试装"> <img src="spin/r2/exploded.png" width="48%" alt="R2 爆炸图">
 
 [课程首页](index.html) · [课程原始模板](https://swjtufablab.github.io/codes2things-people/JDEXAMPLE/zhangshan1896110515/index.html)
 

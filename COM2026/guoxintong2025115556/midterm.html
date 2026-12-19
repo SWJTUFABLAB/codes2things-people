@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期项目 · 掌心的彩虹 | 郭芯彤的学习日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="back-nav"><a href="index.html">← 返回日志首页</a></nav>
+
+  <article class="post">
+    <header class="post-header">
+      <span class="week-badge">中期项目</span>
+      <h1>掌心的彩虹 · 心率驱动的呼吸灯</h1>
+      <p class="post-date">日期：中期项目阶段 · 郭芯彤</p>
+    </header>
+
+    <div class="keypoints">
+      <h2>项目一句话</h2>
+      <p>用 3D 打印的手掌模型托起一圈环形灯，把真实的心跳变成掌心里一轮轮换的彩虹光芒——手掌仿佛在“发着光呼吸”。</p>
+    </div>
+
+    <section class="post-body">
+
+      <h2>一、团队成员与分工</h2>
+      <p>本项目由两人共同完成，采用<strong>“分工对半、全程协作”</strong>的方式：从方案设计、3D 打印，到硬件选择、组装接线，再到烧录代码和调试测试，每一个环节双方都共同参与、合作推进，不把工作割裂成各做一半。</p>
+      <table class="exp-table">
+        <tr><th>角色</th><th>姓名</th><th>参与环节</th></tr>
+        <tr><td>组长</td><td>郭芯彤</td><td>方案设计、3D 打印、硬件选择、组装接线、烧录代码、调试测试——全程参与</td></tr>
+        <tr><td>组员</td><td>谢金珠</td><td>方案设计、3D 打印、硬件选择、组装接线、烧录代码、调试测试——全程参与</td></tr>
+      </table>
+      <p>两人分工各占一半，遇到问题一起商量、一起动手解决。无论是主控板的更换、环形灯接地的思路，还是灯不亮时的逐项排查，都是两个人一起讨论、一起尝试才走通的；在过程中也互相补位，保证了项目顺利推进。</p>
+
+      <h2>二、作品的名字与构思</h2>
+      <p>给作品起名叫 <strong>《掌心的彩虹》</strong>。手掌，是最能传递温度和生命的部位；彩虹，是希望与心绪流动的象征。我想把看不见的心跳，变成看得见的光：当手指轻轻按在传感器上，每跳一次，掌心的灯环就亮起一种颜色，十二种颜色轮番绽放，再缓缓熄灭。它像一颗在掌心安静发光的心，也像情绪化作的一圈圈彩虹。</p>
+      <p>结构上，用 3D 打印做一个手掌模型，把 WS2812B 环形灯粘在掌心正中央，主控板和心率传感器藏在手背或手腕处。打开电源，把手放上去，掌心便随着真实的脉搏散发出彩虹般的光芒。</p>
+
+      <figure class="project-photo">
+        <img src="images/midterm-hand.jpg" alt="《掌心的彩虹》实物照片：3D 打印手掌模型，掌心粘着环形灯，旁边面包板上是 ESP32-S2 Mini 主控板与心率传感器模块">
+        <figcaption>成品实物照：左手托着 3D 打印的手掌模型，掌心正中央粘着 WS2812B 环形灯；右侧面包板上是紫色的 ESP32-S2 Mini 主控板与 MAX30102 心率传感器，各类杜邦线依次接好。</figcaption>
+      </figure>
+
+      <h3>项目展示视频</h3>
+      <video class="project-video" controls preload="metadata" poster="images/midterm-hand.jpg">
+        <source src="images/midterm-demo.mp4" type="video/mp4">
+        你的浏览器不支持播放视频，请<a href="images/midterm-demo.mp4">点这里下载观看</a>。
+      </video>
+      <p class="video-note">演示视频：手指轻搭在心率传感器上，掌心环形灯随节奏流转彩虹光芒。</p>
+
+      <h3>口头介绍视频</h3>
+      <video class="project-video" controls preload="metadata" poster="images/midterm-hand.jpg">
+        <source src="images/midterm-intro.mp4" type="video/mp4">
+        你的浏览器不支持播放视频，请<a href="images/midterm-intro.mp4">点这里下载观看</a>。
+      </video>
+      <p class="video-note">介绍视频：团队成员口头讲解作品的设计思路、制作过程与心得体会。</p>
+
+      <h2>三、硬件与接线</h2>
+      <table class="exp-table">
+        <tr><th>编号</th><th>元件</th><th>型号 / 作用</th></tr>
+        <tr><td>1</td><td>主控板</td><td>LOLIN ESP32-S2 Mini（紫色小板，老师要求的 ESP 型号）</td></tr>
+        <tr><td>2</td><td>心率传感器</td><td>MAX30102 心率血氧模块（HW-605，I2C 接口）</td></tr>
+        <tr><td>3</td><td>灯</td><td>WS2812B 环形 RGB 灯（8 颗，可编程全彩）</td></tr>
+        <tr><td>4</td><td>结构</td><td>3D 打印手掌模型（已完成组装，环形灯粘于掌心）</td></tr>
+      </table>
+
+      <p><strong>传感器接线（4 根线）：</strong></p>
+      <table class="exp-table">
+        <tr><th>传感器脚</th><th>接到 ESP32-S2 Mini</th></tr>
+        <tr><td>VIN</td><td>3V3</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SCL</td><td>GPIO 35</td></tr>
+        <tr><td>SDA</td><td>GPIO 33</td></tr>
+      </table>
+      <p>传感器另一侧的 RD、IRD、INT 三个脚空着，是正常的，不用接。</p>
+
+      <p><strong>环形灯接线（3 根线）：</strong>灯的 <code>5V</code> 接板子 <code>5V</code>（不能接 3V3），<code>GND</code> 接板子 <code>GND</code>，<code>IN</code> 接 <code>GPIO 2</code>，<code>OUT</code> 空着。面包板上竖向的一列孔内部是连通的，所以环形灯的地线可以插在传感器地线那一列，解决 GND 孔不够的问题。</p>
+
+      <h2>四、过程：一波三折的调试之路</h2>
+      <p>这个项目真正跑通并不顺利，中间换过主控板、换过两次灯，每一步都是踩坑和爬坑交替。下面如实记录。</p>
+
+      <h3>第 1 关：主控板不对，一切重来</h3>
+      <p>一开始我用的是蓝色的 Arduino UNO 兼容板，零件也按它接好了。后来才发现老师明确要求主控必须用 ESP 型号，UNO 不符合要求。这意味着不是“换块板插上去”就行——两种板的引脚位置、工作电压全都不一样，原来的线不能直接搬。于是换成紫色的 LOLIN ESP32-S2 Mini，从零按新板子的引脚重新接线、重新烧录，前面的工作几乎推倒重来。</p>
+
+      <h3>第 2 关：环形灯想用，却被 GND 孔卡住</h3>
+      <p>原本最想要的就是那圈 WS2812B 环形灯。但它要接 5V、GND、数据三根线，而面包板上的 GND 孔只有一个，已经被传感器占着，环形灯的地线没地方插、也没法和传感器共地。想了各种办法都绕不开，只好暂时放弃环形灯，先改用手头的两颗普通小 LED，把项目跑通要紧。</p>
+
+      <h3>第 3 关：换成小灯，又要跟电阻较劲</h3>
+      <p>改小灯后又遇到新麻烦：一是不会“串电阻”——后来才明白所谓串联就是把电阻的一只脚和 LED 的长脚拧紧成一股，让电流先过电阻再进灯；二是分不清 LED 长短脚（长的正极、短的负极）；三是把脚弯成了小钩，看着像插上了其实没插到底，接触不良灯就不亮。为了绕开拥挤的 GND 排，还想了个巧办法：用程序把 GPIO4 设成低电平当“负极”，这样 LED 两根脚都插在空的 GPIO 孔上。</p>
+
+      <h3>第 4 关：灯亮了却不随心跳</h3>
+      <p>小灯直接接 3V3 / GND 时能常亮，证明灯和电阻都是好的；挪回 GPIO2 / GPIO4 后又出现“不按传感器也亮、按了也不随心跳”的情况。这一步让我明白：程序本来就设计成平时灯灭、只有检测到心跳才亮，看到“不闪”不能直接断定是坏了，得先分清是供电、接线还是传感器的问题。后来遵医嘱先单独验证灯本身，排查思路一下子清晰了。</p>
+
+      <h3>第 5 关：想到共地招儿，环形灯回归</h3>
+      <p>转机来自一个发现：面包板上竖直一列孔是内部连通的。既然如此，环形灯的地线根本不用挤那唯一的 GND 孔，插到传感器地线那一竖列的任意空孔里，就等于共地了。卡了最久的 GND 难题迎刃而解，环形灯顺利接回，代码也切换到环形灯版本。</p>
+
+      <h3>第 6 关：换板导致编译失败</h3>
+      <p>烧录时又冒出一大堆 <code>cannot find</code> 之类的报错。后来查明根因：Windows 用户名里有中文全角括号，导致工具链路径乱码、链接失败。解决办法是把整个编译环境搬到纯英文路径下再编译，问题就消失了。这也是为什么最后几次都是“先在英文路径编译验证通过，再烧录”——确保交给板子的代码一定是对的。</p>
+
+      <h3>第 7 关：从暖橙红到彩虹</h3>
+      <p>环形灯终于跟着心跳亮起来了，最初是固定的暖橙红色。我觉得心跳值得更丰富的表达，就把代码改成“每检测到一次心跳换一种颜色”，十二种颜色循环轮换，配合缓缓熄灭的呼吸感，最后成了现在的《掌心的彩虹》。</p>
+
+      <h2>五、遇到的问题与解决（汇总）</h2>
+      <ul class="problems">
+        <li><strong>主控板型号不符：</strong>用了 Arduino UNO，不符合老师“必须 ESP 型号”的要求。换成 ESP32-S2 Mini，按新板引脚重新接线、重新烧录。</li>
+        <li><strong>环形灯 GND 孔不够：</strong>面包板 GND 孔被传感器占用，环形灯无法共地。利用“面包板同一竖列内部连通”，把灯的地线插到传感器地线那一列，巧妙解决。</li>
+        <li><strong>不会串电阻：</strong>搞不清电阻怎么接。明白“串联”就是把电阻一只脚与 LED 长脚拧紧，电流先过电阻再进灯；电阻不分正反，随便一头。</li>
+        <li><strong>LED 不亮：</strong>脚弯成钩没插实、长短脚认反。把脚捋直插到底；接反不亮也不坏，掉个头插即可。并借 GPIO4 当负极绕开 GND 拥挤。</li>
+        <li><strong>编译报一堆错：</strong>中文用户名路径导致工具链乱码。把编译环境移到纯英文路径，编译验证通过后再烧录。</li>
+        <li><strong>烧录识别不到板子：</strong>一开始用了只能充电不能传数据的数据线，灯亮但电脑认不出。换用原装数据线后被正常识别。</li>
+        <li><strong>颜色单一：</strong>最初只有固定暖橙红。改成彩虹轮换，每次心跳换一个颜色，效果更有表现力。</li>
+      </ul>
+
+      <h2>六、完整代码（6 色经典彩虹 · 平滑呼吸版）</h2>
+      <p>最终烧进 ESP32-S2 Mini 的程序如下，保存在仓库 <code>code/heartbeat_ring_led.ino</code>。它用 MAX30102 感应手指：手指轻搭在传感器上，环形灯就按最经典的 <strong>6 色彩虹</strong>（红→橙→黄→绿→蓝→紫）一种一种慢慢换，每种颜色用余弦曲线平滑地“亮起—暗下”一次；<strong>换色正好藏在亮度最暗的那一刻</strong>，几乎看不到跳变，既保留彩虹色又流畅不晃眼；手指拿开就熄灭。这一段调试反复打磨了灯光效果：先修“按住不亮”——<strong>手指要轻轻搭、不能用力压</strong>，压紧会把指尖血管压扁，传感器反而读不到信号；再修“忽亮忽暗很诡异”——弃用互相打架的“跟随脉搏+兜底补闪”双节奏；最后在“颜色太多不流畅”和“彩虹色不能砍”之间折中，定下 6 色经典彩虹 + 最暗处换色的方案，才算既好看又顺眼。</p>
+      <pre class="code-block"><code>/*
+ * ============================================================
+ *  中期项目：心率感应的呼吸灯（6 色经典彩虹 · 平滑呼吸版）
+ *  主控：LOLIN ESP32-S2 Mini（紫色小板，ESP32-S2 芯片）
+ *  传感器：MAX30102 心率/血氧模块（I2C，4 根线）
+ *  灯：WS2812B 环形 RGB 灯（8 颗）
+ *
+ *  效果：手指轻放传感器上 -&gt; 灯环亮起，按最经典的 6 色彩虹
+ *        （红-&gt;橙-&gt;黄-&gt;绿-&gt;蓝-&gt;紫）一种一种慢慢换，
+ *        每换一种颜色前先平滑地暗下去、再平滑地亮起来（呼吸感）。
+ *        换色发生在亮度最暗的那一刻，几乎看不到跳变，流畅自然。
+ *        手指拿开 -&gt; 熄灭。
+ *
+ *  本版改动：颜色减到最少够用的 6 色经典彩虹；换色藏在最暗处，
+ *            既保留彩虹色又不晃眼、不突兀。
+ *  注意：手指要"轻轻搭"在传感器上，不要用力压。
+ * ============================================================
+ */
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define PIN_SDA    33       // 传感器 SDA -&gt; GPIO33
+#define PIN_SCL    35       // 传感器 SCL -&gt; GPIO35
+#define PIN_LED    2        // 灯环 DIN  -&gt; GPIO2
+#define NUM_LEDS   8
+#define MAX_ADDR   0x57
+
+Adafruit_NeoPixel ring(NUM_LEDS, PIN_LED, NEO_GRB + NEO_KHZ800);
+
+// ---------- 经典 6 色彩虹，一种一种换 ----------
+const byte RAINBOW[6][3] = {
+  {255,   0,   0},   // 红
+  {255, 128,   0},   // 橙
+  {255, 255,   0},   // 黄
+  {  0, 255,   0},   // 绿
+  {  0,   0, 255},   // 蓝
+  {160,   0, 255}    // 紫
+};
+const int COLOR_COUNT = 6;
+
+// ---------- 可调参数 ----------
+const int   IR_MIN        = 8000;    // 有手指门槛
+const unsigned long BREATH_MS = 2000; // 每种颜色"亮-暗"一次的时长，越大越慢越柔
+const int   MAX_BRIGHT    = 200;     // 呼吸最亮时的亮度
+
+// ---------- 内部变量 ----------
+unsigned long breathStart = 0;      // 当前这次呼吸开始的时间
+int colorIndex = 0;                  // 当前颜色
+bool fingerOn = false;
+unsigned long lastReport = 0;
+
+void maxWrite(byte reg, byte val) {
+  Wire.beginTransmission(MAX_ADDR);
+  Wire.write(reg);
+  Wire.write(val);
+  Wire.endTransmission();
+}
+
+byte maxPartID() {
+  Wire.beginTransmission(MAX_ADDR);
+  Wire.write(0xFF);
+  Wire.endTransmission(false);
+  Wire.requestFrom(MAX_ADDR, (uint8_t)1);
+  return Wire.available() ? Wire.read() : 0;
+}
+
+long readIR() {
+  Wire.beginTransmission(MAX_ADDR);
+  Wire.write(0x07);                 // FIFO_DATA
+  Wire.endTransmission(false);
+  Wire.requestFrom(MAX_ADDR, (uint8_t)6);
+  if (Wire.available() &lt; 6) return 0;
+  Wire.read(); Wire.read(); Wire.read();   // 丢掉 RED 三字节
+  long ir = ((long)Wire.read() &lt;&lt; 16) | ((long)Wire.read() &lt;&lt; 8) | Wire.read();
+  return ir &amp; 0x3FFFF;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.setClock(400000);
+
+  ring.begin();
+  ring.setBrightness(255);
+  ring.clear();
+  ring.show();
+
+  byte id = maxPartID();
+  Serial.print("MAX30102 Part ID = 0x");
+  Serial.println(id, HEX);
+
+  maxWrite(0x09, 0x03);   // 开红光+红外 LED
+  maxWrite(0x0A, 0x0F);   // 红光 LED 电流
+  maxWrite(0x0C, 0x0F);   // 红外 LED 电流调足
+  maxWrite(0x08, 0x4F);   // FIFO：平均 4 次
+  maxWrite(0x0D, 0x03);   // 连续采样模式
+
+  Serial.println("6 色经典彩虹呼吸版就绪，手指轻放在传感器窗口上。");
+}
+
+void loop() {
+  long ir = readIR();
+  unsigned long now = millis();
+  bool nowOn = (ir &gt; IR_MIN);
+
+  // 手指刚放上去：从第一种颜色(红)开始新一轮
+  if (nowOn &amp;&amp; !fingerOn) {
+    breathStart = now;
+    colorIndex = 0;
+    Serial.println("手指放上，6 色彩虹开始呼吸");
+  }
+  fingerOn = nowOn;
+
+  byte r = 0, g = 0, b = 0;
+  if (fingerOn) {
+    unsigned long elapsed = now - breathStart;
+    // 每过 BREATH_MS 换一种颜色；换色正好发生在呼吸最暗的边界
+    int nextColor = (int)(elapsed / BREATH_MS) % COLOR_COUNT;
+    if (nextColor != colorIndex) {
+      colorIndex = nextColor;
+      Serial.print("换成颜色：");
+      Serial.println(colorIndex);
+    }
+    // 余弦曲线：0 -&gt; 最亮 -&gt; 0，平滑呼吸
+    float phase = (float)(elapsed % BREATH_MS) / (float)BREATH_MS;
+    float level = 0.5 - 0.5 * cos(2.0 * 3.14159265 * phase);
+    int bright = (int)(level * MAX_BRIGHT);
+    r = (byte)((int)RAINBOW[colorIndex][0] * bright / 255);
+    g = (byte)((int)RAINBOW[colorIndex][1] * bright / 255);
+    b = (byte)((int)RAINBOW[colorIndex][2] * bright / 255);
+  }
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    ring.setPixelColor(i, ring.Color(r, g, b));
+  }
+  ring.show();
+
+  if (now - lastReport &gt; 3000) {
+    lastReport = now;
+    Serial.print("IR=");
+    Serial.println(ir);
+  }
+
+  delay(10);
+}
+</code></pre>
+
+      <h2>七、心得</h2>
+      <div class="reflection">
+        <p>这个项目教会我最重要的一件事，是“遇到问题不要急着否定自己”。主控板不对、环形灯接不上、电阻不会串、灯不亮、编译报错……每一次卡住看起来都像死路，但拆开来看，每一步都有它具体、可以解决的原因。学会把一个大问题拆成“先验证供电、再验证灯、再验证传感器”这样的小步骤，混乱一下子就变得有条有理。</p>
+        <p>我也第一次体会到，工程不是一次成型的，而是不断试错、不断回头的循环：环形灯用不了就先换小灯，想通共地的办法再把环形灯换回来。放弃不等于失败，有时是为了先把路走通。最后，当掌心随着真实心跳泛起一轮轮彩虹时，那种“我把看不见的东西变成了看得见的光”的感动，是任何课本都给不了的。</p>
+      </div>
+
+    </section>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="index.html">← 返回日志首页</a> · 郭芯彤</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中期创客项目：ESP32-S2 双轴智能云台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+      color: #1f2937;
+      background: #f9fafb;
+      padding: 20px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .crumbs { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+    h1 {
+      font-size: 22px;
+      color: #111827;
+      margin: 0 0 10px;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 8px;
+    }
+    .meta { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+    .meta + p { margin-top: 14px; }
+    h2 { font-size: 17px; color: #1f2937; margin: 26px 0 10px; }
+    p { font-size: 14px; color: #374151; margin: 8px 0; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { font-size: 14px; color: #374151; margin: 5px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
+    th { background: #f3f4f6; color: #111827; }
+    code {
+      font-family: Consolas, Menlo, monospace;
+      background: #f3f4f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .timeline { border-left: 2px solid #e5e7eb; margin: 12px 0 12px 10px; padding-left: 16px; }
+    .node { margin-bottom: 16px; }
+    .node-title { font-weight: bold; font-size: 14px; color: #2563eb; }
+    .node-desc { font-size: 13px; color: #4b5563; margin-top: 2px; }
+    .highlight {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin: 12px 0;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="crumbs"><a href="../pan_tilt_esp32s2/log.html">原始开发日志</a></div>
+
+    <h1>基于 ESP32-S2 的双轴智能云台控制系统</h1>
+    <div class="meta">主控：LOLIN S2 mini (ESP32-S2) &nbsp;|&nbsp; 执行机构：SG90 双舵机 &nbsp;|&nbsp; 控制方式：Wi-Fi AP 网页直连</div>
+    <div class="meta">中期创客项目</div>
+    <p>结合 3D 打印结构件与嵌入式控制，制作了一台可通过手机浏览器直接无线操控的双轴云台，支持水平 0°~180°、垂直 30°~150° 平滑转动及快捷复位。</p>
+
+    <h2>一、硬件清单与接线</h2>
+    <table>
+      <tr>
+        <th>部件</th>
+        <th>信号引脚</th>
+        <th>供电</th>
+        <th>作用说明</th>
+      </tr>
+      <tr>
+        <td>LOLIN S2 mini (ESP32-S2)</td>
+        <td>—</td>
+        <td>5V (Type-C)</td>
+        <td>开启 Wi-Fi 热点、运行 Web 服务并输出 PWM</td>
+      </tr>
+      <tr>
+        <td>水平舵机 (Pan)</td>
+        <td>GPIO 18</td>
+        <td>VBUS (5V)</td>
+        <td>控制 0° ~ 180° 水平旋转</td>
+      </tr>
+      <tr>
+        <td>垂直舵机 (Tilt)</td>
+        <td>GPIO 16</td>
+        <td>VBUS (5V)</td>
+        <td>控制 30° ~ 150° 垂直俯仰</td>
+      </tr>
+      <tr>
+        <td>云台结构件</td>
+        <td>—</td>
+        <td>PLA 3D 打印</td>
+        <td>底座、转接支架、上层托盘</td>
+      </tr>
+    </table>
+
+    <h2>二、制作过程</h2>
+    <div class="timeline">
+      <div class="node">
+        <div class="node-title">第 1 阶段：开发环境搭建与引脚验证</div>
+        <div class="node-desc">配置 Arduino IDE 的 ESP32-S2 环境，完成板载 LED 与基础 PWM 信号测试。</div>
+      </div>
+      <div class="node">
+        <div class="node-title">第 2 阶段：3D 打印结构加工</div>
+        <div class="node-desc">打印底座、连杆与托盘，检查舵机安装孔位与装配公差。</div>
+      </div>
+      <div class="node">
+        <div class="node-title">第 3 阶段：舵机 90° 归中与组装</div>
+        <div class="node-desc">先烧录 90° 归中程序确定中位，再锁紧摇臂与螺丝，防止转动时发生机械卡死。</div>
+      </div>
+      <div class="node">
+        <div class="node-title">第 4 阶段：Wi-Fi 网页控制台与平滑算法</div>
+        <div class="node-desc">搭建 ESP32 AP 热点网页（<code>http://192.168.4.1</code>），加入前端请求节流与后端非阻塞平滑步进（25ms/度）。</div>
+      </div>
+    </div>
+
+    <h2>三、遇到的问题与解决</h2>
+    <div class="highlight">
+      <strong>1. 舵机启动时板子重启：</strong>SG90 峰值电流较大，接 3.3V 引脚会拉低电压导致复位。改接到 <code>VBUS (5V)</code> 供电后稳定运行。<br>
+      <strong>2. 舵机急停抖动与高频请求卡顿：</strong>通过 <code>millis()</code> 非阻塞时间轮询实现 25ms/度 的平滑步进，到位后停止重复写入；前端滑块增加 50ms 节流与松手同步。<br>
+      <strong>3. 垂直轴限位保护：</strong>前后端同步限制 Tilt 角度在 <code>30° ~ 150°</code>，避免撞击底座。<br>
+      <strong>4. 三根杜邦线连接：</strong>为避免面包板接点松动、占空间，将三根杜邦线直接汇接焊接并做绝缘处理（<a href="7.html#wiring">实拍记录</a>）。<br>
+      <strong>5. 底座跟随移动：</strong>舵机扭力会带动偏轻的 3D 打印底座滑移；先用热熔胶固定，但高温烫坏了 PLA 件，改用双面胶仍不稳，最终把底板再粘到更大的底板上，增大接触面积与配重后基本稳定（<a href="7.html#mount">三次固定实拍</a>）。
+    </div>
+
+    <h2>四、代码与原始日志</h2>
+    <ul>
+      <li>完整控制源码：<a href="../pan_tilt_esp32s2/pan_tilt_esp32s2.ino">pan_tilt_esp32s2/pan_tilt_esp32s2.ino</a></li>
+      <li>早期单页日志：<a href="../pan_tilt_esp32s2/log.html">pan_tilt_esp32s2/log.html</a></li>
+    </ul>
+  </div>
+</body>
+</html>

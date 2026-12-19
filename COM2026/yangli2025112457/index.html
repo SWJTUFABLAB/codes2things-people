@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杨丽 · 从代码到实物：造你所想</title>
+<meta name="description" content="“从代码到实物：造你所想”课程个人日志（HTMLLog）：3D设计、3D打印、电子焊接、嵌入式计算、PCB设计、激光切割、设计思维与创客项目记录。">
+<meta name="author" content="杨丽">
+<!--
+  编辑说明（可直接删除这段注释）
+  1. 第 0 节个人信息已填入（杨丽 / 2025112457 / 计算机科学与技术）。
+  2. 第 7 节中期项目已经换成“让蜘蛛侠旋转起来——基于舵机的动态展示装置”，照片在 assets/spiderman-3dprint.jpg。
+  3. 第 11 节按课程要求保留 Project Profile 与 Design Log 结构，项目确定后再填写。
+  4. 已放入五张本地照片：assets/3d-design.png（3D设计）、assets/3d-print.jpg（3D打印）、
+     assets/soldering.jpg（电子焊接）、assets/pcb-design.jpg（PCB设计）、
+     assets/spiderman-3dprint.jpg（中期项目）。
+  5. 页面结构/样式/脚本都在本文件内，图片放在 assets/ 本地文件夹，无网络依赖，双击即可离线打开。
+-->
+<style>
+/* ============================================================
+   基础与设计变量
+   ============================================================ */
+:root{
+  --paper:#f4efe4;
+  --paper-2:#ebe3d2;
+  --card:#fffdf8;
+  --ink:#14273b;
+  --ink-2:#263c53;
+  --muted:#647489;
+  --line:rgba(20,39,59,.13);
+  --blue:#1f6b9a;
+  --blue-soft:rgba(31,107,154,.10);
+  --orange:#df7c35;
+  --orange-soft:rgba(223,124,53,.12);
+  --green:#3f8266;
+  --green-soft:rgba(63,130,102,.12);
+  --shadow:0 22px 60px rgba(20,39,59,.09);
+  --shadow-sm:0 8px 24px rgba(20,39,59,.06);
+  --radius:20px;
+  --sans:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--ink);
+  line-height:1.75;
+  background:
+    radial-gradient(1100px 600px at 88% -8%, rgba(223,124,53,.11), transparent 62%),
+    radial-gradient(900px 540px at -8% 28%, rgba(31,107,154,.09), transparent 60%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:#f4d2ad;color:var(--ink)}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font-family:inherit}
+h1,h2,h3,h4{color:var(--ink);line-height:1.3}
+p{margin:.55em 0}
+.skip-link{
+  position:fixed;left:16px;top:-80px;z-index:100;
+  background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px;
+  text-decoration:none;font-size:.85rem;transition:top .2s;
+}
+.skip-link:focus{top:12px}
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:1.18em;height:1.18em;flex:none;vertical-align:-.18em}
+.muted{color:var(--muted)}
+.small{font-size:.82rem;color:var(--muted);line-height:1.7}
+
+/* ============================================================
+   顶部导航
+   ============================================================ */
+.site-header{
+  position:sticky;top:0;z-index:60;
+  background:rgba(244,239,228,.86);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  position:relative;
+  max-width:1240px;margin:0 auto;padding:11px 24px;
+  display:flex;align-items:center;gap:22px;
+}
+.brand{
+  display:flex;align-items:baseline;gap:9px;flex:none;
+  text-decoration:none;letter-spacing:-.01em;
+}
+.brand-mark{
+  font-family:var(--mono);font-weight:800;font-size:1rem;
+  letter-spacing:.02em;color:var(--ink);
+}
+.brand-mark::before{content:"●";color:var(--orange);margin-right:6px;font-size:.72em;vertical-align:.12em}
+.brand-sub{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.top-nav{
+  margin-left:auto;display:flex;align-items:center;gap:2px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.top-nav::-webkit-scrollbar{display:none}
+.top-nav a{
+  text-decoration:none;font-size:.77rem;color:var(--muted);
+  padding:7px 8px;border-radius:999px;white-space:nowrap;
+  transition:background .18s,color .18s;
+}
+.top-nav a:hover{background:rgba(20,39,59,.07);color:var(--ink)}
+.top-nav a.active{background:var(--ink);color:#fff}
+.menu-toggle{
+  display:none;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:700;
+  cursor:pointer;
+}
+.progress{height:2px;background:rgba(20,39,59,.06)}
+#progressBar{
+  display:block;height:2px;width:0;
+  background:linear-gradient(90deg,var(--orange),var(--blue));
+  transition:width .1s linear;
+}
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  max-width:1240px;margin:0 auto;padding:70px 24px 46px;
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  gap:26px;align-items:center;
+}
+.hero::before{
+  content:"";position:absolute;z-index:-1;inset:8px -60px 0;
+  background-image:
+    linear-gradient(rgba(20,39,59,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(20,39,59,.055) 1px,transparent 1px);
+  background-size:36px 36px;
+  -webkit-mask-image:radial-gradient(ellipse at 72% 32%,#000 0%,transparent 74%);
+  mask-image:radial-gradient(ellipse at 72% 32%,#000 0%,transparent 74%);
+  pointer-events:none;
+}
+.eyebrow{
+  margin:0;font-family:var(--mono);font-size:.72rem;font-weight:700;
+  letter-spacing:.18em;color:var(--orange);
+}
+.hero h1{
+  margin:14px 0 18px;
+  font-size:clamp(2.65rem,5.6vw,4.9rem);
+  line-height:1.06;letter-spacing:-.045em;font-weight:850;
+}
+.hero h1 span,.hero h1 em{display:block}
+.hero h1 em{
+  font-style:normal;color:var(--orange);
+  display:inline-block;
+  background:linear-gradient(transparent 72%,rgba(223,124,53,.2) 72%);
+}
+.hero-byline{
+  margin:0 0 12px;color:var(--ink-2);
+  font-size:.9rem;font-weight:700;letter-spacing:.03em;
+}
+.hero-byline span{color:var(--orange);margin:0 6px;font-weight:400}
+.hero-lead{
+  max-width:35em;margin:0;color:var(--muted);
+  font-size:1.02rem;line-height:1.85;
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 22px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 18px;border-radius:999px;text-decoration:none;
+  font-size:.88rem;font-weight:700;transition:transform .18s,box-shadow .18s,background .18s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--ink);color:#fff;box-shadow:0 12px 26px rgba(20,39,59,.22)}
+.btn.primary:hover{box-shadow:0 16px 32px rgba(20,39,59,.28)}
+.btn.ghost{background:rgba(255,253,248,.62);border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{background:var(--card)}
+.btn .icon{width:1em;height:1em}
+.hero-stats{
+  display:flex;flex-wrap:wrap;gap:26px;padding-top:18px;
+  border-top:1px solid var(--line);max-width:520px;
+}
+.hero-stats div{display:flex;flex-direction:column;line-height:1.25}
+.hero-stats strong{font-family:var(--mono);font-size:1.5rem;font-weight:800;color:var(--ink)}
+.hero-stats span{font-size:.74rem;color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.hero-visual{display:flex;justify-content:center;align-items:center}
+.hero-art{width:100%;max-width:560px;height:auto;filter:drop-shadow(0 26px 36px rgba(20,39,59,.18))}
+
+/* ============================================================
+   目录
+   ============================================================ */
+.directory{max-width:1240px;margin:0 auto;padding:30px 24px 18px;scroll-margin-top:90px}
+.directory-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.directory-head h2{margin:0;font-size:1.55rem;letter-spacing:-.02em}
+.directory-head p{margin:0;color:var(--muted);font-size:.84rem;max-width:32em;text-align:right}
+.index-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.index-card{
+  position:relative;display:flex;flex-direction:column;gap:2px;
+  padding:18px 18px 16px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;text-decoration:none;
+  transition:transform .2s,box-shadow .2s,border-color .2s;overflow:hidden;
+}
+.index-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm);border-color:rgba(31,107,154,.34)}
+.index-num{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.index-card .icon{width:27px;height:27px;color:var(--blue);margin:7px 0 5px}
+.index-card:nth-child(3n+1) .icon{color:var(--orange)}
+.index-card:nth-child(3n+2) .icon{color:var(--green)}
+.index-title{font-weight:800;font-size:1rem}
+.index-desc{font-size:.79rem;color:var(--muted);line-height:1.55}
+.index-arrow{position:absolute;right:16px;top:16px;font-size:1rem;color:var(--muted);opacity:.45;transition:transform .2s,opacity .2s}
+.index-card:hover .index-arrow{transform:translate(3px,-3px);opacity:1}
+
+/* ============================================================
+   章节通用
+   ============================================================ */
+.chapter{
+  max-width:1180px;margin:0 auto;padding:68px 24px 6px;
+  scroll-margin-top:92px;
+}
+.chapter-head{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;
+  margin-bottom:24px;
+}
+.chapter-no{
+  font-family:var(--mono);font-weight:800;font-size:3.35rem;line-height:1;
+  letter-spacing:-.07em;color:rgba(20,39,59,.13);user-select:none;
+}
+.chapter-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.chapter-kicker{
+  width:100%;margin:0 0 2px;font-family:var(--mono);
+  font-size:.68rem;font-weight:700;letter-spacing:.16em;color:var(--orange);
+}
+.chapter h2{margin:0;font-size:clamp(1.55rem,2.6vw,2.05rem);letter-spacing:-.025em}
+.chapter-lead{margin:6px 0 0;color:var(--muted);max-width:72ch;font-size:.94rem}
+.card-grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card-grid > *,.split > *,.media-grid > *,.timeline > *,.iteration-grid > *,
+.step-cards > *,.profile-grid > *,.index-grid > *,.hero > *{min-width:0}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:23px 24px;box-shadow:0 8px 24px rgba(20,39,59,.035);
+  transition:box-shadow .2s,border-color .2s;
+  min-width:0;
+}
+.card:hover{box-shadow:var(--shadow-sm);border-color:rgba(20,39,59,.19)}
+.card h3{
+  display:flex;align-items:center;gap:9px;margin:0 0 10px;
+  font-size:1.04rem;letter-spacing:-.01em;
+}
+.card h3 .icon{width:21px;height:21px;color:var(--blue)}
+.card > :last-child{margin-bottom:0}
+.card p{font-size:.91rem}
+.mini-card{
+  padding:19px 20px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(255,253,248,.68);
+}
+.mini-card .icon{width:24px;height:24px;color:var(--orange)}
+.mini-card strong{display:block;font-size:.98rem;margin:8px 0 4px}
+.mini-card span{display:block;font-size:.82rem;color:var(--muted);line-height:1.65}
+.subhead{
+  display:flex;align-items:center;gap:10px;margin:30px 0 14px;
+  font-size:1.1rem;
+}
+.subhead .icon{width:21px;height:21px;color:var(--blue)}
+.split{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:16px;align-items:start}
+
+/* 列表 */
+.dot-list,.check-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.dot-list li{position:relative;padding-left:17px;font-size:.89rem;line-height:1.7}
+.dot-list li::before{
+  content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;
+  background:var(--orange);
+}
+.dot-list.blue li::before{background:var(--blue)}
+.step-list{counter-reset:step;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.step-list li{
+  counter-increment:step;position:relative;padding-left:34px;
+  font-size:.89rem;line-height:1.7;
+}
+.step-list li::before{
+  content:counter(step,decimal-leading-zero);
+  position:absolute;left:0;top:.14em;
+  width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:var(--blue-soft);color:var(--blue);
+  font-family:var(--mono);font-size:.66rem;font-weight:800;
+}
+.kv-list{
+  list-style:none;margin:8px 0 0;padding:0;
+  border-top:1px solid var(--line);
+}
+.kv-list li{
+  display:flex;justify-content:space-between;gap:16px;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem;
+}
+.kv-list span{color:var(--muted);flex:none}
+.kv-list strong{font-weight:700;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.chip{
+  display:inline-block;padding:4px 10px;border-radius:999px;
+  background:var(--blue-soft);color:#175a85;font-size:.74rem;font-weight:700;
+  line-height:1.5;
+}
+.chip.o{background:var(--orange-soft);color:#9a541e}
+.chip.g{background:var(--green-soft);color:#2f6650}
+.todo{
+  display:inline-block;color:#9a541e;background:var(--orange-soft);
+  border-bottom:1px dashed rgba(223,124,53,.55);border-radius:5px;
+  padding:1px 7px;font-weight:700;font-size:.88em;line-height:1.45;
+}
+.status-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:999px;background:var(--orange-soft);
+  color:#95501b;border:1px solid rgba(223,124,53,.28);
+  font-size:.68rem;font-weight:800;letter-spacing:.03em;line-height:1.6;
+  vertical-align:middle;
+}
+.status-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* 引用、提示与流程 */
+.quote{
+  margin:20px 0 0;padding:24px 28px;border-left:4px solid var(--orange);
+  background:rgba(255,253,248,.72);border-radius:0 18px 18px 0;
+  font-size:1.03rem;line-height:1.75;color:var(--ink-2);
+}
+.quote cite{display:block;margin-top:7px;font-style:normal;font-size:.76rem;color:var(--muted);font-family:var(--mono)}
+.callout{
+  display:flex;gap:12px;padding:15px 17px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(223,124,53,.13),rgba(223,124,53,.05));
+  border:1px solid rgba(223,124,53,.25);font-size:.85rem;line-height:1.7;
+}
+.callout .icon{width:20px;height:20px;color:var(--orange);margin-top:3px}
+.callout.blue{background:linear-gradient(135deg,rgba(31,107,154,.09),rgba(31,107,154,.03));border-color:rgba(31,107,154,.2)}
+.callout.blue .icon{color:var(--blue)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:13px}
+.flow span{
+  display:inline-block;padding:7px 11px;border-radius:10px;
+  background:var(--blue-soft);color:var(--ink-2);font-size:.79rem;font-weight:700;line-height:1.4;
+}
+.flow span:not(:last-child)::after{content:"→";margin-left:11px;color:var(--orange);font-weight:800}
+.template{
+  margin:10px 0 0;padding:14px 16px;border-radius:12px;
+  background:rgba(31,107,154,.06);border:1px dashed rgba(31,107,154,.28);
+  font-size:.9rem;line-height:1.8;color:var(--ink-2);
+}
+
+/* 五步设计思维 */
+.step-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.step-card{
+  position:relative;padding:18px 17px;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);
+  transition:transform .2s,box-shadow .2s;
+}
+.step-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm)}
+.step-card > span{
+  font-family:var(--mono);font-size:.68rem;font-weight:800;
+  letter-spacing:.08em;color:var(--orange);
+}
+.step-card h3{margin:5px 0 4px;font-size:.96rem}
+.step-card p{margin:0;font-size:.79rem;color:var(--muted);line-height:1.65}
+
+/* 代码块 */
+.code-card{
+  margin:16px 0 0;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(20,39,59,.2);background:#101f31;
+  box-shadow:0 18px 38px rgba(16,31,49,.16);
+}
+.code-head{
+  display:flex;align-items:center;gap:9px;padding:9px 16px;
+  background:#0b1828;color:#9fb6cc;font-family:var(--mono);
+  font-size:.68rem;letter-spacing:.06em;
+}
+.code-dots{display:flex;gap:5px;margin-right:4px}
+.code-dots i{display:block;width:8px;height:8px;border-radius:50%;background:#ee8a4c}
+.code-dots i:nth-child(2){background:#e4b95b}
+.code-dots i:nth-child(3){background:#67b98a}
+.code-card pre{
+  margin:0;padding:16px 18px;overflow-x:auto;
+  color:#dce9f5;font-family:var(--mono);font-size:.81rem;line-height:1.72;
+  white-space:pre;tab-size:2;
+}
+.code-card code{font-family:var(--mono)}
+.code-card .c{color:#7f98ae}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:13px;background:#fffefb}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.82rem}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+th{background:rgba(31,107,154,.07);color:var(--ink-2);font-weight:800;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td strong{font-weight:700}
+
+/* 图片占位 */
+.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.media-slot{
+  margin:0;min-height:190px;padding:18px;border-radius:16px;
+  border:1px dashed rgba(20,39,59,.3);
+  background:
+    repeating-linear-gradient(-45deg,rgba(20,39,59,.026) 0 9px,transparent 9px 18px),
+    rgba(255,253,248,.6);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;
+}
+.media-slot .icon{width:32px;height:32px;color:rgba(20,39,59,.32)}
+.media-slot figcaption{font-size:.79rem;color:var(--muted);line-height:1.6;max-width:34ch}
+.media-slot .slot-tip{
+  display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;
+  background:var(--orange-soft);color:#9a541e;font-size:.66rem;font-weight:800;
+}
+.media-grid.single{grid-template-columns:minmax(0,1fr)}
+.media-slot.has-image{
+  min-height:0;padding:14px;border-style:solid;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+}
+.media-slot.has-image img{
+  display:block;width:auto;height:auto;max-width:100%;max-height:520px;
+  object-fit:contain;border-radius:12px;background:#fff;
+  box-shadow:0 10px 24px rgba(20,39,59,.10);
+}
+.media-slot.has-image figcaption{
+  padding:0;max-width:72ch;font-size:.8rem;color:var(--muted);text-align:center;
+}
+.media-slot.small{min-height:120px;padding:12px;border-radius:12px}
+
+/* 项目区块 */
+.project-banner{
+  position:relative;overflow:hidden;margin-top:4px;
+  padding:26px 28px;border-radius:22px;
+  background:
+    radial-gradient(500px 200px at 90% 0%,rgba(223,124,53,.18),transparent 70%),
+    linear-gradient(135deg,#1b3855,#10263b);
+  color:#f4f1e8;border:1px solid rgba(255,255,255,.08);
+}
+.project-banner h3{color:#fff;margin:12px 0 6px;font-size:1.35rem}
+.project-banner p{color:#c3d2df;font-size:.92rem;max-width:72ch}
+.project-banner .chips .chip{background:rgba(255,255,255,.1);color:#dfeaf4}
+.project-banner .status-chip{background:rgba(223,124,53,.18);color:#ffcf9f;border-color:rgba(255,255,255,.14)}
+.project-banner .status-chip::before{background:#ffb271}
+.iteration-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:16px}
+.iteration-card{
+  padding:18px 18px 16px;border-radius:16px;background:var(--card);
+  border:1px solid var(--line);border-top:3px solid var(--orange);
+}
+.iteration-card:nth-child(2){border-top-color:var(--blue)}
+.iteration-card:nth-child(3){border-top-color:var(--green)}
+.iteration-card .num{font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.08em}
+.iteration-card h4{margin:4px 0 6px;font-size:.98rem}
+.iteration-card p{font-size:.82rem;color:var(--muted);line-height:1.65;margin:0}
+
+/* 期末项目档案 */
+.status-line{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 14px;font-size:.82rem}
+.profile-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;margin:12px 0 0;
+}
+.profile-grid > div{background:var(--card);padding:13px 16px}
+.profile-grid dt{
+  margin:0 0 3px;font-family:var(--mono);font-size:.64rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+}
+.profile-grid dd{margin:0;font-size:.88rem;font-weight:700;color:var(--ink);line-height:1.6}
+.profile-grid .wide{grid-column:1/-1}
+.profile-grid .todo{font-weight:700}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:14px}
+.timeline-card{
+  padding:18px;border-radius:16px;background:var(--card);
+  border:1px solid var(--line);border-top:3px solid var(--blue);
+}
+.timeline-card:nth-child(2){border-top-color:var(--orange)}
+.timeline-card:nth-child(3){border-top-color:var(--green)}
+.time-badge{
+  display:inline-block;padding:3px 9px;border-radius:999px;
+  background:var(--blue-soft);color:#175a85;font-size:.68rem;font-weight:800;
+}
+.timeline-card:nth-child(2) .time-badge{background:var(--orange-soft);color:#9a541e}
+.timeline-card:nth-child(3) .time-badge{background:var(--green-soft);color:#2f6650}
+.timeline-card h4{margin:9px 0 5px;font-size:.96rem}
+.timeline-card p{font-size:.81rem;color:var(--muted);line-height:1.65;margin:0 0 10px}
+.check-list li{position:relative;padding-left:28px;font-size:.87rem;line-height:1.65}
+.check-list li::before{
+  content:"";position:absolute;left:0;top:.3em;width:16px;height:16px;border-radius:5px;
+  border:1.5px solid var(--blue);background:#fffdf8;
+}
+.check-card{margin-top:16px}
+.subhead .status-chip{font-size:.63rem}
+
+/* 页脚 */
+.site-footer{
+  max-width:1180px;margin:50px auto 0;padding:28px 24px 54px;
+  border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+  color:var(--muted);font-size:.79rem;
+}
+.site-footer strong{color:var(--ink);font-family:var(--mono);font-size:.82rem}
+.site-footer .footer-note{max-width:60ch;line-height:1.7}
+
+/* 回到顶部 */
+.to-top{
+  position:fixed;right:20px;bottom:20px;z-index:70;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:1.1rem;font-weight:800;
+  cursor:pointer;box-shadow:var(--shadow-sm);
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .2s,transform .2s;
+}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{background:var(--ink);color:#fff}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 980px){
+  .menu-toggle{display:inline-flex;margin-left:auto}
+  .top-nav{
+    display:none;position:absolute;top:100%;left:16px;right:16px;z-index:70;
+    margin:0;padding:10px;flex-wrap:wrap;gap:4px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);max-height:70vh;overflow:auto;
+  }
+  .top-nav.open{display:flex}
+  .top-nav a{font-size:.8rem;padding:8px 11px}
+  .hero{grid-template-columns:1fr;padding-top:48px;gap:18px}
+  .hero-visual{order:2}
+  .hero-art{max-width:520px}
+  .index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .iteration-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 700px){
+  .header-inner{padding:10px 16px}
+  .brand-sub{display:none}
+  .hero{padding:38px 18px 30px}
+  .hero h1{font-size:2.5rem}
+  .hero-stats{gap:18px}
+  .directory{padding:24px 18px 12px}
+  .directory-head{display:block}
+  .directory-head p{text-align:left;margin-top:5px}
+  .chapter{padding:50px 18px 4px}
+  .chapter-head{grid-template-columns:1fr;gap:4px}
+  .chapter-no{font-size:2.25rem}
+  .cols-2,.cols-3,.index-grid,.media-grid,.split,.profile-grid,.timeline,.iteration-grid{grid-template-columns:1fr}
+  .step-cards{grid-template-columns:1fr}
+  .profile-grid .wide{grid-column:auto}
+  .card{padding:19px 18px}
+  .project-banner{padding:21px 19px}
+  .quote{padding:19px 20px}
+  .media-slot{min-height:160px}
+  .media-slot.has-image img{max-height:360px}
+  .site-footer{margin-top:34px;padding:24px 18px 46px}
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+@media print{
+  .site-header,.to-top,.menu-toggle{display:none !important}
+  body{background:#fff}
+  .chapter{padding:28px 0 0;break-inside:auto}
+  .card,.media-slot,.quote,.project-banner{box-shadow:none}
+  .hero{padding-top:20px}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<!-- ========================= 图标库 ========================= -->
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18h6M10 22h4"/><path d="M12 2a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 2Z"/>
+  </symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/>
+    <path d="M6 7v10M18 9c0 4-3 7-7 7H6"/>
+  </symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>
+  </symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>
+  </symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/>
+  </symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+  </symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 21V4"/><path d="M5 5h11l-2 4 2 4H5"/>
+  </symbol>
+  <symbol id="i-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h4v4H7zM13 12h4M13 16h4M7 17h2"/>
+  </symbol>
+  <symbol id="i-laser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 5h18M6 5v6M18 5v6M12 5v9"/><circle cx="12" cy="16" r="2"/><path d="M5 20h14"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2Z"/>
+  </symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-9 9"/>
+  </symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m8 6-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/>
+  </symbol>
+  <symbol id="i-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+  </symbol>
+  <symbol id="i-safety" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>
+  </symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c2.6.2 4.6 1.8 5 5.5"/>
+  </symbol>
+</svg>
+
+<!-- ========================= 顶部导航 ========================= -->
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="返回顶部">
+      <span class="brand-mark">HTMLLog</span>
+      <span class="brand-sub">从代码到实物 · 个人创客日志</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="topNav" aria-expanded="false">
+      <svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>目录
+    </button>
+    <nav class="top-nav" id="topNav" aria-label="章节导航">
+      <a href="#s0">0 简介</a>
+      <a href="#s1">1 创客</a>
+      <a href="#s2">2 Git</a>
+      <a href="#s3">3 3D设计</a>
+      <a href="#s4">4 3D打印</a>
+      <a href="#s5">5 焊接</a>
+      <a href="#s6">6 嵌入式</a>
+      <a href="#s7">7 中期</a>
+      <a href="#s8">8 PCB</a>
+      <a href="#s9">9 激光</a>
+      <a href="#s10">10 思维</a>
+      <a href="#s11">11 期末</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+</header>
+
+<main id="main">
+
+  <!-- ========================= Hero ========================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="eyebrow">2026 FALL · PERSONAL MAKER LOGBOOK</p>
+      <h1 id="hero-title"><span>从代码到实物：</span><em>造你所想</em></h1>
+      <p class="hero-byline">杨丽<span>·</span>计算机科学与技术</p>
+      <p class="hero-lead">
+        这里记录我这门课的作业和项目：3D 设计、打印、焊接、ESP32、PCB，还有期中做的蜘蛛侠旋转展示装置。有些东西还没做完，照片和问题也放在下面了。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#directory">
+          打开日志目录 <svg class="icon" aria-hidden="true"><use href="#i-start"/></svg>
+        </a>
+        <a class="btn ghost" href="#s0">从个人简介开始</a>
+      </div>
+      <div class="hero-stats" aria-label="日志概览">
+        <div><strong>12</strong><span>学习模块</span></div>
+        <div><strong>3</strong><span>类制造工具</span></div>
+        <div><strong>1</strong><span>个成长项目</span></div>
+        <div><strong>∞</strong><span>次迭代</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="创客工具链示意图">
+        <defs>
+          <linearGradient id="boardBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1a3858"/>
+            <stop offset="1" stop-color="#0d2034"/>
+          </linearGradient>
+          <pattern id="boardGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M28 0H0V28" fill="none" stroke="#ffffff" stroke-opacity=".075"/>
+          </pattern>
+        </defs>
+        <g transform="rotate(-2 280 230)">
+          <rect x="58" y="48" width="468" height="392" rx="32" fill="#14273b" opacity=".14"/>
+          <rect x="44" y="40" width="468" height="392" rx="32" fill="url(#boardBg)" stroke="#35536f"/>
+          <rect x="44" y="40" width="468" height="392" rx="32" fill="url(#boardGrid)"/>
+          <text x="72" y="82" fill="#8ea6bd" font-family="ui-monospace,Consolas,monospace" font-size="11" letter-spacing="2">MAKER'S LOGBOOK / 2026</text>
+          <circle cx="462" cy="78" r="4.5" fill="#e37d32"/>
+          <circle cx="478" cy="78" r="4.5" fill="#57a17f"/>
+
+          <g fill="none" stroke="#72c6bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M214 202 H190 V128 H174"/>
+            <path d="M346 202 H370 V128 H386"/>
+            <path d="M214 256 H190 V318 H174"/>
+            <path d="M346 256 H370 V318 H386"/>
+          </g>
+
+          <g font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+            <rect x="62" y="108" width="112" height="36" rx="10" fill="#f5efe2"/>
+            <text x="118" y="131" fill="#14273b">3D 设计</text>
+            <rect x="386" y="108" width="112" height="36" rx="10" fill="#f5efe2"/>
+            <text x="442" y="131" fill="#14273b">Git 管理</text>
+            <rect x="62" y="300" width="112" height="36" rx="10" fill="#f5efe2"/>
+            <text x="118" y="323" fill="#14273b">电子焊接</text>
+            <rect x="386" y="300" width="112" height="36" rx="10" fill="#f5efe2"/>
+            <text x="442" y="323" fill="#14273b">PCB 设计</text>
+          </g>
+
+          <g>
+            <rect x="214" y="180" width="132" height="98" rx="16" fill="#f5efe2" stroke="#ffffff"/>
+            <text x="280" y="225" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="18" font-weight="700" fill="#14273b">ESP32</text>
+            <text x="280" y="246" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#6d7f91">CODE → THING</text>
+            <g fill="#d9c9ad">
+              <rect x="228" y="171" width="5" height="9" rx="1"/><rect x="243" y="171" width="5" height="9" rx="1"/>
+              <rect x="258" y="171" width="5" height="9" rx="1"/><rect x="273" y="171" width="5" height="9" rx="1"/>
+              <rect x="288" y="171" width="5" height="9" rx="1"/><rect x="303" y="171" width="5" height="9" rx="1"/>
+              <rect x="318" y="171" width="5" height="9" rx="1"/><rect x="333" y="171" width="5" height="9" rx="1"/>
+              <rect x="228" y="278" width="5" height="9" rx="1"/><rect x="243" y="278" width="5" height="9" rx="1"/>
+              <rect x="258" y="278" width="5" height="9" rx="1"/><rect x="273" y="278" width="5" height="9" rx="1"/>
+              <rect x="288" y="278" width="5" height="9" rx="1"/><rect x="303" y="278" width="5" height="9" rx="1"/>
+              <rect x="318" y="278" width="5" height="9" rx="1"/><rect x="333" y="278" width="5" height="9" rx="1"/>
+              <rect x="205" y="196" width="9" height="5" rx="1"/><rect x="205" y="211" width="9" height="5" rx="1"/>
+              <rect x="205" y="226" width="9" height="5" rx="1"/><rect x="205" y="241" width="9" height="5" rx="1"/>
+              <rect x="205" y="256" width="9" height="5" rx="1"/>
+              <rect x="346" y="196" width="9" height="5" rx="1"/><rect x="346" y="211" width="9" height="5" rx="1"/>
+              <rect x="346" y="226" width="9" height="5" rx="1"/><rect x="346" y="241" width="9" height="5" rx="1"/>
+              <rect x="346" y="256" width="9" height="5" rx="1"/>
+            </g>
+          </g>
+
+          <circle cx="72" cy="390" r="4" fill="#e37d32"/>
+          <text x="86" y="394" fill="#6f8aa3" font-family="ui-monospace,Consolas,monospace" font-size="9">BUILD · TEST · LEARN · REPEAT</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ========================= 日志目录 ========================= -->
+  <section class="directory" id="directory" aria-labelledby="directory-title">
+    <div class="directory-head">
+      <h2 id="directory-title">日志目录</h2>
+      <p>12 个章节，从认识创客到完成项目。点击卡片跳转。</p>
+    </div>
+    <div class="index-grid">
+      <a class="index-card" href="#s0">
+        <span class="index-num">00</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+        <span class="index-title">个人简介</span>
+        <span class="index-desc">我是谁，为什么开始</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s1">
+        <span class="index-num">01</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+        <span class="index-title">什么是创客</span>
+        <span class="index-desc">动手、分享、迭代</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s2">
+        <span class="index-num">02</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-branch"/></svg>
+        <span class="index-title">Git项目管理</span>
+        <span class="index-desc">让每次修改都有迹可循</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s3">
+        <span class="index-num">03</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>
+        <span class="index-title">3D设计</span>
+        <span class="index-desc">从草图到可打印模型</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s4">
+        <span class="index-num">04</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg>
+        <span class="index-title">3D打印</span>
+        <span class="index-desc">把数字模型变成实物</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s5">
+        <span class="index-num">05</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>
+        <span class="index-title">电子焊接</span>
+        <span class="index-desc">第一次让电路“活”起来</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s6">
+        <span class="index-num">06</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>
+        <span class="index-title">嵌入式计算</span>
+        <span class="index-desc">代码开始控制世界</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s7">
+        <span class="index-num">07</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>
+        <span class="index-title">中期创客项目</span>
+        <span class="index-desc">让蜘蛛侠转起来的装置</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s8">
+        <span class="index-num">08</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-board"/></svg>
+        <span class="index-title">PCB设计</span>
+        <span class="index-desc">从面包板到电路板</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s9">
+        <span class="index-num">09</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-laser"/></svg>
+        <span class="index-title">激光切割</span>
+        <span class="index-desc">二维材料搭出三维结构</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s10">
+        <span class="index-num">10</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+        <span class="index-title">设计思维</span>
+        <span class="index-desc">先理解人，再解决问题</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="index-card" href="#s11">
+        <span class="index-num">11</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+        <span class="index-title">期末创新项目</span>
+        <span class="index-desc">项目档案与设计日志</span>
+        <span class="index-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ========================= 0 个人简介 ========================= -->
+  <section class="chapter" id="s0">
+    <div class="chapter-head">
+      <span class="chapter-no">00</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">HELLO, MAKER</p>
+          <h2>个人简介</h2>
+        </div>
+        <p class="chapter-lead">我是杨丽，计算机科学与技术专业。这个页面主要记录这门课的作业和项目。</p>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>关于我</h3>
+        <ul class="kv-list">
+          <li><span>姓名</span><strong>杨丽</strong></li>
+          <li><span>学号</span><strong>2025112457</strong></li>
+          <li><span>专业</span><strong>计算机科学与技术</strong></li>
+          <li><span>关键词</span><strong>3D 打印 · 焊接 · ESP32</strong></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>我为什么选这门课</h3>
+        <p>选这门课主要是想提升一下自己的动手能力。刚上课的时候还没想好具体要做什么，就先跟着课程一步步做。</p>
+        <p>现在回头看，至少把 3D 建模、打印、电烙铁焊接、ESP32 和 PCB 都摸了一遍。很多东西做得还不够好，但过程都记在这个页面里。</p>
+        <div class="chips">
+          <span class="chip">3D 打印</span>
+          <span class="chip o">焊接</span>
+          <span class="chip g">ESP32</span>
+          <span class="chip">PCB</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="card-grid cols-3" style="margin-top:16px">
+      <article class="mini-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>
+        <strong>做了什么东西</strong>
+        <span>3D 打印的带盖盒子、焊过的 LED 灯板，还有期中做的蜘蛛侠旋转装置。</span>
+      </article>
+      <article class="mini-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <strong>还在学什么</strong>
+        <span>3D 建模、ESP32 编程、PCB 设计和激光切割，都还在入门阶段。</span>
+      </article>
+      <article class="mini-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>
+        <strong>这个页面</strong>
+        <span>把照片、步骤和一些没做好的地方记下来，之后还会继续补。</span>
+      </article>
+    </div>
+
+    <blockquote class="quote">
+      现在很多东西还做得比较粗糙，先把过程记下来，后面再慢慢改。
+    </blockquote>
+  </section>
+
+  <!-- ========================= 1 什么是创客 ========================= -->
+  <section class="chapter" id="s1">
+    <div class="chapter-head">
+      <span class="chapter-no">01</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">MAKER MINDSET</p>
+          <h2>什么是创客</h2>
+        </div>
+        <p class="chapter-lead">这一节是课上关于创客和创客文化的笔记，也写了一点我自己的理解。</p>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>一句话理解</h3>
+        <p><strong>创客（Maker）</strong>通常指动手把自己的想法做成实物的人。课上提到比较多的几个词是<strong>动手</strong>、<strong>分享</strong>和<strong>迭代</strong>。</p>
+        <p>我对这个词的理解没那么复杂：能把自己想做的东西做出来，做完愿意拿给别人看、听意见、接着改，就已经算在做了。做得粗糙一点也没关系，能发现问题就行。</p>
+        <div class="chips">
+          <span class="chip">动手</span>
+          <span class="chip o">分享</span>
+          <span class="chip g">迭代</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>课上记下的几点</h3>
+        <p>老师讲创客的时候，不是只讲工具，也讲到要从问题出发。我觉得这点挺重要：不能为了用某个模块，硬凑一个自己都不需要的项目。</p>
+        <p>还有一点是记录过程。以前做东西经常做完就删了中间文件，这次把照片和遇到的问题留下来，回头看得清楚很多。</p>
+      </article>
+    </div>
+
+    <div class="card-grid cols-3" style="margin-top:16px">
+      <article class="mini-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>
+        <strong>动手</strong>
+        <span>先做一个能跑起来的小版本，哪怕很粗糙。</span>
+      </article>
+      <article class="mini-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>
+        <strong>分享</strong>
+        <span>把模型、代码或接线图放出来，别人才知道你在做什么、哪里可以帮你。</span>
+      </article>
+      <article class="mini-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-start"/></svg>
+        <strong>迭代</strong>
+        <span>第一版不好用很正常，记下问题再改。</span>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>创客的循环</h3>
+      <p>一条从问题出发、不断回到问题的路径：</p>
+      <div class="flow">
+        <span>观察</span><span>提问</span><span>原型</span><span>测试</span><span>记录</span><span>分享</span><span>迭代</span>
+      </div>
+    </article>
+
+    <blockquote class="quote">
+      我现在还谈不上什么创客，先把课上的工具用熟，把东西做出来再说。
+    </blockquote>
+  </section>
+
+  <!-- ========================= 2 Git项目管理 ========================= -->
+  <section class="chapter" id="s2">
+    <div class="chapter-head">
+      <span class="chapter-no">02</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">VERSION CONTROL</p>
+          <h2>Git项目管理</h2>
+        </div>
+        <p class="chapter-lead">这一节记一下 Git 的常用命令，还有我提交代码时留下的一点习惯。</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-branch"/></svg>为什么项目需要版本管理</h3>
+        <ul class="dot-list">
+          <li><strong>可回溯：</strong>改坏了能回到上一个可用版本，而不是靠“最终版_真的最终版_v3”。</li>
+          <li><strong>可对比：</strong>通过 diff 看清每次到底改了什么，定位问题更快。</li>
+          <li><strong>可协作：</strong>分支让多人可以在不同功能上并行工作，再合并到主线。</li>
+          <li><strong>可备份：</strong>推送到远程仓库后，电脑出问题也不至于丢掉全部工作。</li>
+          <li><strong>可展示：</strong>提交历史本身就是一份真实的过程记录，能说明项目是怎么长出来的。</li>
+        </ul>
+        <div class="chips">
+          <span class="chip">仓库</span><span class="chip o">提交</span>
+          <span class="chip g">分支</span><span class="chip">合并</span><span class="chip">远程</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>提交时我给自己定的几个习惯</h3>
+        <ol class="step-list">
+          <li><strong>小步提交：</strong>完成一个能说清楚的小改动就提交，不把一周的修改一次性塞进一个 commit。</li>
+          <li><strong>提交前先看 diff：</strong>确认没有把编译产物、临时文件或无关改动一起带上。</li>
+          <li><strong>写清楚的提交信息：</strong>用 <code>feat / fix / docs / refactor</code> 开头，后面写“做了什么”。</li>
+        </ol>
+        <div class="callout blue" style="margin-top:14px">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div>README 至少写清：项目是什么、需要什么硬件、怎么运行、目前做到哪一步。这样一周后的自己也能看懂。</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="code-card" role="group" aria-label="Git 常用命令示例">
+      <div class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>terminal · Git 常用命令</div>
+      <pre><code>git init                          <span class="c"># 初始化仓库</span>
+git status                        <span class="c"># 看当前改动</span>
+git add .                         <span class="c"># 把改动加入暂存区</span>
+git commit -m "feat: 完成第一版外壳模型"   <span class="c"># 提交一次有意义的改动</span>
+git log --oneline --graph         <span class="c"># 查看提交历史</span>
+git checkout -b feature/oled      <span class="c"># 新建功能分支</span>
+git merge feature/oled            <span class="c"># 合并分支</span>
+git remote add origin 你的仓库地址  <span class="c"># 关联远程仓库</span>
+git push -u origin master         <span class="c"># 推送到远程</span></code></pre>
+    </div>
+
+    <div class="card-grid" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>常见坑与处理</h3>
+        <ul class="dot-list blue">
+          <li><strong>把大文件提交进历史：</strong>模型导出、视频和依赖目录很容易让仓库变大；用 <code>.gitignore</code> 忽略，必要文件放网盘或 Releases。</li>
+          <li><strong>冲突时手忙脚乱：</strong>先 <code>git pull</code> 更新，再逐个文件确认保留哪部分，合并后重新编译验证。</li>
+          <li><strong>提交信息太笼统：</strong>“更新一下”对未来的自己没有帮助；写清楚改了哪个模块、为什么改。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========================= 3 3D设计 ========================= -->
+  <section class="chapter" id="s3">
+    <div class="chapter-head">
+      <span class="chapter-no">03</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">3D DESIGN</p>
+          <h2>3D设计</h2>
+        </div>
+        <p class="chapter-lead">这一节记录我用 CAD 画那个带盖盒子的过程。图里是建模时标尺寸的截图，后面导出 STL 去打印。</p>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>建模时我走的几步</h3>
+        <ol class="step-list">
+          <li><strong>写清需求：</strong>要给什么零件做外壳或支架？长宽高、孔位、接口和运动空间是多少？</li>
+          <li><strong>画草图并加约束：</strong>先用尺寸和几何关系把轮廓固定住，避免后面一改就散。</li>
+          <li><strong>用特征建模：</strong>拉伸、旋转、扫描、布尔运算，把 2D 草图变成 3D 实体。</li>
+          <li><strong>处理细节：</strong>加圆角、倒角、壁厚和加强筋；检查装配体里有没有干涉。</li>
+          <li><strong>导出与验证：</strong>导出 STL/3MF，进入切片软件看层高、支撑和悬空，确认能打印。</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg>为打印而设计</h3>
+        <ul class="dot-list">
+          <li><strong>减少悬空：</strong>能改斜面的地方不硬留 90° 悬空，少支撑、少打磨。</li>
+          <li><strong>预留装配间隙：</strong>打印孔和轴要做试配，常从 0.2 mm 间隙开始调整。</li>
+          <li><strong>薄弱处加圆角：</strong>卡扣根部、螺丝孔周围加圆角或加强筋，减少沿层纹断裂。</li>
+          <li><strong>考虑打印方向：</strong>让主要受力方向沿层内，而不是层间；必要时把零件拆成两块打印。</li>
+          <li><strong>能拆能装：</strong>优先用螺丝、卡扣、插销连接，少依赖胶水。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="media-grid single">
+      <figure class="media-slot has-image">
+        <img src="assets/3d-design.png" alt="3D 设计：零件建模与尺寸约束截图">
+        <figcaption>图 3-1 · 3D 设计：零件建模与尺寸约束（20 mm）</figcaption>
+      </figure>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>工具与文件</h3>
+        <p>课上用的是 Fusion 360、SolidWorks 一类的三维建模软件，最后导出 STL 或 3MF 给切片软件用。具体用哪个看电脑上装了什么。</p>
+        <div class="chips">
+          <span class="chip">.f3d / .sldprt</span>
+          <span class="chip o">.step</span>
+          <span class="chip g">.stl</span>
+          <span class="chip">.3mf</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>做这个盒子时的体会</h3>
+        <p>建模时我一开始只想着外形，后来发现尺寸和装配关系更麻烦。像盖子和盒体之间要留一点间隙，不然打印出来可能盖不上。</p>
+        <p>导出前还要检查有没有悬空、壁厚够不够，不然切片时会多出很多支撑。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========================= 4 3D打印 ========================= -->
+  <section class="chapter" id="s4">
+    <div class="chapter-head">
+      <span class="chapter-no">04</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">ADDITIVE MANUFACTURING</p>
+          <h2>3D打印</h2>
+        </div>
+        <p class="chapter-lead">这一节记录打印那个带盖盒子的过程。照片里是打好的盒盖和盒体，表面能看到层纹，边上的毛刺后面还要打磨。</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg>从模型到实物</h3>
+        <ol class="step-list">
+          <li><strong>切片：</strong>选择材料、层高、壁厚、填充和支撑，预览每一层的路径。</li>
+          <li><strong>检查首层与悬空：</strong>首层不牢后面全废；悬空角度和支撑位置要提前确认。</li>
+          <li><strong>校准：</strong>调平热床，确认挤出流畅，必要时先打一个小测试块。</li>
+          <li><strong>打印：</strong>观察首层、前几层和换向处；中途发现异常及时暂停。</li>
+          <li><strong>后处理：</strong>冷却后取件，去支撑、打磨毛边、试装配。</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>打印安全</h3>
+        <ul class="dot-list">
+          <li>喷头和热床温度高，取件前等冷却，不要用手直接碰。</li>
+          <li>打印过程保持通风，不要在设备旁堆放易燃物。</li>
+          <li>不要强行掰支撑或卡住的打印件，避免划伤手或损坏模型。</li>
+          <li>长时间打印时确认电源、线缆和周围环境安全。</li>
+        </ul>
+        <div class="callout" style="margin-top:14px">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div>切片参数没有唯一答案：同一模型换一台机器、换一卷材料，最优参数都可能变化。先小样试打，再批量打印。</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>打印参数（PLA）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>参数</th><th>参考值</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>层高</td><td>0.20 mm</td><td>细节多可降到 0.12–0.16 mm</td></tr>
+              <tr><td>壁厚</td><td>1.2 mm（3 圈）</td><td>兼顾强度与打印时间</td></tr>
+              <tr><td>填充</td><td>15%–20%</td><td>装饰件可更低，承力件需提高</td></tr>
+              <tr><td>喷嘴 / 热床</td><td>200–210 ℃ / 60 ℃</td><td>以材料说明和试打结果为准</td></tr>
+              <tr><td>速度</td><td>40–60 mm/s</td><td>首层更慢，提高附着</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:8px">这些只是常用的参考值，具体还要看机器、材料和模型结构。</p>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>常见问题排查</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>现象</th><th>可能原因</th><th>处理方向</th></tr></thead>
+            <tbody>
+              <tr><td>翘边 / 不粘</td><td>热床脏、温度低、首层太快</td><td>清洁热床、加 Brim、调首层速度</td></tr>
+              <tr><td>拉丝</td><td>温度偏高、回抽不足</td><td>降温、增加回抽、减少空驶</td></tr>
+              <tr><td>层移</td><td>皮带松、速度过快、碰到模型</td><td>检查皮带、降速、加 Z 抬升</td></tr>
+              <tr><td>欠挤出 / 堵头</td><td>阻力大、温度低、挤出机打滑</td><td>清喷嘴、提温、检查耗材</td></tr>
+              <tr><td>尺寸偏差</td><td>流量、收缩、间隙设置</td><td>打测试块、校准流量与补偿</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <div class="media-grid single">
+      <figure class="media-slot has-image">
+        <img src="assets/3d-print.jpg" alt="3D 打印作品：带盖盒体">
+        <figcaption>图 4-1 · 3D 打印作品：带盖盒体</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========================= 5 电子焊接 ========================= -->
+  <section class="chapter" id="s5">
+    <div class="chapter-head">
+      <span class="chapter-no">05</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">SOLDERING &amp; ELECTRONICS</p>
+          <h2>电子焊接</h2>
+        </div>
+        <p class="chapter-lead">这一节记录我焊 LED 灯板的过程。照片里是焊好的小灯板，上面有几个红色 LED 和按键，后面接了几根线。</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>工具与安全</h3>
+        <ul class="dot-list">
+          <li><strong>工具：</strong>烙铁、焊锡丝、助焊剂、吸锡器/吸锡带、镊子、斜口钳、万用表。</li>
+          <li><strong>防护：</strong>通风、护目镜；烙铁不用时放回支架；不要用手碰烙铁头和被焊元件。</li>
+          <li><strong>顺序：</strong>先固定元件，再焊接；先练习直插，再挑战贴片。</li>
+          <li><strong>检查：</strong>焊完先目检，再测通断和电压，确认没有短路才上电。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-start"/></svg>五步焊接法</h3>
+        <ol class="step-list">
+          <li><strong>预热：</strong>烙铁头接触焊盘和引脚，让两边同时升温。</li>
+          <li><strong>加锡：</strong>从另一侧送入焊锡丝，让锡自然流向受热面。</li>
+          <li><strong>撤锡：</strong>锡量合适后先撤焊锡丝。</li>
+          <li><strong>撤烙铁：</strong>焊点形成后迅速、平稳地撤走烙铁。</li>
+          <li><strong>检查：</strong>理想焊点应光亮、圆滑、呈锥形，与焊盘和引脚充分润湿。</li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>常见焊接缺陷</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>缺陷</th><th>表现 / 原因</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>虚焊 / 冷焊</td><td>焊点发灰、粗糙，润湿不良</td><td>补焊，必要时先加助焊剂</td></tr>
+              <tr><td>连锡</td><td>相邻焊盘之间被锡桥连接</td><td>用吸锡带清除，注意拖动方向</td></tr>
+              <tr><td>锡球</td><td>焊盘旁残留小锡珠</td><td>清理干净，避免短路隐患</td></tr>
+              <tr><td>立碑</td><td>贴片元件一端翘起</td><td>两端受热均匀，重新贴放</td></tr>
+              <tr><td>焊盘脱落</td><td>加热过久或用力拉扯</td><td>飞线补救；下次控制加热时间</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>上电前检查</h3>
+        <ul class="dot-list blue">
+          <li>目检：有没有连锡、漏焊、元件装反、极性错误。</li>
+          <li>万用表通断档：测电源与地是否短路，测关键网络是否连通。</li>
+          <li>先量电压，再插传感器/模块，避免过压或反接。</li>
+          <li>共地：控制器、传感器、执行器必须可靠共地。</li>
+          <li>不确定就断电检查；调试时一次只改一个变量。</li>
+        </ul>
+        <div class="callout blue" style="margin-top:14px">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div>遇到板子没反应，先查供电和共地，再看代码和信号。我之前以为多半是程序问题，后来发现接线和电源反而更容易出错。</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="media-grid single">
+      <figure class="media-slot has-image">
+        <img src="assets/soldering.jpg" alt="电子焊接练习：LED 灯板与连线">
+        <figcaption>图 5-1 · 电子焊接练习：LED 灯板与连线</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========================= 6 嵌入式计算 ========================= -->
+  <section class="chapter" id="s6">
+    <div class="chapter-head">
+      <span class="chapter-no">06</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">EMBEDDED COMPUTING</p>
+          <h2>嵌入式计算</h2>
+        </div>
+        <p class="chapter-lead">这一节记 ESP32 的一些基础用法。期中驱动舵机，用的也是 GPIO 和 PWM 这些内容。</p>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>平台卡</h3>
+        <p>常用控制器：ESP32 / ESP32-C3 / ESP32-S3。它们集成了 GPIO、ADC、I2C、SPI、UART、PWM，以及 Wi-Fi/蓝牙，非常适合做创客原型。</p>
+        <ul class="kv-list">
+          <li><span>逻辑电平</span><strong>3.3 V</strong></li>
+          <li><span>供电</span><strong>5 V / USB，电源要稳</strong></li>
+          <li><span>数字输入输出</span><strong>GPIO + INPUT_PULLUP / OUTPUT</strong></li>
+          <li><span>传感器总线</span><strong>I2C · SPI · ADC · UART</strong></li>
+          <li><span>执行器</span><strong>LED / 蜂鸣器 / 继电器 / 电机驱动</strong></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-branch"/></svg>最小系统</h3>
+        <p>先把最小系统跑通，再往上加传感器和执行器：</p>
+        <div class="flow">
+          <span>传感器</span><span>ESP32</span><span>算法/逻辑</span><span>执行器</span>
+        </div>
+        <ul class="dot-list blue" style="margin-top:14px">
+          <li><strong>输入：</strong>按键、DHT22 温湿度、VL53L0X 测距、MPU6050/IMU 姿态等。</li>
+          <li><strong>输出：</strong>LED、WS2812、OLED、蜂鸣器、继电器、舵机或电机驱动。</li>
+          <li><strong>调试接口：</strong>USB 串口打印，是定位问题的第一现场。</li>
+          <li><strong>联动：</strong>把“读到什么”与“做什么”用 if/阈值/状态机连接起来，才是完整的控制回路。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="code-card" role="group" aria-label="ESP32 按键控制 LED 示例代码">
+      <div class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>Arduino C++ · 最小输入/输出示例</div>
+      <pre><code>const int LED_PIN = 2;
+const int BTN_PIN = 4;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BTN_PIN, INPUT_PULLUP);
+  Serial.begin(115200);
+}
+
+void loop() {
+  bool pressed = (digitalRead(BTN_PIN) == LOW);
+  digitalWrite(LED_PIN, pressed ? HIGH : LOW);
+  if (pressed) Serial.println("button pressed");
+  delay(20);
+}</code></pre>
+    </div>
+
+    <div class="card-grid" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>调试清单</h3>
+        <ol class="step-list">
+          <li><strong>供电和共地：</strong>先量电压，再确认所有模块共地。</li>
+          <li><strong>串口：</strong>确认能打印；加关键变量，观察状态变化。</li>
+          <li><strong>I2C：</strong>扫描地址，确认传感器/OLED 有没有被识别。</li>
+          <li><strong>引脚：</strong>核对原理图、代码和实际接线三者是否一致。</li>
+          <li><strong>一次只改一个变量：</strong>改代码、改接线、换模块分别验证。</li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="callout" style="margin-top:16px">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+      <div>这段代码只是拿按键和 LED 做最小测试。期中项目里把输出换成了舵机，思路差不多：先读输入，判断一下，再控制输出。</div>
+    </div>
+  </section>
+
+  <!-- ========================= 7 中期创客项目 ========================= -->
+  <section class="chapter" id="s7">
+    <div class="chapter-head">
+      <span class="chapter-no">07</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">MIDTERM PROJECT</p>
+          <h2>中期创客项目</h2>
+        </div>
+        <p class="chapter-lead">期中我做了一个会转的蜘蛛侠展示装置：把打印好的蜘蛛侠模型装到舵机上，让它转起来。</p>
+      </div>
+    </div>
+
+    <div class="project-banner">
+      <span class="status-chip">中期项目 · 进行中</span>
+      <h3>让蜘蛛侠旋转起来——基于舵机的动态展示装置</h3>
+      <p>把蜘蛛侠模型摆在桌上只能从一个方向看，我就想让它转起来。做法是把模型固定到舵机的转动部分，通电后由舵机带着模型转，从不同侧面都能看到模型的样子。</p>
+      <div class="chips">
+        <span class="chip">蜘蛛侠模型</span>
+        <span class="chip">ESP32</span>
+        <span class="chip">舵机</span>
+        <span class="chip">3D 打印结构</span>
+        <span class="chip">动态展示</span>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>目前做到哪一步</h3>
+        <ul class="dot-list">
+          <li>蜘蛛侠模型已经 3D 打印出来了，照片见下面。</li>
+          <li>ESP32 的舵机控制程序已经写好，测试的时候舵机可以按设定的角度转动。</li>
+          <li>模型和舵机之间的连接结构还没完全装好，要保证转起来的时候模型不会掉，也不会晃得太厉害。</li>
+          <li>完整的旋转展示照片和视频还没拍，等结构调稳了再补。</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>接下来要解决的问题</h3>
+        <ul class="dot-list blue">
+          <li>模型本身是镂空的，底部接触面积不大，固定的时候得避开模型、别把它压坏。</li>
+          <li>转太快模型容易晃，转太慢又看不出动态效果，转速还要多试几次。</li>
+          <li>3D 打印的连接件和舵机之间还需要再调一下，让模型转起来更稳。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="media-grid single" style="margin-top:16px">
+      <figure class="media-slot has-image">
+        <img src="assets/spiderman-3dprint.jpg" alt="3D 打印的蜘蛛侠模型">
+        <figcaption>图 7-1 · 3D 打印的蜘蛛侠模型（中期项目）</figcaption>
+      </figure>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>我是怎么做的</h3>
+      <ol class="step-list">
+        <li><strong>造型准备：</strong>先把蜘蛛侠模型打印出来，看一下底部的形状和接触面，再决定怎么和转台连接。</li>
+        <li><strong>结构制作：</strong>用 3D 打印做安装座和连接件，把模型固定到舵机的转动部分上。</li>
+        <li><strong>舵机驱动：</strong>用 ESP32 输出 PWM 信号控制舵机，先小角度测试，再让它持续转动。</li>
+        <li><strong>展示效果：</strong>调整模型的位置、转动速度和角度，让旋转看起来连贯、稳定。</li>
+      </ol>
+    </article>
+
+    <div class="callout" style="margin-top:16px">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+      <div>现在手里有蜘蛛侠模型的 3D 打印照片和 ESP32 舵机控制程序；最终的旋转展示照片、视频还没拍，等装配完成后再补上。</div>
+    </div>
+  </section>
+
+  <!-- ========================= 8 PCB设计 ========================= -->
+  <section class="chapter" id="s8">
+    <div class="chapter-head">
+      <span class="chapter-no">08</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">PCB DESIGN</p>
+          <h2>PCB设计</h2>
+        </div>
+        <p class="chapter-lead">这一节记录 PCB 设计的流程。照片里是我在立创EDA 里画的 LED 开关板界面。</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg>从原理图到打样</h3>
+        <ol class="step-list">
+          <li><strong>原理图：</strong>画清电源、信号和接口关系；给每个网络命名，标清电压与用途。</li>
+          <li><strong>元件库与封装：</strong>对照数据手册检查引脚间距、焊盘尺寸和方向，避免“引脚数对了但封装错了”。</li>
+          <li><strong>布局：</strong>先放连接器、电源和核心芯片，再放小元件；去耦电容尽量靠近电源引脚。</li>
+          <li><strong>布线：</strong>电源线加宽，信号线尽量短；地平面/覆铜；注意差分、过孔和丝印。</li>
+          <li><strong>检查：</strong>DRC 跑通，再看一眼 3D 预览和丝印；确认安装孔、板框和接插件位置。</li>
+          <li><strong>输出打样：</strong>导出 Gerber、BOM 和坐标文件，投板前再核对一遍。</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>打样前检查清单</h3>
+        <ul class="check-list">
+          <li>封装与实物一致，极性、方向和 1 脚标识正确。</li>
+          <li>电源对地不短路；电源线宽和过孔数量足够。</li>
+          <li>每个电源引脚附近有去耦电容。</li>
+          <li>DRC 无错误；丝印不压焊盘，安装孔没有干涉。</li>
+          <li>板框尺寸、定位孔、接插件位置与外壳匹配。</li>
+          <li>接线端子和调试接口留出空间，方便测试。</li>
+        </ul>
+        <div class="chips">
+          <span class="chip">立创EDA</span><span class="chip o">KiCad</span>
+          <span class="chip g">Altium Designer</span><span class="chip">Gerber</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="media-grid single" style="margin-top:16px">
+      <figure class="media-slot has-image">
+        <img src="assets/pcb-design.jpg" alt="PCB 设计：LED 开关板布局界面">
+        <figcaption>图 8-1 · PCB 设计：LED 开关板布局界面</figcaption>
+      </figure>
+    </div>
+
+    <div class="card-grid" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>画板子时我记下的两点</h3>
+        <p><strong>先核对封装。</strong>原理图画对不代表板子能用，封装、引脚和安装尺寸要对照实物或数据手册检查。</p>
+        <p><strong>先摆元件再布线。</strong>位置摆错了，后面线怎么走都别扭。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========================= 9 激光切割 ========================= -->
+  <section class="chapter" id="s9">
+    <div class="chapter-head">
+      <span class="chapter-no">09</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">LASER CUTTING</p>
+          <h2>激光切割</h2>
+        </div>
+        <p class="chapter-lead">这一节是激光切割部分的笔记，主要记流程和切割时容易出问题的地方。</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-laser"/></svg>设计到装配</h3>
+        <ol class="step-list">
+          <li><strong>画矢量图：</strong>用 SVG/DXF 画出零件轮廓，线宽和颜色区分切割线与雕刻线。</li>
+          <li><strong>排样：</strong>把零件排进材料尺寸里，尽量共用边、留出安全间距。</li>
+          <li><strong>试切：</strong>先切一个小样，观察切缝宽度和边缘效果。</li>
+          <li><strong>正式切割：</strong>确认焦距、功率、速度和切割次数，注意防火与排烟。</li>
+          <li><strong>清理与装配：</strong>撕保护膜、清理毛刺，按顺序装配；必要时用砂纸微调。</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>关键概念与安全</h3>
+        <ul class="dot-list">
+          <li><strong>切缝补偿：</strong>激光有宽度，孔会略大、外形会略小；拼接前做 kerf 补偿。</li>
+          <li><strong>指接/榫槽：</strong>用互锁的凹凸槽代替胶水，装配更可靠也可拆。</li>
+          <li><strong>参数：</strong>功率、速度、次数和焦距共同决定切透与边缘质量；不同材料差别很大。</li>
+          <li><strong>安全：</strong>不要直视激光；切割时人不离开，注意排烟、防火和护目镜。</li>
+        </ul>
+        <div class="callout" style="margin-top:14px">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div>先试切，再批量。切缝和材料厚度的误差会在装配时放大，试切是最便宜的保险。</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>常见问题</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>现象</th><th>可能原因</th><th>处理方向</th></tr></thead>
+            <tbody>
+              <tr><td>切不透</td><td>功率低、速度快、焦距偏</td><td>降速、加次数、重新对焦</td></tr>
+              <tr><td>边缘发黄/烧焦</td><td>功率过高、速度慢、无吹气</td><td>调参数、开吹气、清理镜片</td></tr>
+              <tr><td>尺寸偏小/孔偏大</td><td>切缝未补偿</td><td>测量实际切缝后做 kerf 补偿</td></tr>
+              <tr><td>卡扣断裂</td><td>指接太窄、材料方向或装配用力</td><td>加宽卡扣、加圆角、先试装</td></tr>
+              <tr><td>零件装不上</td><td>槽宽与板厚不匹配</td><td>测量板厚，调整槽宽并砂纸微调</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>做完后的想法</h3>
+        <p>激光切割可以把结构设计画在平面上，改起来比较快。比如卡扣的宽度改一下，重新切一块就能试装。</p>
+        <p>但设计的时候得把切缝和板厚算进去，不然切出来可能装不上。装配顺序也要提前想好。</p>
+        <div class="chips">
+          <span class="chip">3 mm 亚克力</span><span class="chip o">3 mm 木板</span>
+          <span class="chip g">指接</span><span class="chip">kerf 补偿</span>
+        </div>
+      </article>
+    </div>
+
+  </section>
+
+  <!-- ========================= 10 设计思维 ========================= -->
+  <section class="chapter" id="s10">
+    <div class="chapter-head">
+      <span class="chapter-no">10</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">DESIGN THINKING</p>
+          <h2>设计思维</h2>
+        </div>
+        <p class="chapter-lead">这一节是设计思维的课堂笔记：先弄清楚给谁用、解决什么问题，再想怎么做。</p>
+      </div>
+    </div>
+
+    <div class="step-cards">
+      <article class="step-card">
+        <span>01</span>
+        <h3>共情</h3>
+        <p>观察真实场景，听听用户怎么说、卡在哪里。不要一开始就假设答案。</p>
+      </article>
+      <article class="step-card">
+        <span>02</span>
+        <h3>定义</h3>
+        <p>把模糊的抱怨变成一句明确的问题陈述：谁、在什么场景、需要完成什么、为什么困难。</p>
+      </article>
+      <article class="step-card">
+        <span>03</span>
+        <h3>构思</h3>
+        <p>先大量发散，再收敛；不要急着评价“这个太贵/太复杂”，先让方案出现。</p>
+      </article>
+      <article class="step-card">
+        <span>04</span>
+        <h3>原型</h3>
+        <p>用纸板、3D 打印、面包板和几行代码做出能测试的最小版本，越丑越快越好。</p>
+      </article>
+      <article class="step-card">
+        <span>05</span>
+        <h3>测试</h3>
+        <p>让真实用户使用，观察行为和反馈；记录失败，再回到定义或构思。</p>
+      </article>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>问题定义模板</h3>
+        <p>在写方案之前，先把问题写清楚：</p>
+        <p class="template">
+          <strong>____（谁）</strong>在<strong>____（场景）</strong>下，<br>
+          需要完成<strong>____（任务）</strong>，<br>
+          因为<strong>____（痛点/障碍）</strong>。
+        </p>
+        <p class="small">问题定义越具体，后面的方案和测试标准越清楚。</p>
+      </article>
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>我的收获</h3>
+        <ul class="dot-list">
+          <li><strong>先问谁用：</strong>不要一上来就选模块，先想想这个东西是给谁做的。</li>
+          <li><strong>先做能用的：</strong>纸板、面包板都行，能验证想法就够了。</li>
+          <li><strong>让别人试：</strong>自己觉得好用不算，找同学真的用一次，看看他们卡在哪。</li>
+          <li><strong>记下失败：</strong>不好使的地方往往比顺利的地方更有用。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="card-grid cols-2" style="margin-top:16px">
+      <article class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>我会在期末项目里怎么用</h3>
+        <p>等期末项目定下来，我想先找几个同学问问他们平时有没有类似的问题，再画两三个方案，挑一个能最快做出来的先试。做完让他们用一下，看看哪里不顺手。</p>
+      </article>
+      <blockquote class="quote" style="margin-top:0">
+        做项目之前，先把“谁会用、在什么情况下用”想清楚，比直接开始堆功能更有用。
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ========================= 11 期末创新项目 ========================= -->
+  <section class="chapter" id="s11">
+    <div class="chapter-head">
+      <span class="chapter-no">11</span>
+      <div>
+        <div class="chapter-title">
+          <p class="chapter-kicker">FINAL PROJECT · TBD</p>
+          <h2>期末创新项目 <span class="status-chip">方向暂定</span></h2>
+        </div>
+        <p class="chapter-lead">按课程要求预留 Project Profile 与 Design Log 框架。项目确定后，把“待填写/待补充”替换成真实记录和失败照片。</p>
+      </div>
+    </div>
+
+    <div class="status-line">
+      <span class="status-chip">项目方向暂定</span>
+      <span class="muted">这一节先保留结构；选定项目后补全项目档案与三个时间点的设计日志。</span>
+    </div>
+
+    <article class="card">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Project Profile · 项目档案</h3>
+      <dl class="profile-grid">
+        <div><dt>项目名称</dt><dd><span class="todo">待定</span></dd></div>
+        <div><dt>团队成员</dt><dd><span class="todo">待填写</span></dd></div>
+        <div><dt>一句话 POV</dt><dd><span class="todo">待填写</span>（为 ____ 人群，解决 ____ 问题，用 ____ 的方式）</dd></div>
+        <div><dt>我的贡献</dt><dd><span class="todo">待填写</span></dd></div>
+        <div class="wide"><dt>目标用户与场景</dt><dd><span class="todo">待填写</span>：谁会在什么场景下使用？现在的问题是什么？</dd></div>
+        <div class="wide"><dt>预期成果 / 验证指标</dt><dd><span class="todo">待填写</span>：做出来以后，用什么现象或数据说明它有效？</dd></div>
+      </dl>
+    </article>
+
+    <h3 class="subhead"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Design Log · 设计日志 <span class="status-chip">待补充</span></h3>
+    <div class="timeline">
+      <article class="timeline-card">
+        <span class="time-badge">周六上午</span>
+        <h4>理解问题与第一版草图</h4>
+        <p><span class="todo">待补充</span> 访谈/观察到的需求、3 版草图、传感器与执行器选型、第一版结构或电路尝试。附失败草图或照片。</p>
+        <figure class="media-slot small">
+          <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+          <figcaption>失败草图 / 第一版照片<span class="slot-tip">替换为你的图片</span></figcaption>
+        </figure>
+      </article>
+      <article class="timeline-card">
+        <span class="time-badge">周六下午</span>
+        <h4>第一次联调与问题定位</h4>
+        <p><span class="todo">待补充</span> 接线图、串口数据、失败现象、修改前后的对比。写清楚“哪里不行、为什么、改了什么”。</p>
+        <figure class="media-slot small">
+          <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+          <figcaption>联调现场 / 串口曲线照片<span class="slot-tip">替换为你的图片</span></figcaption>
+        </figure>
+      </article>
+      <article class="timeline-card">
+        <span class="time-badge">周日早晨</span>
+        <h4>复测、标定与最终演示</h4>
+        <p><span class="todo">待补充</span> 最终原型的测试数据、演示结果、剩余问题和下一步改进方向。</p>
+        <figure class="media-slot small">
+          <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+          <figcaption>最终原型 / 演示照片<span class="slot-tip">替换为你的图片</span></figcaption>
+        </figure>
+      </article>
+    </div>
+
+    <article class="card check-card">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-safety"/></svg>提交前检查清单</h3>
+      <ul class="check-list">
+        <li>Project Profile 完整：项目名称、团队成员、个人贡献、一句话 POV。</li>
+        <li>Design Log 包含周六上午、周六下午、周日早晨三个时间点。</li>
+        <li>每个时间点都有文字记录，并附失败草图或照片。</li>
+        <li>能说清楚“我个人的贡献”和“团队一起完成的部分”。</li>
+        <li>能解释最终原型的工作原理、遇到的问题和修改过程。</li>
+        <li>页面放到 GitHub/Gitee Pages 或课程要求的平台，链接可访问。</li>
+      </ul>
+    </article>
+
+    <div class="callout" style="margin-top:16px">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+      <div>项目确定后，把这里的“待定/待填写/待补充”全部替换掉，再补上真实的项目截图与失败记录。只放成品照片，会丢掉这门课最看重的迭代过程。</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div>
+    <strong>从代码到实物：造你所想</strong><br>
+    杨丽 · 计算机科学与技术 · 个人创客日志
+  </div>
+  <div class="footer-note">
+    这个页面还在继续补内容，后面会把期末项目和更多照片加上。
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  var nav = document.getElementById('topNav');
+  var toggle = document.getElementById('menuToggle');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id^="s"]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.top-nav a'));
+  var progressBar = document.getElementById('progressBar');
+  var toTop = document.getElementById('toTop');
+
+  /* 移动端目录开合 */
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    links.forEach(function (a) {
+      a.addEventListener('click', function () {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* 当前章节高亮 */
+  var linkMap = {};
+  links.forEach(function (a) {
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) === '#') linkMap[href.slice(1)] = a;
+  });
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.remove('active'); });
+    if (linkMap[id]) linkMap[id].classList.add('active');
+  }
+  if ('IntersectionObserver' in window) {
+    var activeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (section) { activeObserver.observe(section); });
+  }
+
+  /* 阅读进度与回到顶部 */
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var ratio = max > 0 ? doc.scrollTop / max : 0;
+    if (progressBar) progressBar.style.width = (ratio * 100) + '%';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 720);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  if (toTop) {
+    toTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+})();
+</script>
+</body>
+</html>

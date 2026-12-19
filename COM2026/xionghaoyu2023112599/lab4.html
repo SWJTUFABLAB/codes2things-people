@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验四 · 模拟输出：呼吸灯 | 从代码到实物 · HTML Log</title>
+<meta name="description" content="用 ESP32-S2 Mini 的 PWM 输出不同占空比，让 LED 亮度按 768→512→256→128→64 逐级变化。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html"><span class="brand-dot"></span>HTML Log</a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="lab1.html">实验一 · 串口</a>
+      <a href="lab2.html">实验二 · 数字输出</a>
+      <a href="lab3.html">实验三 · 数字输入</a>
+      <a href="lab4.html" aria-current="page">实验四 · 模拟输出</a>
+      <a href="lab5.html">实验五 · 模拟输入</a>
+      <a href="project-mid.html">中期项目</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <p class="crumbs"><a href="index.html">首页</a> / 实验四</p>
+
+  <div class="page-head">
+    <span class="eyebrow">Experiment 04</span>
+    <h1>模拟输出：呼吸灯</h1>
+    <p class="lead">
+      数字输出只有亮和灭两种状态，模拟输出则可以让亮度连续变化。
+      ESP32 用 PWM 模拟电压：引脚以很快的速度开关，高电平占的比例（占空比）越大，LED 看起来就越亮。
+    </p>
+    <ul class="meta">
+      <li><b>实验日期</b> 2026-10-28</li>
+      <li><b>开发板</b> ESP32-S2 Mini</li>
+      <li><b>使用引脚</b> GPIO40（PWM）</li>
+      <li><b>分辨率</b> 10 位（0–1023）</li>
+      <li><b>状态</b> 已完成</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>电路图与接线图</h2>
+    <div class="panel">
+      <p>
+        电路与实验二相同：发光二极管经限流电阻接在 GPIO40 与 GND 之间，
+        区别只是这次引脚输出的是不断变化的 PWM 波形，而不是单纯的高低电平。
+      </p>
+      <div class="figures">
+        <figure>
+          <img src="assets/lab4/circuit-diagram.png" alt="LED 与 ESP32-S2 Mini 连接的电路原理图" loading="lazy" decoding="async">
+          <figcaption>电路原理图</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/lab4/wiring-1.jpg" alt="面包板上 LED 接线的实物图" loading="lazy" decoding="async">
+          <figcaption>接线方式（实物）</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/lab4/wiring-2.jpg" alt="LED 接线的另一个角度实物图" loading="lazy" decoding="async">
+          <figcaption>接线方式（另一角度）</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>程序代码</h2>
+    <div class="panel">
+      <div class="code-head">
+        <span>Arduino C++ · 模拟输出（PWM）</span>
+        <span class="spacer"></span>
+        <a class="btn" href="assets/lab4/sketch.ino" download>下载 sketch.ino</a>
+        <button class="btn" type="button" data-copy="#code-lab4">复制代码</button>
+      </div>
+<pre id="code-lab4"><code>#define APIN 40
+
+void setup() {
+  // put your setup code here, to run once:
+  analogWriteResolution(APIN, 10);
+  analogWrite(APIN, 64);
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+  analogWrite(APIN, 768);
+  delay(100);
+  analogWrite(APIN, 512);
+  delay(100);
+  analogWrite(APIN, 256);
+  delay(100);
+  analogWrite(APIN, 128);
+  delay(100);
+  analogWrite(APIN, 64);
+  delay(100);
+}</code></pre>
+      <p class="figcaption">
+        <code>analogWriteResolution(APIN, 10)</code> 把该引脚的 PWM 分辨率设为 10 位，
+        于是 <code>analogWrite()</code> 的取值是 0–1023：0 为全暗，1023 为全亮。
+        循环里给出 768、512、256、128、64 五档，每档停留 100ms。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>运行效果</h2>
+    <div class="panel">
+      <div class="figures single">
+        <figure>
+          <img src="assets/lab4/fading.gif" alt="LED 亮度从最亮逐级变暗的录屏" loading="lazy" decoding="async">
+          <figcaption>LED 亮度逐级变化（录屏）</figcaption>
+        </figure>
+      </div>
+
+      <h3>运行说明</h3>
+      <div class="note">
+        <p>发光二极管以 500ms 为周期进行亮度变化，从亮度最高逐渐降低，如此循环往复。</p>
+        <p>
+          五档各 100ms，合计 500ms 走完一轮，然后 <code>loop()</code> 让亮度重新跳回 768。
+          因为变化是离散的五个台阶，肉眼看是「一级一级变暗」而不是平滑的呼吸曲线。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <a href="lab3.html"><span>上一次实验</span>← 实验三 · 数字输入：按键状态读取</a>
+    <a href="lab5.html" style="text-align:right"><span>下一次实验</span>实验五 · 模拟输入：光敏电阻采样 →</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>从代码到实物：造你所想 · HTML Log</span>
+    <span>更新于 2026-12-18</span>
+  </div>
+</footer>
+
+<script src="assets/js/log.js"></script>
+</body>
+</html>

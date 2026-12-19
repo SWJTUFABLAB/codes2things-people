@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自动循环舵机夹持器 · 开发日志</title>
+  <meta name="description" content="中期创客项目「自动循环舵机夹持器」的开发日志：方案、建模、打印、组装、接线、调试与测试。">
+  <meta name="author" content="邵巧琳">
+  <style>
+    :root {
+      --bg: #e9effc;
+      --card: #ffffff;
+      --ink: #1d2340;
+      --ink-2: #4a5478;
+      --ink-3: #667090;
+      --line: #d5ddf2;
+      --accent: #4a5fb0;
+      --accent-soft: #e3e9fb;
+      --tint: #f5f7ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 600px at 8% -10%, #fbe9f4 0%, rgba(251, 233, 244, 0) 60%),
+        radial-gradient(900px 600px at 95% 0%, #dce8ff 0%, rgba(220, 232, 255, 0) 55%),
+        var(--bg);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+    .tag {
+      display: inline-block; margin: 0 8px 8px 0; padding: 3px 10px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; letter-spacing: .04em;
+    }
+    h1 { margin: 14px 0 10px; font-size: clamp(26px, 4vw, 38px); line-height: 1.3; }
+    .sub { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; }
+    .meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin: 0 0 28px; padding: 16px 18px;
+      background: rgba(255, 255, 255, .72); border: 1px solid var(--line); border-radius: 14px;
+    }
+    .meta dt { color: var(--ink-3); font-size: 12px; letter-spacing: .08em; }
+    .meta dd { margin: 2px 0 0; font-size: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px 22px 6px; margin: 0 0 18px;
+      box-shadow: 0 8px 24px rgba(74, 95, 176, .06);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .date { display: block; color: var(--accent); font-size: 12.5px; letter-spacing: .06em; margin-bottom: 6px; }
+    .card p { margin: 8px 0 12px; color: var(--ink-2); font-size: 14.5px; }
+    .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 16px; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #0d1020; }
+    figcaption { margin-top: 6px; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; }
+    .iss, .fix {
+      margin: 10px 0 16px; padding: 10px 14px; border-radius: 10px;
+      border-left: 3px solid; font-size: 14px;
+    }
+    .iss { background: #fbeaf3; border-color: #9c3f70; }
+    .fix { background: #eef0fb; border-color: #6b4c93; }
+    .iss strong, .fix strong { display: block; font-size: 12.5px; letter-spacing: .06em; margin-bottom: 2px; }
+    pre {
+      margin: 0 0 16px; padding: 14px 16px; overflow-x: auto;
+      background: #1d2338; color: #e8ecff; border-radius: 10px;
+      font: 12.5px/1.6 Consolas, "Courier New", monospace;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0 16px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    th { background: var(--tint); color: var(--ink-2); font-size: 12.5px; letter-spacing: .04em; }
+    td a { word-break: break-all; }
+    .foot { margin-top: 26px; color: var(--ink-3); font-size: 12.5px; text-align: center; }
+    .back { display: inline-block; margin-bottom: 18px; font-size: 13.5px; text-decoration: none; }
+    @media (max-width: 520px) {
+      .wrap { padding: 26px 14px 44px; }
+      .card { padding: 18px 16px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../../html/midterm.html">← 回到课程日志 · 中期创客项目</a>
+
+    <span class="tag">COM2026 · 中期创客项目</span>
+    <span class="tag">小组：不死鸟</span>
+    <span class="tag">个人独立完成</span>
+
+    <h1>自动循环舵机夹持器</h1>
+    <p class="sub">SG90 舵机带动夹爪，上电后夹紧 5 秒、松开再夹紧，循环往复。下面是这个项目从方案到演示的过程记录。</p>
+
+    <dl class="meta">
+      <div><dt>作者</dt><dd>邵巧琳</dd></div>
+      <div><dt>完成时间</dt><dd>2026-11-08</dd></div>
+      <div><dt>主控</dt><dd>LoLin S2 Mini</dd></div>
+      <div><dt>执行器</dt><dd>SG90 舵机 ×1</dd></div>
+      <div><dt>开发环境</dt><dd>Arduino IDE + ESP32Servo</dd></div>
+    </dl>
+
+    <section class="card">
+      <span class="date">第 7 周 · 10 月下旬</span>
+      <h2>方案：按现成模型复刻，拆成三块</h2>
+      <p>项目没有从零设计，而是照着现成的夹持器模型复刻。拆下来是三部分：结构（打印件 + 螺丝）、执行（SG90 舵机带动连杆和夹爪）、控制（S2 Mini 输出信号，Arduino 写程序）。</p>
+      <p>没有单独画设计草图，方案直接对着模型定；后面觉得不合适的地方，都是改模型重新打印，而不是在纸上改。</p>
+    </section>
+
+    <section class="card">
+      <span class="date">第 7–8 周 · 10 月下旬至 11 月初</span>
+      <h2>建模与打印：夹爪改了好几版</h2>
+      <p>需要打印的零件一共六个：舵机安装仓、两套夹子（各有两个版本）、传动指针。第一版装上去之后夹爪开合不顺畅，指节和舵机臂的角度对不上，又改了几版尺寸才装得进去。</p>
+      <div class="figs">
+        <figure>
+          <img src="../images/print-process.jpg" alt="Bambu Lab A1 正在打印灰色夹持器零件" loading="lazy">
+          <figcaption>打印中：Bambu Lab A1，灰色耗材，热床上是夹子和带齿轮的连杆。</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/print-parts.jpg" alt="打印完成的夹持器零件：夹子两半、舵机仓、连杆和支架" loading="lazy">
+          <figcaption>打印完成的零件：两半夹子、舵机安装仓、带齿轮的连杆、三孔支架。</figcaption>
+        </figure>
+      </div>
+      <div class="iss"><strong>问题</strong>夹爪孔位偏紧，螺丝拧进去会把打印件撑开；有一版孔位偏大，拧紧后夹子会晃。</div>
+      <div class="fix"><strong>解决</strong>紧的孔用钳子稍微修一下，松的换长一点的螺丝；夹爪和指节重新改模型，前后打了几版。</div>
+    </section>
+
+    <section class="card">
+      <span class="date">11 月</span>
+      <h2>组装：装舵机、拧螺丝</h2>
+      <p>把 SG90 塞进安装仓，夹子两半合起来，再把带齿轮的连杆和舵机臂对上。为了这个项目另外买了螺丝刀和一把小钳子，拧螺丝和修孔都用得上。</p>
+      <p>装到固定螺丝时，个别位置螺丝规格对不上，换了能拧进去的螺丝才装完。整机装好后夹爪开合正常。</p>
+      <div class="figs">
+        <figure>
+          <img src="../images/assembly-01.jpg" alt="组装时手持舵机和夹子，电脑上开着 Arduino IDE" loading="lazy">
+          <figcaption>组装中：舵机装进灰色安装仓，电脑上开着 Arduino IDE，板子选的是 LOLIN S2 Mini。（组装视频截帧）</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/assembly-02.jpg" alt="夹持器装在桌上，手正在调整夹子位置" loading="lazy">
+          <figcaption>调整夹子与舵机臂的相对角度，保证夹紧时两边能合上。（组装视频截帧）</figcaption>
+        </figure>
+      </div>
+      <div class="figs">
+        <figure>
+          <video controls preload="metadata" playsinline poster="../images/demo-01.jpg">
+            <source src="../images/assembly.mp4" type="video/mp4">
+            你的浏览器不支持 video 标签。
+          </video>
+          <figcaption>组装过程录像（3.62 秒片段）：手边是夹子、齿轮连杆和舵机。</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/demo-01.jpg" alt="组装过程截帧：手持夹子、齿轮连杆和舵机" loading="lazy">
+          <figcaption>组装过程截帧：夹子、齿轮连杆和舵机摆在一起，正在对螺丝。</figcaption>
+        </figure>
+      </div>
+      <div class="iss"><strong>问题</strong>孔位偏紧；个别位置螺丝规格对不上，拧不进去。</div>
+      <div class="fix"><strong>解决</strong>孔位用钳子修，螺丝换到能拧进去的，装完夹爪能正常开合。</div>
+    </section>
+
+    <section class="card">
+      <span class="date">11 月</span>
+      <h2>接线与控制：舵机接 18 脚</h2>
+      <p>舵机的信号线接 S2 Mini 的 18 脚，电源和地按舵机线序接，板子用数据线连电脑供电。程序用 ESP32Servo 库，脉宽按手上这个 SG90 调成 500–2400 µs，夹紧和松开的角度写在程序开头。</p>
+      <table>
+        <thead><tr><th>项目</th><th>取值</th></tr></thead>
+        <tbody>
+          <tr><td>舵机信号脚</td><td>18</td></tr>
+          <tr><td>脉宽范围</td><td>500–2400 µs</td></tr>
+          <tr><td>夹紧角度</td><td>0°</td></tr>
+          <tr><td>松开角度</td><td>90°</td></tr>
+          <tr><td>保持时间</td><td>5000 ms</td></tr>
+        </tbody>
+      </table>
+      <p>核心循环只有几行，逻辑是上电先夹紧，计时到 5 秒就松开，停 0.5 秒再夹紧，一直重复。</p>
+<pre>if (isGripping &amp;&amp; millis() - gripTimer &gt;= 5000) {
+  gripServo.write(GRIP_OPEN);   // 松开
+  delay(500);
+  gripServo.write(GRIP_CLOSE);  // 再次夹紧
+  gripTimer = millis();
+}</pre>
+    </section>
+
+    <section class="card">
+      <span class="date">11 月</span>
+      <h2>调试：抖动和角度不到位</h2>
+      <p>最早舵机通电后会抖，转到指定角度也差一点。把舵机臂拆下来重新装正，再把程序里的初始角度改小，情况就好多了。夹爪偶尔会互相顶住，修了孔位和夹子的接触面之后才顺。</p>
+      <div class="iss"><strong>问题</strong>舵机抖动、角度不到位；夹爪合拢时两边顶住。</div>
+      <div class="fix"><strong>解决</strong>重新装舵机臂、改程序里的初始角度；夹爪接触面修整后重新装配。</div>
+    </section>
+
+    <section class="card">
+      <span class="date">2026 年 11 月 8 日 · 完成</span>
+      <h2>最终演示</h2>
+      <p>装好之后上电，S2 Mini 输出信号，舵机带动连杆，夹爪跟着动。单舵机、多舵机联动、连续运行三项都试过，全部通过。</p>
+      <div class="figs">
+        <figure>
+          <video controls preload="metadata" playsinline poster="../images/assembly-01.jpg">
+            <source src="../images/demo.mp4" type="video/mp4">
+            你的浏览器不支持 video 标签。
+          </video>
+          <figcaption>装好后上电运行录像（14 秒片段），电脑上开着 Arduino IDE。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="date">附</span>
+      <h2>文件在哪</h2>
+      <table>
+        <thead><tr><th>内容</th><th>路径</th></tr></thead>
+        <tbody>
+          <tr><td>3D 模型</td><td><a href="../hardware/3D/sg90-mount-housing.stl">hardware/3D/</a>（6 个 STL）</td></tr>
+          <tr><td>固件</td><td><a href="../firmware/src/catch/catch.ino">firmware/src/catch/catch.ino</a></td></tr>
+          <tr><td>舵机库</td><td><a href="../firmware/libraries/ESP32Servo/library.properties">firmware/libraries/ESP32Servo</a></td></tr>
+          <tr><td>项目说明</td><td><a href="../README.md">README.md</a></td></tr>
+        </tbody>
+      </table>
+      <p>这个项目没有 2D 图纸，所有结构件都是 3D 打印件。</p>
+    </section>
+
+    <p class="foot">自动循环舵机夹持器 · 小组「不死鸟」 · 2026 秋</p>
+  </div>
+</body>
+</html>

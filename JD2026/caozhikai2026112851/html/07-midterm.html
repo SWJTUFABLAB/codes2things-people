@@ -53,7 +53,7 @@ th{background:#f0f4f9;}
 <tr><td>SG90 舵机</td><td>1</td><td>带动超声波模块水平转动，实现 0–180° 扫描</td></tr>
 <tr><td>0.96 寸 SSD1306 OLED（I2C）</td><td>1</td><td>128×64 像素，本地画半圆雷达并显示角度、距离</td></tr>
 <tr><td>100µF 电解电容</td><td>2</td><td>并接在舵机供电端，储能缓冲，抑制舵机转动瞬间的电流尖峰与电压跌落</td></tr>
-<tr><td>1kΩ / 2.2kΩ 电阻</td><td>各 1</td><td>ECHO 5V 信号分压，把 5V 回波降到 3.3V 保护 GPIO6</td></tr>
+<tr><td>1kΩ 电阻</td><td>3</td><td>ECHO 5V 信号分压：1 只串联在上，2 只串联下地（合计 2kΩ），把 5V 回波降到 3.3V 保护 GPIO6</td></tr>
 <tr><td>面包板、杜邦线</td><td>若干</td><td>接线调试</td></tr>
 <tr><td>USB 数据线 / 4 节干电池盒</td><td>1 套</td><td>调试阶段两种供电方式都试过</td></tr>
 </table>
@@ -65,13 +65,55 @@ th{background:#f0f4f9;}
 <tr><td>SG90 舵机</td><td>红线 / 棕线</td><td>5V（VBUS）/ GND</td></tr>
 <tr><td>HC-SR04</td><td>VCC</td><td>5V（VBUS）</td></tr>
 <tr><td>HC-SR04</td><td>TRIG</td><td>GPIO5</td></tr>
-<tr><td>HC-SR04</td><td>ECHO</td><td>经 1kΩ/2.2kΩ 分压后接 GPIO6</td></tr>
+<tr><td>HC-SR04</td><td>ECHO</td><td>经 1kΩ 串联、两只 1kΩ 串联下地（合计 2kΩ）分压后接 GPIO6</td></tr>
 <tr><td>HC-SR04</td><td>GND</td><td>GND</td></tr>
 <tr><td>OLED</td><td>VDD</td><td>3V3</td></tr>
 <tr><td>OLED</td><td>GND</td><td>GND</td></tr>
 <tr><td>OLED</td><td>SDA / SCK（即I2C的SCL）</td><td>GPIO8 / GPIO9</td></tr>
 <tr><td>2 只 100µF 电解电容</td><td>正/负</td><td>并接在舵机 5V 供电脚与 GND 之间，正极接 5V，负极接 GND，注意不要接反</td></tr>
 </table>
+<figure class="code-shot" style="max-width:560px;margin:16px auto;">
+<svg viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:#fff;border:1px solid #e5e5e5;border-radius:8px;">
+  <!-- HC-SR04 ECHO -->
+  <rect x="20" y="90" width="110" height="70" rx="6" fill="#f0f4f9" stroke="#4a90d9"/>
+  <text x="75" y="118" text-anchor="middle" font-size="14" fill="#222">HC-SR04</text>
+  <text x="75" y="140" text-anchor="middle" font-size="13" fill="#4a90d9">ECHO (5V)</text>
+
+  <!-- 导线 ECHO -> 1kΩ -->
+  <line x1="130" y1="125" x2="190" y2="125" stroke="#333" stroke-width="2"/>
+
+  <!-- 1kΩ 串联电阻（上） -->
+  <rect x="190" y="113" width="90" height="24" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="235" y="130" text-anchor="middle" font-size="13" fill="#222">1 kΩ</text>
+
+  <!-- 导线 1kΩ -> 节点 -->
+  <line x1="280" y1="125" x2="360" y2="125" stroke="#333" stroke-width="2"/>
+  <circle cx="330" cy="125" r="5" fill="#333"/>
+
+  <!-- 节点分支到 GPIO6 -->
+  <line x1="360" y1="125" x2="470" y2="125" stroke="#333" stroke-width="2"/>
+  <rect x="470" y="90" width="90" height="70" rx="6" fill="#f0f4f9" stroke="#4a90d9"/>
+  <text x="515" y="118" text-anchor="middle" font-size="14" fill="#222">ESP32</text>
+  <text x="515" y="140" text-anchor="middle" font-size="13" fill="#4a90d9">GPIO6</text>
+
+  <!-- 节点向下：两只 1kΩ 串联 -->
+  <line x1="330" y1="125" x2="330" y2="165" stroke="#333" stroke-width="2"/>
+  <rect x="318" y="165" width="24" height="42" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="356" y="190" font-size="13" fill="#222">1 kΩ</text>
+  <line x1="330" y1="207" x2="330" y2="222" stroke="#333" stroke-width="2"/>
+  <rect x="318" y="222" width="24" height="42" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="356" y="247" font-size="13" fill="#222">1 kΩ</text>
+  <line x1="330" y1="264" x2="330" y2="272" stroke="#333" stroke-width="2"/>
+  <!-- GND 符号 -->
+  <line x1="310" y1="272" x2="350" y2="272" stroke="#333" stroke-width="2"/>
+  <line x1="316" y1="278" x2="344" y2="278" stroke-width="2"/>
+  <line x1="322" y1="284" x2="338" y2="284" stroke="#333" stroke-width="2"/>
+  <text x="365" y="278" font-size="13" fill="#222">GND</text>
+
+  <text x="280" y="50" text-anchor="middle" font-size="14" fill="#b06a00">ECHO 5V → 分压后约 3.3V → GPIO6</text>
+</svg>
+<figcaption style="font-size:13px;color:#888;text-align:center;margin-top:6px;">图：HC-SR04 ECHO 信号分压电路。串联 1 kΩ，下地用两只 1 kΩ 串联（合计 2 kΩ），把 5V 回波降到 GPIO6 可承受电压。</figcaption>
+</figure>
 <p><strong>共地与电压</strong>：所有设备的 GND 必须连在一起；5V 不要直接接到 GPIO，否则会烧芯片。舵机和超声波用 5V，OLED 用 3.3V，由 ESP32 板上的 VBUS（USB 5V）和 3V3 分别供电。</p>
 <p><strong>为什么并电容</strong>：舵机静止时电流很小，但从一个角度突然转到另一个角度的瞬间会抽取很大的峰值电流，电源来不及供应就会造成电压瞬时跌落，导致 MCU 复位、OLED 闪屏。在舵机供电脚就近并两只 100µF 电解电容储能，给舵机瞬时大电流提供就近的电荷来源，缓冲电压跌落。</p>
 
@@ -110,6 +152,34 @@ th{background:#f0f4f9;}
 <img src="assets/LeiDa-DaiMa.png" alt="Arduino IDE 中 ESP32 端雷达扫描代码">
 <figcaption>图 5：Arduino IDE 中编写的 ESP32 端雷达扫描主代码（舵机扫描、超声波测距、OLED 显示与串口输出）。</figcaption>
 </figure>
+
+<h3>合作过程</h3>
+<div class="gallery">
+<figure>
+<img src="assets/zhongqixiangmu-hezuo1.jpg" alt="小组联调">
+<figcaption>合作图 1：项目整体联调测试</figcaption>
+</figure>
+<figure>
+<img src="assets/zhongqixiangmu-hezuo2.jpg" alt="小组联调">
+<figcaption>合作图 2：项目整体联调测试</figcaption>
+</figure>
+<figure>
+<img src="assets/zhongqixiangmu-hezuo3.jpg" alt="硬件接线">
+<figcaption>合作图 3：面包板硬件接线搭建</figcaption>
+</figure>
+<figure>
+<img src="assets/zhongqixiangmu-hezuo4.jpg" alt="硬件接线">
+<figcaption>合作图 4：面包板硬件接线搭建</figcaption>
+</figure>
+<figure>
+<img src="assets/zhongqixiangmu-hezuo5.jpg" alt="雷达上位机运行">
+<figcaption>合作图 5：雷达上位机程序运行调试</figcaption>
+</figure>
+<figure>
+<img src="assets/zhongqixiangmu-hezuo6.jpg" alt="雷达上位机运行">
+<figcaption>合作图 6：雷达上位机程序运行调试</figcaption>
+</figure>
+</div>
 
 <h2>七、遇到的问题与解决</h2>
 <ul>

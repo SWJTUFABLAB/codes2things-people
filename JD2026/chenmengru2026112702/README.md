@@ -1,42 +1,45 @@
- daily-notes
+# 从代码到实物：DIY半导体设备 —— 个人日志（HTMLLog）
 
-#### 介绍
+贡献者：陈梦茹 · 学号 2026112702 · 半导体一班（B2712） · 集成电路科学与工程学院
 
-仓库日记
-专业：大功率半导体科学与工程
-姓名：陈梦茹 
-选择原因：希望学习版本控制，掌握Git工具，锻炼工程实践能力
-目标：熟练使用Git管理文件，完成课程所有作业
+## 👉 在线浏览（看这个！）
 
-#### 安装教程
+https://zhuzao-htmllog-2026112702.app.workbuddy.host/?sharecode=WTMYYDOVEW
 
-1. 下载Git安装包，按照默认步骤完成Git安装
-2. 打开Git Bash，配置用户名和邮箱：
-   `git config --global user.name "你的名字"`
-   `git config --global user.email "你的邮箱"`
-3. 克隆仓库到本地：
-   `git clone https://gitee.com/i-dont-feel-like-studying/daily-notes.git`
+> 这个仓库里是 `.html` 源码，在 Gitee / GitHub 上点开 `.html` 只会显示代码文本，不会直接变成网页。
+> 想看真正的样子（排版、照片、接线图等），请打开上面那个网址。
 
-#### 使用说明
+## 说明
 
-1. 修改本地文件后，使用 `git add .` 将改动加入暂存区
-2. 使用 `git commit -m "提交备注"` 生成本地版本存档
-3. 使用 `git push origin master` 将版本同步上传到Gitee远端仓库
+源码在 Gitee 和本地各有一份。每次更新时推送到 Gitee 仓库；网页通过上面的在线链接查看（无需额外开启 Pages 服务）。
+Gitee 仓库：<https://gitee.com/i-dont-feel-like-studying/daily-notes.git>
+晚上 / 上课直接用上面的在线地址即可。
 
-## 参与贡献
+## 目录
 
-1. Fork 本仓库
-2. 新建 Feat_xxx 分支
-3. 提交代码
-4. 新建 Pull Request
+- 0：个人简介
+- 1：什么是创客
+- 2：Git项目管理
+- 3：3D设计
+- 4：3D打印
+- 5：电子焊接
+- 6：Linux 与 Debian 入门
+- 7：嵌入式计算（ESP32）
+- 8：电机项目（42步进电机）
+- 9：中期创客项目（智能桌宠机器人）
+- 10：PCB设计
+- 11：半导体制造工艺讲座和企业参观
+- 12：期末创新项目（期末黑客松）
 
-#### 特技
+## 本地查看
 
-1. 使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2. Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3. 你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4. [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5. Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6. Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
-   - 使用Markdown编写文档
-   - 使用Git进行版本管理
+在本地打开 `JD2026/2026112702/index.html` 即可，无需服务器，直接双击文件就能浏览。
+
+## 文件说明
+
+- `JD2026/2026112702/index.html`：首页（目录式，使用 `home.css`）
+- `JD2026/2026112702/0.html` ~ `12.html`：每一条日志一个页面
+- `JD2026/2026112702/home.css`：首页样式（卡片式目录）
+- `JD2026/2026112702/style.css`：内页样式（简洁文字排版）
+- `JD2026/2026112702/fx.js`：首页的轻量动效（无依赖）
+- `JD2026/2026112702/*.jpg`、`*.png`：项目照片、接线图、PCB 图等

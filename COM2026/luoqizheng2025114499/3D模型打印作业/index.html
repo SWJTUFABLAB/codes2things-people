@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="骆骑铮的 3D 建模与打印作业：从 SolidWorks 建模、导出 STL，到打印姓名铭牌和中空收纳盒。">
+    <meta name="theme-color" content="#f2eee4">
+    <title>3D 模型打印作业 · 从建模到成型</title>
+    <style>
+        :root {
+            --ink: #15232d;
+            --ink-soft: #30414d;
+            --paper: #f2eee4;
+            --paper-deep: #e8e1d3;
+            --surface: #fcfaf5;
+            --orange: #d95b34;
+            --orange-soft: #f0aa75;
+            --green: #236c5a;
+            --line: rgba(21, 35, 45, 0.14);
+            --muted: #667780;
+            --radius: 22px;
+            --shadow: 0 24px 60px rgba(35, 42, 40, 0.13);
+            --content: min(1160px, calc(100vw - 48px));
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 92px;
+            overflow-x: hidden;
+        }
+
+        body {
+            max-width: 100%;
+            margin: 0;
+            overflow-x: hidden;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 88% 4%, rgba(217, 91, 52, 0.09), transparent 25%),
+                var(--paper);
+            font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+            line-height: 1.7;
+            text-rendering: optimizeLegibility;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .skip-link {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 200;
+            padding: 9px 15px;
+            color: #fff;
+            background: var(--green);
+            border-radius: 8px;
+            transform: translateY(-160%);
+        }
+
+        .skip-link:focus {
+            transform: translateY(0);
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 70px;
+            padding: 0 max(24px, calc((100vw - 1160px) / 2));
+            background: rgba(242, 238, 228, 0.9);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(16px);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-cube {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            background: var(--ink);
+            border-radius: 5px;
+            transform: rotate(-5deg);
+        }
+
+        .brand-cube::before,
+        .brand-cube::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+        }
+
+        .brand-cube::before {
+            inset: 7px 6px auto;
+            height: 1px;
+        }
+
+        .brand-cube::after {
+            top: 7px;
+            bottom: 6px;
+            left: 13px;
+            width: 1px;
+        }
+
+        .brand strong,
+        .brand small {
+            display: block;
+            line-height: 1.25;
+        }
+
+        .brand strong {
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+        }
+
+        .brand small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            color: var(--ink-soft);
+            font-size: 13px;
+        }
+
+        .site-nav a {
+            position: relative;
+            transition: color 180ms ease;
+        }
+
+        .site-nav a::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -7px;
+            left: 0;
+            height: 2px;
+            background: var(--orange);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 180ms ease;
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus-visible {
+            color: var(--ink);
+        }
+
+        .site-nav a:hover::after,
+        .site-nav a:focus-visible::after {
+            transform: scaleX(1);
+        }
+
+        .hero {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.72fr);
+            gap: clamp(42px, 7vw, 94px);
+            align-items: center;
+            min-height: calc(100svh - 70px);
+            padding: clamp(68px, 8vw, 112px) max(24px, calc((100vw - 1160px) / 2));
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 10%;
+            right: 4%;
+            z-index: -1;
+            width: 310px;
+            height: 310px;
+            background: rgba(240, 170, 117, 0.18);
+            border-radius: 50%;
+            filter: blur(50px);
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0 0 21px;
+            color: var(--green);
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            line-height: 1.4;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            content: "";
+            display: block;
+            width: 25px;
+            height: 1px;
+            background: currentColor;
+        }
+
+        .hero h1 {
+            max-width: 730px;
+            margin: 0;
+            font-family: "Trebuchet MS", "Microsoft YaHei UI", sans-serif;
+            font-size: clamp(46px, 6.8vw, 88px);
+            font-weight: 800;
+            letter-spacing: -0.06em;
+            line-height: 1.05;
+            overflow-wrap: anywhere;
+        }
+
+        .hero h1 span {
+            display: block;
+            color: var(--orange);
+        }
+
+        .hero-lead {
+            max-width: 610px;
+            margin: 28px 0 0;
+            color: #556670;
+            font-size: clamp(16px, 1.7vw, 19px);
+            line-height: 1.9;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 0 21px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            transform: translateY(-2px);
+        }
+
+        .button-primary {
+            color: #fff;
+            background: var(--orange);
+            box-shadow: 0 13px 28px rgba(217, 91, 52, 0.22);
+        }
+
+        .button-primary:hover {
+            background: #c94f2c;
+        }
+
+        .button-ghost {
+            background: rgba(255, 255, 255, 0.45);
+            border-color: var(--line);
+        }
+
+        .mini-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-top: 45px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+        }
+
+        .mini-stats div {
+            min-width: 105px;
+        }
+
+        .mini-stats strong,
+        .mini-stats span {
+            display: block;
+        }
+
+        .mini-stats strong {
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 17px;
+        }
+
+        .mini-stats span {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .hero-visual {
+            position: relative;
+            justify-self: end;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .hero-photo {
+            position: relative;
+            margin: 0;
+            overflow: hidden;
+            background: #d6cab8;
+            border: 1px solid rgba(21, 35, 45, 0.12);
+            border-radius: 28px 28px 96px 28px;
+            box-shadow: var(--shadow);
+            transform: rotate(1.2deg);
+        }
+
+        .hero-photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, transparent 68%, rgba(21, 28, 29, 0.44));
+        }
+
+        .hero-photo img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        .hero-photo figcaption {
+            position: absolute;
+            right: 20px;
+            bottom: 17px;
+            left: 20px;
+            z-index: 2;
+            color: rgba(255, 255, 255, 0.92);
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .floating-tag {
+            position: absolute;
+            z-index: 3;
+            padding: 10px 14px;
+            color: var(--ink);
+            background: rgba(252, 250, 245, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            box-shadow: 0 14px 36px rgba(35, 42, 40, 0.17);
+            backdrop-filter: blur(10px);
+        }
+
+        .floating-tag small,
+        .floating-tag strong {
+            display: block;
+        }
+
+        .floating-tag small {
+            color: var(--muted);
+            font-size: 8px;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .floating-tag strong {
+            margin-top: 2px;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .tag-top {
+            top: 10%;
+            left: -28px;
+            transform: rotate(-4deg);
+        }
+
+        .tag-bottom {
+            right: -18px;
+            bottom: 11%;
+            transform: rotate(3deg);
+        }
+
+        .section {
+            padding: clamp(78px, 9vw, 130px) max(24px, calc((100vw - 1160px) / 2));
+        }
+
+        .section-heading {
+            max-width: 800px;
+            margin-bottom: clamp(42px, 6vw, 72px);
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-family: "Trebuchet MS", "Microsoft YaHei UI", sans-serif;
+            font-size: clamp(34px, 4.8vw, 62px);
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            line-height: 1.14;
+        }
+
+        .section-heading p:last-child {
+            max-width: 650px;
+            margin: 20px 0 0;
+            color: #5c6d76;
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .overview {
+            background: var(--surface);
+            border-top: 1px solid rgba(21, 35, 45, 0.08);
+            border-bottom: 1px solid rgba(21, 35, 45, 0.08);
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            gap: clamp(48px, 8vw, 104px);
+            align-items: start;
+        }
+
+        .overview-copy .lead {
+            margin: 0 0 20px;
+            color: var(--ink-soft);
+            font-size: clamp(18px, 2vw, 21px);
+            line-height: 1.85;
+        }
+
+        .overview-copy p {
+            margin: 0 0 16px;
+            color: #60717a;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .work-list {
+            display: grid;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .work-list li {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            gap: 17px;
+            align-items: start;
+            padding: 19px 20px;
+            background: var(--paper);
+            border: 1px solid rgba(21, 35, 45, 0.09);
+            border-radius: 13px;
+        }
+
+        .work-list span {
+            color: var(--orange);
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .work-list strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 15px;
+        }
+
+        .work-list p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .process-section {
+            background:
+                linear-gradient(rgba(21, 35, 45, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(21, 35, 45, 0.035) 1px, transparent 1px),
+                var(--paper);
+            background-size: 48px 48px;
+        }
+
+        .process-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.03fr) minmax(320px, 0.97fr);
+            gap: clamp(42px, 7vw, 88px);
+            align-items: center;
+        }
+
+        .steps {
+            position: relative;
+            display: grid;
+            gap: 18px;
+        }
+
+        .steps::before {
+            content: "";
+            position: absolute;
+            top: 24px;
+            bottom: 24px;
+            left: 20px;
+            width: 1px;
+            background: linear-gradient(var(--orange), rgba(217, 91, 52, 0.08));
+        }
+
+        .step {
+            position: relative;
+            display: grid;
+            grid-template-columns: 41px minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        .step-number {
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: 41px;
+            height: 41px;
+            color: #fff;
+            background: var(--orange);
+            border: 5px solid var(--paper);
+            border-radius: 50%;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 9px;
+            font-weight: 800;
+            box-shadow: 0 0 0 1px rgba(217, 91, 52, 0.24);
+        }
+
+        .step-body {
+            padding: 4px 0 10px;
+        }
+
+        .step h3 {
+            margin: 0 0 7px;
+            font-size: 21px;
+            letter-spacing: -0.02em;
+        }
+
+        .step p {
+            margin: 0;
+            color: #61717a;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .process-photo {
+            margin: 0;
+            overflow: hidden;
+            background: #d9d1c3;
+            border: 1px solid rgba(21, 35, 45, 0.12);
+            border-radius: 22px 22px 64px 22px;
+            box-shadow: var(--shadow);
+            transform: rotate(-1deg);
+        }
+
+        .process-photo img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        .process-photo figcaption {
+            padding: 13px 17px 15px;
+            color: #68767d;
+            background: var(--surface);
+            font-size: 11px;
+        }
+
+        .gallery-section {
+            background: var(--ink);
+            color: #f3f6f4;
+        }
+
+        .gallery-section .eyebrow {
+            color: var(--orange-soft);
+        }
+
+        .gallery-section .section-heading p:last-child {
+            color: #a8b6bb;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .gallery-card {
+            margin: 0;
+            overflow: hidden;
+            background: #1d303a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .gallery-card img {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            cursor: zoom-in;
+            transition: transform 450ms ease;
+        }
+
+        .gallery-card:hover img {
+            transform: scale(1.025);
+        }
+
+        .gallery-card figcaption {
+            display: grid;
+            grid-template-columns: 36px minmax(0, 1fr);
+            gap: 13px;
+            padding: 17px 17px 19px;
+        }
+
+        .gallery-card figcaption > span {
+            color: var(--orange-soft);
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 10px;
+        }
+
+        .gallery-card strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 15px;
+        }
+
+        .gallery-card p {
+            margin: 0;
+            color: #91a5ac;
+            font-size: 11px;
+            line-height: 1.65;
+        }
+
+        .files-section {
+            background: var(--surface);
+        }
+
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .file-card {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 20px;
+            align-items: center;
+            padding: 26px;
+            background: var(--paper);
+            border: 1px solid rgba(21, 35, 45, 0.1);
+            border-radius: 16px;
+            transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .file-card:hover,
+        .file-card:focus-visible {
+            border-color: rgba(217, 91, 52, 0.45);
+            box-shadow: 0 18px 42px rgba(35, 42, 40, 0.09);
+            transform: translateY(-3px);
+        }
+
+        .file-type {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            color: #fff;
+            background: var(--green);
+            border-radius: 12px;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+        }
+
+        .file-card:nth-child(2) .file-type {
+            background: var(--orange);
+        }
+
+        .file-card h3 {
+            margin: 0 0 4px;
+            font-size: 17px;
+        }
+
+        .file-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        .download {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            color: var(--ink);
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            font-size: 19px;
+        }
+
+        .reflection {
+            padding-top: 92px;
+            padding-bottom: 92px;
+            text-align: center;
+            background: var(--paper-deep);
+            border-top: 1px solid rgba(21, 35, 45, 0.08);
+        }
+
+        .reflection blockquote {
+            max-width: 860px;
+            margin: 0 auto;
+            font-family: "Trebuchet MS", "Microsoft YaHei UI", sans-serif;
+            font-size: clamp(25px, 3.8vw, 42px);
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            line-height: 1.55;
+        }
+
+        .reflection p {
+            margin: 22px 0 0;
+            color: var(--muted);
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .site-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 38px max(24px, calc((100vw - 1160px) / 2));
+            color: #aab8bc;
+            background: #0f1a22;
+        }
+
+        .site-footer strong {
+            color: #edf4f3;
+            font-size: 13px;
+        }
+
+        .site-footer span {
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 9px;
+            letter-spacing: 0.07em;
+        }
+
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--orange-soft);
+        }
+
+        .zoomable img {
+            cursor: zoom-in;
+        }
+
+        .lightbox {
+            width: min(1060px, calc(100vw - 32px));
+            max-width: none;
+            max-height: calc(100svh - 32px);
+            padding: 14px;
+            color: #eef5f3;
+            background: rgba(10, 18, 24, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 16px;
+            box-shadow: 0 38px 100px rgba(0, 0, 0, 0.58);
+        }
+
+        .lightbox::backdrop {
+            background: rgba(6, 12, 16, 0.84);
+            backdrop-filter: blur(7px);
+        }
+
+        .lightbox img {
+            width: auto;
+            max-width: 100%;
+            max-height: calc(100svh - 132px);
+            margin: 0 auto;
+            border-radius: 9px;
+        }
+
+        .lightbox p {
+            margin: 10px 7px 0;
+            color: #a5b4b9;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 7px;
+            right: 8px;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            color: #f4f8f7;
+            background: rgba(8, 16, 21, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.17);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 23px;
+        }
+
+        body.lightbox-open {
+            overflow: hidden;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--orange);
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: minmax(0, 1fr) minmax(270px, 0.7fr);
+                gap: 38px;
+            }
+
+            .hero h1 {
+                font-size: clamp(44px, 7.5vw, 70px);
+            }
+
+            .overview-grid,
+            .process-layout {
+                grid-template-columns: 1fr;
+                gap: 44px;
+            }
+
+            .process-photo {
+                width: min(100%, 560px);
+                justify-self: center;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            html {
+                scroll-padding-top: 66px;
+            }
+
+            .site-header {
+                min-height: 62px;
+                padding-inline: 18px;
+            }
+
+            .site-nav {
+                gap: 15px;
+                font-size: 11px;
+            }
+
+            .site-nav a[href="#overview"],
+            .site-nav a[href="#files"] {
+                display: none;
+            }
+
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+                min-height: auto;
+                padding-top: 62px;
+                padding-bottom: 80px;
+            }
+
+            .hero > * {
+                min-width: 0;
+            }
+
+            .hero h1 {
+                font-size: clamp(38px, 10.8vw, 57px);
+            }
+
+            .hero-lead {
+                font-size: 15px;
+            }
+
+            .hero-visual {
+                justify-self: center;
+                width: min(86vw, 410px);
+                margin-top: 14px;
+            }
+
+            .tag-top {
+                left: -13px;
+            }
+
+            .tag-bottom {
+                right: -10px;
+            }
+
+            .section {
+                padding-top: 76px;
+                padding-bottom: 76px;
+            }
+
+            .section-heading h2 {
+                font-size: clamp(32px, 9vw, 48px);
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .file-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .site-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 460px) {
+            .brand small {
+                display: none;
+            }
+
+            .site-nav a[href="#process"] {
+                display: none;
+            }
+
+            .hero-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .button {
+                width: 100%;
+            }
+
+            .hero-photo {
+                border-radius: 22px 22px 70px 22px;
+            }
+
+            .file-card {
+                grid-template-columns: auto minmax(0, 1fr);
+                padding: 20px;
+            }
+
+            .download {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+        <a class="brand" href="../index.html" aria-label="返回个人日志首页">
+            <span class="brand-cube" aria-hidden="true"></span>
+            <span>
+                <strong>2025114499</strong>
+                <small>骆骑铮 · 课程作业</small>
+            </span>
+        </a>
+        <nav class="site-nav" aria-label="页面导航">
+            <a href="#overview">作业概述</a>
+            <a href="#process">制作过程</a>
+            <a href="#gallery">成品展示</a>
+            <a href="#files">模型文件</a>
+            <a href="../index.html">返回首页</a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">3D Modeling &amp; Printing</p>
+                <h1>从三维模型，<span>到手里的实物。</span></h1>
+                <p class="hero-lead">
+                    这份作业记录了从 SolidWorks 建模、导出 STL 到实际打印的完整过程。
+                    我把姓名浮雕铭牌和中空小盒从屏幕里的模型，变成了可以触摸的实体。
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#gallery">查看打印成品</a>
+                    <a class="button button-ghost" href="./建模作业11.STL" download>下载 STL 模型 <span aria-hidden="true">↓</span></a>
+                </div>
+                <div class="mini-stats" aria-label="作业概况">
+                    <div><strong>02</strong><span>三维模型</span></div>
+                    <div><strong>03</strong><span>过程照片</span></div>
+                    <div><strong>STL</strong><span>可直接打印</span></div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <figure class="hero-photo zoomable" data-caption="完成打印的姓名浮雕铭牌，文字为“骆骑铮”">
+                    <img src="./9697335a98526006f1a50bf9eb98fa98.jpg" alt="白色 3D 打印姓名铭牌，表面有骆骑铮三个浮雕文字" width="1920" height="1440">
+                    <figcaption>姓名浮雕铭牌 · FDM 3D Printing</figcaption>
+                </figure>
+                <div class="floating-tag tag-top">
+                    <small>建模软件</small>
+                    <strong>SOLIDWORKS</strong>
+                </div>
+                <div class="floating-tag tag-bottom">
+                    <small>文件格式</small>
+                    <strong>SLDPRT → STL</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section overview" id="overview">
+            <div class="section-heading">
+                <p class="eyebrow">01 · 作业概述</p>
+                <h2>把建模、导出和打印<br>连成一次完整实践</h2>
+                <p>这一步不再只关注软件里的形状，还需要考虑打印机能够如何把模型稳定地做出来。</p>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-copy">
+                    <p class="lead">
+                        我完成了个人姓名铭牌与开放式中空盒两个模型，并保留了 SolidWorks 源文件和 STL 打印文件。
+                    </p>
+                    <p>
+                        姓名铭牌让文字成为物体表面的一部分；中空盒则让我练习了有壁厚的实体结构。
+                        从屏幕里的草图到打印机喷头下逐渐成形的白色实物，这次作业让我理解了建模和制造之间的距离。
+                    </p>
+                </div>
+
+                <ul class="work-list">
+                    <li>
+                        <span>01</span>
+                        <div>
+                            <strong>三维建模</strong>
+                            <p>在 SolidWorks 中完成零件，确定主要外形、细节和实体结构。</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span>02</span>
+                        <div>
+                            <strong>导出打印文件</strong>
+                            <p>将模型输出为标准 STL 文件，用于切片和 FDM 打印。</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span>03</span>
+                        <div>
+                            <strong>打印与观察</strong>
+                            <p>在 Bambu Lab A1 上完成打印，检查文字、轮廓和层纹效果。</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section process-section" id="process">
+            <div class="section-heading">
+                <p class="eyebrow">02 · 制作过程</p>
+                <h2>从草图到喷头移动，<br>模型的形状逐渐变成现实</h2>
+            </div>
+
+            <div class="process-layout">
+                <div class="steps">
+                    <article class="step">
+                        <div class="step-number">01</div>
+                        <div class="step-body">
+                            <h3>确定模型与结构</h3>
+                            <p>先确定铭牌和盒体的基本形状，再处理文字浮雕、内腔与壁厚等细节。</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-number">02</div>
+                        <div class="step-body">
+                            <h3>完成 SolidWorks 零件</h3>
+                            <p>在三维环境中检查每个特征的位置与连接关系，形成可继续修改的 SLDPRT 源文件。</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-number">03</div>
+                        <div class="step-body">
+                            <h3>导出 STL 并准备打印</h3>
+                            <p>将模型转换为三角网格格式，使切片软件能够规划每一层的打印路径。</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-number">04</div>
+                        <div class="step-body">
+                            <h3>观察打印与检查成品</h3>
+                            <p>打印完成后检查文字是否清晰、盒体是否完整，并记录打印过程和最终外观。</p>
+                        </div>
+                    </article>
+                </div>
+
+                <figure class="process-photo zoomable" data-caption="Bambu Lab A1 正在打印白色模型">
+                    <img src="./c75b23223d1a3470268586660e7ab12e.jpg" alt="Bambu Lab A1 3D 打印机正在打印白色的小型模型" loading="lazy" width="1440" height="1920">
+                    <figcaption>打印设备：Bambu Lab A1 · 白色 PLA 模型</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="section gallery-section" id="gallery">
+            <div class="section-heading">
+                <p class="eyebrow">03 · 成品与过程记录</p>
+                <h2>三张照片，记录<br>同一件作品的不同阶段</h2>
+                <p>照片来自实际制作现场。点击任意照片可以放大查看细节。</p>
+            </div>
+
+            <div class="gallery">
+                <figure class="gallery-card zoomable" data-caption="Bambu Lab A1 打印过程">
+                    <img src="./c75b23223d1a3470268586660e7ab12e.jpg" alt="3D 打印机喷头和热床上正在成型的白色模型" loading="lazy" width="1440" height="1920">
+                    <figcaption>
+                        <span>01</span>
+                        <div><strong>打印进行中</strong><p>喷头逐层移动，模型在热床上慢慢成形。</p></div>
+                    </figcaption>
+                </figure>
+                <figure class="gallery-card zoomable" data-caption="姓名浮雕铭牌成品">
+                    <img src="./9697335a98526006f1a50bf9eb98fa98.jpg" alt="白色长方形铭牌，中间压印着骆骑铮三个字" loading="lazy" width="1920" height="1440">
+                    <figcaption>
+                        <span>02</span>
+                        <div><strong>姓名浮雕铭牌</strong><p>把姓名做成可触摸的立体文字，表面能看到打印层纹。</p></div>
+                    </figcaption>
+                </figure>
+                <figure class="gallery-card zoomable" data-caption="开放式中空盒打印成品">
+                    <img src="./2a15761e06f5206f46bdd6d35d48a2d7.jpg" alt="放在桌面上的白色长方体中空盒，顶部敞开" loading="lazy" width="1440" height="1920">
+                    <figcaption>
+                        <span>03</span>
+                        <div><strong>中空收纳盒</strong><p>通过侧壁和底面围成完整内腔，检查薄壁结构的成型效果。</p></div>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="section files-section" id="files">
+            <div class="section-heading">
+                <p class="eyebrow">04 · 模型文件</p>
+                <h2>方便继续修改与打印</h2>
+                <p>SLDPRT 用于继续编辑模型，STL 可以直接导入切片软件。</p>
+            </div>
+
+            <div class="file-grid">
+                <a class="file-card" href="./建模作业1.SLDPRT" download>
+                    <span class="file-type">SLDPRT</span>
+                    <span>
+                        <h3>SolidWorks 源文件</h3>
+                        <p>可继续修改草图、特征和零件结构</p>
+                    </span>
+                    <span class="download" aria-hidden="true">↓</span>
+                </a>
+                <a class="file-card" href="./建模作业11.STL" download>
+                    <span class="file-type">STL</span>
+                    <span>
+                        <h3>3D 打印网格文件</h3>
+                        <p>可导入常见切片软件并生成打印路径</p>
+                    </span>
+                    <span class="download" aria-hidden="true">↓</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="reflection">
+            <blockquote>
+                建模时看到的是形状，打印完成后看到的是制造条件留下的痕迹。
+                文字是否清楚、薄壁是否完整，都要靠近实物才能判断。
+            </blockquote>
+            <p>3D MODELING &amp; PRINTING · 2025114499 骆骑铮</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div>
+            <strong>3D 模型打印作业</strong>
+            <span> · 骆骑铮 · 2025114499</span>
+        </div>
+        <a class="back-home" href="../index.html">← 返回个人日志首页</a>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox">
+        <button class="lightbox-close" type="button" aria-label="关闭大图">×</button>
+        <img alt="">
+        <p></p>
+    </dialog>
+
+    <script>
+        (() => {
+            const lightbox = document.querySelector("#lightbox");
+            const lightboxImage = lightbox.querySelector("img");
+            const lightboxCaption = lightbox.querySelector("p");
+            const lightboxClose = lightbox.querySelector(".lightbox-close");
+
+            document.querySelectorAll(".zoomable").forEach((item) => {
+                const image = item.querySelector("img");
+                if (!image) return;
+
+                item.tabIndex = 0;
+                item.setAttribute("role", "button");
+                item.setAttribute("aria-label", `放大大图：${image.alt}`);
+
+                const open = () => {
+                    lightboxImage.src = image.currentSrc || image.src;
+                    lightboxImage.alt = image.alt;
+                    lightboxCaption.textContent = item.dataset.caption || image.alt;
+                    document.body.classList.add("lightbox-open");
+                    lightbox.showModal();
+                };
+
+                item.addEventListener("click", open);
+                item.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        open();
+                    }
+                });
+            });
+
+            lightboxClose.addEventListener("click", () => lightbox.close());
+            lightbox.addEventListener("click", (event) => {
+                if (event.target === lightbox) lightbox.close();
+            });
+            lightbox.addEventListener("close", () => {
+                document.body.classList.remove("lightbox-open");
+                lightboxImage.removeAttribute("src");
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="我的学习日志 —— 课程学习过程记录">
+<title>激光切割 · 我的学习日志</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">LOG</span>
+      <span class="brand-text">我的学习日志</span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="summary.html">汇总</a>
+      <a href="about.html">关于我</a>
+      <a href="index.html#log">学习记录</a>
+      <a href="final.html">期末项目</a>
+      <a href="other.html">其它</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article class="article">
+    <p class="crumb"><a href="index.html">首页</a> / <a href="index.html#log">学习记录</a> / 第 10 次</p>
+    <h1>激光切割</h1>
+    <p class="meta">
+      <span class="chip">第 10 次课</span>
+      <span class="chip chip--done">已记录</span>
+    </p>
+    <p class="article-intro">一块 45 × 45 mm 的人物线稿：DXF 的单位、图层、闭合轮廓和几何校验。</p>
+<p class="muted-note">日期 2026-11-23　｜　关键词：DXF / 激光切割 / 校验</p>
+
+<h2>图纸参数</h2>
+<table>
+  <thead><tr><th>项目</th><th>要求 / 结果</th></tr></thead>
+  <tbody>
+    <tr><td>外形尺寸</td><td>45 × 45 mm（另有 450 × 450 mm 版本，同一份轮廓放大 10 倍）</td></tr>
+    <tr><td>内容</td><td>人物背影线稿 +「Fan Z.D. CHINA」字样，最外圈是一个方形边框</td></tr>
+    <tr><td>绘图单位</td><td>毫米：<code>$INSUNITS = 4</code>、<code>$MEASUREMENT = 1</code></td></tr>
+    <tr><td>图层 / 线宽</td><td>全部在 0 层；LINE 实体不带线宽，加工线宽按设备默认</td></tr>
+    <tr><td>实体</td><td>1995 条 LINE，组成 34 个连通分量，无重复线段</td></tr>
+  </tbody>
+</table>
+
+<h2>我是怎么画出来的</h2>
+<p>目标是把一张人物背影照片变成能上激光机切割的矢量轮廓。流程是：选图（轮廓清晰、明暗对比强）→
+转成二值图 → 提取边界 → 把边界拟合成折线 → 导出 DXF。最后一步决定了文件里全是 LINE：
+每段折线就是一条 LINE，一共 1995 条。</p>
+
+<p>导出时两个设置最要紧：<strong>单位选毫米</strong>（<code>$INSUNITS = 4</code>），
+<strong>版本选通用</strong>（R12 / R2013），否则加工软件打不开或者尺寸差 25.4 倍。
+另外做了两个尺寸：45 mm 的小挂件版和 450 mm 的大幅面版，等比缩放，轮廓完全一致。</p>
+
+<figure class="figure">
+  <img src="images/laser-avatar-45mm.png" alt="45 mm 头像线稿 DXF 的预览">
+  <figcaption>图 1　45 × 45 mm 版本的线稿预览：由仓库里的 DXF 直接渲染，最外圈是 45 mm 方形边框。</figcaption>
+</figure>
+
+<h2>校验结果</h2>
+<ul>
+  <li>✓ DXF 单位：<code>$INSUNITS = 4</code>（毫米）、<code>$MEASUREMENT = 1</code>（公制），打开不用缩放。</li>
+  <li>✓ 图形范围：45.000 × 45.000 mm；450 mm 版本为 450.000 × 450.000 mm。</li>
+  <li>✓ 实体：1995 条 LINE，重复线段 0 条。</li>
+  <li>✓ 总切割长度：45 mm 版约 <strong>583.6 mm</strong>；450 mm 版约 <strong>5836.4 mm</strong>，
+      正好 10 倍，说明两个尺寸是等比缩放、没有丢线。</li>
+  <li>✓ 连通分量 34 个，其中 14 条是开放链（28 个奇数度端点）。</li>
+  <li>✓ 图层只有 0 层，没有混入尺寸标注或辅助线。</li>
+</ul>
+
+<p>这些检查对应激光切割前最值得确认的事：单位对不对、尺寸对不对、轮廓是否闭合、
+有没有重复线、图层里有没有混进无关实体。</p>
+
+<h2>遇到的问题与解决</h2>
+<table>
+  <thead><tr><th>问题</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td>位图转矢量后线段很多（1995 条）</td><td>LINE 本身没问题，但切之前要在加工软件里预览一遍，
+        确认没有线条重叠成一片、也没有漏切的细部。</td></tr>
+    <tr><td>14 条轮廓没有闭合（28 个奇数度端点）</td><td>开放路径只会切出一道缝、不会掉件，
+        做线稿装饰可以接受；要做能取下来的挂牌，需要在 CAD 里把断点接上再切。</td></tr>
+    <tr><td>图层全在 0 层</td><td>加工软件里按选中对象指定切割，不依赖图层；
+        如果把边框和内部线条分开切，需要先分图层。</td></tr>
+    <tr><td>两个尺寸容易搞混</td><td>用总长度校验：450 mm 版是 45 mm 版的 10 倍（5836.4 vs 583.6）。</td></tr>
+  </tbody>
+</table>
+
+<h2>加工文件</h2>
+<p>两个版本都在仓库里：</p>
+<ul class="links">
+  <li><a href="files/avatar-laser-45mm.dxf">avatar-laser-45mm.dxf</a>　45 × 45 mm</li>
+  <li><a href="files/avatar-laser-45cm.dxf">avatar-laser-45cm.dxf</a>　450 × 450 mm</li>
+</ul>
+<p>外轮廓和内部所有线都在 0 层，可直接导入激光切割 / 数控软件；
+实际切割时还要按材料、厚度和设备调整功率、速度和焦距。</p>
+
+<h2>思考与记录</h2>
+<p>这节课最容易忽略的是「单位」和「闭合」两件事。单位错了，画面上看起来一样，切出来差了 25.4 倍；
+轮廓没闭合，加工软件可能直接报错，或者切出来一堆散件。它们在屏幕上都不显眼，
+只能靠导出后的检查发现。</p>
+
+<p>另一个体会是<strong>两个尺寸要互相验证</strong>。45 mm 和 450 mm 是同一张图缩放的，
+比一下总长度（583.6 → 5836.4）就能确认没有丢线、缩放倍数正确。这比肉眼在 CAD 里看靠谱。</p>
+
+<p>还有就是这张线稿后来也被用在了 PCB 的丝印上（见 PCB 设计那页）——同一份轮廓，换一种加工方式，
+从切割变成印刷。这算是这门课让我最有感觉的地方：一个图形做好了，可以在不同工艺里反复用。</p>
+  </article>
+
+  <nav class="pager" aria-label="翻页">
+    <a class="prev" href="design-thinking.html"><span class="dir">← 上一条</span>设计思维</a>
+    <a class="next" href="final.html"><span class="dir">下一条 →</span>期末创新项目</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> 黎和金 · 学习日志 · 使用 Git 维护</span>
+    <span><a href="https://gitee.com/li-he-jin/git" target="_blank" rel="noopener">Gitee 仓库</a></span>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

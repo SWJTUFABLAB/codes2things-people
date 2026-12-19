@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11：期末创新项目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">“从代码到实物：造你所想” 课程个人日志</a>
+  <span>李林澤 · 2025112528</span>
+</header>
+
+<p class="pager">
+  <a href="index.html">返回首页</a><span class="sep">|</span>
+  <a href="10.html">上一条 10：设计思维</a><span class="sep">|</span>
+  <a href="0.html">下一条 0：个人简介</a>
+</p>
+
+<h1>11：期末创新项目</h1>
+
+<ul class="facts">
+  <li><span class="k">日期</span><span>2026 年 12 月 19 日 — 12 月 20 日（黑客松）</span></li>
+  <li><span class="k">项目名称</span><span>智能追光向日葵（Smart Sunflower）</span></li>
+  <li><span class="k">一句话定义</span><span>一台能自动寻找光源、并在环境过暗时主动提醒的桌面追光互动装置。</span></li>
+  <li><span class="k">应用场景</span><span>桌面采光 / 智慧植物追光与暗光提醒</span></li>
+</ul>
+
+<p>在中期的双轴云台基础上改造：利用毛线向日葵花心突起作为天然遮光隔板，配合 4 路光敏电阻自动检测光照方向并转向最亮处；当环境光线过暗时点亮提醒 LED 并在网页端预警。</p>
+
+<h2>物料清单</h2>
+<table>
+  <tr>
+    <th>器件</th>
+    <th>ESP32-S2 引脚</th>
+    <th>供电</th>
+    <th>说明</th>
+  </tr>
+  <tr>
+    <td>水平舵机 (Pan) / 垂直舵机 (Tilt)</td>
+    <td>GPIO 18 / GPIO 16</td>
+    <td>VBUS (5V)</td>
+    <td>驱动向日葵左右、上下转向</td>
+  </tr>
+  <tr>
+    <td>4 路光敏电阻（上/下/左/右）</td>
+    <td>GPIO 1 / 2 / 3 / 4</td>
+    <td>3V3（各配 1kΩ 电阻接地）</td>
+    <td>ADC1 采集四方向光照强度</td>
+  </tr>
+  <tr>
+    <td>低亮度提醒 LED</td>
+    <td>GPIO 12</td>
+    <td>串 1kΩ 电阻接 GND</td>
+    <td>平均亮度低于阈值时点亮提醒</td>
+  </tr>
+</table>
+
+<h2>制作的过程</h2>
+<ul class="plain">
+  <li><strong>周六上午 · 方案确定与硬件选型：</strong>确定在双轴云台上加装毛线向日葵外壳、4 路光敏电阻（1kΩ 分压方案）与低亮度提醒 LED，完成引脚规划与接线图绘制。</li>
+  <li><strong>周六下午与晚间 · 焊接、组装与联调：</strong>完成花盘 4 路光敏电阻焊接与热缩管绝缘，底部面包板搭建 4 路独立 1kΩ 分压电路与 LED 限流电路；通过串口读取各方向光敏数值，跑通自动追光与暗光亮灯逻辑。</li>
+  <li><strong>周日早上 · 外壳理线与阈值校准：</strong>整理花杆走线并预留云台转动余量，根据现场光线微调 <code>DARK_THRESHOLD</code> 与 <code>DIFF_THRESHOLD</code>，确认自动追光与网页手动控制切换稳定后完成封箱。</li>
+</ul>
+
+<h2>核心逻辑</h2>
+<p>每 80ms 采样 4 路光照均值，比较左右、上下差值控制舵机平滑步进转向；当平均亮度低于设定阈值时暂停追光并点亮 LED，同时支持手机连接 Wi-Fi 在自动追光与手动遥控之间切换。</p>
+
+<h2>遇到的问题和解决过程</h2>
+<ul class="plain">
+  <li><strong>电阻选型与分压适配：</strong>手头缺少 10kΩ 电阻时改用 1kΩ 电阻搭建 4 路独立分压电路，通过串口实测并调整软件阈值，在强光下反而不易饱和。</li>
+  <li><strong>防抖与方向校准：</strong>加入亮度差死区阈值与暗光暂停追光逻辑，避免弱光噪点引起云台来回抖动；代码中预留方向系数，无需拆线即可完成左右、上下转向校准。</li>
+</ul>
+
+<h2>成果演示</h2>
+<ul class="plain">
+  <li class="todo">待补充：演示照片或视频链接。</li>
+</ul>
+
+<h2>相关文件</h2>
+<ul class="plain">
+  <li>控制源码：<a href="../sunflower_esp32s2/sunflower_esp32s2.ino">sunflower_esp32s2/sunflower_esp32s2.ino</a></li>
+</ul>
+
+<footer class="site">
+  从代码到实物：造你所想 · 课程个人日志 · 李林澤 2025112528
+</footer>
+
+</body>
+</html>

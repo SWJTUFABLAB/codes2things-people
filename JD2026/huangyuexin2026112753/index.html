@@ -1,17 +1,644 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>我的自我介绍</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="黄月欣《从代码到实物》个人学习记录：从一无所知到一无所知">
+<title>从一无所知到一无所知｜黄月欣 · 从代码到实物</title>
+<style>
+  :root{
+    --bg:#fbfaf7;
+    --surface:#ffffff;
+    --surface-soft:#f8f6f2;
+    --line:#ebe6de;
+    --yellow:#f3e3b6;
+    --yellow-line:#dfc684;
+    --purple:#dcd3ec;
+    --purple-deep:#8d7cae;
+    --pink:#f3e5ea;
+    --ink:#4b4654;
+    --ink-soft:#948d9c;
+    --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --shadow:0 6px 22px rgba(75,70,84,.045);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);color:var(--ink);line-height:2.05;
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;position:relative;
+  }
+  ::selection{background:var(--yellow);color:var(--ink)}
+  a{color:inherit}
+  .wrap{width:min(980px,calc(100% - 56px));margin:0 auto;position:relative;z-index:1}
+
+  /* 顶栏：极简 */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:26px 0 18px;border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand-name{font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--ink-soft)}
+  .badge{
+    display:inline-block;background:var(--surface-soft);color:var(--purple-deep);
+    border:1px solid var(--line);border-radius:999px;
+    font-size:10.5px;font-weight:700;padding:2px 12px;letter-spacing:.08em;
+  }
+  .top-links{display:flex;gap:22px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-soft)}
+  .top-links a{text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+  .top-links a:hover{border-bottom-color:var(--purple-deep);color:var(--purple-deep)}
+
+  /* 首屏：大留白、干净大字 */
+  .hero{display:block;max-width:800px;padding:82px 0 68px}
+  .eyebrow{font-size:10.5px;letter-spacing:.22em;color:var(--purple-deep)}
+  .eyebrow::before{content:"— ";color:var(--yellow-line)}
+  .hero h1{
+    font-size:clamp(40px,7vw,76px);font-weight:800;line-height:1.22;
+    letter-spacing:-.035em;margin:20px 0 28px;color:var(--ink);
+  }
+  .hero h1 .t1,.hero h1 .t2{display:inline-block}
+  .hl{
+    background:linear-gradient(transparent 66%,var(--yellow) 66%);
+    padding:0 .05em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  }
+  .hero p{font-size:15.5px;color:var(--ink-soft);max-width:660px;margin-bottom:14px}
+  .hero p strong{color:var(--ink);font-weight:800}
+  .hero-mark{
+    font-size:17px;font-weight:700;color:var(--purple-deep);
+    background:linear-gradient(transparent 68%,var(--pink) 68%);padding:0 .06em;
+  }
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:28px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    padding:11px 24px;font-size:12.5px;font-weight:700;letter-spacing:.04em;
+    border:1px solid var(--line);border-radius:999px;background:var(--surface);
+    transition:transform .16s,box-shadow .16s,border-color .16s;
+  }
+  .btn-yellow{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+  .btn-outline{color:var(--purple-deep);border-color:var(--purple)}
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--purple)}
+
+  /* 个人简介 */
+  .info{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:22px 28px;margin-bottom:76px;
+  }
+  .info-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .info-head b{font-size:14px;font-weight:800;letter-spacing:.1em}
+  .info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border-top:1px solid var(--line);padding-top:16px}
+  .info-item span{display:block;font-size:10px;letter-spacing:.14em;color:var(--purple-deep)}
+  .info-item div{font-size:13px;font-weight:600;margin-top:4px;color:var(--ink)}
+
+  /* 目录 */
+  .dir-head{
+    display:flex;align-items:center;gap:12px;margin-bottom:16px;
+    padding-bottom:14px;border-bottom:1px solid var(--line);
+  }
+  .dir-head h2{font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:.08em}
+  .dir-head .badge{margin-left:auto}
+  .dir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 32px;list-style:none;margin-bottom:84px}
+  .dir a{
+    display:flex;align-items:center;gap:12px;text-decoration:none;padding:11px 10px;
+    font-size:14.5px;font-weight:600;color:var(--ink);
+    border-bottom:1px solid var(--line);border-radius:6px;transition:.15s;
+  }
+  .dir li:nth-child(3n) a{font-size:16px;font-weight:800}
+  .dir li:nth-child(4n) a{font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+  .dir a:hover{background:var(--surface-soft);color:var(--purple-deep)}
+  .dir a.active{background:var(--yellow);color:var(--ink)}
+  .dir .n{
+    width:24px;height:24px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);background:var(--surface);border-radius:50%;
+    font-size:10px;font-weight:800;color:var(--purple-deep);
+  }
+  .dir li:nth-child(4n+2) .n{border-radius:5px}
+  .dir .go{margin-left:auto;color:var(--purple);font-size:11px}
+
+  /* 章节：统一克制，靠留白和分隔线拉开节奏 */
+  .sec{padding:54px 0 46px;border-top:1px solid var(--line)}
+  .sec-title{display:flex;align-items:baseline;gap:12px;margin-bottom:22px}
+  .sec-title .num{
+    font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--purple-deep);
+    background:var(--surface-soft);border:1px solid var(--line);
+    border-radius:999px;padding:2px 11px;flex:none;
+  }
+  .sec-title h2{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:.02em;color:var(--ink)}
+  .sec-title .animal,.sec-title .icon-extra,.dir-head .doodle,.dir-head .animal,.info-head .animal{display:none}
+
+  .lay-a .entry,.lay-c .entry,.lay-d .entry,.lay-b .entry{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:30px 36px;
+  }
+  .lay-b .entry{background:var(--surface-soft);border-color:var(--purple);max-width:880px;margin:0 auto}
+  .lay-c .entry{border-color:var(--yellow)}
+  .lay-d .entry{border-color:var(--purple)}
+  .lay-b .sec-title,.lay-b .entry p{text-align:left}
+
+  /* 文字层次：一套字体，字号与字重变化，颜文字作碎碎念 */
+  .entry p{font-size:15px;color:var(--ink);margin-bottom:15px}
+  .entry p:first-of-type{font-size:17px;line-height:2.05;color:var(--ink)}
+  .entry p:nth-of-type(2){font-size:19px;font-weight:700;letter-spacing:.01em;color:var(--purple-deep)}
+  .entry p:nth-of-type(3){font-size:13.5px;color:var(--ink-soft)}
+  .entry p:nth-of-type(n+4){font-size:15.5px}
+  .entry p:last-of-type{margin-bottom:0}
+  .kao{
+    display:inline-block;font-size:11.5px;color:var(--purple-deep);
+    background:var(--yellow);border-radius:999px;
+    padding:0 9px;margin-left:4px;white-space:nowrap;vertical-align:middle;
+  }
+  .small-note{margin-top:14px !important;font-size:12.5px !important;color:var(--purple-deep) !important}
+
+  /* ins 画廊：整齐网格 + 部分跨列大图，图片原比例自适应 */
+  .gallery{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));
+    gap:20px;align-items:start;margin-top:28px;
+  }
+  .photo-frame{position:relative;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
+  .photo-frame:nth-child(7n+1){grid-column:span 2}
+  .photo-frame:hover{transform:translateY(-3px);z-index:3}
+  .photo-frame img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:var(--surface-soft)}
+  .photo-frame figcaption{font-size:10.5px;color:var(--purple-deep);margin-top:6px;text-align:right;letter-spacing:.06em}
+
+  /* 8 种淡色细边框，统一克制 */
+  .f-solid{background:var(--surface);border:1px solid var(--line);padding:7px;border-radius:14px;box-shadow:var(--shadow)}
+  .f-double{background:var(--surface);border:1px solid var(--line);outline:3px double var(--purple);outline-offset:3px;padding:7px;border-radius:8px}
+  .f-dash{background:var(--surface-soft);border:1px dashed var(--purple-deep);padding:8px;border-radius:14px}
+  .f-tape{background:var(--surface);padding:9px 9px 16px;border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+  .f-tape::before{
+    content:"";position:absolute;top:-9px;left:50%;width:52px;height:17px;
+    background:rgba(243,227,182,.65);transform:translateX(-50%);
+  }
+  .f-polaroid{background:var(--surface);padding:9px 9px 26px;border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+  .f-polaroid figcaption{position:absolute;bottom:7px;left:0;right:0;color:var(--purple-deep);font-size:10.5px}
+  .f-scribble{background:var(--surface);border:1px solid var(--yellow-line);padding:7px;border-radius:20px 20px 20px 4px}
+  .f-bare{padding:5px 5px 9px;border-bottom:3px solid var(--yellow);background:var(--surface);border-radius:10px 10px 0 0}
+  .f-sticker{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 0 0 4px rgba(220,211,236,.35),var(--shadow)}
+
+  .end-note{
+    background:var(--surface);border:1px solid var(--purple);border-radius:16px;
+    padding:22px 28px;margin:24px 0 48px;font-size:15px;color:var(--purple-deep);
+  }
+  footer{
+    border-top:1px solid var(--line);padding:24px 0 52px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    font-size:11.5px;color:var(--ink-soft);letter-spacing:.03em;
+  }
+  footer a{color:var(--purple-deep);text-decoration:none;border-bottom:1px solid var(--purple)}
+
+  .lightbox{
+    position:fixed;inset:0;background:rgba(75,70,84,.78);display:none;
+    align-items:center;justify-content:center;padding:24px;z-index:100;cursor:zoom-out;
+  }
+  .lightbox.show{display:flex}
+  .lightbox img{max-width:94vw;max-height:88vh;object-fit:contain;border:6px solid var(--surface);border-radius:8px}
+  .lightbox-close{
+    position:fixed;top:20px;right:24px;width:40px;height:40px;border-radius:50%;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line);
+    font-size:24px;line-height:1;cursor:pointer;z-index:101;
+  }
+
+  @media (max-width:860px){
+    .hero{padding:52px 0 42px}
+    .info-grid{grid-template-columns:repeat(2,1fr)}
+    .dir{grid-template-columns:1fr}
+    .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .photo-frame:nth-child(7n+1){grid-column:span 2}
+  }
+  @media (max-width:560px){
+    .wrap{width:calc(100% - 30px)}
+    .hero h1{font-size:clamp(34px,9vw,48px)}
+    .actions .btn{width:100%;justify-content:center}
+    .gallery{grid-template-columns:1fr;gap:16px}
+    .photo-frame:nth-child(7n+1){grid-column:span 1}
+    .entry{padding:22px 20px}
+    .sec{padding:40px 0 34px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
 <body>
-    <h1>个人介绍</h1>
-    <p>你好啊！我是来自集成电路科学与工程学院大功率半导体科学与工程3班的黄月欣。</p>
-    
-    <h2>我为什么选这门课</h2>
-    <p>选这门课是想学习一些与编程有关的知识，并试着做出我喜欢的东西。我也希望通过这门课得到一些有关半导体行业的知识，把它运用在我今后的学习和职业中</p>
-    
-    <h2>这学期我想造出什么</h2>
-    <p>我希望这个学期可以做出一个我自己的网站，展示我自己，并且交到一些志同道合的朋友，一起去造我们在生活中需要的实用的东西，甚至可以投入开发的东西</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="a-cat" viewBox="0 0 64 64">
+      <path d="M13 26L12 10l14 8a25 25 0 0 1 12 0l14-8-1 16" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="32" cy="35" rx="22" ry="19" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="24" cy="34" r="2.4" fill="#a892c9"/><circle cx="40" cy="34" r="2.4" fill="#a892c9"/>
+      <path d="M29 40q3 3 6 0" fill="none" stroke="#a892c9" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="18" cy="39" r="3" fill="#f2d5de" opacity=".8"/><circle cx="46" cy="39" r="3" fill="#f2d5de" opacity=".8"/>
+      <path d="M8 36h8M8 41h8M48 36h8M48 41h8" stroke="#a892c9" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="a-rabbit" viewBox="0 0 64 64">
+      <ellipse cx="23" cy="17" rx="6" ry="15" transform="rotate(-10 23 17)" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <ellipse cx="41" cy="17" rx="6" ry="15" transform="rotate(10 41 17)" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <ellipse cx="23" cy="17" rx="2.5" ry="9" transform="rotate(-10 23 17)" fill="#f2d5de"/>
+      <ellipse cx="41" cy="17" rx="2.5" ry="9" transform="rotate(10 41 17)" fill="#f2d5de"/>
+      <circle cx="32" cy="41" r="18" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="25" cy="39" r="2.3" fill="#a892c9"/><circle cx="39" cy="39" r="2.3" fill="#a892c9"/>
+      <path d="M29 45q3 3 6 0" fill="none" stroke="#a892c9" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="19" cy="44" r="3" fill="#f2d5de" opacity=".85"/><circle cx="45" cy="44" r="3" fill="#f2d5de" opacity=".85"/>
+    </symbol>
+    <symbol id="a-bear" viewBox="0 0 64 64">
+      <circle cx="15" cy="19" r="8" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="49" cy="19" r="8" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="32" cy="35" r="21" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <ellipse cx="32" cy="42" rx="9" ry="7" fill="#f2d68a" stroke="#a892c9" stroke-width="2"/>
+      <circle cx="24" cy="32" r="2.4" fill="#a892c9"/><circle cx="40" cy="32" r="2.4" fill="#a892c9"/>
+      <circle cx="32" cy="40" r="2.6" fill="#a892c9"/>
+      <circle cx="18" cy="39" r="3" fill="#f2d5de" opacity=".8"/><circle cx="46" cy="39" r="3" fill="#f2d5de" opacity=".8"/>
+    </symbol>
+    <symbol id="a-chick" viewBox="0 0 64 64">
+      <path d="M30 12q2-5 6-2" fill="none" stroke="#a892c9" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="32" cy="35" r="21" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="25" cy="32" r="2.4" fill="#a892c9"/><circle cx="39" cy="32" r="2.4" fill="#a892c9"/>
+      <path d="M28 38l4 5 4-5z" fill="#ef8b3b" stroke="#a892c9" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="18" cy="38" r="3.2" fill="#f2d5de" opacity=".85"/><circle cx="46" cy="38" r="3.2" fill="#f2d5de" opacity=".85"/>
+    </symbol>
+    <symbol id="a-frog" viewBox="0 0 64 64">
+      <circle cx="19" cy="20" r="8" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="45" cy="20" r="8" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="19" cy="20" r="3" fill="#a892c9"/><circle cx="45" cy="20" r="3" fill="#a892c9"/>
+      <ellipse cx="32" cy="38" rx="23" ry="17" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <path d="M23 41q9 8 18 0" fill="none" stroke="#a892c9" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="16" cy="38" r="3.3" fill="#f2d5de" opacity=".85"/><circle cx="48" cy="38" r="3.3" fill="#f2d5de" opacity=".85"/>
+    </symbol>
+    <symbol id="a-dog" viewBox="0 0 64 64">
+      <ellipse cx="12" cy="34" rx="7" ry="15" transform="rotate(12 12 34)" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <ellipse cx="52" cy="34" rx="7" ry="15" transform="rotate(-12 52 34)" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="32" cy="34" r="20" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.6"/>
+      <circle cx="25" cy="31" r="2.4" fill="#a892c9"/><circle cx="39" cy="31" r="2.4" fill="#a892c9"/>
+      <ellipse cx="32" cy="39" rx="4.5" ry="3.5" fill="#a892c9"/>
+      <path d="M32 42v3q-3 3-6 0M32 45q3 3 6 0" fill="none" stroke="#a892c9" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="18" cy="38" r="3" fill="#f2d5de" opacity=".8"/><circle cx="46" cy="38" r="3" fill="#f2d5de" opacity=".8"/>
+    </symbol>
+    <symbol id="a-hamster" viewBox="0 0 64 64">
+      <circle cx="16" cy="18" r="6" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.5"/>
+      <circle cx="48" cy="18" r="6" fill="#fdf7e6" stroke="#a892c9" stroke-width="2.5"/>
+      <ellipse cx="32" cy="36" rx="23" ry="19" fill="#f2d68a" stroke="#a892c9" stroke-width="2.6"/>
+      <ellipse cx="32" cy="43" rx="12" ry="9" fill="#fdf7e6" stroke="#a892c9" stroke-width="2"/>
+      <circle cx="23" cy="32" r="2.4" fill="#a892c9"/><circle cx="41" cy="32" r="2.4" fill="#a892c9"/>
+      <path d="M29 40h6l-3 3z" fill="#f2d5de" stroke="#a892c9" stroke-width="1.8"/>
+      <circle cx="16" cy="39" r="3.4" fill="#f2d5de" opacity=".85"/><circle cx="48" cy="39" r="3.4" fill="#f2d5de" opacity=".85"/>
+    </symbol>
+
+    <symbol id="d-star" viewBox="0 0 64 64">
+      <path d="M32 6l7 18 19 2-14 12 5 19-17-10-17 10 5-19L6 26l19-2z" fill="none" stroke="#f2d68a" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="3" fill="#f2d68a"/>
+    </symbol>
+    <symbol id="d-arrow" viewBox="0 0 64 64">
+      <path d="M8 44C16 18 40 10 54 24" fill="none" stroke="#f2d68a" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M44 18l11 6-6 11" fill="none" stroke="#c3b0de" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="d-paw" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="42" rx="15" ry="12" fill="#c3b0de" stroke="#f2d68a" stroke-width="2.5"/>
+      <circle cx="16" cy="25" r="5" fill="#f2d68a"/><circle cx="27" cy="18" r="5" fill="#f2d68a"/>
+      <circle cx="39" cy="18" r="5" fill="#f2d68a"/><circle cx="49" cy="25" r="5" fill="#f2d68a"/>
+    </symbol>
+    <symbol id="d-heart" viewBox="0 0 64 64">
+      <path d="M32 54S10 40 10 24a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 30-22 30z" fill="#c3b0de" stroke="#f2d68a" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">从代码到实物：DIY半导体设备</span>
+      <span class="badge">课程个人日志 · HTMLLog</span>
+    </div>
+    <div class="top-links"><a href="#dir">目录</a><a href="#e9">中期项目</a><a href="#e13">期末</a></div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">黄月欣 · 西南交通大学 · 从代码到实物：DIY半导体设备</div>
+      <h1><span class="t1">从一无所知</span><br><span class="t2">到<span class="hl">一无所知</span></span></h1>
+      <p>
+        我是<strong>黄月欣</strong>，一个西南交通大学<strong>集成电路科学与工程学院 大功率半导体科学与工程专业 2026 级 3 班</strong>的大一学生，
+        <span class="hero-mark">来上这门课之前我一无所知，上完后我似乎知道了许多，但仍一无所知。</span>
+        这里记录我这学期从 3D 设计、焊接、C 语言到 ESP32 项目，一点点把东西做出来的过程 <span class="kao">(・∀・)</span>
+      </p>
+      <div class="actions" style="margin-top:20px">
+        <a class="btn btn-yellow" href="#dir">看完整目录 ↓</a>
+        <a class="btn btn-outline" href="#e9">中期项目：红外感应加超声波感应探测仪</a>
+      </div>
+    </div>
+  </div>
+
+    <!-- 0 个人简介 -->
+  <section id="e0" class="sec lay-a">
+    <div class="box info">
+      <div class="info-head">
+        <span class="badge">0</span><b>个人简介</b>
+        <svg class="icon-extra doodle" aria-hidden="true"><use href="#d-arrow"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-rabbit"/></svg>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><span>学号</span><div>2026112753</div></div>
+        <div class="info-item"><span>学院</span><div>集成电路科学与工程学院</div></div>
+        <div class="info-item"><span>班级</span><div>大功率半导体 2026 级 3 班</div></div>
+        <div class="info-item"><span>更新日期</span><div>2026.12.19</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="dir" class="dir-head">
+    <h2>目录</h2>
+    <svg class="doodle" style="width:34px;height:34px;transform:rotate(12deg)" aria-hidden="true"><use href="#d-star"/></svg><svg class="animal" style="width:44px;height:44px;transform:rotate(-9deg)" aria-hidden="true"><use href="#a-bear"/></svg>
+    <span class="badge">共 14 节 · 点击跳转</span>
+  </div>
+  <ol class="dir">
+    <li><a href="#e0"><span class="n">0</span>个人简介<span class="go">→</span></a></li>
+    <li><a href="#e1"><span class="n">1</span>什么是创客<span class="go">→</span></a></li>
+    <li><a href="#e2"><span class="n">2</span>Git项目管理<span class="go">→</span></a></li>
+    <li><a href="#e3"><span class="n">3</span>3D设计<span class="go">→</span></a></li>
+    <li><a href="#e4"><span class="n">4</span>3D打印<span class="go">→</span></a></li>
+    <li><a href="#e5"><span class="n">5</span>电子焊接<span class="go">→</span></a></li>
+    <li><a href="#e6"><span class="n">6</span>C语言入门<span class="go">→</span></a></li>
+    <li><a href="#e7"><span class="n">7</span>嵌入式计算<span class="go">→</span></a></li>
+    <li><a href="#e8"><span class="n">8</span>电机项目<span class="go">→</span></a></li>
+    <li><a href="#e9"><span class="n">9</span>中期创客项目<span class="go">→</span></a></li>
+    <li><a href="#e10"><span class="n">10</span>PCB设计<span class="go">→</span></a></li>
+    <li><a href="#e11"><span class="n">11</span>半导体制造工艺讲座和企业参观<span class="go">→</span></a></li>
+    <li><a href="#e12"><span class="n">12</span>激光切割<span class="go">→</span></a></li>
+    <li><a href="#e13"><span class="n">13</span>期末创新项目<span class="go">→</span></a></li>
+  </ol>
+
+  <!-- 1 什么是创客 -->
+  <section id="e1" class="sec lay-b">
+    <div class="sec-title"><span class="num">1</span><h2>什么是创客</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-paw"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-chick"/></svg></div>
+    <div class="entry">
+      <p>在来上这门课之前，我对「创客」这个词的理解其实特别简单：我一直觉得创客就是做东西的人 <span class="kao">(・∀・)</span></p>
+      <p>那时候我还挺确定自己这个想法的。总觉得谁会动手折腾、能把一个东西从没有到有做出来，大概就算创客了；至于别的，我其实没想太多，也没认真琢磨过「创」这个字到底是什么意思。</p>
+      <p>后来老师给我们介绍了各类创客项目，也介绍了创客社团，我自己回去又看了很多创客 up 主的视频。看他们怎么从一个念头开始，中间试了什么、改了什么，最后一步步把东西做出来。</p>
+      <p>看多了之后我才知道，创客不只是做东西的人，他是一个把脑海里的东西翻译成作品的人。脑子里想到的那个样子，要怎么落到手上，变成真的能看、能摸、能用的东西，这中间其实不是「动手」两个字就能一笔带过去的。</p>
+      <p>所以现在再想创客的「创」，我觉得它不是单纯地动手做，而是创造，是创意。得先有那个想做的念头，才谈得上后面怎么把它做出来 <span class="kao">(=ﾟωﾟ)ﾉ</span></p>
+      <div class="gallery">
+        <figure class="photo-frame f-tape" style="--w:30%;--w-m:46%;--w-s:92%;--rot:1.4deg"><img src="p1-1.jpg" alt="第一部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:48%;--w-m:64%;--w-s:100%;--rot:-1.1deg"><img src="p1-2.jpg" alt="第一部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-polaroid" style="--w:40%;--w-m:56%;--w-s:100%;--rot:2.2deg"><figcaption>(・∀・) 03 </figcaption><img src="p1-3.jpg" alt="第一部分图片 3" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Git项目管理 -->
+  <section id="e2" class="sec lay-c">
+    <div class="sec-title"><span class="num">2</span><h2>Git项目管理</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-heart"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-dog"/></svg></div>
+    <div class="entry">
+      <p>对于这个仓库，一开始我是非常非常没有头绪的 <span class="kao">(｀・ω・´)</span></p>
+      <p>刚看到它的时候，我不太清楚它到底是干什么用的，也不知道第一步该做什么，更不知道我要往里面放什么、按什么顺序放。界面上那些步骤看着都挺正式，可真轮到自己操作，就只能先停在那儿发愣。</p>
+      <p>那时候实在没办法，只能按照 AI 给的步骤一点点做。它说先做哪一步，我就照着做哪一步；做完一步，再去看下一步要干什么。整个过程基本是跟着走，做的时候心里还是糊的，也没觉得这个仓库和我自己、和这门课有什么关系。</p>
+      <p>可是等我们陆陆续续把东西都记进去以后，再回头翻一翻，才发现它把我们这一学期的学习过程一点点攒下来了：什么时候开始做的，中间改过什么，哪些是后来补上去的，都能在里面找得到。</p>
+      <p>到这个时候才觉得，它原来不是多出来的一道手续，而是记录我们学习过程很有用的一个东西 <span class="kao">(・∀・)</span></p>
+      <div class="gallery">
+        <figure class="photo-frame f-dash" style="--w:30%;--w-m:46%;--w-s:92%;--rot:0.9deg"><img src="p2-1.jpg" alt="第二部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-sticker" style="--w:48%;--w-m:64%;--w-s:100%;--rot:1.7deg"><img src="p2-2.jpg" alt="第二部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-bare" style="--w:40%;--w-m:56%;--w-s:100%;--rot:-1.5deg"><img src="p2-3.jpg" alt="第二部分图片 3" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 3D设计 -->
+  <section id="e3" class="sec lay-d">
+    <div class="sec-title"><span class="num">3</span><h2>3D设计</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-star"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-rabbit"/></svg></div>
+    <div class="entry">
+      <p>在老师正式讲三维的建模设计之前，我自己就先动手摸索了一下这个软件。</p>
+      <p>那会儿还没上课，我对建模也没有什么概念，就是单纯好奇，先把软件打开，里面好多按钮和工具，我就一个一个点开看看是干什么的 <span class="kao">(๑•̀ㅂ•́)و</span></p>
+      <p>点对了就顺着往下试，点错了就退回来重来，就这样一点一点地摸索。中间发现了不少有意思的功能，每试出一个新用法，都会觉得「哎，原来还能这样」，越摸越想继续往下摸。</p>
+      <p>最后我居然自己做出了一个小小的 3D 设计作品。它真的很小，也不是什么复杂的东西，但它是我从打开软件到做完，全程都没有上课、没有听老师讲，完全自己上手一点点试出来的成果。</p>
+      <p>第一次靠自己把一个东西在电脑里从无到有建出来，那种感觉挺特别的，也让我对 3D 建模设计特别着迷，后来上课的时候就更愿意跟着往下学了。</p>
+      <div class="gallery">
+        <figure class="photo-frame f-tape" style="--w:30%;--w-m:46%;--w-s:92%;--rot:-0.8deg"><img src="p3-1.jpg" alt="第三部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:48%;--w-m:64%;--w-s:100%;--rot:-1.8deg"><img src="p3-2.jpg" alt="第三部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-polaroid" style="--w:40%;--w-m:56%;--w-s:100%;--rot:1.4deg"><figcaption>(・∀・) 09 </figcaption><img src="p3-3.jpg" alt="第三部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-double" style="--w:42%;--w-m:58%;--w-s:100%;--rot:-1.1deg"><img src="p3-4.jpg" alt="第三部分图片 4" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 3D打印 -->
+  <section id="e4" class="sec lay-a">
+    <div class="sec-title"><span class="num">4</span><h2>3D打印</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-arrow"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-bear"/></svg></div>
+    <div class="entry">
+      <p>一开始做的时候，老师发了很多很多的视频，不是一两条，是连着发了一大堆 <span class="kao">(´･ω･`)</span></p>
+      <p>视频里讲得特别细：怎么进料、怎么换料，怎么连接网络、登录账号，打印之前还要调试耗材种类，打的时候要看打印的时间、看打印的效果，甚至连各种各样的失误都录了下来。</p>
+      <p>那会儿一条一条看下来，觉得要记住的东西好多，也第一次知道原来打印之前有这么多步骤，不是把文件拖进去按一下开始就完事了。不过这些视频后来都特别有用，真轮到自己上手的时候，很多地方都是靠着它们才没手忙脚乱。</p>
+      <p>尤其记得有人用错了号，才导致 3D 打印机损坏这件事，我印象特别深。所以后面我每次打印的时候都会仔细核对一遍：耗材是不是匹配当前的打印机，有没有弄混，确认好了才敢开始。</p>
+      <p>还有怎样建模能够让我打印的时间变短，也是我一直在琢磨的事。这个在我的中期项目里体现得比较多，为了让外壳既装得合适、又不用打太久，我们一版一版地改，光打印外壳就折腾了好多回 <span class="kao">(；´∀｀)</span></p>
+      <div class="gallery">
+        <figure class="photo-frame f-sticker" style="--w:48%;--w-m:64%;--w-s:100%;--rot:-2.4deg"><img src="p4-1.jpg" alt="第四部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-bare" style="--w:40%;--w-m:56%;--w-s:100%;--rot:0.9deg"><img src="p4-2.jpg" alt="第四部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-solid" style="--w:42%;--w-m:58%;--w-s:100%;--rot:1.7deg"><img src="p4-3.jpg" alt="第四部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-tape" style="--w:36%;--w-m:52%;--w-s:92%;--rot:-1.5deg"><img src="p4-4.jpg" alt="第四部分图片 4" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 电子焊接 -->
+  <section id="e5" class="sec lay-c">
+    <div class="sec-title"><span class="num">5</span><h2>电子焊接</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-paw"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-hamster"/></svg></div>
+    <div class="entry">
+      <p>首先我们学习了一些比较简单的电子焊接。老师把电烙铁、焊丝、烙铁架都发给我们，一样一样告诉我们该怎么用，然后让我们先做一个很小的焊接作品。</p>
+      <p>这个作品就是在裸的板子上焊一些电阻。板子空空的，元件也不多，我就拿着烙铁一个个焊上去。说实话我焊得很丑，焊点大小不一，有的还歪歪的，一眼就能看出来是第一次上手 <span class="kao">(´▽｀)</span>但是我觉得很有意思，焊完一个就看看一个，全部焊完的时候还特别有成就感。</p>
+      <p>后面我们又进行了进一步的电子焊接练习，这次每个人都要焊一块漂亮的爱心形电路板。刚看到板子的时候还挺期待的，觉得做出来应该会很好看。</p>
+      <p>结果真开始做，我这儿出现了非常多的失误。比如焊脚没有看准，位置没对上；再比如电阻明明还没有贴到电路板上，我就已经焊好了，焊完才发现根本没贴紧，只能又拿吸锡器把它一点一点吸掉，重新放正再焊。</p>
+      <p>光是这些返工就耽误了我很长时间，反反复复弄了好几遍，最后也没能让爱心灯亮起来。我后来回头想，这正是我最终没有让爱心灯亮起来的真正原因，不是别的，就是前面这些没看仔细的地方一点点攒下来的 <span class="kao">(>_&lt;)</span></p>
+      <p>它提醒了我以后焊接前一定要仔细看电阻和电路板是否贴合，位置对不对，再下烙铁，不然会造成很大的麻烦。这个教训在我以后的焊接里也给了我很多启发和经验。</p>
+      <div class="gallery">
+        <figure class="photo-frame f-polaroid" style="--w:40%;--w-m:56%;--w-s:100%;--rot:-0.8deg"><figcaption>(・∀・) 15 </figcaption><img src="p5-1.jpg" alt="第五部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-double" style="--w:42%;--w-m:58%;--w-s:100%;--rot:-1.8deg"><img src="p5-2.jpg" alt="第五部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-dash" style="--w:36%;--w-m:52%;--w-s:92%;--rot:1.4deg"><img src="p5-3.jpg" alt="第五部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-sticker" style="--w:60%;--w-m:64%;--w-s:100%;--rot:-1.1deg"><img src="p5-4.jpg" alt="第五部分图片 4" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 C语言入门 -->
+  <section id="e6" class="sec lay-b">
+    <div class="sec-title"><span class="num">6</span><h2>C语言入门</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-heart"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-rabbit"/></svg></div>
+    <div class="entry">
+      <p>这一节是 C 语言入门，不过我们没有系统地学习 C 语言，因为上 C 语言那节课教室刚好停电了 <span class="kao">(・∀・)</span>课没能像原计划那样正常上下来。</p>
+      <p>没上课也不是完全没东西可看，老师给我们发了一份 PDF 版本的著作，里面教我们如何去学习 C 语言，我就自己翻着看了一点。</p>
+      <p>虽然我到现在还没有把这一门课程系统学完，但是利用书上写的一些简单程序，我已经在电脑上一个一个跑通了。每跑通一个，就对「写出来的代码真的能跑起来」这件事多熟一点。</p>
+      <p>后来我还自己用代码做出了一个圣诞树。从一行行的代码变成屏幕上那棵树的样子，我当时觉得非常有成就感 <span class="kao">(๑&gt;◡&lt;๑)</span></p>
+      <p>在以后的学习里，我也会继续注重 C 语言，寒假也计划自己好好打一下基础，慢慢练，为以后参加各种比赛、写代码写程序打下基础。</p>
+      </div>
+  </section>
+
+  <!-- 7 嵌入式计算 -->
+  <section id="e7" class="sec lay-d">
+    <div class="sec-title"><span class="num">7</span><h2>嵌入式计算</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-star"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-frog"/></svg></div>
+    <div class="entry">
+      <p>在这节课上，老师给了我们很多二维码，不是一两个，每个二维码里面对应的都有一份教程，是一些嵌入式的简单教程。</p>
+      <p>我照着扫码一个个看下来，里面用到了面包板，我们自己已经开始看嘉立创画出来的电路图了。看图和真正动手是两回事，看完图之后，还要自己手动把电路一点点连起来。</p>
+      <p>连好之后，还要利用 IDE 软件自己把程序烧录进去，再看看它是不是按照我们想的样子工作。整个过程都是自己跟着教程一点点做完的。</p>
+      <p>虽然都是些简单的小项目，但每一个做出来的时候都让人特别有成就感 <span class="kao">(=´∀｀)人(´∀｀=)</span></p>
+      <div class="gallery">
+        <figure class="photo-frame f-tape" style="--w:30%;--w-m:46%;--w-s:92%;--rot:0.9deg"><img src="p7-1.jpg" alt="第七部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:48%;--w-m:64%;--w-s:100%;--rot:1.7deg"><img src="p7-2.jpg" alt="第七部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-polaroid" style="--w:40%;--w-m:56%;--w-s:100%;--rot:-1.5deg"><figcaption>(・∀・) 21 </figcaption><img src="p7-3.jpg" alt="第七部分图片 3" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 电机项目 -->
+  <section id="e8" class="sec lay-a">
+    <div class="sec-title"><span class="num">8</span><h2>电机项目</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-arrow"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-dog"/></svg></div>
+    <div class="entry">
+      <p>这个项目花费了我们很长时间，前后磨了挺久。非常高兴的是，老师给了我们非常详细的教程，从接线、从线的分组，再到完成电机运转，每一步都有非常详细的程序可以照着做，并且从头到尾进行得都非常有意思。</p>
+      <p>一开始我们要把线分组，还要测电压。测电压的时候要用到万能电表，我一边对着教程一边学会了怎么使用它；后面又要调电位器，怎么把数值调到合适的位置，也是在这个项目里慢慢学会的。</p>
+      <p>这里面还利用到了 ESP32 模块，我觉得非常神奇，它可以完成一系列的项目，接上不同的东西、烧进去不同的程序，就能做出不一样的反应 <span class="kao">(=ﾟωﾟ)ﾉ</span></p>
+      <p>不过真正卡住我们的，是调电位器这一关。调的过程花费了我极大部分时间，我们一直在试图把电位器调到正确的数值，左拧一点、右拧一点，可一直都调不到，来来回回试了很久很久。</p>
+      <p>最后终于调到了，结果却因为一些原因，电机还是没有转起来。老师说应该是质量的问题，不过我觉得，可能还是我们在某个过程中没有做好吧 <span class="kao">(T_T)</span></p>
+      <p>这是一个遗憾，最后电机没转起来，我心里还是挺不甘心的。但我相信以后遇到类似的项目时，我会更加得心应手，也会更清楚哪些地方是我常犯的错误，知道该提前多看一眼。这个项目给了我非常多的经验，非常感谢它 <span class="kao">(；´∀｀)</span></p>
+      <p class="small-note">另外还有一段视频，这里先放照片。</p>
+      <div class="gallery">
+        <figure class="photo-frame f-dash" style="--w:30%;--w-m:46%;--w-s:92%;--rot:-0.8deg"><img src="p8-1.jpg" alt="第八部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-sticker" style="--w:48%;--w-m:64%;--w-s:100%;--rot:-1.8deg"><img src="p8-2.jpg" alt="第八部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-bare" style="--w:40%;--w-m:56%;--w-s:100%;--rot:1.4deg"><img src="p8-3.jpg" alt="第八部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-solid" style="--w:42%;--w-m:58%;--w-s:100%;--rot:-1.1deg"><img src="p8-4.jpg" alt="第八部分图片 4" loading="lazy"></figure>
+        <figure class="photo-frame f-tape" style="--w:36%;--w-m:52%;--w-s:92%;--rot:2.2deg"><img src="p8-5.jpg" alt="第八部分图片 5" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:60%;--w-m:64%;--w-s:100%;--rot:-2.4deg"><img src="p8-6.jpg" alt="第八部分图片 6" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 中期创客项目 -->
+  <section id="e9" class="sec lay-b">
+    <div class="sec-title"><span class="num">9</span><h2>中期创客项目</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-paw"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-hamster"/></svg></div>
+    <div class="entry">
+      <p>关于第九部分，因为前面的电机没有转起来，我们只好另外寻找别的中期项目的材料。大家坐在一起商量了之后，一致决定改用传感器，我和我的组员每人都选择了一个传感器，我选择的是超声波模块 <span class="kao">(・∀・)</span></p>
+      <p>超声波模块的作用是，它通过超声波测距，可以安装一个蜂鸣器，在你距离超声波模块到固定距离时，它会发出蜂鸣，从而达到一种测距的目的。我弄明白这个原理之后觉得非常有意思，就先自己这边开始试着做。</p>
+      <p>我们一开始敲定这个项目之后，就每个人各自开始开发自己的项目，我做超声波这一块，组员做他自己的那一块，各弄各的，之后再想办法合到一起。</p>
+      <p>我的组员也做了一个红外感应的灯。我们把这两者结合起来，做成了一个类似于倒车雷达的东西：在你距离过近时，它不仅会闪灯，还会发出蜂鸣来提醒你倒车该结束了 <span class="kao">(｀・ω・´)</span></p>
+      <p>另外我们还给这个项目设计了 6 个版本的外壳。一开始我们做的外壳不够精准，装起来不太合适；后面又发现外壳需要耗时太长，一个版本打下来要等很久，导致 3D 打印不能特别好地完成，有一个版本就打印了 20 个小时。</p>
+      <p>所以后面一步一步又重新优化、再优化，改尺寸、改结构地往下磨。没想到到最后都马上要打出来了，却发现还有一个尺寸是错的，我马上紧急止损，没有硬着头皮继续打，而是重新制作了新的 3D 建模，改完再打，最后终于成功 <span class="kao">(>﹏&lt;)</span></p>
+      <p>随后我们尝试把超声波模块和红外模块脱离电脑和模块之间的那根线，采用了电池盒，让它们在不插电脑的情况下还能继续工作，不用一直连着电脑了。</p>
+      <p>得到 6 个版本迭代后的 3D 打印外壳之后，我们利用胶水和其他一些措施，把它们方方正正地固定在 3D 外壳里。我们的正面做成了一个小机器人的设计：眼睛是超声波模块，鼻子是红外灯，而它的嘴是红外感应的模块 <span class="kao">(๑•̀ㅂ•́)و</span></p>
+      <div class="gallery">
+        <figure class="photo-frame f-double" style="--w:42%;--w-m:58%;--w-s:100%;--rot:1.7deg"><img src="p9-1.jpg" alt="第九部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-dash" style="--w:36%;--w-m:52%;--w-s:92%;--rot:-1.5deg"><img src="p9-2.jpg" alt="第九部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-sticker" style="--w:60%;--w-m:64%;--w-s:100%;--rot:2.6deg"><img src="p9-3.png" alt="第九部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-bare" style="--w:52%;--w-m:64%;--w-s:100%;--rot:-0.8deg"><img src="p9-4.png" alt="第九部分图片 4" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 PCB设计 -->
+  <section id="e10" class="sec lay-c">
+    <div class="sec-title"><span class="num">10</span><h2>PCB设计</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-heart"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-chick"/></svg></div>
+    <div class="entry">
+      <p>第 10 个部分是 PCB 设计。这节课上我们使用了嘉立创这个软件，第一次自己画板子，觉得非常的有意思 <span class="kao">(´▽｀)</span></p>
+      <p>我们先是连接了电路图，把该连的线一条一条理顺；随后又安装了一些元器件，摆到板子上。</p>
+      <p>然后我们把提前做好的 dxf 文件导入到里面，和电路部分配在一起，做出了一个非常可爱的一个电路板。看到自己画的图案真的出现在板子上，还挺开心的。</p>
+      <p>现在它还只是软件里的一个设计，我想我也会在日后把它真正做出来，做成一个真正的动漫小灯 <span class="kao">(๑•̀ㅂ•́)و</span></p>
+      <div class="gallery">
+        <figure class="photo-frame f-tape" style="--w:36%;--w-m:52%;--w-s:92%;--rot:1.4deg"><img src="p10-1.png" alt="第十部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:60%;--w-m:64%;--w-s:100%;--rot:-1.1deg"><img src="p10-2.jpg" alt="第十部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-polaroid" style="--w:52%;--w-m:64%;--w-s:100%;--rot:2.2deg"><figcaption>(・∀・) 34 </figcaption><img src="p10-3.jpg" alt="第十部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-double" style="--w:55%;--w-m:64%;--w-s:100%;--rot:-2.4deg"><img src="p10-4.jpg" alt="第十部分图片 4" loading="lazy"></figure>
+        <figure class="photo-frame f-dash" style="--w:32%;--w-m:48%;--w-s:92%;--rot:0.9deg"><img src="p10-5.jpg" alt="第十部分图片 5" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 半导体制造工艺讲座和企业参观 -->
+  <section id="e11" class="sec lay-d">
+    <div class="sec-title"><span class="num">11</span><h2>半导体制造工艺讲座和企业参观</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-star"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-bear"/></svg></div>
+    <div class="entry">
+      <p>第 11 个部分是半导体企业工艺和参观的内容。这一次我们不仅参观了东方日立半导体芯片公司，还参观了另一家半导体公司，前后看了两家 <span class="kao">(=ﾟωﾟ)ﾉ</span></p>
+      <p>在他们的操作流水线上，我们观看到了芯片制作的流程，顺着生产线看着材料一步步经过各个工序，也听了一些讲解。</p>
+      <p>除了流水线本身，我们还看到了各个企业的一些文化，展区里、墙上的东西每家都不太一样，能感觉到不同公司各自的风格。</p>
+      <p>以前在课堂上接触到的半导体内容大多在书上，这次实地看完之后，对我们日后学习半导体、往专业里深入，有非常大的帮助。</p>
+      <div class="gallery">
+        <figure class="photo-frame f-bare" style="--w:52%;--w-m:64%;--w-s:100%;--rot:-1.5deg"><img src="p11-1.jpg" alt="第十一部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-solid" style="--w:55%;--w-m:64%;--w-s:100%;--rot:2.6deg"><img src="p11-2.jpg" alt="第十一部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-tape" style="--w:32%;--w-m:48%;--w-s:92%;--rot:-0.8deg"><img src="p11-3.jpg" alt="第十一部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:28%;--w-m:44%;--w-s:92%;--rot:-1.8deg"><img src="p11-4.jpg" alt="第十一部分图片 4" loading="lazy"></figure>
+        <figure class="photo-frame f-polaroid" style="--w:30%;--w-m:46%;--w-s:92%;--rot:1.4deg"><figcaption>(・∀・) 41 </figcaption><img src="p11-5.jpg" alt="第十一部分图片 5" loading="lazy"></figure>
+        <figure class="photo-frame f-double" style="--w:48%;--w-m:64%;--w-s:100%;--rot:-1.1deg"><img src="p11-6.jpg" alt="第十一部分图片 6" loading="lazy"></figure>
+        <figure class="photo-frame f-dash" style="--w:40%;--w-m:56%;--w-s:100%;--rot:2.2deg"><img src="p11-7.jpg" alt="第十一部分图片 7" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 激光切割 -->
+  <section id="e12" class="sec lay-a">
+    <div class="sec-title"><span class="num">12</span><h2>激光切割</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-arrow"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-rabbit"/></svg></div>
+    <div class="entry">
+      <p>第 12 个部分是激光切割。虽然我们在半导体课程上没有学习过激光切割，但我参加了学校的创客协会，我们创客协会有一项培训的内容就是激光切割 <span class="kao">(・∀・)</span></p>
+      <p>在激光切割的课上，我们分成了三人一组的小组。每个人都从最开始的画图做起，先想好自己想要什么图案，再照着做出自己的激光切割模板。</p>
+      <p>模板画好之后，就轮到自己上手操作机器了：调速率、调功率，再按照老师上课 PPT 里的内容，一点一点调整激光切割的深度和宽度。参数不一样，切出来的效果也不一样，所以那会儿反复调了好几回。</p>
+      <p>最后每个人都打印出了自己想要的激光切割面板，拿到手里的时候还挺高兴的 <span class="kao">(ﾉ´ヮ`)ﾉ*:･ﾟ✧</span></p>
+      <p>这虽然不是我在这门课上学到的，但是通过之后在其他地方的学习，也让我掌握了这项技能。我相信这项技能学了不是白学，以后一定会有更多的用处。</p>
+      <div class="gallery">
+        <figure class="photo-frame f-bare" style="--w:30%;--w-m:46%;--w-s:92%;--rot:0.9deg"><img src="p12-1.jpg" alt="第十二部分图片 1" loading="lazy"></figure>
+        <figure class="photo-frame f-solid" style="--w:48%;--w-m:64%;--w-s:100%;--rot:1.7deg"><img src="p12-2.jpg" alt="第十二部分图片 2" loading="lazy"></figure>
+        <figure class="photo-frame f-tape" style="--w:40%;--w-m:56%;--w-s:100%;--rot:-1.5deg"><img src="p12-3.jpg" alt="第十二部分图片 3" loading="lazy"></figure>
+        <figure class="photo-frame f-scribble" style="--w:42%;--w-m:58%;--w-s:100%;--rot:2.6deg"><img src="p12-4.jpg" alt="第十二部分图片 4" loading="lazy"></figure>
+        <figure class="photo-frame f-polaroid" style="--w:36%;--w-m:52%;--w-s:92%;--rot:-0.8deg"><figcaption>(・∀・) 48 </figcaption><img src="p12-5.jpg" alt="第十二部分图片 5" loading="lazy"></figure>
+        <figure class="photo-frame f-double" style="--w:60%;--w-m:64%;--w-s:100%;--rot:-1.8deg"><img src="p12-6.jpg" alt="第十二部分图片 6" loading="lazy"></figure>
+        <figure class="photo-frame f-dash" style="--w:52%;--w-m:64%;--w-s:100%;--rot:1.4deg"><img src="p12-7.jpg" alt="第十二部分图片 7" loading="lazy"></figure>
+        <figure class="photo-frame f-sticker" style="--w:55%;--w-m:64%;--w-s:100%;--rot:-1.1deg"><img src="p12-8.jpg" alt="第十二部分图片 8" loading="lazy"></figure>
+        <figure class="photo-frame f-bare" style="--w:32%;--w-m:48%;--w-s:92%;--rot:2.2deg"><img src="p12-9.jpg" alt="第十二部分图片 9" loading="lazy"></figure>
+        <figure class="photo-frame f-solid" style="--w:28%;--w-m:44%;--w-s:92%;--rot:-2.4deg"><img src="p12-10.jpg" alt="第十二部分图片 10" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 期末创新项目 -->
+  <section id="e13" class="sec lay-c">
+    <div class="sec-title"><span class="num">13</span><h2>期末创新项目</h2><svg class="icon-extra doodle" aria-hidden="true"><use href="#d-paw"/></svg> <svg class="animal" aria-hidden="true"><use href="#a-rabbit"/></svg></div>
+    <div class="end-note">这一节先空着，等期末项目做完再来记 <span class="kao">(・ω&lt;)</span></div>
+  </section>
+
+  <footer>
+    <span>黄月欣 · 西南交通大学集成电路科学与工程学院 · 《从代码到实物：DIY半导体设备》个人日志</span>
+    <a href="#e0">回到顶部 ↑</a>
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片放大预览">
+  <button class="lightbox-close" type="button" id="lightboxClose" aria-label="关闭">×</button>
+  <img id="lightboxImg" alt="放大预览">
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.dir a'));
+  if('IntersectionObserver' in window){
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting && map[en.target.id]){
+          links.forEach(function(a){ a.classList.remove('active'); });
+          map[en.target.id].classList.add('active');
+        }
+      });
+    }, {rootMargin:'-20% 0px -70% 0px'});
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) io.observe(el);
+    });
+  }
+
+  var box = document.getElementById('lightbox');
+  var big = document.getElementById('lightboxImg');
+  var closeBtn = document.getElementById('lightboxClose');
+  document.querySelectorAll('.photo-frame img').forEach(function(img){
+    img.addEventListener('click', function(){
+      big.src = img.getAttribute('src');
+      big.alt = img.alt;
+      box.classList.add('show');
+      closeBtn.focus();
+    });
+  });
+  function close(){ box.classList.remove('show'); }
+  closeBtn.addEventListener('click', close);
+  box.addEventListener('click', function(e){ if(e.target === box) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+})();
+</script>
 </body>
 </html>

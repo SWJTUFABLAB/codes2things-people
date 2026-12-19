@@ -18,15 +18,136 @@
 <main>
 <h2>8：电机项目</h2>
 <ul class="fields">
-  <li><b>日期：</b><span class="todo">待补充</span></li>
+  <li><b>日期：</b>2026 年 12 月</li>
   <li><b>要点：</b>直流电机驱动、PWM 调速、步进电机控制。</li>
-  <li><b>电路与程序：</b><span class="todo">待补充</span></li>
-  <li><b>遇到的问题与解决：</b>驱动电流不足、电机不转的排查。</li>
-  <li><b>心得：</b><span class="todo">待补充</span></li>
+  <li><b>电路与程序：</b>硬件：WEMOS S2 Mini（ESP32-S2）+ 步进驱动器（Microstep Driver：DC 9–42 V 供电，SW1–SW6 拨码设定细分与电流）+ NEMA-17 步进电机（Minebea 17PY-Z249B02CF，1.8°，1.3 A）。<br>
+接线：驱动器的信号端 PUL± / DIR± / ENA± 接 ESP32-S2 的 GPIO（光耦输入，按说明选共阴或共阳接法），电机两相绕组接 A- / A+ / B- / B+，驱动器 GND / VCC 接逻辑电源。<br>
+程序：写了三个测试程序，目的都是先确认电机能不能正常转。<br>
+<code>MotorTest</code>——最基础：正转 200 步、停 1 秒、反转 200 步，循环；用来确认接线和方向对不对。<br>
+<code>RampTest</code>——斜坡调速：每步间隔从 4 ms 一点点缩到 0.4 ms 再放回去，看电机能不能跟上、有没有丢步。<br>
+<code>SafeTest</code>——保护测试：加了限位开关，撞到就立刻停并使能端关掉；外加 3 秒超时，防止程序卡死时一直顶着。
+<pre><code>// MotorTest.ino —— 正反转 / 启停基础测试
+const int STEP_PIN = 4;
+const int DIR_PIN  = 5;
+const int EN_PIN   = 6;   // 使能端（低电平使能，按驱动器说明接线）
+
+void setup() {
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+  digitalWrite(EN_PIN, LOW);   // 使能驱动
+  Serial.begin(115200);
+}
+
+void pulseStep(int usPerStep) {
+  digitalWrite(STEP_PIN, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(STEP_PIN, LOW);
+  delayMicroseconds(usPerStep);
+}
+
+void moveSteps(long steps, bool dir, int usPerStep) {
+  digitalWrite(DIR_PIN, dir ? HIGH : LOW);
+  for (long i = 0; i &lt; steps; i++) pulseStep(usPerStep);
+}
+
+void loop() {
+  Serial.println("正转 200 步");
+  moveSteps(200, true, 1500);
+  delay(1000);
+  Serial.println("反转 200 步");
+  moveSteps(200, false, 1500);
+  delay(1000);
+}</code></pre>
+<pre><code>// RampTest.ino —— 斜坡调速：由慢到快，再由快到慢
+const int STEP_PIN = 4;
+const int DIR_PIN  = 5;
+const int EN_PIN   = 6;
+
+void pulseStep(int usPerStep) {
+  digitalWrite(STEP_PIN, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(STEP_PIN, LOW);
+  delayMicroseconds(usPerStep);
+}
+
+void setup() {
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+  digitalWrite(EN_PIN, LOW);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(DIR_PIN, HIGH);
+  for (int us = 4000; us &gt;= 400; us -= 40) {   // 加速
+    pulseStep(us);
+  }
+  delay(500);
+  digitalWrite(DIR_PIN, LOW);
+  for (int us = 400; us &lt;= 4000; us += 40) {   // 减速
+    pulseStep(us);
+  }
+  delay(500);
+}</code></pre>
+<pre><code>// SafeTest.ino —— 限位 + 超时保护测试
+const int STEP_PIN  = 4;
+const int DIR_PIN   = 5;
+const int EN_PIN    = 6;
+const int LIMIT_PIN = 7;   // 限位开关，触发时为 LOW
+
+void pulseStep(int usPerStep) {
+  digitalWrite(STEP_PIN, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(STEP_PIN, LOW);
+  delayMicroseconds(usPerStep);
+}
+
+void setup() {
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+  pinMode(LIMIT_PIN, INPUT_PULLUP);
+  digitalWrite(EN_PIN, LOW);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(DIR_PIN, HIGH);
+  unsigned long t0 = millis();
+  while (millis() - t0 &lt; 3000) {              // 最多 3 秒
+    if (digitalRead(LIMIT_PIN) == LOW) {      // 碰到限位：停机并使能端关闭
+      Serial.println("限位触发，停止");
+      digitalWrite(EN_PIN, HIGH);
+      while (digitalRead(LIMIT_PIN) == LOW) delay(10);
+      digitalWrite(EN_PIN, LOW);
+      break;
+    }
+    pulseStep(1200);
+  }
+  delay(1000);
+}</code></pre></li>
+  <li><b>遇到的问题与解决：</b>一是电机光叫不转、原地抖动：脉冲发得太快（每步间隔 100 µs 以下）时 NEMA-17 根本跟不上，把间隔放宽到几百微秒到 1 ms 才转得动；也检查过脉冲与方向线是不是接反、细分的每圈步数有没有算错。二是电流和细分不会设：驱动器用 S1–S3 三个拨码选微步（1～1/32 细分，对应 200～6400 步/圈），S4–S6 选电流档（0.5 A～3.5 A）；1.3 A 的电机对着丝印表拨到 1.5/1.7 A 档，先通电试转、再摸温升，驱动器热了就加散热片。拨错档时电机要么没力、要么驱动器发烫。另外养成了一个习惯：驱动器通电时绝对不拔插电机线，容易烧驱动。</li>
+  <li><b>心得：</b>感觉搞硬件需要细心，有时也需要一点运气。同样的程序，接线差一根、电流档差一档、脉冲快一点，表现就完全不同——电机要么不转、要么只抖、要么转着转着丢步；而运气好的时候一次就转起来。所以后来我把每个变量（脉冲间隔、电流档、微步）都单独改一改再测，虽然慢，但能分清到底是哪里出的问题。这一节也让我第一次意识到：让电机「动起来」很容易，让它「按想要的方式可靠地动」才是真正要花时间的地方。</li>
 </ul>
-<!-- 素材占位：把图片放进 assets/ 后按下面的写法引用，例如
-     <figure><img src="assets/3-1.jpg" alt="3D 模型截图"><figcaption>图 1 参数化零件模型</figcaption></figure>
--->
+<section class="figures">
+<figure>
+  <img src="assets/8-1.jpg" alt="NEMA-17 步进电机铭牌">
+  <figcaption>图 1 NEMA-17 步进电机：Minebea 17PY-Z249B02CF，1.8°，1.3 A</figcaption>
+</figure>
+<figure>
+  <img src="assets/8-2.jpg" alt="步进驱动器及其拨码与接线">
+  <figcaption>图 2 步进驱动器：SW1–S6 拨码设定细分与电流，PUL / DIR / ENA 信号与 A± / B± 两相输出</figcaption>
+</figure>
+<figure>
+  <video controls preload="metadata" poster="assets/8-video-poster.jpg" width="720" height="1280">
+    <source src="assets/8-video.mp4" type="video/mp4">
+    你的浏览器不支持视频播放，可直接下载：<a href="assets/8-video.mp4">8-video.mp4</a>
+  </video>
+  <figcaption>视频：NEMA-17 通上脉冲后转动，轴端装了一个黑色旋钮当指示（约 10 秒）</figcaption>
+</figure>
+</section>
 </main>
 <footer>
 <p>李文众 · 从代码到实物：DIY半导体设备 · <a href="https://gitee.com/jb2re3du2/igbt.git">Gitee 仓库</a></p>

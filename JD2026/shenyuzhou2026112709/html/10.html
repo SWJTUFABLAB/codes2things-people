@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 · PCB 设计 — 沈裕洲 · 个人网页日志</title>
+<link rel="stylesheet" href="../css/project.css">
+</head>
+<body>
+<div class="cursor" id="cursor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#0066cc" stroke-width="1.5" stroke-linecap="round"><path d="M7 2.5V5M12 2.5V5M17 2.5V5M7 19v2.5M12 19v2.5M17 19v2.5M2.5 7H5M2.5 12H5M2.5 17H5M19 7h2.5M19 12h2.5M19 17h2.5"/></g><rect x="5" y="5" width="14" height="14" rx="2.5" fill="#0066cc"/><path d="M8.2 8.4L13.2 12L8.2 15.6Z" fill="#fff"/><line x1="13.8" y1="8.4" x2="13.8" y2="15.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="6.2" y1="12" x2="8.2" y2="12" stroke="#fff" stroke-width="1.2"/><line x1="13.8" y1="12" x2="17.8" y2="12" stroke="#fff" stroke-width="1.2"/></svg></div>
+<div class="neural-bg"><canvas id="neuralCanvas"></canvas></div>
+
+<nav class="nav"><a href="../index.html" class="back-btn">&larr; 返回项目档案</a></nav>
+
+<div class="container">
+  <header class="project-header">
+    <div class="project-number">[10]</div>
+    <h1 class="project-title">PCB 设计</h1>
+    <div class="project-status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">已完成 · 2026</span>
+    </div>
+  </header>
+
+  <div class="content-container">
+<section class="section">
+  <div class="section-header"><h2 class="section-title">一、这节课做什么</h2></div>
+  <div class="section-content">
+<p>用嘉立创 EDA 标准版做一块「个人头像电子徽章」：一块 45×45 mm 的两层板，元件只有 CR2032 电池座、三脚拨动开关、两颗 0805 红色 LED 和两颗限流电阻，板子上还画着自己的头像小人轮廓。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">二、电路原理</h2></div>
+  <div class="section-content">
+<div class="image-container"><img class="project-image" src="../images/pcb-schematic.png" alt="原理图（嘉立创 EDA）：电池座 BT1 → 三脚拨动开关 U1 → 两条并联支路（LED1+R1、LED2+R2）→ 回到电池负极；U1 不用的第 3 脚放着绿色叉（非连接标志）" loading="lazy" decoding="async"><div class="image-caption">原理图（嘉立创 EDA）：电池座 BT1 → 三脚拨动开关 U1 → 两条并联支路（LED1+R1、LED2+R2）→ 回到电池负极；U1 不用的第 3 脚放着绿色叉（非连接标志）</div></div>
+<p>整块板只有一条电源路径：<strong>BT1 电池正极 → U1 开关（COM 进、一个侧脚出）→ 两条并联支路，每条是「红色 LED + 限流电阻」串联 → 回到电池负极</strong>。开关不用的第三个脚空着，放「非连接标志」（绿色叉），告诉软件这个脚是有意悬空的。</p>
+<table class="kv">
+<tr><th>BT1</th><td>BS-2-1 电池座，装 CR2032 纽扣电池</td></tr>
+<tr><th>U1</th><td>SS12D00G2 三脚拨动开关：COM 接电池正，侧脚接 LED 公共端，另一脚悬空</td></tr>
+<tr><th>LED1 / LED2</th><td>0805 贴片红色 LED，各一颗</td></tr>
+<tr><th>R1 / R2</th><td>限流电阻：课堂样例是 100Ω，我原理图里画的是 1kΩ（电流更小，灯会暗一点）</td></tr>
+</table>
+<p><strong>为什么要串电阻</strong>：LED 的伏安特性很陡，电压稍高电流就暴涨，没有自限流，直接接电池会烧；要按额定电流和压降算一颗限流电阻。<strong>每颗 LED 要单独串一颗</strong>——两颗灯共用一颗的话，电流互相影响，亮度不均，还容易烧灯。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">三、PCB 布局与布线</h2></div>
+  <div class="section-content">
+<div class="image-container"><img class="project-image" src="../images/pcb-layout-final.png" alt="布好线的 PCB 最终图（嘉立创 EDA）：红色是走线，两条支路各自串一颗电阻后回到电池负极；头像轮廓已摆进 45×45 板框内，飞线清零" loading="lazy" decoding="async"><div class="image-caption">布好线的 PCB 最终图（嘉立创 EDA）：红色是走线，两条支路各自串一颗电阻后回到电池负极；头像轮廓已摆进 45×45 板框内，飞线清零</div></div>
+<div class="image-container"><img class="project-image" src="../images/pcb-3d-top.png" alt="3D 俯视图：板子上画着头像小人轮廓，左下角是电池座，右下是开关、电阻和两颗 LED" loading="lazy" decoding="async"><div class="image-caption">3D 俯视图：板子上画着头像小人轮廓，左下角是电池座，右下是开关、电阻和两颗 LED</div></div>
+<ul>
+  <li><strong>板框</strong>：45×45 mm、两层板；头像轮廓用 DXF 导入，导入后要用测量工具量外框尺寸</li>
+  <li><strong>布局</strong>：先放电池座、开关这些要插拔/按压的器件（靠边），再放 LED 和电阻</li>
+  <li><strong>走线</strong>：一律 45° 折线，线宽 0.5 mm（约 20 mil），尽量走顶层；元件离板框 ≥ 0.5 mm，走线离板框 ≥ 2 mm</li>
+  <li><strong>丝印</strong>：轮廓和位号放顶层/底层丝印层，不能画在走线层或板框层</li>
+  <li><strong>检查</strong>：飞线清零、DRC 无红色错误、3D 预览里元件不重叠、不伸出板框</li>
+</ul>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">四、踩过的坑与速查</h2></div>
+  <div class="section-content">
+<table class="kv">
+<tr><th>转 PCB 后缺元件 / 封装问题</th><td>先保存原理图，检查每个元件是否绑定 PCB 封装，修完重新「原理图转 PCB / 更新到 PCB」</td></tr>
+<tr><th>飞线一直不消失</th><td>导线要连到引脚或焊盘端点，不能只是靠近；顺便检查网络标签拼写</td></tr>
+<tr><th>绿色叉叉 / 悬空引脚提示</th><td>不用的脚放非连接标志；要用的脚删掉绿叉并连好</td></tr>
+<tr><th>DXF 导入后尺寸不对</th><td>撤销重导，选对单位或比例，再用测量工具量外框是 45×45 mm</td></tr>
+<tr><th>3D 里元件重叠或伸出板框</th><td>回 PCB 重新布局：先固定板框和接插件位置，再调整 LED、电阻和丝印</td></tr>
+<tr><th>DRC 报间距 / 未连接</th><td>点错误定位，优先处理未连接网络、不同网络间距不足、走线或元件离板边太近</td></tr>
+<tr><th>导线十字交叉</th><td>真正接通的交叉 / T 接处要放节点；只是交叉不连接就千万别放</td></tr>
+</table>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">五、交的东西与免费打板</h2></div>
+  <div class="section-content">
+<ul>
+  <li><strong>课堂三张图</strong>：清晰的原理图截图、PCB 俯视截图、3D 预览截图（能看出头像轮廓和 LED），传到飞书「PCB电子徽章课堂提交」表</li>
+  <li><strong>打板</strong>：文件 → 导出 → Gerber + 钻孔文件，zip 不要拆 → 嘉立创下单助手 → FR-4 / 1oz 铜 / 绿油白字 → 学生免费打样券 0 元下单</li>
+  <li><strong>收到板子</strong>：焊上电池座、开关、LED、电阻（注意 LED 极性、电池正负极）→ 拨开关，头像亮</li>
+</ul>
+  </div>
+</section>
+  </div>
+
+  <div class="page-nav">
+    <a href="9.html">&larr; [9] 中期创客项目</a>
+    <a href="11.html">[11] 讲座与企业参观 &rarr;</a>
+  </div>
+
+  <footer class="sub-footer">
+    &copy; 2026 沈裕洲（2026112709）&middot; 西南交通大学 · 集成电路学院 &middot; 从代码到实物：造你所想（COM）<br>
+    构建于 12-13 21:20（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+  </footer>
+</div>
+<script src="../js/main.js"></script>
+</body>
+</html>

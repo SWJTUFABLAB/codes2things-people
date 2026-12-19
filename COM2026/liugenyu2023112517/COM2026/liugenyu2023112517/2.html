@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2：Git 项目管理 · 刘根雨 HTMLLog</title>
+  <meta name="description" content="从代码到实物 2026 秋课程 HTMLLog：刘根雨的学习与项目记录。">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="assets/img/common/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/common/favicon.svg" alt="">
+      <span>从代码到实物<span class="dot">·</span>HTMLLog</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html" aria-current="page">日志首页</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="course.html">课程过程</a>
+      <a href="summary.html">总结</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<div class="prose wide"><header class="page-head">
+  <div class="kicker">02 / GIT PROJECT MANAGEMENT</div>
+  <h1>Git 项目管理</h1>
+  <p class="lede">今天真正用 Git 管了一次过程：建仓库、写文件、提交；也真正遇到了一次“本地成功、远端没上”的问题。</p>
+  <div class="meta-grid">
+<div class="meta-item"><div class="k">日期</div><div class="v">2026-12-18</div></div>
+<div class="meta-item"><div class="k">本周主题</div><div class="v">Git 项目管理</div></div>
+<div class="meta-item"><div class="k">使用工具</div><div class="v">Git 2.56 · Gitee · Python · PowerShell</div></div>
+<div class="meta-item"><div class="k">当前分支</div><div class="v">master</div></div>
+<div class="meta-item"><div class="k">本地最新提交</div><div class="v"><code>4da95c5</code>（合并官方历史）</div></div>
+<div class="meta-item"><div class="k">远端状态</div><div class="v"><span class="tag">push 尚未完成</span></div></div>
+</div>
+</header><section class="entry ">
+<h2>今天做了什么</h2>
+<p>我把 Orbit-5 项目的源码、STL、3MF、渲染和文档放进同一个仓库，用 Git 记录每次变化。实际执行的核心命令是：</p>
+<pre><code>git init -b master
+git add -A
+git commit -m "feat: add Orbit-5 planetary gear fidget project"
+git remote set-url origin https://gitee.com/genyu77/genyu.git
+git fetch origin master
+git merge origin/master --allow-unrelated-histories
+git status
+git log --oneline --graph -8</code></pre>
+<p>第一个提交包含 22 个文件、约 2.4 MiB 数据：参数化脚本、打印文件、图片、设计/打印文档、许可与署名。之后的 HTMLLog 作为独立提交追加；发现官方表里填写的是 <code>genyu</code> 仓库后，又拉取它原有的 <code>girdemo01</code> 历史并做了保留旧文件的合并，避免覆盖已有内容。</p>
+</section><div class="table-wrap"><table><thead><tr><th>项目</th><th>当前值</th><th>说明</th></tr></thead><tbody><tr><td>本地分支</td><td><code>master</code></td><td>本地提交与合并成功</td></tr><tr><td>Orbit-5 提交</td><td><code>43a7ff6</code></td><td>完整项目文件</td></tr><tr><td>HTMLLog 提交</td><td><code>11e364b</code> / <code>846fe7b</code></td><td>站点、目录改名与官方链接</td></tr><tr><td>官方仓库</td><td><code>gitee.com/genyu77/genyu</code></td><td>公开可访问，原有 <code>girdemo01</code> 已保留</td></tr><tr><td>合并提交</td><td><code>4da95c5</code></td><td>合并官方 master，无 force push</td></tr><tr><td>push 状态</td><td><span class="tag">尚未完成</span></td><td>需要本机 Gitee 令牌或 SSH 密钥</td></tr><tr><td>课程总站</td><td>未出现“刘根雨”</td><td>push 后在软件班表新增第 29 行</td></tr></tbody></table></div><section class="entry warn">
+<h2>遇到的问题：commit 了不等于提交了</h2>
+<p>本地提交后执行 <code>git push -u origin master</code>，远端要求输入 Gitee 用户名/令牌。当前环境没有可用的 Gitee 凭据，<code>git push</code> 失败。官方表里填写的仓库 <code>genyu</code> 实际是公开的，里面有旧的 <code>girdemo01</code> 项目；我在本地把两边历史合并了，但<strong>合并只在本地成立，还没有出现在 Gitee 上</strong>。</p>
+<p>下一步很具体：配置 Gitee 令牌或 SSH 密钥，执行 <code>git push origin master</code>（普通 push，<strong>不要 force push</strong>），确认浏览器能打开仓库和根目录 <code>index.html</code>，再在“软件班”表新增第 29 行：学号 2023112517、姓名刘根雨、班级软件班、仓库链接 <code>https://gitee.com/genyu77/genyu</code>、题目“五行星齿轮解压玩具”。</p>
+</section><section class="entry ">
+<h2>从这次踩坑学到的 Git 规则</h2>
+<ul>
+  <li><strong>先看 <code>git status</code> 和 <code>git log</code>，再看远端。</strong> 本地干净、提交存在，只能说明本地历史成立。</li>
+  <li><strong>远端地址要验证。</strong> 设置 <code>origin</code> 不等于仓库存在；公开可访问才算课程提交链路打通。</li>
+  <li><strong>不要把私钥、令牌写进文件。</strong> 凭据只放在系统凭据管理器或安全的环境变量里；提交前用 <code>git diff --cached</code> 检查。</li>
+  <li><strong>如果 <code>genyu</code> 里已有 HTMLLog 内容，不要 force push。</strong> 先 clone/fetch 现有仓库，再把新文件合并进去，保留中期前的周记和中期项目过程。</li>
+  <li><strong>提交信息写“做了什么”。</strong> 例如 <code>feat: add Orbit-5...</code> 比 <code>update</code> 更容易回溯。</li>
+</ul>
+</section><div class="todo"><strong>待补全：</strong>push 成功后，把“push 尚未完成”改成实际提交哈希与推送时间，补一张 Gitee 仓库首页/根目录 <code>index.html</code> 截图，并确认软件班表第 29 行已提交。</div><nav class="prevnext" aria-label="翻页">
+  <a class="prev" href="1.html">← 上一条：1 什么是创客</a>
+  <a class="next" href="3.html">下一条：3 3D 设计 →</a>
+</nav></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>刘根雨 · 2023112517 · 软件班 · 从代码到实物 · 2026 秋</div>
+    <div><a href="https://gitee.com/genyu77/genyu">gitee.com/genyu77/genyu</a></div>
+  </div>
+</footer>
+</body>
+</html>

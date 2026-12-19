@@ -13,30 +13,68 @@
 <nav class="home-nav"><a href="../index.html">← home</a></nav>
 
 <div class="page-content">
-  <p><strong>团队介绍：</strong>小组多人分工，分别负责结构建模、硬件电路、程序代码与项目文档记录。</p>
-  <p><strong>项目目标：</strong>设计一款可定时/定量投喂宠物粮食的自动喂食装置，结构件全部采用 3D 打印实现，便于快速迭代。</p>
+  <p><strong>项目简介：</strong>AutoPet 是一款自动宠物喂食器。储粮桶中的粮食经漏斗汇集到底部，由电机带动转盘转动，把定量的粮食从出粮口送入食盆，实现「按指令投喂」。整机结构件全部由 3D 打印完成，便于快速迭代与修改。</p>
 
-  <h2>设计与建模</h2>
-  <p>使用 Bambu Studio 完成结构建模与切片，版本为 <strong>AutoPet V2 A1M</strong>，针对 A1 mini 的成型尺寸做了适配。全部零件分为 7 个打印盘，包括主体外壳（Housing）、料斗（Funnel）、出料槽（chute）、食盆（BASIN）、扇叶（Blades）、支脚、上盖等。</p>
+  <h2>团队分工</h2>
+  <ul>
+    <li><strong>金裕涵：</strong>负责 ESP32 的程序编写与调试，让电机按指令准确转动，完成一次投喂动作。</li>
+    <li><strong>曾若冬：</strong>负责整机的三维建模、切片打印与机械装配。</li>
+  </ul>
   <div class="gallery">
-    <figure><img src="../../projects/mid-term-project/AutoPetV2A1M.jpg" alt="AutoPet 实物"><figcaption>AutoPet V2 A1M 打印实物（紫色 PETG）</figcaption></figure>
+    <figure><img src="../assets/autopet_team.jpg" alt="AutoPet 小组合影"><figcaption>2026 年 12 月 17 日，整机联调完成后的合影：左侧手持 ESP32 电控部分，右侧手持整机结构成品</figcaption></figure>
   </div>
 
-  <h2>制作过程</h2>
+  <h2>第一次尝试：想「一次成型」，失败了</h2>
+  <p>最开始的思路是把整个喂食器当成一个整体来建模，一次打印完成，这样省去装配环节。实际做下来很快就失败了：</p>
+  <ul>
+    <li>装置内部有储粮腔、出料通道、轴孔等封闭与悬空结构，FDM 逐层堆叠无法一次成型，强行加支撑后支撑几乎无法清理；</li>
+    <li>整件打印周期长，只要有一处尺寸偏差，整个件就要重新打印，试错成本太高。</li>
+  </ul>
+  <p>结论很明确：<strong>这种带内腔和运动部件的结构，必须先拆分，再装配。</strong></p>
+
+  <h2>第二次尝试：按零件拆分设计</h2>
+  <p>于是参考了网上自动投喂机的公开图纸，重新设计第二版结构，也就是最终的 <strong>AutoPet V2 A1M</strong>，并针对 Bambu Lab A1 mini 的成型尺寸做了适配。整机拆成储粮桶、漏斗、机身支架、支腿、转盘、扇叶等独立零件，共 7 个打印盘，逐个打印后再组装。</p>
+
+  <h2>第二次挫折：零件偏大，装不上</h2>
+  <p>拆分之后零件的打印都很顺利，但真正开始装配时，第二个问题暴露了出来：<strong>部分安装环节的零件尺寸偏大，插不进、卡不紧、贴合不严</strong>，结构之间无法正常咬合，装到一半就卡住了。</p>
+  <p>原因在于建模时按理论尺寸画配合面，没有为打印公差、材料收缩和层间误差预留间隙，实际打印出来的尺寸必然偏大一点，累积到装配环节就变成了装不上。</p>
+  <p><strong>解决方案：</strong></p>
   <ol>
-    <li>确定项目主题与功能需求，绘制设计草图</li>
-    <li>三维建模，拆分可打印零件，设计装配接口</li>
-    <li>Bambu Studio 切片，按盘逐盘 3D 打印</li>
-    <li>去除支撑，清理毛边，试装配并修正尺寸</li>
-    <li>焊接驱动电路，编写并调试控制代码</li>
-    <li>反复测试投喂量与可靠性，迭代优化</li>
+    <li><strong>减少安装结构：</strong>把原本需要严丝合缝插接、卡扣的连接部位做减法，缩减一部分配合结构的量，改为留出余量、靠定位与粘接固定，先保证能装起来。</li>
+    <li><strong>热熔胶固定关键传动件：</strong>电机与转轮的连接是整机最关键的传动接口，原本的配合方式松动打滑，最终直接用热熔胶把电机轴与转轮粘合固定，保证扭矩可靠传递。</li>
+  </ol>
+  <p>这两步之后整机顺利装配完成，电机转动时转盘能稳定带动粮食下落，功能正常。</p>
+
+  <h2>制作流程</h2>
+  <ol>
+    <li>确定功能需求，绘制结构草图</li>
+    <li>三维建模，把整机拆分为可打印的独立零件</li>
+    <li>Bambu Studio 切片（层高 0.2 mm、15% 填充），按盘逐盘打印</li>
+    <li>去除支撑、清理毛边</li>
+    <li>试装配，修正偏大的配合部位</li>
+    <li>热熔胶粘合电机与转轮</li>
+    <li>ESP32 接线、烧录程序，联调电机转动与出粮</li>
   </ol>
 
-  <h2>成果与文件</h2>
-  <p>完成结构件打印与初步装配，实现预设的基本投喂功能。完整工程文件（含切片参数）可下载：
+  <h2>成品展示</h2>
+  <div class="gallery">
+    <figure><img src="../assets/autopet_final_front.png" alt="AutoPet 成品正面"><figcaption>成品正面：储粮桶、绿色漏斗与中部转盘</figcaption></figure>
+    <figure><img src="../assets/autopet_final_side.png" alt="AutoPet 成品侧面"><figcaption>侧面：三角支腿结构、底部轴承与可拆圆环</figcaption></figure>
+    <figure><img src="../assets/autopet_final_wiring.jpg" alt="整机接线"><figcaption>整机接线：ESP32 开发板通过杜邦线驱动电机</figcaption></figure>
+    <figure><img src="../assets/autopet_final_detail.png" alt="电机与转盘细节"><figcaption>电机安装位置与转盘传动部位（热熔胶固定）</figcaption></figure>
+  </div>
+
+  <h2>收获与改进方向</h2>
+  <ul>
+    <li><strong>结构要先拆分再设计：</strong>带内腔、带运动副的装置不可能一次成型，拆件是必选项，而不是退路。</li>
+    <li><strong>公差是装配的核心：</strong>建模时按理论尺寸画配合，打印出来一定装不上，必须为公差预留间隙。</li>
+    <li><strong>先能跑通，再谈漂亮：</strong>热熔胶不是最优方案，但它让整机在有限时间内先跑了起来，这是项目推进的关键。</li>
+    <li><strong>后续改进：</strong>把粘接改为螺丝或卡扣等可拆连接；按实测公差重新修正配合尺寸；增加定时定量投喂逻辑与缺粮检测。</li>
+  </ul>
+
+  <p>完整工程文件（含切片参数）可下载：
     <a href="../../projects/mid-term-project/AutoPetV2A1M.3mf" download>AutoPetV2A1M.3mf</a>
   </p>
-  <div class="note">中期阶段已完成结构验证与打印；后续将完善电控部分、增加定时定量逻辑，并补充完整装配文档。</div>
 </div>
 
 </body>

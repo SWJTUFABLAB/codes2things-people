@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验二 · 数字输出：LED 闪烁 | 从代码到实物 · HTML Log</title>
+<meta name="description" content="把 ESP32-S2 Mini 的 GPIO40 配置为输出，用 digitalWrite 控制 LED 以 200ms 周期闪烁。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html"><span class="brand-dot"></span>HTML Log</a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="lab1.html">实验一 · 串口</a>
+      <a href="lab2.html" aria-current="page">实验二 · 数字输出</a>
+      <a href="lab3.html">实验三 · 数字输入</a>
+      <a href="lab4.html">实验四 · 模拟输出</a>
+      <a href="lab5.html">实验五 · 模拟输入</a>
+      <a href="project-mid.html">中期项目</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <p class="crumbs"><a href="index.html">首页</a> / 实验二</p>
+
+  <div class="page-head">
+    <span class="eyebrow">Experiment 02</span>
+    <h1>数字输出：LED 闪烁</h1>
+    <p class="lead">
+      第一次让代码去影响真实世界。把一个引脚配置成输出，用高、低两种电平驱动发光二极管，
+      再用 <code>delay()</code> 决定它亮多久、灭多久。
+    </p>
+    <ul class="meta">
+      <li><b>实验日期</b> 2026-10-21</li>
+      <li><b>开发板</b> ESP32-S2 Mini</li>
+      <li><b>使用引脚</b> GPIO40</li>
+      <li><b>状态</b> 已完成</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>电路图与接线图</h2>
+    <div class="panel">
+      <p>
+        发光二极管的一端经限流电阻接到 GPIO40，另一端接 GND。
+        引脚输出高电平时 LED 点亮，输出低电平时熄灭。
+      </p>
+      <div class="figures">
+        <figure>
+          <img src="assets/lab2/circuit-diagram.png" alt="LED 与 ESP32-S2 Mini 连接的电路原理图" loading="lazy" decoding="async">
+          <figcaption>电路原理图</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/lab2/wiring-1.jpg" alt="面包板上的 LED 接线实物图" loading="lazy" decoding="async">
+          <figcaption>接线方式（实物）</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/lab2/wiring-2.jpg" alt="LED 接线的另一个角度实物图" loading="lazy" decoding="async">
+          <figcaption>接线方式（另一角度）</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>程序代码</h2>
+    <div class="panel">
+      <div class="code-head">
+        <span>Arduino C++ · 数字输出</span>
+        <span class="spacer"></span>
+        <a class="btn" href="assets/lab2/sketch.ino" download>下载 sketch.ino</a>
+        <button class="btn" type="button" data-copy="#code-lab2">复制代码</button>
+      </div>
+<pre id="code-lab2"><code>#define LEDPIN 40
+
+void setup() {
+  // 把 LED 引脚配置为输出
+  pinMode(LEDPIN, OUTPUT);
+}
+
+void loop() {
+  // 高电平点亮，低电平熄灭，各保持 100ms
+  digitalWrite(LEDPIN, HIGH);
+  delay(100);
+  digitalWrite(LEDPIN, LOW);
+  delay(100);
+}</code></pre>
+      <p class="figcaption">
+        <code>loop()</code> 每转一圈耗时 100ms + 100ms = 200ms，于是整个循环以 200ms 为周期反复执行。
+        把 GPIO 编号写在 <code>#define LEDPIN 40</code> 里，换引脚时只改这一行。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>运行效果</h2>
+    <div class="panel">
+      <div class="figures single">
+        <figure>
+          <img src="assets/lab2/blink.gif" alt="LED 以 200ms 周期闪烁的录屏" loading="lazy" decoding="async">
+          <figcaption>LED 闪烁的实际效果（录屏）</figcaption>
+        </figure>
+      </div>
+
+      <h3>运行说明</h3>
+      <div class="note">
+        <p>发光二极管以 200ms 为一个周期进行闪烁，其中高电平与低电平各自占一半的周期。</p>
+        <p>
+          也就是说：亮 100ms、灭 100ms，一秒钟大约闪 5 次。
+          改变两个 <code>delay()</code> 的数值，就能直接改变闪烁的快慢。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <a href="lab1.html"><span>上一次实验</span>← 实验一 · 串口通信 Hello World</a>
+    <a href="lab3.html" style="text-align:right"><span>下一次实验</span>实验三 · 数字输入：按键状态读取 →</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>从代码到实物：造你所想 · HTML Log</span>
+    <span>更新于 2026-12-18</span>
+  </div>
+</footer>
+
+<script src="assets/js/log.js"></script>
+</body>
+</html>

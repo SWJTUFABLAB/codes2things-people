@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="《从代码到实物》中期创客项目“赛博鱼缸”：用 ESP32 控制 OLED 显示虚拟的鱼，在屏幕上放置玻璃立方体，打造一座微缩数字水族箱。">
+    <meta name="theme-color" content="#063b55">
+    <title>赛博鱼缸｜从代码到实物 · 中期创客项目</title>
+    <style>
+        :root{
+            --navy:#042538;
+            --deep:#083d57;
+            --ink:#12374d;
+            --body:#395c6f;
+            --ocean:#0d8fa0;
+            --teal:#17b9ad;
+            --mint:#7aefe2;
+            --ice:#effafb;
+            --line:#d4e9ef;
+            --white:#ffffff;
+        }
+        *{box-sizing:border-box;}
+        html{scroll-behavior:smooth;}
+        body{
+            margin:0;
+            font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+            color:var(--ink);
+            background:#f5fafb;
+            line-height:1.8;
+            -webkit-font-smoothing:antialiased;
+        }
+        img{max-width:100%;height:auto;}
+        a{color:inherit;}
+        .wrap{width:min(1120px,calc(100% - 48px));margin:0 auto;}
+
+        /* ---------- Hero ---------- */
+        .hero{
+            position:relative;
+            overflow:hidden;
+            padding-bottom:98px;
+            color:#effcff;
+            background:
+                radial-gradient(circle at 10% 18%,rgba(94,236,220,.20),transparent 30%),
+                radial-gradient(circle at 90% 8%,rgba(53,174,218,.25),transparent 34%),
+                linear-gradient(137deg,#032033 0%,#063953 46%,#076b7d 100%);
+        }
+        .hero::after{
+            content:"";
+            position:absolute;
+            left:-10%;
+            right:-10%;
+            bottom:-190px;
+            height:300px;
+            border-radius:50%;
+            background:rgba(120,231,230,.07);
+            filter:blur(2px);
+            pointer-events:none;
+        }
+        .bubble{
+            position:absolute;
+            border-radius:50%;
+            border:1px solid rgba(158,246,238,.24);
+            background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.20),transparent 58%);
+            pointer-events:none;
+        }
+        .b1{width:22px;height:22px;left:6%;top:27%;}
+        .b2{width:46px;height:46px;left:13%;top:76%;opacity:.42;}
+        .b3{width:13px;height:13px;left:43%;top:12%;opacity:.65;}
+        .b4{width:76px;height:76px;right:5%;top:66%;opacity:.36;}
+        .b5{width:27px;height:27px;right:10%;top:21%;opacity:.7;}
+        .b6{width:10px;height:10px;left:29%;top:88%;opacity:.55;}
+        .wrap.hero-inner{position:relative;z-index:1;}
+        .topbar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:18px;
+            padding:26px 0 19px;
+            border-bottom:1px solid rgba(182,242,240,.17);
+        }
+        .brand{display:inline-flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.08em;color:#e7fcff;font-size:.96rem;}
+        .brand-mark{
+            width:39px;height:39px;border-radius:50%;
+            display:grid;place-items:center;
+            background:rgba(125,239,230,.11);
+            border:1px solid rgba(139,240,231,.32);
+        }
+        .brand-mark svg{width:24px;height:20px;display:block;}
+        .stage{
+            margin:0;padding:4px 14px;
+            border:1px solid rgba(139,240,231,.32);
+            border-radius:999px;
+            color:#baf5ef;
+            background:rgba(129,238,230,.075);
+            font-size:.8rem;letter-spacing:.14em;white-space:nowrap;
+        }
+        .hero-grid{
+            display:grid;
+            grid-template-columns:0.94fr 1.06fr;
+            align-items:center;
+            gap:56px;
+            padding-top:54px;
+        }
+        .eyebrow{
+            margin:0 0 17px;
+            color:#70e8df;
+            font-size:.73rem;
+            font-weight:700;
+            letter-spacing:.25em;
+            text-transform:uppercase;
+        }
+        h1{
+            margin:0 0 16px;
+            font-size:clamp(3.45rem,6.8vw,5.8rem);
+            line-height:1.08;
+            letter-spacing:.055em;
+            font-weight:800;
+            color:#f3fdff;
+            text-shadow:0 4px 30px rgba(0,24,42,.25);
+        }
+        h1 span{color:#74ebde;}
+        .tagline{
+            margin:0 0 21px;
+            color:#bdf5ef;
+            font-size:clamp(1.12rem,1.9vw,1.36rem);
+            font-weight:500;
+            letter-spacing:.055em;
+            line-height:1.7;
+        }
+        .hero-text{
+            margin:0;
+            max-width:35em;
+            color:rgba(231,249,252,.83);
+            font-size:1rem;
+            line-height:1.95;
+        }
+        .chips{
+            display:flex;flex-wrap:wrap;gap:10px;
+            list-style:none;padding:0;margin:29px 0 0;
+        }
+        .chips li{
+            display:inline-flex;align-items:center;gap:8px;
+            padding:7px 14px;
+            border-radius:999px;
+            border:1px solid rgba(125,238,228,.26);
+            background:rgba(218,252,250,.07);
+            color:#e3fcfb;
+            font-size:.87rem;
+            letter-spacing:.035em;
+            line-height:1.6;
+        }
+        .chips li::before{
+            content:"";
+            width:5px;height:5px;border-radius:50%;
+            background:#74eadb;
+            box-shadow:0 0 8px rgba(116,234,219,.75);
+        }
+        .hero-figure{margin:0;}
+        .photo-frame{
+            position:relative;
+            padding:10px;
+            border-radius:25px;
+            background:rgba(226,252,251,.09);
+            border:1px solid rgba(140,241,232,.29);
+            box-shadow:0 32px 76px rgba(0,18,32,.45);
+        }
+        .photo-frame img{
+            display:block;
+            width:100%;
+            border-radius:16px;
+        }
+        .photo-badge{
+            position:absolute;
+            top:25px;left:25px;
+            display:inline-flex;align-items:center;gap:8px;
+            padding:5px 13px;
+            border-radius:999px;
+            color:#effeff;
+            background:rgba(4,35,52,.82);
+            border:1px solid rgba(168,244,237,.25);
+            font-size:.78rem;
+            line-height:1.6;
+            letter-spacing:.08em;
+            backdrop-filter:blur(7px);
+        }
+        .photo-badge::before{
+            content:"";
+            width:6px;height:6px;border-radius:50%;
+            background:#6febd7;
+        }
+        .hero-figure figcaption{
+            margin:15px 6px 0;
+            color:rgba(218,246,247,.72);
+            font-size:.86rem;
+            line-height:1.75;
+            letter-spacing:.01em;
+        }
+        .hero-figure figcaption strong{color:#e8fdff;font-weight:600;}
+
+        /* ---------- Shared sections ---------- */
+        main{position:relative;z-index:2;}
+        .intro-wrap{margin-top:-49px;}
+        .intro-card{
+            display:flex;
+            align-items:center;
+            gap:22px;
+            padding:28px 36px;
+            background:#ffffff;
+            border:1px solid #d6e9ef;
+            border-radius:22px;
+            box-shadow:0 18px 52px rgba(8,60,79,.13);
+        }
+        .quote-mark{
+            flex:0 0 auto;
+            color:#20b8ae;
+            font:700 4.5rem/0.85 Georgia,"Times New Roman",serif;
+            opacity:.32;
+            transform:translateY(7px);
+        }
+        .card-label{
+            margin:0 0 3px;
+            color:#178f91;
+            font-size:.75rem;
+            font-weight:700;
+            letter-spacing:.15em;
+        }
+        .statement{
+            margin:0;
+            color:#0f4058;
+            font-size:clamp(1.07rem,2vw,1.28rem);
+            font-weight:600;
+            line-height:1.75;
+            letter-spacing:.015em;
+        }
+        .section{padding-top:76px;}
+        .section-head{margin-bottom:29px;}
+        .kicker{
+            margin:0 0 7px;
+            color:#119898;
+            font-size:.72rem;
+            line-height:1.6;
+            font-weight:700;
+            letter-spacing:.23em;
+        }
+        .section-head h2{
+            margin:0;
+            color:#0b3d56;
+            font-size:clamp(1.58rem,3vw,2.08rem);
+            line-height:1.48;
+            letter-spacing:.015em;
+            font-weight:700;
+        }
+        .section-head h2::after{
+            content:"";
+            display:block;
+            width:38px;height:3px;
+            margin-top:15px;
+            border-radius:3px;
+            background:linear-gradient(90deg,#17b9ad,#6cd9d6);
+        }
+
+        /* ---------- Idea ---------- */
+        .idea-grid{display:grid;grid-template-columns:1.4fr 0.84fr;gap:40px;align-items:start;}
+        .prose p{margin:0 0 16px;color:var(--body);font-size:1rem;line-height:2.02;}
+        .prose p:last-child{margin-bottom:0;}
+        .prose strong{color:#0b526d;font-weight:600;}
+        .idea-note{
+            padding:28px 27px 26px;
+            border:1px solid #c6e8e8;
+            border-radius:19px;
+            background:linear-gradient(150deg,#e9fbf7 0%,#ecf8fc 100%);
+        }
+        .idea-note-title{
+            margin:0 0 11px;
+            color:#157c82;
+            font-size:.75rem;font-weight:700;letter-spacing:.14em;
+        }
+        .big-thought{
+            margin:0 0 13px;
+            color:#0b435a;
+            font-size:clamp(1.36rem,2.4vw,1.69rem);
+            font-weight:700;
+            line-height:1.62;
+            letter-spacing:.03em;
+        }
+        .idea-note p:last-child{margin:0;color:#477183;font-size:.92rem;line-height:1.9;}
+
+        /* ---------- How it works ---------- */
+        .ocean-panel{
+            position:relative;
+            overflow:hidden;
+            padding:49px 46px 40px;
+            border-radius:28px;
+            color:#eefcff;
+            background:
+                radial-gradient(circle at 89% 0%,rgba(102,235,221,.16),transparent 31%),
+                radial-gradient(circle at 4% 100%,rgba(28,168,194,.18),transparent 33%),
+                linear-gradient(137deg,#052a41 0%,#07465e 56%,#086b77 100%);
+            box-shadow:0 24px 56px rgba(5,47,68,.18);
+        }
+        .ocean-panel::before{
+            content:"";
+            position:absolute;
+            width:250px;height:250px;right:-86px;bottom:-120px;
+            border-radius:50%;
+            border:1px solid rgba(139,238,230,.15);
+            box-shadow:0 0 0 28px rgba(129,237,229,.035),0 0 0 57px rgba(129,237,229,.025);
+            pointer-events:none;
+        }
+        .ocean-panel .kicker{color:#6be7dc;position:relative;}
+        .ocean-panel h2{
+            position:relative;
+            margin:0;
+            color:#f5fdff;
+            font-size:clamp(1.58rem,3vw,2.08rem);
+            line-height:1.48;
+            font-weight:700;
+        }
+        .steps{
+            position:relative;
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:18px;
+            margin-top:31px;
+        }
+        .step{
+            padding:25px 23px 24px;
+            border-radius:18px;
+            background:rgba(224,252,249,.065);
+            border:1px solid rgba(131,234,225,.2);
+        }
+        .step-no{
+            color:#70e9dd;
+            font:700 .78rem/1.4 Georgia,"Times New Roman",serif;
+            letter-spacing:.14em;
+        }
+        .step h3{
+            margin:15px 0 1px;
+            color:#ffffff;
+            font-size:1.42rem;
+            line-height:1.45;
+            letter-spacing:.015em;
+        }
+        .step-role{
+            margin:0 0 13px;
+            color:#7ae8de;
+            font-size:.84rem;
+            letter-spacing:.04em;
+        }
+        .step-desc{
+            margin:0;
+            color:rgba(225,247,248,.82);
+            font-size:.94rem;
+            line-height:1.95;
+        }
+        .flow{
+            position:relative;
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:center;
+            gap:10px 14px;
+            margin-top:28px;
+            padding-top:24px;
+            border-top:1px solid rgba(147,235,228,.16);
+            color:#c8f3f0;
+            font-size:.88rem;
+            letter-spacing:.02em;
+        }
+        .flow-item{
+            padding:4px 12px;
+            border-radius:8px;
+            background:rgba(116,235,222,.085);
+            border:1px solid rgba(126,237,225,.16);
+            white-space:nowrap;
+            line-height:1.7;
+        }
+        .flow-arrow{color:#6be7dc;font-size:1rem;line-height:1;}
+
+        /* ---------- Making ---------- */
+        .making-grid{display:grid;grid-template-columns:1.18fr 0.82fr;gap:38px;align-items:start;}
+        .focus-card{
+            padding:26px 26px 24px;
+            border-radius:19px;
+            background:#ffffff;
+            border:1px solid var(--line);
+            box-shadow:0 12px 34px rgba(23,88,111,.07);
+        }
+        .focus-card h3{
+            margin:0 0 15px;
+            color:#0e4b66;
+            font-size:1.06rem;
+            line-height:1.6;
+            letter-spacing:.02em;
+        }
+        .focus-list{list-style:none;padding:0;margin:0;display:grid;gap:15px;}
+        .focus-list li{position:relative;padding-left:27px;}
+        .focus-list li::before{
+            content:"";
+            position:absolute;left:0;top:.58em;
+            width:9px;height:9px;
+            border-radius:50%;
+            background:#19ada8;
+            box-shadow:0 0 0 4px rgba(25,173,168,.12);
+        }
+        .focus-list strong{display:block;color:#124b64;font-size:.95rem;font-weight:600;line-height:1.75;}
+        .focus-list span{display:block;color:#577382;font-size:.89rem;line-height:1.8;}
+        .reflection{
+            margin:31px 0 0;
+            padding:24px 30px;
+            border-left:4px solid #1cb8ae;
+            border-radius:0 15px 15px 0;
+            background:linear-gradient(135deg,#eafbf8 0%,#eef8fc 100%);
+            color:#194b61;
+            font-size:1.02rem;
+            line-height:1.95;
+        }
+
+        /* ---------- Next steps ---------- */
+        .progress-card{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:18px 22px;
+            padding:29px 31px;
+            border-radius:22px;
+            border:1px solid var(--line);
+            background:#ffffff;
+            box-shadow:0 12px 35px rgba(23,88,111,.07);
+        }
+        .progress-item{display:flex;align-items:flex-start;gap:13px;}
+        .progress-icon{
+            flex:0 0 auto;
+            width:30px;height:30px;
+            margin-top:2px;
+            display:grid;place-items:center;
+            border-radius:50%;
+            background:#e4f8f4;
+            color:#0d958f;
+            font-size:.92rem;
+            font-weight:700;
+            line-height:1;
+        }
+        .progress-item.next .progress-icon{background:#e8f3fb;color:#1681b0;}
+        .progress-item.next{grid-column:1 / -1;padding-top:17px;border-top:1px dashed #c7e0e9;}
+        .progress-item h3{margin:0 0 3px;color:#0e455e;font-size:1rem;line-height:1.65;font-weight:600;}
+        .progress-item p{margin:0;color:#567381;font-size:.93rem;line-height:1.88;}
+
+        /* ---------- Footer ---------- */
+        footer{
+            margin-top:76px;
+            padding:30px 0 36px;
+            color:rgba(222,247,248,.72);
+            background:linear-gradient(120deg,#05283c,#074257);
+            font-size:.88rem;
+        }
+        .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:18px 30px;flex-wrap:wrap;}
+        .footer-title{margin:0;color:#eefcff;font-weight:600;letter-spacing:.04em;}
+        .footer-sub{margin:4px 0 0;color:rgba(212,243,244,.6);font-size:.82rem;}
+        .footer-links{display:flex;flex-wrap:wrap;gap:11px;}
+        .footer-links a{
+            display:inline-block;
+            padding:7px 16px;
+            color:#d6faf7;
+            text-decoration:none;
+            border-radius:999px;
+            border:1px solid rgba(138,234,225,.28);
+            background:rgba(129,234,225,.07);
+            line-height:1.7;
+            transition:background .18s ease,border-color .18s ease;
+        }
+        .footer-links a:hover{background:rgba(129,234,225,.15);border-color:rgba(138,234,225,.5);}
+        a:focus-visible{outline:3px solid #59d9d0;outline-offset:3px;border-radius:6px;}
+
+        @media (max-width:900px){
+            .hero-grid{grid-template-columns:1fr;gap:38px;padding-top:40px;}
+            .hero-copy{max-width:660px;}
+            .hero-figure{max-width:660px;}
+            .idea-grid,.making-grid{grid-template-columns:1fr;gap:27px;}
+            .steps{grid-template-columns:1fr;}
+        }
+        @media (max-width:650px){
+            .wrap{width:min(1120px,calc(100% - 34px));}
+            .hero{padding-bottom:82px;}
+            .topbar{padding-top:19px;gap:10px;}
+            .brand{font-size:.88rem;gap:8px;}
+            .brand-mark{width:34px;height:34px;}
+            .stage{font-size:.7rem;letter-spacing:.07em;padding:3px 10px;}
+            .hero-grid{padding-top:38px;gap:33px;}
+            .eyebrow{font-size:.67rem;margin-bottom:13px;}
+            h1{margin-bottom:13px;}
+            .tagline{margin-bottom:17px;}
+            .hero-text{font-size:.96rem;}
+            .chips{gap:8px;margin-top:23px;}
+            .chips li{padding:6px 11px;font-size:.82rem;}
+            .photo-frame{padding:7px;border-radius:19px;}
+            .photo-frame img{border-radius:12px;}
+            .photo-badge{top:16px;left:16px;font-size:.72rem;padding:4px 10px;}
+            .hero-figure figcaption{font-size:.82rem;margin-top:12px;}
+            .intro-wrap{margin-top:-41px;}
+            .intro-card{padding:22px 22px 23px;gap:13px;border-radius:18px;align-items:flex-start;}
+            .quote-mark{font-size:3.6rem;transform:translateY(4px);}
+            .statement{line-height:1.75;}
+            .section{padding-top:57px;}
+            .section-head{margin-bottom:23px;}
+            .section-head h2::after{margin-top:12px;}
+            .prose p{font-size:.97rem;}
+            .idea-note{padding:23px 21px;}
+            .ocean-panel{padding:33px 21px 26px;border-radius:22px;}
+            .steps{margin-top:24px;gap:13px;}
+            .step{padding:21px 19px 20px;}
+            .flow{gap:8px 9px;font-size:.8rem;padding-top:20px;margin-top:23px;}
+            .flow-item{padding:3px 8px;}
+            .focus-card{padding:22px 20px;}
+            .reflection{padding:20px 21px;font-size:.96rem;}
+            .progress-card{grid-template-columns:1fr;padding:23px 21px;gap:18px;}
+            .progress-item.next{grid-column:auto;}
+            footer{margin-top:58px;padding:27px 0 32px;}
+            .footer-inner{display:block;}
+            .footer-links{margin-top:17px;}
+        }
+        @media (prefers-reduced-motion:reduce){
+            html{scroll-behavior:auto;}
+            .footer-links a{transition:none;}
+        }
+        @media print{
+            body{background:#ffffff;}
+            .hero{padding-bottom:52px;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+            .bubble{display:none;}
+            .section{padding-top:38px;}
+            .intro-wrap{margin-top:-28px;}
+            .ocean-panel,.progress-card,.focus-card,.intro-card,.idea-note{box-shadow:none;break-inside:avoid;}
+            .step{break-inside:avoid;}
+            footer{margin-top:44px;}
+            .footer-links{display:none;}
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <span class="bubble b1" aria-hidden="true"></span>
+        <span class="bubble b2" aria-hidden="true"></span>
+        <span class="bubble b3" aria-hidden="true"></span>
+        <span class="bubble b4" aria-hidden="true"></span>
+        <span class="bubble b5" aria-hidden="true"></span>
+        <span class="bubble b6" aria-hidden="true"></span>
+
+        <div class="wrap hero-inner">
+            <div class="topbar">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 16C10 7.2 21 6.6 29.5 16C21 25.4 10 24.8 4 16Z" stroke="#9BF6EF" stroke-width="2.3" stroke-linejoin="round"/>
+                            <path d="M29.5 16L43 7.5V24.5L29.5 16Z" stroke="#9BF6EF" stroke-width="2.3" stroke-linejoin="round"/>
+                            <circle cx="13.6" cy="14.4" r="1.7" fill="#9BF6EF"/>
+                        </svg>
+                    </span>
+                    <span>从代码到实物</span>
+                </div>
+                <p class="stage">中期创客项目</p>
+            </div>
+
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">Midterm Maker Project</p>
+                    <h1>赛博<span>鱼缸</span></h1>
+                    <p class="tagline">把数字的鱼，养进现实的玻璃里。</p>
+                    <p class="hero-text">用 ESP32 控制 OLED 显示虚拟的鱼，再将透明玻璃立方体放在屏幕表面。平面的像素影像，由此变成一座可以摆在桌面上的微缩鱼缸。</p>
+                    <ul class="chips" aria-label="项目关键词">
+                        <li>ESP32 主控</li>
+                        <li>OLED 显示</li>
+                        <li>玻璃立方体</li>
+                    </ul>
+                </div>
+
+                <figure class="hero-figure">
+                    <div class="photo-frame">
+                        <span class="photo-badge">中期制作现场</span>
+                        <img src="../images/cyber-fish-tank.jpg" alt="赛博鱼缸中期制作照片：桌面上放着小型 OLED 显示模块，双手正在将透明玻璃立方体与模块组装在一起" width="1706" height="1280">
+                    </div>
+                    <figcaption><strong>制作记录</strong>｜将玻璃立方体与 OLED 显示模块组合，为屏幕里的“虚拟鱼”搭一座现实中的微缩鱼缸。</figcaption>
+                </figure>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="wrap intro-wrap">
+            <div class="intro-card">
+                <div class="quote-mark" aria-hidden="true">“</div>
+                <div>
+                    <p class="card-label">一句话认识赛博鱼缸</p>
+                    <p class="statement">用 ESP32 让 OLED 显示虚拟的鱼，再放上玻璃立方体，屏幕便成了一座微缩鱼缸。</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="section" aria-labelledby="idea-title">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="kicker">01 · THE IDEA</p>
+                    <h2 id="idea-title">鱼缸里，不一定要有真的鱼</h2>
+                </div>
+                <div class="idea-grid">
+                    <div class="prose">
+                        <p>提到鱼缸，我们想到的通常是水、鱼群和水草。而“赛博鱼缸”想换一种方式留住这份观察的乐趣：<strong>用代码让屏幕里的像素变成鱼，再用一只透明的玻璃立方体罩住屏幕</strong>，把原本扁平的显示画面变成一个好像有水的立体小世界。</p>
+                        <p>如果只看 OLED，它仍然是一块扁平的屏幕；放上玻璃立方体以后，屏幕成了“缸底”，“鱼”仿佛真的生活在玻璃围成的空间里。硬件上只是一个小屏幕加一只玻璃方块，呈现出来的却是一座微缩的水族箱。</p>
+                        <p>程序里的图像、屏幕上的光、现实中的玻璃，三样东西合在一起，就是我想做的“从代码到实物”。</p>
+                    </div>
+                    <aside class="idea-note" aria-label="项目创意">
+                        <p class="idea-note-title">创 意 关 键 词</p>
+                        <p class="big-thought">不养真鱼，<br>养一片会发光的像素。</p>
+                        <p>用数字化的小鱼代替真实鱼群，让一块屏幕和一方玻璃，装下一整座天马行空的水族箱。</p>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="how-title">
+            <div class="wrap">
+                <div class="ocean-panel">
+                    <p class="kicker">02 · HOW IT WORKS</p>
+                    <h2 id="how-title">三部分，搭起一座小鱼缸</h2>
+                    <div class="steps">
+                        <article class="step">
+                            <div class="step-no">01 / CONTROL</div>
+                            <h3>ESP32</h3>
+                            <p class="step-role">控制核心 · 项目的大脑</p>
+                            <p class="step-desc">运行控制程序、驱动 OLED，让屏幕按照程序设定呈现出虚拟的鱼。代码从这里出发，变成可以看见的画面。</p>
+                        </article>
+                        <article class="step">
+                            <div class="step-no">02 / DISPLAY</div>
+                            <h3>OLED</h3>
+                            <p class="step-role">显示窗口 · 画面来源</p>
+                            <p class="step-desc">用像素显示虚拟的鱼，代替真实鱼群成为鱼缸的主角；它既是信息显示屏，也是整座数字水族箱的画面来源。</p>
+                        </article>
+                        <article class="step">
+                            <div class="step-no">03 / GLASS</div>
+                            <h3>玻璃立方体</h3>
+                            <p class="step-role">实物水体 · 鱼缸外壳</p>
+                            <p class="step-desc">直接放在 OLED 表面。屏幕发出的光穿过透明玻璃，折射、反射与透视让平面画面多出层次，玻璃便成了“水”和缸壁。</p>
+                        </article>
+                    </div>
+                    <div class="flow" aria-label="从代码到实物的呈现过程">
+                        <span class="flow-item">程序中的指令</span>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <span class="flow-item">OLED 上的像素鱼</span>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <span class="flow-item">玻璃立方体下的微缩鱼缸</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="making-title">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="kicker">03 · MAKING</p>
+                    <h2 id="making-title">中期制作：让屏幕“住进”玻璃里</h2>
+                </div>
+                <div class="making-grid">
+                    <div class="prose">
+                        <p>中期制作的重点，是把“屏幕里的鱼”和“屏幕外的鱼缸”真正拼到一起。制作现场围绕着 <strong>OLED 显示模块与玻璃立方体的组装</strong>展开：将透明立方体安放在 OLED 的显示区域上方，让屏幕成为“缸底”，让立方体包住屏幕呈现的画面。</p>
+                        <p>这不像写一行代码那样只发生在屏幕里。玻璃要摆在哪里、显示区域该如何对应、怎样让平面的鱼看起来身处立体的缸中，都是把想法做成实物时必须面对的问题。显示屏负责给出内容，玻璃负责把内容转化成有空间感的实物景观，两者缺一不可。</p>
+                    </div>
+                    <aside class="focus-card" aria-label="制作时关注的三件事">
+                        <h3>制作时，我在关注什么</h3>
+                        <ul class="focus-list">
+                            <li><strong>控制程序</strong><span>ESP32 如何驱动 OLED，让屏幕呈现虚拟的鱼。</span></li>
+                            <li><strong>显示效果</strong><span>像素组成的鱼，如何成为“鱼缸”里清楚的主角。</span></li>
+                            <li><strong>实物位置</strong><span>玻璃立方体与屏幕怎样对应，才能带来鱼缸的立体观感。</span></li>
+                        </ul>
+                    </aside>
+                </div>
+                <blockquote class="reflection">
+                    <strong>从代码到实物，</strong>不只是让程序跑起来，还要让屏幕上的内容、手里的电子元件和现实中的玻璃一起工作。
+                </blockquote>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="next-title">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="kicker">04 · NEXT</p>
+                    <h2 id="next-title">中期小结与下一步</h2>
+                </div>
+                <div class="progress-card">
+                    <div class="progress-item">
+                        <span class="progress-icon" aria-hidden="true">✓</span>
+                        <div>
+                            <h3>确定了实现方案</h3>
+                            <p>以 ESP32 为控制核心，用 OLED 显示虚拟的鱼，并用玻璃立方体构成“鱼缸”的实物外形。</p>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <span class="progress-icon" aria-hidden="true">✓</span>
+                        <div>
+                            <h3>留下了中期制作记录</h3>
+                            <p>制作现场照片记录了 OLED 显示模块与玻璃立方体的组装过程，是项目从方案走向实物的一步。</p>
+                        </div>
+                    </div>
+                    <div class="progress-item next">
+                        <span class="progress-icon" aria-hidden="true">→</span>
+                        <div>
+                            <h3>继续打磨，让小鱼缸更完整</h3>
+                            <p>继续完善 ESP32 程序与 OLED 的显示效果，做好接线与结构固定，并补充实机显示与演示记录，让虚拟的鱼和现实的玻璃配合得更自然。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap footer-inner">
+            <div>
+                <p class="footer-title">赛博鱼缸 · 中期创客项目</p>
+                <p class="footer-sub">《从代码到实物》课程实践记录</p>
+            </div>
+            <nav class="footer-links" aria-label="相关链接">
+                <a href="index.html">← 返回创客课程个人日志</a>
+                <a href="https://gitee.com/li-shengyao666/homework" rel="noopener">查看 Gitee 仓库 ↗</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

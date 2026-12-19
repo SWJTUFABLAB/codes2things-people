@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C 语言入门 · WSL 环境与第一个程序 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;--card:#fffdfa;--ink:#1e2328;--ink-soft:#5b6670;--line:#e2ddd4;
+    --copper:#b4561f;--copper-soft:#f2e3d7;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%), var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:rgba(246,244,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;}
+  .topbar .badge{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:5px;}
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+  .hero{padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);max-width:1120px;margin:0 auto;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:18px;}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{margin:0 0 14px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:-.02em;font-weight:800;}
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:680px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;padding:0;margin:30px 0 0;font-size:14px;}
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:#9aa4ad;}
+  .layout{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;}
+  .toc{position:sticky;top:80px;font-size:13px;padding-top:6px;}
+  .toc-title{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#9aa4ad;margin-bottom:12px;}
+  .toc a{display:block;padding:5px 0 5px 12px;color:var(--ink-soft);text-decoration:none;border-left:2px solid var(--line);transition:.18s;}
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,2.3vw,23px);margin:0 0 18px;letter-spacing:-.01em;}
+  h2 em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.1em;color:var(--copper);border:1px solid var(--copper);border-radius:4px;padding:1px 6px;transform:translateY(-2px);}
+  h3{margin:18px 0 8px;font-size:15.5px;}
+  p{margin:0 0 14px;}
+  .lead{font-size:clamp(15px,1.7vw,16.5px);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink-soft);}
+  .chips li b{color:var(--ink);font-weight:600;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;}
+  th{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf9f6;}
+  td{padding:10px 16px;border-bottom:1px solid #f0ece5;vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{position:absolute;left:3px;top:4px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:1px solid var(--copper);color:var(--copper);font-family:ui-monospace,Consolas,monospace;font-size:11px;display:grid;place-items:center;}
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .steps ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14px;}
+  .steps ul li{margin-bottom:4px;}
+  pre.codeblock{background:#1e2328;color:#ece5d9;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.72;margin:12px 0 18px;}
+  pre.codeblock .cm{color:#8fa0ad;}
+  .summary{background:linear-gradient(135deg,#fffdfa,#f7efe6);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;}
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--copper);}
+  .note{font-size:13px;color:var(--ink-soft);background:#fbf9f6;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin-top:12px;}
+  footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,48px) 50px;max-width:1120px;margin:0 auto;font-size:12.5px;color:#9aa4ad;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;}
+  footer a{color:inherit;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}.toc{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 06 / C 语言入门</div>
+  <h1>搭好环境，跑出<span>第一个 C 程序</span></h1>
+  <p class="sub">工作坊面向零基础学员：在 Windows 上用 WSL2 安装 Debian，换国内镜像源并装好 C 语言工具链，依次跑通 Hello 程序和个性化问候程序；后续以《The C Programming Language》（K&R）为主线逐章推进。</p>
+  <ul class="meta">
+    <li><span>环境</span>Windows 10/11 + WSL2 + Debian</li>
+    <li><span>工具链</span>GCC · GDB · Make · Valgrind</li>
+    <li><span>主线教材</span>K&R 第二版</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#overview">流程总览</a>
+    <a href="#env">环境搭建</a>
+    <a href="#hello">第一个程序</a>
+    <a href="#greeting">个性化问候</a>
+    <a href="#editor">编辑器配置</a>
+    <a href="#study">后续学习</a>
+    <a href="#workflow">日常流程与目录</a>
+    <a href="#commands">命令速查</a>
+    <a href="#faq">常见问题</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <section id="overview">
+      <h2><em>01</em>流程总览</h2>
+      <p class="lead">前六步完成平台搭建和最简单的程序练习；真正的 C 语言学习从第七步开始，按 K&R 教材逐章读正文、敲示例、做习题。</p>
+      <table>
+        <thead><tr><th>步骤</th><th>内容</th><th>预计耗时</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>打开 PowerShell（管理员）</td><td>2 min</td></tr>
+          <tr><td>2</td><td>安装 Debian（同时启用 WSL2）</td><td>25 min</td></tr>
+          <tr><td>3</td><td>更换镜像源并安装 C 语言工具链</td><td>15 min</td></tr>
+          <tr><td>4</td><td>创建并运行第一个 C 程序</td><td>20 min</td></tr>
+          <tr><td>5</td><td>修改程序：个性化问候</td><td>20 min</td></tr>
+          <tr><td>6</td><td>安装 VS Code（非必须）</td><td>15 min</td></tr>
+          <tr><td>7</td><td>跟着 K&R 逐章学习并完成习题</td><td>课后持续</td></tr>
+        </tbody>
+      </table>
+      <p class="note">终端中可以直接用鼠标右键粘贴命令。</p>
+    </section>
+
+    <section id="env">
+      <h2><em>02</em>环境搭建</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>以管理员身份打开 PowerShell</h3>
+          <p>开始菜单输入「PowerShell」，在搜索结果上右键 →「以管理员身份运行」，后续操作都在这个终端里完成。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>安装 Debian 并启用 WSL2</h3>
+          <p>下面这条命令会在启用 WSL2 的同时安装 Debian，不需要再单独执行 <code>wsl --install</code>：</p>
+<pre class="codeblock">wsl --install -d Debian --web-download</pre>
+          <ul>
+            <li>提示需要重启电脑时，保存好工作后重启；重启后重新打开管理员 PowerShell 再执行一次命令。</li>
+            <li>提示「操作超时 / 0x80072ee2」属正常现象：命令需要访问 GitHub 拉取发行版列表，国内网络时通时断，直接把同一条命令再执行一遍即可。</li>
+          </ul>
+          <p>安装完成后从开始菜单打开 Debian，首次启动设置 Linux 账户：用户名建议用姓名拼音（全小写、无空格中文）；输入密码时屏幕不显示字符，盲打输入并再次确认。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>更换国内镜像源</h3>
+          <p>不换源时从 Debian 官方源下载软件会很慢，这一步必做。下面脚本自动备份原有源文件并切换到中科大（USTC）镜像，然后更新软件包列表：</p>
+<pre class="codeblock">sudo sed -i 's/deb.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list.d/0000debian.sources
+sudo apt update</pre>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <h3>安装 C 语言工具链</h3>
+<pre class="codeblock">sudo apt install -y build-essential gdb make manpages-dev man-db valgrind git</pre>
+          <table>
+            <thead><tr><th>包名</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td>build-essential</td><td>GCC 编译器 + 标准库头文件（最核心）</td></tr>
+              <tr><td>gdb</td><td>程序调试器</td></tr>
+              <tr><td>make</td><td>自动化构建工具</td></tr>
+              <tr><td>manpages-dev</td><td>C 库函数手册文件</td></tr>
+              <tr><td>man-db</td><td><code>man</code> 命令本身；缺了它 <code>man strcpy</code> 会报 command not found</td></tr>
+              <tr><td>valgrind</td><td>内存错误检测工具</td></tr>
+              <tr><td>git</td><td>版本控制工具</td></tr>
+            </tbody>
+          </table>
+          <p class="note"><code>manpages-dev</code> 和 <code>man-db</code> 是两个不同的包：前者提供手册内容，后者提供查询命令，必须都装。</p>
+        </li>
+        <li>
+          <span class="dot">5</span>
+          <h3>验证安装</h3>
+<pre class="codeblock">gcc --version
+man strcpy</pre>
+          <p>看到 <code>gcc (Debian 14.x.x)</code> 或 <code>13.x.x</code> 之类输出即安装成功；<code>man strcpy</code> 能看到 <code>strcpy(3) Library Functions Manual</code> 开头的内容即为正常，按 <code>q</code> 退出。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="hello">
+      <h2><em>03</em>第一个 C 程序</h2>
+      <h3>创建项目目录</h3>
+<pre class="codeblock">mkdir -p ~/cpl/ch01
+cd ~/cpl/ch01</pre>
+      <p><code>mkdir</code> 创建目录，<code>-p</code> 父目录不存在一并创建；<code>cd</code> 进入目录；<code>~</code> 是家目录（类似 Windows 的「我的文档」）。</p>
+      <h3>用 nano 创建 hello.c</h3>
+<pre class="codeblock">nano hello.c</pre>
+<pre class="codeblock">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("Hello, C!\n");
+    return 0;
+}</pre>
+      <p>输入完成后：<code>Ctrl+O</code> → 回车确认文件名保存；<code>Ctrl+X</code> 退出 nano。</p>
+      <h3>编译</h3>
+<pre class="codeblock">gcc -std=c17 -Wall -Wextra hello.c -o hello</pre>
+      <table>
+        <thead><tr><th>参数</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>-std=c17</code></td><td>使用 C17 标准</td></tr>
+          <tr><td><code>-Wall</code></td><td>开启大部分编译警告</td></tr>
+          <tr><td><code>-Wextra</code></td><td>开启额外警告</td></tr>
+          <tr><td><code>-o hello</code></td><td>输出的可执行文件名为 <code>hello</code></td></tr>
+        </tbody>
+      </table>
+      <p>没有任何输出即编译成功（Unix 哲学：没有消息就是好消息）。运行：</p>
+<pre class="codeblock">./hello</pre>
+      <p>屏幕打印 <code>Hello, C!</code>，第一个 C 程序运行成功。</p>
+    </section>
+
+    <section id="greeting">
+      <h2><em>04</em>个性化问候程序</h2>
+      <p>重新编辑 <code>hello.c</code>，改成读取用户名字再问候：</p>
+<pre class="codeblock">nano hello.c</pre>
+<pre class="codeblock">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char name[50];
+
+    printf("请输入你的名字：");
+    scanf("%s", name);
+    printf("你好，%s！欢迎来到 C 语言的世界！\n", name);
+
+    return 0;
+}</pre>
+      <p>编译并运行：</p>
+<pre class="codeblock">gcc -std=c17 -Wall -Wextra hello.c -o hello
+./hello</pre>
+      <p>运行效果：</p>
+<pre class="codeblock">请输入你的名字：XiaoMing
+你好，XiaoMing！欢迎来到 C 语言的世界！</pre>
+    </section>
+
+    <section id="editor">
+      <h2><em>05</em>编辑器配置（VS Code）</h2>
+      <p>nano 适合临时改几行代码；写较大的程序时用 VS Code 更顺手。</p>
+      <ul class="chips">
+        <li><b>安装</b>code.visualstudio.com 下载，一路 Next</li>
+        <li><b>扩展</b>WSL（远程连接 WSL）· C/C++（智能提示与调试）</li>
+        <li><b>打开项目</b>Debian 终端里 <code>code .</code></li>
+      </ul>
+      <p>在 Debian 终端进入项目目录后执行 <code>code .</code>，会在 Windows 侧打开 VS Code 并自动连接到 WSL 当前目录，文件实际存储在 Debian 里。按 <code>Ctrl+`</code> 可打开终端面板，这个终端就是 WSL 终端，可直接运行 gcc 编译命令。</p>
+    </section>
+
+    <section id="study">
+      <h2><em>06</em>后续学习：跟着 K&R 推进</h2>
+      <p>工作坊只帮你跑通第一个程序；真正的 C 语言学习以《The C Programming Language, Second Edition》（K&R）为主教材，按章节顺序推进：</p>
+      <ul class="chips">
+        <li><b>读正文</b>理解示例代码写法和背后的语言规则</li>
+        <li><b>敲示例</b>亲手输入并运行，不直接复制粘贴</li>
+        <li><b>做习题</b>代码保存在 <code>~/cpl/chXX/</code> 对应目录</li>
+        <li><b>查资料</b>先查 <code>man</code> 手册，再查标准资源</li>
+      </ul>
+      <p class="note">学习建议：不要赶进度，每章示例都亲手敲一遍，习题尽量独立完成；卡住时先回看正文和 man 手册，再查标准资料。参考资源：K&R 原书页面（cs.princeton.edu/~bwk/cbook.html）、C 标准委员会官网（c-language.org），可查阅 C89/C90、C99、C11、C17、C23 等标准。</p>
+    </section>
+
+    <section id="workflow">
+      <h2><em>07</em>日常流程与目录结构</h2>
+      <p>以后每次写 C 程序按以下流程操作：</p>
+      <ol class="steps">
+        <li><span class="dot">1</span><h3>打开 Windows Terminal</h3><p>搜索栏输入「Terminal」，自动启动 WSL/Debian。</p></li>
+        <li><span class="dot">2</span><h3>进入项目目录</h3><p><code>cd ~/cpl/ch0X</code>（X 是章节号）。</p></li>
+        <li><span class="dot">3</span><h3>打开 VS Code</h3><p><code>code .</code>，在其中编辑 <code>.c</code> 文件。</p></li>
+        <li><span class="dot">4</span><h3>编译</h3><p>终端执行 <code>gcc -std=c17 -Wall -Wextra xxx.c -o xxx</code>。</p></li>
+        <li><span class="dot">5</span><h3>运行</h3><p><code>./xxx</code>。</p></li>
+      </ol>
+      <h3>推荐目录结构</h3>
+<pre class="codeblock">~/cpl/
+├── ch01/        <span class="cm"># 第一章练习</span>
+│   ├── hello.c
+│   └── exercise1-1.c
+├── ch02/        <span class="cm"># 第二章练习</span>
+│   └── temperature.c
+└── hw/          <span class="cm"># 课后作业</span>
+    └── homework01.c</pre>
+      <p class="note">始终在 <code>~/</code> 开头的目录下写代码和编译；不要把 C 源文件放在 <code>/mnt/c/</code> 开头的 Windows 目录里编译，否则会遇到权限和性能问题。</p>
+    </section>
+
+    <section id="commands">
+      <h2><em>08</em>常用命令速查</h2>
+      <table>
+        <thead><tr><th>命令</th><th>含义</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>gcc -std=c17 -Wall -Wextra a.c -o a</code></td><td>编译 C 程序</td><td><code>gcc hello.c -o hello</code></td></tr>
+          <tr><td><code>./程序名</code></td><td>运行程序</td><td><code>./hello</code></td></tr>
+          <tr><td><code>ls</code></td><td>列出当前目录文件</td><td><code>ls</code></td></tr>
+          <tr><td><code>cd 目录名</code></td><td>进入目录</td><td><code>cd ~/cpl/ch01</code></td></tr>
+          <tr><td><code>cd ..</code></td><td>返回上级目录</td><td><code>cd ..</code></td></tr>
+          <tr><td><code>mkdir 目录名</code></td><td>创建目录</td><td><code>mkdir ch02</code></td></tr>
+          <tr><td><code>nano 文件名</code></td><td>用 nano 编辑文件</td><td><code>nano test.c</code></td></tr>
+          <tr><td><code>cat 文件名</code></td><td>查看文件内容</td><td><code>cat hello.c</code></td></tr>
+          <tr><td><code>rm 文件名</code></td><td>删除文件</td><td><code>rm old.c</code></td></tr>
+          <tr><td><code>man 函数名</code></td><td>查看函数手册</td><td><code>man printf</code></td></tr>
+          <tr><td><code>pwd</code> / <code>clear</code></td><td>显示当前目录 / 清屏</td><td><code>pwd</code> · <code>clear</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="faq">
+      <h2><em>09</em>常见问题精选</h2>
+      <table>
+        <thead><tr><th>现象</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>提示「无法启用虚拟化」</td><td>进 BIOS/UEFI 把 <code>Virtualization Technology</code> / <code>Intel VT-x</code> / <code>AMD SVM</code> 设为 Enabled，保存退出。</td></tr>
+          <tr><td><code>gcc: command not found</code></td><td>build-essential 没装成功，重新执行 <code>sudo apt install -y build-essential</code>。</td></tr>
+          <tr><td>编译成功但运行报 <code>permission denied</code></td><td>文件在 <code>/mnt/c/</code> 目录下，移到 <code>~/cpl/</code> 目录再编译运行。</td></tr>
+          <tr><td>nano 里按 Ctrl+S 没反应</td><td>nano 保存是 <code>Ctrl+O</code>，不是 Ctrl+S；Ctrl+S 在 nano 里是锁定/解锁屏幕刷新。</td></tr>
+          <tr><td><code>wsl --install</code> 超时 / 0x80072ee2</td><td>访问 GitHub 拉取列表时网络中断，属正常现象；把同一条命令再执行一遍，多数重试一两次即可成功，反复失败可换网络或用离线安装包。</td></tr>
+          <tr><td>忘记 Debian 密码</td><td>管理员 PowerShell 执行 <code>wsl -u root passwd 你的用户名</code>，再输入新密码。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="summary">
+      <h2><em>10</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>C 语言学习的第一步是把环境跑通：WSL2 + Debian + GCC 工具链，换国内镜像源后编译运行才顺畅。</li>
+          <li>一个 C 程序的完整链路是：写 <code>.c</code> 源文件 → <code>gcc</code> 编译成可执行文件 → <code>./程序名</code> 运行；<code>man</code> 手册是查函数用法的第一手资料。</li>
+          <li>工作坊只解决平台和第一个程序，后续靠 K&R 教材逐章读、逐行敲、独立做习题，代码按章节目录归档，方便用 Git 管理版本。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>流程参考：fablabswjtu《非遗 C 语言工作坊 · 详细学习指南》</span>
+</footer>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ links.forEach(function(a){ a.classList.remove('active'); }); if(map[en.target.id]) map[en.target.id].classList.add('active'); }
+      });
+    }, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

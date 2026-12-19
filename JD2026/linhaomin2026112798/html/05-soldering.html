@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05 · 电子焊接 · 林昊旻的 HTMLLog</title>
+  <meta name="description" content="从五步焊接法到焊点判读：工具、温度、通孔与贴片，以及虚焊、连锡、冷焊的排查方法。">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#article">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="林昊旻的 HTMLLog 首页">
+      <span class="brand-mark">林</span>
+      <span class="brand-text"><strong>林昊旻</strong><small>HTMLLog · JD2026</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a class="nav-link" href="index.html">首页</a>
+      <a class="nav-link" href="07-midterm.html">中期项目</a>
+      <a class="nav-link" href="10-final.html">期末项目</a>
+      <a class="nav-link nav-ext" href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <section class="article-hero">
+    <span class="ghost-num" aria-hidden="true">05</span>
+    <div class="wrap">
+      <p class="kicker"><span class="dot"></span> LOG 05 / 10 · 第 6 周</p>
+      <h1>电子焊接</h1>
+      <p class="lead">第一次拿烙铁，手是抖的。焊完一块练习板才明白：好焊点不是“堆”出来的，是“热”出来的。</p>
+      <div class="article-meta">
+        <span class="chip">2026-10-14</span>
+        <span class="sep">/</span>
+        <span class="chip">约 7 分钟</span>
+        <span class="sep">/</span>
+        <span class="status done">已完成</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page-layout">
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <nav aria-label="本页目录">
+        <a href="#tools">工具与材料</a>
+        <a href="#five">五步焊接法</a>
+        <a href="#types">通孔与贴片</a>
+        <a href="#joint">好焊点长什么样</a>
+        <a href="#practice">练习板</a>
+        <a href="#debug">不亮怎么查</a>
+        <a href="#safety">安全清单</a>
+        <a href="#result">这次的成果</a>
+        <a href="#reflect">复盘</a>
+      </nav>
+      <p class="toc-back"><a href="index.html">← 返回目录</a></p>
+    </aside>
+
+    <article class="article-main prose" id="article">
+
+      <h2 id="tools">工具与材料</h2>
+      <p>
+        第一次进焊接工位，桌上摆了一排东西，但真正必须的只有几样。先把“够用的一套”列清楚，
+        比买一堆用不上的配件更重要。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>工具</th><th>规格 / 设置</th><th>用途</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>恒温焊台</td><td>350 °C（有铅）/ 370 °C（无铅）</td><td>提供稳定热量，比烙铁功率更重要的是回温速度</td></tr>
+            <tr><td>焊锡丝</td><td>0.8 mm，63/37 有铅（练习用）</td><td>自带助焊剂，熔点低，适合新手</td></tr>
+            <tr><td>助焊剂</td><td>松香型 / 免洗型</td><td>清除氧化，帮助焊锡铺展；不要用酸性焊锡膏</td></tr>
+            <tr><td>吸锡带 / 吸锡器</td><td>2 mm 宽</td><td>拆焊、清理连锡</td></tr>
+            <tr><td>镊子 / 斜口钳</td><td>防静电镊子、小斜口</td><td>夹贴片、剪引脚</td></tr>
+            <tr><td>万用表</td><td>通断档 / 蜂鸣档</td><td>查虚焊、短路</td></tr>
+            <tr><td>辅助工具</td><td>放大镜台灯、耐热硅胶垫、排烟风扇</td><td>看清焊点、保护桌面、少吸松香烟</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <span class="ico">!</span>
+        <div>
+          <span class="callout-title">练习建议用有铅焊锡</span>
+          <p>有铅（63/37）熔点约 183 °C，流动性好、焊点亮，适合练手。但含铅，操作后必须洗手，不要在旁边吃东西。正式产品再考虑无铅。</p>
+        </div>
+      </div>
+
+      <h2 id="five">五步焊接法</h2>
+      <p>
+        老师演示时看起来很简单：碰一下、送点锡、拿开。自己上手才知道，难点在“同时加热焊盘和引脚”，
+        以及“什么时候撤”。下面是我整理的五步，顺序不能乱。
+      </p>
+      <ol class="steps">
+        <li>
+          <b>清洁并挂锡</b>
+          <p>用湿海绵或铜丝球擦净烙铁头，再薄薄挂一层锡。氧化的烙铁头传热很差，焊什么都像“冷焊”。</p>
+        </li>
+        <li>
+          <b>同时加热焊盘与引脚</b>
+          <p>烙铁头斜面同时接触铜焊盘和元件引脚，保持 1–2 秒。只加热引脚、不加热焊盘，锡会堆在引脚上形成“包锡”。</p>
+        </li>
+        <li>
+          <b>把锡送到焊点，不是送到烙铁头</b>
+          <p>焊锡丝从对侧接触“已经热起来的焊盘 + 引脚”，让锡自己流过去。送到烙铁头上只会烧掉助焊剂。</p>
+        </li>
+        <li>
+          <b>先撤锡，再撤烙铁</b>
+          <p>锡量够了就先拿开焊锡丝，让烙铁再停留约 0.5 秒，使焊点表面张力收成一个凹面。</p>
+        </li>
+        <li>
+          <b>撤烙铁，不要动元件</b>
+          <p>焊锡凝固需要 1–2 秒，期间碰一下就会变成“豆腐渣”一样的冷焊。</p>
+        </li>
+      </ol>
+      <p>
+        整个动作控制在 3 秒左右。超过 5 秒，助焊剂已经烧完，焊盘也容易翘起；反复补焊超过 3 次，
+        焊盘和元件都可能受损。
+      </p>
+
+      <h2 id="types">通孔与贴片</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>类型</th><th>特点</th><th>操作要点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>通孔（THT）</td><td>引脚穿过板子，焊在背面</td><td>元件先插到底、贴平；焊完再剪引脚，避免剪完太短焊不住</td></tr>
+            <tr><td>贴片（SMD）</td><td>元件贴在焊盘表面，体积小</td><td>先给一个焊盘上锡，用镊子固定一端，再焊另一端；0805 以下需要放大镜</td></tr>
+            <tr><td>排针 / 排母</td><td>多引脚、间距 2.54 mm</td><td>先焊对角两个脚固定，确认垂直后再焊其余；否则会歪</td></tr>
+            <tr><td>导线</td><td>易受力脱落</td><td>先给线头上锡，再焊到焊盘；必要时加热缩管或打胶固定</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="joint">好焊点长什么样</h2>
+      <p>
+        判断焊点质量，先看形状，再看光泽。<strong>合格焊点应该像一座小山坡</strong>：表面内凹、边缘润湿、
+        能看出引脚轮廓。下面四种是练习时最常出现的状态。
+      </p>
+
+      <figure class="figure">
+        <div class="fig-frame">
+          <svg viewBox="0 0 760 360" role="img" aria-labelledby="jointTitle jointDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="jointTitle">四种焊点剖面</title>
+            <desc id="jointDesc">合格焊点呈内凹山坡状；虚焊在焊盘与焊锡之间有缝隙；冷焊是表面粗糙的球状堆积；连锡是两个焊盘被锡桥连接。</desc>
+            <defs>
+              <linearGradient id="solderGood" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e6dfcd"/>
+                <stop offset="1" stop-color="#b3ab97"/>
+              </linearGradient>
+              <linearGradient id="solderCold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a9a294"/>
+                <stop offset="1" stop-color="#807a6d"/>
+              </linearGradient>
+            </defs>
+
+            <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif">
+              <!-- panel 1: good -->
+              <g transform="translate(16 34)">
+                <text x="86" y="12" text-anchor="middle" font-size="13" font-weight="700" fill="#0d6b63">合格</text>
+                <rect x="0" y="28" width="172" height="196" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <rect x="16" y="176" width="140" height="22" rx="2" fill="#0d6b63" opacity="0.28"/>
+                <rect x="58" y="170" width="56" height="10" rx="2" fill="#c9481f"/>
+                <rect x="82" y="62" width="8" height="118" fill="#8f8a7d"/>
+                <path d="M86 148 C 68 150, 58 162, 54 170 L 118 170 C 114 162, 104 150, 86 148 Z" fill="url(#solderGood)"/>
+                <path d="M74 158 C 82 152, 92 152, 100 158" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="2"/>
+                <text x="86" y="236" text-anchor="middle" font-size="10.5" fill="#6d6a60">内凹 · 润湿 · 有光泽</text>
+              </g>
+
+              <!-- panel 2: void -->
+              <g transform="translate(196 34)">
+                <text x="86" y="12" text-anchor="middle" font-size="13" font-weight="700" fill="#b8892b">虚焊</text>
+                <rect x="0" y="28" width="172" height="196" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <rect x="16" y="176" width="140" height="22" rx="2" fill="#0d6b63" opacity="0.28"/>
+                <rect x="58" y="170" width="56" height="10" rx="2" fill="#c9481f"/>
+                <rect x="82" y="62" width="8" height="118" fill="#8f8a7d"/>
+                <path d="M86 140 C 70 146, 62 160, 58 168 L 114 168 C 110 160, 102 146, 86 140 Z" fill="url(#solderGood)"/>
+                <path d="M54 170 L 118 170" stroke="#16181b" stroke-width="3" stroke-dasharray="4 3"/>
+                <text x="86" y="236" text-anchor="middle" font-size="10.5" fill="#6d6a60">锡与焊盘之间有缝隙</text>
+              </g>
+
+              <!-- panel 3: cold -->
+              <g transform="translate(376 34)">
+                <text x="86" y="12" text-anchor="middle" font-size="13" font-weight="700" fill="#c9481f">冷焊</text>
+                <rect x="0" y="28" width="172" height="196" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <rect x="16" y="176" width="140" height="22" rx="2" fill="#0d6b63" opacity="0.28"/>
+                <rect x="58" y="170" width="56" height="10" rx="2" fill="#c9481f"/>
+                <rect x="82" y="62" width="8" height="118" fill="#8f8a7d"/>
+                <ellipse cx="86" cy="160" rx="26" ry="18" fill="url(#solderCold)"/>
+                <path d="M70 152 C 78 158, 86 150, 94 158 S 102 162, 100 166" fill="none" stroke="#5d584e" stroke-width="1.4"/>
+                <text x="86" y="236" text-anchor="middle" font-size="10.5" fill="#6d6a60">球状 · 表面粗糙 · 无润湿</text>
+              </g>
+
+              <!-- panel 4: bridge -->
+              <g transform="translate(556 34)">
+                <text x="86" y="12" text-anchor="middle" font-size="13" font-weight="700" fill="#c9481f">连锡</text>
+                <rect x="0" y="28" width="172" height="196" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <rect x="16" y="176" width="140" height="22" rx="2" fill="#0d6b63" opacity="0.28"/>
+                <rect x="36" y="170" width="46" height="10" rx="2" fill="#c9481f"/>
+                <rect x="90" y="170" width="46" height="10" rx="2" fill="#c9481f"/>
+                <rect x="55" y="62" width="8" height="118" fill="#8f8a7d"/>
+                <rect x="105" y="62" width="8" height="118" fill="#8f8a7d"/>
+                <path d="M59 152 C 50 162, 50 170, 56 172 L 112 172 C 104 166, 104 160, 109 152 Z" fill="url(#solderGood)"/>
+                <path d="M64 160 C 80 154, 92 168, 104 160" fill="none" stroke="#c9481f" stroke-width="2"/>
+                <text x="86" y="236" text-anchor="middle" font-size="10.5" fill="#6d6a60">两个焊盘被锡桥短路</text>
+              </g>
+
+              <text x="380" y="300" text-anchor="middle" font-size="11.5" fill="#6d6a60">判断顺序：形状 → 润湿 → 光泽；光泽不是唯一标准，形状和润湿更重要</text>
+              <text x="380" y="330" text-anchor="middle" font-family="'Cascadia Code',Consolas,monospace" font-size="10" letter-spacing="2" fill="#9a9588">SOLDER JOINT CROSS-SECTION</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>图 1 · 四种焊点剖面：合格 / 虚焊 / 冷焊 / 连锡</figcaption>
+      </figure>
+
+      <h2 id="practice">练习板</h2>
+      <p>
+        练习用的是一块洞洞板：一个 LED、一个 1 kΩ 限流电阻、两排排针，再加一段导线。
+        电路很简单，但包含了通孔焊接、极性判断、剪脚和通断测试。
+      </p>
+      <ol class="steps">
+        <li>
+          <b>先规划布局</b>
+          <p>在洞洞板上比划元件位置再下手。LED 长脚是正极，电阻没有极性，排针要垂直。</p>
+        </li>
+        <li>
+          <b>从矮元件开始焊</b>
+          <p>先焊电阻，再焊 LED，最后焊排针。高的元件后焊，板子更容易放平。</p>
+        </li>
+        <li>
+          <b>焊完剪脚</b>
+          <p>焊点冷却后再剪，剪口留 1 mm 左右，不要贴着焊点剪，避免把焊盘扯下来。</p>
+        </li>
+        <li>
+          <b>通断测试</b>
+          <p>万用表蜂鸣档：排针正极 → 电阻 → LED 正极 → LED 负极 → 排针负极，应该依次导通；相邻排针之间不应导通。</p>
+        </li>
+        <li>
+          <b>上电验证</b>
+          <p>串一个 220 Ω 电阻接 3.3 V，LED 应正常发光。不亮先别拆，按下一节的顺序查。</p>
+        </li>
+      </ol>
+
+      <h2 id="debug">不亮怎么查</h2>
+      <p>
+        焊接问题最麻烦的地方是“看起来焊上了”。下面这张表是我实际排查时用的顺序，
+        从最容易验证的地方开始。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>现象</th><th>可能原因</th><th>怎么确认 / 处理</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LED 完全不亮</td><td>极性接反、虚焊、电阻值过大</td><td>万用表二极管档直接测 LED；补焊两端；核对电阻色环</td></tr>
+            <tr><td>时亮时不亮</td><td>虚焊、排针松动、导线将断未断</td><td>轻拨元件同时观察；重新加热焊点，让锡重新润湿</td></tr>
+            <tr><td>亮度明显偏暗</td><td>限流电阻太大、供电不足</td><td>算一下 (Vcc − Vf) / I；换合适电阻</td></tr>
+            <tr><td>相邻排针导通</td><td>连锡</td><td>加助焊剂，用吸锡带吸掉多余锡；放大镜复查</td></tr>
+            <tr><td>焊盘发黑 / 翘起</td><td>温度过高、加热时间过长</td><td>降 20 °C、缩短时间；翘起的焊盘用飞线补救</td></tr>
+            <tr><td>元件塑料变形</td><td>烙铁停留太久</td><td>用镊子夹住引脚散热，或换用热风台</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip">
+        <span class="ico">✓</span>
+        <div>
+          <span class="callout-title">补焊的正确姿势</span>
+          <p>不要直接往上堆新锡。先加一点助焊剂，再用烙铁同时加热焊点和引脚，让旧锡重新流动；锡太多就用吸锡带带走，再重新焊。</p>
+        </div>
+      </div>
+
+      <h2 id="safety">安全清单</h2>
+      <ul>
+        <li><strong>通风</strong>：松香烟雾有刺激性，开排烟或至少开窗，不要凑近闻。</li>
+        <li><strong>防烫</strong>：烙铁 350 °C，碰到就是瞬间起泡。烙铁架放稳，线不要横在通路上。</li>
+        <li><strong>护眼</strong>：剪引脚时用斜口钳，别用手掰；锡珠可能飞溅。</li>
+        <li><strong>静电</strong>：CMOS 元件怕静电，拿板子前先摸一下接地金属，或戴防静电手环。</li>
+        <li><strong>含铅</strong>：有铅焊锡操作后洗手，工作台擦干净，不要放食物。</li>
+        <li><strong>断电</strong>：收工先关焊台，等完全冷却再收线。</li>
+      </ul>
+
+      <h2 id="result">这次的成果</h2>
+      <p>
+        最后焊完的练习板，LED 能正常亮，排针通断测试全部通过。放大看焊点，大部分是内凹的小山坡，
+        但有两三个明显偏圆、发暗，是烙铁停留时间不够导致的冷焊，后面补焊修好了。
+      </p>
+      <div class="photo-grid">
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>焊点微距</b>
+          <small>手机 + 放大镜，对焦在焊点上</small>
+        </div>
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>练习板通电</b>
+          <small>LED 亮起，旁边放万用表或电源</small>
+        </div>
+      </div>
+
+      <h2 id="reflect">复盘</h2>
+      <p>
+        焊接是个“手感优先”的活。看十遍视频，不如亲手焊二十个点。前五个焊点我一直在“堆锡”，
+        后来才体会出“先加热、再送锡、让锡自己流”的区别。
+      </p>
+      <p>
+        另一个收获是<strong>开始相信工具</strong>。以前觉得万用表麻烦，现在焊完必测通断；
+        一个 30 秒的测试，能省掉半小时的拆焊。期末做 PCB 时，这个习惯应该会救我好几次。
+      </p>
+
+      <nav class="page-nav" aria-label="翻页">
+        <a class="prev" href="04-3d.html"><span class="dir">← PREV</span><span class="name">04 · 3D 设计与 3D 打印</span></a>
+        <a class="next" href="06-embedded.html"><span class="dir">NEXT →</span><span class="name">06 · 嵌入式计算</span></a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0;">
+      <span>© <span data-year>2026</span> 林昊旻 · 集成电路科学与工程学院</span>
+      <span><a href="index.html">返回目录</a> · <a href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库 ↗</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

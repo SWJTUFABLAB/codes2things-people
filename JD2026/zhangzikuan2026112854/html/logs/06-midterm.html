@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>中期创客项目 · 创客学习日志</title>
+<title>基于温度检测的电脑散热风扇 · 中期创客项目</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -23,31 +23,317 @@
 
   <div class="log-head">
     <a class="back" href="../index.html#logs">← 返回学习过程</a>
-    <h1>中期创客项目</h1>
-    <p class="log-meta">中期 · 团队介绍 · 制作过程 · 成果演示</p>
+    <h1>基于温度检测的电脑散热风扇</h1>
+    <p class="log-meta">中期创客项目 · 无名组 · 张子宽 / 田野 · 更新于 2026-12-18</p>
+    <div class="chips">
+      <span class="chip ok">功能完全可用</span>
+      <span class="chip ok">电机驱动正常</span>
+      <span class="chip">3D 外壳打印中</span>
+    </div>
   </div>
 
   <article class="log-body">
-    <h2>项目是什么</h2>
-    <p >我们设计了一个基于温度检测的电脑散热风扇</p>
+
+    <h2>项目简介</h2>
+    <p>这是一个基于 ESP32-S2 Mini 的 USB 智能电脑散热风扇：放在笔记本侧后方，对着机身侧面或底部吹风，做辅助散热。DHT11 采集环境温度，2 路反射式红外板识别挥手动作，L298N 驱动 130 直流电机和红色三叶扇叶；按键在手势、温控、关闭三种模式间循环切换，LED 表示程序是否命令风扇开启。外壳由 3D 打印的底座、立柱、电机座和护罩组成；护罩已经打印出来，其余部件还在打印中。</p>
+    <p>课程要求用 ESP32 系列做一个小项目，至少用上一种指定部件，并包含 3D 打印或激光切割结构，同时把开发过程记录到 html log。我们最初想做 3D 打印的风车，后来觉得用途不够明确、结构也更复杂，改成 USB 桌面风扇，并把结构简化为固定仰角的支架。</p>
+
+    <figure>
+      <img src="../img/midterm-prototype.jpg" alt="面包板上的风扇原型：ESP32-S2 Mini、L298N、130 电机与红色扇叶、DHT11 和红外模块">
+      <figcaption>面包板原型：ESP32-S2 Mini、L298N、130 电机 + 红色扇叶、DHT11 与 2 路红外板</figcaption>
+    </figure>
+
+    <h2>从「风车」到桌面风扇</h2>
+    <p>方案一共改过三次：从最开始的 3D 打印风车，到 5V 80mm PC 风扇加 MOSFET，最后落到手头现有器材能直接跑起来的 130 电机 + L298N。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>方案</th><th>优点</th><th>问题</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>3D 打印风车</td><td>外观有趣，能同时演示挥手和温控</td><td>用途不明确，结构复杂，时间不够</td><td>放弃，只作为早期想法</td></tr>
+          <tr><td>5V 80mm PC 风扇 + MOSFET</td><td>安静，适合长时间转，直接吃 USB 5V</td><td>要另外买风扇和 MOSFET，电机座得重新设计</td><td>未采用</td></tr>
+          <tr><td>130 电机 + 红扇叶 + L298N（最终）</td><td>现有小车套件里就有，不用另买，能跑</td><td>L298N 在 5V 下压降大，风量偏弱、噪声偏大</td><td>采用</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2>团队介绍</h2>
     <ul>
-    <li>【张子宽】：【代码和传感器调试】</li>
-    <li>【田野】：【外形设计和3D打印】</li>
-    
+      <li>组名：<strong>无名组</strong>，两个人。</li>
+      <li><strong>张子宽</strong>：代码和传感器调试。负责 ESP32-S2 程序、DHT11 与红外接线、串口调试。</li>
+      <li><strong>田野</strong>：外形设计和 3D 打印。负责底座、立柱、电机座与护罩的结构设计。</li>
     </ul>
 
-    <h2>制作过程</h2>
-    <p >按阶段记录：分工 → 方案 → 设计 → 组装 → 调试。</p>
-     
+    <h2>系统方案</h2>
+    <p>供电只有一路：电脑 USB-C 给 ESP32-S2 Mini 供电，再由板子的 VBUS 分给 L298N。传感器和按键都接在 ESP32 上，由程序决定风扇什么时候转。</p>
 
-    <h2>成果演示</h2>
-    <p class="placeholder">【待补充】成品照片或演示视频链接，说明实现了哪些功能。</p>
-    
+    <pre><code>USB 5V ──&gt; ESP32-S2 Mini ──&gt; L298N ──&gt; 130 电机 + 红色扇叶
+                 │
+                 ├── DHT11（测温，GPIO9）
+                 ├── 2 路红外板（挥手，GPIO4，只用一路）
+                 ├── 按键（切换模式，GPIO5）
+                 └── LED（命令指示，GPIO10）</code></pre>
 
-    <h2>复盘</h2>
-    <p class="placeholder">【待补充】时间安排、协作方式上踩过的坑。</p>
+    <h3>三种工作模式</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模式</th><th>进入时 LED 提示</th><th>风扇行为</th><th>触发方式</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>手势模式 <code>GESTURE</code></td><td>闪 1 下</td><td>默认关</td><td>手在红外前 2–5cm 挥一下开，再挥一下关</td></tr>
+          <tr><td>温控模式 <code>AUTO</code></td><td>闪 2 下</td><td>默认关</td><td>温度 ≥32°C 开，≤30°C 关；挥手无效</td></tr>
+          <tr><td>关闭模式 <code>OFF</code></td><td>闪 3 下</td><td>强制关</td><td>挥手、升温都不转，只能按键切回</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>按键循环是 <code>GESTURE → AUTO → OFF → GESTURE</code>，上电默认手势模式，风扇关闭。</p>
+    <p>温控用了滞回：32°C 才开、30°C 才关，中间这段温度保持原状态，避免在临界点反复启停。DHT11 读取失败时，温控模式默认把风扇关掉。</p>
+
+    <h2>硬件清单</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>部件</th><th>规格</th><th>数量</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>主控板</td><td>ESP32-S2 Mini（WEMOS S2 Mini V1.0.0）</td><td>1</td><td>实物丝印已确认</td></tr>
+          <tr><td>电机驱动</td><td>L298N 模块</td><td>1</td><td>从原来的小车套件来</td></tr>
+          <tr><td>直流电机</td><td>130 有刷直流电机</td><td>1</td><td>两线</td></tr>
+          <tr><td>扇叶</td><td>红色 3 叶塑料扇叶</td><td>1</td><td>与 130 电机配套</td></tr>
+          <tr><td>温度传感器</td><td>DHT11 温湿度模块（3 针）</td><td>1</td><td>3.3V 供电</td></tr>
+          <tr><td>红外传感器</td><td>2 路反射式红外板，输出 R0、L0</td><td>1</td><td>只用一路，另一路空着</td></tr>
+          <tr><td>按键</td><td>轻触按键（外接）</td><td>1</td><td>一脚 GPIO5，一脚 GND</td></tr>
+          <tr><td>指示灯</td><td>普通 LED + 220Ω 电阻</td><td>1 套</td><td>外接，接 GPIO10</td></tr>
+          <tr><td>USB 线</td><td>USB-C 数据 / 供电线</td><td>1</td><td>接电脑</td></tr>
+          <tr><td>杜邦线</td><td>若干</td><td>若干</td><td>接传感器和驱动</td></tr>
+          <tr><td>5V 分线</td><td>小接线端子</td><td>1</td><td>把 VBUS 分给 L298N 的 12V 和 5V</td></tr>
+          <tr><td>3D 打印件</td><td>底座、立柱、电机座、护罩</td><td>1 套</td><td>设计已完成，护罩已打印，其余打印中</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>另外备了 1000µF/16V 电解电容和 0.1µF 陶瓷电容，属于可选件，先没接，出现复位或干扰再加。</p>
+
+    <h2>接线与引脚</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ESP32-S2 Mini</th><th>接到</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>VBUS</code></td><td>L298N 的 12V 和 5V</td><td>板子上没有「5V」丝印，VBUS 就是 USB 5V，用端子分两路</td></tr>
+          <tr><td><code>GND</code></td><td>L298N、DHT11、红外、按键、LED 的 GND</td><td>全部共地</td></tr>
+          <tr><td><code>3V3</code></td><td>DHT11 VCC、红外 VCC</td><td>只给传感器，不接 L298N</td></tr>
+          <tr><td><code>GPIO4</code></td><td>红外模块 L0（或 R0）</td><td>2 路板只用一路，4 根排针只用 3 根</td></tr>
+          <tr><td><code>GPIO5</code></td><td>外接按键一脚</td><td>另一脚接 GND，程序里开了上拉</td></tr>
+          <tr><td><code>GPIO6</code></td><td>L298N IN1</td><td>方向控制</td></tr>
+          <tr><td><code>GPIO7</code></td><td>L298N IN2</td><td>方向控制</td></tr>
+          <tr><td><code>GPIO8</code></td><td>L298N ENA</td><td>PWM 调速，20kHz</td></tr>
+          <tr><td><code>GPIO9</code></td><td>DHT11 DATA</td><td>模块一般自带 10k 上拉</td></tr>
+          <tr><td><code>GPIO10</code></td><td>220Ω → LED 长脚</td><td>LED 短脚接 GND</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code>电脑 USB-C ──&gt; ESP32-S2 Mini
+ESP32-S2 Mini VBUS ──┬── L298N 12V
+                     └── L298N 5V
+ESP32-S2 Mini GND ───── L298N GND（必须共地）
+L298N OUT1 / OUT2 ───── 130 电机两根线</code></pre>
+
+    <ul>
+      <li>拔掉 L298N 的 <code>5V-EN</code> 跳帽；</li>
+      <li>VBUS 要同时接 L298N 的 12V 和 5V：只接 12V 时逻辑没电，只接 5V 时功率桥没电，电机都不会转；</li>
+      <li>所有 GND 必须共地；</li>
+      <li>DHT11 和红外都接 3.3V，不接 5V，避免输出高电平灌进 ESP32；</li>
+      <li>L298N 在 5V 下压降大，电机实际可能只有 3–3.5V，风会偏弱，这是这个简化方案的已知缺点；</li>
+      <li>电机堵转或长时间不转时别一直通电，L298N 会发热。</li>
+    </ul>
+
+    <h3>传感器实物</h3>
+    <div class="grid-2">
+      <figure>
+        <img src="../img/midterm-dht11.jpg" alt="DHT11 温湿度模块，蓝色网格外壳，三针接口">
+        <figcaption>DHT11 温湿度模块，VCC 接 3.3V，DATA 接 GPIO9</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/midterm-ir.jpg" alt="2 路反射式红外模块，板上有两个橙色电位器，引脚为 R0 L0 GND VCC">
+        <figcaption>2 路反射式红外板，L0 / R0 是两路输出，本项目中只用一路</figcaption>
+      </figure>
+    </div>
+
+    <h2>软件开发</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>项</th><th>值</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>IDE</td><td>Wild IDE（野 IDE）</td></tr>
+          <tr><td>框架</td><td>Arduino-ESP32</td></tr>
+          <tr><td>开发板</td><td><code>esp32:esp32:lolin_s2_mini</code></td></tr>
+          <tr><td>串口波特率</td><td>115200</td></tr>
+          <tr><td>ESP32 core</td><td>3.3.10-cn</td></tr>
+          <tr><td>DHT 库</td><td>DHT sensor library 1.4.7</td></tr>
+          <tr><td>依赖库</td><td>Adafruit Unified Sensor 1.1.15</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>引脚与阈值</h3>
+    <pre><code>#include &lt;DHT.h&gt;
+
+#define PIN_IR    4
+#define PIN_BTN   5
+#define PIN_IN1   6
+#define PIN_IN2   7
+#define PIN_ENA   8
+#define PIN_DHT   9
+#define PIN_LED   10
+
+#define FAN_KICK  200      // 起步占空比，转不动可改 255
+#define FAN_DUTY  255      // 运行占空比
+#define TEMP_ON   32.0     // 高于 32°C 开
+#define TEMP_OFF  30.0     // 低于 30°C 关
+
+DHT dht(PIN_DHT, DHT11);</code></pre>
+
+    <h3>模式切换</h3>
+    <pre><code>enum Mode { MODE_GESTURE, MODE_AUTO, MODE_OFF };
+Mode mode = MODE_GESTURE;
+bool fanOn = false;
+
+void nextMode() {
+  if (mode == MODE_GESTURE) mode = MODE_AUTO;
+  else if (mode == MODE_AUTO) mode = MODE_OFF;
+  else mode = MODE_GESTURE;
+
+  if (mode == MODE_OFF) fanOn = false;
+  printMode();
+
+  // 模式提示：1/2/3 次短闪
+  for (int i = 0; i &lt;= (int)mode; i++) {
+    digitalWrite(PIN_LED, HIGH);
+    delay(70);
+    digitalWrite(PIN_LED, LOW);
+    delay(70);
+  }
+}</code></pre>
+
+    <h3>温控与软启动</h3>
+    <pre><code>// 温控：每 2 秒读一次 DHT11
+if (mode == MODE_AUTO) {
+  if (t &gt;= TEMP_ON) fanOn = true;
+  if (t &lt;= TEMP_OFF) fanOn = false;
+}
+
+// 风扇：20ms 更新一次，启动先给 FAN_KICK 再逐步加到 FAN_DUTY
+if (target &gt; 0 &amp;&amp; fanDuty == 0) {
+  fanDuty = FAN_KICK;
+} else if (target &gt; fanDuty) {
+  fanDuty += 8;
+} else if (target &lt; fanDuty) {
+  fanDuty -= 8;
+}
+
+digitalWrite(PIN_LED, fanOn ? HIGH : LOW);</code></pre>
+
+    <h3>串口输出</h3>
+    <pre><code>USB Fan ready
+[MODE] GESTURE
+[TEMP] 29.6
+[IR] fan=ON
+[IR] fan=OFF
+[MODE] AUTO
+[MODE] OFF</code></pre>
+
+    <p><strong>关于 LED：</strong>它只表示程序是否命令风扇开启，不是转速反馈。串口打出 <code>fan=ON</code>、LED 亮，只代表代码认为风扇该转；如果电机没转，那是 L298N、电机或供电的问题。程序里没有编码器或电流检测，并不知道风扇实际有没有转。</p>
+
+    <h2>3D 打印结构</h2>
+    <figure>
+      <img src="../img/midterm-printed.jpg" alt="3D 打印的绿色外壳，正面护罩中间露出红色三叶扇叶，下方有通风槽和开孔">
+      <figcaption>3D 打印的绿色外壳：护罩中间是红色扇叶，下方是通风槽和按键、窗口开孔</figcaption>
+    </figure>
+
+    <p>结构的目标很简单：固定 20° 仰角，能稳稳托住电机和扇叶，同时把 ESP32、L298N 和接线收进底座。不做铰链、不做摇头。</p>
+    <ul>
+      <li><strong>底座</strong>：约 100×70×22mm，壁厚 2mm，放 ESP32 和 L298N，背面留 USB 线孔，底部贴橡胶脚垫；</li>
+      <li><strong>立柱</strong>：约 70×12×8mm，后仰 20°，底部与底座粘接或用螺丝固定；</li>
+      <li><strong>电机座</strong>：内径 16.2mm、外径 22mm、长 25mm 的圆筒，侧边开扎带槽，130 电机用扎带绑紧；</li>
+      <li><strong>护罩</strong>：外径 60mm、内径 54mm、厚 3mm 的圆环加 3 根辐条，套在红色扇叶外，留约 3mm 间隙；</li>
+      <li><strong>DHT11 座</strong>：22×16×8mm 小盒，开槽，粘在底座侧面，远离 L298N；</li>
+      <li><strong>其他</strong>：底座前侧做红外窗口（小遮光筒），顶部和侧面留按键、LED 孔。</li>
+    </ul>
+
+    <h3>打印参数（计划）</h3>
+    <ul>
+      <li>材料 PLA，层高 0.2mm，3 层壁，15% 填充；护罩用 4 层壁；</li>
+      <li>底座平放，立柱竖放加 brim，护罩平放；</li>
+      <li>总打印时间约 2–3 小时；</li>
+      <li>先打电机座和护罩，试装电机和扇叶，再打底座和立柱。</li>
+    </ul>
+
+    <p class="note">当前状态：结构尺寸和方案已经定稿。护罩已打印完成（见上图），其余外壳部件还在打印中，截至 2026-12-18 尚未完成整机装配。</p>
+
+    <h2>开发过程</h2>
+    <ol class="steps">
+      <li><strong>最初的想法</strong>：做一个 3D 打印的风车外壳，挥手开、再挥关，温度超过阈值也自动转，用 ESP32-S2、L298N、130 电机、DHT11 和红外。</li>
+      <li><strong>改方向</strong>：风车用途不明确、结构也复杂，改成 USB 桌面散热风扇，定位于给笔记本做辅助散热，不吹「替代自带风扇」这种话。</li>
+      <li><strong>选电机</strong>：讨论过 5V 80mm PC 风扇 + MOSFET，最后决定用现有的 130 电机 + 红扇叶 + L298N，不额外买件。</li>
+      <li><strong>简化结构</strong>：可调角度和摇头机构都砍掉，改成固定 20° 支架 + 电机座 + 护罩。</li>
+      <li><strong>搭软件环境</strong>：Wild IDE 选 <code>lolin_s2_mini</code>，用自带的 arduino-cli 装 DHT sensor library 和 Adafruit Unified Sensor。</li>
+      <li><strong>修编译错</strong>：一开始只粘了 <code>#include &lt;DHT.h&gt;</code> 和 <code>DHT dht(9, DHT11);</code>，编译报 <code>undefined reference to setup()/loop()</code>，原因是 <code>.ino</code> 必须有 <code>setup()</code> 和 <code>loop()</code>，补全代码后编译、上传都成功。</li>
+      <li><strong>串口验证</strong>：DHT11 读数约 29–33°C；挥手出现 <code>[IR] fan=ON/OFF</code>；按键能切换 <code>GESTURE / AUTO / OFF</code>；LED 跟着状态亮灭。</li>
+      <li><strong>确认供电</strong>：S2 Mini 上没有 5V 丝印，用 VBUS 分两路到 L298N 的 12V 和 5V，拔掉 5V-EN 跳帽，所有 GND 共地。</li>
+      <li><strong>解决电机不转</strong>：串口已经显示 <code>fan=ON</code>、LED 也亮，但电机一开始不转；逐项检查 L298N 的 5V-EN 跳帽、12V/5V 供电、共地和 ENA/IN1/IN2 接线后解决，130 电机正常转动，功能完全可用。</li>
+      <li><strong>外壳</strong>：3D 打印正在进行，护罩已经打印出来，整机还没装配。</li>
+    </ol>
+
+    <h2>测试结果</h2>
+    <h3>已经验证</h3>
+    <ul>
+      <li>ESP32-S2 Mini 能编译、上传、运行；</li>
+      <li>串口 115200 正常输出 <code>[TEMP]</code>、<code>[MODE]</code>、<code>[IR]</code>；</li>
+      <li>DHT11 读数正常，串口能看到约 29–33°C；</li>
+      <li>红外能触发 <code>fan=ON/OFF</code>；</li>
+      <li>按键能切换三种模式，LED 按状态亮灭；</li>
+      <li>温控阈值的逻辑在串口上表现正常。</li>
+      <li>130 电机能正常转动，三种模式功能完全可用。</li>
+    </ul>
+
+    <h3>整体结果</h3>
+    <p>电机驱动已调通，130 电机能正常转动；手势、温控、关闭三种模式均可用，串口日志和 LED 指示一致。</p>
+
+    <h2>遇到的问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>编译报 <code>undefined reference to setup()/loop()</code></td><td>草稿里只有两行 DHT 定义，没有 setup 和 loop</td><td>粘贴完整 .ino 后编译上传成功</td></tr>
+          <tr><td>找不到 DHT 库</td><td>Wild IDE 没有库管理器</td><td>用自带 arduino-cli 安装 DHT sensor library 和 Adafruit Unified Sensor</td></tr>
+          <tr><td>板子上找不到「5V」</td><td>S2 Mini 的丝印是 VBUS</td><td>VBUS 就是 USB 5V，接到 L298N 的 12V 和 5V</td></tr>
+          <tr><td>L298N 不工作</td><td>5V-EN 跳帽没拔，或只接了 12V / 只接了 5V</td><td>拔跳帽，12V 和 5V 都接，所有 GND 共地</td></tr>
+          <tr><td>红外板没有 OUT 标记</td><td>它是 2 路板，输出标的是 R0、L0</td><td>L0 接 GPIO4，R0 空着</td></tr>
+          <tr><td>LED 平时不亮</td><td>它表示命令状态，不是电源灯</td><td>模式切换时闪 1/2/3 下，其余时间随 fanOn 亮灭</td></tr>
+          <tr><td>电机不转（已解决）</td><td>排查范围：L298N 供电与接线（5V-EN 跳帽、12V/5V、共地、ENA/IN1/IN2）</td><td>逐项排查后恢复正常，电机能转动</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>反思与改进</h2>
+    <ul>
+      <li>5V 经过 L298N 压降大，后续可以换成 5V PC 风扇 + MOSFET，风量和噪声都会好一些；</li>
+      <li>DHT11 精度约 ±2°C、采样慢，可以换 DS18B20；</li>
+      <li>现在没有转速反馈，以后可以加霍尔传感器或电流检测；</li>
+      <li>结构可以加铰链、摇头，护罩也能再优化；</li>
+      <li>可以加一块 OLED，直接显示当前模式和温度。</li>
+    </ul>
+
+    <h2>附件</h2>
+    <p><a href="../files/USB_Fan.ino">USB_Fan.ino</a>：完整代码，184 行，和网页里贴的片段一致。</p>
 
   </article>
 

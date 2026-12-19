@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 · 3D 设计与 3D 打印 · 林昊旻的 HTMLLog</title>
+  <meta name="description" content="从参数化建模到 FDM 打印：草图、抽壳、公差、切片参数，以及第一次打印翻车的排查记录。">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#article">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="林昊旻的 HTMLLog 首页">
+      <span class="brand-mark">林</span>
+      <span class="brand-text"><strong>林昊旻</strong><small>HTMLLog · JD2026</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a class="nav-link" href="index.html">首页</a>
+      <a class="nav-link" href="07-midterm.html">中期项目</a>
+      <a class="nav-link" href="10-final.html">期末项目</a>
+      <a class="nav-link nav-ext" href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <section class="article-hero">
+    <span class="ghost-num" aria-hidden="true">04</span>
+    <div class="wrap">
+      <p class="kicker"><span class="dot"></span> LOG 04 / 10 · 第 4–5 周</p>
+      <h1>3D 设计与 3D 打印</h1>
+      <p class="lead">从一块长方体开始，学会用参数描述零件，再让打印机一层一层把它堆出来。设计和打印是两件事，但必须一起考虑。</p>
+      <div class="article-meta">
+        <span class="chip">2026-09-30</span>
+        <span class="sep">/</span>
+        <span class="chip">约 8 分钟</span>
+        <span class="sep">/</span>
+        <span class="status done">已完成</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page-layout">
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <nav aria-label="本页目录">
+        <a href="#split">建模与打印，两件事</a>
+        <a href="#cad">从需求到模型</a>
+        <a href="#param">参数化：把尺寸写成变量</a>
+        <a href="#steps">建模的五个步骤</a>
+        <a href="#slice">切片参数</a>
+        <a href="#rules">设计规则</a>
+        <a href="#defects">打印缺陷排查</a>
+        <a href="#result">这次的结果</a>
+        <a href="#reflect">复盘</a>
+      </nav>
+      <p class="toc-back"><a href="index.html">← 返回目录</a></p>
+    </aside>
+
+    <article class="article-main prose" id="article">
+
+      <h2 id="split">建模与打印，两件事</h2>
+      <p>
+        刚开始我以为“3D 打印”就是把模型文件丢给机器。真正做完一个能装配的零件才发现，
+        它至少分成两段：<strong>在软件里把形状和尺寸想清楚</strong>，以及<strong>在切片软件里把工艺参数定下来</strong>。
+        前一段决定“能不能装”，后一段决定“打不打得出来”。
+      </p>
+      <p>
+        这两个阶段共享同一套约束：壁厚、悬垂角、孔径、公差。建模时不管打印，打出来就会塌；
+        切片时不管模型，参数调得再细也救不回来。
+      </p>
+
+      <h2 id="cad">从需求到模型</h2>
+      <p>
+        这一周的练习件是给桌面伴侣做一个<strong>屏幕支架</strong>：卡住 1.54″ ST7789 模块，屏幕后仰 15°，
+        背面留排线缺口，底部两个 M3 孔固定到外壳上。
+      </p>
+      <p>需求写下来其实只有四行，但它决定了后面所有的尺寸：</p>
+      <ul>
+        <li>能卡住屏幕模块，不遮住 240×240 的可视区；</li>
+        <li>后仰 15°，坐在桌前不用低头就能看清；</li>
+        <li>背面留排线缺口，FPC 不能被压出死折；</li>
+        <li>底座两个 M3 孔，和外壳的安装柱对得上。</li>
+      </ul>
+      <div class="callout">
+        <span class="ico">i</span>
+        <div>
+          <span class="callout-title">先量再画</span>
+          <p>ST7789 模块不同批次的 PCB 外形、孔位和排线方向都可能不一样。建模前先用卡尺量一遍模块的长宽、孔距和排线位置，不要照网上的图直接画。</p>
+        </div>
+      </div>
+
+      <h2 id="param">参数化：把尺寸写成变量</h2>
+      <p>
+        第一版我是“想到哪画到哪”，改一个尺寸要重新找草图、重新标。第二版把关键尺寸提到全局变量里，
+        换屏幕或改角度只需要改一行。下面是我实际用的参数表：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>参数</th><th>值</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>screen_w</code></td><td>45.0 mm</td><td>屏幕模块实测宽度，前后各留 0.3 mm</td></tr>
+            <tr><td><code>screen_h</code></td><td>45.0 mm</td><td>屏幕模块实测高度，顶部留 0.3 mm</td></tr>
+            <tr><td><code>tilt</code></td><td>15°</td><td>屏幕后仰角，坐姿视线大致垂直屏幕</td></tr>
+            <tr><td><code>wall</code></td><td>2.0 mm</td><td>支架壁厚，兼顾强度与打印时间</td></tr>
+            <tr><td><code>gap</code></td><td>0.3 mm</td><td>装配单边间隙，抵消打印收缩</td></tr>
+            <tr><td><code>hole_m3</code></td><td>3.4 mm</td><td>M3 通孔，留 0.4 mm 让螺丝穿过</td></tr>
+            <tr><td><code>fillet</code></td><td>3.0 mm</td><td>底部圆角，减少翘边与应力集中</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        参数化的好处不只是“改起来快”，更重要的是<strong>尺寸之间的关系被写清楚了</strong>。
+        比如屏幕开口宽 = <code>screen_w + 2 × gap</code>，别人看到这个公式就知道为什么是 45.6 mm，而不是随手画的。
+      </p>
+
+      <h2 id="steps">建模的五个步骤</h2>
+      <ol class="steps">
+        <li>
+          <b>画草图</b>
+          <p>在基准面上画支架的俯视轮廓：前低后高的楔形，外形尺寸由参数驱动。</p>
+        </li>
+        <li>
+          <b>拉伸主体</b>
+          <p>按 15° 斜面拉伸，先做成实心块，再挖屏幕槽。先实心再挖，比一开始就画薄壁更不容易出错。</p>
+        </li>
+        <li>
+          <b>挖屏幕槽与可视区</b>
+          <p>按模块外形切一个 0.3 mm 单边间隙的槽，再开 240×240 的可视窗口；槽底留 1.5 mm 托边。</p>
+        </li>
+        <li>
+          <b>开孔与走线缺口</b>
+          <p>背面开排线缺口，底部打两个 M3 通孔。孔的位置用“到边距离”标注，不要用目测。</p>
+        </li>
+        <li>
+          <b>倒角并导出</b>
+          <p>底部加 3 mm 圆角，顶部加 1 mm 倒角，检查实体无破面后导出 STL，单位为毫米。</p>
+        </li>
+      </ol>
+
+      <h2 id="slice">切片参数</h2>
+      <p>
+        切片软件里参数很多，但真正影响“能不能用”的就那几个。下面是我这台机器（0.4 mm 喷嘴）的起步配置，
+        后面根据实际效果微调。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>参数</th><th>取值</th><th>为什么</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>层高</td><td>0.2 mm</td><td>强度与时间的平衡点；要细腻可以 0.12，要快可以 0.28</td></tr>
+            <tr><td>墙线数</td><td>3</td><td>3 圈墙比纯靠填充更抗弯，外壳类零件优先加墙</td></tr>
+            <tr><td>顶 / 底层</td><td>4 / 4 层</td><td>防止顶面出现“漏填充”的坑</td></tr>
+            <tr><td>填充</td><td>15%  gyroid</td><td>各向同性较好，省料；承力件可加到 30%</td></tr>
+            <tr><td>喷嘴温度</td><td>210 °C</td><td>PLA 常规区间 200–215，按耗材厂商建议调整</td></tr>
+            <tr><td>热床温度</td><td>60 °C</td><td>首层附着；PEI 板可以降到 55</td></tr>
+            <tr><td>打印速度</td><td>60 mm/s</td><td>外墙降到 30–40，减少振纹</td></tr>
+            <tr><td>支撑</td><td>树状，仅接触热床</td><td>好拆、省料；悬垂超过 45° 才需要</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure">
+        <div class="fig-frame">
+          <svg viewBox="0 0 760 340" role="img" aria-labelledby="printerTitle printerDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="printerTitle">FDM 打印机结构示意</title>
+            <desc id="printerDesc">打印机框架、X 轴横梁、挤出机与喷嘴、热床，以及逐层堆叠的零件。</desc>
+            <defs>
+              <pattern id="layers" width="8" height="5" patternUnits="userSpaceOnUse">
+                <path d="M0 5H8" stroke="#c9481f" stroke-opacity="0.45" stroke-width="1"/>
+              </pattern>
+              <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#9a9588"/>
+              </marker>
+            </defs>
+
+            <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif">
+              <text x="380" y="30" text-anchor="middle" font-family="'Cascadia Code',Consolas,monospace" font-size="11" letter-spacing="3" fill="#9a9588">FDM / LAYER BY LAYER</text>
+
+              <!-- frame -->
+              <rect x="196" y="58" width="288" height="228" fill="none" stroke="#9a9588" stroke-width="1.6"/>
+              <line x1="196" y1="58" x2="484" y2="58" stroke="#9a9588" stroke-width="3"/>
+              <rect x="188" y="286" width="304" height="10" rx="4" fill="#9a9588" opacity="0.35"/>
+
+              <!-- gantry -->
+              <rect x="208" y="104" width="264" height="10" rx="3" fill="#9a9588" opacity="0.6"/>
+              <!-- print head -->
+              <rect x="348" y="92" width="44" height="30" rx="5" fill="#17191c"/>
+              <path d="M362 122 L370 138 L378 122 Z" fill="#c9481f"/>
+              <text x="370" y="84" text-anchor="middle" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">0.4 mm</text>
+
+              <!-- Z arrow -->
+              <line x1="520" y1="250" x2="520" y2="150" stroke="#9a9588" stroke-width="1.4" marker-end="url(#pa)"/>
+              <text x="530" y="205" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">Z</text>
+
+              <!-- bed -->
+              <rect x="238" y="240" width="200" height="10" rx="3" fill="#0d6b63"/>
+              <text x="338" y="268" text-anchor="middle" font-size="10" fill="#6d6a60">热床 60 °C</text>
+
+              <!-- part -->
+              <path d="M268 240 L268 196 Q268 188 276 188 L400 188 Q408 188 408 196 L408 240 Z" fill="#fdfbf5" stroke="#c9481f" stroke-width="1.4"/>
+              <path d="M268 200 L408 200 M268 212 L408 212 M268 224 L408 224 M268 236 L408 236" stroke="#c9481f" stroke-opacity="0.45" stroke-width="1"/>
+              <rect x="268" y="188" width="140" height="52" fill="url(#layers)" opacity="0.35"/>
+              <path d="M286 188 L286 172 Q286 166 292 166 L384 166 Q390 166 390 172 L390 188 Z" fill="#fdfbf5" stroke="#c9481f" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+              <!-- labels -->
+              <g font-size="10.5" fill="#6d6a60">
+                <text x="612" y="140">喷头逐层堆叠</text>
+                <path d="M606 144 L398 142" stroke="#9a9588" stroke-width="1" stroke-dasharray="4 4"/>
+                <text x="612" y="172">层高 0.2 mm</text>
+                <text x="612" y="196">外墙 3 圈</text>
+                <text x="612" y="220">填充 15%</text>
+                <text x="612" y="244">热床附着</text>
+              </g>
+
+              <!-- spool -->
+              <circle cx="676" cy="74" r="26" fill="none" stroke="#9a9588" stroke-width="1.4"/>
+              <circle cx="676" cy="74" r="9" fill="none" stroke="#9a9588" stroke-width="1.4"/>
+              <path d="M676 100 C 676 120, 610 120, 566 102" fill="none" stroke="#c9481f" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+              <text x="380" y="322" text-anchor="middle" font-size="11.5" fill="#6d6a60">模型决定形状，切片参数决定质量</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>图 1 · FDM 打印的逐层堆叠与关键参数</figcaption>
+      </figure>
+
+      <h2 id="rules">设计规则</h2>
+      <p>下面几条是这次练习里最常回看的规则，基本能覆盖外壳、支架类零件：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>规则</th><th>建议值</th><th>违反之后</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>最小壁厚</td><td>≥ 1.2 mm（0.4 喷嘴 3 圈）</td><td>壁面透光、一捏就裂</td></tr>
+            <tr><td>悬垂角</td><td>≤ 45°</td><td>下表面拉丝、塌陷</td></tr>
+            <tr><td>装配间隙</td><td>单边 0.2–0.3 mm</td><td>零件装不进，或晃得厉害</td></tr>
+            <tr><td>孔补偿</td><td>孔径 +0.2–0.4 mm</td><td>M3 螺丝拧不进去</td></tr>
+            <tr><td>圆角</td><td>底部 ≥ 2 mm</td><td>尖角处翘边、应力集中</td></tr>
+            <tr><td>桥接</td><td>跨度 ≤ 20 mm</td><td>中间下垂，需要加支撑或改结构</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="defects">打印缺陷排查</h2>
+      <p>第一次打印不会完美。下面是我遇到或差点遇到的几种情况，按“先看首层，再看材料，最后看机械”的顺序排查。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>现象</th><th>常见原因</th><th>处理</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>边角翘起</td><td>首层附着不足、热床温度低、局部风直吹</td><td>清洁 PEI 板、热床 +5 °C、加裙边、关掉正对的风</td></tr>
+            <tr><td>首层不粘</td><td>喷嘴离床太远、床面有油</td><td>重新调平（A4 纸有轻微阻力）、酒精擦床</td></tr>
+            <tr><td>拉丝</td><td>温度偏高、回抽不足</td><td>降 5–10 °C，增加回抽距离，开“避免跨越外壁”</td></tr>
+            <tr><td>层错位</td><td>皮带松、速度太快、零件被喷嘴撞到</td><td>紧皮带、降速、加 Z 抬升</td></tr>
+            <tr><td>堵头</td><td>温度不够、耗材受潮、散热不良</td><td>做冷抽、换料、检查风扇</td></tr>
+            <tr><td>孔变小</td><td>材料收缩、孔壁内凸</td><td>建模时孔径 +0.3 mm，或用钻头轻扩</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <span class="ico">!</span>
+        <div>
+          <span class="callout-title">尺寸收缩是真问题</span>
+          <p>FDM 零件冷却后会比模型略小（PLA 常见 0.3%–0.5%）。需要装配的件不要按“理论尺寸 + 0.1 mm”设计，按单边 0.2–0.3 mm 留；长尺寸件尤其明显。</p>
+        </div>
+      </div>
+
+      <h2 id="result">这次的结果</h2>
+      <p>
+        第一版支架打印出来能把屏幕放进去，但卡槽只留了 0.1 mm，屏幕压进去后很难再取出来，
+        排线也被顶得很紧。第二版把单边间隙加到 0.3 mm、背面排线缺口加宽，装配就顺了。
+      </p>
+      <div class="photo-grid">
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>建模截图</b>
+          <small>建议露出参数表与特征树</small>
+        </div>
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>打印实物</b>
+          <small>与屏幕模块、卡尺同框，能看出比例</small>
+        </div>
+      </div>
+      <p>
+        这次没有追求“打印得漂亮”，优先保证尺寸对、装得进。表面层纹、拉丝这些外观问题，
+        留到结构稳定之后再调。
+      </p>
+
+      <h2 id="reflect">复盘</h2>
+      <p>
+        最大的转变是：<strong>开始用“制造”的眼光看模型</strong>。以前画图只关心“看起来对不对”，
+        现在会先想“这个面朝下会不会塌”“这个孔打印出来会缩多少”“拆支撑会不会把卡扣掰断”。
+      </p>
+      <p>
+        下一步想把整个外壳参数化：屏幕尺寸、倾角、电池仓、舵机位都做成变量，
+        改一处就能生成新版本。这样期末迭代结构时，不用每次从头画。
+      </p>
+
+      <nav class="page-nav" aria-label="翻页">
+        <a class="prev" href="03-git.html"><span class="dir">← PREV</span><span class="name">03 · Git 与版本控制</span></a>
+        <a class="next" href="05-soldering.html"><span class="dir">NEXT →</span><span class="name">05 · 电子焊接</span></a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0;">
+      <span>© <span data-year>2026</span> 林昊旻 · 集成电路科学与工程学院</span>
+      <span><a href="index.html">返回目录</a> · <a href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库 ↗</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

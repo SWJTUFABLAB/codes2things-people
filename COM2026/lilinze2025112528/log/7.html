@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7：中期创客项目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">“从代码到实物：造你所想” 课程个人日志</a>
+  <span>李林澤 · 2025112528</span>
+</header>
+
+<p class="pager">
+  <a href="index.html">返回首页</a><span class="sep">|</span>
+  <a href="6.html">上一条 6：嵌入式计算</a><span class="sep">|</span>
+  <a href="8.html">下一条 8：PCB设计</a>
+</p>
+
+<h1>7：中期创客项目</h1>
+
+<ul class="facts">
+  <li><span class="k">日期</span><span class="todo">待补充</span></li>
+  <li><span class="k">项目名称</span><span>基于 ESP32-S2 的双轴智能云台控制系统</span></li>
+  <li><span class="k">团队介绍</span><span>与队友协作完成舵机接线、云台组装与程序联调；具体分工待补充。</span></li>
+  <li><span class="k">项目介绍</span><span>结合 3D 打印结构件与嵌入式控制，做一台可用手机浏览器无线操控的双轴云台，水平 0°~180°、垂直 30°~150°，支持平滑转动与快捷复位。</span></li>
+</ul>
+
+<h2>物料清单</h2>
+<table>
+  <tr>
+    <th>部件</th>
+    <th>信号引脚</th>
+    <th>供电</th>
+    <th>作用说明</th>
+  </tr>
+  <tr>
+    <td>LOLIN S2 mini (ESP32-S2)</td>
+    <td>—</td>
+    <td>5V (Type-C)</td>
+    <td>开启 Wi-Fi 热点、运行 Web 服务并输出 PWM</td>
+  </tr>
+  <tr>
+    <td>水平舵机 (Pan)</td>
+    <td>GPIO 18</td>
+    <td>VBUS (5V)</td>
+    <td>控制 0° ~ 180° 水平旋转</td>
+  </tr>
+  <tr>
+    <td>垂直舵机 (Tilt)</td>
+    <td>GPIO 16</td>
+    <td>VBUS (5V)</td>
+    <td>控制 30° ~ 150° 垂直俯仰</td>
+  </tr>
+  <tr>
+    <td>云台结构件</td>
+    <td>—</td>
+    <td>PLA 3D 打印</td>
+    <td>底座、转接支架、上层托盘</td>
+  </tr>
+</table>
+
+<h2>制作的过程</h2>
+<ul class="plain">
+  <li><strong>第 1 阶段 · 开发环境搭建与引脚验证：</strong>配置 Arduino IDE 的 ESP32-S2 环境，完成板载 LED 与基础 PWM 信号测试。</li>
+  <li><strong>第 2 阶段 · 3D 打印结构加工：</strong>打印底座、连杆与托盘，检查舵机安装孔位与装配公差。</li>
+  <li><strong>第 3 阶段 · 舵机 90° 归中与组装：</strong>先烧录 90° 归中程序确定中位，再锁紧摇臂与螺丝，防止转动时机械卡死。</li>
+  <li><strong>第 4 阶段 · Wi-Fi 网页控制台与平滑算法：</strong>搭建 ESP32 AP 热点网页（<code>http://192.168.4.1</code>），加入请求节流与后端非阻塞平滑步进（25ms/度）。</li>
+</ul>
+
+<h2>遇到的问题和解决过程</h2>
+<ul class="plain">
+  <li><strong>舵机启动时板子重启：</strong>SG90 峰值电流较大，接 3.3V 引脚会拉低电压导致复位；改接到 <code>VBUS (5V)</code> 供电后稳定运行。</li>
+  <li><strong>舵机急停抖动与高频请求卡顿：</strong>用 <code>millis()</code> 非阻塞时间轮询实现 25ms/度 平滑步进，到位后停止重复写入。</li>
+  <li><strong>垂直轴限位保护：</strong>前后端同步限制 Tilt 角度在 <code>30° ~ 150°</code>，避免撞击底座。</li>
+  <li><strong>三根杜邦线的连接：</strong>不想依赖面包板连接三根杜邦线（接点松动、占空间），直接把三根线焊接连通并做绝缘处理，详见下方<a href="#wiring">杜邦线焊接</a>。</li>
+  <li><strong>云台底座跟着移动：</strong>舵机扭力较大，转动时整个底座会在桌面上滑移。固定方式经历了“热熔胶 → 双面胶 → 粘贴更大底板”三次改进，详见<a href="#mount">底座固定的三次尝试</a>。</li>
+</ul>
+
+<h2 id="wiring">杜邦线焊接</h2>
+<p>中期项目接线时需要把三根杜邦线连在一起。用面包板也能连通，但接插件较多、容易松动且占地方，于是直接将三根杜邦线的线头汇接焊接，焊点凝固后做好绝缘处理，连接更紧凑，也减少了接触不良。</p>
+
+<div class="gallery cols-2">
+  <figure>
+    <img src="../midterm_pics/solder-dupont-1.jpg" alt="焊接三根杜邦线">
+    <figcaption>焊接三根杜邦线，替代面包板连接</figcaption>
+  </figure>
+  <figure>
+    <img src="../midterm_pics/solder-detail.jpg" alt="杜邦线汇接焊点细节">
+    <figcaption>三根杜邦线汇接焊点与接头绝缘细节</figcaption>
+  </figure>
+</div>
+
+<h2 id="mount">底座固定的三次尝试</h2>
+<ul class="plain">
+  <li><strong>第一次 · 热熔胶直接固定：</strong>用热熔胶把云台底座粘在 3D 打印底板上。但热熔胶温度过高，接触位置的 PLA 打印件被烫软，底板上留下了凹坑和小洞（见下图），也影响了粘接面。</li>
+  <li><strong>第二次 · 改用双面胶：</strong>清理热熔胶残迹后改用双面胶固定，避免高温继续损伤打印件；但整套 3D 打印件偏轻，舵机转动时绿色底板还是会跟着移动，固定效果不太理想。</li>
+  <li><strong>第三次 · 再粘到更大的底板上：</strong>在双面胶固定的基础上，把整块绿色底板再次用双面胶粘贴到一块更大的黑色底板上，增大接触面积和整体配重。这次稳固了很多，控制云台转动时底盘几乎不再乱动。</li>
+</ul>
+
+<div class="gallery cols-2">
+  <figure>
+    <img src="../midterm_pics/hotglue-fix.jpg" alt="用热熔胶固定云台">
+    <figcaption>第一次：用热熔胶把云台固定到 3D 打印底板</figcaption>
+  </figure>
+  <figure>
+    <img src="../midterm_pics/hotglue-melt-hole.jpg" alt="热熔胶烫坏打印件形成小洞">
+    <figcaption>热熔胶温度过高，打印底板被烫出凹坑 / 小洞</figcaption>
+  </figure>
+  <figure>
+    <img src="../midterm_pics/tape-fix.jpg" alt="改用双面胶固定后的云台">
+    <figcaption>第二次：改用双面胶固定，但底板偏轻仍会移动</figcaption>
+  </figure>
+  <figure>
+    <img src="../midterm_pics/board-tape-fix.jpg" alt="把底板粘到更大的板子上">
+    <figcaption>第三次：再用双面胶粘到更大的底板上，稳定性明显改善</figcaption>
+  </figure>
+</div>
+
+<h2 id="team">团队协作</h2>
+<p>与队友一起在工作台前核对舵机接线、烧录控制程序并进行联调。</p>
+
+<div class="gallery">
+  <figure>
+    <img src="../team_pics/team-work-1.png" alt="团队协作调试云台">
+    <figcaption>共同核对舵机接线与控制程序</figcaption>
+  </figure>
+  <figure>
+    <img src="../team_pics/team-work-2.png" alt="团队协作组装云台">
+    <figcaption>组装云台舵机与连接线</figcaption>
+  </figure>
+  <figure>
+    <img src="../team_pics/team-work-3.png" alt="团队协作联调">
+    <figcaption>上电前检查接线并联合调试</figcaption>
+  </figure>
+</div>
+
+<h2>成果演示</h2>
+<figure>
+  <img src="../midterm_pics/final-product.jpg" alt="双轴云台最终成品">
+</figure>
+
+<h2>相关文件</h2>
+<ul class="plain">
+  <li>项目详情页：<a href="pan_tilt.html">pan_tilt.html</a></li>
+  <li>过程开发日志：<a href="../pan_tilt_esp32s2/log.html">pan_tilt_esp32s2/log.html</a></li>
+  <li>控制源码：<a href="../pan_tilt_esp32s2/pan_tilt_esp32s2.ino">pan_tilt_esp32s2/pan_tilt_esp32s2.ino</a></li>
+</ul>
+
+<footer class="site">
+  从代码到实物：造你所想 · 课程个人日志 · 李林澤 2025112528
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 · C 语言入门 — 沈裕洲 · 个人网页日志</title>
+<link rel="stylesheet" href="../css/project.css">
+</head>
+<body>
+<div class="cursor" id="cursor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#0066cc" stroke-width="1.5" stroke-linecap="round"><path d="M7 2.5V5M12 2.5V5M17 2.5V5M7 19v2.5M12 19v2.5M17 19v2.5M2.5 7H5M2.5 12H5M2.5 17H5M19 7h2.5M19 12h2.5M19 17h2.5"/></g><rect x="5" y="5" width="14" height="14" rx="2.5" fill="#0066cc"/><path d="M8.2 8.4L13.2 12L8.2 15.6Z" fill="#fff"/><line x1="13.8" y1="8.4" x2="13.8" y2="15.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="6.2" y1="12" x2="8.2" y2="12" stroke="#fff" stroke-width="1.2"/><line x1="13.8" y1="12" x2="17.8" y2="12" stroke="#fff" stroke-width="1.2"/></svg></div>
+<div class="neural-bg"><canvas id="neuralCanvas"></canvas></div>
+
+<nav class="nav"><a href="../index.html" class="back-btn">&larr; 返回项目档案</a></nav>
+
+<div class="container">
+  <header class="project-header">
+    <div class="project-number">[06]</div>
+    <h1 class="project-title">C 语言入门</h1>
+    <div class="project-status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">已完成 · 2026</span>
+    </div>
+  </header>
+
+  <div class="content-container">
+<section class="section">
+  <div class="section-header"><h2 class="section-title">一、用的什么资料</h2></div>
+  <div class="section-content">
+<ul>
+  <li><strong>主线教材</strong>：Kernighan & Ritchie《The C Programming Language》第二版（1988，中文版）——按章节读正文、亲手敲书里的示例、做每章习题</li>
+  <li><strong>在线速查</strong>：菜鸟教程 C 语言教程（www.runoob.com/cprogramming/c-tutorial.html）——语法点随时翻</li>
+  <li><strong>工作坊指南</strong>：西南交大 FabLab「非遗 C 语言工作坊 · 详细学习指南」（Gitee：fablabswjtu/fablab-activities）——环境搭建每一步的命令和排错都在里面</li>
+</ul>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">二、搭环境：WSL2 + Debian</h2></div>
+  <div class="section-content">
+<p>在 Windows 上用 WSL2 装 Debian，在 Linux 里写代码、编译、运行。</p>
+<pre><code>wsl --install -d Debian --web-download
+
+# 打开 Debian、设好用户名和密码（输入密码不显示）
+# 在 Debian 里换源（中科大）并装工具链
+sudo sed -i &#x27;s/deb.debian.org/mirrors.ustc.edu.cn/g&#x27; /etc/apt/sources.list.d/0000debian.sources
+sudo apt update
+sudo apt install -y build-essential gdb make manpages-dev man-db valgrind git
+
+# 验证
+gcc --version
+man strcpy
+</code></pre>
+<p><strong>装的东西都是干啥的</strong>：<code>build-essential</code> = GCC 编译器 + 标准库头文件（核心）；<code>gdb</code> 调试器；<code>make</code> 构建；<code>manpages-dev</code> + <code>man-db</code> 查手册（两个都要装）；<code>valgrind</code> 查内存错误；<code>git</code> 版本控制。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">三、第一个 C 程序</h2></div>
+  <div class="section-content">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf(&quot;Hello, C!\n&quot;);
+    return 0;
+}
+</code></pre>
+<pre><code>mkdir -p ~/cpl/ch01
+cd ~/cpl/ch01
+nano hello.c        # Ctrl+O 保存、Ctrl+X 退出
+gcc -std=c17 -Wall -Wextra hello.c -o hello
+./hello
+</code></pre>
+<p>输出 <code>Hello, C!</code>。</p>
+<table class="kv">
+<tr><th>-std=c17</th><td>用 C17 标准</td></tr>
+<tr><th>-Wall / -Wextra</th><td>打开大部分警告和额外警告</td></tr>
+<tr><th>-o hello</th><td>生成的程序叫 hello</td></tr>
+</table>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">四、改一改：个性化问候</h2></div>
+  <div class="section-content">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char name[50];
+
+    printf(&quot;请输入你的名字：&quot;);
+    scanf(&quot;%s&quot;, name);
+    printf(&quot;你好，%s！欢迎来到 C 语言的世界！\n&quot;, name);
+
+    return 0;
+}
+</code></pre>
+<p>编译运行后输入名字，会回一句问候——第一次见到 <code>char[]</code>、<code>scanf</code> 和 <code>%s</code> 占位符。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">五、VS Code（可选）</h2></div>
+  <div class="section-content">
+<p>装 VS Code，加 <strong>WSL</strong> 和 <strong>C/C++</strong> 两个扩展；在 Debian 终端 <code>cd ~/cpl/ch01</code> 后敲 <code>code .</code>，就能在 Windows 这边的 VS Code 里编辑 WSL 里的文件。终端面板里直接敲 gcc 就行。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">六、接下来：跟着 K&R 逐章学</h2></div>
+  <div class="section-content">
+<p>工作坊指南说得很清楚：前六步只是把环境跑通，真正的 C 语言学习从第 7 步开始——以 K&R 为主线。</p>
+<ol>
+  <li>阅读每章正文，理解示例的写法和背后的规则</li>
+  <li>亲手输入并运行书中的示例，不要复制粘贴</li>
+  <li>完成每章末尾的习题，代码存在 ~/cpl/chXX/</li>
+  <li>卡住先查 man 手册，再查标准资料（www.c-language.org）</li>
+</ol>
+<table class="kv">
+<tr><th>第 1 章</th><td>教程导引：hello world、变量与算术表达式、for 循环、字符输入输出、数组、函数、外部变量</td></tr>
+<tr><th>第 2 章</th><td>类型、运算符与表达式</td></tr>
+<tr><th>第 3 章</th><td>控制流</td></tr>
+<tr><th>第 4 章</th><td>函数与程序结构</td></tr>
+<tr><th>第 5 章</th><td>指针与数组</td></tr>
+<tr><th>第 6 章</th><td>结构</td></tr>
+<tr><th>第 7 章</th><td>输入与输出</td></tr>
+<tr><th>第 8 章</th><td>UNIX 系统接口</td></tr>
+</table>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">七、常用命令与踩坑</h2></div>
+  <div class="section-content">
+<table class="kv">
+<tr><th>gcc -std=c17 -Wall -Wextra a.c -o a</th><td>编译；没输出就是成功</td></tr>
+<tr><th>./a</th><td>运行</td></tr>
+<tr><th>ls / cd / mkdir / cat / rm</th><td>列文件 / 进目录 / 建目录 / 看内容 / 删文件</td></tr>
+<tr><th>man 函数名</th><td>查库函数手册（按 q 退出）</td></tr>
+<tr><th>wsl --install 报 0x80072ee2 超时</th><td>网络问题，原命令重跑一两次；还不行换个网络</td></tr>
+<tr><th>sudo: command not found</th><td>wsl -u root apt install sudo；再 wsl -u root usermod -aG sudo 用户名</td></tr>
+<tr><th>gcc: command not found</th><td>重装 build-essential</td></tr>
+<tr><th>编译成功但运行 permission denied</th><td>文件别放 /mnt/c 下，挪到 ~/cpl/ 再编</td></tr>
+<tr><th>nano 按 Ctrl+S 没反应</th><td>nano 保存是 Ctrl+O，Ctrl+S 是锁屏刷新</td></tr>
+<tr><th>apt update 报 404 / does not have a Release file</th><td>源文件写坏了：还原备份后照第二步的脚本重新换源</td></tr>
+</table>
+<p>目录约定：<code>~/cpl/ch01/</code>、<code>~/cpl/ch02/</code>……按章节放，<code>~/cpl/hw/</code> 放课后作业。</p>
+  </div>
+</section>
+  </div>
+
+  <div class="page-nav">
+    <a href="5.html">&larr; [5] 电子焊接</a>
+    <a href="7.html">[7] 嵌入式计算 &rarr;</a>
+  </div>
+
+  <footer class="sub-footer">
+    &copy; 2026 沈裕洲（2026112709）&middot; 西南交通大学 · 集成电路学院 &middot; 从代码到实物：造你所想（COM）<br>
+    构建于 12-13 21:20（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+  </footer>
+</div>
+<script src="../js/main.js"></script>
+</body>
+</html>

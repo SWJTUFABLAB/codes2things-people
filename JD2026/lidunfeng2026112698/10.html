@@ -18,43 +18,56 @@
 <div class="wrap"><article>
 <div class="crumb"><a href="index.html">目录</a> / 10 PCB 设计</div>
 <h1>10　PCB 设计</h1>
-<p class="lede">把面包板上的东西，做成一块真的板。</p>
+<p class="lede">第一次画 PCB（只做设计，没有打样）：把一张人物头像做成丝印，眼睛的位置正好放两颗红色 LED。</p>
+
 <section class="sec"><h2>日期</h2>
-<p>第 15 周（2026 年 12 月），Hackathon 前完成。</p>
+<p>2026 年 11 月 25 日。</p>
 </section>
+
 <section class="sec"><h2>团队介绍</h2>
 <p>个人作业。</p>
 </section>
+
 <section class="sec"><h2>项目介绍</h2>
-
-<p>本周的目标是用 EDA 工具把前面几周搭在面包板/杜邦线上的电路，画成原理图和 PCB，并送一次打样。选题打算围绕期末项目（半导体设备原型）的控制板来做——把 ESP32-S3 最小系统、电机/舵机驱动接口、I²C 传感器接口都放到一块板上，减少飞线。</p>
-<span class="pending">本周使用的软件与打样平台待补。</span>
+<p>这一周的题目是设计一块自己的 PCB。我没有做功能板，而是做了一块「头像板」：把一张人物头像线稿放在丝印层上，深蓝阻焊 + 白色丝印；头像的两只眼睛位置各放一颗 0805 红色 LED，通电就亮成两只红眼睛。</p>
+<p>电路只有两路：CR2032 纽扣电池（B1）供电，经拨动开关（U1，SS12D00G2）控制通断；开关合上后，两路 LED（LED1、LED2）各自串一颗 100 Ω 限流电阻（R1、R2）回到电池负极。按 3 V 电池、红光 LED 约 1.9 V 压降估算，每路电流约 (3 − 1.9) / 100 ≈ 11 mA。</p>
+<p>板子上除了图案，元件只有 5 个（2 颗 LED、2 颗电阻、1 个开关）加 1 个电池座，所以这一周的重点其实在「画」和「摆位」：让两颗 LED 正好落在眼睛上。</p>
 </section>
+
 <section class="sec"><h2>物料清单</h2>
-
 <table>
-<tr><th>项</th><th>说明</th></tr>
-<tr><td>EDA</td><td>KiCad（本学期学习）/ 立创 EDA</td></tr>
-<tr><td>元件</td><td>按期末项目选型确定 + 预留排针与接口</td></tr>
-<tr><td>打样</td><td>2 层板，常规工艺</td></tr>
+<tr><th>位号</th><th>型号</th><th>规格</th><th>数量</th></tr>
+<tr><td>LED1 / LED2</td><td>YLED0805R</td><td>0805 红色 LED</td><td>2</td></tr>
+<tr><td>R1 / R2</td><td>—</td><td>100 Ω，0805</td><td>2</td></tr>
+<tr><td>U1</td><td>SS12D00G2</td><td>三脚拨动开关</td><td>1</td></tr>
+<tr><td>B1</td><td>CR2032-BS-2-1</td><td>CR2032 纽扣电池座</td><td>1</td></tr>
+<tr><td>电池</td><td>CR2032</td><td>3 V</td><td>1</td></tr>
+<tr><td>PCB</td><td>—</td><td>深蓝阻焊、白色丝印（仅设计，未打样）</td><td>1</td></tr>
 </table>
-
 </section>
+
 <section class="sec"><h2>制作过程</h2>
-
 <ol>
-  <li>画原理图：先定接口（电源、调试、传感器、执行器），再放主控与外围。</li>
-  <li>DRC 与规则检查：确认网络连接、封装与供电。</li>
-  <li>布板：先布电源与地，再布信号；去耦电容贴着芯片放。</li>
-  <li>导出 Gerber，检查层与丝印，送打样。</li>
+  <li>选图并描成线稿：把头像整理成单色白线，线条统一加粗到丝印能印清楚的宽度。</li>
+  <li>导入 KiCad 放在丝印层当图案；深蓝阻焊 + 白色丝印的效果先在 3D 预览里看。</li>
+  <li>按原理图摆封装：两颗 0805 LED 对准头像的两只眼睛，CR2032 电池座 B1 放板子上方，拨动开关 U1 放左侧，R1、R2 放右侧。</li>
+  <li>布线：B1 正极 → U1 的 1 脚；U1 的 2 脚同时接 LED1、LED2 的阳极；两颗 LED 的阴极各串 R2 / R1 回到 B1 负极；U1 的 3 脚悬空（原理图里打了 NC 叉）。</li>
+  <li>DRC 检查，3D 预览确认头像清晰、LED 位置正确。这一周只做到设计，没有下单打样。</li>
 </ol>
-<span class="pending">原理图、布线图与打样实物照片待补。</span>
+<figure><img src="image/pcb_schematic.png" alt="原理图"><figcaption>原理图：B1 CR2032 → U1 SS12D00G2 拨动开关 → 两路 LED（YLED0805R）各串 100 Ω 限流电阻回到负极。</figcaption></figure>
+<figure><img src="image/pcb_layout.png" alt="KiCad 布局布线"><figcaption>KiCad 布局布线：大圆是 CR2032 电池座 B1，左侧三针是拨动开关 U1，两颗 LED 正好落在头像的眼睛上，右侧是 R1、R2；金色线条是丝印层的头像。</figcaption></figure>
+<figure><img src="image/pcb_3d.png" alt="PCB 3D 预览"><figcaption>3D 预览：深蓝阻焊 + 白色丝印的头像板，眼睛位置是两颗 LED。</figcaption></figure>
 </section>
+
 <section class="sec"><h2>遇到的问题和解决过程</h2>
-<p>本周内容待课程结束后补写。</p>
+<p>电路很简单，麻烦的是丝印：LED1、LED2 的位号文字会印在头像眼睛附近，压住图案（3D 预览里能看到位号直接写在脸上）。处理办法是出图前把位号的可见性关掉，只保留头像图案。</p>
+<p>另外头像线稿的线条不能太细，太细丝印印不清，描线时要统一加粗。</p>
 </section>
+
 <section class="sec"><h2>成果演示</h2>
-<p>打样板与测试记录待补。</p>
+<p>这一版只做了设计、没有打样，成果就是上面三张图：原理图、布局布线、3D 预览。</p>
+<p>另外，课上发了一块焊接练习板——心形 LED 板，焊好通电后的样子如下（这块是课上发的练习板，不是上面头像板的设计）：</p>
+<figure><img src="image/pcb_heart.jpg" alt="焊好的心形 LED 板"><figcaption>课上发的焊接练习板：22 颗红色 LED 排成心形，配合限流电阻、二极管、拨动开关 SW1、电解电容和两排排针（P1 的 1–6 与 GND，U27 的 7–12），通电后点亮成一颗红心。</figcaption></figure>
 </section>
 <div class="pager"><a href="9.html"><span class="lab">上一节</span>← 9 中期创客项目</a><a href="11.html" style="text-align:right"><span class="lab">下一节</span>11 讲座与企业参观 →</a></div>
 </article></div>

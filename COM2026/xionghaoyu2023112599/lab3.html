@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验三 · 数字输入：按键状态读取 | 从代码到实物 · HTML Log</title>
+<meta name="description" content="把 ESP32-S2 Mini 的 GPIO40 配置为输入，用 digitalRead 读取轻触开关的通断状态并打印到串口。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html"><span class="brand-dot"></span>HTML Log</a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="lab1.html">实验一 · 串口</a>
+      <a href="lab2.html">实验二 · 数字输出</a>
+      <a href="lab3.html" aria-current="page">实验三 · 数字输入</a>
+      <a href="lab4.html">实验四 · 模拟输出</a>
+      <a href="lab5.html">实验五 · 模拟输入</a>
+      <a href="project-mid.html">中期项目</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <p class="crumbs"><a href="index.html">首页</a> / 实验三</p>
+
+  <div class="page-head">
+    <span class="eyebrow">Experiment 03</span>
+    <h1>数字输入：按键状态读取</h1>
+    <p class="lead">
+      方向反过来：这次不是让板子输出，而是让板子去读外部世界。
+      把引脚配置成输入，读取轻触开关是按下还是松开，并把结果打印到串口。
+    </p>
+    <ul class="meta">
+      <li><b>实验日期</b> 2026-10-21</li>
+      <li><b>开发板</b> ESP32-S2 Mini</li>
+      <li><b>使用引脚</b> GPIO40（输入）</li>
+      <li><b>串口波特率</b> 9600</li>
+      <li><b>状态</b> 已完成</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>电路图与接线图</h2>
+    <div class="panel">
+      <p>
+        轻触开关的一端接 GPIO40，另一端接 3V3。开关松开时引脚保持低电平，
+        按下后引脚被拉高；程序按 100ms 的间隔读取这个电平值。具体接线以实物图为准。
+      </p>
+      <div class="figures">
+        <figure>
+          <img src="assets/lab3/circuit-diagram.png" alt="轻触开关与开发板连接的电路原理图" loading="lazy" decoding="async">
+          <figcaption>电路原理图</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/lab3/wiring-board.jpg" alt="开发板一侧的接线实物图" loading="lazy" decoding="async">
+          <figcaption>接线方式（开发板一侧）</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/lab3/wiring-breadboard.jpg" alt="面包板上的轻触开关接线实物图" loading="lazy" decoding="async">
+          <figcaption>接线方式（面包板一侧）</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>程序代码</h2>
+    <div class="panel">
+      <div class="code-head">
+        <span>Arduino C++ · 数字输入</span>
+        <span class="spacer"></span>
+        <a class="btn" href="assets/lab3/sketch.ino" download>下载 sketch.ino</a>
+        <button class="btn" type="button" data-copy="#code-lab3">复制代码</button>
+      </div>
+<pre id="code-lab3"><code>#define BUTTONPIN 40
+int in;
+
+void setup() {
+  // put your setup code here, to run once:
+  pinMode(BUTTONPIN, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+  in = digitalRead(BUTTONPIN);
+  Serial.println(in);
+  delay(100);
+}</code></pre>
+      <p class="figcaption">
+        与实验二相比只改了两处：<code>pinMode</code> 由 <code>OUTPUT</code> 改成 <code>INPUT</code>，
+        把 <code>digitalWrite</code> 换成了 <code>digitalRead</code>——同一个引脚，方向相反。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>运行效果</h2>
+    <div class="panel">
+      <div class="figures single">
+        <figure>
+          <img src="assets/lab3/button.gif" alt="串口监视器中按键未按下输出 0、按下输出 1 的录屏" loading="lazy" decoding="async">
+          <figcaption>串口监视器中的按键状态（录屏）</figcaption>
+        </figure>
+      </div>
+
+      <h3>运行说明</h3>
+      <div class="note">
+        <p>开发板以 100ms 为间隔检测轻触开关状态，轻触开关未按下时输出 0，按下后输出 1。</p>
+        <p>
+          串口监视器的波特率要设置为 9600。因为每 100ms 就打印一次，按住按钮不放时，
+          串口里会连续刷出一串 1。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <a href="lab2.html"><span>上一次实验</span>← 实验二 · 数字输出：LED 闪烁</a>
+    <a href="lab4.html" style="text-align:right"><span>下一次实验</span>实验四 · 模拟输出：呼吸灯 →</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>从代码到实物：造你所想 · HTML Log</span>
+    <span>更新于 2026-12-18</span>
+  </div>
+</footer>
+
+<script src="assets/js/log.js"></script>
+</body>
+</html>

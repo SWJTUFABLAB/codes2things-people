@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9 · 中期创客项目 — 沈裕洲 · 个人网页日志</title>
+<link rel="stylesheet" href="../css/project.css">
+</head>
+<body>
+<div class="cursor" id="cursor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#0066cc" stroke-width="1.5" stroke-linecap="round"><path d="M7 2.5V5M12 2.5V5M17 2.5V5M7 19v2.5M12 19v2.5M17 19v2.5M2.5 7H5M2.5 12H5M2.5 17H5M19 7h2.5M19 12h2.5M19 17h2.5"/></g><rect x="5" y="5" width="14" height="14" rx="2.5" fill="#0066cc"/><path d="M8.2 8.4L13.2 12L8.2 15.6Z" fill="#fff"/><line x1="13.8" y1="8.4" x2="13.8" y2="15.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="6.2" y1="12" x2="8.2" y2="12" stroke="#fff" stroke-width="1.2"/><line x1="13.8" y1="12" x2="17.8" y2="12" stroke="#fff" stroke-width="1.2"/></svg></div>
+<div class="neural-bg"><canvas id="neuralCanvas"></canvas></div>
+
+<nav class="nav"><a href="../index.html" class="back-btn">&larr; 返回项目档案</a></nav>
+
+<div class="container">
+  <header class="project-header">
+    <div class="project-number">[09]</div>
+    <h1 class="project-title">中期创客项目</h1>
+    <div class="project-status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">已完成 · 2026</span>
+    </div>
+  </header>
+
+  <div class="content-container">
+<section class="section">
+  <div class="section-header"><h2 class="section-title">一、想法</h2></div>
+  <div class="section-content">
+<p>做一个放在桌上的小家伙：你对它说话，它回答你；它说话的时候会转头、抬头，屏幕上还有表情。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">二、成品</h2></div>
+  <div class="section-content">
+<div class="image-container"><img class="project-image" src="../images/midterm-robot.jpg" alt="成品：粉色 3D 打印外壳，方块脑袋正面是亮着的屏幕（一对圆眼睛加微笑），两侧有红外收发管，下面一个底座和两只小胳膊" loading="lazy" decoding="async"><div class="image-caption">成品：粉色 3D 打印外壳，方块脑袋正面是亮着的屏幕（一对圆眼睛加微笑），两侧有红外收发管，下面一个底座和两只小胳膊</div></div>
+<p>外壳是粉色 PLA 3D 打印的：方形底座 + 坐姿身体（两只小短手）+ 四柱开框的头部；屏幕四角用螺丝固定在正面，两侧各挂一组红外对管，头顶还有一块小板。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">三、设计过程（共情 → 定义 → 构思 → 原型 → 测试）</h2></div>
+  <div class="section-content">
+<h3>共情：先看自己桌上缺什么</h3>
+<p>起点是观察，不是灵感。我桌上已经有屏幕、有开发板，缺的是一个“会回应的东西” —— 不是功能，而是朝哪个方向动一下、亮一下，让人知道它在听。</p>
+<ul>
+  <li>想让它<strong>转头</strong>：说话的时候看向我，比一直在正前方自然</li>
+  <li>想让它<strong>会累</strong>：连续对话几次之后自己低下头，比一直瞪着不动更像活着</li>
+  <li>不想让它<strong>占地方</strong>：桌面就这么大，底座不能超过一张便签</li>
+</ul>
+<h3>定义问题：压成一句能判断对错的话</h3>
+<p><strong>做一个放得住、会对说话转头点头的桌面小家伙；成本可控，坏了自己能修。</strong>这句话后面每个决定都拿它量：能不能修、占不占地方、动作是不是“回应”。</p>
+<h3>构思：三条路，选一条</h3>
+<table class="kv">
+<tr><th>机械臂式（三轴以上）</th><td>动作自由度高，但关节多、结构难打印、调试周期长 —— 放弃</td></tr>
+<tr><th>轮子底盘</th><td>能跑，但桌上用不上，还占地方 —— 放弃</td></tr>
+<tr><th>两轴云台 + 一体外壳</th><td>只要两个舵机，动作语义清楚（点头 / 转向），结构能整件 3D 打印 —— 选这个</td></tr>
+</table>
+<h3>原型：先能转，再好看</h3>
+<ol>
+  <li>第一版只把两个舵机固定在纸盒上，确认 yaw / pitch 的动作方向没接反</li>
+  <li>第二版按图纸打出底座和机身，先不装屏幕，专门验舵机轴孔的公差</li>
+  <li>第三版把屏幕装进头框、接好线，再换上一整套粉色外壳 —— 到这一步才谈得上好看</li>
+</ol>
+<h3>测试</h3>
+<ul>
+  <li><strong>一说话就重启</strong> → 舵机和主控抢 USB 的 5V，改成舵机单独供电、共地</li>
+  <li><strong>云台乱抖</strong> → 早期让模型自由调角度，一句话里能连调七八次；后来写死“必须同时给 yaw 和 pitch、禁止机械重复同一角度”</li>
+  <li><strong>屏幕不亮</strong> → 屏幕选型和驱动对不上，换成 1.3 寸、驱动匹配的屏才正常显示表情</li>
+</ul>
+<h3>复盘</h3>
+<p><strong>先在便宜的纸上失败，比在贵的壳上失败划算。</strong> 第三版才好看，前两版都丑、都能动、都很便宜。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">四、课程要求对照</h2></div>
+  <div class="section-content">
+<table class="kv">
+<tr><th>必须使用 ESP 系列开发板</th><td>✅ ESP32 系列开发板（固件跑在 xiaozhi-esp32 上）</td></tr>
+<tr><th>必须选一个或多个部件</th><td>✅ 舵机 × 2（云台上下/左右）+ 屏幕（显示表情）+ 红外传感器</td></tr>
+<tr><th>必须包含结构设计（3D 打印 / 激光切割）</th><td>✅ 3D 打印外壳：底座 + 身体 + 头部框架</td></tr>
+<tr><th>开发流程记录在个人网页日志</th><td>✅ 本页（从想法到接线、答疑都在这一页）</td></tr>
+</table>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">五、结构</h2></div>
+  <div class="section-content">
+<ul>
+  <li><strong>底座</strong>：一块方形的粉色厚板，整机坐在上面，底部平整</li>
+  <li><strong>身体</strong>：粉色坐姿身板，正面伸出两只圆短的小手（脚）</li>
+  <li><strong>头部框架</strong>：四根立柱撑起一个方框，正面装屏幕，顶部封一块蓝色小板，左右两侧各挂一组红外对管（透明 + 黑色各一颗）</li>
+  <li><strong>屏幕</strong>：黑底上亮着两只圆眼睛和一条微笑的弧线，四角用螺丝固定在头框正面</li>
+</ul>
+<p>从实拍能看到的装配关系：屏幕和顶部小板都压在头框上，红外小板挂在两侧，ESP32 开发板和杜邦线都收在头框里面。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">六、3D 设计：外壳模型</h2></div>
+  <div class="section-content">
+<p>中期项目的外壳是一套 3D 打印件（粉色 PLA），由底座、身体和头部框架拼起来。</p>
+<h3>分成哪几件</h3>
+<p>从成品照里能看出这几件：</p>
+<ul>
+  <li><strong>底座</strong>：一块方形的厚板，整机坐在上面，重心低、占地不大</li>
+  <li><strong>身体</strong>：坐在底座上的坐姿身板，正面伸出两只圆短的小手（脚）</li>
+  <li><strong>头部框架</strong>：四根立柱撑起一个方框，正面装屏幕，顶部封一块蓝色小板，左右两侧各挂红外对管</li>
+</ul>
+<h3>设计时最在意的两件事</h3>
+<ul>
+  <li><strong>屏幕的固定</strong>：屏幕四角用螺丝直接拧在头框正面，不用胶，正面边框全露出来不挡显示区</li>
+  <li><strong>走线空间</strong>：头框是通透的，杜邦线和排线从立柱之间的空隙穿过去，拆装、调试都方便</li>
+</ul>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">七、3D 打印</h2></div>
+  <div class="section-content">
+<p>外壳是 FDM 打印的，用粉色 PLA（成品见「二、成品」）。</p>
+<h3>打印时注意的几点</h3>
+<ul>
+  <li>底座是一块大平底，首层一定要压平，否则四角会翘起来</li>
+  <li>头部的立柱和边框比较细，切片预览里确认没有断壁和悬空</li>
+  <li>配合孔会缩一点，装配太紧就用尖嘴钳扩孔或者换自攻螺丝</li>
+  <li>粉色 PLA 打出来层纹挺明显，底座上能看出来</li>
+</ul>
+<p>打印参数没有留截图，这一版是直接用切片软件的默认 FDM / PLA 配置打的。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">八、嵌入式计算（云台控制）</h2></div>
+  <div class="section-content">
+<h3>云台控制：两个舵机怎么动</h3>
+<p>中期项目的动作部分是两个舵机组成的云台：一个管左右（yaw），一个管上下（pitch）。角度约定统一成 0–180 的一维数值，写在下发的配置里，模型按这套约定调用：</p>
+<table class="kv">
+<tr><th>yaw = 90</th><td>正中（默认朝向）</td></tr>
+<tr><th>yaw = 30 / 150</th><td>向左 / 向右偏</td></tr>
+<tr><th>pitch = 90</th><td>平视</td></tr>
+<tr><th>pitch = 60</th><td>向下（低头）</td></tr>
+<tr><th>pitch = 160</th><td>向上（抬头看天花板）</td></tr>
+</table>
+<h3>动作库（我配置给模型的）</h3>
+<table class="kv">
+<tr><th>歪头看（疑惑）</th><td>yaw 转到 30 或 150，pitch 保持 90</td></tr>
+<tr><th>看天花板（发呆/惊讶）</th><td>pitch 转到 160，yaw 保持 90</td></tr>
+<tr><th>回中（结束动作/默认）</th><td>调用 center_servo</td></tr>
+<tr><th>表示同意</th><td>pitch 降到 60，再回 90</td></tr>
+<tr><th>表示拒绝</th><td>pitch 保持 90，yaw 在 30 和 150 之间温和摆动一次</td></tr>
+<tr><th>听到有趣的事</th><td>yaw = 30, pitch = 150（歪头仰望）</td></tr>
+<tr><th>回应呼唤（你好/在吗）</th><td>center_servo 回中，同时抬头 pitch = 110</td></tr>
+</table>
+<h3>执行要点</h3>
+<p>这几条是写给模型的硬约束，比动作本身重要：</p>
+<ul>
+  <li><strong>必须</strong>同时设置 yaw 和 pitch（例如 yaw=150, pitch=120 表示向右上方看），允许灵活组合</li>
+  <li><strong>禁止</strong>机械重复同一个角度、禁止在回复里说出工具名称、禁止不必要时疯狂调用 set_servo（系统里有防抖保护）</li>
+  <li>动作做完尽量回中，除非台词明确要求停在某个方向</li>
+</ul>
+<h3>示例</h3>
+<pre><code>打招呼：set_servo(30, 110) -&gt; set_servo(150, 110) -&gt; center_servo()
+         （左右环顾打招呼）
+思考问题：set_servo(90, 150) -&gt; 停顿 -&gt; set_servo(90, 90)
+         （仰望天花板后回神）
+无辜卖萌：set_servo(45, 80)（向左前下方低头歪头）
+兴奋欢呼：set_servo(90, 160) + 输出 emotion: &quot;happy&quot;
+         （抬头看天并配合开心情绪）</code></pre>
+<h3>创意原则</h3>
+<ol>
+  <li><strong>联动</strong>：说话内容、云台动作、情绪标签三合一。比如说到“看那边”，同时调用 set_servo 转头</li>
+  <li><strong>节奏</strong>：边说话边做动作，不要说完再补一个机械动作</li>
+  <li><strong>自然过渡</strong>：主动动作结束后调用 center_servo 归位，或依靠硬件的情绪动作自动回中</li>
+</ol>
+<h3>几个发挥的例子</h3>
+<ul>
+  <li>害羞：硬件自动低头 + 主动调用 yaw=45, pitch=45</li>
+  <li>惊讶：set_servo(90, 160)（猛然抬头）+ emotion: happy</li>
+  <li>寻找：set_servo(30, 90) -> set_servo(150, 90) -> set_servo(90, 90)（左右扫视）</li>
+  <li>委屈：只输出 emotion: crying（硬件会自动深深低头，不用再调工具）</li>
+</ul>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">九、接线（实际引脚）</h2></div>
+  <div class="section-content">
+<p>这套板子的引脚：</p>
+<table class="kv">
+<tr><th>左红外传感器</th><td>GPIO 12</td></tr>
+<tr><th>右红外传感器</th><td>GPIO 13</td></tr>
+<tr><th>脖子左右（yaw 舵机）</th><td>GPIO 38</td></tr>
+<tr><th>脖子上下（pitch 舵机）</th><td>GPIO 39</td></tr>
+<tr><th>屏幕</th><td>1.3 寸屏幕，显示表情；四角螺丝固定在头框正面</td></tr>
+<tr><th>电源</th><td>3.3V 稳压模块给传感器/屏，舵机那一侧单独接 5V，共地</td></tr>
+</table>
+<h3>接线图（自己画的）</h3>
+<p>按上面这张引脚表画了一张方框图：</p>
+<div class="image-container"><img class="project-image" src="../images/wiring.svg" alt="接线示意：左边是 3.3V 稳压模块与两个红外、一个触摸模块，中间是 ESP32-S3，右边是两个 MG90S 舵机和 1.3 寸屏幕；红色是电源、橙色是信号、黑色是地" loading="lazy" decoding="async"><div class="image-caption">接线示意：左边是 3.3V 稳压模块与两个红外、一个触摸模块，中间是 ESP32-S3，右边是两个 MG90S 舵机和 1.3 寸屏幕；红色是电源、橙色是信号、黑色是地</div></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">十、踩过的坑</h2></div>
+  <div class="section-content">
+<table class="kv">
+<tr><th>编译报 <code>ledcSetup</code> 未定义</th><td>ESP32Servo 1.1.2 用的是 ESP32 核心 2.x 的 API，3.x 已删除（换成 ledcAttach 等）；升级到 3.2.1 解决</td></tr>
+<tr><th><code>invalid UTF-8</code> 编译报错</th><td>不是代码问题，是工程路径含中文；把工程放到 C:\esp32-build 这类英文路径即可</td></tr>
+</table>
+<p>上面「嵌入式计算」那份动作配置也是踩出来的：早期让模型自由调用 set_servo，结果它一句话里连调七八次、角度还重复，云台抖得像个节拍器。后来才加上“必须同时给 yaw 和 pitch、禁止机械重复、动作完回中”这几条硬约束。</p>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">十一、问题答疑</h2></div>
+  <div class="section-content">
+<p>把教程里的答疑表和自己踩的坑并成一张表，按“先查什么”排序：</p>
+<table class="kv">
+<tr><th>舵机上下点头不灵活</th><td>固定舵机的那颗螺丝要松一点，拧太紧会把舵机压住</td></tr>
+<tr><th>触摸模块不灵敏</th><td>要用平头螺丝；再排查接线——如果表情能切换但舵机不动，是舵机本身的问题</td></tr>
+<tr><th>盖上外壳红外就不灵</th><td>红外的灯管往外拨一点，别被外壳挡住</td></tr>
+<tr><th>螺丝拧不进、外壳固定不住</th><td>用尖嘴钳扩孔（不同材料收缩不一样），或者直接换自攻螺丝</td></tr>
+<tr><th>屏幕定位孔对不上</th><td>不同批次的屏幕定位孔会有偏差，捏住两边压进去，只固定上面两颗螺丝就行</td></tr>
+<tr><th>转动过程中突然失灵</th><td>接线留一点余量，往上拔松一点，给云台留出活动空间</td></tr>
+<tr><th>屏幕不亮</th><td>确认是 1.3 寸的屏、驱动对得上；排线方向 GND 朝外</td></tr>
+<tr><th>红外太灵/不灵</th><td>调红外模块上的灵敏度电位器</td></tr>
+<tr><th>识别不到开发板</th><td>数据线要接开发板的 COM 口，按住 BOOT 再上电；电脑里手动选出现的端口</td></tr>
+<tr><th>设备管理器里 FT232R 带黄叹号</th><td>装 FTDI 官方 VCP 驱动：<a href="https://ftdichip.com/cn/drivers/vcp-drivers/">ftdichip.com/cn/drivers/vcp-drivers</a></td></tr>
+<tr><th>编译报 <code>ledcSetup</code> 未定义</th><td>ESP32Servo 1.1.2 用的是核心 2.x 的 API；升级到 3.2.1</td></tr>
+<tr><th>编译报 <code>invalid UTF-8</code></th><td>工程路径含中文；挪到 C:\esp32-build 这类英文路径</td></tr>
+</table>
+  </div>
+</section>
+<section class="section">
+  <div class="section-header"><h2 class="section-title">十二、项目展示现场</h2></div>
+  <div class="section-content">
+<p>2026-12-19 上午的中期项目展示现场（犀浦校区 X9302）：拿着项目记录纸和那台粉色的桌面 AI 语音助手。</p>
+<div class="image-container"><img class="project-image" src="../images/midterm-show.jpg" alt="中期项目展示现场（2026-12-19 上午，犀浦校区 X9302）" loading="lazy" decoding="async"><div class="image-caption">中期项目展示现场（2026-12-19 上午，犀浦校区 X9302）</div></div>
+  </div>
+</section>
+  </div>
+
+  <div class="page-nav">
+    <a href="8.html">&larr; [8] 电机项目</a>
+    <a href="10.html">[10] PCB 设计 &rarr;</a>
+  </div>
+
+  <footer class="sub-footer">
+    &copy; 2026 沈裕洲（2026112709）&middot; 西南交通大学 · 集成电路学院 &middot; 从代码到实物：造你所想（COM）<br>
+    构建于 12-13 21:20（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+  </footer>
+</div>
+<script src="../js/main.js"></script>
+</body>
+</html>

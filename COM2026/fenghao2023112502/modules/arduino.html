@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arduino 嵌入式开发（E1–E8 全部任务） | 从代码到实物 · 冯昊</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <style>
+    /* ==========================================================================
+       模块 05：Arduino 嵌入式开发 —— 纯白总背景 + 紫色 Lolin S2 / 示波器青主题小模块
+       整体画布：纯白 (#ffffff) + 极淡电光紫点阵
+       独立小模块：紫青开发板 Hero / 薄荷青目标块 / 薰衣草紫接线块 / 深色 IDE 源码窗
+       ========================================================================== */
+    :root {
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --nav-border: #e7e5f2;
+      --nav-brand: #1e1b4b;
+      --nav-text: #475569;
+      --nav-hover-bg: #f5f3ff;
+      --nav-hover-text: #7c3aed;
+      --nav-active-bg: #ede9fe;
+      --nav-active-text: #6d28d9;
+      --nav-active-border: rgba(124, 58, 237, 0.35);
+
+      --pager-bg: #ffffff;
+      --pager-border: #e5e1f5;
+      --pager-text: #1e1b4b;
+      --pager-muted: #64748b;
+      --pager-accent: #7c3aed;
+
+      --lab-bg: #ffffff;
+      --lab-card: #ffffff;
+      --lab-border: #e2ddf5;
+      --lab-violet: #7c3aed;
+      --lab-violet-dark: #4c1d95;
+      --lab-teal: #0d9488;
+      --lab-ink: #0f172a;
+      --lab-muted: #475569;
+      --code-bg: #0f172a;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--lab-ink);
+      line-height: 1.72;
+      font-size: 15px;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(124, 58, 237, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 20px 10px;
+    }
+
+    /* 开发板档案 Hero */
+    .s2-hero {
+      background: linear-gradient(135deg, #2e1065 0%, #4c1d95 52%, #115e59 100%);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 32px 34px;
+      margin-bottom: 30px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 26px;
+      align-items: center;
+      box-shadow: 0 20px 40px -14px rgba(46, 16, 101, 0.35);
+    }
+
+    .s2-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #5eead4;
+      background: rgba(13, 148, 136, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .s2-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .s2-hero p {
+      margin: 0 0 18px;
+      color: #ddd6fe;
+      font-size: 0.94rem;
+    }
+
+    .setup-rules {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .rule-pill {
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+
+    .rule-pill strong {
+      display: block;
+      color: #5eead4;
+      font-family: var(--font-mono);
+      margin-bottom: 2px;
+      font-size: 0.74rem;
+    }
+
+    /* 交互式 Wemos Lolin S2 Mini SVG 引脚卡 */
+    .pinout-card {
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(196, 181, 253, 0.3);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+
+    .pinout-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #c4b5fd;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pinout-active-msg {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #5eead4;
+      font-family: var(--font-mono);
+      min-height: 20px;
+    }
+
+    /* 任务切换栏 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 26px 0 16px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      color: #1e1b4b;
+    }
+
+    .expand-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--lab-violet);
+      background: #ffffff;
+      color: var(--lab-violet);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .expand-btn:hover, .expand-btn.active {
+      background: var(--lab-violet);
+      color: #ffffff;
+    }
+
+    .task-tabs {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .t-tab {
+      background: #f8f6ff;
+      border: 1px solid #e4ddff;
+      border-radius: 11px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      color: #3b0764;
+      transition: all 0.18s ease;
+    }
+
+    .t-tab:hover {
+      border-color: var(--lab-violet);
+      background: #ede9fe;
+      transform: translateY(-2px);
+    }
+
+    .t-tab.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+      border-color: #6d28d9;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.45);
+    }
+
+    .t-tab .code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .t-tab .name {
+      display: block;
+      font-size: 0.72rem;
+      margin-top: 2px;
+      opacity: 0.86;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 单个任务详情卡片 */
+    .task-panel {
+      background: var(--lab-card);
+      border: 1px solid var(--lab-border);
+      border-top: 4px solid var(--lab-violet);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .task-panel.hidden {
+      display: none;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--lab-border);
+    }
+
+    .task-id-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--lab-violet);
+      padding: 3px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .task-top h3 {
+      margin: 0;
+      font-size: 1.24rem;
+      color: #1e1b4b;
+    }
+
+    .task-file-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--lab-teal);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .task-file-link:hover {
+      background: #ccfbf1;
+    }
+
+    .task-meta-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .info-block {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+
+    .info-block.wire-block {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+
+    .info-block h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: #134e4a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-block.wire-block h4 {
+      color: #4c1d95;
+    }
+
+    .info-block p, .info-block li {
+      font-size: 0.86rem;
+      color: var(--lab-muted);
+      margin: 0 0 6px;
+    }
+
+    .info-block ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    table.mini-wire {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .mini-wire th, .mini-wire td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .mini-wire th {
+      color: var(--lab-violet-dark);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+    .mini-wire tr:last-child td { border-bottom: none; }
+
+    /* 代码编辑器卡片 */
+    .ide-window {
+      background: var(--code-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+
+    .ide-bar {
+      background: #1e293b;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .ide-filename {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #5eead4;
+      font-weight: 700;
+    }
+
+    .ide-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .variant-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .variant-btn.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #ffffff;
+    }
+
+    .ide-code {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.64;
+      color: #e2e8f0;
+      max-height: 460px;
+    }
+
+    .task-note {
+      background: linear-gradient(90deg, #f5f3ff 0%, #f0fdfa 100%);
+      border: 1px solid #ddd6fe;
+      border-left: 4px solid var(--lab-violet);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.87rem;
+      color: #3b0764;
+    }
+
+    /* 综合应用拓展与全模块感悟（分色小模块） */
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .bonus-card {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-top: 4px solid var(--lab-teal);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .bonus-card.violet-card {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      border-top-color: var(--lab-violet);
+    }
+
+    .bonus-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      color: #134e4a;
+    }
+
+    .bonus-card p {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--lab-muted);
+    }
+
+    /* SVG 引脚高亮动画 */
+    .pin-dot { fill: #eab308; transition: all 0.25s ease; }
+    .pin-dot.pwr  { fill: #f87171; }
+    .pin-dot.gnd  { fill: #94a3b8; }
+    .pin-dot.vbus { fill: #fb923c; }
+    .pin-dot.active { fill: #2dd4bf; stroke: #ffffff; stroke-width: 2; r: 6; }
+    .pin-lbl { fill: #cbd5e1; font-family: monospace; font-size: 9px; font-weight: 700; }
+    .pin-lbl.active { fill: #5eead4; font-size: 10px; }
+
+    @media (max-width: 960px) {
+      .s2-hero, .task-meta-grid, .bonus-grid { grid-template-columns: 1fr; }
+      .task-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .setup-rules { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .task-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body data-page="arduino" data-root-prefix="../">
+
+  <div id="global-nav-mount"></div>
+
+  <main class="wrap">
+    <!-- Hero + 实时引脚高亮开发板图 -->
+    <section class="s2-hero">
+      <div>
+        <span class="s2-badge">MODULE 05 · EMBEDDED SYSTEMS · WEMOS LOLIN S2 MINI</span>
+        <h1>Arduino 嵌入式开发：8 大核心学习任务全解</h1>
+        <p>
+          严格对照课程任务书《05 从代码到实物-嵌入式计算机》完成 <strong>E1 至 E8 全部 8 个实验</strong>（同时补全缺失的 E3 按键输入任务，并为 E7 舵机提供 <code>ESP32Servo</code> 库与零依赖原生 LEDC PWM 双实现）。所有代码默认针对 <strong>Wemos Lolin S2 Mini (ESP32-S2)</strong> 编写，并已同步保存至工程子目录，可直接用 Arduino IDE 打开烧录。
+        </p>
+
+        <div class="setup-rules">
+          <div class="rule-pill">
+            <strong>1. 开发板选择</strong>
+            Board 选 <code>LOLIN S2 Mini</code>（内置蓝灯为 <code>GPIO 15</code>，240MHz）
+          </div>
+          <div class="rule-pill">
+            <strong>2. 串口必开选项</strong>
+            <code>USB CDC On Boot</code> 务必设为 <code>Enabled</code>，否则串口无输出
+          </div>
+          <div class="rule-pill">
+            <strong>3. DFU 下载组合键</strong>
+            按住 <code>0</code> 键 → 点按 <code>RST</code> → 听到 USB 重连提示音后松开 <code>0</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- 交互式 Wemos Lolin S2 Mini 引脚速查图 -->
+      <div class="pinout-card">
+        <div class="pinout-title">
+          <span>Wemos Lolin S2 Mini 实时引脚指示</span>
+          <span id="pinout-task-badge" style="color:#5eead4;">当前：E1</span>
+        </div>
+        <svg id="s2-svg" viewBox="0 0 320 205" width="100%" aria-label="Wemos Lolin S2 Mini 引脚分布图">
+          <!-- PCB 紫色主板 -->
+          <rect x="82" y="10" width="156" height="182" rx="14" fill="#6b21a8" stroke="#c084fc" stroke-width="2"/>
+          <!-- 板载天线纹路 -->
+          <path d="M120 24 H134 V16 H148 V24 H162 V16 H176 V24 H196" fill="none" stroke="#d8b4fe" stroke-width="1.8" opacity="0.75"/>
+          <!-- ESP32-S2 芯片 -->
+          <rect x="128" y="64" width="64" height="64" rx="5" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="160" y="93" text-anchor="middle" fill="#e9d5ff" font-size="9.5" font-family="monospace" font-weight="bold">ESP32-S2</text>
+          <text x="160" y="107" text-anchor="middle" fill="#5eead4" font-size="8.5" font-family="monospace">S2 Mini</text>
+          <!-- Type-C 接口与按键 -->
+          <rect x="138" y="166" width="44" height="28" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+          <text x="160" y="183" text-anchor="middle" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold">USB-C</text>
+          <rect x="86" y="160" width="14" height="18" rx="2" fill="#e2e8f0"/>
+          <text x="93" y="172" text-anchor="middle" fill="#0f172a" font-size="6.5" font-family="monospace" font-weight="bold">RST</text>
+          <rect x="220" y="160" width="14" height="18" rx="2" fill="#e2e8f0"/>
+          <text x="227" y="172" text-anchor="middle" fill="#0f172a" font-size="7" font-family="monospace" font-weight="bold">0</text>
+          <!-- 板载 LED15 -->
+          <rect id="led15-glow" x="200" y="164" width="10" height="10" rx="2" fill="#38bdf8" opacity="0.35"/>
+          <text x="205" y="159" text-anchor="middle" fill="#fde047" font-size="6.5" font-family="monospace">LED15</text>
+
+          <!-- 左侧关键引脚 -->
+          <g id="pin-GPIO2">
+            <circle class="pin-dot" cx="98" cy="54" r="4"/>
+            <text class="pin-lbl" x="72" y="57" text-anchor="end">GPIO 2 (按键)</text>
+          </g>
+          <g id="pin-GPIO4">
+            <circle class="pin-dot" cx="98" cy="78" r="4"/>
+            <text class="pin-lbl" x="72" y="81" text-anchor="end">GPIO 4 (ADC)</text>
+          </g>
+          <g id="pin-3V3">
+            <circle class="pin-dot pwr" cx="98" cy="144" r="4"/>
+            <text class="pin-lbl" x="72" y="147" text-anchor="end">3.3V 电源</text>
+          </g>
+
+          <!-- 右侧关键引脚 -->
+          <g id="pin-GPIO16">
+            <circle class="pin-dot" cx="222" cy="96" r="4"/>
+            <text class="pin-lbl" x="248" y="99" text-anchor="start">GPIO 16 (舵机)</text>
+          </g>
+          <g id="pin-GND">
+            <circle class="pin-dot gnd" cx="222" cy="122" r="4"/>
+            <text class="pin-lbl" x="248" y="125" text-anchor="start">GND 公共地</text>
+          </g>
+          <g id="pin-GPIO15">
+            <circle class="pin-dot" cx="222" cy="144" r="4"/>
+            <text class="pin-lbl" x="248" y="147" text-anchor="start">GPIO 15 (内置LED)</text>
+          </g>
+          <g id="pin-VBUS">
+            <circle class="pin-dot vbus" cx="206" cy="144" r="4"/>
+            <text class="pin-lbl" x="248" y="166" text-anchor="start">VBUS (5V USB)</text>
+            <line x1="210" y1="147" x2="245" y2="162" stroke="#fb923c" stroke-width="1" stroke-dasharray="2 2"/>
+          </g>
+          <g id="pin-USB">
+            <rect x="136" y="164" width="48" height="32" rx="5" fill="none" stroke="transparent" stroke-width="2" id="usb-ring"/>
+          </g>
+        </svg>
+        <div class="pinout-active-msg" id="pinout-msg">高亮接口：USB Type-C（串口通信）</div>
+      </div>
+    </section>
+
+    <!-- 任务切换控制栏 -->
+    <div class="toolbar">
+      <h2>📚 8 个嵌入式学习任务交互工作台（E1–E8）</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <a class="task-file-link" href="../课程/arduino嵌入式开发/05从代码到实物-嵌入式计算机-计算机v20260331.pdf" target="_blank">📄 打开原版 PDF 任务书 ↗</a>
+        <button class="expand-btn" id="toggle-all-btn" type="button">展开全部 8 个任务总览</button>
+      </div>
+    </div>
+
+    <div class="task-tabs" id="task-tabs" role="tablist"></div>
+
+    <!-- 动态渲染任务面板容器 -->
+    <div id="tasks-container"></div>
+
+    <!-- 综合应用（任务书 P37）与模块总感悟 -->
+    <section class="bonus-grid">
+      <div class="bonus-card">
+        <h3>🔗 拓展思考：任务书第 37 页“综合应用小装置”</h3>
+        <p>
+          任务书要求从微动开关、光敏电阻、LED 灯中组合至少 2 个器件搭建综合装置。借助前面 E3 + E4 + E5 的代码积木，可以极快拼出一个<strong>「手动 / 光控双模式智能台灯」</strong>：
+        </p>
+        <p>
+          ① <strong>默认自动模式</strong>：<code>GPIO 4</code> 实时采样 5516 光敏电阻分压，天暗时自动通过 PWM 平滑调亮 <code>GPIO 15</code> LED；<br>
+          ② <strong>按一下微动开关（GPIO 2）</strong>：切换至手动三档亮度（微亮 / 中亮 / 全亮 / 关灯），长按 1 秒重新切回自动光感模式。所有状态变化均在串口打印，与我期中俄罗斯方块的状态机思维一脉相承！
+        </p>
+      </div>
+
+      <div class="bonus-card violet-card">
+        <h3 style="color:#4c1d95;">💭 模块总结感悟：从数字 0/1 到万物互联</h3>
+        <p>
+          这 8 个看似循序渐进的小实验，其实浓缩了整个物联网硬件世界的完整链路：<code>E1</code> 打通人机串口调试通道；<code>E2–E3</code> 掌握离散高低电平控制与消抖采样；<code>E4–E5</code> 用 PWM 和 12 位 ADC 架起数字世界与连续模拟物理世界的桥梁；<code>E6–E8</code> 则把舵机机械运动和 WiFi HTTP 服务器合二为一，让手机浏览器直接拨动现实世界里的齿轮！
+        </p>
+        <p>
+          此外，调试 Wemos Lolin S2 Mini 时踩过的“忘记开 <code>USB CDC On Boot</code> 导致串口一片空白”和“ESP32 仅支持 2.4GHz WiFi”的坑，也让我在面对嵌入式软硬件联调时学会了系统性排查。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="module-pager-mount"></div>
+
+  <footer class="global-footer">
+    © 2026 冯昊 · 《从代码到实物》 · 模块 05：Arduino 嵌入式开发（E1–E8）
+  </footer>
+
+  <script src="../assets/common.js"></script>
+  <script>
+    const TASKS = [
+      {
+        id: 'E1',
+        short: 'HelloWorld',
+        title: 'E1 · Hello World（USB 串口双向通信入门）',
+        fileLabel: 'E1_HelloWorld.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E1%20helloworld/E1_HelloWorld/E1_HelloWorld.ino',
+        pins: ['USB'],
+        pinDesc: '仅需 USB Type-C 数据线直连电脑（无需额外面包板器件）',
+        goal: '配置 Arduino IDE 的 ESP32 开发板支持包，首次完成 Wemos Lolin S2 Mini 固件烧录，通过 115200 波特率在串口监视器打印芯片型号、主频、运行时间并验证电脑→板子的指令回显。',
+        wiring: [
+          ['Wemos Lolin S2 Mini', 'USB Type-C 接口', '电脑 USB 口（必须使用带数据线的 Type-C）']
+        ],
+        steps: [
+          '在 Arduino IDE 工具栏选择开发板 LOLIN S2 Mini，并将 USB CDC On Boot 设为 Enabled。',
+          '若首次无法自动下载，按住板载 0 键并短按 RST 键进入 DFU 模式后点击上传。',
+          '烧录完成后按一下 RST 复位，打开串口监视器（115200 波特率）观察每秒输出并尝试发送文字测试回显。'
+        ],
+        note: '感悟：和纯软件的 printf/console.log 不同，嵌入式串口输出是硬件调试的“眼睛”。ESP32-S2 采用芯片原生 USB 外设，打开 USB CDC On Boot 并保留 1.5s 初始化延时，就能稳稳看到第一句 Hello World。',
+        code: `/*
+ * 实验 E1：Hello World（串口通信入门）
+ * 课程：《从代码到实物》—— Arduino 嵌入式开发
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ *
+ * 【Arduino IDE 配置要点】
+ * 1. 开发板选择：LOLIN S2 Mini
+ * 2. 串口输出必开：Tools -> USB CDC On Boot -> Enabled
+ * 3. 下载模式（首次或无法识别端口时）：按住板载 0 键 -> 短按 RST 键 -> 听到提示音后松开 0 键
+ * 4. 串口监视器波特率设为 115200
+ */
+
+unsigned long messageCount = 0;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+
+  Serial.println("==========================================");
+  Serial.println("  Hello World! 欢迎来到《从代码到实物》");
+  Serial.println("  Board : Wemos Lolin S2 Mini (ESP32-S2)");
+  Serial.print("  Chip  : ");
+  Serial.println(ESP.getChipModel());
+  Serial.print("  CPU   : ");
+  Serial.print(ESP.getCpuFreqMHz());
+  Serial.println(" MHz");
+  Serial.println("  提示：在串口输入框发送任意文字可测试回显");
+  Serial.println("==========================================");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String incoming = Serial.readStringUntil('\\n');
+    incoming.trim();
+    if (incoming.length() > 0) {
+      Serial.print("[Echo 收到指令] -> ");
+      Serial.println(incoming);
+    }
+  }
+
+  static unsigned long lastPrintMs = 0;
+  unsigned long now = millis();
+  if (now - lastPrintMs >= 1000) {
+    lastPrintMs = now;
+    messageCount++;
+    Serial.print("Hello World from ESP32-S2! #");
+    Serial.print(messageCount);
+    Serial.print("  (运行时间: ");
+    Serial.print(now / 1000.0, 1);
+    Serial.println(" s)");
+  }
+}`
+      },
+      {
+        id: 'E2',
+        short: '数字输出闪灯',
+        title: 'E2 · 数字输出 —— 控制板载 LED 闪灯（digitalWrite）',
+        fileLabel: 'E2_DigitalWrite_Blink.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E2%20数字输出%20闪灯/E2_DigitalWrite_Blink/E2_DigitalWrite_Blink.ino',
+        pins: ['GPIO15', 'GND'],
+        pinDesc: '使用板载内置蓝灯 GPIO 15（已串联 2kΩ 电阻接地，亦可外接 LED + 限流电阻）',
+        goal: '理解数字输出（Digital Output）原理，掌握 pinMode(pin, OUTPUT) 与 digitalWrite(pin, HIGH/LOW)，让 GPIO 15 以 1 秒周期交替输出 3.3V 与 0V 驱动 LED 闪烁。',
+        wiring: [
+          ['内置蓝色 LED1', '正极经 R5 (2kΩ) → GPIO 15', '负极 → GND（板载已接好，高电平点亮）'],
+          ['外接 LED（选做）', '长脚(正极) → GPIO 15', '短脚(负极) → 220Ω~1kΩ 电阻 → GND']
+        ],
+        steps: [
+          '查阅任务书第 16 & 23 页 Lolin S2 Mini 原理图，确认内置 LED 接在 IO15。',
+          '在 setup() 中配置 GPIO 15 为 OUTPUT，在 loop() 中循环执行 HIGH → delay(500) → LOW → delay(500)。',
+          '对照串口打印的周期计数与板载蓝灯亮灭状态确认同步。'
+        ],
+        note: '感悟：点亮板载 LED 是硬件圈真正的“Hello World”。查阅原理图确认 LED1 是高电平有效且已有 2kΩ 限流电阻，让我养成了写代码前先看电路图的好习惯。',
+        code: `/*
+ * 实验 E2：数字输出 —— 闪灯 (Digital Write / Blink)
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ * 内置 LED 引脚：GPIO 15 (高电平点亮)
+ */
+
+constexpr int LED_PIN = 15;       // Lolin S2 Mini 内置 LED 引脚
+constexpr int BLINK_MS = 500;     // 闪烁间隔 500ms（周期 1 秒）
+
+int blinkCycle = 0;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+
+  Serial.println("[E2] 数字输出闪灯实验启动 (GPIO 15)");
+}
+
+void loop() {
+  blinkCycle++;
+
+  digitalWrite(LED_PIN, HIGH);
+  Serial.print("Cycle #");
+  Serial.print(blinkCycle);
+  Serial.println(" -> LED ON  (HIGH / 3.3V)");
+  delay(BLINK_MS);
+
+  digitalWrite(LED_PIN, LOW);
+  Serial.print("Cycle #");
+  Serial.print(blinkCycle);
+  Serial.println(" -> LED OFF (LOW  / 0V)");
+  delay(BLINK_MS);
+}`
+      },
+      {
+        id: 'E3',
+        short: '数字输入按键',
+        title: 'E3 · 数字输入 —— 轻触按键采样与消抖（digitalRead）',
+        fileLabel: 'E3_DigitalRead_Button.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E3%20数字输入%20按键/E3_DigitalRead_Button/E3_DigitalRead_Button.ino',
+        pins: ['GPIO2', 'GPIO15', '3V3', 'GND'],
+        pinDesc: '采样引脚 GPIO 2 + 外接下拉电阻(10kΩ) + 3.3V/GND；按键按下翻转 GPIO 15 LED',
+        goal: '对照任务书第 31–34 页，认识四脚轻触开关内部导通结构，在面包板上搭建按键+下拉电阻串联采样电路，使用 digitalRead() 检测电平变化并加入 30ms 软件消抖控制 LED 翻转。',
+        wiring: [
+          ['轻触开关一端', '接 3.3V', '按下时将采样点拉高至 3.3V (HIGH)'],
+          ['轻触开关另一端（采样点）', '接 GPIO 2 & 10kΩ 电阻一端', '未按下时被电阻拉低至 0V (LOW)'],
+          ['10kΩ 电阻另一端', '接 GND', '防止引脚悬空浮空误触发'],
+          ['状态指示灯', '内置 LED (GPIO 15)', '每有效按下一次翻转开关状态']
+        ],
+        steps: [
+          '参考任务书第 34 页轻触开关结构图，先确认四脚中哪两脚常通、哪两脚按下才导通（建议接对角脚最保险）。',
+          '按任务书第 33 页面包板照片接好 3.3V、按键、10kΩ 下拉电阻、GND 与 GPIO 2 采样线。',
+          '上传代码后按下开关，验证每次点按仅触发一次计数与 LED 翻转（无机械弹片抖动连击）。'
+        ],
+        note: '感悟：原任务目录中我之前漏建了 E3，这次补齐后深刻体会到“引脚不能悬空”和“机械开关消抖”的重要性——如果不加下拉电阻或 30ms 消抖，手指轻碰一次串口就会疯狂连跳七八次。',
+        code: `/*
+ * 实验 E3：数字输入 —— 按键检测 (Digital Read / Push Button)
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ * 接线：3.3V -> 按键 -> 采样点(GPIO 2) -> 10kΩ 下拉电阻 -> GND
+ */
+
+constexpr int BTN_PIN = 2;                  // 采样引脚：GPIO 2
+constexpr int LED_PIN = 15;                 // 内置 LED：GPIO 15
+constexpr bool USE_INTERNAL_PULLUP = false; // false=外接下拉电阻(按下HIGH)
+constexpr unsigned long DEBOUNCE_MS = 30;   // 软件消抖 30ms
+
+bool lastRawPressed = false;
+bool stablePressed = false;
+bool ledState = false;
+unsigned long lastDebounceMs = 0;
+unsigned long pressCount = 0;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  pinMode(BTN_PIN, USE_INTERNAL_PULLUP ? INPUT_PULLUP : INPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+
+  Serial.println("[E3] 数字输入按键实验启动 (GPIO 2)");
+}
+
+void loop() {
+  int rawLevel = digitalRead(BTN_PIN);
+  bool rawPressed = USE_INTERNAL_PULLUP ? (rawLevel == LOW) : (rawLevel == HIGH);
+
+  if (rawPressed != lastRawPressed) {
+    lastDebounceMs = millis();
+    lastRawPressed = rawPressed;
+  }
+
+  if (millis() - lastDebounceMs >= DEBOUNCE_MS) {
+    if (rawPressed != stablePressed) {
+      stablePressed = rawPressed;
+
+      if (stablePressed) {
+        pressCount++;
+        ledState = !ledState;
+        digitalWrite(LED_PIN, ledState ? HIGH : LOW);
+
+        Serial.print("按键按下! 累计次数: ");
+        Serial.print(pressCount);
+        Serial.print(" | 采样电平: ");
+        Serial.print(rawLevel == HIGH ? "HIGH(1)" : "LOW(0)");
+        Serial.print(" | LED -> ");
+        Serial.println(ledState ? "ON" : "OFF");
+      } else {
+        Serial.println("按键松开");
+      }
+    }
+  }
+}`
+      },
+      {
+        id: 'E4',
+        short: '模拟输出呼吸灯',
+        title: 'E4 · 模拟输出 —— PWM 呼吸灯（analogWrite）',
+        fileLabel: 'E4_AnalogWrite_BreathingLED.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E4%20模拟输出：呼吸灯/E4_AnalogWrite_BreathingLED/E4_AnalogWrite_BreathingLED.ino',
+        pins: ['GPIO15', 'GND'],
+        pinDesc: '在内置 LED (GPIO 15) 上输出 8 位 PWM 占空比（0~255），支持串口绘图仪波形观察',
+        goal: '掌握脉冲宽度调制（PWM）核心思想，用 analogWrite() 在数字引脚上模拟连续变化的等效电压，驱动 LED 实现柔和的渐亮—渐暗呼吸节奏。',
+        wiring: [
+          ['内置蓝色 LED1', 'GPIO 15', '无需额外接线，直接输出 0~255 PWM 占空比']
+        ],
+        steps: [
+          '利用 brightness 变量在 0 到 255 之间按固定步长（5）递增，到达边界后反转方向。',
+          '在最暗（0）与最亮（255）顶点加入短暂驻留（120ms / 80ms），模拟真实生物呼吸的停顿感。',
+          '打开 Arduino IDE「工具 → 串口绘图仪」，实时看到整齐的三角呼吸波形。'
+        ],
+        note: '感悟：数字引脚明明只有 0V 和 3.3V 两个状态，却靠极高频率切换占空比欺骗了人眼视觉暂留，创造出如丝般顺滑的亮度渐变——这种“以时间换模拟精度”的思路在后面的舵机控制里同样大放异彩。',
+        code: `/*
+ * 实验 E4：模拟输出 —— PWM 呼吸灯 (Analog Write / Fading LED)
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ */
+
+constexpr int LED_PIN = 15;      // Lolin S2 Mini 内置 LED 引脚
+constexpr int FADE_STEP = 5;     // 占空比步长
+constexpr int FRAME_DELAY = 20;  // 每步延时 20ms
+
+int brightness = 0;
+int fadeDirection = FADE_STEP;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  pinMode(LED_PIN, OUTPUT);
+  Serial.println("[E4] PWM 呼吸灯实验启动 (GPIO 15)");
+}
+
+void loop() {
+  analogWrite(LED_PIN, brightness);
+
+  // 兼容 Arduino IDE 串口绘图仪
+  Serial.print("Brightness:");
+  Serial.println(brightness);
+
+  brightness += fadeDirection;
+  if (brightness <= 0) {
+    brightness = 0;
+    fadeDirection = FADE_STEP;
+    delay(120);
+  } else if (brightness >= 255) {
+    brightness = 255;
+    fadeDirection = -FADE_STEP;
+    delay(80);
+  }
+
+  delay(FRAME_DELAY);
+}`
+      },
+      {
+        id: 'E5',
+        short: '光敏电阻采样',
+        title: 'E5 · 模拟输入 —— 5516 光敏电阻感知光照（analogRead）',
+        fileLabel: 'E5_AnalogRead_Photoresistor.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E5模拟输入：%20光敏电阻感受光/E5_AnalogRead_Photoresistor/E5_AnalogRead_Photoresistor.ino',
+        pins: ['GPIO4', 'GPIO15', '3V3', 'GND'],
+        pinDesc: 'ADC1 通道 GPIO 4 采集分压电压；同步联动内置 LED (GPIO 15) 实现天黑自动渐亮',
+        goal: '使用工具包内的 5516 光敏电阻与 10kΩ 电阻构成分压网络，通过 ESP32-S2 的 12 位 ADC（GPIO 4 / ADC1_CH3）读取 0–4095 数值及校准毫伏值，并联动 LED 实现光控自动小夜灯。',
+        wiring: [
+          ['5516 光敏电阻', '一端接 3.3V，另一端接采样点', '光照越强阻值越小'],
+          ['10kΩ 固定电阻', '一端接采样点，另一端接 GND', '与光敏电阻形成串联分压'],
+          ['分压采样点', '接 GPIO 4 (ADC1_CH3)', '光线越亮采样电压越高，避开 ADC2/WiFi 冲突']
+        ],
+        steps: [
+          '设置 12 位 ADC 分辨率与 11dB 衰减，使其覆盖完整 0–3.3V 电压量程。',
+          '每次循环采样 8 次取均值滤除跳动，同时调用 analogReadMilliVolts() 输出物理电压（mV）。',
+          '用手掌遮挡或用手机手电筒照射 5516 光敏电阻，观察串口绘图仪曲线及板载夜灯自动亮度变化。'
+        ],
+        note: '感悟：故意选择了 ADC1 的 GPIO 4 而不是随便挑一个引脚，因为查手册知道 ESP32 的 ADC2 在开 WiFi 时会失效。加上 8 次均值滤波后，原本跳来跳去的采样数值立刻安静下来，联动成自动小夜灯非常有成就感！',
+        code: `/*
+ * 实验 E5：模拟输入 —— 光敏电阻感受光线 (Analog Read / LDR Sensor)
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ * 接线：3.3V -> 5516 光敏电阻 -> GPIO 4 (ADC1) -> 10kΩ 电阻 -> GND
+ */
+
+constexpr int LDR_PIN = 4;        // GPIO 4 (ADC1_CH3)
+constexpr int LED_PIN = 15;       // 板载 LED 自动夜灯联动
+constexpr int SAMPLE_COUNT = 8;   // 均值滤波采样次数
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  analogReadResolution(12);       // 12 位精度：0 ~ 4095
+  analogSetAttenuation(ADC_11db); // 满量程 0 ~ 3.3V
+
+  pinMode(LDR_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  Serial.println("[E5] 光敏电阻模拟输入实验启动 (ADC: GPIO 4)");
+}
+
+void loop() {
+  long adcSum = 0;
+  long mvSum = 0;
+  for (int i = 0; i < SAMPLE_COUNT; i++) {
+    adcSum += analogRead(LDR_PIN);
+    mvSum += analogReadMilliVolts(LDR_PIN);
+    delay(5);
+  }
+
+  int adcValue = adcSum / SAMPLE_COUNT;
+  int voltageMv = mvSum / SAMPLE_COUNT;
+  int lightPercent = map(adcValue, 0, 4095, 0, 100);
+
+  // 环境越暗，夜灯越亮
+  int ledPwm = map(constrain(adcValue, 200, 3800), 200, 3800, 255, 0);
+  analogWrite(LED_PIN, ledPwm);
+
+  Serial.print("ADC:");
+  Serial.print(adcValue);
+  Serial.print(",Voltage_mV:");
+  Serial.print(voltageMv);
+  Serial.print(",LightPct:");
+  Serial.print(lightPercent);
+  Serial.print(",NightLED_PWM:");
+  Serial.println(ledPwm);
+
+  delay(200);
+}`
+      },
+      {
+        id: 'E6',
+        short: 'WiFi 控灯',
+        title: 'E6 · WiFi 无线通信 —— 嵌入式 HTTP 服务器远程控灯',
+        fileLabel: 'E6_WiFi_WebLED.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E6%20WIFI/E6_WiFi_WebLED/E6_WiFi_WebLED.ino',
+        pins: ['GPIO15', 'USB'],
+        pinDesc: '内置 2.4GHz WiFi 联网 + HTTP 80 端口控制板载 LED (GPIO 15)',
+        goal: '基于任务书第 42 页 SimpleWiFiServer，利用内置 WiFi.h 与 WebServer.h 将 ESP32-S2 变成一台微型 Web 服务器，支持浏览器可视化按钮以及标准 /H、/L 接口远程开关 LED。',
+        wiring: [
+          ['无线模块', 'ESP32-S2 片载 2.4GHz WiFi', '连接手机热点或路由器（须 2.4GHz 频段）'],
+          ['受控 LED', 'GPIO 15（内置蓝灯）', '收到 /H 点亮，收到 /L 熄灭']
+        ],
+        steps: [
+          '修改代码顶部的 WIFI_SSID 和 WIFI_PASS 为本地 2.4GHz 热点信息并烧录。',
+          '在串口监视器中获取 ESP32 分配到的局域网 IP（如 192.168.x.x）。',
+          '同一 WiFi 下打开手机或电脑浏览器访问 http://<IP>/、/H 或 /L，点击按钮实时开关灯。'
+        ],
+        note: '感悟：当我在手机浏览器上点了一下按钮，桌上那块巴掌大的紫色芯片立刻亮起蓝灯——软件工程学的 HTTP 路由与硬件 GPIO 电平第一次跨空气握了手！注意一定要连 2.4GHz 热点，5GHz 热点是连不上的。',
+        code: `/*
+ * 实验 E6：WiFi 无线通信 —— 网页远程控制 LED (WiFi Web Server)
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ * 接口：http://<IP>/  可视化界面  |  /H 开灯  |  /L 关灯
+ */
+
+#include <WiFi.h>
+#include <WebServer.h>
+
+const char* WIFI_SSID = "Your_WiFi_SSID";
+const char* WIFI_PASS = "Your_WiFi_Password";
+
+constexpr int LED_PIN = 15;
+
+WebServer server(80);
+bool ledOn = false;
+
+String buildWebPage() {
+  String statusText = ledOn ? "已开启 (ON)" : "已关闭 (OFF)";
+  String statusColor = ledOn ? "#10b981" : "#64748b";
+  String html = R"rawliteral(<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ESP32-S2 WiFi 控灯</title>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
+    .card{background:#1e293b;padding:28px 32px;border-radius:16px;text-align:center;max-width:340px;width:90%}
+    .badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;margin:14px 0 22px;background:)rawliteral" + statusColor + R"rawliteral(;color:#fff}
+    .btns{display:flex;gap:12px}
+    a.btn{flex:1;padding:12px 0;border-radius:10px;text-decoration:none;font-weight:700;color:#fff}
+    .on{background:#0284c7}.off{background:#475569}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>ESP32-S2 无线控灯终端</h1>
+    <div class="badge">)rawliteral" + statusText + R"rawliteral(</div>
+    <div class="btns">
+      <a class="btn on" href="/H">点亮 LED (/H)</a>
+      <a class="btn off" href="/L">熄灭 LED (/L)</a>
+    </div>
+  </div>
+</body>
+</html>)rawliteral";
+  return html;
+}
+
+void setLedState(bool state) {
+  ledOn = state;
+  digitalWrite(LED_PIN, ledOn ? HIGH : LOW);
+  Serial.println(ledOn ? "[HTTP] LED -> ON (/H)" : "[HTTP] LED -> OFF (/L)");
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.print("\\n请打开浏览器访问: http://");
+  Serial.println(WiFi.localIP());
+
+  server.on("/",  []() { server.send(200, "text/html; charset=utf-8", buildWebPage()); });
+  server.on("/H", []() { setLedState(true);  server.send(200, "text/html; charset=utf-8", buildWebPage()); });
+  server.on("/L", []() { setLedState(false); server.send(200, "text/html; charset=utf-8", buildWebPage()); });
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}`
+      },
+      {
+        id: 'E7',
+        short: '控制 9g 舵机',
+        title: 'E7 · 机电执行 —— 9g 舵机角度控制（库方案 & 原生 PWM 双实现）',
+        fileLabel: 'E7_Servo_Control.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E7%20控制舵机/E7_Servo_Control/E7_Servo_Control.ino',
+        altFileLabel: 'E7_Servo_DirectPWM.ino',
+        altFileHref: '../课程/arduino嵌入式开发/8个学习任务/E7%20控制舵机/E7_Servo_DirectPWM/E7_Servo_DirectPWM.ino',
+        pins: ['GPIO16', 'VBUS', 'GND'],
+        pinDesc: '橙色 PWM 信号线 → GPIO 16，红色电源 → VBUS (5V) / 3.3V，棕色地线 → GND',
+        goal: '严格对应任务书第 40 & 43–44 页，提供“调用 ESP32Servo 库”与“原生 50Hz LEDC PWM 手写脉宽换算”两种方案驱动 SG90 9g 舵机，支持自动扫描与串口指令精准定点旋转。',
+        wiring: [
+          ['橙色线 (Signal PWM)', 'GPIO 16', '50Hz 周期 20ms，脉宽 0.5ms~2.5ms 对应 0°~180°'],
+          ['红色线 (VCC)', 'VBUS (5V) 或 3.3V', '推荐接 VBUS 5V 扭矩更稳；轻载演示可接 3.3V'],
+          ['棕色线 (GND)', 'GND', '必须与 ESP32 共地']
+        ],
+        steps: [
+          '方案一：在库管理器安装 ESP32Servo，烧录 E7_Servo_Control.ino，舵机上电自动往复扫动，串口输入 0~180 可定点旋转。',
+          '方案二：不装任何第三方库，直接烧录 E7_Servo_DirectPWM.ino（已通过宏自动兼容 ESP32 Core 2.x 与 3.x API），直观体会 20ms 周期与脉宽映射原理。'
+        ],
+        note: '感悟：先用库快速跑通，再亲手用 14 位 LEDC 算出 500–2500us 对应的占空比计数值，彻底看清了舵机“黑盒”内部的工作原理——以后哪怕换没有现成库的芯片也能徒手驱舵机！',
+        code: `/*
+ * 实验 E7（方案一）：使用 ESP32Servo 库控制 9g 舵机
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ * 接线：橙色 PWM -> GPIO 16 | 红色 -> VBUS(5V) | 棕色 -> GND
+ * 交互：自动 0°~180° 扫动；串口输入 0~180 定点旋转，输入 auto 恢复扫动
+ */
+
+#include <ESP32Servo.h>
+
+constexpr int SERVO_PIN = 16;
+
+Servo myServo;
+bool autoSweep = true;
+int currentAngle = 90;
+int sweepDir = 2;
+unsigned long lastStepMs = 0;
+
+void moveServoTo(int angle) {
+  currentAngle = constrain(angle, 0, 180);
+  myServo.write(currentAngle);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  ESP32PWM::allocateTimer(0);
+  myServo.setPeriodHertz(50);
+  myServo.attach(SERVO_PIN, 500, 2400);
+  moveServoTo(90);
+
+  Serial.println("[E7] ESP32Servo 舵机控制启动 (GPIO 16)");
+  Serial.println("提示：串口输入 0~180 可定点旋转，输入 auto 恢复自动扫动。");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String cmd = Serial.readStringUntil('\\n');
+    cmd.trim();
+    cmd.toLowerCase();
+    if (cmd == "auto") {
+      autoSweep = true;
+      Serial.println("切换至：自动往复扫动模式");
+    } else if (cmd.length() > 0) {
+      autoSweep = false;
+      moveServoTo(cmd.toInt());
+      Serial.print("手动定位至角度: ");
+      Serial.print(currentAngle);
+      Serial.println("°");
+    }
+  }
+
+  if (autoSweep && millis() - lastStepMs >= 20) {
+    lastStepMs = millis();
+    currentAngle += sweepDir;
+    if (currentAngle >= 180) { currentAngle = 180; sweepDir = -2; }
+    if (currentAngle <= 0)   { currentAngle = 0;   sweepDir = 2;  }
+    myServo.write(currentAngle);
+  }
+}`,
+        altCode: `/*
+ * 实验 E7（方案二）：零外部库，直接用 ESP32 硬件 PWM (LEDC) 控制 9g 舵机
+ * 适配开发板：Wemos Lolin S2 Mini (兼容 Arduino-ESP32 2.x 与 3.x)
+ * 原理：50Hz (20000us) 周期内，500us=0°, 1500us=90°, 2500us=180°
+ */
+
+constexpr int SERVO_PIN = 16;
+constexpr int PWM_FREQ = 50;
+constexpr int PWM_RES_BITS = 14;       // 0 ~ 16383
+constexpr int LEDC_CHANNEL = 0;
+constexpr int PERIOD_US = 20000;
+constexpr int MIN_PULSE_US = 500;
+constexpr int MAX_PULSE_US = 2500;
+
+void writeServoAnglePWM(int angle) {
+  angle = constrain(angle, 0, 180);
+  int pulseUs = map(angle, 0, 180, MIN_PULSE_US, MAX_PULSE_US);
+  uint32_t maxDuty = (1UL << PWM_RES_BITS) - 1;
+  uint32_t duty = (uint32_t)((uint64_t)pulseUs * maxDuty / PERIOD_US);
+
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  ledcWrite(SERVO_PIN, duty);
+#else
+  ledcWrite(LEDC_CHANNEL, duty);
+#endif
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  ledcAttach(SERVO_PIN, PWM_FREQ, PWM_RES_BITS);
+#else
+  ledcSetup(LEDC_CHANNEL, PWM_FREQ, PWM_RES_BITS);
+  ledcAttachPin(SERVO_PIN, LEDC_CHANNEL);
+#endif
+  Serial.println("[E7-PWM] 原生 LEDC 50Hz PWM 舵机驱动启动");
+}
+
+void loop() {
+  const int checkpoints[] = {0, 45, 90, 135, 180, 90};
+  for (int deg : checkpoints) {
+    writeServoAnglePWM(deg);
+    Serial.print("PWM 定位角度 -> ");
+    Serial.print(deg);
+    Serial.println("°");
+    delay(800);
+  }
+}`
+      },
+      {
+        id: 'E8',
+        short: 'WiFi 控舵机',
+        title: 'E8 · 物联网综合实战 —— WiFi 网页滑块实时控制舵机',
+        fileLabel: 'E8_WiFi_WebServo.ino',
+        fileHref: '../课程/arduino嵌入式开发/8个学习任务/E8%20WIFI舵机/E8_WiFi_WebServo/E8_WiFi_WebServo.ino',
+        pins: ['GPIO16', 'GPIO15', 'VBUS', 'GND'],
+        pinDesc: 'SG90 信号接 GPIO 16，电源接 VBUS/GND；每次收到网页控制请求时 GPIO 15 蓝灯闪一下反馈',
+        goal: '将 E6（WiFi HTTP Server）与 E7（9g 舵机控制）无缝合体：在 ESP32-S2 内嵌一个移动端友好的实时操控面板，支持拖动滑块无刷新异步发送 fetch("/servo?angle=xx") 转动舵机，并支持一键启停非阻塞自动扫描。',
+        wiring: [
+          ['SG90 橙色信号线', 'GPIO 16', '50Hz PWM 角度信号'],
+          ['SG90 红色 / 棕色线', 'VBUS (5V) / GND', '舵机动力供电与公共地'],
+          ['通信指示灯', '内置 LED (GPIO 15)', '收到一次网页指令短闪 20ms']
+        ],
+        steps: [
+          '修改 WIFI_SSID 与 WIFI_PASS 并确保已安装 ESP32Servo 库，烧录代码。',
+          '手机接入同一 2.4GHz WiFi，访问串口输出的 http://<IP>/ 打开舵机控制台。',
+          '拖动角度滑块（已做 60ms 节流防刷爆请求）或点击 0°/45°/90°/135°/180° 快捷按钮，体验手机远程机械操控！'
+        ],
+        note: '感悟：E8 是我最喜欢的一个基础实验——结合前端 JS 的防抖 fetch 异步请求和单片机的非阻塞 millis() 扫描循环，拖动手机屏幕滑块时桌上的舵机摆臂几乎跟手同步转动，真正体会到“从代码到实物”的魅力！',
+        code: `/*
+ * 实验 E8：WiFi 网页远程控制舵机 (WiFi HTTP Server + Servo)
+ * 适配开发板：Wemos Lolin S2 Mini (ESP32-S2)
+ * 接线：SG90 橙->GPIO 16 | 红->VBUS(5V) | 棕->GND | 状态灯->GPIO 15
+ */
+
+#include <WiFi.h>
+#include <WebServer.h>
+#include <ESP32Servo.h>
+
+const char* WIFI_SSID = "Your_WiFi_SSID";
+const char* WIFI_PASS = "Your_WiFi_Password";
+
+constexpr int SERVO_PIN = 16;
+constexpr int LED_PIN = 15;
+
+WebServer server(80);
+Servo myServo;
+
+int currentAngle = 90;
+bool sweepEnabled = false;
+int sweepStep = 2;
+unsigned long lastSweepMs = 0;
+
+void applyServoAngle(int angle) {
+  currentAngle = constrain(angle, 0, 180);
+  myServo.write(currentAngle);
+  digitalWrite(LED_PIN, HIGH);
+  delay(20);
+  digitalWrite(LED_PIN, LOW);
+}
+
+const char INDEX_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ESP32-S2 WiFi 舵机控制台</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif;padding:16px}
+    .panel{background:#111c33;border:1px solid #263656;border-radius:18px;padding:28px;max-width:390px;width:100%}
+    h1{margin:0 0 6px;font-size:1.25rem;color:#38bdf8}
+    .dial{font-size:3rem;font-weight:800;text-align:center;margin:10px 0 14px}
+    input[type=range]{width:100%;accent-color:#38bdf8}
+    .presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+    button{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:10px 0;font-weight:700;cursor:pointer}
+    .sweep{width:100%;margin-top:14px;padding:12px;background:#0f766e}
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>WiFi 9g 舵机远程控制台</h1>
+    <div class="dial"><span id="val">90</span>&deg;</div>
+    <input id="slider" type="range" min="0" max="180" value="90">
+    <div class="presets">
+      <button onclick="setDeg(0)">0&deg;</button><button onclick="setDeg(45)">45&deg;</button>
+      <button onclick="setDeg(90)">90&deg;</button><button onclick="setDeg(135)">135&deg;</button>
+      <button onclick="setDeg(180)">180&deg;</button>
+    </div>
+    <button id="sweepBtn" class="sweep" onclick="toggleSweep()">开启自动往复扫描</button>
+    <div id="status" style="margin-top:12px;font-size:.8rem;color:#94a3b8;text-align:center">就绪</div>
+  </div>
+  <script>
+    const slider=document.getElementById('slider'),val=document.getElementById('val'),status=document.getElementById('status'),sweepBtn=document.getElementById('sweepBtn');
+    let timer=null,sweeping=false;
+    function sendAngle(d){fetch('/servo?angle='+d).then(r=>r.text()).then(t=>status.textContent=t);}
+    function setDeg(d){sweeping=false;sweepBtn.textContent='开启自动往复扫描';slider.value=d;val.textContent=d;sendAngle(d);}
+    slider.addEventListener('input',()=>{val.textContent=slider.value;clearTimeout(timer);timer=setTimeout(()=>sendAngle(slider.value),60);});
+    function toggleSweep(){sweeping=!sweeping;sweepBtn.textContent=sweeping?'停止自动往复扫描':'开启自动往复扫描';fetch('/sweep?en='+(sweeping?1:0)).then(r=>r.text()).then(t=>status.textContent=t);}
+  <\/script>
+</body>
+</html>)rawliteral";
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  pinMode(LED_PIN, OUTPUT);
+
+  ESP32PWM::allocateTimer(0);
+  myServo.setPeriodHertz(50);
+  myServo.attach(SERVO_PIN, 500, 2400);
+  myServo.write(currentAngle);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
+  Serial.print("\\n舵机控制台地址: http://");
+  Serial.println(WiFi.localIP());
+
+  server.on("/", []() { server.send_P(200, "text/html; charset=utf-8", INDEX_HTML); });
+  server.on("/servo", []() {
+    sweepEnabled = false;
+    applyServoAngle(server.arg("angle").toInt());
+    server.send(200, "text/plain; charset=utf-8", "已定位至 " + String(currentAngle) + "°");
+  });
+  server.on("/sweep", []() {
+    sweepEnabled = (server.arg("en") == "1");
+    server.send(200, "text/plain; charset=utf-8", sweepEnabled ? "自动往复扫描中..." : "已停止扫描");
+  });
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+  if (sweepEnabled && millis() - lastSweepMs >= 25) {
+    lastSweepMs = millis();
+    currentAngle += sweepStep;
+    if (currentAngle >= 180) { currentAngle = 180; sweepStep = -2; }
+    if (currentAngle <= 0)   { currentAngle = 0;   sweepStep = 2;  }
+    myServo.write(currentAngle);
+  }
+}`
+      }
+    ];
+
+    const tabsEl = document.getElementById('task-tabs');
+    const containerEl = document.getElementById('tasks-container');
+    const toggleAllBtn = document.getElementById('toggle-all-btn');
+    const pinoutBadge = document.getElementById('pinout-task-badge');
+    const pinoutMsg = document.getElementById('pinout-msg');
+
+    let activeTaskId = 'E1';
+    let showAll = false;
+
+    function highlightPins(task) {
+      pinoutBadge.textContent = '当前：' + task.id;
+      pinoutMsg.textContent = '高亮引脚：' + task.pinDesc;
+
+      const allPinIds = ['GPIO2', 'GPIO4', 'GPIO15', 'GPIO16', '3V3', 'GND', 'VBUS'];
+      allPinIds.forEach(p => {
+        const g = document.getElementById('pin-' + p);
+        if (!g) return;
+        const on = task.pins.includes(p);
+        g.querySelectorAll('.pin-dot').forEach(c => c.classList.toggle('active', on));
+        g.querySelectorAll('.pin-lbl').forEach(l => l.classList.toggle('active', on));
+      });
+
+      const ledGlow = document.getElementById('led15-glow');
+      if (ledGlow) ledGlow.setAttribute('opacity', task.pins.includes('GPIO15') ? '1' : '0.25');
+
+      const usbRing = document.getElementById('usb-ring');
+      if (usbRing) usbRing.setAttribute('stroke', task.pins.includes('USB') ? '#2dd4bf' : 'transparent');
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = TASKS.map(t => `
+        <button class="t-tab${t.id === activeTaskId ? ' active' : ''}" type="button" data-tid="${t.id}">
+          <span class="code">${t.id}</span>
+          <span class="name">${t.short}</span>
+        </button>
+      `).join('');
+
+      tabsEl.querySelectorAll('.t-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTaskId = btn.dataset.tid;
+          if (showAll) {
+            showAll = false;
+            toggleAllBtn.classList.remove('active');
+            toggleAllBtn.textContent = '展开全部 8 个任务总览';
+          }
+          updateVisibility();
+        });
+      });
+    }
+
+    function buildTaskPanels() {
+      containerEl.innerHTML = '';
+      TASKS.forEach(t => {
+        const panel = document.createElement('article');
+        panel.className = 'task-panel';
+        panel.dataset.tid = t.id;
+
+        const wireRows = t.wiring.map(r => `<tr><td><strong>${r[0]}</strong></td><td class="mono">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+        const stepsLi = t.steps.map(s => `<li>${s}</li>`).join('');
+        const hasAlt = Boolean(t.altCode);
+
+        panel.innerHTML = `
+          <div class="task-top">
+            <div>
+              <span class="task-id-pill">${t.id} · WEMOS LOLIN S2 MINI</span>
+              <h3>${t.title}</h3>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="task-file-link" href="${t.fileHref}" download>⬇ ${t.fileLabel}</a>
+              ${hasAlt ? `<a class="task-file-link" href="${t.altFileHref}" download>⬇ ${t.altFileLabel}</a>` : ''}
+            </div>
+          </div>
+
+          <div class="task-meta-grid">
+            <div class="info-block">
+              <h4>🎯 实验目标与调试步骤</h4>
+              <p>${t.goal}</p>
+              <ul>${stepsLi}</ul>
+            </div>
+            <div class="info-block wire-block">
+              <h4>🔌 硬件接线对照表（Lolin S2 Mini）</h4>
+              <table class="mini-wire">
+                <thead><tr><th>器件 / 通道</th><th>开发板引脚</th><th>说明</th></tr></thead>
+                <tbody>${wireRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ide-window">
+            <div class="ide-bar">
+              <span class="ide-filename" id="fname-${t.id}">${t.fileLabel}</span>
+              <div class="ide-actions">
+                ${hasAlt ? `
+                  <button class="variant-btn active" type="button" data-var="main" data-for="${t.id}">ESP32Servo 库版</button>
+                  <button class="variant-btn" type="button" data-var="alt" data-for="${t.id}">原生 LEDC PWM 版</button>
+                ` : ''}
+                <button class="copy-btn" type="button" data-copy-target="#code-${t.id}">复制代码</button>
+              </div>
+            </div>
+            <pre class="ide-code" id="code-${t.id}"></pre>
+          </div>
+
+          <div class="task-note">💭 <strong>${t.note}</strong></div>
+        `;
+
+        // 用 textContent 安全注入源码，保证尖括号与引号原样精准展示
+        panel.querySelector('#code-' + t.id).textContent = t.code;
+
+        if (hasAlt) {
+          panel.querySelectorAll('.variant-btn').forEach(vbtn => {
+            vbtn.addEventListener('click', () => {
+              panel.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+              vbtn.classList.add('active');
+              const isAlt = vbtn.dataset.var === 'alt';
+              panel.querySelector('#code-' + t.id).textContent = isAlt ? t.altCode : t.code;
+              panel.querySelector('#fname-' + t.id).textContent = isAlt ? t.altFileLabel : t.fileLabel;
+            });
+          });
+        }
+
+        containerEl.appendChild(panel);
+      });
+    }
+
+    function updateVisibility() {
+      tabsEl.querySelectorAll('.t-tab').forEach(b => {
+        b.classList.toggle('active', !showAll && b.dataset.tid === activeTaskId);
+      });
+      containerEl.querySelectorAll('.task-panel').forEach(p => {
+        p.classList.toggle('hidden', !showAll && p.dataset.tid !== activeTaskId);
+      });
+      const currentTask = TASKS.find(t => t.id === activeTaskId) || TASKS[0];
+      highlightPins(currentTask);
+    }
+
+    toggleAllBtn.addEventListener('click', () => {
+      showAll = !showAll;
+      toggleAllBtn.classList.toggle('active', showAll);
+      toggleAllBtn.textContent = showAll ? '切回单任务标签切换' : '展开全部 8 个任务总览';
+      updateVisibility();
+    });
+
+    renderTabs();
+    buildTaskPanels();
+    updateVisibility();
+  </script>
+</body>
+</html>

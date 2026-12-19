@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子焊接 · 心形 LED 灯板 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;--card:#fffdfa;--ink:#1e2328;--ink-soft:#5b6670;--line:#e2ddd4;
+    --copper:#b4561f;--copper-soft:#f2e3d7;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%), var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:rgba(246,244,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;}
+  .topbar .badge{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:5px;}
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+  .hero{padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);max-width:1120px;margin:0 auto;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:18px;}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{margin:0 0 14px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:-.02em;font-weight:800;}
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:680px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;padding:0;margin:30px 0 0;font-size:14px;}
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:#9aa4ad;}
+  .layout{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;}
+  .toc{position:sticky;top:80px;font-size:13px;padding-top:6px;}
+  .toc-title{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#9aa4ad;margin-bottom:12px;}
+  .toc a{display:block;padding:5px 0 5px 12px;color:var(--ink-soft);text-decoration:none;border-left:2px solid var(--line);transition:.18s;}
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,2.3vw,23px);margin:0 0 18px;letter-spacing:-.01em;}
+  h2 em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.1em;color:var(--copper);border:1px solid var(--copper);border-radius:4px;padding:1px 6px;transform:translateY(-2px);}
+  h3{margin:18px 0 8px;font-size:15.5px;}
+  p{margin:0 0 14px;}
+  .lead{font-size:clamp(15px,1.7vw,16.5px);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink-soft);}
+  .chips li b{color:var(--ink);font-weight:600;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;}
+  th{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf9f6;}
+  td{padding:10px 16px;border-bottom:1px solid #f0ece5;vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{position:absolute;left:3px;top:4px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:1px solid var(--copper);color:var(--copper);font-family:ui-monospace,Consolas,monospace;font-size:11px;display:grid;place-items:center;}
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .steps ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14px;}
+  .steps ul li{margin-bottom:4px;}
+  .figures{display:grid;gap:26px;}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);}
+  figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);}
+  figcaption b{color:var(--ink);font-weight:600;}
+  .summary{background:linear-gradient(135deg,#fffdfa,#f7efe6);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;}
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--copper);}
+  .note{font-size:13px;color:var(--ink-soft);background:#fbf9f6;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin-top:12px;}
+  footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,48px) 50px;max-width:1120px;margin:0 auto;font-size:12.5px;color:#9aa4ad;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}.toc{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 05 / 电子焊接</div>
+  <h1>焊出一颗<span>会亮的心</span></h1>
+  <p class="sub">在蓝色心形 LED 灯板上完成贴片与直插两类元件的焊接：12 颗红色 LED 沿心形轮廓排布，通电后心形灯亮起来。</p>
+  <ul class="meta">
+    <li><span>项目</span>心形 LED 灯板</li>
+    <li><span>工艺</span>贴片 + 直插焊接</li>
+    <li><span>成品</span>12 颗红灯排成心形</li>
+    <li><span>日期</span>2026.11.19</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#goal">焊接成果</a>
+    <a href="#parts">板上器件</a>
+    <a href="#order">焊接顺序</a>
+    <a href="#tips">焊接要点</a>
+    <a href="#figures">成品照片</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <section id="goal">
+      <h2><em>01</em>焊接成果</h2>
+      <p class="lead">本课在同一块 PCB 上练习两类焊接：先焊高度矮的贴片元件（贴片二极管、贴片电阻），再焊直插元件（色环电阻、红色 LED、开关、电容和排针）。全部焊完通电，心形轮廓上的红灯点亮。</p>
+      <ul class="chips">
+        <li><b>贴片</b>二极管 + 电阻阵列</li>
+        <li><b>直插</b>色环电阻 · LED · 开关 · 排针</li>
+        <li><b>检查</b>虚焊、连锡、极性</li>
+      </ul>
+    </section>
+
+    <section id="parts">
+      <h2><em>02</em>板上器件</h2>
+      <table>
+        <thead><tr><th>器件</th><th>数量</th><th>位置与说明</th></tr></thead>
+        <tbody>
+          <tr><td>红色直插 LED</td><td>12</td><td>LED1–LED12，沿心形轮廓一圈排布，是心形灯的发光体</td></tr>
+          <tr><td>色环直插电阻</td><td>12</td><td>板左右两列各 6 颗，与 LED 回路串联限流</td></tr>
+          <tr><td>贴片二极管</td><td>12</td><td>D1–D12，分立在 LED 内侧一列与中心阵列周围</td></tr>
+          <tr><td>中心贴片电阻阵列</td><td>8</td><td>R13–R20，位于板子中心区域的小型贴片器件阵列</td></tr>
+          <tr><td>拨动开关 SW1</td><td>1</td><td>板下方一侧，控制整板通电</td></tr>
+          <tr><td>电解电容</td><td>1</td><td>板左下侧，注意正负极性</td></tr>
+          <tr><td>排针座</td><td>2 排</td><td>板下方，用于接主控或外接电源</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="order">
+      <h2><em>03</em>焊接顺序</h2>
+      <p>顺序原则是<strong>先贴后插、先矮后高</strong>：贴片元件矮，先焊不会被高元件挡住烙铁；同一高度的分区完成后，再上直插件。老师在板子上用颜色圈出了三个步骤。</p>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>贴片焊接：红色圈出的两部分</h3>
+          <p>先焊中心贴片电阻阵列，以及左侧一列贴片二极管（D8–D12）。贴片件用镊子定位，先在一个焊盘上锡固定，再补焊另一端。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>手工焊接：橙色部分的 5 个贴片二极管</h3>
+          <p>再焊右侧一列贴片二极管（D2–D6），手法与第一步相同；注意二极管丝印横杠要和板上丝印方向对齐，焊反不导通。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>手工焊接：绿色圈出的直插元器件</h3>
+          <p>最后焊左右两列色环电阻、心形一圈的红色 LED，以及开关、电解电容和排针座。直插件贴板插到底，焊完剪去多余引脚。</p>
+        </li>
+      </ol>
+      <div class="figures">
+        <figure>
+          <img src="assets/soldering-plan.jpg" alt="焊接顺序标注图：红、橙、绿三圈分区">
+          <figcaption><b>图 1 · 焊接顺序标注</b>　红色：中心贴片电阻 + 左侧贴片二极管；橙色：右侧 5 个贴片二极管；绿色：两列色环电阻、LED 与开关电容排针等直插件。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tips">
+      <h2><em>04</em>焊接要点</h2>
+      <table>
+        <thead><tr><th>环节</th><th>做法与注意事项</th></tr></thead>
+        <tbody>
+          <tr><td>预热上锡</td><td>烙铁头同时预热焊盘和元件引脚，再送锡；锡量适中，焊点呈光亮圆锥状，不要堆成锡球。</td></tr>
+          <tr><td>贴片定位</td><td>先在一个焊盘上薄薄上锡，镊子把元件放到位后压稳、焊牢这一端，确认位置没有偏再焊另一端。</td></tr>
+          <tr><td>极性核对</td><td>二极管横杠对齐板上丝印；LED 长脚为正、短脚为负；电解电容长脚正极对应板上「+」丝印，反接会鼓包。</td></tr>
+          <tr><td>焊后检查</td><td>放大镜或手电照一遍：虚焊（锡未润湿引脚）、连锡（相邻焊盘短路）、冷焊（表面灰暗开裂）都要补焊；直插件剪脚后检查有无锡渣留在板上。</td></tr>
+        </tbody>
+      </table>
+      <p class="note">烙铁工作温度高，用完立即放回支架；烫到先断电冷却，不要用手去掰刚焊好的元件。</p>
+    </section>
+
+    <section id="figures">
+      <h2><em>05</em>成品照片</h2>
+      <div class="figures">
+        <figure>
+          <img src="assets/heart-board.jpg" alt="焊接完成的心形 LED 灯板">
+          <figcaption><b>图 2 · 成品灯板</b>　12 颗红色 LED 沿心形轮廓排布，两侧色环电阻与中心贴片阵列焊装完成，通电后心形灯点亮。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2><em>06</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>同一块板上练了贴片和直插两种手法：贴片靠镊子定位、先固定一端；直插件贴板插到底、焊完剪脚。</li>
+          <li>焊接顺序按「先矮后高」安排，避免高元件挡住烙铁；极性是贴片二极管和 LED 最容易出错的地方。</li>
+          <li>成品通电后心形灯亮起来，说明焊点导通良好、没有明显虚焊或连锡。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ links.forEach(function(a){ a.classList.remove('active'); }); if(map[en.target.id]) map[en.target.id].classList.add('active'); }
+      });
+    }, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

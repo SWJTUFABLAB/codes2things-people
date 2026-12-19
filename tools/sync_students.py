@@ -62,11 +62,21 @@ def ensure_clone(url: str, sid: str, pull: bool):
         force_remove(dest)
     if dest.exists() and (dest / '.git' / 'HEAD').exists():
         if pull:
-            r = run(['git', '-C', str(dest), 'pull', '--ff-only', '--depth', '1'], timeout=180)
-            if r.returncode != 0:
-                # 网络抖动/限流时保留旧缓存，下次再更新
-                err = (r.stderr or r.stdout or '').strip().splitlines()[-1:] or ['pull failed']
-                return dest, f'pull失败(沿用旧缓存): {err[0][:120]}'
+            # 浅克隆的历史边界不构成共同祖先，git pull --ff-only 会报
+            # "Not possible to fast-forward"，改用 fetch --depth 1 + reset --hard
+            br = run(['git', '-C', str(dest), 'rev-parse', '--abbrev-ref', 'HEAD'], timeout=60)
+            branch = (br.stdout or '').strip() or 'HEAD'
+            r = run(['git', '-C', str(dest), 'fetch', '--depth', '1', 'origin', branch], timeout=180)
+            if r.returncode == 0:
+                r2 = run(['git', '-C', str(dest), 'reset', '--hard', 'FETCH_HEAD'], timeout=120)
+                if r2.returncode == 0:
+                    run(['git', '-C', str(dest), 'clean', '-ffd'], timeout=120)
+                    return dest, None
+                out = (r2.stderr or r2.stdout or '').strip()
+            else:
+                out = (r.stderr or r.stdout or '').strip()
+            err = out.splitlines()[-1:] or ['pull failed']
+            return dest, f'pull失败(沿用旧缓存): {err[0][:120]}'
         return dest, None
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)

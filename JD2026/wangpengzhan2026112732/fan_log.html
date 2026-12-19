@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 小风扇项目 HTML Log</title>
+  <style>
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+      line-height: 1.7;
+      background: #f7f7f7;
+      color: #222;
+    }
+    h1 {
+      text-align: center;
+      color: #1f4e79;
+    }
+    h2 {
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #1f4e79;
+      color: #1f4e79;
+    }
+    h3 {
+      margin-top: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #e8f0fe;
+    }
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+    .photo-box {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .photo-box > div {
+      flex: 1 1 380px;
+    }
+    img {
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 4px;
+      background: #fff;
+    }
+    .note {
+      background: #fff3cd;
+      padding: 10px 14px;
+      border-left: 4px solid #ffc107;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ESP32 小风扇项目开发记录</h1>
+
+  <h2>一、项目变更</h2>
+  <p>之前的摇头台灯项目已失败，原因是灯罩打印不出来：薄壁塌陷、内腔支撑难清理、灯孔收缩、卡扣装不上。电路和舵机程序此前可以运行。</p >
+  <p>现在改为自行建模、自行打印五叶小风扇。使用 ESP32-S2 Mini 控制 SG90 舵机摆动，带动扇叶来回摆动；OLED 屏幕根据舵机速度显示开心脸或着急脸。</p >
+
+  <h2>二、物料清单</h2>
+  <table>
+    <tr>
+      <th>名称</th>
+      <th>数量</th>
+      <th>说明</th>
+    </tr>
+    <tr>
+      <td>ESP32-S2 Mini</td>
+      <td>1</td>
+      <td>主控开发板</td>
+    </tr>
+    <tr>
+      <td>SG90 舵机</td>
+      <td>1</td>
+      <td>带动扇叶摆动，不能连续整圈旋转</td>
+    </tr>
+    <tr>
+      <td>0.96 寸 I²C OLED</td>
+      <td>1</td>
+      <td>SSD1306，板上丝印为 VDD、GND、SCK、SDA</td>
+    </tr>
+    <tr>
+      <td>HW-131 电源模块</td>
+      <td>1</td>
+      <td>给舵机提供 5 V 电源</td>
+    </tr>
+    <tr>
+      <td>杜邦线</td>
+      <td>若干</td>
+      <td>用于连接各模块</td>
+    </tr>
+    <tr>
+      <td>3D 打印五叶扇叶</td>
+      <td>1</td>
+      <td>中心孔直径 4.9 mm</td>
+    </tr>
+  </table>
+
+  <h2>三、接线表</h2>
+  <table>
+    <tr>
+      <th>模块</th>
+      <th>模块引脚</th>
+      <th>接到 ESP32 / 电源</th>
+    </tr>
+    <tr>
+      <td>OLED</td>
+      <td>VDD</td>
+      <td>ESP32 的 3V3</td>
+    </tr>
+    <tr>
+      <td>OLED</td>
+      <td>GND</td>
+      <td>ESP32 的任意 GND</td>
+    </tr>
+    <tr>
+      <td>OLED</td>
+      <td>SCK</td>
+      <td>ESP32 GPIO 7</td>
+    </tr>
+    <tr>
+      <td>OLED</td>
+      <td>SDA</td>
+      <td>ESP32 GPIO 6</td>
+    </tr>
+    <tr>
+      <td>SG90</td>
+      <td>黄色 / 橙色（信号）</td>
+      <td>ESP32 GPIO 4</td>
+    </tr>
+    <tr>
+      <td>SG90</td>
+      <td>红色（电源正）</td>
+      <td>HW-131 的 5 V</td>
+    </tr>
+    <tr>
+      <td>SG90</td>
+      <td>棕色 / 黑色（地）</td>
+      <td>HW-131 的 GND</td>
+    </tr>
+    <tr>
+      <td>共地</td>
+      <td>HW-131 GND</td>
+      <td>ESP32 的 GND</td>
+    </tr>
+  </table>
+
+  <p class="note">注意：OLED 的 VDD 接 3V3，不要接 5 V。HW-131 的 GND 必须和 ESP32 的 GND 相连。原来接在 GPIO 6 上的 LED 已经拆掉。</p >
+
+  <h2>四、Fusion 360 建模步骤</h2>
+  <ol>
+    <li>新建零件，单位设置为 mm，在 XY 平面画草图。</li>
+    <li>以原点为圆心画 φ40 mm 轮毂。</li>
+    <li>从轮毂外侧画一片弯曲扇叶，长约 35～40 mm，最宽约 18～22 mm，倾斜约 20°～30°。</li>
+    <li>使用圆形阵列复制成 5 片，均匀分布且不重叠。</li>
+    <li>退出草图，整体拉伸 3 mm。</li>
+    <li>在原点画 φ4.90 mm 圆，使用剪切、贯通，或用“孔”命令做直径 4.90 mm 的通孔。</li>
+    <li>可选：在每片扇叶开约 φ4 mm 减重孔，边缘至少保留 2～3 mm 材料。</li>
+    <li>外边缘和根部倒 R1～R2，中心孔边缘倒 R0.5。</li>
+    <li>测量确认中心孔为 4.90 mm，保存为“扇叶.f3d”，再导出“扇叶.stl”。</li>
+  </ol>
+
+  <h2>五、3D 打印参数</h2>
+  <table>
+    <tr>
+      <th>参数</th>
+      <th>设置</th>
+    </tr>
+    <tr>
+      <td>材料</td>
+      <td>PLA</td>
+    </tr>
+    <tr>
+      <td>层高</td>
+      <td>0.2 mm</td>
+    </tr>
+    <tr>
+      <td>填充</td>
+      <td>20%～30%</td>
+    </tr>
+    <tr>
+      <td>摆放</td>
+      <td>扇叶平面朝下</td>
+    </tr>
+    <tr>
+      <td>支撑</td>
+      <td>只在悬空边缘添加</td>
+    </tr>
+    <tr>
+      <td>中心孔</td>
+      <td>4.9 mm，装 SG90 输出轴偏紧时用 5 mm 钻头轻扩试装</td>
+    </tr>
+  </table>
+
+  <h2>六、Arduino 测试程序</h2>
+  <p>舵机在 30°～150° 之间往返。慢速时显示着急脸 ( &gt;_&lt; ) 和 SLOW；快速时显示开心脸 ( ^_^ ) 和 FAST。每完成一趟往返切换一次速度和表情。</p >
+  <p>需要安装：ESP32Servo、Adafruit SSD1306、Adafruit GFX Library、Adafruit BusIO。</p >
+
+  <pre>
+#include &lt;ESP32Servo.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+// ---------- 引脚定义 ----------
+const int servoPin = 4;
+const int sdaPin = 6;
+const int sclPin = 7;
+
+// OLED 地址：扫到 0x3D 就改成 0x3D
+const int SCREEN_ADDRESS = 0x3C;
+const int SCREEN_WIDTH = 128;
+const int SCREEN_HEIGHT = 64;
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
+Servo myServo;
+
+// 每走 1 度停留的毫秒数
+// 数值越大，转得越慢
+const int fastDelay = 40;
+const int slowDelay = 120;
+
+int currentDelay = fastDelay;
+bool isFast = true;
+
+int angle = 30;
+int direction = 1;  // 1：角度增加；-1：角度减小
+
+void drawHappyFace() {
+  display.clearDisplay();
+
+  // 脸的外圆
+  display.drawCircle(64, 32, 24, SSD1306_WHITE);
+
+  // 开心的眼睛
+  display.drawLine(52, 26, 58, 22, SSD1306_WHITE);
+  display.drawLine(58, 22, 64, 26, SSD1306_WHITE);
+
+  display.drawLine(70, 26, 76, 22, SSD1306_WHITE);
+  display.drawLine(76, 22, 82, 26, SSD1306_WHITE);
+
+  // 开心的嘴
+  display.drawLine(52, 40, 58, 46, SSD1306_WHITE);
+  display.drawLine(58, 46, 64, 48, SSD1306_WHITE);
+  display.drawLine(64, 48, 70, 46, SSD1306_WHITE);
+  display.drawLine(70, 46, 76, 40, SSD1306_WHITE);
+
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(48, 56);
+  display.println("(^_^) FAST");
+
+  display.display();
+}
+
+void drawWorriedFace() {
+  display.clearDisplay();
+
+  // 脸的外圆
+  display.drawCircle(64, 32, 24, SSD1306_WHITE);
+
+  // 着急的眼睛
+  display.drawLine(52, 24, 58, 28, SSD1306_WHITE);
+  display.drawLine(58, 28, 64, 24, SSD1306_WHITE);
+
+  display.drawLine(70, 24, 76, 28, SSD1306_WHITE);
+  display.drawLine(76, 28, 82, 24, SSD1306_WHITE);
+
+  // 着急的嘴
+  display.drawLine(54, 46, 60, 42, SSD1306_WHITE);
+  display.drawLine(60, 42, 66, 44, SSD1306_WHITE);
+  display.drawLine(66, 44, 72, 42, SSD1306_WHITE);
+  display.drawLine(72, 42, 78, 46, SSD1306_WHITE);
+
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(48, 56);
+  display.println("(&gt;_&lt;) SLOW");
+
+  display.display();
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  Wire.begin(sdaPin, sclPin);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    Serial.println("OLED 初始化失败，检查接线和地址");
+    while (true);
+  }
+
+  display.clearDisplay();
+  display.display();
+
+  myServo.attach(servoPin);
+  myServo.write(angle);
+
+  // 一开始是快速、开心脸
+  drawHappyFace();
+
+  Serial.println("开始：快速，开心脸");
+}
+
+void loop() {
+  myServo.write(angle);
+  Serial.print("转到：");
+  Serial.println(angle);
+
+  angle += direction;
+  delay(currentDelay);
+
+  // 到达端点，完成一趟往返
+  if (angle &gt;= 150) {
+    angle = 150;
+    direction = -1;
+
+    // 切换快慢和表情
+    if (isFast) {
+      isFast = false;
+      currentDelay = slowDelay;
+      drawWorriedFace();
+      Serial.println("切换：慢速，着急脸");
+    } else {
+      isFast = true;
+      currentDelay = fastDelay;
+      drawHappyFace();
+      Serial.println("切换：快速，开心脸");
+    }
+  } else if (angle &lt;= 30) {
+    angle = 30;
+    direction = 1;
+
+    if (isFast) {
+      isFast = false;
+      currentDelay = slowDelay;
+      drawWorriedFace();
+      Serial.println("切换：慢速，着急脸");
+    } else {
+      isFast = true;
+      currentDelay = fastDelay;
+      drawHappyFace();
+      Serial.println("切换：快速，开心脸");
+    }
+  }
+}
+  </pre>
+
+  <h2>七、调试记录</h2>
+  <table>
+    <tr>
+      <th>检查项</th>
+      <th>结果</th>
+      <th>处理</th>
+    </tr>
+    <tr>
+      <td>舵机是否平稳摆动</td>
+      <td>已测试完毕</td>
+      <td>抖动则增大 stepDelay，检查供电</td>
+    </tr>
+    <tr>
+      <td>扇叶是否蹭外壳</td>
+      <td>已测试完毕</td>
+      <td>手动转动检查，必要时缩小扇叶</td>
+    </tr>
+    <tr>
+      <td>中心孔是否装得上</td>
+      <td>已测试完毕</td>
+      <td>清理毛刺，必要时轻扩孔</td>
+    </tr>
+    <tr>
+      <td>HW-131 是否发烫</td>
+      <td>已测试完毕</td>
+      <td>发烫立即断电，检查短路和插针</td>
+    </tr>
+    <tr>
+      <td>脱离电脑后的供电</td>
+      <td>接电脑正常，断联后异常</td>
+      <td>改为 ESP32 与舵机分开供电，两边共地；降低速度并检查电源、线材和机械卡滞</td>
+    </tr>
+  </table>
+
+  <p>串口输出示例：转到：90、91、92……</p >
+
+<h2>现场照片</h2>
+<div class="photo-box">
+  <div>
+    <img src="images/fan.jpg" alt="ESP32 风扇实物接线">
+    <p>图 1：ESP32、OLED 与 SG90 风扇接线实物。</p >
+  </div>
+  <div>
+    <img src="images/roommate.jpg" alt="宿舍合照">
+    <p>图 2：宿舍合照。</p >
+  </div>
+</div>
+ 
+  <h2>八、总结</h2>
+  <p>台灯项目因为灯罩打印问题判定失败，电路部分保留。新的风扇项目改为自行打印五叶扇叶，中心孔 φ4.9 mm，由 SG90 在 30°～150° 之间往返摆动。普通 SG90 只能来回摆，不能连续旋转吹风。</p >
+  <p>接电脑 USB 供电时运行正常，脱离电脑后出现异常，初步判断为外部供电带不动舵机启动时的瞬时电流。后续需要继续记录实际打印照片、扇叶试装情况和舵机运行结果，并完成分开供电测试。</p >
+
+  <footer>
+    <p>ESP32 小风扇项目 HTML Log ｜ 台灯项目已失败，原因：灯罩打印不出来</p >
+  </footer>
+
+</body>
+</html>

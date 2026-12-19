@@ -14,6 +14,8 @@
 
 本仓库包含个人 SolidWorks 三维建模、3D 打印实践及嵌入式软硬件创客作品。
 
+- 📖 [课程个人日志 HTMLLog（日志首页）](./log/index.html)
+- 📖 [中期创客项目总览：双轴智能云台 (log/pan_tilt.html)](./log/pan_tilt.html)
 - 📖 [云台项目研发过程日志 (log.html)](./pan_tilt_esp32s2/log.html)
 
 ---

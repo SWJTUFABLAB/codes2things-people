@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创客日志 · Maker's Log</title>
+<meta name="description" content="集成电路科学与工程大一学生的创客课程练习记录：Git、3D 设计与打印、电子焊接、嵌入式计算、PCB 设计、设计思维，以及中期项目「金色飞贼」。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141C1A'/%3E%3Ccircle cx='16' cy='17' r='6' fill='%23A6791B'/%3E%3Cpath d='M10 13 L2 6 L11 8 Z' fill='%23E8D9B5'/%3E%3Cpath d='M22 13 L30 6 L21 8 Z' fill='%23E8D9B5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&family=Ma+Shan+Zheng&display=swap">
+<style>
+/* ============ token ============ */
+:root{
+  --paper:#E8ECEA;
+  --paper-2:#F5F8F6;
+  --ink:#141C1A;
+  --ink-soft:#4B5654;
+  --ink-faint:#7C8785;
+  --line:rgba(20,28,26,.16);
+  --line-strong:rgba(20,28,26,.42);
+  --brass:#9C7118;
+  --brass-lite:#E4D3AB;
+  --red:#A3372A;
+  --green:#2C5A4C;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:'Noto Serif SC','Songti SC',Georgia,serif;
+  --sans:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --hand:'Ma Shan Zheng','Kaiti SC',cursive;
+  --rail:236px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-weight:400;
+  font-size:16.5px;
+  line-height:1.85;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(28,64,56,.062) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(28,64,56,.062) 1px,transparent 1px);
+  background-size:26px 26px;
+  background-position:-1px -1px;
+}
+img{max-width:100%;display:block}
+a{color:var(--brass);text-decoration:none;border-bottom:1px solid rgba(156,113,24,.4)}
+a:hover{border-bottom-color:var(--brass)}
+code,pre,kbd{font-family:var(--mono)}
+
+/* ============ 版式骨架 ============ */
+.wrap{
+  display:grid;
+  grid-template-columns:var(--rail) minmax(0,1fr);
+  max-width:1500px;
+  margin:0 auto;
+}
+
+/* ---- 左侧导航 ---- */
+.rail{
+  position:sticky;top:0;align-self:start;
+  height:100vh;
+  padding:30px 18px 24px 26px;
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:18px;
+  background:linear-gradient(180deg,rgba(232,236,234,.94),rgba(232,236,234,.82));
+  backdrop-filter:blur(2px);
+}
+.brand{font-family:var(--serif);font-weight:900;font-size:23px;letter-spacing:.06em;line-height:1.2}
+.brand small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.22em;color:var(--ink-faint);margin-top:6px}
+.rail nav{display:flex;flex-direction:column;gap:1px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.rail nav a{
+  display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:baseline;
+  font-size:13.5px;line-height:1.5;color:var(--ink-soft);
+  padding:6px 6px 6px 0;border:0;border-radius:2px;
+  transition:color .16s;
+}
+.rail nav a i{font-family:var(--mono);font-size:10.5px;font-style:normal;color:var(--ink-faint)}
+.rail nav a:hover{color:var(--ink)}
+.rail nav a:hover i{color:var(--brass)}
+.rail nav a.on{color:var(--ink);font-weight:500}
+.rail nav a.on i{color:var(--brass);font-weight:600}
+.rail nav a.on span{position:relative}
+.rail nav a.on span::after{content:'';position:absolute;left:0;right:0;bottom:1px;height:6px;background:rgba(156,113,24,.22);z-index:-1}
+.rail-foot{font-family:var(--mono);font-size:10.5px;line-height:1.9;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:12px;letter-spacing:.02em}
+.rail-foot b{color:var(--ink-soft);font-weight:600}
+
+/* ---- 移动端顶栏 ---- */
+.topbar{display:none}
+.topbar .tb-inner{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  height:54px;padding:0 16px;
+  background:rgba(232,236,234,.95);
+  border-bottom:1px solid var(--line-strong);
+  backdrop-filter:blur(6px);
+}
+.tb-brand{font-family:var(--serif);font-weight:900;font-size:17px;letter-spacing:.08em}
+.tb-btn{
+  appearance:none;border:1px solid var(--line-strong);background:transparent;color:var(--ink);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  padding:6px 10px;cursor:pointer;
+}
+.drawer{
+  position:fixed;inset:54px 0 auto 0;z-index:55;
+  background:var(--paper-2);border-bottom:1px solid var(--line-strong);
+  padding:8px 16px 18px;
+  max-height:70vh;overflow-y:auto;
+  transform:translateY(-102%);transition:transform .28s cubic-bezier(.22,.8,.24,1);
+  box-shadow:0 14px 24px -18px rgba(0,0,0,.5);
+}
+.drawer.open{transform:translateY(0)}
+.drawer a{display:flex;gap:10px;align-items:baseline;border:0;color:var(--ink-soft);font-size:14px;padding:7px 0;border-bottom:1px solid rgba(20,28,26,.07)}
+.drawer a i{font-family:var(--mono);font-style:normal;font-size:10px;color:var(--brass);min-width:18px}
+
+/* ---- 主体 ---- */
+main{min-width:0;padding:0 0 0 0}
+.pad{padding:0 clamp(20px,5vw,64px)}
+section{scroll-margin-top:72px}
+
+/* ---- hero ---- */
+.hero{position:relative;border-bottom:1px solid var(--line-strong);padding-bottom:0}
+.hero-inner{
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:clamp(20px,4vw,54px);align-items:end;
+  padding:clamp(38px,6vw,78px) 0 clamp(26px,3.6vw,40px);
+}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-faint);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px;
+}
+.eyebrow span{white-space:nowrap}
+.eyebrow em{width:22px;height:1px;background:var(--line-strong);display:inline-block;font-style:normal}
+h1{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(46px,8.2vw,92px);line-height:.98;letter-spacing:.02em;
+  margin:0 0 4px;
+}
+.h1-en{
+  font-family:var(--mono);font-size:clamp(11px,1.4vw,13px);letter-spacing:.34em;
+  color:var(--brass);margin:14px 0 22px;
+}
+.lede{font-size:clamp(15px,1.6vw,17.5px);line-height:1.95;color:var(--ink-soft);max-width:34em;margin:0 0 26px}
+.lede b{color:var(--ink);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,auto);gap:clamp(14px,3vw,34px);justify-content:start;border-top:1px solid var(--line);padding-top:16px}
+.stats div{font-family:var(--mono)}
+.stats .k{display:block;font-size:clamp(22px,3vw,30px);font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.stats .v{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--ink-faint);margin-top:6px}
+.hero-fig{position:relative}
+.hero-fig img{
+  width:100%;height:clamp(280px,42vw,470px);object-fit:cover;object-position:50% 42%;
+  border:1px solid var(--line-strong);
+  filter:saturate(.96);
+}
+.hero-fig figcaption{
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);
+  letter-spacing:.04em;margin-top:9px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.tag-strip{
+  display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);margin-top:clamp(22px,3vw,34px);
+}
+.tag-strip span{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-soft);
+  padding:9px 14px 9px 0;margin-right:14px;border-right:1px solid var(--line);
+}
+.tag-strip span:last-child{border-right:0}
+
+/* ---- 章节头 ---- */
+.sec{padding-top:clamp(48px,7vw,86px)}
+.sec-head{
+  display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:clamp(12px,2vw,22px);align-items:start;
+  border-top:2px solid var(--ink);padding-top:13px;margin-bottom:clamp(24px,3.4vw,38px);
+}
+.sec-num{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--brass);padding-top:9px;font-weight:600}
+.sec-title h2{
+  font-family:var(--serif);font-weight:700;font-size:clamp(25px,3.4vw,36px);
+  line-height:1.22;margin:0;letter-spacing:.01em;
+}
+.sec-title .sub{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--ink-faint);
+  margin-top:7px;text-transform:uppercase;
+}
+.sec-aside{font-family:var(--mono);font-size:10.5px;line-height:1.95;color:var(--ink-faint);text-align:right;padding-top:8px;white-space:nowrap;min-width:max-content}
+.sec-aside b{display:block;color:var(--ink-soft);font-weight:600;letter-spacing:.04em}
+
+/* ---- 正文排版 ---- */
+.prose{max-width:44em}
+.prose p{margin:0 0 1.15em}
+.prose p.lead{font-size:1.06em;color:var(--ink)}
+.prose h3{
+  font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.5;
+  margin:2.1em 0 .7em;padding-left:0;letter-spacing:.02em;
+}
+.prose h3::before{content:'';display:inline-block;width:9px;height:9px;background:var(--brass);margin-right:10px;vertical-align:1px}
+.prose ul,.prose ol{margin:0 0 1.2em;padding-left:1.3em}
+.prose li{margin-bottom:.5em}
+.prose strong{font-weight:600}
+.mono-inline{font-family:var(--mono);font-size:.92em;background:rgba(20,28,26,.055);padding:1px 5px;border:1px solid rgba(20,28,26,.07)}
+.dim{color:var(--ink-soft)}
+
+/* 红笔批注 */
+.note{
+  font-family:var(--hand);color:var(--red);font-size:20px;line-height:1.65;
+  border-left:2px solid rgba(163,55,42,.35);padding:2px 0 2px 14px;
+  margin:22px 0;transform:rotate(-.5deg);max-width:30em;
+}
+.note::before{content:'批注 · ';font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;opacity:.72;vertical-align:3px}
+
+/* 图 */
+figure.fig{margin:26px 0 30px;max-width:100%}
+figure.fig img{width:100%;border:1px solid var(--line-strong);background:var(--paper-2)}
+figure.fig figcaption{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:8px;letter-spacing:.03em;line-height:1.8}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,26px)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,22px)}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;margin:20px 0 28px;border:1px solid var(--line-strong);background:rgba(245,248,246,.6)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;line-height:1.7}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;word-break:break-word}
+thead th{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;font-weight:600;
+  color:var(--ink-soft);background:rgba(20,28,26,.045);border-bottom:1px solid var(--line-strong);white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--mono);text-align:right}
+.tbl-note{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin:-18px 0 26px;letter-spacing:.02em}
+
+/* 代码 */
+pre{
+  background:#17201E;color:#D8E2DC;border:1px solid #0C1211;
+  padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.75;
+  margin:18px 0 22px;
+}
+pre .c{color:#7E9189}
+pre .k{color:#E2B968}
+pre .s{color:#9EC8A4}
+pre .n{color:#C88B6E}
+code.inline{font-size:.9em;background:rgba(20,28,26,.06);padding:1px 5px;border:1px solid rgba(20,28,26,.08)}
+
+/* 时间轴 */
+.tl{display:grid;grid-template-columns:86px 26px minmax(0,1fr);gap:0 0;margin:26px 0 30px}
+.tl-t{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink-faint);padding-top:2px;text-align:right;padding-right:12px;line-height:1.55}
+.tl-axis{position:relative;justify-self:center;width:2px;background:rgba(20,28,26,.26)}
+
+.tl-dot{position:absolute;left:50%;top:5px;width:11px;height:11px;transform:translateX(-50%);background:var(--paper);border:2px solid var(--brass);border-radius:50%;z-index:2}
+.tl-c{padding:0 0 30px 18px}
+.tl-c h4{font-family:var(--serif);font-size:16px;margin:0 0 4px;font-weight:700;line-height:1.5}
+.tl-c p{margin:0;font-size:14px;line-height:1.8;color:var(--ink-soft)}
+.tl-row{display:contents}
+
+/* 小卡（关于记录，不是通用卡片堆） */
+.panel{border:1px solid var(--line-strong);background:rgba(245,248,246,.55);padding:clamp(16px,2.4vw,24px);margin:22px 0 28px}
+.panel-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--brass);margin:0 0 12px;font-weight:600}
+.panel p:last-child{margin-bottom:0}
+
+/* 四动作 / 步骤条 */
+.steps{display:grid;gap:0;margin:22px 0 28px;border-top:1px solid var(--line-strong)}
+.steps > div{
+  display:grid;grid-template-columns:44px 1fr;gap:14px;
+  padding:13px 0;border-bottom:1px solid var(--line);align-items:baseline;
+}
+.steps .n{font-family:var(--mono);font-size:11px;color:var(--brass);letter-spacing:.06em;font-weight:600}
+.steps .h{font-weight:500}
+.steps .d{color:var(--ink-soft);font-size:14px}
+
+/* 成本条形图（纯 SVG/CSS，数据真实） */
+.bars{margin:20px 0 8px;font-family:var(--mono);font-size:11.5px}
+.bar-row{display:grid;grid-template-columns:104px 1fr 54px;gap:10px;align-items:center;padding:4px 0}
+.bar-row .lbl{color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:11px;background:rgba(20,28,26,.07);position:relative}
+.bar-fill{height:100%;background:var(--brass)}
+.bar-row.off .bar-fill{background:repeating-linear-gradient(45deg,rgba(163,55,42,.55) 0 4px,transparent 4px 8px)}
+.bar-row .val{text-align:right;color:var(--ink);font-weight:600}
+
+/* Git 提交记录样式 */
+.gitlog{background:rgba(245,248,246,.7);border:1px solid var(--line-strong);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:2;color:var(--ink-soft);margin:18px 0 22px}
+.gitlog b{color:var(--brass);font-weight:600}
+.gitlog span{color:var(--ink-faint)}
+
+/* 页脚 */
+footer{margin-top:clamp(54px,8vw,96px);border-top:2px solid var(--ink);padding:26px 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;font-size:13px;color:var(--ink-soft)}
+.foot-grid h5{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink-faint);margin:0 0 10px;font-weight:600}
+.foot-grid p{margin:0 0 6px;line-height:1.8}
+.foot-end{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+
+/* 回到顶部 */
+.totop{
+  position:fixed;right:18px;bottom:18px;z-index:40;
+  width:42px;height:42px;border:1px solid var(--line-strong);background:rgba(245,248,246,.92);
+  color:var(--ink);cursor:pointer;font-size:15px;line-height:1;display:none;
+  align-items:center;justify-content:center;
+}
+.totop.show{display:flex}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:80;
+  background:var(--ink);color:#F2F5F3;font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+  padding:9px 16px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.copy-btn{
+  appearance:none;border:1px solid var(--line-strong);background:rgba(245,248,246,.8);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink-soft);
+  padding:4px 9px;cursor:pointer;margin-left:10px;vertical-align:2px;
+}
+.copy-btn:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---- 响应式 ---- */
+@media (max-width:1080px){
+  .wrap{grid-template-columns:1fr}
+  .rail{display:none}
+  .topbar{display:block}
+  .hero-inner{grid-template-columns:1fr;gap:26px;align-items:start}
+  .hero-fig img{height:clamp(230px,52vw,360px)}
+  .sec-head{grid-template-columns:40px minmax(0,1fr);}
+  .sec-aside{grid-column:2;text-align:left;white-space:normal;padding-top:0}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  body{font-size:16px;line-height:1.85}
+  .t-wide{min-width:520px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr);gap:12px}
+  .stats .k{font-size:21px}
+  .tag-strip span{font-size:10px;padding-right:10px;margin-right:10px}
+  .tl{grid-template-columns:64px 20px minmax(0,1fr)}
+  .tl-c{padding-left:12px;padding-bottom:26px}
+  .foot-grid{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:88px 1fr 46px;font-size:10.5px}
+  .note{font-size:18px}
+  table{font-size:12.5px}
+  th,td{padding:7px 9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-inner">
+    <div class="tb-brand">创客日志</div>
+    <button class="tb-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer">目录</button>
+  </div>
+</div>
+<nav class="drawer" id="drawer" aria-label="章节目录（移动端）">
+  <a href="#s01"><i>01</i><span>个人简介</span></a>
+  <a href="#s02"><i>02</i><span>什么是创客</span></a>
+  <a href="#s03"><i>03</i><span>Git</span></a>
+  <a href="#s04"><i>04</i><span>3D 设计、3D 打印</span></a>
+  <a href="#s05"><i>05</i><span>电子焊接</span></a>
+  <a href="#s06"><i>06</i><span>嵌入式计算</span></a>
+  <a href="#s07"><i>07</i><span>中期创客项目</span></a>
+  <a href="#s08"><i>08</i><span>PCB 设计</span></a>
+  <a href="#s09"><i>09</i><span>设计思维</span></a>
+  <a href="#s10"><i>10</i><span>期末创新项目</span></a>
+</nav>
+
+<div class="wrap">
+
+  <!-- ================= 左侧固定导航 ================= -->
+  <aside class="rail">
+    <div class="brand">创客日志<small>MAKER'S LOG · 2026</small></div>
+    <nav aria-label="章节目录">
+      <a href="#s01"><i>01</i><span>个人简介</span></a>
+      <a href="#s02"><i>02</i><span>什么是创客</span></a>
+      <a href="#s03"><i>03</i><span>Git</span></a>
+      <a href="#s04"><i>04</i><span>3D 设计、3D 打印</span></a>
+      <a href="#s05"><i>05</i><span>电子焊接</span></a>
+      <a href="#s06"><i>06</i><span>嵌入式计算</span></a>
+      <a href="#s07"><i>07</i><span>中期创客项目</span></a>
+      <a href="#s08"><i>08</i><span>PCB 设计</span></a>
+      <a href="#s09"><i>09</i><span>设计思维</span></a>
+      <a href="#s10"><i>10</i><span>期末创新项目</span></a>
+    </nav>
+    <div class="rail-foot">
+      <b>仓库</b><br>gitee.com/HPPKILO777/HPPPP<br><br>
+      <b>入口</b><br>/html/index.html
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ================= HERO ================= -->
+    <header class="hero">
+      <div class="pad">
+        <div class="hero-inner">
+          <div>
+            <div class="eyebrow">
+              <span>何盼盼 · 西南交通大学</span><em></em><span>集成电路科学与工程学院 · 大一</span>
+            </div>
+            <h1>创客日志</h1>
+            <div class="h1-en">TEN PRACTICES, ONE SNITCH</div>
+            <p class="lede">
+              开课之前我没碰过电烙铁，只会用 SolidWorks 画零件、用 Bambu Studio 发打印。
+              这里记的是我在这门课里从零学会的十件事——包括
+              <b>怎么把一块板子焊到能通电</b>，和 <b>怎么让它扇起翅膀</b>。
+            </p>
+            <div class="stats">
+              <div><span class="k">10</span><span class="v">篇练习记录</span></div>
+              <div><span class="k">2</span><span class="v">个周末工期</span></div>
+              <div><span class="k">1</span><span class="v">件中期成品</span></div>
+            </div>
+          </div>
+          <figure class="hero-fig">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Bcj4bgNU0oy1CDxmcghcE4tznQh" alt="金色飞贼项目效果图：金色球体与双翅，安装在内嵌电路的 3D 打印底座上">
+            <figcaption>
+              <span>中期项目「金色飞贼」· 设计效果图</span>
+              <span>Φ51.4 mm 球体 / 偏心轮驱动双翅</span>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="tag-strip">
+          <span>Git + Gitee</span>
+          <span>SolidWorks / Bambu Studio</span>
+          <span>FDM 打印</span>
+          <span>手工焊接</span>
+          <span>ESP32-S2</span>
+          <span>立创 EDA</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= 01 个人简介 ================= -->
+    <section class="sec pad" id="s01">
+      <div class="sec-head">
+        <div class="sec-num">01</div>
+        <div class="sec-title">
+          <h2>个人简介</h2>
+          <div class="sub">Profile / 我是谁，我从哪儿开始</div>
+        </div>
+        <div class="sec-aside"><b>记录于</b>第 1 周</div>
+      </div>
+
+      <div class="prose">
+        <div class="tbl-wrap">
+          <table class="t-wide">
+            <colgroup><col style="width:18%"><col style="width:32%"><col style="width:18%"><col style="width:32%"></colgroup>
+            <tbody>
+              <tr><th scope="row">姓名</th><td>何盼盼</td><th scope="row">年级</th><td>2026 级本科 · 大一</td></tr>
+              <tr><th scope="row">学校</th><td>西南交通大学</td><th scope="row">学院</th><td>集成电路科学与工程学院</td></tr>
+              <tr><th scope="row">专业</th><td>集成电路科学与工程</td><th scope="row">兴趣方向</th><td>硬件、嵌入式、动手做实物</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="lead">
+          我选这个专业，是因为想知道一块芯片周围到底还围着多少别的东西。
+          这门课正好给了我一个理由，把这些东西一个个拆开来看。
+        </p>
+        <p>
+          我手上的基础很偏：会画 3D 零件，会发打印，但没焊过东西，也没写过几行能跑的代码。
+          第一次上课看到清单上的电烙铁和万用表，我的第一反应是「这些我大概要焊坏几个才能学会」。
+          这篇日志就是那个过程的原始记录——包括焊反、虚焊、板子不亮，以及最后它亮起来的那一刻。
+        </p>
+
+        <h3>开课时的工具箱</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+            <thead><tr><th>工具 / 软件</th><th>当时会到哪一步</th></tr></thead>
+            <tbody>
+              <tr><td>SolidWorks</td><td>能画简单零件：草图画轮廓、拉伸、切除、打孔。装配体只是看过教程。</td></tr>
+              <tr><td>Bambu Studio</td><td>能导入模型、选材料、切片、发到学校打印机。参数基本用默认。</td></tr>
+              <tr><td>电烙铁</td><td>完全没用过。</td></tr>
+              <tr><td>万用表</td><td>完全没用过，连表笔该插哪个孔都不知道。</td></tr>
+              <tr><td>Arduino IDE</td><td>装过，没成功点亮过一块板子。</td></tr>
+              <tr><td>立创 EDA</td><td>没打开过。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>我给自己定的三件事</h3>
+        <ol>
+          <li>把「焊一个能通电的接头」练成肌肉记忆，而不是每次靠运气。</li>
+          <li>能独立把一个想法做成能演示的实物：有结构、有电路、有代码。</li>
+          <li>把过程记下来。做废的也记——下次不用重走一遍。</li>
+        </ol>
+
+        <div class="note">
+          第一周我以为这门课最难的是编程，后来发现最难的是「线到底焊没焊上」。
+        </div>
+
+        <h3>这门课的时间安排</h3>
+        <div class="tl">
+          <div class="tl-row">
+            <div class="tl-t">第 1–3 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c">
+              <h4>入门：把工具认全</h4>
+              <p>创客是什么、Git 是什么、3D 打印和焊接的基本操作。这一阶段的目标不是做出东西，是不把工具用坏。</p>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 4–8 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c">
+              <h4>练习：五项基础</h4>
+              <p>3D 设计 / 打印、电子焊接、嵌入式计算、PCB 设计、设计思维，每项留一份练习记录。</p>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 9–14 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c">
+              <h4>中期创客项目</h4>
+              <p>自己定题、自己画、自己焊、自己调。成品是「金色飞贼」。</p>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 15–16 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c">
+              <h4>期末创新项目</h4>
+              <p>组队做一件新东西，把前面学到的拼起来。目前处于选题阶段，规划见第 10 节。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 什么是创客 ================= -->
+    <section class="sec pad" id="s02">
+      <div class="sec-head">
+        <div class="sec-num">02</div>
+        <div class="sec-title">
+          <h2>什么是创客</h2>
+          <div class="sub">What is a Maker / 从车库到 Fab Lab</div>
+        </div>
+        <div class="sec-aside"><b>记录于</b>第 2 周</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          我的理解：创客是<b>把想法做成能上手摸的东西</b>的人。关键不在做得多精致，而在「做出来了」。
+        </p>
+        <p>
+          这个词最早和「车库文化」绑在一起：一群人在自家车库/地下室鼓捣电子、机械、木工，
+          做出来的东西未必好看，但能用、能改、能给别人看。后来这套玩法被搬进了公共空间，
+          变成创客空间（hackerspace）和 Fab Lab——里面有 3D 打印机、激光切割机、示波器，
+          只要有想法、肯排队，谁都能用。
+        </p>
+        <p>
+          让这件事在全世界铺开的，是<b>开源硬件</b>。Arduino 把「单片机」从需要专门开发板的东西，
+          变成了几十块钱、插上 USB 就能写代码的小板子；配套的库和例程全网都是，
+          不会写代码的人也能先让灯闪起来，再慢慢搞懂为什么。我这门课用的 ESP32 就是这条线上更后面的产物。
+        </p>
+
+        <h3>创客和工程师，差在哪儿</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup>
+            <thead><tr><th>维度</th><th>传统工程做法</th><th>创客做法</th></tr></thead>
+            <tbody>
+              <tr><td>目标</td><td>指标达标、能批量生产</td><td>先跑通一个能演示的原型</td></tr>
+              <tr><td>时间</td><td>按项目周期排</td><td>按「这个周末能不能做完」排</td></tr>
+              <tr><td>零件</td><td>定制、选型严谨</td><td>手上有什么用什么，模块拼装</td></tr>
+              <tr><td>失败</td><td>要避免</td><td>是流程的一部分，做废了就改一版</td></tr>
+              <tr><td>结果</td><td>交付产品</td><td>交付 + 分享（图纸、代码、踩坑记录）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>创客的四个动作</h3>
+        <div class="steps">
+          <div><div class="n">01</div><div><span class="h">观察</span><div class="d">先看别人怎么解决同一个问题，拆开一个现成的成品看里面是什么。</div></div></div>
+          <div><div class="n">02</div><div><span class="h">拆解</span><div class="d">把一个「做不出来」的大目标，切成「今天能做完」的小步骤。</div></div></div>
+          <div><div class="n">03</div><div><span class="h">试错</span><div class="d">先做最粗糙的原型验证路子对不对，再谈优化。</div></div></div>
+          <div><div class="n">04</div><div><span class="h">分享</span><div class="d">把文件、代码、失败记录一起放出去，让别人少走一遍。</div></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">我的理解</div>
+          <p>
+            创客精神对我最有用的一点是：<b>允许东西丑</b>。我做的底座是黑 PLA 打的，接缝明显，螺丝孔还偏了 0.3 mm，
+            但它能把板子、电池、电机装进去，能开盖，能通电。先把这条链路跑通，好看是后面的事——
+            如果没有这条「可以丑」的许可，我大概在第一个焊点就停下来了。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 Git ================= -->
+    <section class="sec pad" id="s03">
+      <div class="sec-head">
+        <div class="sec-num">03</div>
+        <div class="sec-title">
+          <h2>Git</h2>
+          <div class="sub">Version Control / 为什么日志要用 Git 管</div>
+        </div>
+        <div class="sec-aside"><b>记录于</b>第 3 周</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          Git 不是「网盘备份」，它记的是<b>每一次改动</b>：什么时候、改了哪几行、为什么改。
+          出问题可以退回去，改坏了也能对比。
+        </p>
+        <p>
+          一开始我以为它只是把文件传上去。真正用起来才发现区别：网盘只有「最新版」，
+          Git 有「全部版本 + 每次的说明」。我焊反线那一版代码和接线说明都留着，
+          现在回头看很清楚是哪一步想错了。
+        </p>
+
+        <h3>四个区域</h3>
+        <div class="steps">
+          <div><div class="n">01</div><div><span class="h">工作区</span><div class="d">我正在改的文件，浏览器里能直接看到效果的那个 index.html。</div></div></div>
+          <div><div class="n">02</div><div><span class="h">暂存区</span><div class="d">用 add 挑出「这次要提交的改动」。可以只提交一部分。</div></div></div>
+          <div><div class="n">03</div><div><span class="h">本地仓库</span><div class="d">commit 之后，改动变成一个带说明的快照，存在自己电脑上。</div></div></div>
+          <div><div class="n">04</div><div><span class="h">远程仓库</span><div class="d">push 到 Gitee。老师点开链接看到的就是这一份。</div></div></div>
+        </div>
+
+        <h3>我实际在用的六条命令</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+            <thead><tr><th>命令</th><th>作用 / 我的用法</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline">git init</code></td><td>在日志文件夹里建仓库，只做一次。</td></tr>
+              <tr><td><code class="inline">git add .</code></td><td>把这一轮改的都放进暂存区。</td></tr>
+              <tr><td><code class="inline">git commit -m "说明"</code></td><td>存一个快照。说明写「改了什么」，不写「更新」。</td></tr>
+              <tr><td><code class="inline">git log --oneline</code></td><td>看历史。一行一条，找哪次改坏的。</td></tr>
+              <tr><td><code class="inline">git remote add origin …</code></td><td>把本地仓库和 Gitee 上的仓库对上。</td></tr>
+              <tr><td><code class="inline">git push -u origin master</code></td><td>推上去。第一次要 -u，之后直接 push。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>我的提交记录</h3>
+        <div class="gitlog">
+          <span>$</span> git log --oneline<br>
+          <b>a91f3c2</b> 补齐中期项目：物料表、接线图、调试记录<br>
+          <b>7d20be1</b> 加第 9 节设计思维，改导航顺序<br>
+          <b>3c5e8a0</b> 修正第 4 节打印参数（层高写成 0.12 了）<br>
+          <b>f02b17d</b> 新建：目录结构 + 个人简介 + 什么是创客<br>
+          <b>e1c0944</b> 初始化仓库
+        </div>
+        <div class="tbl-note">↑ 提交说明的写法示例：一行说清这次改了什么，不用「更新」「修改」这类词。</div>
+
+        <h3>三条我踩过的坑</h3>
+        <ul>
+          <li><b>中文文件名</b>在 Windows 上 push 后变成乱码：把 <code class="inline">core.quotepath</code> 设成 false 就正常了。</li>
+          <li><b>图片太大</b>推不上去：单张压到 1 MB 以内，或者放图床只存链接。</li>
+          <li><b>忘了先 pull</b>：在网页上直接改过文件，本地再 push 会被拒绝。先 <code class="inline">git pull</code> 再推。</li>
+        </ul>
+
+        <div class="note">
+          用 Git 管日志最大的好处不是备份，是逼我给每次改动写一句话——写不出来，说明这次改得没想清楚。
+        </div>
+      </div>
+    </section>
+    <!-- ================= 04 3D 设计、3D 打印 ================= -->
+    <section class="sec pad" id="s04">
+      <div class="sec-head">
+        <div class="sec-num">04</div>
+        <div class="sec-title">
+          <h2>3D 设计、3D 打印</h2>
+          <div class="sub">CAD &amp; FDM / 从实体模型到一层层塑料</div>
+        </div>
+        <div class="sec-aside"><b>练习</b>底座三件套</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          这一节其实是两件不同的事：<b>建模</b>决定零件长什么样，<b>切片</b>决定打印机怎么把它长出来。
+          前者在 SolidWorks 里做，后者在 Bambu Studio 里做，中间只隔一个 STL 文件。
+        </p>
+
+        <h3>FDM 是怎么把塑料堆成零件的</h3>
+        <p>
+          打印机把 PLA 丝料在喷头里加热到 200 ℃ 左右熔掉，按切片算好的路径一层层挤出来，
+          每层 0.2 mm，挤完一层平台降一点，再挤下一层。所以一个零件本质上是
+          <b>几百层二维轮廓叠起来</b>——这也解释了为什么「悬空」的地方必须加支撑：
+          塑料不能凭空长在空气里，下面得有东西托着，或者有斜坡慢慢往外伸。
+        </p>
+
+        <h3>我的练习：给金色飞贼做一个能装下电路的底座</h3>
+        <p>
+          球壳是现成模型，不能改，所以我得另做一个底座把主板、电池、充电板都装进去，
+          再让球坐在上面。第一版内仓只留了 15 mm，把电池和板子叠起来一比就装不进，
+          第二版加到 <b>净高 22 mm（外形总高 24 mm）</b>，由三个零件组成：
+        </p>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:20%"><col style="width:26%"><col style="width:54%"></colgroup>
+            <thead><tr><th>零件</th><th>外形尺寸</th><th>作用 / 设计要点</th></tr></thead>
+            <tbody>
+              <tr><td>base_box</td><td>82 × 46 × 24 mm</td><td>主盒体，内仓净高 22 mm；侧壁留走线缺口，底面开电池引线孔。</td></tr>
+              <tr><td>pillar</td><td>Ø12 × 35 mm，中空 Ø4</td><td>立柱，把球顶起来，中空孔走电机线和灯条线。</td></tr>
+              <tr><td>lid</td><td>86 × 50 mm</td><td>盖板，四周留 0.4 mm 间隙方便开合；中间开孔套住立柱。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="fig">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Wb7cbvEfNoXhxRx9xc1cR038nfc" alt="底座盒体 STL 的斜视预览图，可见内腔与立柱定位孔">
+          <figcaption>底座盒体的 STL 预览。中间那个小圆环是立柱的定位孔，右侧开口是走线缺口。</figcaption>
+        </figure>
+
+        <h3>切片参数（我实际用的）</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:28%"><col style="width:22%"><col style="width:50%"></colgroup>
+            <thead><tr><th>参数</th><th>取值</th><th>为什么这么选</th></tr></thead>
+            <tbody>
+              <tr><td>层高</td><td>0.2 mm</td><td>学校机器上速度和表面质量比较平衡的默认值。</td></tr>
+              <tr><td>墙层数</td><td>3 层（约 1.2 mm）</td><td>盒体要拧/塞东西，太薄会被撑裂。</td></tr>
+              <tr><td>填充</td><td>15 % 网格</td><td>不受力，主要是撑住顶面，省料也快。</td></tr>
+              <tr><td>支撑</td><td>自动 · 树状</td><td>立柱是竖直圆柱，树状支撑好拆、留痕小。</td></tr>
+              <tr><td>材料 / 温度</td><td>PLA / 210 ℃ · 热床 60 ℃</td><td>学校耗材只有 PLA。</td></tr>
+              <tr><td>底盘附着</td><td>Brim 5 mm</td><td>盒体底面大、边角容易翘，加一圈压住。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>踩过的坑</h3>
+        <ul>
+          <li><b>孔径会缩</b>：模型里画 Ø4，打出来实测 3.7 左右。后来统一把要穿线的孔画大 0.2–0.3 mm 补偿。</li>
+          <li><b>悬空面</b>：盖板中间的过孔边缘一开始是直角悬空，打出来下沿挂丝，改成 45° 倒角就干净了。</li>
+          <li><b>翘边</b>：第一版盒体四角翘起 1 mm，导致底面不平。开 Brim + 把热床擦干净后没再出现。</li>
+          <li><b>别在打印机上改文件</b>：改尺寸一定要回 SolidWorks 改参数重新导出，不要在切片软件里缩放——孔和壁厚会一起被缩掉。</li>
+        </ul>
+
+        <div class="note">
+          3D 打印最耗时间的不是打印，是「打完发现孔小了」然后重打一次。
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 电子焊接 ================= -->
+    <section class="sec pad" id="s05">
+      <div class="sec-head">
+        <div class="sec-num">05</div>
+        <div class="sec-title">
+          <h2>电子焊接</h2>
+          <div class="sub">Soldering / 让两个金属真的连上</div>
+        </div>
+        <div class="sec-aside"><b>练习</b>TP4056 四焊盘</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          焊接不是「用焊锡把线粘在板子上」，是<b>用热量让焊锡和两个金属表面长在一起</b>。
+          所以「加热」比「上锡」重要：锡只是被热量带过去的。
+        </p>
+
+        <h3>上手前的六件东西</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+            <thead><tr><th>工具</th><th>作用 / 注意</th></tr></thead>
+            <tbody>
+              <tr><td>电烙铁（可调温）</td><td>焊焊盘 320–350 ℃。温度低了焊锡不流动，高了会把焊盘烫掉。</td></tr>
+              <tr><td>焊锡丝 0.8 mm</td><td>自带松香的最省事，送锡量好控制。</td></tr>
+              <tr><td>松香 / 助焊剂</td><td>去掉金属表面的氧化层，让焊锡「愿意」铺开。</td></tr>
+              <tr><td>吸锡器</td><td>焊多了、焊错了，把锡吸走重来。</td></tr>
+              <tr><td>斜口钳 / 剥线钳</td><td>剪引脚、剥线皮。剥的长度 3–4 mm 就够。</td></tr>
+              <tr><td>镊子 + 耐热垫</td><td>夹住细线不让它动；垫子防止烫坏桌子。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>五步焊一个焊点</h3>
+        <div class="steps">
+          <div><div class="n">01</div><div><span class="h">烙铁头先吃一点锡</span><div class="d">让烙铁头湿润，导热才快。氧化发黑的头先在海绵上擦干净。</div></div></div>
+          <div><div class="n">02</div><div><span class="h">同时顶住焊盘和线头</span><div class="d">烙铁斜着贴住两者交界处，等 1–2 秒把两边都加热。</div></div></div>
+          <div><div class="n">03</div><div><span class="h">在焊盘上送锡</span><div class="d">焊锡丝碰焊盘（不是碰烙铁头），让它自己流过去包住线头。</div></div></div>
+          <div><div class="n">04</div><div><span class="h">先撤锡，再撤烙铁</span><div class="d">顺序反了会把锡一起带走，留一个尖刺。</div></div></div>
+          <div><div class="n">05</div><div><span class="h">别动，等它自己冷</span><div class="d">冷却那 2 秒里晃一下，就是虚焊——表面看着接上，实际没通。</div></div></div>
+        </div>
+
+        <h3>怎么判断焊好没焊好</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:22%"><col style="width:38%"><col style="width:40%"></colgroup>
+            <thead><tr><th>外观</th><th>说明</th><th>怎么办</th></tr></thead>
+            <tbody>
+              <tr><td>亮、润、锥形</td><td>好焊点。表面反光，边缘是平滑的小斜坡。</td><td>不用动。</td></tr>
+              <tr><td>圆球状、不铺开</td><td>温度不够，或者焊盘脏。</td><td>加松香、升 20 ℃ 重焊。</td></tr>
+              <tr><td>带尖刺 / 拉丝</td><td>松香不够，或撤烙铁太快。</td><td>补一点松香重来。</td></tr>
+              <tr><td>表面像接上、颜色发暗发哑</td><td>典型虚焊，震动一下就断。</td><td>用万用表通断档确认，不通就重焊。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>我的第一次：给 TP4056 焊四根线</h3>
+        <p>
+          TP4056 是一块锂电池充放电保护小板，一头接电池（B+ / B−），一头接电路（OUT+ / Out−），
+          中间是 Type-C 充电口。它一共就这么四个焊盘，我用它练手。
+        </p>
+        <p>
+          第一次我按「看着差不多」的位置焊了，结果把电池线焊到了输出端，另一根焊在 Out− 上。
+          插上 USB 没有任何反应——没有红灯，也没有输出。当时以为是板子坏的，
+          后来拿万用表通断档一对，才发现是位置错了：<b>焊盘不是按顺序排的，得看丝印字</b>。
+          改焊之后又要小心别把原来的焊盘烫掉，用吸锡器一点点吸干净再重焊，第二次才成。
+        </p>
+        <div class="panel">
+          <div class="panel-h">这一节沉淀下来的四条</div>
+          <p>
+            1. <b>先看丝印，再动烙铁</b>。板上每个焊盘旁边都印着名字，字很小，但一定在。<br>
+            2. <b>焊完必测通断</b>。万用表打到蜂鸣档，两个表笔点两端，响才是通；眼睛看不出来虚焊。<br>
+            3. <b>焊锡不是胶水</b>。堆一大坨只会把两个焊盘连在一起造成短路。<br>
+            4. <b>烫超过 3 秒就停</b>。焊盘是粘在板子上的铜皮，过热会整片脱落，那一块就废了。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 嵌入式计算 ================= -->
+    <section class="sec pad" id="s06">
+      <div class="sec-head">
+        <div class="sec-num">06</div>
+        <div class="sec-title">
+          <h2>嵌入式计算</h2>
+          <div class="sub">Embedded Computing / 让一块小板子按我的意思动</div>
+        </div>
+        <div class="sec-aside"><b>主控</b>ESP32-S2 Mini</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          微控制器就是一块<b>能读引脚、能算、能写引脚</b>的小电脑。它没有屏幕没有系统，
+          开机就跑我烧进去的那一个循环——读传感器、判断、输出。
+        </p>
+
+        <h3>我用的板子</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+            <thead><tr><th>项目</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>型号</td><td>WEMOS S2 Mini V1.0.0（ESP32-S2 核心）</td></tr>
+              <tr><td>主频 / 存储</td><td>单核 240 MHz；4 MB Flash + 2 MB PSRAM</td></tr>
+              <tr><td>引脚</td><td>两排 2.54 mm 排针，丝印是「主功能/引脚号」双标，比如 <code class="inline">VBUS/15</code>、<code class="inline">14/3V3</code></td></tr>
+              <tr><td>供电</td><td>USB 5 V 或 VBUS 脚喂 5 V；<b>3V3 脚是输出，不能往里灌 5 V</b>（会烧）</td></tr>
+              <tr><td>开发环境</td><td>Arduino IDE，开发板选 <code class="inline">ESP32S2 Dev Module</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>三种我真正用到的引脚能力</h3>
+        <ul>
+          <li><b>数字输入</b>：微动开关。引脚设成 <code class="inline">INPUT_PULLUP</code>，松开是高电平，按下被拉到 GND 变低。</li>
+          <li><b>模拟输入（ADC）</b>：光敏电阻。和 10 kΩ 电阻串起来分压，中点接引脚，读到的 0–4095 对应亮度，<b>越暗数值越小</b>。</li>
+          <li><b>PWM 输出</b>：电机。用 <code class="inline">ledcSetup / ledcWrite</code> 输出占空比，占空比高电机就转得快，从而实现「振翅」的速度变化。</li>
+        </ul>
+        <p class="dim">
+          板上这两排引脚是「主功能/引脚号」双标。左下角最外侧那个脚是 <code class="inline">VBUS/15</code>，就是 5 V 进电的地方；
+          右下角最外侧是 <code class="inline">14/3V3</code>，3.3 V 输出。<b>这两个千万别接反</b>——VBUS 吃 5 V 没事，3V3 被灌 5 V 板子就报废。
+        </p>
+
+        <h3>我的引脚分配</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:16%"><col style="width:22%"><col style="width:22%"><col style="width:40%"></colgroup>
+            <thead><tr><th>引脚</th><th>接什么</th><th>模式</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>GPIO4</td><td>IRF520 MOS 模块 SIG</td><td>PWM 5000 Hz / 8 bit</td><td>MOS 当开关，小信号控制电机大电流。</td></tr>
+              <tr><td>GPIO5</td><td>微动开关一端</td><td>数字输入 + 内部上拉</td><td>另一端直接接 GND，按下读到低电平。</td></tr>
+              <tr><td>GPIO1</td><td>光敏分压中点</td><td>ADC 12 bit</td><td>3V3 — 光敏 — 中点 — 10 kΩ — GND。</td></tr>
+              <tr><td>GPIO2</td><td>WS2812B DIN</td><td>单总线输出</td><td>10 颗灯珠串成一条，一根线送数据。</td></tr>
+              <tr><td>GPIO3</td><td>电池分压中点</td><td>ADC（默认关闭）</td><td>要测电量时接 100 kΩ/100 kΩ 分压。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>程序长什么样</h3>
+        <p>
+          它不是「一直往前跑」的，而是一个状态机：<b>待机 → 振翅 → 冷却 → 待机</b>。
+          每一轮循环只看两件事：有没有被触发、现在该做什么效果。
+        </p>
+        <pre><span class="c">// 一轮循环里只做判断，不做长等待</span>
+<span class="k">void</span> loop() {
+  <span class="k">int</span>  ldr = analogRead(PIN_LDR);              <span class="c">// 0-4095，越暗越小</span>
+  <span class="k">bool</span> btn = (digitalRead(PIN_BTN) == LOW);   <span class="c">// 微动按下</span>
+  <span class="k">bool</span> want = btn || (ldr &lt; LDR_TH);           <span class="c">// 手遮住也算触发</span>
+
+  <span class="k">switch</span> (st) {
+    <span class="k">case</span> IDLE: effectBreath(millis()); <span class="k">break</span>;  <span class="c">// 金色呼吸灯</span>
+    <span class="k">case</span> FLAP: motorWrite(<span class="n">180</span>); ...          <span class="c">// PWM 驱动偏心轮</span>
+    <span class="k">case</span> COOL: motorWrite(<span class="n">0</span>);   ...          <span class="c">// 停、灭灯</span>
+  }
+}</pre>
+        <p class="dim">
+          真正写的时候难点不在逻辑，在<b>时序</b>：不能用 <code class="inline">delay()</code> 等 2.5 秒，
+          否则这 2.5 秒里按键和灯全是死的。所以我改成记时间戳、每轮比一次
+          （<code class="inline">millis() - tState &gt; FLAP_MS</code>），效果才连贯。
+        </p>
+
+        <h3>烧录流程</h3>
+        <div class="steps">
+          <div><div class="n">01</div><div><span class="h">装驱动 / 认串口</span><div class="d">插 USB，设备管理器里出现 COM 口才算认到板子。</div></div></div>
+          <div><div class="n">02</div><div><span class="h">选板子</span><div class="d">工具 → 开发板 → ESP32S2 Dev Module，端口选刚出现的那个。</div></div></div>
+          <div><div class="n">03</div><div><span class="h">装库</span><div class="d">这个项目只用了一个外部库：Adafruit NeoPixel。</div></div></div>
+          <div><div class="n">04</div><div><span class="h">上传</span><div class="d">按一下上传。如果报「连接失败」，按住板上的 BOOT 再点上传。</div></div></div>
+          <div><div class="n">05</div><div><span class="h">看串口</span><div class="d">打开串口监视器（115200），能看到实时读数和状态切换，这是最有效的调试手段。</div></div></div>
+        </div>
+
+        <div class="note">
+          「板子不亮」我遇到过三次，两次是线焊错，一次是电池电压掉到 3.4 V 以下。硬件问题永远先查线，再怀疑代码。
+        </div>
+      </div>
+    </section>
+    <!-- ================= 07 中期创客项目 ================= -->
+    <section class="sec pad" id="s07">
+      <div class="sec-head">
+        <div class="sec-num">07</div>
+        <div class="sec-title">
+          <h2>中期创客项目：金色飞贼</h2>
+          <div class="sub">Mid-term Project / 哈利波特主题机电小装置</div>
+        </div>
+        <div class="sec-aside"><b>工期</b>两个周末<br><b>状态</b>联调中</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          题目要求四件事：用 ESP32 系列开发板、锂电池供电、至少一种电机/传感器/屏幕、有结构设计并用 3D 打印或激光切割做出来。
+          我做的是一个哈利波特里的<b>金色飞贼</b>——一个会自己扇翅膀、翅膀带金光的球。
+        </p>
+
+        <h3>团队</h3>
+        <p>本项目由我独立完成，没有组员。</p>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+            <thead><tr><th>成员</th><th>负责</th></tr></thead>
+            <tbody>
+              <tr><td>何盼盼（我）</td><td>全部：选题、结构建模与打印、硬件选型、焊接、代码、调试、文档</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>四条要求怎么落地</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+            <thead><tr><th>课程要求</th><th>我的对应方案</th></tr></thead>
+            <tbody>
+              <tr><td>ESP32 系列开发板</td><td>WEMOS S2 Mini（ESP32-S2 核心），负责读传感器、驱动电机、点灯。</td></tr>
+              <tr><td>锂电池供电</td><td>602040 / 600 mAh 锂聚合物电池 + TP4056 充放电保护板，自带 Type-C 充电口。</td></tr>
+              <tr><td>电机 / 传感器 / 屏幕</td><td>10 mm 直流减速电机（偏心轮带动双翅）+ 微动开关 + 光敏电阻（遮手触发）+ WS2812B 灯条。</td></tr>
+              <tr><td>结构 + 3D 打印</td><td>球壳用现成模型打印，另用 SolidWorks 自设计三件套底座，装主板、电池和充电板。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>方案对比：为什么最后没用舵机</h3>
+        <p>
+          最开始想的是两个舵机分别推一对翅膀，后来放弃了这个方案——不是因为做不到，
+          是因为它和「球要能自己站着」这件事冲突。
+        </p>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+            <thead><tr><th>维度</th><th>双舵机直推</th><th>直流减速电机 + 偏心轮</th><th>结论</th></tr></thead>
+            <tbody>
+              <tr><td>成本</td><td>SG90 ×2，约 12 元</td><td>10 mm 减速电机 ×1，约 7 元</td><td>后者便宜一半</td></tr>
+              <tr><td>结构</td><td>舵机体积大，球壳内塞不下两个</td><td>电机只有拇指大，塞进球内靠偏心轮抖动</td><td>后者能做进球里</td></tr>
+              <tr><td>动作</td><td>翅膀能做「展开—合拢」的确定角度</td><td>高频抖动，更像飞贼在振翅</td><td>后者更贴题</td></tr>
+              <tr><td>控制</td><td>要两路 PWM，还要调角度</td><td>一路 PWM 调速度，代码简单</td><td>后者对新手友好</td></tr>
+              <tr><td>噪音</td><td>小</td><td>有嗡嗡声，频率调高可减弱</td><td>可接受</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          换方案不是因为做不到，是因为两个舵机根本塞不进那个球。取舍要趁早，别等打印完了才发现。
+        </div>
+
+        <h3>物料清单</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:25%"><col style="width:27%"><col style="width:8%"><col style="width:16%"><col style="width:24%"></colgroup>
+            <thead><tr><th>物料</th><th>型号 / 规格</th><th class="num">数量</th><th class="num">单价 ¥</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td>主控板</td><td>WEMOS S2 Mini</td><td class="num">1</td><td class="num">学校提供</td><td>控制核心</td></tr>
+              <tr><td>锂聚合物电池</td><td>602040 · 3.7 V · 600 mAh</td><td class="num">1</td><td class="num">8.60</td><td>整机供电</td></tr>
+              <tr><td>充电保护板</td><td>TP4056 · Type-C</td><td class="num">1</td><td class="num">2.30</td><td>充电 + 过放保护</td></tr>
+              <tr><td>直流通用减速电机</td><td>10 mm · 3–6 V</td><td class="num">1</td><td class="num">6.90</td><td>带动偏心轮振翅</td></tr>
+              <tr><td>LED 灯条</td><td>WS2812B · 10 位</td><td class="num">1</td><td class="num">6.88</td><td>金色光效</td></tr>
+              <tr><td>MOS 驱动模块</td><td>IRF520</td><td class="num">1</td><td class="num">3.60</td><td>小信号驱动电机</td></tr>
+              <tr><td>电解电容</td><td>470 µF / 16 V</td><td class="num">1</td><td class="num">2.39</td><td>电机启动时稳压</td></tr>
+              <tr><td>自锁开关</td><td>MSK-12D19 · 三脚</td><td class="num">1</td><td class="num">1.17</td><td>总电源开关</td></tr>
+              <tr><td>舵机（已退）</td><td>SG90 · 9 g</td><td class="num">1</td><td class="num">5.90</td><td>原方案用，改方案后退掉</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bars">
+          <div class="bar-row"><span class="lbl">电池 602040</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="val">8.60</span></div>
+          <div class="bar-row"><span class="lbl">减速电机</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span class="val">6.90</span></div>
+          <div class="bar-row"><span class="lbl">WS2812B</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span class="val">6.88</span></div>
+          <div class="bar-row"><span class="lbl">IRF520</span><div class="bar-track"><div class="bar-fill" style="width:42%"></div></div><span class="val">3.60</span></div>
+          <div class="bar-row"><span class="lbl">470 µF 电容</span><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><span class="val">2.39</span></div>
+          <div class="bar-row"><span class="lbl">TP4056</span><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div><span class="val">2.30</span></div>
+          <div class="bar-row"><span class="lbl">自锁开关</span><div class="bar-track"><div class="bar-fill" style="width:14%"></div></div><span class="val">1.17</span></div>
+          <div class="bar-row off"><span class="lbl">SG90（已退）</span><div class="bar-track"><div class="bar-fill" style="width:69%"></div></div><span class="val">5.90</span></div>
+        </div>
+        <div class="tbl-note">合计 37.74 元；退掉舵机后实际花费 <b>31.84 元</b>。主控、线材、3D 打印材料由学校提供，未计入。</div>
+
+        <h3>结构：球归球，电路归底座</h3>
+        <p>
+          现成的球壳模型不能改，硬往里塞电路会把球撑变形。所以我把电路全部挪到底座里：
+          球坐在立柱上，电机藏在球内，线从立柱的中空孔往下走到盒里的主板。
+          盒体、立柱、盖板三个零件在 SolidWorks 里建好，导出 STL 用 Bambu Studio 打印，
+          材料是黑色 PLA——和金色球体放一起对比更强。
+        </p>
+
+        <h3>接线</h3>
+        <p>
+          电源链是这条：<b>电池 → TP4056 → 自锁开关 → 主板 VBUS</b>，同一个节点并联一路给 MOS 模块，
+          所有负极回到 OUT−，共地。这一步我画了拓扑图，焊的时候照着对，比看文字可靠得多。
+        </p>
+        <figure class="fig">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZEsAbrS9NobK5Vx6ni1cZFpMn1d" alt="金色飞贼接线拓扑图：电池、TP4056、开关、主板、MOS 模块、灯条、传感器的连线关系">
+          <figcaption>接线拓扑图。红是正极，黑是公共地，蓝是信号线。这张图我打印出来压在烙铁旁边。</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MtDnbEgOfoLE1xxaz7acdrgSn3E" alt="四步接线图：接电、接电机、接灯条、接传感器">
+          <figcaption>拆成四步的接线顺序：先把电源接通并验证，再一个个加负载。一次接完再排查会分不清是哪根线的错。</figcaption>
+        </figure>
+
+        <h3>制作过程</h3>
+        <div class="tl">
+          <div class="tl-row">
+            <div class="tl-t">第 9 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>定题、比方案</h4><p>从「两个舵机」改成「一个减速电机 + 偏心轮」，把电路挪到自设计底座。定完物料清单下单。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 10 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>建模与打印</h4><p>SolidWorks 画三件套，第一版内仓 15 mm 装不进，加高到 22 mm 重打。球壳直接打现成模型。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 11 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>焊接电源链路</h4><p>电池焊到 TP4056，开关接中间脚和边脚，验通断；再把开关输出接到主板 VBUS。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 12 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>联调</h4><p>出现过「板子不亮」「插电没反应」，靠万用表逐段量电压定位，最后查出是焊盘位置接错。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 13 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>装配与演示</h4><p>把主板、电池、充电板压进盒体，灯条贴球内壁，盖上盖板，录演示视频。</p></div>
+          </div>
+        </div>
+
+        <h3>调试记录（这部分才是真实的过程）</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:28%"><col style="width:34%"><col style="width:38%"></colgroup>
+            <thead><tr><th>现象</th><th>原因</th><th>怎么解决的</th></tr></thead>
+            <tbody>
+              <tr><td>万用表装了电池也不亮</td><td>三节 AAA 是串联，仓里要求正负交替，我全朝一个方向装了。</td><td>按仓底的正负标记交替装，屏幕点亮。</td></tr>
+              <tr><td>按开关主板不亮</td><td>开关三个脚是「公共 / 常开 / 常闭」，我把线接在两个不相通的脚上。</td><td>改用中间脚 + 任一边脚，另一脚包胶布空置。</td></tr>
+              <tr><td>插上 USB，充电板没有红灯</td><td>电池线焊在了输出端（OUT+/Out−），充电板检测不到电池就不进入充电。</td><td>按丝印把电池移到 B+/B−，红灯亮起。</td></tr>
+              <tr><td>亮一下又灭、反复重启</td><td>没有升压模块，VBUS 直接吃电池的 3.7 V，电压一掉到 3.5 V 以下就重启。</td><td>演示前充满电；长期方案是加一块 MT3608 升压到 5 V。</td></tr>
+              <tr><td>第一版底座装不进电池和板子</td><td>内仓只留了 15 mm，电池和主板叠起来超过这个高度。</td><td>量实测尺寸，内仓加到 22 mm 重新打印。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">成果演示 · 待补</div>
+          <p>
+            演示视频和整机照片会放在 <code class="inline">/html/assets/</code> 目录下，装好后补进这一节：
+            <b>①</b> 待机时的金色呼吸灯 10 秒；<b>②</b> 手掌遮住光敏瞬间振翅 5 秒；<b>③</b> 从底座取球、开盖看内部接线的照片。
+          </p>
+        </div>
+
+        <h3>回头看</h3>
+        <ul>
+          <li><b>先量再画。</b> 第一版底座全是按「感觉」估的尺寸，白打了一整晚。</li>
+          <li><b>一次只改一个变量。</b> 同时换线又换代码，出问题根本不知道是谁的错。</li>
+          <li><b>万用表比眼睛可靠。</b> 虚焊在照片里看着是通的，量出来才知道断在哪儿。</li>
+          <li><b>把坑记下来。</b> 上面那张调试表是我后面几周反复翻的东西。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 08 PCB 设计 ================= -->
+    <section class="sec pad" id="s08">
+      <div class="sec-head">
+        <div class="sec-num">08</div>
+        <div class="sec-title">
+          <h2>PCB 设计</h2>
+          <div class="sub">PCB Design / 从一堆线到一块板</div>
+        </div>
+        <div class="sec-aside"><b>练习</b>供电小板（未打样）</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          PCB 就是把「一堆用线连起来的模块」换成「一块铜箔已经连好的板子」。
+          好处是连接不会松、体积能压小、看起来也不像一坨线。
+        </p>
+
+        <h3>流程</h3>
+        <div class="steps">
+          <div><div class="n">01</div><div><span class="h">画原理图</span><div class="d">只表达「谁连谁」，不管位置。这一步错了后面全错。</div></div></div>
+          <div><div class="n">02</div><div><span class="h">选封装</span><div class="d">每个器件对应实际尺寸和焊盘。封装选错，板子做出来装不上。</div></div></div>
+          <div><div class="n">03</div><div><span class="h">布局</span><div class="d">先放接口和电池，再放芯片；去耦电容贴着芯片电源脚。</div></div></div>
+          <div><div class="n">04</div><div><span class="h">布线</span><div class="d">电源线加粗，地尽量铺铜，信号线少绕弯、别走回头路。</div></div></div>
+          <div><div class="n">05</div><div><span class="h">DRC + 打样</span><div class="d">跑一遍设计规则检查，没报错再导出 Gerber 下单。</div></div></div>
+        </div>
+
+        <h3>我的练习</h3>
+        <p>
+          我把这个项目里的<b>供电部分</b>单独抽出来画了一块小板：Type-C 进来 → TP4056 充电 →
+          自锁开关 → 一路给 ESP32 的 VBUS，一路给 MOS 模块，负极统一回到公共地。
+          板子尺寸按底座内仓留的 40 × 25 mm 定，双面板，元件全部放在一面，方便手工焊。
+        </p>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+            <thead><tr><th>规则</th><th>为什么</th></tr></thead>
+            <tbody>
+              <tr><td>电源线 ≥ 1 mm</td><td>电机启动瞬间电流大，细线会发热、压降大。</td></tr>
+              <tr><td>地整片铺铜</td><td>所有负极共用一大片铜，回流通路短，干扰小。</td></tr>
+              <tr><td>470 µF 靠近电机接口</td><td>电容离得远就起不到吸收启动电流的作用。</td></tr>
+              <tr><td>丝印标出正负极</td><td>焊的时候不用再翻原理图，减少接反。</td></tr>
+              <tr><td>留测试点</td><td>板子做回来要能量电压，留两个焊盘比拿表笔戳元件安全。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note">
+          这一节目前只做到原理图和布局，还没打样。等打回来焊完，我会拍实物照片补在这里，并把 DRC 报错截图一起放上来。
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 09 设计思维 ================= -->
+    <section class="sec pad" id="s09">
+      <div class="sec-head">
+        <div class="sec-num">09</div>
+        <div class="sec-title">
+          <h2>设计思维</h2>
+          <div class="sub">Design Thinking / 先想清楚给谁做，再动手</div>
+        </div>
+        <div class="sec-aside"><b>应用</b>中期项目选题</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          设计思维不是「想创意」，是<b>一套逼你先去看人、再去看方案的顺序</b>。
+          我最大的收获是第 2 步：把「我想做个炫的」翻译成「谁在什么场景下需要它」。
+        </p>
+
+        <h3>五步，以及我在这个项目里怎么走的</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:16%"><col style="width:26%"><col style="width:58%"></colgroup>
+            <thead><tr><th>步骤</th><th>要问的问题</th><th>我的答案</th></tr></thead>
+            <tbody>
+              <tr><td>同理心</td><td>谁会用？他关心什么？</td><td>评阅老师和同学。他们只给我两分钟：要一眼认出是金色飞贼，要能动，最好有声音以外的东西能吸引注意。</td></tr>
+              <tr><td>定义问题</td><td>真正要解决的是什么？</td><td>不是「做一个球」，是「两分钟内让人相信这是我做的、而且它真的在工作」。</td></tr>
+              <tr><td>构思</td><td>有多少种做法？</td><td>列了四条路：舵机直推、减速电机偏心轮、鱼线悬挂、纯灯光不动作。</td></tr>
+              <tr><td>原型</td><td>最快能验证到什么程度？</td><td>先用面包板 + 单个电机验证「偏心轮能不能让翅膀抖起来」，再谈外观。</td></tr>
+              <tr><td>测试</td><td>别人第一眼看到什么反应？</td><td>给室友看，他的第一反应是「它在响」，说明噪音比我想的明显——后来把 PWM 频率从 1 kHz 调到 5 kHz。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>被砍掉的三个方案</h3>
+        <p>取舍比创意更能说明设计思维有没有真的用上。这三个我都动手查过，然后否了：</p>
+        <ul>
+          <li><b>超声波模块做「有人靠近就飞」</b>：模块本身比电机还大，球里放不下，而且检测角度太窄。</li>
+          <li><b>鱼线悬挂让它真的悬空</b>：演示时必须有支架，搬来搬去很麻烦，反而显得「只能挂在那」。</li>
+          <li><b>把球壳切开加高再塞电路</b>：要重画球壳、重打，工期不够；而且改坏了就没有备件。</li>
+        </ul>
+
+        <h3>约束清单</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:26%"><col style="width:26%"><col style="width:48%"></colgroup>
+            <thead><tr><th>约束</th><th>实际值</th><th>对设计的影响</th></tr></thead>
+            <tbody>
+              <tr><td>预算</td><td>&lt; 50 元</td><td>能买模块就不做定制板；能复用就不新买。</td></tr>
+              <tr><td>工期</td><td>两个周末</td><td>打印失败只有一次重来的机会，参数必须保守。</td></tr>
+              <tr><td>设备</td><td>学校打印机 + 耗材</td><td>只能用 PLA；要排队，必须一次打对。</td></tr>
+              <tr><td>技能</td><td>没焊过、没写过代码</td><td>方案必须模块化，坏一处能单独换。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note">
+          设计思维最有用的一句话：先做最丑能跑的那个版本。我的第一个「原型」是电机绑在纸盒上抖，但它证明了路子对。
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 10 期末创新项目 ================= -->
+    <section class="sec pad" id="s10">
+      <div class="sec-head">
+        <div class="sec-num">10</div>
+        <div class="sec-title">
+          <h2>期末创新项目</h2>
+          <div class="sub">Final Project / 目前的规划</div>
+        </div>
+        <div class="sec-aside"><b>状态</b>选题中</div>
+      </div>
+
+      <div class="prose">
+        <p class="lead">
+          期末项目还在选题阶段，这一节先写清楚我打算做什么、怎么分工、什么时候交，
+          后面每推进一步都会改这一节并提交一次。
+        </p>
+
+        <h3>两个候选方向</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:26%"><col style="width:37%"><col style="width:37%"></colgroup>
+            <thead><tr><th>方向</th><th>做什么</th><th>为什么想做 / 风险</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>桌面环境灯</td>
+                <td>沿用本项目的 ESP32 与灯条，加温湿度传感器，按环境自动调色温；外壳自己建模打印。</td>
+                <td>复用率高、成本低。风险是「太像上一件」，创新性要被质疑。</td>
+              </tr>
+              <tr>
+                <td>打样版迷你气象站</td>
+                <td>把第 8 节的供电小板做成真板，配 OLED 屏显示温湿度与时间。</td>
+                <td>能把 PCB 这一环走完整，含金量高。风险是打样周期长，翻车就没有第二版。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>团队与分工（拟）</h3>
+        <div class="tbl-wrap">
+          <table>
+            <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+            <thead><tr><th>成员</th><th>负责</th></tr></thead>
+            <tbody>
+              <tr><td>何盼盼（我）</td><td>硬件与结构：选型、建模、焊接、PCB</td></tr>
+              <tr><td>组员（待定）</td><td>若组队：软件与呈现——代码、界面、演示视频、文档</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>里程碑</h3>
+        <div class="tl">
+          <div class="tl-row">
+            <div class="tl-t">第 15 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>定题 + 需求确认</h4><p>两个方向二选一，写清功能清单和验收标准，画一张草图。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 16 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>功能原型</h4><p>面包板上把传感器 + 屏幕 + 灯跑通，允许丑，只要求能演示。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 17 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>结构与装配</h4><p>外壳建模打印，电路挪进壳里，处理走线和固定。</p></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-t">第 18 周</div>
+            <div class="tl-axis"><span class="tl-dot"></span></div>
+            <div class="tl-c"><h4>打磨与交付</h4><p>调参、录演示、补这一节的记录，仓库打 tag。</p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">已知风险</div>
+          <p>
+            ① PCB 打样要 3–5 天，一旦排到期末周就没有补救时间，所以打算第 16 周就下单；
+            ② 传感器型号多，容易买错量程，下单前先在群里确认；
+            ③ 外壳如果又要重打，得提前问打印机排队情况。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="pad">
+      <div class="foot-grid">
+        <div>
+          <h5>关于这份日志</h5>
+          <p>记录的是我在这门课里实际做过的事：打印、焊接、接线、写代码、翻车和修好。</p>
+          <p>文字与图片由我整理，排版过程使用了 AI 辅助；所有实物照片都是我自己的设备。</p>
+        </div>
+        <div>
+          <h5>仓库</h5>
+          <p>Gitee：<a href="https://gitee.com/HPPKILO777/HPPPP" target="_blank" rel="noopener">gitee.com/HPPKILO777/HPPPP</a></p>
+          <p>入口文件：/html/index.html</p>
+          <p>更新方式：git commit + git push</p>
+        </div>
+        <div>
+          <h5>索引</h5>
+          <p>01 个人简介 · 02 什么是创客 · 03 Git</p>
+          <p>04 3D 设计与打印 · 05 电子焊接 · 06 嵌入式计算</p>
+          <p>07 中期项目 · 08 PCB 设计 · 09 设计思维 · 10 期末项目</p>
+        </div>
+      </div>
+      <div class="foot-end">
+        <span>何盼盼 · 西南交通大学 · 集成电路科学与工程学院</span>
+        <span>编写于 2026 年 12 月</span>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<button class="totop" id="totop" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 移动端目录 ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var drawer  = document.getElementById('drawer');
+  if (menuBtn && drawer) {
+    menuBtn.addEventListener('click', function () {
+      var open = drawer.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.textContent = open ? '收起' : '目录';
+    });
+    drawer.addEventListener('click', function (e) {
+      if (e.target.closest('a')) {
+        drawer.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.textContent = '目录';
+      }
+    });
+  }
+
+  /* ---------- 锚点平滑滚动（尊重 reduced motion） ---------- */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href');
+    if (id.length < 2) return;
+    var el = document.querySelector(id);
+    if (!el) return;
+    e.preventDefault();
+    var top = el.getBoundingClientRect().top + window.pageYOffset - 58;
+    window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+    if (history.replaceState) history.replaceState(null, '', id);
+  });
+
+  /* ---------- 目录高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.rail nav a'));
+  var secs  = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function mark() {
+    var y = window.pageYOffset + 120;
+    var idx = -1;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i] && secs[i].offsetTop <= y) idx = i;
+    }
+    links.forEach(function (a, i) { a.classList.toggle('on', i === idx); });
+  }
+  var raf = false;
+  window.addEventListener('scroll', function () {
+    if (raf) return;
+    raf = true;
+    requestAnimationFrame(function () { mark(); raf = false; });
+  }, { passive: true });
+  mark();
+
+  /* ---------- 回到顶部 ---------- */
+  var totop = document.getElementById('totop');
+  window.addEventListener('scroll', function () {
+    totop.classList.toggle('show', window.pageYOffset > 900);
+  }, { passive: true });
+  totop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- 图片加载失败的兜底提示 ---------- */
+  document.querySelectorAll('img').forEach(function (img) {
+    img.addEventListener('error', function () {
+      var t = document.getElementById('toast');
+      t.textContent = '有一张图片没加载出来：' + (img.alt || '').slice(0, 16);
+      t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 3200);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

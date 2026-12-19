@@ -29,71 +29,124 @@
     <div class="article-head">
       <a class="back" href="index.html">← 返回首页</a>
       <p class="eyebrow">WEEK 09 · 中期项目</p>
-      <h1>9：中期创客项目</h1>
+      <h1>9：中期创客项目 —— ESP8266 天气时钟</h1>
       <div class="chips">
         <span class="chip"><b>课程阶段</b> 中期项目</span>
-        <span class="chip"><b>使用工具</b> 3D 打印 / 电子 / 编程综合</span>
-        <span class="chip is-accent">记录日期：待填写</span>
+        <span class="chip"><b>主控</b> ESP8266-01S</span>
+        <span class="chip"><b>使用工具</b> 嘉立创EDA / 激光切割 / Arduino</span>
+        <span class="chip is-accent">记录日期：2026.12.18</span>
       </div>
     </div>
 
     <div class="article-grid">
       <article class="article-body">
-        <div class="note"><b>提交节点 2026.12.14：</b>第 9 周「中期创客项目」需在此之前记录完整制作过程（选题 → 方案 → 制作 → 演示）。</div>
+        <div class="note"><b>项目简介：</b>ESP8266 桌面天气时钟——ESP‑01S 通过 Wi‑Fi 联网校时并获取天气，OLED 屏显示时间、日期、天气图标与温度，Type‑C 供电，激光切割亚克力外壳。电路参考立创开源平台开源项目「esp8266-01s 天气时钟」（GPL 3.0）。</div>
         <section class="sec" id="goal">
-          <h2>01 本周要点</h2>
-          <p>这一周需要掌握的内容，完成后逐条确认：</p>
+          <h2>01 项目目标与要求对照</h2>
+          <p>中期项目要求：参观创客社群后 DIY 一个有趣的项目。我选择「ESP8266 桌面天气时钟」，逐条对照老师的硬性要求：</p>
           <ul class="checklist">
-            <li>从真实需求出发，完成选题与功能拆解。</li>
-            <li>输出方案草图、BOM 清单与制作计划。</li>
-            <li>做出可演示的原型，并录制演示视频。</li>
+            <li><strong>必须用 ESP 系列开发板</strong>：主控选用 ESP8266‑01S（ESP‑01S）Wi‑Fi 模组，2.4GHz Wi‑Fi、3.3V 供电。</li>
+            <li><strong>必须选一个或多个部件</strong>：选「屏幕」——OLED 显示屏，2.54mm 排针/排母接口。</li>
+            <li><strong>必须包含结构设计</strong>：激光切割亚克力板外壳，靠 PCB 四角安装孔 + 铜柱固定，屏幕窗和 Type‑C 口对应开孔。</li>
+            <li><strong>开发流程记录在 HTMLLog</strong>：选题思路、方案原理图、PCB、BOM、制作调试过程全部记在本页。</li>
           </ul>
         </section>
 
         <section class="sec" id="process">
           <h2>02 学习与制作过程</h2>
-          <p>这是提交前最重要的一页。建议按「选题背景 → 方案与草图 → 关键制作过程 → 遇到的问题 → 演示」的顺序完整记录，过程中多拍照片和视频。</p>
-          <div class="note">素材准备：把图片放进 <code>images/</code>、视频放进 <code>videos/</code>、文件放进 <code>files/</code>。文件名与下面占位框里写的一致，刷新页面就会自动显示。</div>
+          <p>按「选题思路 → 方案设计 → 结构设计 → 制作过程 → 固件思路 → 演示」的顺序记录整个开发流程。</p>
+
+          <h3 class="sub-title">2.1 选题思路：为什么做天气时钟</h3>
+          <p>参观创客社群之后，我想做一个「每天都会看、放在桌面上能长期用」的小装置。相比电机类项目，天气时钟的需求最直观：抬头就能看到时间、日期和天气。它同时覆盖了这门课的多项技能——Wi‑Fi 联网（ESP8266）、屏幕驱动（OLED）、电源电路（5V 转 3.3V）和结构外壳（激光切割），开源资料成熟、复刻成本约 20 元，适合在中期节点前跑通「原理图 → PCB → 焊接 → 固件 → 外壳」的完整闭环。</p>
+          <p>功能拆成四块：<strong>联网</strong>（ESP8266 连 Wi‑Fi，NTP 校时、天气接口取数据）、<strong>显示</strong>（OLED 显示时间、日期、天气图标与温度）、<strong>供电</strong>（Type‑C 输入 5V，AMS1117‑3.3 降到 3.3V）、<strong>结构</strong>（外壳把板子和屏幕装成一体，能在桌面立放）。</p>
+
+          <h3 class="sub-title">2.2 方案设计：电路分成六个模块</h3>
+          <p>电路方案参考立创开源硬件平台开源项目「esp8266-01s 天气时钟」（GPL 3.0），并结合自己的物料和外壳需求重新核对。原理图（图 1）按功能分成六块，每一块解决一个问题：</p>
+          <ul class="checklist">
+            <li><strong>USB 供电接口</strong>：Type‑C 16P 取 5V（VBUS），入口加 740mA 自恢复保险丝 F1 做过流保护，并预留电池接口 BAT1。</li>
+            <li><strong>5V 转 3.3V 降压电路</strong>：AMS1117‑3.3 稳压出 3.3V，输入、输出端各配 10uF 电容与 104（0.1uF）去耦电容。</li>
+            <li><strong>复位电路</strong>：RST1 轻触按键 + 10K 上拉 + 104 电容，按下拉低复位、松开上拉运行。</li>
+            <li><strong>主控 ESP8266</strong>：ESP‑01S 模组（2×4 排针 2.54mm）作核心；IO0 经 470Ω 电阻 R3 接 BOOT1 按键，用于进入下载模式；另留下载排针（TX / RX / GND / 3V3）。BOM 中还列有 ESP‑F 模组，板上预留对应焊盘，可按手头物料二选一。</li>
+            <li><strong>OLED 显示接口</strong>：2.54mm 排针/排母把屏幕与主板相连，引出电源、I²C 信号（SCL / SDA）及背光 LEDA。</li>
+            <li><strong>OLED 背光控制电路</strong>：S8550 PNP 三极管 Q1 配合 R6 1K、R7 10K、R8 10R，控制屏幕背光 LEDA 的通断，降低整机功耗。</li>
+          </ul>
           
 
-        <!-- 图片占位：把文件保存为 images/w09-idea.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+        <!-- 图片占位：把文件保存为 images/w09-sch.png，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
         <figure class="media">
           <div class="media-frame empty">
-            <img src="images/w09-idea.jpg" alt="方案草图" loading="lazy">
-            <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-idea.jpg</code></span>
+            <img src="images/w09-sch.png" alt="方案原理图" loading="lazy">
+            <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-sch.png</code></span>
           </div>
-          <figcaption>图 1 · 方案草图 / 功能拆解</figcaption>
+          <figcaption>图 1 · 方案原理图（供电、降压、复位、主控、OLED 六个模块）</figcaption>
         </figure>
-        <!-- 图片占位：把文件保存为 images/w09-build.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
-        <figure class="media">
-          <div class="media-frame empty">
-            <img src="images/w09-build.jpg" alt="制作过程" loading="lazy">
-            <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-build.jpg</code></span>
-          </div>
-          <figcaption>图 2 · 制作过程</figcaption>
-        </figure>
+          <h3 class="sub-title">2.3 结构设计：激光切割亚克力外壳</h3>
+          <p>老师要求项目必须包含结构设计（3D 打印或激光切割）。电路板为方形、四角带安装孔，因此外壳用<strong>激光切割亚克力板</strong>做夹心结构：</p>
+          <ul class="checklist">
+            <li>上下两块亚克力面板 + 四根 M2.5 铜柱，穿过 PCB 四角安装孔把板子夹在中间。</li>
+            <li>顶板按 OLED 屏可视区和按键位置开窗，侧板按 Type‑C 口位置开孔，插线时不顶壳。</li>
+            <li>ESP‑01S 天线一侧朝板边并保持净空，外壳对应位置不遮挡，避免影响 Wi‑Fi 信号。</li>
+            <li>画好 DXF 后先用卡纸试切试装，确认孔位和 0.1–0.2mm 装配公差后再切亚克力，避免废板。</li>
+          </ul>
+
+          <h3 class="sub-title">2.4 制作过程：从原理图到实物</h3>
+          <p>① 在嘉立创 EDA 中核对原理图的网络标号、封装与 BOM；② 转 PCB 后布局布线（图 2）：主控与天线靠近板边并净空、3.3V 电源走线加粗、大面积铺铜、四角放置安装孔，跑通 DRC；③ 导出 Gerber 下单打样；④ 按 BOM 备料（Type‑C 16P、AMS1117‑3.3、10uF 与 104 电容、10K / 1K / 470Ω 电阻、S8550、按键、排针排母、ESP‑01S 等）；⑤ 焊接顺序：先贴片阻容、三极管与稳压芯片，再焊 Type‑C 和按键，最后插装 ESP‑01S 与 OLED，避免高温伤屏；⑥ 上电前先用万用表测 3.3V 对地阻值确认无短路，再通电测 AMS1117 输出确为 3.3V。</p>
+
+          <!-- 图片占位：把文件保存为 images/w09-pcb.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+          <figure class="media">
+            <div class="media-frame empty">
+              <img src="images/w09-pcb.jpg" alt="PCB 布线图" loading="lazy">
+              <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-pcb.jpg</code></span>
+            </div>
+            <figcaption>图 2 · PCB 布线图（四角安装孔、3.3V 走线加粗与大面积铺铜）</figcaption>
+          </figure>
+
+          <!-- 图片占位：把文件保存为 images/w09-build.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+          <figure class="media">
+            <div class="media-frame empty">
+              <img src="images/w09-build.jpg" alt="制作过程" loading="lazy">
+              <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-build.jpg</code></span>
+            </div>
+            <figcaption>图 3 · 制作过程：主板焊接完成（ESP‑01S 排母、AMS1117‑3.3、Type‑C 与 104 电容）</figcaption>
+          </figure>
+
+          <h3 class="sub-title">2.5 固件思路：联网、校时、显示</h3>
+          <p>用 Arduino IDE 开发 ESP8266，程序按「联网 → 校时 → 取天气 → 刷新屏幕」的顺序循环：</p>
+          <ul class="checklist">
+            <li><strong>联网</strong>：开机读取 Wi‑Fi 账号密码并连接，连接失败时在屏幕上提示重试。</li>
+            <li><strong>校时</strong>：通过 NTP 获取网络时间，按东八区换算成本地时间。</li>
+            <li><strong>天气</strong>：定时请求天气接口（JSON），解析当前温度、天气状况与未来几天预报。</li>
+            <li><strong>显示</strong>：用 OLED 驱动库排版——上方大号时间、右侧天气图标、下方日期与温度；时间定时刷新，天气定时拉取，失败时保留上一次数据。</li>
+            <li><strong>下载与复位</strong>：烧录时按住 BOOT1 再短按 RST1 进入下载模式，上传完成后按 RST1 复位运行。</li>
+          </ul>
+
+          <h3 class="sub-title">2.6 演示：上电即用</h3>
+          <p>接通 Type‑C 电源后，屏幕先显示启动信息，联网成功后显示当前时间、日期、天气图标与温度；断电重连后能自动恢复。演示视频见下方。</p>
         <!-- 视频占位：把文件保存为 videos/w09-demo.mp4，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
         <figure class="media">
           <div class="media-frame empty">
             <video src="videos/w09-demo.mp4" controls preload="metadata" playsinline></video>
             <span class="media-hint"><span class="hint-icon">▶</span>视频占位<code>videos/w09-demo.mp4</code></span>
           </div>
-          <figcaption>视频 · 中期原型演示</figcaption>
+          <figcaption>视频 · 中期原型演示（上电显示时间与天气）</figcaption>
         </figure>
         </section>
 
         <section class="sec" id="problems">
           <h2>03 遇到的问题与解决</h2>
-          <p>记录至少一个真实问题，按「现象 → 排查 → 解决」写清楚，比只写结果更有价值。</p>
-          <ul class="checklist">
-            <li>示例：功能太多做不完、结构装不下、供电不够，讲清楚你如何取舍。</li>
-          </ul>
+          <p>按「现象 → 排查 → 解决」记录制作中遇到的问题和解决思路。</p>
+          <p><strong>① 程序烧录失败，串口连不上 ESP‑01S。</strong> 现象：点击上传后报错 <code>Failed to connect to ESP8266</code>，串口监视器无输出。排查：确认 TX/RX 是否交叉、模组供电是否为稳定 3.3V，以及 IO0 在上电时是否被拉低——ESP‑01S 只有 IO0 为低电平才进入下载模式。解决：按住 BOOT1（经 470Ω 电阻拉低 IO0）→ 短按 RST1 → 松开 BOOT1，再点击上传；烧录完成后按 RST1 复位即可正常运行。</p>
+          <p><strong>② 程序烧录成功但 OLED 全黑。</strong> 现象：串口能打印数据，屏幕不亮。排查：先量 OLED 座子的 VCC 是否为 3.3V，再查背光控制三极管 Q1（S8550）是否导通、R6 1K 基极是否有高电平，最后核对 SCL/SDA 是否接反、屏的 I²C 地址是 0x3C 还是 0x3D。解决：用 I²C 扫描示例找到真实地址并修改初始化；补焊 Q1 与排针后屏幕正常点亮。</p>
+          <p><strong>③ 联网时屏幕闪烁、偶发重启。</strong> 现象：Wi‑Fi 发射瞬间屏幕闪一下，甚至重启或连不上网。排查：万用表测 AMS1117 输出，在 Wi‑Fi 发射瞬间 3.3V 有跌落；检查发现去耦电容离芯片较远。解决：把 10uF 和 104 电容尽量靠近 AMS1117 的输入、输出脚焊接，3.3V 走线加粗并大面积铺铜；换用输出 5V/500mA 以上的 Type‑C 电源线，重启现象消失。</p>
+          <p><strong>④ 天气一栏显示 <code>--</code>。</strong> 现象：时间正常、天气数据获取不到。排查：在串口打印 HTTP 状态码与返回内容，发现是接口返回失败、JSON 字段名与代码不一致。解决：核对天气接口的城市代码与字段名，请求加超时与失败重试，解析前先判断字段是否存在，失败时保留上一次的数据。</p>
+          <p><strong>⑤ 外壳开孔对不上。</strong> 现象：第一版亚克力面板的 OLED 窗和 Type‑C 孔与实物差 1–2mm，装不进去。排查：画图时直接用了 PCB 封装尺寸，忽略了排针高度和屏可视区位置，也没留切割公差。解决：按实物重新量尺寸（屏可视区、Type‑C 中心到板边距离、铜柱高度），孔位留 0.2–0.3mm 余量；先用卡纸试切试装，确认后再切亚克力。</p>
         </section>
 
         <section class="sec" id="review">
           <h2>04 心得与反思</h2>
-          <p>中期项目让你学到了什么？期末准备怎么迭代？</p>
-          <p>可以再补充：这周最满意的地方、下次想改的做法、给自己的一句话。</p>
+          <p>这次中期项目最大的收获是走通了一次完整的硬件开发流程：从需求出发选方案，再落到原理图、PCB、焊接、固件和外壳。以前觉得「能做出来就行」，真正动手才发现每一处细节都有原因——为什么 IO0 要接下载按键、为什么 3.3V 要加粗并就近放去耦电容、为什么天线下面不能铺铜。理解这些「为什么」，比照着图纸焊完更有价值。</p>
+          <p>其次是开源项目的用法：参考现成方案可以少走弯路，但不能只复制——我按自己的物料核对了 BOM、重新设计了外壳的开孔与固定方式，这个过程才是自己的东西。结构设计也让我意识到公差和装配顺序的重要性，先试装再切割能省下很多返工。</p>
+          <p>下一步迭代：在空闲 IO 上扩展温湿度传感器，让天气数据既有网络预报也有本地实测；把外壳改为 3D 打印一体式，加入电池供电和低功耗休眠；界面再优化一下字体和图标排版。</p>
         </section>
 
         <section class="sec" id="files">
@@ -108,7 +161,7 @@
             <img src="images/w09-photo-1.jpg" alt="第 9 周照片 1" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-photo-1.jpg</code></span>
           </div>
-          <figcaption>图片说明 1（可修改）</figcaption>
+          <figcaption>实物成品：主板 + ESP‑01S + OLED 装配完成</figcaption>
         </figure>
 
         <!-- 图片占位：把文件保存为 images/w09-photo-2.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
@@ -117,7 +170,7 @@
             <img src="images/w09-photo-2.jpg" alt="第 9 周照片 2" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-photo-2.jpg</code></span>
           </div>
-          <figcaption>图片说明 2（可修改）</figcaption>
+          <figcaption>激光切割亚克力面板（OLED 开窗）</figcaption>
         </figure>
 
         <!-- 图片占位：把文件保存为 images/w09-photo-3.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
@@ -126,7 +179,7 @@
             <img src="images/w09-photo-3.jpg" alt="第 9 周照片 3" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w09-photo-3.jpg</code></span>
           </div>
-          <figcaption>图片说明 3（可修改）</figcaption>
+          <figcaption>ESP‑01S 主控模组</figcaption>
         </figure>
           </div>
           <h3 class="sub-title">文件下载</h3>

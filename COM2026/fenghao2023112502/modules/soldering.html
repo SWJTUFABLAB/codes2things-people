@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电子焊接实训 | 从代码到实物 · 冯昊</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <style>
+    /* ==========================================================================
+       模块 02：电子焊接实训 —— 纯白总背景 + 暖铜琥珀主题小模块
+       整体画布：纯白 (#ffffff) + 极淡暖铜微点阵
+       独立小模块：深铜焊台 Hero / 暖琥珀工位卡 / 深铜栏视频窗 / 羊皮纸感悟卡
+       ========================================================================== */
+    :root {
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --nav-border: #ece7df;
+      --nav-brand: #291e14;
+      --nav-text: #57534e;
+      --nav-hover-bg: #fff7ed;
+      --nav-hover-text: #d97706;
+      --nav-active-bg: #fef3c7;
+      --nav-active-text: #b45309;
+      --nav-active-border: rgba(217, 119, 6, 0.35);
+
+      --pager-bg: #fffdf9;
+      --pager-border: #e7dfd3;
+      --pager-text: #291e14;
+      --pager-muted: #78716c;
+      --pager-accent: #d97706;
+
+      --ws-amber: #d97706;
+      --ws-amber-deep: #92400e;
+      --ws-ink: #1c1917;
+      --ws-muted: #57534e;
+      --ws-border: #eadfcd;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--ws-ink);
+      line-height: 1.72;
+      font-size: 15px;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(217, 119, 6, 0.085) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 10px;
+    }
+
+    /* 独立深暖铜焊台 Hero 模块 */
+    .ws-hero {
+      background: linear-gradient(135deg, #241910 0%, #3d2713 58%, #1c150f 100%);
+      border: 1px solid #5c3d1e;
+      border-radius: 20px;
+      padding: 34px 36px;
+      margin-bottom: 34px;
+      display: grid;
+      grid-template-columns: 1.5fr auto;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 18px 36px -12px rgba(41, 30, 20, 0.28);
+    }
+
+    .ws-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .ws-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+      color: #fffbeb;
+      font-weight: 800;
+    }
+
+    .ws-hero p {
+      margin: 0;
+      color: #e7e5e4;
+      font-size: 0.95rem;
+      max-width: 660px;
+    }
+
+    /* 模拟电烙铁数显温控表 */
+    .temp-gauge {
+      background: #120d09;
+      border: 2px solid #6b4720;
+      border-radius: 16px;
+      padding: 18px 22px;
+      min-width: 210px;
+      text-align: center;
+      box-shadow: inset 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .temp-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #a8a29e;
+      letter-spacing: 0.1em;
+    }
+
+    .temp-val {
+      font-family: var(--font-mono);
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #fbbf24;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+      line-height: 1.2;
+      margin: 4px 0;
+    }
+
+    .temp-sub {
+      font-size: 0.76rem;
+      color: #34d399;
+      font-family: var(--font-mono);
+    }
+
+    /* 章节标题 */
+    .sec-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 38px 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f3e8d2;
+    }
+
+    .sec-title h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: #291e14;
+      font-weight: 800;
+    }
+
+    .sec-title span {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ws-amber);
+    }
+
+    /* 工位实拍 + 暖琥珀工具拆解双栏 */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .photo-frame {
+      background: #fffcf5;
+      border: 1px solid #f3dfb8;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.06);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .photo-cap {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--ws-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tool-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    .tool-item {
+      background: #fff8eb;
+      border: 1px solid #f6dfa8;
+      border-left: 4px solid var(--ws-amber);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+
+    .tool-item strong {
+      color: var(--ws-amber-deep);
+      font-size: 0.94rem;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .tool-item p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ws-muted);
+      line-height: 1.58;
+    }
+
+    /* 双视频实录区（独立深铜顶部条 + 浅暖卡身） */
+    .video-notice {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      color: #78350f;
+      margin-bottom: 18px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .video-card {
+      background: #fffcf6;
+      border: 1px solid #ecdcb9;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 20px rgba(41, 30, 20, 0.06);
+    }
+
+    .video-head {
+      padding: 13px 18px;
+      background: linear-gradient(90deg, #2b1f14 0%, #3d2a18 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .video-head strong {
+      color: #fffbeb;
+      font-size: 0.92rem;
+    }
+
+    .size-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .size-pill.warn {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+    }
+
+    .video-stage {
+      background: #14110e;
+      position: relative;
+    }
+
+    .video-stage video {
+      width: 100%;
+      max-height: 360px;
+      display: block;
+      background: #000;
+    }
+
+    .video-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 22px;
+      min-height: 230px;
+      color: #fef3c7;
+      background: repeating-linear-gradient(
+        -45deg,
+        #1c1610,
+        #1c1610 12px,
+        #241c14 12px,
+        #241c14 24px
+      );
+    }
+
+    .video-fallback code {
+      background: #36291c;
+      color: #fcd34d;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      margin: 8px 0;
+      display: inline-block;
+    }
+
+    .video-body {
+      padding: 16px 18px 18px;
+      font-size: 0.87rem;
+      color: var(--ws-muted);
+    }
+
+    /* 五步焊接法（暖琥珀渐变小卡片） */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .solder-step {
+      background: linear-gradient(180deg, #fffdf7 0%, #fef6e4 100%);
+      border: 1px solid #f3dfb8;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .solder-step .num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #d97706;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .solder-step h4 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: #291e14;
+    }
+
+    .solder-step p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ws-muted);
+      line-height: 1.56;
+    }
+
+    /* 焊点缺陷排查表 */
+    .qa-table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #ecdcb9;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(41, 30, 20, 0.04);
+    }
+
+    table.qa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .qa-table th, .qa-table td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid #f3e8d2;
+    }
+
+    .qa-table th {
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+    }
+
+    .qa-table tr:last-child td { border-bottom: none; }
+
+    .ok-tag  { color: #059669; font-weight: 700; }
+    .bad-tag { color: #dc2626; font-weight: 700; }
+
+    /* 感悟卡片（暖金羊皮纸独立底色） */
+    .reflection-card {
+      margin-top: 26px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--ws-amber);
+      border-radius: 14px;
+      padding: 24px 26px;
+    }
+
+    .reflection-card h3 {
+      margin: 0 0 10px;
+      color: #92400e;
+      font-size: 1.08rem;
+    }
+
+    .reflection-card p {
+      margin: 0 0 10px;
+      color: #451a03;
+      font-size: 0.92rem;
+    }
+    .reflection-card p:last-child { margin-bottom: 0; }
+
+    @media (max-width: 900px) {
+      .ws-hero { grid-template-columns: 1fr; }
+      .bench-grid, .video-grid { grid-template-columns: 1fr; }
+      .steps-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .steps-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="soldering" data-root-prefix="../">
+
+  <div id="global-nav-mount"></div>
+
+  <main class="wrap">
+    <!-- 深铜焊台主题 Hero 模块 -->
+    <section class="ws-hero">
+      <div>
+        <span class="ws-badge">MODULE 02 · HARDWARE ASSEMBLY · 2026-09-30</span>
+        <h1>电子焊接实训：让电路真正“长”在一起</h1>
+        <p>
+          学习手工焊接是通往自主硬件制作的关键门槛——不论是给后续的 ESP32-S2/S3 核心板焊排针，还是把元器件固定在洞洞板与自制 PCB 上，饱满可靠的焊点才是硬件不虚接、不花屏的根本保障。
+        </p>
+      </div>
+      <div class="temp-gauge">
+        <div class="temp-label">SOLDER STATION</div>
+        <div class="temp-val">350°C</div>
+        <div class="temp-sub">● ROSIN CORE READY</div>
+      </div>
+    </section>
+
+    <!-- 一、工位与工具拆解 -->
+    <div class="sec-title">
+      <h2>一、焊接工位全景与工具拆解</h2>
+      <span>2026-09-30 实验室实拍</span>
+    </div>
+
+    <section class="bench-grid">
+      <figure class="photo-frame" style="margin:0;">
+        <img src="../课程/电子焊接/IMG20260930161212.jpg"
+             alt="电子焊接实训工位全景：电烙铁、松香、焊锡丝、斜口钳与洞洞板电阻"
+             data-lightbox
+             data-caption="2026-09-30 电子焊接工位实拍：恒温电烙铁、高温海绵、白光松香、焊锡丝、红柄斜口钳及完成电阻排焊的绿色洞洞板">
+        <figcaption class="photo-cap">
+          <span>图 1：实训工位与洞洞板电阻排焊成品（点击放大）</span>
+          <span class="mono">IMG20260930161212.jpg</span>
+        </figcaption>
+      </figure>
+
+      <div class="tool-list">
+        <div class="tool-item">
+          <strong>🔥 恒温电烙铁 + 支架 + 湿润高温海绵</strong>
+          <p>焊接前先把黄色高温海绵浸水拧至半湿，每次焊接前后轻擦烙铁头氧化锡渣，保持烙铁头始终光亮挂锡，传热效率才会高。</p>
+        </div>
+        <div class="tool-item">
+          <strong>🧴 白光松香（助焊剂）与焊锡丝</strong>
+          <p>松香在高温下熔化可以迅速去除铜焊盘与引脚表面的氧化膜、降低熔融焊锡表面张力，让焊锡自动沿着金属表面润湿铺展成光滑圆锥。</p>
+        </div>
+        <div class="tool-item">
+          <strong>✂️ 电子斜口钳（水口钳）</strong>
+          <p>用于元器件插装焊接完成后贴近焊点上方剪齐多余引脚，剪脚时手指轻按引脚尾部防止弹飞，同时注意不可伤及焊点本身。</p>
+        </div>
+        <div class="tool-item">
+          <strong>🟩 绿色万用洞洞板（实操练手成品）</strong>
+          <p>照片左上方绿色洞洞板顶部已整整齐齐焊接了一排色环电阻与排针测试点，用来磨合控温时长、送锡量与焊点圆润度。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、实操视频记录 -->
+    <div class="sec-title">
+      <h2>二、课堂实操视频记录（本地高清播放）</h2>
+      <span>2 段原始录影 · 线上自动瘦身降级</span>
+    </div>
+
+    <div class="video-notice">
+      💡 <strong>说明：</strong>本模块拍摄了 2 段高码率实验室原始视频（193 MB 与 79 MB）。为保障 Gitee 推送速度以及课程 GitHub Pages 汇总站稳定同步，这两段原始大视频均已在 <code>.gitignore</code> 中设为本地保留；<strong>在本地电脑打开网页可直接流畅播放</strong>，线上访问则自动展示友好提示卡片。
+    </div>
+
+    <section class="video-grid">
+      <div class="video-card">
+        <div class="video-head">
+          <strong>🎬 视频 1 · 焊接操作过程实录（25 秒）</strong>
+          <span class="size-pill warn">193 MB · 本地保留</span>
+        </div>
+        <div class="video-stage">
+          <video controls preload="metadata" poster="../课程/电子焊接/IMG20260930161212.jpg" data-fallback-id="fb-vid1">
+            <source src="../课程/电子焊接/VID20260930155253.mp4" type="video/mp4">
+          </video>
+          <div id="fb-vid1" class="video-fallback">
+            <strong>📦 原始高码率视频本地保留（193 MB）</strong>
+            <code>课程/电子焊接/VID20260930155253.mp4</code>
+            <p style="font-size:0.82rem;max-width:340px;margin:4px 0 0;">
+              本地仓库双击打开即可播放；如需在线播放，压缩至 10 MB 内并移除 .gitignore 对应行即可。
+            </p>
+          </div>
+        </div>
+        <div class="video-body">
+          记录 15:52 实验室中段实际操作过程：练习左手稳持焊锡丝、右手以 45° 角同时接触焊盘与元器件引脚加热，并控制送锡与撤离节奏。
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-head">
+          <strong>🎬 视频 2 · 焊接完成与焊点检查（10 秒）</strong>
+          <span class="size-pill">79 MB · 本地保留</span>
+        </div>
+        <div class="video-stage">
+          <video controls preload="metadata" poster="../课程/电子焊接/IMG20260930161212.jpg" data-fallback-id="fb-vid2">
+            <source src="../课程/电子焊接/VID20260930161249.mp4" type="video/mp4">
+          </video>
+          <div id="fb-vid2" class="video-fallback">
+            <strong>📦 原始高码率视频本地保留（79 MB）</strong>
+            <code>课程/电子焊接/VID20260930161249.mp4</code>
+            <p style="font-size:0.82rem;max-width:340px;margin:4px 0 0;">
+              为防止大文件影响课程汇总站同步，本视频同样保留于本地目录，本地浏览可直接播放。
+            </p>
+          </div>
+        </div>
+        <div class="video-body">
+          记录 16:12 完成电阻排焊与工位整理后的实拍特写，配合静态全景照片检验元器件贴板平整度、焊点光泽以及无连锡短路状态。
+        </div>
+      </div>
+    </section>
+
+    <!-- 三、标准五步焊接法与质检 -->
+    <div class="sec-title">
+      <h2>三、五步焊接法总结与常见焊点避坑指南</h2>
+      <span>PROCESS &amp; QUALITY CHECK</span>
+    </div>
+
+    <section class="steps-row">
+      <div class="solder-step">
+        <div class="num">01</div>
+        <h4>准备与清洁</h4>
+        <p>插好元器件并微弯引脚防掉落；湿海绵擦净烙铁头，沾少许松香与新鲜焊锡。</p>
+      </div>
+      <div class="solder-step">
+        <div class="num">02</div>
+        <h4>同时加热</h4>
+        <p>烙铁头呈约 45° 斜角同时抵住铜箔焊盘与引脚，预热约 1–2 秒使两者升温。</p>
+      </div>
+      <div class="solder-step">
+        <div class="num">03</div>
+        <h4>送入焊锡</h4>
+        <p>将焊锡丝从烙铁对面轻触焊盘与引脚交界处，利用器件自身热量熔化焊锡（不要直接往烙铁头上怼锡）。</p>
+      </div>
+      <div class="solder-step">
+        <div class="num">04</div>
+        <h4>先撤锡丝</h4>
+        <p>当焊锡完全浸润焊盘并形成光滑的小火山坡状后，第一时间先移开焊锡丝。</p>
+      </div>
+      <div class="solder-step">
+        <div class="num">05</div>
+        <h4>再移烙铁</h4>
+        <p>停留约 0.5 秒待松香挥发、焊点光滑后再沿引脚向上 45° 迅速收起烙铁，静置凝固勿晃动。</p>
+      </div>
+    </section>
+
+    <div class="qa-table-wrap" style="margin-top:20px;">
+      <table class="qa-table">
+        <thead>
+          <tr>
+            <th>焊点形态</th>
+            <th>判定</th>
+            <th>产生原因</th>
+            <th>补救方法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>光亮小火山锥</strong></td>
+            <td><span class="ok-tag">✓ 合格优秀</span></td>
+            <td>加热充分、送锡适量、撤铁干脆</td>
+            <td>剪齐多余引脚即可，机械与电气连接双可靠</td>
+          </tr>
+          <tr>
+            <td><strong>圆球状 / 豆腐渣（虚焊）</strong></td>
+            <td><span class="bad-tag">✕ 不合格</span></td>
+            <td>只烫了焊锡丝没加热焊盘，或凝固前手抖</td>
+            <td>沾一点白光松香重新同时加热焊盘与引脚，待润湿铺平</td>
+          </tr>
+          <tr>
+            <td><strong>尖刺拉尖</strong></td>
+            <td><span class="bad-tag">✕ 隐患</span></td>
+            <td>加热时间过长导致松香烧干，或烙铁温度偏低</td>
+            <td>补少量松香迅速复熔，趁流动性好时干脆提离烙铁</td>
+          </tr>
+          <tr>
+            <td><strong>相邻焊盘连锡短路</strong></td>
+            <td><span class="bad-tag">✕ 严重故障</span></td>
+            <td>给锡过多（排针间距 2.54mm 处尤其常见）</td>
+            <td>清洁烙铁头后靠表面张力带走多余焊锡，或使用吸锡器/吸锡带</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 心得体会 -->
+    <div class="reflection-card">
+      <h3>💭 实训感悟：手稳、心静、先加热再送锡</h3>
+      <p>
+        刚开始拿起 350°C 的电烙铁其实有点紧张，前两个焊点总习惯先把锡融在烙铁头上再往板子上“抹”，结果焊锡根本不粘焊盘，缩成一颗灰暗的小圆珠。老师点破核心——<strong>“锡是跟着热金属走的，不是靠烙铁抹上去的”</strong>——换用先同时加热焊盘和引脚、再从对面送锡的方法后，焊锡像水一样瞬间包裹住引脚，那一刻成就感拉满！
+      </p>
+      <p>
+        这堂课练出来的焊接手感直接帮了我后面的大忙：无论是后续嵌入式课上焊好用的 Wemos Lolin S2 Mini 排针，还是期中项目里合宙 ESP32-S3 密密麻麻的双排引脚，都能做到不虚焊、不连锡，给整学期的硬件调试省下了无数排查接触不良的时间。
+      </p>
+    </div>
+  </main>
+
+  <div id="module-pager-mount"></div>
+
+  <footer class="global-footer">
+    © 2026 冯昊 · 《从代码到实物》 · 模块 02：电子焊接实训
+  </footer>
+
+  <script src="../assets/common.js"></script>
+</body>
+</html>

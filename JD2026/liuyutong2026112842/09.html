@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>09 中期创客项目｜从代码到实物：DIY半导体设备</title>
 <meta name="description" content="课程个人日志网站（HTML Log）第 09 页：中期创客项目。">
-<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 :root{--paper:#f3f1e9;--paper2:#fffdf7;--ink:#161b18;--ink2:#434e47;--muted:#828d85;--line:#d9d7cc;--green:#0e5d3b;--lime:#d9f24b;--amber:#e3a63c;--dark:#111713;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -145,8 +144,8 @@ footer .fin{max-width:1180px;margin:0 auto;display:flex;justify-content:space-be
 <h2>3D 打印结构</h2>
 <p>桶身采用上宽下略窄的圆角方形造型，正面留回收标志浮雕，后侧下方预留舵机与连杆安装槽；桶盖与桶身通过两侧卡扣式转轴连接，打印时平放以减小翘边。两个圆形装饰件模拟“轮子 / 按钮”细节。</p>
 <div class="figs">
-<figure class="fig"><span class="label">FIG. 01</span><img src="ref1.png" alt="垃圾桶三维模型视角一"><figcaption>模型视角一：桶身与桶盖分离视图。绿色 PLA，层高 0.2 mm，填充率 15%。</figcaption></figure>
-<figure class="fig"><span class="label">FIG. 02</span><img src="ref2.png" alt="垃圾桶三维模型视角二"><figcaption>模型视角二：后侧转轴与舵机安装位。转轴孔放大 0.2 mm 便于装配。</figcaption></figure>
+<figure class="fig"><span class="label">FIG. 01</span><img src="assets/ref1.png" alt="垃圾桶三维模型视角一"><figcaption>模型视角一：桶身与桶盖分离视图。绿色 PLA，层高 0.2 mm，填充率 15%。</figcaption></figure>
+<figure class="fig"><span class="label">FIG. 02</span><img src="assets/ref2.png" alt="垃圾桶三维模型视角二"><figcaption>模型视角二：后侧转轴与舵机安装位。转轴孔放大 0.2 mm 便于装配。</figcaption></figure>
 </div>
 <h2>程序编写</h2>
 <p>程序在 Arduino IDE 2.3.0 中编写，开发板选 LOLIN32 Mini。上电后先让 PIR 预热约 30 秒（模块固有特性，预热期读数不稳）；之后循环检测：有人靠近 → 舵机转到开盖角度 + 点亮 LED；人离开 → 延时关盖。同时保留串口手动指令 <span class="tag">o</span> 开盖、<span class="tag">c</span> 关盖，便于单独测试机构。</p>
@@ -197,9 +196,26 @@ unsigned <span class="kw">long</span> bootMs;
 <li><time>ERR 03 · MECHANIC</time><span class="status">SOLVED</span><h4>桶盖开合卡滞、边缘刮蹭</h4><p>转轴孔偏紧。孔径放大 0.2 mm 重打，开盖角度调到 95° 后顺畅。</p></li>
 <li><time>ERR 04 · POWER</time><span class="status">SOLVED</span><h4>舵机动作时 ESP32 偶发重启</h4><p>舵机启动电流拉低电压。改为单独供电、与 ESP32 共地并加电容稳压。</p></li>
 </ol>
-<h2>实物接线</h2>
-<figure class="fig solo"><span class="label">FIG. 03</span><img src="project.jpg" alt="电池盒、面包板、ESP32、红外传感器与舵机的实物接线照片"><figcaption>电池盒、面包板、ESP32、PIR 传感器与舵机的实物接线。</figcaption></figure>
-<div class="note">项目进度符合预期，核心功能已跑通；剩余工作集中在整机装配、稳定性与外观优化。</div>
+<h2>早期原型与实物接线</h2>
+<p>第一版已经做出了实物，但只是一个偏小的验证原型：舵机、红外传感器和垃圾桶本体分开摆放、单独测试，元件之间靠杜邦线临时连接，还没有真正装到一起。下图是当时的接线状态。</p>
+<figure class="fig solo"><span class="label">FIG. 03</span><img src="assets/project.jpg" alt="电池盒、面包板、ESP32、红外传感器与舵机的实物接线照片"><figcaption>早期原型：电池盒、面包板、ESP32、PIR 传感器与舵机的实物接线，各模块分开搭接测试。</figcaption></figure>
+
+<h2>第二版：从小原型到整机集成 <span class="tag" style="background:var(--lime)">2026.12.18 UPDATE</span></h2>
+<p>这一版是项目的重大更新：把分开验证的舵机、传感器和垃圾桶<strong>真正连成了一个整体</strong>。三者全部安装固定在 3D 打印的桶体上，红外检测 → ESP32 判断 → 舵机开盖形成完整闭环——从"几个能用的模块"变成"一个能自动开盖的整机"。</p>
+<div class="mini-grid">
+<div class="mini"><span class="n">01 · 集成</span><h4>从散件到整机</h4><p>舵机、传感器、ESP32 全部固定到桶体，不再临时搭接，形成能协同工作的系统。</p></div>
+<div class="mini"><span class="n">02 · 机构</span><h4>开盖装进桶里</h4><p>舵机经连杆带动桶盖绕轴转动，重调连杆与转轴配合，卡滞基本消除。</p></div>
+<div class="mini"><span class="n">03 · 外观</span><h4>体积接近成品</h4><p>紫色 3D 打印外壳比小原型大了一整圈，回收标志、卡扣、舵机位都是实物打印件。</p></div>
+<div class="mini"><span class="n">04 · 程序</span><h4>代码跑在硬件上</h4><p>ESP32Servo 程序编译并写入 LOLIN S2 Mini，串口校验通过，代码真正驱动整机。</p></div>
+</div>
+<div class="figs">
+<figure class="fig"><span class="label">V2 · 01</span><img src="assets/v2-01-wiring.jpg" alt="接线与供电"><figcaption>接线与供电：电池盒、面包板、ESP32、传感器与舵机已固定成完整系统，走线比上一版规整，供电更稳定。</figcaption></figure>
+<figure class="fig"><span class="label">V2 · 02</span><img src="assets/v2-02-assembly.jpg" alt="紫色成品外观"><figcaption>整机外观：紫色 3D 打印桶身与桶盖装配完成，体积比小原型大了一整圈，已接近真实垃圾桶。</figcaption></figure>
+<figure class="fig"><span class="label">V2 · 03</span><img src="assets/v2-03-servo.jpg" alt="舵机连杆内部"><figcaption>内部结构：这一版才真正把舵机装进桶内并与桶盖连成一体，连杆与传动杆清晰可见，开盖更顺滑。</figcaption></figure>
+<figure class="fig"><span class="label">V2 · 04</span><img src="assets/v2-04-code.jpg" alt="程序烧录成功"><figcaption>程序烧录：Arduino IDE 中 ESP32Servo 程序编译通过并写入 LOLIN S2 Mini，串口显示校验成功。</figcaption></figure>
+</div>
+<p>详细的迭代说明见仓库根目录的 <span class="tag">更新记录.md</span>。下一版计划在此基础上优化红外感应灵敏度与开盖角度，并补充完整演示视频。</p>
+<div class="note">核心功能已跑通，舵机、传感器与垃圾桶完成整机集成；剩余工作转向感应灵敏度、开盖角度与长期稳定性优化。</div>
 
 <div class="pager"><a href="08.html">← 上一页 08</a><a href="index.html">返回目录 ↑</a><a href="10.html">下一页 10 →</a></div>
 </article></main>

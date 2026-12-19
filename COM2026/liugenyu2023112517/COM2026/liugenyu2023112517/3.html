@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3：3D 设计 · 刘根雨 HTMLLog</title>
+  <meta name="description" content="从代码到实物 2026 秋课程 HTMLLog：刘根雨的学习与项目记录。">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="assets/img/common/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/common/favicon.svg" alt="">
+      <span>从代码到实物<span class="dot">·</span>HTMLLog</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html" aria-current="page">日志首页</a>
+      <a href="midterm.html">中期项目</a>
+      <a href="final.html">期末项目</a>
+      <a href="course.html">课程过程</a>
+      <a href="summary.html">总结</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<div class="prose wide"><header class="page-head">
+  <div class="kicker">03 / 3D DESIGN</div>
+  <h1>3D 设计</h1>
+  <p class="lede">不是把参考图“描”一遍，而是把齿数、中心距、背隙和装配条件写成可以复算的代码。</p>
+  <div class="meta-grid">
+<div class="meta-item"><div class="k">日期</div><div class="v">2026-12-18</div></div>
+<div class="meta-item"><div class="k">本周主题</div><div class="v">3D 设计 / 参数化建模</div></div>
+<div class="meta-item"><div class="k">使用工具</div><div class="v">Python · manifold3d · NumPy · trimesh</div></div>
+<div class="meta-item"><div class="k">设计对象</div><div class="v">Orbit-5 五行星齿轮解压玩具</div></div>
+<div class="meta-item"><div class="k">当前状态</div><div class="v">数字模型、STL、3MF 已完成</div></div>
+<div class="meta-item"><div class="k">实体状态</div><div class="v"><span class="tag">尚未试打</span></div></div>
+</div>
+</header><figure class="hero-figure">
+  <img src="assets/img/final/hero.png" alt="Orbit-5 成品三维渲染">
+  <figcaption>用真实 STL 三角面重新渲染的装配图：深灰环座、金色日轮、五个蓝色行星轮。当前仅为数字模型。</figcaption>
+</figure><section class="entry ">
+<h2>设计目标与参考</h2>
+<p>目标是做一件外形约 <strong>Ø75 × 10 mm</strong> 的桌面行星齿轮解压玩具：外圈固定，中间日轮可以拨动，五个行星轮同时自转并整体绕日轮公转。外形参考社区作品 <a href="https://www.printables.com/model/1279733-planetary-gear-fidget-updated">Planetary Gear Fidget *UPDATED*</a>（TroutThing，CC BY 4.0），但所有几何和脚本都是独立重写的。</p>
+<p>我给自己加了两个约束：<strong>不用螺丝、轴承或胶水</strong>；<strong>普通 0.4 mm 喷嘴 FDM 打印机不需要支撑就能打印</strong>。这决定了齿轮不能太细，背隙不能太小，零件必须能平放在热床上。</p>
+</section><div class="table-wrap"><table>
+<thead><tr><th>参数</th><th class="num">数值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>模数 m</td><td class="num">1.5 mm</td><td>齿形大小</td></tr>
+<tr><td>压力角 α</td><td class="num">20°</td><td>标准渐开线压力角</td></tr>
+<tr><td>齿数</td><td class="num">20 / 10 / 40</td><td>日轮 / 单行星轮 / 内齿圈</td></tr>
+<tr><td>行星轮数量</td><td class="num">5</td><td>均布 72°</td></tr>
+<tr><td>分度圆半径</td><td class="num">15 / 7.5 / 30 mm</td><td>日轮 / 行星轮 / 内齿圈</td></tr>
+<tr><td>中心距</td><td class="num">22.5 mm</td><td>15 + 7.5</td></tr>
+<tr><td>齿侧背隙</td><td class="num">0.20 mm</td><td>节圆处周向间隙</td></tr>
+<tr><td>径向间隙</td><td class="num">0.375 mm</td><td>齿顶到配对齿根</td></tr>
+<tr><td>轴向间隙</td><td class="num">0.15 mm</td><td>齿轮底面离环座底板</td></tr>
+<tr><td>总高</td><td class="num">10.0 mm</td><td>1.2 底板 + 0.15 间隙 + 8.65 齿轮</td></tr>
+</tbody></table></div><section class="entry ">
+<h2>关键推导：五个行星轮为什么放得下</h2>
+<p>行星齿轮的齿数必须满足 <code>Zr = Zs + 2·Zp</code>。我选的是 <code>40 = 20 + 2×10</code>，这样模数 1.5 时内齿圈分度圆半径为 30 mm，正好落在 75 mm 的外形内。</p>
+<p>想让 5 个行星轮等间距 72° 放入，还要满足两个装配条件：</p>
+<pre><code>(Zs + Zr) / N = (20 + 40) / 5 = 12        → 整数
+(Zr − Zs) / (2N) = (40 − 20) / 10 = 2     → 整数</code></pre>
+<p>因此每个行星轮中心都在半径 <code>15 + 7.5 = 22.5 mm</code> 的圆上；相邻中心距为 <code>2 × 22.5 × sin36° = 26.45 mm</code>，行星轮齿顶直径 18 mm，彼此留有 8.45 mm 的齿顶间隙，不会互撞。</p>
+</section><section class="entry ">
+<h2>渐开线与打印背隙</h2>
+<p>齿廓不是简单的梯形，而是按渐开线公式生成：分度圆半径 <code>r = mZ/2</code>，基圆 <code>rb = r·cos α</code>，任意半径处的半齿角为</p>
+<pre><code>θ(ρ) = π/(2Z) + Δs/(2r) + inv(α) − inv(α_ρ)
+α_ρ = arccos(rb / ρ)
+inv(x) = tan(x) − x</code></pre>
+<p>其中外齿轮的节圆齿厚修正取 <code>Δs = −0.10 mm</code>，内齿圈刀具取 <code>Δs = +0.10 mm</code>，于是每对啮合齿在节圆留下 <strong>0.20 mm 侧隙</strong>。内齿圈不是直接画 40 个齿，而是用一个 40 齿外齿轮形“刀具”从 12 瓣外形里布尔减去，并旋转半个齿距，使 +X 方向落下一个环齿。</p>
+<p>10 齿行星轮的齿根圆（5.625 mm）比基圆（7.047 mm）小。强行把渐开线延伸到基圆以下会自交；我的处理是基圆以上保持渐开线，基圆到齿根用径向段连接，并用检验脚本确认整圈运动不干涉。</p>
+</section><section class="entry ">
+<h2>设计迭代与踩坑</h2>
+<ul>
+  <li><strong>10 齿行星轮的根切/自交：</strong>改为基圆以下径向根段；齿顶弧宽仍有约 0.76 mm，大于 0.4 mm 喷嘴的一倍线宽。</li>
+  <li><strong>相位对不上：</strong>一开始只把行星轮放在 72° 位置，却忘了让它的齿槽对准径向线。后来把行星轮初始相位设为半齿距，并在装配时旋转 <code>φ + 18°</code>，再用 2D 布尔重叠面积扫完整圈确认。</li>
+  <li><strong>STL 悬空：</strong>STL 里的齿轮一开始带着装配高度 <code>z = 1.35</code>，导入切片器会悬空。导出时把所有零件最低点移到 Z=0，内部几何仍保留装配高度用于检查。</li>
+  <li><strong>渲染错面：</strong>用 3D 多边形平均深度排序时，顶面出现三角形接缝和遮挡错误；改用自己写的 NumPy z-buffer 渲染器。</li>
+</ul>
+</section><section class="entry accent">
+<h2>产出文件</h2>
+<p>全部源码与文件在仓库的 <code>projects/orbit5-planetary-fidget/</code>：参数化建模在 <code>src/orbit5.py</code>，渲染在 <code>src/render.py</code> 和 <code>src/raster_render.py</code>，打印文件在 <code>stl/</code>，数字验证在 <code>docs/validation.json</code>。重新生成只需要：</p>
+<pre><code>python -m pip install -r src/requirements.txt
+python src/orbit5.py all
+python src/render.py</code></pre>
+<p>更完整的推导与验证数据见 <a href="final.html">期末项目完整记录</a>。</p>
+</section><div class="todo"><strong>待补全：</strong>如果中期/期末按团队完成，请补充你在设计讨论中的分工、会议照片和他人反馈；当前这部分只反映个人数字建模过程。</div><nav class="prevnext" aria-label="翻页">
+  <a class="prev" href="2.html">← 上一条：2 Git 项目管理</a>
+  <a class="next" href="4.html">下一条：4 3D 打印 →</a>
+</nav></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>刘根雨 · 2023112517 · 软件班 · 从代码到实物 · 2026 秋</div>
+    <div><a href="https://gitee.com/genyu77/genyu">gitee.com/genyu77/genyu</a></div>
+  </div>
+</footer>
+</body>
+</html>

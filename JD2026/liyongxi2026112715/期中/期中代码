@@ -1,0 +1,127 @@
+#include <WiFi.h>
+#include <WebServer.h>
+
+// ===== 只改这里 =====
+const char* WIFI_SSID = "iQOO Neo11S";
+const char* WIFI_PASS = "hikw11111";
+// ====================
+
+const int MOTOR_PIN = 4;      // PWM信号脚，接到MOS的IN
+const int PWM_FREQ = 20000;   // 20kHz，人耳基本听不到啸叫
+const int PWM_RES = 10;       // 10位，范围0~1023
+const int DUTY_MAX = (1 << PWM_RES) - 1;
+
+// 电机启动死区：低于这个值可能不转，可自己调
+const int MIN_START_DUTY = 80;
+
+WebServer server(80);
+
+bool motorOn = false;
+int speedPercent = 30;   // 记住的速度，关机后不会丢
+
+void applyMotor() {
+  int duty = 0;
+  if (motorOn) {
+    duty = map(speedPercent, 0, 100, MIN_START_DUTY, DUTY_MAX);
+  }
+  ledcWrite(MOTOR_PIN, duty);
+}
+
+String pageHTML() {
+  return R"HTML(
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>风扇控制</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 30px; background:#111; color:#eee; }
+  .card { max-width: 420px; margin: auto; background:#1e1e1e; padding:24px; border-radius:16px; }
+  input[type=range] { width:100%; height:40px; }
+  button { width:100%; padding:16px; font-size:20px; border:none; border-radius:12px; margin-top:16px; }
+  .on { background:#2ecc71; color:#000; }
+  .off { background:#e74c3c; color:#fff; }
+  #val { font-size:28px; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>ESP 风扇</h2>
+  <div id="val">30%</div>
+  <input type="range" id="slider" min="0" max="100" value="30">
+  <button id="btn" class="off" onclick="toggle()">开机</button>
+</div>
+<script>
+let on = false;
+let timer = null;
+const slider = document.getElementById('slider');
+const val = document.getElementById('val');
+const btn = document.getElementById('btn');
+
+slider.oninput = () => {
+  val.textContent = slider.value + '%';
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    fetch('/speed?v=' + slider.value);
+  }, 120); // 拖动时节流，不疯狂发请求
+};
+
+function toggle() {
+  on = !on;
+  btn.textContent = on ? '关机' : '开机';
+  btn.className = on ? 'on' : 'off';
+  fetch('/power?v=' + (on ? 1 : 0));
+}
+</script>
+</body>
+</html>
+)HTML";
+}
+
+void handleRoot() {
+  server.send(200, "text/html", pageHTML());
+}
+
+void handleSpeed() {
+  if (server.hasArg("v")) {
+    int v = server.arg("v").toInt();
+    speedPercent = constrain(v, 0, 100);
+    applyMotor();
+  }
+  server.send(200, "text/plain", "ok");
+}
+
+void handlePower() {
+  if (server.hasArg("v")) {
+    motorOn = (server.arg("v").toInt() == 1);
+    applyMotor();
+  }
+  server.send(200, "text/plain", "ok");
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  ledcAttach(MOTOR_PIN, PWM_FREQ, PWM_RES);
+  ledcWrite(MOTOR_PIN, 0);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(300);
+    Serial.print(".");
+  }
+  Serial.println();
+  Serial.print("打开浏览器访问: http://");
+  Serial.println(WiFi.localIP());
+
+  server.on("/", handleRoot);
+  server.on("/speed", handleSpeed);
+  server.on("/power", handlePower);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}

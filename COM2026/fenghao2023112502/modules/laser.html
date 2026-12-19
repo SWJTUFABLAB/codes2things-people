@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>激光雕刻与 2D 切割 | 从代码到实物 · 冯昊</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <style>
+    /* ==========================================================================
+       模块 04：激光雕刻与 2D 切割 —— 纯白总背景 + 激光绯红主题小模块
+       整体画布：纯白 (#ffffff) + 极淡玫瑰红精密切割网格
+       独立小模块：深曜石激光舱 Hero / 三件成品玫瑰红实拍画廊 / 三色工艺卡 / 感悟与构想
+       ========================================================================== */
+    :root {
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --nav-border: #f1e4e8;
+      --nav-brand: #1f1218;
+      --nav-text: #52525b;
+      --nav-hover-bg: #fff1f2;
+      --nav-hover-text: #e11d48;
+      --nav-active-bg: #ffe4e6;
+      --nav-active-text: #be123c;
+      --nav-active-border: rgba(225, 29, 72, 0.35);
+
+      --pager-bg: #fffafb;
+      --pager-border: #f3d6de;
+      --pager-text: #1f1218;
+      --pager-muted: #71717a;
+      --pager-accent: #e11d48;
+
+      --ls-red: #e11d48;
+      --ls-deep: #881337;
+      --ls-ink: #18181b;
+      --ls-muted: #52525b;
+      --ls-border: #f4d2dc;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--ls-ink);
+      line-height: 1.72;
+      font-size: 15px;
+      background-image:
+        linear-gradient(to right, rgba(225, 29, 72, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(225, 29, 72, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 10px;
+    }
+
+    /* 独立深曜石激光舱 Hero 模块 */
+    .laser-hero {
+      position: relative;
+      background: radial-gradient(circle at 82% 20%, rgba(244, 63, 94, 0.28), transparent 48%),
+                  linear-gradient(135deg, #161116 0%, #2c101d 100%);
+      border: 1px solid #591c34;
+      border-radius: 20px;
+      padding: 36px 36px 32px;
+      margin-bottom: 32px;
+      overflow: hidden;
+      box-shadow: 0 18px 36px -12px rgba(136, 19, 55, 0.25);
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #f43f5e, #fda4af, #f43f5e, transparent);
+      box-shadow: 0 0 14px #f43f5e;
+      opacity: 0.72;
+      animation: laserScan 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes laserScan {
+      0%, 100% { top: 14%; opacity: 0.35; }
+      50%      { top: 86%; opacity: 0.85; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scan-beam { animation: none; top: 18%; }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    .laser-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .laser-hero p {
+      margin: 0 0 20px;
+      color: #e4e4e7;
+      max-width: 760px;
+      font-size: 0.95rem;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(11, 12, 16, 0.62);
+      border: 1px solid rgba(251, 113, 133, 0.42);
+      padding: 6px 13px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #fecdd3;
+    }
+
+    /* 章节标题 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 38px 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ffe4e6;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      color: #1f1218;
+      font-weight: 800;
+    }
+
+    .sec-head span {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ls-red);
+    }
+
+    /* 3 件实物成品画廊（浅玫瑰粉主题独立卡片） */
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .work-card {
+      background: #fff5f7;
+      border: 1px solid #fecdd3;
+      border-top: 4px solid var(--ls-red);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .work-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(225, 29, 72, 0.12);
+    }
+
+    .work-media {
+      position: relative;
+      height: 248px;
+      background: #1a1216;
+      overflow: hidden;
+    }
+
+    .work-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .work-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(24, 16, 22, 0.84);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    .work-tech {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.9);
+      color: #ffffff;
+    }
+
+    .work-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .work-body h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      color: #881337;
+    }
+
+    .work-body p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ls-muted);
+      line-height: 1.66;
+    }
+
+    /* 工艺对比三色独立浅底小块 */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .mode-card {
+      background: var(--m-bg, #fff1f2);
+      border: 1px solid var(--m-bd, #fecdd3);
+      border-top: 4px solid var(--m-color, var(--ls-red));
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .mode-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: #18181b;
+    }
+
+    .mode-card .mode-en {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--m-color, var(--ls-red));
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ls-muted);
+    }
+
+    /* 作品工艺复盘对照表 */
+    .param-table-wrap {
+      background: #ffffff;
+      border: 1px solid #fecdd3;
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.04);
+    }
+
+    table.param-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .param-table th, .param-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid #ffe4e6;
+    }
+
+    .param-table th {
+      background: #ffe4e6;
+      color: #9f1239;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .param-table tr:last-child td { border-bottom: none; }
+
+    /* 感悟与拓展构想（分色小块） */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .plan-card {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-left: 4px solid var(--ls-red);
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+
+    .plan-card.future {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: #d97706;
+    }
+
+    .plan-card h3 {
+      margin: 0 0 10px;
+      color: #9f1239;
+      font-size: 1.05rem;
+    }
+
+    .plan-card.future h3 {
+      color: #92400e;
+    }
+
+    .plan-card p, .plan-card li {
+      font-size: 0.89rem;
+      color: #3f3f46;
+      margin: 0 0 8px;
+    }
+    .plan-card p:last-child { margin-bottom: 0; }
+
+    .plan-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .works-grid, .mode-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="laser" data-root-prefix="../">
+
+  <div id="global-nav-mount"></div>
+
+  <main class="wrap">
+    <!-- 独立深曜石激光舱 Hero 模块 -->
+    <section class="laser-hero">
+      <div class="scan-beam"></div>
+      <span class="status-pill"><span class="pulse-dot"></span> MODULE 04 · 3 件激光雕刻实物成品已归档</span>
+      <h1>激光雕刻与 2D 矢量切割实战</h1>
+      <p>
+        亲手操作实验室激光雕刻切割机，完成了三件风格迥异的实拍成品：<strong>「2023 冯昊 · 西南交大定制流苏书签」</strong>、<strong>「西南交通大学原木钥匙扣挂件」</strong>以及<strong>「方形原木板二次元插画雕版」</strong>。在同一台设备上完整验证了浅雕、深雕勾边、位图灰度渲染与轮廓/穿孔穿透切割的功率速度配比。
+      </p>
+      <div class="hero-tags">
+        <span class="hero-chip">✦ 成品 01：个人定制流苏书签</span>
+        <span class="hero-chip">✦ 成品 02：西南交大原木挂件</span>
+        <span class="hero-chip">✦ 成品 03：木板二次元灰度插画</span>
+      </div>
+    </section>
+
+    <!-- 一、三件激光雕刻实物成品画廊 -->
+    <div class="sec-head">
+      <h2>一、激光雕刻实物成品展示（点击图片全屏放大细节）</h2>
+      <span>3 REAL ARTIFACTS · CLICK TO ZOOM</span>
+    </div>
+
+    <section class="works-grid">
+      <!-- 成品 1：定制书签 -->
+      <article class="work-card">
+        <div class="work-media">
+          <span class="work-badge">WORK 01 · BOOKMARK</span>
+          <span class="work-tech">低功率精细浅雕</span>
+          <img src="../课程/激光雕刻/01_西南交大定制书签.jpg"
+               alt="西南交通大学 2023冯昊 激光雕刻定制流苏书签"
+               data-lightbox
+               data-caption="成品 01 · 西南交通大学定制流苏书签：左侧浅雕校徽与校名，右侧刻有「2023冯昊 这是我的书签！」，配木纹边框与银灰流苏">
+        </div>
+        <div class="work-body">
+          <h3>1. 西南交大个人定制流苏书签</h3>
+          <p>
+            在浅色木纹边框书签基材上进行低功率高精度扫描雕刻：左侧清晰还原西南交通大学校徽与书法校名，右侧刻上专属落款<strong>「2023冯昊 · 这是我的书签！」</strong>，穿孔系上银灰色流苏。通过控制较低能量与较快扫描速度，呈现出素雅细腻的浅浮雕质感，完全没有发黑焦痕。
+          </p>
+        </div>
+      </article>
+
+      <!-- 成品 2：原木挂件 -->
+      <article class="work-card">
+        <div class="work-media">
+          <span class="work-badge">WORK 02 · KEYCHAIN</span>
+          <span class="work-tech">雕 + 勾边 + 切孔</span>
+          <img src="../课程/激光雕刻/02_西南交大原木挂件.jpg"
+               alt="西南交通大学校徽与文字激光雕刻原木钥匙扣挂件"
+               data-lightbox
+               data-caption="成品 02 · 西南交通大学原木钥匙扣挂件：左侧校徽面雕 + 右侧「西南交通大学」轮廓深雕 + 右上角圆孔与矩形外框精准切穿">
+        </div>
+        <div class="work-body">
+          <h3>2. 西南交通大学原木钥匙扣挂件</h3>
+          <p>
+            一件麻雀虽小、五脏俱全的复合工艺作品：在天然木纹长条木片上，先用中功率面雕出左侧盾形校徽，再对右侧「西南交通大学」六字进行轮廓深雕增强对比度，最后切换高功率慢速沿矢量路径精准切穿右上角穿绳圆孔与规整外框，边缘呈现自然的温润焦木色。
+          </p>
+        </div>
+      </article>
+
+      <!-- 成品 3：木板二次元插画 -->
+      <article class="work-card">
+        <div class="work-media">
+          <span class="work-badge">WORK 03 · WOOD ART</span>
+          <span class="work-tech">位图灰度雕版</span>
+          <img src="../课程/激光雕刻/03_原木板插画雕刻.jpg"
+               alt="方形原木板激光灰度雕刻二次元Q版萌系角色插画"
+               data-lightbox
+               data-caption="成品 03 · 方形原木板二次元插画雕版：结合位图灰度雕刻与细腻发丝/眼眸线条勾勒，在天然木纹上呈现木刻版画质感">
+        </div>
+        <div class="work-body">
+          <h3>3. 方形原木板二次元插画雕版</h3>
+          <p>
+            挑战把二次元 Q 版角色近景图转成激光木刻画：对原图做好灰度对比与边缘提纯后，激光头逐行按像素灰度动态调制输出能量——大眼睛里的瞳孔高光、刘海阴影、右上角蝴蝶结发饰以及俏皮的微笑嘴型都纤毫毕现，与天然木纹融合出非常治愈的手工版画味道！
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 二、激光工艺解析与三件成品复盘表 -->
+    <div class="sec-head">
+      <h2>二、2D 激光加工三类核心工艺与成品复盘对照</h2>
+      <span>CUT · ENGRAVE · GRAYSCALE</span>
+    </div>
+
+    <section class="mode-grid">
+      <div class="mode-card" style="--m-bg:#fff1f2; --m-bd:#fecdd3; --m-color:#e11d48;">
+        <span class="mode-en">CUT · 矢量穿透切割</span>
+        <h3>轮廓切断与穿孔（高功率 + 慢速度）</h3>
+        <p>用于将原木挂件外框、挂绳圆孔以及方形插画板彻底切透；加工前必须校准焦距并压平木板，确保切口垂直且一次脱料。</p>
+      </div>
+      <div class="mode-card" style="--m-bg:#fff7ed; --m-bd:#fed7aa; --m-color:#ea580c;">
+        <span class="mode-en">ENGRAVE · 位图与区域扫描</span>
+        <h3>表面浅雕与灰度呈现（中低功率 + 高速度）</h3>
+        <p>书签采用低功率浅雕保留清爽淡雅感，而二次元方板则靠点阵/灰度调制在木板上烧出深浅层次，呈现逼真的阴影过渡。</p>
+      </div>
+      <div class="mode-card" style="--m-bg:#f0f9ff; --m-bd:#bae6fd; --m-color:#0284c7;">
+        <span class="mode-en">SCORE · 矢量精细勾边</span>
+        <h3>字体与插画轮廓强化</h3>
+        <p>沿字体边缘与角色发丝线条单次走刀勾勒，既比全区域面雕耗时更短，又能让「西南交通大学」字样与五官线条锐利立体。</p>
+      </div>
+    </section>
+
+    <div class="param-table-wrap">
+      <table class="param-table">
+        <thead>
+          <tr>
+            <th>成品名称</th>
+            <th>加工基材</th>
+            <th>核心工序组合</th>
+            <th>工艺亮点与把控要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01 · 定制流苏书签</strong></td>
+            <td>浅色木纹边框书签板</td>
+            <td>低功率精细浅雕（Engrave）</td>
+            <td>严控功率防止浅色表层碳化发黄，文字「2023冯昊」与校徽清雅耐看</td>
+          </tr>
+          <tr>
+            <td><strong>02 · 西南交大原木挂件</strong></td>
+            <td>天然纹理实木片</td>
+            <td>校徽面雕 + 字体勾边 + 圆孔/外框切割</td>
+            <td>先雕后切（避免先切断导致木片移位失焦），穿孔位置离边距适中不易崩边</td>
+          </tr>
+          <tr>
+            <td><strong>03 · 原木板插画雕版</strong></td>
+            <td>方形实木薄板</td>
+            <td>位图灰度雕刻 + 轮廓线 + 外框切割</td>
+            <td>提前增强位图黑白反差，眼眸高光留白与发丝暗部深烧形成强烈立体感</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 三、实验感悟与下一步联动构想 -->
+    <section class="bottom-grid">
+      <div class="plan-card">
+        <h3>💭 实验感悟：从“像素”到“焦痕深浅”的物理映射</h3>
+        <p>
+          如果说 3D 打印是逐层“加材料”，那么激光雕刻与切割就是极其高效的精准“减材料”——原本需要几小时打印的平面零件，激光机一两分钟就能切得严丝合缝，而且木质表面自带独特的温润纹理和焦木香气。
+        </p>
+        <p>
+          亲手做出这三件作品后，我最大的体会是<strong>“工艺顺序和功率节奏决定成败”</strong>：同一张图，书签上调低功率是清新雅致的浅雕，木牌上提高对比度并配轮廓勾边就显得苍劲有力；而且必须牢记<strong>先雕刻内部图案、最后再切割外框</strong>，否则工件提前掉落位移，整块板子就前功尽弃了！
+        </p>
+      </div>
+
+      <div class="plan-card future">
+        <h3>🚀 下一步联动构想 &amp; 安全备忘</h3>
+        <ul>
+          <li><strong>跨模块联动：</strong>量好期中项目里 2.8 寸 ILI9341 屏幕可视区与 4 颗轻触按键的精确孔距，用 3mm 亚克力/椴木板激光切出多层叠装式掌机外壳，背面再雕上这次同款的西南交大校徽铭牌！</li>
+          <li><strong>安全准则牢记：</strong>加工全程开启排风抽烟与水冷，严禁离开观察窗无人值守，坚决不切含氯 PVC 等有毒板材。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="module-pager-mount"></div>
+
+  <footer class="global-footer">
+    © 2026 冯昊 · 《从代码到实物》 · 模块 04：激光雕刻与 2D 切割
+  </footer>
+
+  <script src="../assets/common.js"></script>
+</body>
+</html>

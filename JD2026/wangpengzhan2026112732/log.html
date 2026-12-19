@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 二自由度摇头台灯 - 中期开发日志</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #f4f7fa;
+            color: #222;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px;
+            line-height: 1.7;
+        }
+        h1 {
+            text-align: center;
+            color: #1f4e79;
+            border-bottom: 3px solid #1f4e79;
+            padding-bottom: 12px;
+        }
+        h2 {
+            color: #2a6496;
+            margin-top: 32px;
+        }
+        .card {
+            background: #fff;
+            padding: 18px 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin: 16px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #e8f0f8;
+        }
+        code {
+            background: #eef3f8;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .done {
+            color: #238b45;
+            font-weight: bold;
+        }
+        .pending {
+            color: #d9534f;
+            font-weight: bold;
+        }
+        .note {
+            background: #fff8e1;
+            border-left: 5px solid #f0ad4e;
+            padding: 10px 14px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ESP32 二自由度摇头台灯<br>中期开发日志</h1>
+
+    <div class="card">
+        <h2>一、项目基本信息</h2>
+        <p><strong>项目名称：</strong>ESP32 二自由度摇头台灯</p >
+        <p><strong>主控：</strong>ESP32-S3（也可替换为 ESP32-S2 Mini）</p >
+        <p><strong>执行部件：</strong>2 个 SG90 9 g 舵机</p >
+        <p><strong>照明部件：</strong>5 mm 草帽 LED</p >
+        <p><strong>结构制作：</strong>底座、舵机固定座、摆动支架及灯罩均由自己建模并通过 3D 打印制作，SG90 舵机按方案自行准备。</p >
+        <p><strong>开发环境：</strong>Arduino IDE</p >
+        <p><strong>记录日期：</strong>2026-12-16</p >
+    </div>
+
+    <div class="card">
+        <h2>二、项目目标</h2>
+        <ul>
+            <li>使用 ESP32 系列开发板作为主控，完成舵机控制与 LED 照明。</li>
+            <li>水平舵机控制台灯左右旋转，俯仰舵机控制灯头上下摆动。</li>
+            <li>通过程序控制两个舵机按设定角度运行。</li>
+            <li>自行完成底座、舵机固定座、摆动支架、灯罩等结构设计。</li>
+            <li>使用 3D 打印制作结构件，并完成整体装配。</li>
+            <li>在本页面持续记录建模、打印、接线、代码调试和问题处理过程。</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>三、物料清单</h2>
+        <table>
+            <tr>
+                <th>名称</th>
+                <th>数量</th>
+                <th>作用</th>
+                <th>状态</th>
+            </tr>
+            <tr>
+                <td>ESP32-S3 开发板</td>
+                <td>1</td>
+                <td>主控，运行舵机与 LED 程序</td>
+                <td>按方案准备</td>
+            </tr>
+            <tr>
+                <td>SG90 舵机</td>
+                <td>2</td>
+                <td>左右旋转、上下俯仰</td>
+                <td>按方案自行准备</td>
+            </tr>
+            <tr>
+                <td>5 mm 草帽 LED</td>
+                <td>1～2</td>
+                <td>台灯照明</td>
+                <td>按方案准备</td>
+            </tr>
+            <tr>
+                <td>1 kΩ 电阻</td>
+                <td>与 LED 数量一致</td>
+                <td>LED 限流保护</td>
+                <td>按方案准备</td>
+            </tr>
+            <tr>
+                <td>5 V 电源模块 / USB 供电</td>
+                <td>1</td>
+                <td>给舵机和 ESP32 供电</td>
+                <td>按方案准备</td>
+            </tr>
+            <tr>
+                <td>杜邦线</td>
+                <td>若干</td>
+                <td>电路连接</td>
+                <td>按方案准备</td>
+            </tr>
+            <tr>
+                <td>底座、舵机固定座、摆动支架</td>
+                <td>1 套</td>
+                <td>支撑与舵机固定</td>
+                <td>自行建模并 3D 打印</td>
+            </tr>
+            <tr>
+                <td>灯罩</td>
+                <td>1</td>
+                <td>固定 LED 并聚光</td>
+                <td>自行建模并 3D 打印</td>
+            </tr>
+        </table>
+
+        <div class="note">
+            注意：SG90 舵机启动时电流较大，不要直接从 ESP32 的 3.3 V 引脚取电。
+            舵机使用独立 5 V 供电，并将电源 GND 与 ESP32 GND 共地。
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>四、接线方案</h2>
+        <table>
+            <tr>
+                <th>元件</th>
+                <th>引脚</th>
+                <th>连接到 ESP32-S3</th>
+            </tr>
+            <tr>
+                <td>水平舵机</td>
+                <td>信号线（橙）</td>
+                <td>GPIO 4</td>
+            </tr>
+            <tr>
+                <td>俯仰舵机</td>
+                <td>信号线（橙）</td>
+                <td>GPIO 5</td>
+            </tr>
+            <tr>
+                <td>两个舵机</td>
+                <td>VCC（红）</td>
+                <td>外部 5 V</td>
+            </tr>
+            <tr>
+                <td>两个舵机</td>
+                <td>GND（棕）</td>
+                <td>外部电源 GND，并与 ESP32 GND 相连</td>
+            </tr>
+            <tr>
+                <td>LED 长脚</td>
+                <td>正极</td>
+                <td>经 1 kΩ 电阻接 GPIO 6</td>
+            </tr>
+            <tr>
+                <td>LED 短脚</td>
+                <td>负极</td>
+                <td>接 GND</td>
+            </tr>
+        </table>
+
+        <p>如果改用 ESP32-S2 Mini，需要把 GPIO 4、GPIO 5、GPIO 6 换成开发板上实际可用的引脚，不能直接照搬。</p >
+    </div>
+
+    <div class="card">
+        <h2>五、结构设计记录</h2>
+        <ul>
+            <li><span class="done">已完成：</span>确定整体结构为“底座—水平舵机—摆动支架—俯仰舵机—灯罩”。</li>
+            <li><span class="done">已完成：</span>底座、舵机固定座、摆动支架和灯罩均由自己在 Fusion 360 中建模。</li>
+            <li><span class="done">已完成：</span>计划使用 SG90 自带舵机盘连接支架，减少额外加工。</li>
+            <li><span class="pending">进行中：</span>检查模型并导出 STL。</li>
+            <li><span class="pending">待处理：</span>核对 SG90 安装孔尺寸，预留走线槽。</li>
+            <li><span class="pending">待处理：</span>灯罩正面预留 φ5.2 mm 孔，用于卡入 5 mm LED。</li>
+            <li><span class="pending">待处理：</span>在 Bambu Studio 中检查壁厚并切片。</li>
+            <li><span class="pending">待处理：</span>完成 3D 打印并试装。</li>
+        </ul>
+
+        <p><strong>初步尺寸：</strong></p >
+        <ul>
+            <li>底座：约 80 mm × 60 mm</li>
+            <li>灯罩：约 45 mm × 45 mm</li>
+            <li>支架高度：根据舵机转动范围调整</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>六、程序设计</h2>
+        <p>程序使用 ESP32 Arduino 的 Servo 库输出舵机 PWM 信号，让水平舵机在 30°～150° 之间往返，俯仰舵机在 60°～120° 之间缓慢摆动，同时控制 LED 点亮。</p >
+
+        <pre>
+#include &lt;ESP32Servo.h&gt;
+
+Servo servoH;  // 水平
+Servo servoV;  // 俯仰
+
+const int ledPin = 6;
+
+void setup() {
+  servoH.attach(4);
+  servoV.attach(5);
+
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, HIGH);
+
+  servoH.write(90);
+  servoV.write(90);
+}
+
+void loop() {
+  // 左右摇头
+  for (int angle = 30; angle &lt;= 150; angle++) {
+    servoH.write(angle);
+    delay(20);
+  }
+
+  // 上下俯仰
+  for (int angle = 60; angle &lt;= 120; angle++) {
+    servoV.write(angle);
+    delay(20);
+  }
+
+  for (int angle = 120; angle &gt;= 60; angle--) {
+    servoV.write(angle);
+    delay(20);
+  }
+
+  for (int angle = 150; angle &gt;= 30; angle--) {
+    servoH.write(angle);
+    delay(20);
+  }
+}
+        </pre>
+
+        <div class="note">
+            如果使用的 Servo 库写法不同，需要按当前库的函数调整；部分 ESP32 版本使用 LEDC 自行输出 PWM。
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>七、调试记录</h2>
+        <table>
+            <tr>
+                <th>日期</th>
+                <th>完成内容</th>
+                <th>遇到的问题</th>
+                <th>解决办法</th>
+            </tr>
+            <tr>
+                <td>2026-12-16</td>
+                <td>确定灯罩及打印结构件自行制作，舵机按方案自行准备</td>
+                <td>舵机启动电流较大</td>
+                <td>舵机使用外部 5 V 供电，并与 ESP32 共地</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>八、当前问题与下一步</h2>
+        <ul>
+            <li>核对 SG90 实际安装孔尺寸。</li>
+            <li>完成底座、支架和灯罩模型并导出 STL。</li>
+            <li>切片检查壁厚、支撑和悬空。</li>
+            <li>打印后先试装，检查是否存在装配干涉。</li>
+            <li>先单独测试两个 SG90 舵机的角度范围。</li>
+            <li>再测试 LED 与 1 kΩ 限流电阻。</li>
+            <li>最后完成整体接线并运行摇头程序。</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>九、中期总结</h2>
+        <p>目前灯罩和底座、舵机固定座、摆动支架等打印结构件改为自行建模并通过 3D 打印制作，两个 SG90 舵机也改为按方案自行准备。接下来重点完成模型尺寸核对、切片打印、硬件装配、舵机角度测试和 LED 测试，并把实际出现的问题补充到调试记录中。需要特别注意舵机供电、共地和转动角度限制，避免舵机堵转。</p >
+    </div>
+
+</body>
+</html>

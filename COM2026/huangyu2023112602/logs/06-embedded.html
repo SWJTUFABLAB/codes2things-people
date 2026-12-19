@@ -1,0 +1,257 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>6：嵌入式计算 · 黄瑀课程日志</title><style>body{max-width:1000px;margin:32px auto;padding:0 20px;font:17px/1.8 system-ui,sans-serif;color:#243746}h1,h2{color:#064a73}a{color:#006bad}img{max-width:100%;height:auto}table{border-collapse:collapse;display:block;overflow:auto}th,td{border:1px solid #bac8d4;padding:8px}pre{background:#f1f5f8;padding:16px;overflow:auto}nav{margin:20px 0}li{margin:8px 0}</style></head><body><h1>6：嵌入式计算</h1>
+<p><a href="../index.html">返回目录</a> · <a href="05-soldering.html">上一篇：电子焊接</a> · <a href="07-midterm.html">下一篇：中期创客项目</a></p>
+<h2>日期</h2>
+<p>实验日期：待补充实际上课日期。</p>
+<h2>要点</h2>
+<p>单片机最小系统、GPIO、中断与通信接口（UART/I2C/SPI）。</p>
+<ul>
+<li>单片机最小系统：理解供电、时钟、复位及程序下载等基本条件，开发板将常用支持电路集成在一起。</li>
+<li>GPIO：通过数字输入输出连接按键和LED，结合模拟采样与PWM理解感知和控制。</li>
+<li>中断：理解事件触发处理与循环轮询的区别，中断处理应尽量简短。</li>
+<li>UART：理解串口收发与调试用途。E1使用Arduino Serial接口进行文字输出和调试。</li>
+<li>I2C：理解SDA、SCL两线连接方式和设备地址的作用，可用于传感器或显示模块通信。</li>
+<li>SPI：理解时钟、数据和片选信号的作用。</li>
+</ul>
+<h2>开发板</h2>
+<p>LOLIN S2 Mini（ESP32-S2），与本人实验截图中的开发板选择一致。</p>
+<p>开发环境：Arduino IDE 2.3.10；截图中的端口为COM10，串口监视器速率为9600 baud。端口号可能随电脑和连接情况改变。</p>
+<h2>实验记录</h2>
+<p>点灯、读取传感器数据，并进行按键输入、呼吸灯、WiFi与舵机控制练习。E1以串口截图展示，E2—E8以本人提供的7段视频按顺序展示。</p>
+<p><img alt="课程实验列表" src="../assets/embedded/course-experiments.png" /></p>
+<h3>E1：Hello World与串口输出</h3>
+<p>我在程序中初始化串口，并在循环中每隔500毫秒输出一行文字。截图中的串口监视器设置为9600 baud，可以看到连续输出的 <code>hello swjtu</code>，验证了这一程序的运行结果。</p>
+<p>根据截图整理的代码如下：</p>
+<pre><code class="language-cpp">void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println(&quot;hello swjtu&quot;);
+  delay(500);
+}
+</code></pre>
+<p><img alt="Arduino IDE中的代码与串口输出结果" src="../assets/embedded/hello-serial.png" /></p>
+<p>这个实验帮助我理解了 <code>setup()</code> 用于初始化、<code>loop()</code> 重复执行的基本结构，以及串口输出在观察程序状态时的作用。</p>
+<h3>E2—E8：实验主题整理</h3>
+<p>以下按课程列表整理实验内容。E2至E8分别对应下方按顺序保存的7段本人实验演示视频。</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>课程实验</th>
+<th>学习内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E2</td>
+<td>数字输出、闪灯</td>
+<td>通过数字输出切换电平，并通过时间间隔控制灯的状态变化</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>数字输入、按键</td>
+<td>读取按键状态，理解输入电平、上拉或下拉配置与按键抖动</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>模拟输出、呼吸灯</td>
+<td>理解用PWM改变平均输出效果，使灯光亮度逐渐变化</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>模拟输入、光敏电阻感受光</td>
+<td>读取与光照有关的模拟信号，观察输入值的变化</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>WiFi</td>
+<td>学习开发板的无线连接与网络通信基础</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>控制舵机</td>
+<td>通过控制信号改变舵机位置，关注供电和机械范围</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>WiFi舵机</td>
+<td>将网络通信与舵机控制结合，理解指令接收和执行的关系</td>
+</tr>
+</tbody>
+</table>
+<h3>我的实验演示视频</h3>
+<p>下面为本人E2至E8实验演示，点击对应链接即可跳转B站在线播放。E1的结果见上方串口截图。</p>
+<ul>
+<li><a href="https://www.bilibili.com/video/BV1b4CizkEUb/">E2：数字输出、闪灯（B站观看）</a></li>
+<li><a href="https://www.bilibili.com/video/BV1t4CizkE75/">E3：数字输入、按键（B站观看）</a></li>
+<li><a href="https://www.bilibili.com/video/BV1t4CizkEMV/">E4：模拟输出、呼吸灯（B站观看）</a></li>
+<li><a href="https://www.bilibili.com/video/BV1b4CizkEZ5/">E5：模拟输入、光敏电阻感受光（B站观看）</a></li>
+<li><a href="https://www.bilibili.com/video/BV1x8Ciz6EHb/">E6：WiFi（B站观看）</a></li>
+<li><a href="https://www.bilibili.com/video/BV1x8Ciz6E9L/">E7：控制舵机（B站观看）</a></li>
+<li><a href="https://www.bilibili.com/video/BV1x8Ciz6E9n/">E8：WiFi舵机（B站观看）</a></li>
+</ul>
+<p>视频与原文件的对应关系见<a href="../assets/embedded/manifest.md">材料清单</a>。</p>
+<h3>课堂材料与示例代码</h3>
+<p>以下根据老师发放的《嵌入式计算机》课件整理，页码按PDF页序计数。教学示例与本人演示视频分别列出，便于对照学习。</p>
+<h4>分组材料</h4>
+<p>课件第5页按2人一组列出以下材料，数量为分组配置：</p>
+<table>
+<thead>
+<tr>
+<th>材料</th>
+<th>型号或规格</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开发板</td>
+<td>ESP32S2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>LED</td>
+<td>通用元件</td>
+<td>2</td>
+</tr>
+<tr>
+<td>电阻</td>
+<td>10kΩ</td>
+<td>2</td>
+</tr>
+<tr>
+<td>按键开关</td>
+<td>通用元件</td>
+<td>2</td>
+</tr>
+<tr>
+<td>光敏电阻</td>
+<td>5516</td>
+<td>2</td>
+</tr>
+<tr>
+<td>杜邦线</td>
+<td>公母</td>
+<td>2</td>
+</tr>
+<tr>
+<td>面包板</td>
+<td>通用元件</td>
+<td>2</td>
+</tr>
+<tr>
+<td>舵机</td>
+<td>9g</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>电脑与USB连接用于编程、上传及串口观察。实际开发板选择可对照上方本人截图中的LOLIN S2 Mini。</p>
+<h4>实验代码与教学视频</h4>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>老师提供的示例代码位置</th>
+<th>教学视频</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1：Hello World</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/01helloworld">01helloworld</a></td>
+<td><a href="https://www.bilibili.com/video/BV1GAw2eLEEu/">串口入门</a></td>
+</tr>
+<tr>
+<td>E2：数字输出、闪灯</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/02gpio-digitalwrite">02gpio-digitalwrite</a></td>
+<td><a href="https://www.bilibili.com/video/BV1XnfiY3EP1">数字输出</a></td>
+</tr>
+<tr>
+<td>E3：数字输入、按键</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/03gpio-digitalread">03gpio-digitalread</a></td>
+<td><a href="https://www.bilibili.com/video/BV1fMfLYfEmP">数字输入</a></td>
+</tr>
+<tr>
+<td>E4：模拟输出、呼吸灯</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/07analogwritefading">07analogwritefading</a></td>
+<td><a href="https://www.bilibili.com/video/BV1FDfBY8EF4/">模拟输出</a></td>
+</tr>
+<tr>
+<td>E5：模拟输入、光敏电阻</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/07analogread">07analogread</a></td>
+<td><a href="https://www.bilibili.com/video/BV1fbf5YxEMz/">模拟输入</a></td>
+</tr>
+<tr>
+<td>E6：WiFi</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/12WIFIHttpServerLED">12WIFIHttpServerLED</a></td>
+<td><a href="https://www.bilibili.com/video/BV1uiKgeDECF/">WiFi WebServer点灯</a></td>
+</tr>
+<tr>
+<td>E7：控制舵机</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/18Esp32Servo">Esp32Servo库方式</a>、<a href="https://gitee.com/zaoyige/tryesp32/tree/master/18PWMServo">直接PWM方式</a></td>
+<td><a href="https://www.bilibili.com/video/BV1djNCeUETQ/">舵机控制的两个方法</a></td>
+</tr>
+<tr>
+<td>E8：WiFi舵机</td>
+<td><a href="https://gitee.com/zaoyige/tryesp32/tree/master/18WIFIHttpServerServo">18WIFIHttpServerServo</a></td>
+<td>可从<a href="https://www.bilibili.com/video/BV1fMfLYfEmP/">老师的教学合集</a>选择“融合程序 ESP32 WIFI舵机”</td>
+</tr>
+</tbody>
+</table>
+<p>E1—E3的视频地址及示例代码位置来自课件；E4—E7的视频地址由同一教师的教学页面关联条目补充。代码路径已结合教师仓库核对，完整源文件通过链接查阅。</p>
+<h4>实验要点补充</h4>
+<ul>
+<li>E2：课件第22页标明，LOLIN S2 Mini的内置LED示例使用IO15，可对照 <code>digitalWrite()</code> 理解高低电平控制。</li>
+<li>E3：课件第31—33页以按键与电阻构成输入电路，示意测量点为GPIO2。按键讲解中提到3.3kΩ电阻，与分组材料表中的10kΩ不是同一处说明；接线时应以具体电路和实际元件为准。</li>
+<li>E4：通过逐步改变PWM输出实现亮度变化，重点是理解占空比与呼吸效果的关系。</li>
+<li>E5：课件第36页的模拟读取示例明确标注ESP32C3，移植到S2板时，应核对相应的模拟输入引脚。</li>
+<li>E6：课件第42页介绍通过浏览器访问开发板的Web服务器控制LED，示例路径 <code>/H</code> 和 <code>/L</code> 分别对应开与关。课件示例注释中的引脚5不能直接代替S2板的内置LED引脚说明。</li>
+<li>E7：课件第40页提供舵机库与直接PWM两种方式，可比较库封装与控制信号之间的关系。</li>
+<li>E8：将Web服务器接收指令与舵机控制结合。舵机接线、供电和控制范围需要按实际器件规格确认。</li>
+</ul>
+<h4>课程资源</h4>
+<ul>
+<li><a href="https://gitee.com/bloomlj/makerschool">课程线上学习资源</a></li>
+<li><a href="https://gitee.com/bloomlj/makerschool/blob/main/technology/embedded_computer.md">嵌入式计算主题</a></li>
+<li><a href="https://gitee.com/zaoyige/tryesp32">课堂示例代码仓库</a></li>
+</ul>
+<p>课件还包含E9、E10及电机等扩展内容，本篇的实验展示范围保持为本人提供材料对应的E1—E8。</p>
+<h4>示例版本核对</h4>
+<p>教师仓库核对版本：e153d0dad86f56297010e10179cb8dac3ae1180e。当前数字输出源文件定义LEDPIN为5，与课件中S2内置LED使用IO15的说明不同；呼吸灯源文件针对C3，定义APIN为12，设置10位输出分辨率，并在0—1023范围改变输出值。因此复用代码前需要按实际开发板修改引脚，不能把教师仓库默认值直接写成自己的接线。</p>
+<h2>遇到的问题与解决</h2>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>排查思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>串口无输出或内容异常</td>
+<td>检查开发板、端口、程序及串口配置；本次E1截图中的速率为9600</td>
+</tr>
+<tr>
+<td>按键或灯的状态与预期不同</td>
+<td>先检查接线、引脚定义和输入输出模式，再逐步观察程序状态</td>
+</tr>
+<tr>
+<td>光照读数变化不明显</td>
+<td>检查传感器连接和模拟输入配置，比较不同光照条件下的原始值</td>
+</tr>
+<tr>
+<td>无线连接失败</td>
+<td>核对网络配置，通过串口输出观察连接状态，避免在仓库中公开真实密码</td>
+</tr>
+<tr>
+<td>舵机动作不稳定</td>
+<td>检查电源规格、公共地线和控制信号，避免超出机构允许范围</td>
+</tr>
+</tbody>
+</table>
+<h2>心得</h2>
+<p>嵌入式计算把程序与现实中的输入、输出联系起来。串口文字、灯光和舵机动作都可以帮助观察程序行为，但判断问题时还要同时考虑接线、供电和软件配置。</p>
+<p>对软件工程专业的我来说，这些内容与智能桌面助手的设想有直接联系：读取环境信息需要输入，灯光和提醒需要输出，联网则可以扩展交互方式。今后实现项目时，我会先分别验证基础功能，再把它们组合起来。</p>
+<p>整理材料也让我意识到，演示视频应该配合实验名称、代码和接线图保存。这样不仅能展示结果，也便于复现和排查问题。</p></body></html>

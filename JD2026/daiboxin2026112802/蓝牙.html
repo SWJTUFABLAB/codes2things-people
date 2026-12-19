@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32桌宠蓝牙控制</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#e5e7eb;margin:0;padding:14px}
+h2{text-align:center;font-size:19px;margin:8px 0 14px}
+.card{background:#1e293b;border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{display:block;text-align:center;padding:11px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:15px;border:none;width:100%;cursor:pointer}
+.red{background:#dc2626}.green{background:#16a34a}.gray{background:#475569}
+input{width:100%;padding:9px;margin:5px 0;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:15px}
+.status{font-size:13px;color:#94a3b8;text-align:center;margin-bottom:8px}
+.shot{text-align:center}
+.shot img{display:block;width:100%;max-width:260px;margin:10px auto 6px;border-radius:10px;border:1px solid #334155}
+.shot .tip{font-size:12px;color:#94a3b8}
+</style>
+</head>
+<body>
+<h2>ESP32-DeskPet 蓝牙控制</h2>
+<div class="status" id="status">未连接</div>
+<div class="card">
+  <button class="btn green" id="connectBtn">连接蓝牙 ESP32-DeskPet</button>
+</div>
+
+<div class="card shot"><b>连接示意</b>
+  <img src="assets/bluetooth-pairing.jpg" alt="手机连接 ESP32-DeskPet 的蓝牙配对界面">
+  <div class="tip">在浏览器中选择 ESP32-DeskPet 并完成配对。</div>
+</div>
+
+<div class="card"><b>电源/屏幕</b>
+  <div class="grid" style="margin-top:8px">
+    <button class="btn red" onclick="send('OFF')">关屏待机</button>
+    <button class="btn green" onclick="send('ON')">开启屏幕</button>
+  </div>
+</div>
+
+<div class="card"><b>模式切换</b>
+  <div class="grid" style="margin-top:8px">
+    <button class="btn" onclick="send('M0')">时钟桌宠</button>
+    <button class="btn" onclick="send('M1')">骰子抽签</button>
+    <button class="btn" onclick="send('M2')">电子胸牌</button>
+    <button class="btn" onclick="send('M3')">番茄钟</button>
+    <button class="btn gray" onclick="send('M4')">自定义文字</button>
+    <button class="btn gray" onclick="send('M5')">IP信息</button>
+    <button class="btn gray" onclick="send('M6')">天气</button>
+    <button class="btn gray" onclick="send('M7')">倒计时</button>
+  </div>
+  <div class="grid" style="margin-top:8px">
+    <button class="btn" onclick="send('R')">随机抽签</button>
+    <button class="btn" onclick="send('W')">刷新天气</button>
+  </div>
+</div>
+
+<div class="card"><b>天气城市</b>
+  <input id="city" placeholder="输入城市名，如 贵阳/成都 或代码">
+  <button class="btn green" onclick="send('CITY:'+document.getElementById('city').value)">切换城市</button>
+</div>
+
+<div class="card"><b>倒计时设置</b>
+  <input id="title" placeholder="标题，如 期末倒计时">
+  <input id="date" placeholder="日期 YYYY-MM-DD，如 2027-01-20">
+  <button class="btn green" onclick="send('TITLE:'+document.getElementById('title').value);setTimeout(()=>send('DATE:'+document.getElementById('date').value),250)">保存标题和日期</button>
+</div>
+
+<div class="card"><b>自定义4行文字</b>
+  <input id="l1" placeholder="第1行">
+  <input id="l2" placeholder="第2行">
+  <input id="l3" placeholder="第3行">
+  <input id="l4" placeholder="第4行">
+  <button class="btn green" onclick="sendCustom()">发送到屏幕</button>
+</div>
+
+<div class="card"><b>电子胸牌</b>
+  <input id="major" placeholder="专业" value="集成电路科学与工程">
+  <input id="name" placeholder="姓名" value="代博鑫">
+  <input id="sid" placeholder="学号" value="2026112802">
+  <button class="btn green" onclick="send('MAJOR:'+major.value);send('N'+name.value);send('S'+sid.value)">保存胸牌</button>
+</div>
+
+<script>
+const SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const TX_UUID      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+let btDevice, rxChar, txChar;
+
+const statusEl = document.getElementById('status');
+
+document.getElementById('connectBtn').onclick = async () => {
+  try {
+    if (!navigator.bluetooth) {
+      alert('当前浏览器不支持 Web Bluetooth，请用安卓 Chrome/Edge，或 HTTPS 打开');
+      return;
+    }
+    statusEl.textContent = '正在扫描...';
+    btDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'ESP32-DeskPet' }],
+      optionalServices: [SERVICE_UUID]
+    });
+    btDevice.addEventListener('gattserverdisconnected', () => {
+      statusEl.textContent = '已断开';
+    });
+
+    const server = await btDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+
+    rxChar = await service.getCharacteristic(RX_UUID);
+    try {
+      txChar = await service.getCharacteristic(TX_UUID);
+      await txChar.startNotifications();
+      txChar.addEventListener('characteristicvaluechanged', e => {
+        const text = new TextDecoder().decode(e.target.value);
+        console.log('TX:', text);
+      });
+    } catch(e) {}
+
+    statusEl.textContent = '已连接：' + btDevice.name;
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = '连接失败：' + err.message;
+  }
+};
+
+async function send(cmd) {
+  if (!rxChar) {
+    alert('请先连接蓝牙');
+    return;
+  }
+  try {
+    const data = new TextEncoder().encode(cmd);
+    await rxChar.writeValueWithoutResponse(data);
+    console.log('TX:', cmd);
+  } catch (err) {
+    try {
+      const data = new TextEncoder().encode(cmd);
+      await rxChar.writeValueWithResponse(data);
+    } catch (e2) {
+      alert('发送失败：' + e2.message);
+    }
+  }
+}
+
+function sendCustom() {
+  const cmd = 'T' +
+    document.getElementById('l1').value + ';' +
+    document.getElementById('l2').value + ';' +
+    document.getElementById('l3').value + ';' +
+    document.getElementById('l4').value;
+  send(cmd);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D 建模与 3D 打印 | 从代码到实物 · 冯昊</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <style>
+    /* ==========================================================================
+       模块 01：3D 建模与 3D 打印 —— 工业 CAD 工作室风 (Warm CAD Studio)
+       色调：暖象牙白 + 陶土工程橙 (#ea580c) + 石墨灰 (#1c1917)
+       ========================================================================== */
+    :root {
+      --nav-bg: rgba(250, 248, 245, 0.94);
+      --nav-border: #e7e2da;
+      --nav-brand: #1c1917;
+      --nav-text: #57534e;
+      --nav-hover-bg: #f3ede4;
+      --nav-hover-text: #ea580c;
+      --nav-active-bg: #ffedd5;
+      --nav-active-text: #c2410c;
+      --nav-active-border: rgba(234, 88, 12, 0.35);
+
+      --pager-bg: #ffffff;
+      --pager-border: #e7e2da;
+      --pager-text: #1c1917;
+      --pager-muted: #78716c;
+      --pager-accent: #ea580c;
+
+      --cad-bg: #faf8f5;
+      --cad-surface: #ffffff;
+      --cad-ink: #1c1917;
+      --cad-muted: #57534e;
+      --cad-border: #e5dfd6;
+      --cad-accent: #ea580c;
+      --cad-accent-soft: #fff7ed;
+    }
+
+    body {
+      background-color: var(--cad-bg);
+      color: var(--cad-ink);
+      line-height: 1.72;
+      font-size: 15px;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(120, 113, 108, 0.14) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 10px;
+    }
+
+    /* CAD 视口 Hero */
+    .cad-hero {
+      position: relative;
+      background: linear-gradient(135deg, #1c1917 0%, #292524 65%, #431407 100%);
+      color: #fafaf9;
+      border-radius: 20px;
+      padding: 36px 36px 32px;
+      overflow: hidden;
+      margin-bottom: 34px;
+      box-shadow: 0 18px 36px -12px rgba(28, 25, 23, 0.32);
+    }
+
+    .cad-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .cad-axis-badge {
+      position: absolute;
+      right: 26px;
+      top: 22px;
+      display: flex;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .axis-x { color: #f87171; background: rgba(248, 113, 113, 0.14); padding: 3px 7px; border-radius: 5px; }
+    .axis-y { color: #4ade80; background: rgba(74, 222, 128, 0.14); padding: 3px 7px; border-radius: 5px; }
+    .axis-z { color: #60a5fa; background: rgba(96, 165, 250, 0.14); padding: 3px 7px; border-radius: 5px; }
+
+    .hero-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fdba74;
+      background: rgba(234, 88, 12, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .cad-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cad-hero p {
+      margin: 0 0 22px;
+      color: #d6d3d1;
+      max-width: 720px;
+      font-size: 0.96rem;
+    }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fafaf9;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .file-chip:hover {
+      background: rgba(234, 88, 12, 0.35);
+      border-color: #fb923c;
+    }
+
+    /* 分块标题 */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 38px 0 18px;
+      border-bottom: 2px solid var(--cad-border);
+      padding-bottom: 10px;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--cad-ink);
+    }
+
+    .sec-sub {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--cad-accent);
+      font-weight: 700;
+    }
+
+    /* 交互式奶娃 3D 建模演进台 */
+    .stage-panel {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      background: var(--cad-surface);
+      border: 1px solid var(--cad-border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(28, 25, 23, 0.05);
+    }
+
+    .stage-viewport {
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f4efe8 100%);
+      border: 1px solid var(--cad-border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      position: relative;
+    }
+
+    .stage-viewport img {
+      max-height: 330px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .viewport-tag {
+      position: absolute;
+      left: 14px;
+      top: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: #1c1917;
+      color: #fdba74;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .stage-tab {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--cad-border);
+      background: var(--cad-bg);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .stage-tab:hover {
+      border-color: var(--cad-accent);
+    }
+
+    .stage-tab.active {
+      background: var(--cad-accent-soft);
+      border-color: var(--cad-accent);
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.12);
+    }
+
+    .stage-tab-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--cad-ink);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .stage-tab-title span.tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cad-accent);
+    }
+
+    .stage-tab p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--cad-muted);
+      line-height: 1.55;
+    }
+
+    /* 四视图快速缩略画廊 */
+    .render-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .render-thumb {
+      background: #ffffff;
+      border: 1px solid var(--cad-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .render-thumb img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #faf8f5;
+    }
+
+    .render-thumb figcaption {
+      font-size: 0.78rem;
+      color: var(--cad-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* 成功 vs 失败对比台 */
+    .vs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .case-card {
+      background: var(--cad-surface);
+      border: 1px solid var(--cad-border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 20px rgba(28, 25, 23, 0.05);
+    }
+
+    .case-card.success { border-top: 4px solid #10b981; }
+    .case-card.fail    { border-top: 4px solid #ef4444; }
+
+    .case-media {
+      height: 320px;
+      background: #1c1917;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .case-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .case-card.success .case-badge { background: #059669; }
+    .case-card.fail    .case-badge { background: #dc2626; }
+
+    .case-body {
+      padding: 22px 24px;
+      flex: 1;
+    }
+
+    .case-body h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      color: var(--cad-ink);
+    }
+
+    .case-body p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--cad-muted);
+    }
+
+    .case-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--cad-ink);
+    }
+
+    .case-list li {
+      margin-bottom: 6px;
+    }
+
+    /* 切片参数排查表 & 感悟 */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1px solid var(--cad-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--cad-accent);
+      margin-bottom: 6px;
+    }
+
+    .step-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--cad-muted);
+    }
+
+    .insight-box {
+      margin-top: 26px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+      border: 1px solid #fed7aa;
+      border-left: 4px solid var(--cad-accent);
+      border-radius: 14px;
+      padding: 24px 26px;
+    }
+
+    .insight-box h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      color: #9a3412;
+    }
+
+    .insight-box p {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      color: #431407;
+    }
+    .insight-box p:last-child { margin-bottom: 0; }
+
+    @media (max-width: 860px) {
+      .stage-panel, .vs-grid { grid-template-columns: 1fr; }
+      .render-strip, .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .render-strip, .process-grid { grid-template-columns: 1fr; }
+      .cad-hero { padding: 26px 20px; }
+      .cad-axis-badge { position: static; margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body data-page="3d" data-root-prefix="../">
+
+  <div id="global-nav-mount"></div>
+
+  <main class="wrap">
+    <!-- CAD Hero -->
+    <section class="cad-hero">
+      <div class="cad-axis-badge">
+        <span class="axis-x">X-AXIS</span>
+        <span class="axis-y">Y-AXIS</span>
+        <span class="axis-z">Z-UP · FDM</span>
+      </div>
+      <span class="hero-kicker">MODULE 01 · DIGITAL FABRICATION</span>
+      <h1>3D 建模与 3D 打印实践</h1>
+      <p>
+        从零上手 Autodesk Fusion 360 进行角色曲面建模与多版本形态迭代，再到导出 STL 切片与 FDM 桌面级 3D 打印机实操——真实经历了一次打印翻车（戒指断环拉丝）与一次圆满成型（喝奶茶奶龙），彻底理解“电脑里画得出来”和“现实中打得出来”之间的工程鸿沟。
+      </p>
+      <div class="file-chips">
+        <a class="file-chip" href="../课程/3D%20建模和3D打印/3D建模文件/Naiwa_Laughing.f3d" download>
+          📦 工程源文件：Naiwa_Laughing.f3d (3.69 MB)
+        </a>
+        <a class="file-chip" href="../课程/3D%20建模和3D打印/3D建模文件/Naiwa_Laughing.stl" download>
+          🧊 打印网格：Naiwa_Laughing.stl (7.09 MB)
+        </a>
+        <span class="file-chip">⚙️ 工艺：Fusion 360 + FDM 熔融沉积成型</span>
+      </div>
+    </section>
+
+    <!-- 一、Fusion 360 奶娃三阶段建模演进 -->
+    <div class="sec-head">
+      <h2>一、Fusion 360 角色建模迭代：奶娃（Naiwa）的诞生</h2>
+      <span class="sec-sub">点击右侧版本切换视口 · 点击图片全屏放大</span>
+    </div>
+
+    <section class="stage-panel">
+      <div class="stage-viewport">
+        <span class="viewport-tag" id="vp-tag">V3 · LAUGHING FINAL</span>
+        <img id="vp-img"
+             src="../课程/3D%20建模和3D打印/3D建模文件/naiwa_laugh_front.png"
+             alt="奶娃 V3 捧腹大笑终版正视图"
+             data-lightbox
+             data-caption="奶娃 V3 捧腹大笑终版正视图（Fusion 360 渲染）">
+      </div>
+      <div class="stage-controls">
+        <button class="stage-tab" type="button"
+                data-img="../课程/3D%20建模和3D打印/3D建模文件/naiwa_preview_3q.png"
+                data-tag="V1 · INITIAL PROTOTYPE"
+                data-cap="V1 初版形态：搭建圆润躯干、绿色突起大眼与基本四肢比例">
+          <div class="stage-tab-title">
+            <span>阶段 1 · 初版比例搭建（V1 预览）</span>
+            <span class="tag">Preview 3Q</span>
+          </div>
+          <p>确立梨形圆滚滚的躯干轮廓、米白肚皮贴面、绿色球状眼球与粗壮双腿；手部先以简洁握拳几何体占位，验证整体重心是否能平稳站立。</p>
+        </button>
+
+        <button class="stage-tab" type="button"
+                data-img="../课程/3D%20建模和3D打印/3D建模文件/naiwa_v2_front.png"
+                data-tag="V2 · ARTICULATED HANDS"
+                data-cap="V2 细节进化：为双手加入分节手指关节，手臂自然下垂">
+          <div class="stage-tab-title">
+            <span>阶段 2 · 手部结构细化（V2 正视）</span>
+            <span class="tag">V2 Front</span>
+          </div>
+          <p>将原本简化的球状手掌替换为带指节细节的五指结构，修正肩部与胯部过渡倒角，让模型从抽象积木感升级为有角色辨识度的立体手办。</p>
+        </button>
+
+        <button class="stage-tab active" type="button"
+                data-img="../课程/3D%20建模和3D打印/3D建模文件/naiwa_laugh_front.png"
+                data-tag="V3 · LAUGHING FINAL"
+                data-cap="V3 终版正视：弯眼大笑表情 + 双手抚腹动态姿势">
+          <div class="stage-tab-title">
+            <span>阶段 3 · 表情与姿态重塑（V3 大笑终版）</span>
+            <span class="tag">Final Front</span>
+          </div>
+          <p>最具灵魂的一次迭代：眼球改为弯月眯眼，挖出立体张嘴与粉色舌头，并将双臂向内弯曲搭在圆肚子两侧做出“捧腹大笑”的动态姿势，大幅减少了手臂外扩的悬垂打印难度。</p>
+        </button>
+
+        <button class="stage-tab" type="button"
+                data-img="../课程/3D%20建模和3D打印/3D建模文件/naiwa_laugh_iso.png"
+                data-tag="V3 · ISOMETRIC VIEW"
+                data-cap="V3 终版等轴测视角：检查背面弧度、手部贴合与底面站立稳定性">
+          <div class="stage-tab-title">
+            <span>阶段 4 · 等轴测核验与 STL 导出</span>
+            <span class="tag">Final ISO</span>
+          </div>
+          <p>通过俯视等轴测检查四肢与躯干的布尔合并是否水密无破面，确认脚掌底部平整共面后导出高精度 <code>Naiwa_Laughing.stl</code>（7.09 MB）。</p>
+        </button>
+      </div>
+    </section>
+
+    <div class="render-strip">
+      <figure class="render-thumb">
+        <img src="../课程/3D%20建模和3D打印/3D建模文件/naiwa_preview_3q.png" alt="奶娃 V1" data-lightbox data-caption="奶娃建模 V1：初始形体与三点透视预览">
+        <figcaption>V1 初版形态预览</figcaption>
+      </figure>
+      <figure class="render-thumb">
+        <img src="../课程/3D%20建模和3D打印/3D建模文件/naiwa_v2_front.png" alt="奶娃 V2" data-lightbox data-caption="奶娃建模 V2：细化五指手部与身体衔接">
+        <figcaption>V2 分指细节优化</figcaption>
+      </figure>
+      <figure class="render-thumb">
+        <img src="../课程/3D%20建模和3D打印/3D建模文件/naiwa_laugh_front.png" alt="奶娃 V3 正视" data-lightbox data-caption="奶娃建模 V3 终版：眯眼张口大笑与抚腹姿态">
+        <figcaption>V3 大笑终版（正视）</figcaption>
+      </figure>
+      <figure class="render-thumb">
+        <img src="../课程/3D%20建模和3D打印/3D建模文件/naiwa_laugh_iso.png" alt="奶娃 V3 等轴测" data-lightbox data-caption="奶娃建模 V3 终版：等轴测立体校验视图">
+        <figcaption>V3 大笑终版（等轴测）</figcaption>
+      </figure>
+    </div>
+
+    <!-- 二、FDM 实物打印：成功 vs 失败实战复盘 -->
+    <div class="sec-head">
+      <h2>二、FDM 实物打印实战：成功成品 vs 失败翻车复盘</h2>
+      <span class="sec-sub">REALITY CHECK · LAYER-BY-LAYER</span>
+    </div>
+
+    <section class="vs-grid">
+      <!-- 成功案例：奶龙 -->
+      <article class="case-card success">
+        <div class="case-media">
+          <span class="case-badge">✓ 打印成功 · 奶龙喝奶茶</span>
+          <img src="../课程/3D%20建模和3D打印/最终成品/奶龙——成功.jpg"
+               alt="3D打印成功的喝奶茶奶龙"
+               data-lightbox
+               data-caption="FDM 3D 打印成功成品：喝奶茶的奶龙（奶黄色 PLA，可见细腻层纹与底部树状支撑结构）">
+        </div>
+        <div class="case-body">
+          <h3>成功作品：喝奶茶的奶龙摆件</h3>
+          <p>
+            使用奶黄色 PLA 耗材完成打印。整件作品高大圆润，头顶圆弧的同心圆层纹均匀细腻，眼眶凹槽、奶茶杯盖锯齿边、手指抓握细节乃至纤细的吸管都完整成型，没有出现错层或塌陷。
+          </p>
+          <ul class="case-list">
+            <li><strong>底部附着稳固：</strong>双脚与底部支撑形成足够大的首层接触面积，打印全程无翘边。</li>
+            <li><strong>树状支撑生效：</strong>从照片底部可以清楚看到两腿之间的树状支撑痕迹，成功托住了圆润腹部与杯底的悬垂面，拆支撑后主体轮廓完整。</li>
+            <li><strong>结构自支撑友好：</strong>吸管斜插入嘴部、奶茶杯紧贴身体，避免了大跨度凌空桥接。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 失败案例：戒指 -->
+      <article class="case-card fail">
+        <div class="case-media">
+          <span class="case-badge">✕ 打印失败 · 白色戒指断环炒面</span>
+          <img src="../课程/3D%20建模和3D打印/最终成品/戒指——失败.jpg"
+               alt="3D打印失败的白色戒指"
+               data-lightbox
+               data-caption="FDM 3D 打印失败复盘：白色戒指出现底板脱底、环体断裂缺口与拉丝炒面">
+        </div>
+        <div class="case-body">
+          <h3>失败复盘：白色小戒指为何“拉丝断环”？</h3>
+          <p>
+            第一次尝试打印小尺寸白色戒指时遭遇了经典的 3D 打印翻车：底座薄片与主体分离，戒圈右侧出现明显断裂缺口，并伴随一团杂乱的细丝（俗称“炒面”）。把残骸摆在桌面上复盘，原因一目了然：
+          </p>
+          <ul class="case-list">
+            <li><strong>首层接触面积过小导致脱底：</strong>小戒指底面窄，未开启足够宽的 Brim（裙边）或热床温度/调平偏低，喷头移动时直接把模型撞松。</li>
+            <li><strong>壁厚太薄与冷却不足：</strong>戒环局部过细，熔融 PLA 来不及凝固就被下一层喷嘴带偏，最终挤出机在空中“空打”形成拉丝团。</li>
+            <li><strong>改进方案：</strong>将戒指平躺于热床摆放（避免立放悬空）、适当加厚环壁至 ≥ 2mm、降低小件打印速度并开启 5mm Brim 增强附着力。</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- 三、标准实验流程与个人感悟 -->
+    <div class="sec-head">
+      <h2>三、实验全流程梳理与收获感悟</h2>
+      <span class="sec-sub">WORKFLOW &amp; REFLECTION</span>
+    </div>
+
+    <div class="process-grid">
+      <div class="step-card">
+        <div class="step-num">STEP 01 · CAD</div>
+        <h4>草图与实体建模</h4>
+        <p>在 Fusion 360 中从基本草图、旋转、拉伸与圆角过渡起步，迭代出完整水密实体并保存 <code>.f3d</code> 参数历史。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 02 · MESH</div>
+        <h4>网格导出与检查</h4>
+        <p>将实体转换为三角面片 <code>.stl</code>，确认底面平齐、无非流形破面，评估悬垂角度是否超过 45°。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 03 · SLICE</div>
+        <h4>切片与支撑配置</h4>
+        <p>在切片软件中设定层高（0.16–0.20mm）、填充率（15%）、Brim 裙边与树状支撑，生成 G-Code 路径。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 04 · PRINT</div>
+        <h4>首层监控与后处理</h4>
+        <p>紧盯前 3 层附着情况防止炒面，成型冷却后取件并小心用斜口钳拆除树状支撑，检查公差与表面质感。</p>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <h3>💭 实验感悟：软件思维与物理制造的第一次碰撞</h3>
+      <p>
+        作为软件工程学生，写代码时报错会有明确的编译器堆栈提示，改一行再运行只要一秒；但 3D 打印让我第一次体会到<strong>“面向制造的设计（DFM）”</strong>——电脑屏幕里悬浮在空中的圆环看起来完美无瑕，到了真实重力世界里如果没有合理的摆放姿态、壁厚与支撑，几分钟后就只剩桌上一团白色拉丝。
+      </p>
+      <p>
+        也是因为亲眼见证了戒指失败与奶龙成功，我在做奶娃 V3 终版建模时专门把原本外伸的双臂改成抱在肚子两侧，既让动作更生动，又极大减少了打印支撑需求。这种“在建模阶段就提前替打印机思考”的习惯，是这节课带给我最大的收获。
+      </p>
+    </div>
+  </main>
+
+  <div id="module-pager-mount"></div>
+
+  <footer class="global-footer">
+    © 2026 冯昊 · 《从代码到实物》 · 模块 01：3D 建模与 3D 打印
+  </footer>
+
+  <script src="../assets/common.js"></script>
+  <script>
+    // 奶娃三阶段建模视口切换
+    const vpImg = document.getElementById('vp-img');
+    const vpTag = document.getElementById('vp-tag');
+    document.querySelectorAll('.stage-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.stage-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        vpImg.src = tab.dataset.img;
+        vpImg.alt = tab.dataset.cap;
+        vpImg.dataset.caption = tab.dataset.cap;
+        vpTag.textContent = tab.dataset.tag;
+      });
+    });
+  </script>
+</body>
+</html>

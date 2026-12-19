@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>造物笔记 · 王玮瑄 | 从代码到实物</title>
+<style>
+  :root{
+    --paper:#fbf9f6;
+    --card:#ffffff;
+    --line:#e8e2d9;
+    --line-soft:#f2ede5;
+    --text:#2a2723;
+    --text-2:#565049;
+    --dim:#8d867c;
+    --clay:#b4613c;
+    --clay-soft:#fbf1ea;
+    --indigo:#2c3e57;
+    --indigo-soft:#eef2f7;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--text);
+    font-family:"Source Han Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:15.5px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--clay);}
+
+  /* ---------- 页头 ---------- */
+  .masthead{
+    max-width:960px;margin:0 auto;
+    padding:56px 30px 26px;
+    display:grid;grid-template-columns:1fr 250px;gap:34px;
+    align-items:end;
+  }
+  .masthead .ti{
+    font-size:12px;letter-spacing:.26em;color:var(--clay);
+    margin:0 0 16px;font-weight:600;
+  }
+  .masthead h1{
+    font-size:33px;line-height:1.32;margin:0 0 16px;
+    font-weight:700;letter-spacing:-.01em;
+  }
+  .masthead h1 em{
+    font-style:normal;color:var(--clay);
+    border-bottom:3px solid var(--clay-soft);
+  }
+  .masthead .dek{margin:0;color:var(--text-2);font-size:15px;}
+  .idcard{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:18px 20px;
+    box-shadow:0 2px 10px rgba(42,39,35,.04);
+  }
+  .idcard dl{margin:0;font-size:13.5px;}
+  .idcard dt{color:var(--dim);font-size:12px;letter-spacing:.06em;}
+  .idcard dd{margin:0 0 10px;color:var(--text);font-weight:600;}
+  .idcard dd:last-child{margin-bottom:0;}
+
+  /* ---------- 导航 ---------- */
+  nav{
+    position:sticky;top:0;z-index:40;
+    background:rgba(251,249,246,.94);
+    backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    margin-top:14px;
+  }
+  nav .rail{
+    max-width:820px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(6,1fr);
+    gap:3px 4px;
+    padding:8px 18px;
+  }
+  nav .rail::-webkit-scrollbar{display:none;}
+  nav a{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    white-space:nowrap;
+    font-size:13px;color:var(--text-2);
+    text-decoration:none;
+    padding:5px 9px;border-radius:20px;
+    transition:.16s;
+  }
+  nav a b{
+    font-family:Consolas,monospace;
+    font-size:11px;color:#b3aa9d;font-weight:600;
+  }
+  nav a:hover{background:#fff;color:var(--clay);}
+  nav a.on{background:var(--clay);color:#fff;}
+  nav a.on b{color:rgba(255,255,255,.7);}
+
+  /* ---------- 正文 ---------- */
+  main{max-width:960px;margin:0 auto;padding:26px 30px 70px;}
+  article{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:34px 38px 36px 44px;
+    margin:0 0 16px;
+    scroll-margin-top:94px;
+    box-shadow:0 1px 3px rgba(42,39,35,.03);
+  }
+  article::before{
+    content:"";
+    position:absolute;left:0;top:28px;bottom:28px;width:3px;
+    background:var(--clay-soft);border-radius:2px;
+  }
+  article h2{
+    font-size:22px;margin:0 0 6px;font-weight:700;
+    display:flex;align-items:center;gap:12px;
+  }
+  article h2 i{
+    font-style:normal;font-family:Consolas,monospace;
+    font-size:12.5px;font-weight:700;
+    width:28px;height:28px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--indigo);color:#fff;border-radius:50%;
+  }
+  .slug{
+    margin:0 0 22px;font-size:13px;color:var(--dim);
+    padding-left:40px;
+  }
+  h3{
+    font-size:16px;margin:26px 0 9px;color:var(--indigo);
+    font-weight:600;
+    padding-left:11px;border-left:3px solid var(--clay);
+    line-height:1.4;
+  }
+  h3:first-of-type{margin-top:8px;}
+  p{margin:0 0 14px;color:var(--text-2);}
+  ul,ol{margin:0 0 14px;padding-left:21px;color:var(--text-2);}
+  li{margin:5px 0;}
+  strong{color:var(--text);}
+  code{
+    font-family:Consolas,"Courier New",monospace;font-size:.88em;
+    background:var(--indigo-soft);color:#33445c;
+    padding:1.5px 5px;border-radius:3px;
+  }
+
+  /* 提示块 */
+  .note{
+    margin:0 0 16px;padding:13px 16px;
+    background:var(--clay-soft);
+    border-radius:6px;
+    font-size:14.5px;color:#6b4128;
+  }
+  .note b{color:#8a4f2c;}
+
+  /* 标签 */
+  .chips{margin:0 0 18px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:7px;}
+  .chips li{
+    margin:0;font-size:12.5px;
+    border:1px solid var(--line);
+    background:#fdfcfa;
+    padding:3px 11px;border-radius:4px;
+    color:var(--text-2);
+  }
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 20px;}
+  caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--dim);padding-bottom:8px;}
+  thead th{
+    background:#f7f4ef;
+    font-size:13px;color:#4a4238;font-weight:600;
+    text-align:left;padding:10px 12px;
+    border-bottom:2px solid #ded6ca;
+  }
+  td{
+    padding:9px 12px;border-bottom:1px solid var(--line-soft);
+    color:var(--text-2);vertical-align:top;
+  }
+  tbody tr:nth-child(even){background:#fdfcfa;}
+  tbody tr:last-child td{border-bottom:1px solid #ded6ca;}
+  td.n,th.n{text-align:center;}
+  td.code{font-family:Consolas,monospace;font-size:12.5px;color:#3d4a5c;}
+
+  /* 代码 */
+  pre{
+    background:#f7f5f1;border:1px solid var(--line);
+    border-left:3px solid var(--indigo);
+    border-radius:5px;
+    padding:15px 17px;margin:6px 0 20px;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:12.5px;line-height:1.8;
+    color:#33404f;overflow-x:auto;
+  }
+  pre .c{color:#9a9186;}
+  pre .k{color:#a1502b;}
+  pre .f{color:#2c5f8a;}
+
+  /* 图 */
+  figure{margin:18px 0 22px;}
+  .ph{
+    position:relative;min-height:215px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:
+      radial-gradient(circle at 1px 1px, #e2dbd0 1px, transparent 0) 0 0/16px 16px,
+      #fdfcfa;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .ph img{position:relative;z-index:2;width:100%;display:block;}
+  .ph span{
+    position:absolute;z-index:1;text-align:center;
+    font-size:12.5px;color:#a79d8f;line-height:1.7;padding:0 18px;
+  }
+  .ph span b{display:block;color:#8b8173;font-size:13.5px;margin-bottom:3px;}
+  figcaption{text-align:center;font-size:12.5px;color:var(--dim);margin-top:9px;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  /* 流程 */
+  .flow{list-style:none;padding:0;margin:8px 0 18px;counter-reset:f;}
+  .flow li{
+    counter-increment:f;position:relative;
+    padding:0 0 15px 36px;margin:0;
+  }
+  .flow li::before{
+    content:counter(f,decimal-leading-zero);
+    position:absolute;left:0;top:2px;
+    font-family:Consolas,monospace;font-size:12px;
+    color:var(--clay);font-weight:700;
+    border:1px solid var(--clay-soft);background:var(--clay-soft);
+    border-radius:4px;width:26px;height:22px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .flow li b{display:block;color:var(--text);margin-bottom:1px;}
+
+  /* 四宫格 */
+  .quad{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:11px;
+    margin:6px 0 20px;
+  }
+  .quad > div{
+    border:1px solid var(--line);border-radius:7px;
+    padding:14px 16px;background:#fdfcfa;
+  }
+  .quad h4{margin:0 0 5px;font-size:13.5px;color:var(--clay);font-weight:600;}
+  .quad p{margin:0;font-size:13px;color:var(--dim);line-height:1.7;}
+
+  footer{
+    max-width:960px;margin:0 auto;
+    padding:22px 30px 44px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--dim);
+  }
+  .up{
+    position:fixed;right:20px;bottom:22px;z-index:50;
+    width:38px;height:38px;border-radius:8px;
+    background:#fff;border:1px solid var(--line);
+    color:var(--text-2);text-decoration:none;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 6px rgba(42,39,35,.08);
+  }
+  .up:hover{border-color:var(--clay);color:var(--clay);}
+
+  @media (max-width:820px){
+    .masthead{grid-template-columns:1fr;gap:20px;padding:36px 20px 18px;}
+    .masthead h1{font-size:25px;}
+    nav .rail{padding:8px 16px;grid-template-columns:repeat(3,1fr);}
+    main{padding:18px 16px 50px;}
+    article{padding:24px 20px 26px 24px;}
+    article::before{top:18px;bottom:18px;}
+    .slug{padding-left:0;}
+    .quad,.pair{grid-template-columns:1fr;}
+    .masthead .dek{font-size:14px;}
+  }
+  @media print{
+    body{background:#fff;}
+    nav,.up{display:none;}
+    article{border:none;box-shadow:none;page-break-inside:avoid;padding-left:0;}
+    article::before{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div>
+    <p class="ti">从代码到实物：造你所想 · 个人日志</p>
+    <h1>先让它在软件里站住，<br>再让它<em>在桌上亮起来</em></h1>
+    <p class="dek">一个偏结构、偏手感的学习记录：造型怎么定、尺寸怎么留、打印怎么不翘、外壳怎么和电路配合。十二个模块，按课程顺序排。</p>
+  </div>
+  <div class="idcard">
+    <dl>
+      <dt>姓名</dt><dd>王玮瑄</dd>
+      <dt>学号</dt><dd>2025114497</dd>
+      <dt>班级</dt><dd>地理信息科学 2 班</dd>
+      <dt>小组</dt><dd>与李萌同组</dd>
+      <dt>更新</dt><dd>2026 年 12 月</dd>
+    </dl>
+  </div>
+</header>
+
+<nav>
+  <div class="rail" id="rail">
+    <a href="#a0"><b>00</b>个人简介</a>
+    <a href="#a1"><b>01</b>什么是创客</a>
+    <a href="#a2"><b>02</b>Git 管理</a>
+    <a href="#a3"><b>03</b>3D 设计</a>
+    <a href="#a4"><b>04</b>3D 打印</a>
+    <a href="#a5"><b>05</b>电子焊接</a>
+    <a href="#a6"><b>06</b>嵌入式计算</a>
+    <a href="#a7"><b>07</b>中期项目</a>
+    <a href="#a8"><b>08</b>PCB 设计</a>
+    <a href="#a9"><b>09</b>激光切割</a>
+    <a href="#a10"><b>10</b>设计思维</a>
+    <a href="#a11"><b>11</b>期末项目</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- 00 -->
+  <article id="a0">
+    <h2><i>00</i>个人简介</h2>
+    <p class="slug">喜欢能拿在手上的东西，不太喜欢只有屏幕的成果</p>
+
+    <p>我是王玮瑄，地理信息科学 2 班。选这门课之前，我对"造物"的理解停在画画和拼装模型上——好看就行，不需要能用。这门课第一次让我意识到，一个东西要同时满足"好看"和"能用"，中间隔着很多具体到毫米的取舍。</p>
+    <p>整门课下来，我做得最多的是空间上的事：这个元件放得下吗、这块壁厚够不够、这盏灯的光会不会从缝里漏出来。李萌做得更多的是电和代码那边。两个人各管一段，最后在一个 70 毫米的小盒子里对齐。</p>
+
+    <ul class="chips">
+      <li>SolidWorks</li>
+      <li>Bambu Studio 切片</li>
+      <li>立创 EDA 基础</li>
+      <li>激光切割</li>
+      <li>手工打磨与装配</li>
+      <li>烙铁基础操作</li>
+      <li>Arduino IDE（能读能改）</li>
+    </ul>
+
+    <h3>我的位置</h3>
+    <p>我不太会从零写固件，但能看懂引脚定义和状态机，也会改亮度和阈值这类参数。所以小组里我的角色更像"把电路装进结构的人"：先量、再画、再打、再试，装不进去就改结构，而不是硬塞。</p>
+
+    <h3>这份日志怎么用</h3>
+    <p>0 到 11 按课程模块排。第 7 节是中期项目（幽灵夜灯，我负责外壳），第 11 节是期末创新项目（小房子夜灯）。每节末尾都留了"踩过的坑"，那是我真正花时间的地方，也是我最想记住的部分。</p>
+  </article>
+
+  <!-- 01 -->
+  <article id="a1">
+    <h2><i>01</i>什么是创客</h2>
+    <p class="slug">从"买个现成的"到"这个我自己能做"</p>
+
+    <p>第一节课老师问：你身边有什么东西让你觉得不方便？我当时想不出来。后来发现不是没有，是我一直在忍——桌子角落缺一盏不刺眼的灯，充电线总是够不到，书架上的小摆件一碰就倒。创客的第一步，其实是被训练成"不忍"。</p>
+
+    <div class="quad">
+      <div>
+        <h4>做出来才算数</h4>
+        <p>想法在脑子里永远是完美的。落到实物上，第一版几乎一定会暴露你没想到的尺寸问题。</p>
+      </div>
+      <div>
+        <h4>改比做更难</h4>
+        <p>做一版只要几个小时，改到能用可能要来回五轮，而且每次都要重新拆、重新打。</p>
+      </div>
+      <div>
+        <h4>能用优先</h4>
+        <p>好看的壳装不进电路就是废件。先让功能跑通，再谈外观，顺序反了会白做。</p>
+      </div>
+      <div>
+        <h4>把过程留下</h4>
+        <p>失败的参数、拆下来的废件、量错的尺寸，都是下一版的依据。写下来比记在脑子里可靠。</p>
+      </div>
+    </div>
+
+    <h3>我改掉的一个习惯</h3>
+    <p>以前做东西习惯"先想外观，再想怎么塞进去"。中期项目第一次就吃了这个亏：外壳按我理想的比例画完，打印出来发现电路板放不进去，只能整体重画。后来我把顺序调过来了——先画一个"垃圾盒"，把所有元件按实物尺寸摆进去，确认能装，再在这个盒子的约束里做造型。</p>
+
+    <h3>踩过的坑</h3>
+    <p>一开始我以为创客就是"会用设备"，于是花了很多时间研究打印机参数、激光功率，反而忽略了最基础的一件事：<strong>先量清楚你手上的东西有多大</strong>。第一次用卡尺量主控板，我才发现实物比标称尺寸大了 0.4 毫米，就是这 0.4 毫米让外壳装不进去。</p>
+  </article>
+
+  <!-- 02 -->
+  <article id="a2">
+    <h2><i>02</i>Git 项目管理</h2>
+    <p class="slug">建模文件也会改坏，所以也需要版本</p>
+
+    <p>我原本以为 Git 只是程序员管代码用的。直到我的外壳模型改到第五版，想退回第二版的某个尺寸，才发现自己只有"最终版"和"最终版2"两个文件，中间的过程全丢了。那次之后我开始把模型、切片配置、说明文档一起放进仓库。</p>
+
+    <h3>我实际用到的命令</h3>
+    <table>
+      <caption>表 2-1　课程期间真正用上的命令</caption>
+      <thead>
+        <tr><th>命令</th><th>我的使用场景</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="code">git clone</td><td>把小组仓库拉到本地，电路和结构放一起</td></tr>
+        <tr><td class="code">git status</td><td>看这次到底改了哪几个文件</td></tr>
+        <tr><td class="code">git add 文件名</td><td>只加要提交的文件，避免把临时文件带上去</td></tr>
+        <tr><td class="code">git commit -m</td><td>提交时写清"改了什么"，方便回退</td></tr>
+        <tr><td class="code">git push</td><td>每天结束前同步一次</td></tr>
+        <tr><td class="code">git log</td><td>找某一版模型是什么时候改的</td></tr>
+      </tbody>
+    </table>
+
+    <h3>我的目录约定</h3>
+    <pre><span class="c"># 结构和电路分开放，出问题好定位</span>
+project/
+├── index.html        <span class="c"># 日志网页</span>
+├── cad/              <span class="c"># 建模源文件 + 导出的 STL</span>
+├── print/            <span class="c"># 切片配置</span>
+├── firmware/         <span class="c"># 固件（李萌维护）</span>
+├── assets/photos/           <span class="c"># 过程照片</span>
+└── README.md         <span class="c"># 装配说明</span></pre>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>把 STL 当源文件传</strong>：STL 只能看不能改，改尺寸还得回 SolidWorks。后来规定源文件和导出件都传，并在 README 里写清哪个是源头。</li>
+      <li><strong>切片配置没存</strong>：换台电脑打开模型，切片参数全丢，打出来完全不同。现在把配置一起提交。</li>
+      <li><strong>提交信息只写"改"</strong>：回头找"哪一版把壁厚从 1.2 改到 1.6"完全找不到。改成写具体数值后，翻记录变成了查资料。</li>
+    </ul>
+  </article>
+
+  <!-- 03 -->
+  <article id="a3">
+    <h2><i>03</i>3D 设计</h2>
+    <p class="slug">先画一个能装的盒子，再谈造型</p>
+
+    <p>外壳不是从零画的：主体基于一个开源的幽灵灯模型，我按我们的元件尺寸重新缩放，内部结构、卡扣、开孔全部重做。工具是 SolidWorks，思路是"自下而上"：先把每个零件的实际尺寸量出来，摆成装配体，再在这个约束里做外形。这个过程听起来笨，但能省掉最多的返工。</p>
+
+    <ol class="flow">
+      <li><b>量实物</b>用卡尺量主控板的长宽厚、电池直径、Type-C 口离板边的距离、灯珠高度。所有数字记在纸上，误差按 +0.2 mm 记。</li>
+      <li><b>搭虚拟装配</b>把每个元件建成简单方块，按真实位置排进一个 70×70×95 的框里，检查有没有干涉。</li>
+      <li><b>做外壳</b>在框外包一层 1.6 mm 的壳，抽壳后用拉伸切除开三个窗口，窗口内侧留 3 mm 台阶卡亚克力。</li>
+      <li><b>拆件与连接</b>分成底座、墙体、屋顶三件。墙体底部做四个卡扣，屋顶两颗 M2 螺丝，方便开盖换电池。</li>
+      <li><b>干涉复查</b>装配体里让三个零件按真实路径装一遍，重点看电池仓和充电板会不会打架。</li>
+    </ol>
+
+    <figure>
+      <div class="ph">
+        <span>cad-assembly.png</span>
+        <img src="assets/photos/cad-assembly.png" alt="装配体" onerror="this.remove()">
+      </div>
+      <figcaption>图 3-1　三件分体与内部元件的装配关系</figcaption>
+    </figure>
+
+    <h3>尺寸是怎么定下来的</h3>
+    <table>
+      <caption>表 3-1　结构尺寸与依据</caption>
+      <thead>
+        <tr><th>部位</th><th class="n">数值</th><th>依据</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>外廓</td><td class="n">70 × 70 × 95 mm</td><td>18650 电池 65 mm 长，加两端端子余量</td></tr>
+        <tr><td>壁厚</td><td class="n">1.6 mm</td><td>0.4 喷头的整数倍，四道线，遮光且不脆</td></tr>
+        <tr><td>窗口台阶</td><td class="n">3 mm 内凹</td><td>亚克力片嵌入后与内壁齐平，不漏光缝</td></tr>
+        <tr><td>配合间隙</td><td class="n">0.2 mm</td><td>实测打印件比模型小 0.15 左右，留余量</td></tr>
+        <tr><td>尖顶角度</td><td class="n">30°</td><td>减小悬空，避免大面积支撑</td></tr>
+      </tbody>
+    </table>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>先做造型后放元件</strong>：第一版外壳比例很好看，打出来电路板塞不进。重画时改成"先盒子后造型"，之后没再返工。</li>
+      <li><strong>壁厚 1.0 mm</strong>：想着省料省时间，结果一捏就裂，而且透光有亮点。加到 1.6 mm 后强度够了，光也匀了。</li>
+      <li><strong>内角全是直角</strong>：装电池时刮破外皮。所有内角补 R1 圆角之后顺畅很多。</li>
+      <li><strong>忘了留线槽</strong>：灯珠的线没有走线位置，装配时全压在板子下面。后来在底面开了 2×2 mm 的浅槽。</li>
+    </ul>
+  </article>
+
+  <!-- 04 -->
+  <article id="a4">
+    <h2><i>04</i>3D 打印</h2>
+    <p class="slug">参数不是抄来的，是一次次试出来的</p>
+
+    <p>机器是 Bambu Lab A1 mini。它对新手很友好，但"友好"不等于"不用管"——同样的模型，第一层没压好，后面全废。我前后打了七次，前三次都不合格。</p>
+
+    <h3>最后稳定下来的参数</h3>
+    <table>
+      <caption>表 4-1　PLA 打印参数</caption>
+      <thead>
+        <tr><th>参数</th><th class="n">取值</th><th>为什么</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>层高</td><td class="n">0.2 mm</td><td>0.1 太慢，0.28 表面纹路明显</td></tr>
+        <tr><td>喷嘴 / 热床</td><td class="n">205 °C / 60 °C</td><td>附着稳，拆件也不费劲</td></tr>
+        <tr><td>墙线层数</td><td class="n">4 层</td><td>等于 1.6 mm 壁厚，侧壁实心</td></tr>
+        <tr><td>填充 / 图案</td><td class="n">15% 螺旋</td><td>外壳不受力，够用且省时</td></tr>
+        <tr><td>外壁速度</td><td class="n">30 mm/s</td><td>降速换表面质量</td></tr>
+        <tr><td>回抽</td><td class="n">6 mm / 45 mm/s</td><td>消除窗口之间的拉丝</td></tr>
+        <tr><td>裙边</td><td class="n">5 mm</td><td>防翘边，比筏板省料</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pair">
+      <figure>
+        <div class="ph" style="min-height:185px">
+          <span>print-run.jpg</span>
+          <img src="assets/photos/print-run.jpg" alt="打印中" onerror="this.remove()">
+        </div>
+        <figcaption>图 4-1　墙体打印到 60% 高度</figcaption>
+      </figure>
+      <figure>
+        <div class="ph" style="min-height:185px">
+          <span>print-parts.jpg</span>
+          <img src="assets/photos/print-parts.jpg" alt="三件套" onerror="this.remove()">
+        </div>
+        <figcaption>图 4-2　去支撑后的三件套</figcaption>
+      </figure>
+    </div>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>第一层不粘</strong>：热床上有指纹，局部起翘。酒精擦板 + 热床 65 °C 之后一次粘住。</li>
+      <li><strong>窗口边缘拉丝</strong>：喷嘴在两个窗口之间跨越时拖丝。开回抽并勾选"只在填充内穿行"后干净。</li>
+      <li><strong>硬掰支撑崩边</strong>：第一件就在窗口角上掰掉一块。后来改用斜口钳沿支撑根部剪，再用 400 目砂纸修。</li>
+      <li><strong>尺寸偏小</strong>：卡扣口实测比模型小 0.15 mm，插不进去。所有配合面统一留 0.2 mm 间隙再打，一次成功。</li>
+      <li><strong>一次打三件</strong>：为省时间把三件排一起，中间一件被喷头带倒。之后重要零件一律单件打。</li>
+    </ul>
+  </article>
+
+  <!-- 05 -->
+  <article id="a5">
+    <h2><i>05</i>电子焊接</h2>
+    <p class="slug">我在这一块是辅助，但也焊坏过东西</p>
+
+    <p>焊接主要由李萌做，我负责递工具、剪引脚、上电前用万用表复查，也自己焊过几处导线。这一节记的是我从"完全不敢碰"到"能独立处理导线"的过程。</p>
+
+    <h3>基本手法</h3>
+    <table>
+      <caption>表 5-1　焊接要点（师傅教的原话）</caption>
+      <thead>
+        <tr><th>环节</th><th>做法</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>温度</td><td>350 °C 固定，不为了快往上调</td></tr>
+        <tr><td>顺序</td><td>先给焊盘挂锡，再给引脚挂锡，最后两者接触加热</td></tr>
+        <tr><td>时间</td><td>单点不超过 3 秒，久了焊盘会脱落</td></tr>
+        <tr><td>助焊</td><td>氧化严重的焊盘点一点助焊剂，别靠多加锡硬压</td></tr>
+        <tr><td>检查</td><td>万用表通断档测相邻焊盘，确认没有桥连</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <div class="ph" style="min-height:200px">
+        <span>solder-work.jpg</span>
+        <img src="assets/photos/solder-work.jpg" alt="焊接成品" onerror="this.remove()">
+      </div>
+      <figcaption>图 5-1　灯板焊接完成，导线已套热缩管</figcaption>
+    </figure>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>热缩管忘了先套</strong>：焊完才发现热缩管还在桌上，只能剪断重来。现在养成"线先穿管"的固定动作。</li>
+      <li><strong>焊盘烫脱</strong>：有一次烙铁压在焊盘上找角度，铜箔直接翘起来。后来学会"锡在焊盘上，不在烙铁上"。</li>
+      <li><strong>剪引脚剪到线</strong>：斜口钳挨太近，把旁边的导线剪断。剪之前先用手把线拨开。</li>
+      <li><strong>上电前没复查</strong>：有一次正负极反接，主控发烫。之后规定上电前必须用通断档测一遍电源两端。</li>
+    </ul>
+  </article>
+
+  <!-- 06 -->
+  <article id="a6">
+    <h2><i>06</i>嵌入式计算</h2>
+    <p class="slug">我不写固件，但我得知道它在干什么</p>
+
+    <p>主控是 ESP32-S2（LOLIN S2 Mini）。固件由李萌写，我的任务是理解它的输入输出关系，这样结构上才知道要留什么孔、贴在哪个位置。下面是我弄明白的四件事。</p>
+
+    <div class="quad">
+      <div>
+        <h4>引脚就是开关</h4>
+        <p>一个引脚输出高电平，接上 LED 就亮。所以外壳上灯珠的位置必须正对引脚引出的线。</p>
+      </div>
+      <div>
+        <h4>亮度靠快速开关</h4>
+        <p>PWM 用极高频率开关引脚来模拟"半亮"，人眼看不出闪。呼吸效果就是让这个比例慢慢变。</p>
+      </div>
+      <div>
+        <h4>触摸靠电容</h4>
+        <p>手指靠近会改变引脚电容，读数下降。铝箔贴在壳体内壁当感应面，所以壳厚会影响灵敏度。</p>
+      </div>
+      <div>
+        <h4>调试靠串口</h4>
+        <p>把读数打印到电脑上，比盯着灯猜快得多。没有专用调试器也能查问题。</p>
+      </div>
+    </div>
+
+    <h3>我能看懂的最小一段</h3>
+    <pre><span class="c">// 三档状态循环：全亮 → 呼吸 → 熄灭</span>
+<span class="k">int</span> mode = 0;
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">if</span> (<span class="f">touchRead</span>(13) &lt; 55 &amp;&amp; millis() - last &gt; 400) {
+    last = millis();
+    mode = (mode + 1) % 3;      <span class="c">// 三档循环</span>
+  }
+  <span class="k">if</span> (mode == 1) <span class="f">breath</span>();        <span class="c">// 呼吸</span>
+  <span class="k">else if</span> (mode == 0) <span class="f">allLeds</span>(180, 200, 180);
+  <span class="k">else</span> <span class="f">allLeds</span>(0, 0, 0);
+  <span class="k">delay</span>(10);
+}</pre>
+
+    <p>读这段的时候我关心的其实只有一句：<code>touchRead(13)</code> 的阈值 55。因为铝箔贴在我设计的壳体内壁上，<strong>壳越厚，读数变化越小</strong>。这就是结构和代码真正咬合的地方。</p>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>以为触摸是硬件按键</strong>：一开始在外壳上开了个实体按钮孔，后来发现用的是电容触摸，那个孔白开了，反而让铝箔贴不平。</li>
+      <li><strong>铝箔面积改小后失灵</strong>：为了美观把感应面缩到 15×15 mm，结果隔着 1.6 mm 壳按不动。加回到 20×20 mm 才行。</li>
+      <li><strong>串口刷屏</strong>：调试时数据滚太快看不清。改成每 500 ms 打一行，阈值一次就标定好了。</li>
+    </ul>
+  </article>
+
+  <!-- 07 -->
+  <article id="a7">
+    <h2><i>07</i>中期创客项目：幽灵夜灯</h2>
+    <p class="slug">两个人、一个壳、三颗灯</p>
+
+    <h3>小组与分工</h3>
+    <p>项目由我和李萌两个人完成。她负责电路与固件，我负责外壳的修改与打印、装配，以及激光切割的窗片。方案是两个人一起定的，尺寸上的每一次修改都要互相确认。</p>
+
+    <h3>为什么做这个</h3>
+    <p>起因很具体：宿舍熄灯后想找东西，开手机手电会晃到室友，摸墙上的开关又常常摸空。我们想要一个<strong>不刺眼、不用摸开关、能放在桌角</strong>的弱光光源。外形选了白色半透明的小幽灵，一是体积小，二是曲线多、没有锐角，摸着顺手。</p>
+
+    <h3>三个状态</h3>
+    <div class="quad">
+      <div>
+        <h4>全亮</h4>
+        <p>三颗灯同时亮，用作普通照明档，亮度做了限制，避免直射眼睛。</p>
+      </div>
+      <div>
+        <h4>呼吸</h4>
+        <p>中间那颗缓慢起伏，左右两颗按四分之一亮度陪衬。这是我个人最喜欢的一档。</p>
+      </div>
+      <div>
+        <h4>熄灭</h4>
+        <p>全关。触摸一次回到全亮，形成循环。</p>
+      </div>
+      <div>
+        <h4>触摸切换</h4>
+        <p>铝箔贴在头顶内壁，隔着 1.6 mm 壳也能触发，不用开孔。</p>
+      </div>
+    </div>
+
+    <h3>我做的结构</h3>
+    <table>
+      <caption>表 7-1　外壳与装配件</caption>
+      <thead>
+        <tr><th>零件</th><th>材料 / 工艺</th><th>作用</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>幽灵主体（上壳）</td><td>白色 PLA，3D 打印</td><td>承光罩，壁厚 1.6 mm 保证透光均匀</td></tr>
+        <tr><td>底板</td><td>白色 PLA，3D 打印</td><td>固定主控与走线，四角卡扣</td></tr>
+        <tr><td>灯位支架</td><td>白色 PLA，3D 打印</td><td>三颗灯固定在指定高度，避免亮点</td></tr>
+        <tr><td>触摸感应面</td><td>铝箔 20×20 mm</td><td>贴在上壳内壁顶部</td></tr>
+        <tr><td>眼睛窗片</td><td>2 mm 磨砂亚克力，激光切割</td><td>把点光源打散成柔光</td></tr>
+      </tbody>
+    </table>
+
+    <h3>和电路对齐的三处尺寸</h3>
+    <table>
+      <caption>表 7-2　结构必须迁就电路的地方</caption>
+      <thead>
+        <tr><th>位置</th><th class="n">尺寸</th><th>为什么这么定</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>主控仓</td><td class="n">26 × 22 × 8 mm</td><td>S2 Mini 含排针的实际厚度</td></tr>
+        <tr><td>Type-C 开孔</td><td class="n">10 × 4 mm，离地 12 mm</td><td>对着板上接口中心，插线不别着</td></tr>
+        <tr><td>触摸面到内壁</td><td class="n">0 mm（贴紧）</td><td>隔空会明显降低灵敏度</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <div class="ph">
+        <span>ghost-light.jpg</span>
+        <img src="assets/photos/ghost-light.jpg" alt="幽灵夜灯成品" onerror="this.remove()">
+      </div>
+      <figcaption>图 7-1　幽灵夜灯，呼吸档点亮</figcaption>
+    </figure>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>外壳太薄，透出灯珠亮点</strong>：壁厚 1.2 mm 时能直接看到三个光点。加到 1.6 mm 并提高填充率后变成柔和面光。</li>
+      <li><strong>Type-C 开孔位置偏了 2 mm</strong>：插线时线头别着，用锉刀扩孔救回来。之后改成"先装板、再按实际位置画孔"。</li>
+      <li><strong>触摸失灵</strong>：铝箔贴得不够平，中间有气泡。换成整片贴紧、边缘压实后正常。</li>
+      <li><strong>底板卡扣太紧</strong>：第一次拆装就崩了一个角。把卡扣厚度从 1.2 减到 0.9 mm，留了弹性。</li>
+    </ul>
+
+    <h3>中期小结</h3>
+    <p>这个项目让我第一次体会到"结构不是造型"。造型只要好看，结构要同时满足能装、能拆、能散热、能透光。四条里任何一条没做到，东西就只是模型。<strong>真正让我进步的是那几次返工</strong>：改壁厚、改开孔、改卡扣，每一次都很小，但加起来才变成一个能用的东西。</p>
+  </article>
+
+  <!-- 08 -->
+  <article id="a8">
+    <h2><i>08</i>PCB 设计</h2>
+    <p class="slug">把缠成一团的线，收进一块板子里</p>
+
+    <p>中期项目的电路是导线直接焊的，装进壳里之后线全缠在一起，想拆一根得先解开所有。所以期末阶段我们试着把电路做成 PCB，工具用立创 EDA。我参与的是布局和结构配合部分。</p>
+
+    <ol class="flow">
+      <li><b>对原理图</b>先确认每个网络连到哪，尤其三颗灯的限流电阻不能漏。</li>
+      <li><b>定板框</b>板子尺寸直接由外壳内腔倒推：30 × 40 mm，四角留 M2 螺丝孔。</li>
+      <li><b>摆位置</b>Type-C 座必须和外壳开孔对齐，所以先定它，再放主控，最后放灯和触摸焊盘。</li>
+      <li><b>走线</b>电源 20 mil、信号 10 mil，顶层走横、底层走竖，减少过孔。</li>
+      <li><b>DRC 与出图</b>跑规则检查，导出 Gerber，2 层板 1.6 mm 喷锡打样。</li>
+    </ol>
+
+    <figure>
+      <div class="ph">
+        <span>pcb-layout.png</span>
+        <img src="assets/photos/pcb-layout.png" alt="PCB 布局" onerror="this.remove()">
+      </div>
+      <figcaption>图 8-1　板框与结构内腔对齐后的布局</figcaption>
+    </figure>
+
+    <h3>我从结构角度看这块板</h3>
+    <table>
+      <caption>表 8-1　结构对 PCB 的四条要求</caption>
+      <thead>
+        <tr><th>要求</th><th>原因</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>四角必须有 M2 孔</td><td>没有固定孔，板子只能靠双面胶，拆一次就移位</td></tr>
+        <tr><td>Type-C 座离板边距离固定</td><td>外壳开孔是按这个距离算的，改板就要改壳</td></tr>
+        <tr><td>板厚不超过 1.6 mm</td><td>内腔高度只有 8 mm，再厚就顶到上壳</td></tr>
+        <tr><td>触摸焊盘靠板边</td><td>要贴着内壁，走线太长会引入干扰</td></tr>
+      </tbody>
+    </table>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>板框改了但没通知</strong>：我把内腔缩了 2 mm，板子按旧尺寸画，回来装不进。之后约定任何尺寸改动都在群里说一句。</li>
+      <li><strong>螺丝孔离元件太近</strong>：拧螺丝时螺丝刀蹭到电容。孔周围留了 2 mm 净空。</li>
+      <li><strong>第一次丝印标反</strong>：LED 正负极画反，焊上去三颗全不亮，只能拆。</li>
+      <li><strong>忽略 DRC 报警</strong>：线距过近没管，虽然能用，但心里没底。下一版一定清干净。</li>
+    </ul>
+  </article>
+
+  <!-- 09 -->
+  <article id="a9">
+    <h2><i>09</i>激光切割</h2>
+    <p class="slug">两片磨砂亚克力，解决光斑问题</p>
+
+    <p>3D 打印的窗口如果直接透光，能看到灯珠的亮点，很不好看。解决办法是在窗口内侧加一片磨砂亚克力，让点光源变成面光。这块片子是我用激光切割做的，也是我在这门课里第一次独立操作激光机。</p>
+
+    <h3>参数与操作</h3>
+    <table>
+      <caption>表 9-1　3 mm 磨砂亚克力切割参数</caption>
+      <thead>
+        <tr><th>项目</th><th class="n">取值</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>功率</td><td class="n">60%</td><td>45% 切不透，80% 边缘发黄</td></tr>
+        <tr><td>速度</td><td class="n">8 mm/s</td><td>切两遍比单遍切透更干净</td></tr>
+        <tr><td>焦点</td><td class="n">板面</td><td>用对焦尺，偏 1 mm 就切不穿</td></tr>
+        <tr><td>排版间距</td><td class="n">≥ 3 mm</td><td>防相邻件互相烧边</td></tr>
+        <tr><td>尺寸补偿</td><td class="n">+0.2 mm</td><td>每边放大，压紧不松动</td></tr>
+      </tbody>
+    </table>
+
+    <ol class="flow">
+      <li>CAD 里按窗口内框画轮廓，每边放大 0.2 mm。</li>
+      <li>导出 DXF，导入激光机软件，确认单位是毫米、轮廓闭合。</li>
+      <li>放板、对焦、先跑一次边框预览，位置对了再开切。</li>
+      <li>切完等十秒再取，用湿布擦掉烟尘，磨砂面朝内装。</li>
+    </ol>
+
+    <figure>
+      <div class="ph" style="min-height:190px">
+        <span>laser-cut.jpg</span>
+        <img src="assets/photos/laser-cut.jpg" alt="亚克力窗片" onerror="this.remove()">
+      </div>
+      <figcaption>图 9-1　切好的窗片与外壳窗口比对</figcaption>
+    </figure>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>第一遍没切透</strong>：背面还有连丝，手一掰就裂。改成 60% 功率切两遍，边缘整齐。</li>
+      <li><strong>按名义尺寸画</strong>：切出来比开口小 0.3 mm，塞进去晃。改成每边 +0.2 mm 后压得紧。</li>
+      <li><strong>速度太慢烧黄</strong>：热影响区变大，边缘一圈焦黄。提速后颜色干净。</li>
+      <li><strong>没开排风</strong>：整个实验室都是味。之后一律先开风机再开机。</li>
+      <li><strong>磨砂面装反</strong>：第一次把光面朝内，出来还是有亮点。磨砂面朝内才对。</li>
+    </ul>
+  </article>
+
+  <!-- 10 -->
+  <article id="a10">
+    <h2><i>10</i>设计思维</h2>
+    <p class="slug">先问，再画</p>
+
+    <p>这一模块讲的是"做什么"，比我原来理解的"怎么做"更靠前。我原来习惯拿到题目就开始画，这次被要求先去问人，问了之后发现自己的想法偏了一半。</p>
+
+    <ol class="flow">
+      <li><b>同理心</b>问了三位室友。她们提到的痛点排序是：开灯太亮晃眼 &gt; 摸不到开关 &gt; 灯不好看。外观排在最后。</li>
+      <li><b>定义问题</b>写成一句可执行的话：一个不刺眼、免接触、亮度可控的小光源，能放在桌角。</li>
+      <li><b>构思</b>三个方向：声控（容易误触发）、光控（白天没法手动开）、触摸（简单可靠）。选了触摸。</li>
+      <li><b>原型</b>先用纸盒和泡沫做体积模型，确认放在桌上的比例，再建模打印。</li>
+      <li><b>测试</b>让室友用了三天。反馈"最亮档还是有点晃"，于是把最亮档从 255 降到 200，并加了呼吸档。</li>
+    </ol>
+
+    <div class="note">
+      <b>最值钱的一次修改：</b>把最亮档调低。改动只花了五分钟，但它决定了这个东西会不会被继续用。如果只按我自己的想法做"更亮更炫"，大概用两次就进抽屉了。
+    </div>
+
+    <h3>对结构的启发</h3>
+    <p>访谈里"不要晃眼"这一条，最后落成了三个具体设计：灯珠不直对窗口、窗口加磨砂片、最亮档限值。这说明需求不能停在形容词上，<strong>每一条感受都要翻译成一个尺寸或一个参数</strong>，否则做完还是不对。</p>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>问得太客气</strong>：一开始问"你觉得这个设计怎么样"，对方只会说"挺好的"。改成问"你晚上找东西时最烦哪一步"，才拿到真话。</li>
+      <li><strong>把外观当需求</strong>：我以为大家会喜欢更精致的造型，实际没人提。把时间花在造型细节上，不如把光调好。</li>
+    </ul>
+  </article>
+
+  <!-- 11 -->
+  <article id="a11">
+    <h2><i>11</i>期末创新项目：小房子夜灯</h2>
+    <p class="slug">把验证过的电路，装进一个真的能长期放着的东西</p>
+
+    <h3>和中期项目的差别</h3>
+    <p>中期解决的是"能不能亮、能不能摸"。期末要解决的是"能不能一直放在桌上"：要能开盖换电池、要能立在桌面不晃、要关灯之后不耗电、还要不漏光。工程量几乎全在结构上。</p>
+
+    <div class="quad">
+      <div>
+        <h4>三件分体</h4>
+        <p>底座、墙体、屋顶。底部四个卡扣加顶部两颗 M2 螺丝，拆装都不需要工具以外的技巧。</p>
+      </div>
+      <div>
+        <h4>窗口与遮光</h4>
+        <p>三层结构：外框、磨砂亚克力、内挡墙。挡墙高 1 mm，专门堵住边缘的亮缝。</p>
+      </div>
+      <div>
+        <h4>电池仓</h4>
+        <p>18650 横放在底座，充电板旋转 90° 后与电池错开，开盖即可取放。</p>
+      </div>
+      <div>
+        <h4>桌面稳定</h4>
+        <p>底座加重、底面加四条 0.5 mm 防滑垫槽，推一下不会滑走。</p>
+      </div>
+    </div>
+
+    <h3>结构实测</h3>
+    <table>
+      <caption>表 11-1　我负责部分的实测结果</caption>
+      <thead>
+        <tr><th>项目</th><th class="n">条件</th><th class="n">结果</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>装配总耗时</td><td class="n">从零件到点亮</td><td class="n">约 35 分钟</td></tr>
+        <tr><td>拆装次数</td><td class="n">反复开盖</td><td class="n">20 次后卡扣无松动</td></tr>
+        <tr><td>窗口漏光</td><td class="n">暗室观察</td><td class="n">边缘无亮缝</td></tr>
+        <tr><td>表面温度</td><td class="n">连续 72 小时</td><td class="n">最高 34 °C</td></tr>
+        <tr><td>整机重量</td><td class="n">含电池</td><td class="n">约 168 g</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pair">
+      <figure>
+        <div class="ph" style="min-height:200px">
+          <span>house-lit.jpg</span>
+          <img src="assets/photos/house-lit.jpg" alt="小房子夜灯" onerror="this.remove()">
+        </div>
+        <figcaption>图 11-1　成品点亮状态</figcaption>
+      </figure>
+      <figure>
+        <div class="ph" style="min-height:200px">
+          <span>house-open.jpg</span>
+          <img src="assets/photos/house-open.jpg" alt="内部结构" onerror="this.remove()">
+        </div>
+        <figcaption>图 11-2　开盖后的电池仓与灯板</figcaption>
+      </figure>
+    </div>
+
+    <h3>踩过的坑</h3>
+    <ul>
+      <li><strong>窗口差 0.4 mm 出现亮缝</strong>：亚克力比开口小了一点，光从缝里漏出来。加 1 mm 遮光挡墙、改成过盈配合后解决。</li>
+      <li><strong>电池和充电板打架</strong>：装配检查时才发现两个件重叠了 3 mm。把充电板旋转 90° 贴到侧壁。</li>
+      <li><strong>屋顶盖不严</strong>：螺丝孔位置偏了 0.5 mm，靠用力拧才合上，结果把塑料压裂。改成螺丝孔留 0.3 mm 间隙。</li>
+      <li><strong>底面太滑</strong>：放在光滑桌面上轻碰就移位。加了防滑垫槽后才稳住。</li>
+    </ul>
+
+    <h3>还想改的地方</h3>
+    <ul>
+      <li>屋顶改磁吸，换电池不用拧螺丝。</li>
+      <li>窗口做成一整圈环形透光，让光更均匀。</li>
+      <li>把触摸面做成外壳一体成型的一部分，省掉手工贴铝箔的误差。</li>
+    </ul>
+
+    <h3>这一学期</h3>
+    <p>从不会用卡尺，到能独立完成"量—画—打—切—装"一条链，中间废掉的耗材比成品多得多。最大的收获是学会了<strong>用尺寸说话</strong>：说"有点松"没用，说"这里少了 0.2 毫米"才能改对。这个习惯不只用在做东西上。</p>
+  </article>
+
+</main>
+
+<footer>
+  <p>王玮瑄 · 地理信息科学 2 班 · 从代码到实物：造你所想 · 2026 年 12 月</p>
+  <p>本页为课程个人日志，与李萌合作完成中期项目「幽灵夜灯」，本页侧重结构设计与装配。</p>
+</footer>
+
+<a class="up" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" title="回到顶部">↑</a>
+
+<script>
+(function(){
+  var links = document.querySelectorAll('#rail a');
+  var arts = document.querySelectorAll('main article');
+  function sync(){
+    var y = window.scrollY + 110, idx = 0;
+    for (var i = 0; i < arts.length; i++) {
+      if (arts[i].offsetTop <= y) idx = i;
+    }
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle('on', j === idx);
+    }
+  }
+  window.addEventListener('scroll', sync, {passive:true});
+  window.addEventListener('resize', sync);
+  sync();
+})();
+</script>
+
+</body>
+</html>

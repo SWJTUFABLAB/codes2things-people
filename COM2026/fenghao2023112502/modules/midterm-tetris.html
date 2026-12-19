@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期中创客项目：ESP32-S3 掌上俄罗斯方块 | 从代码到实物 · 冯昊</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <style>
+    /* ==========================================================================
+       模块 06：期中创客项目 —— 纯白总背景 + 复古霓虹街机主题小模块
+       整体画布：纯白 (#ffffff) + 极淡科技青像素网格
+       独立小模块：深邃街机 Hero / 冰青四状态模拟器 / 红·青双栏排坑重构卡 / 淡紫青总结卡
+       ========================================================================== */
+    :root {
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --nav-border: #e0eef5;
+      --nav-brand: #0c2238;
+      --nav-text: #475569;
+      --nav-hover-bg: #ecfeff;
+      --nav-hover-text: #0891b2;
+      --nav-active-bg: #cffafe;
+      --nav-active-text: #0e7490;
+      --nav-active-border: rgba(8, 145, 178, 0.35);
+
+      --pager-bg: #ffffff;
+      --pager-border: #d5e7f0;
+      --pager-text: #0c2238;
+      --pager-muted: #64748b;
+      --pager-accent: #0891b2;
+
+      --arc-cyan: #0891b2;
+      --arc-cyan-bright: #22d3ee;
+      --arc-yellow: #facc15;
+      --arc-magenta: #c026d3;
+      --arc-ink: #0f172a;
+      --arc-muted: #475569;
+      --arc-border: #d7e6f0;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--arc-ink);
+      line-height: 1.74;
+      font-size: 15px;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.045) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 10px;
+    }
+
+    /* 独立深邃霓虹街机 Hero 模块 */
+    .arc-hero {
+      position: relative;
+      background: linear-gradient(135deg, #0c1428 0%, #1c103b 58%, #092536 100%);
+      border: 2px solid #284b7a;
+      border-radius: 20px;
+      padding: 34px 36px;
+      margin-bottom: 34px;
+      box-shadow: 0 18px 40px -12px rgba(12, 20, 40, 0.32);
+      overflow: hidden;
+    }
+
+    .tetro-deco {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .px-bar {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .px-bar i {
+      width: 11px;
+      height: 11px;
+      display: inline-block;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .arc-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--arc-yellow);
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 3px 11px;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .arc-hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 22px rgba(34, 211, 238, 0.25);
+    }
+
+    .arc-hero p {
+      margin: 0 0 22px;
+      color: #dbeafe;
+      max-width: 790px;
+      font-size: 0.95rem;
+    }
+
+    .arc-hero code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #67e8f9;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: rgba(8, 12, 22, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 11px;
+      padding: 11px 14px;
+    }
+
+    .metric-card span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+
+    .metric-card strong {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--arc-cyan-bright);
+    }
+
+    /* 章节标题 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 40px 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #cffafe;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: #0c2238;
+      font-weight: 800;
+    }
+
+    .sec-head span {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--arc-cyan);
+    }
+
+    /* 交互式四状态机模拟器（浅冰青专属模块底） */
+    .sim-shell {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 24px;
+      background: linear-gradient(135deg, #f0fdff 0%, #eff6ff 100%);
+      border: 1px solid #a5f3fc;
+      border-radius: 18px;
+      padding: 24px;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(8, 145, 178, 0.08);
+    }
+
+    .tft-bezel {
+      background: #991b1b;
+      border: 3px solid #dc2626;
+      border-radius: 14px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+      margin: 0 auto;
+      width: 268px;
+    }
+
+    .tft-screen {
+      width: 240px;
+      height: 320px;
+      background: #000000;
+      border: 2px solid #cbd5e1;
+      position: relative;
+      font-family: var(--font-mono);
+      color: #ffffff;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .tft-label {
+      margin-top: 8px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #fecaca;
+      letter-spacing: 0.06em;
+    }
+
+    .sim-controls h3 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      color: #0c2238;
+    }
+
+    .sim-controls p {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--arc-muted);
+    }
+
+    .state-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .st-btn {
+      padding: 9px 6px;
+      border-radius: 9px;
+      border: 1px solid #bae6fd;
+      background: #ffffff;
+      color: #155e75;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .st-btn:hover { border-color: var(--arc-cyan); background: #ecfeff; }
+    .st-btn.active {
+      background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+      border-color: #0e7490;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(8, 145, 178, 0.28);
+    }
+
+    /* 4 键物理映射小块保留深色控制台感 */
+    .btn-map-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hw-btn-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+
+    .hw-btn-card .pin {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--arc-yellow);
+    }
+
+    .hw-btn-card strong {
+      display: block;
+      font-size: 0.86rem;
+      color: #ffffff;
+      margin: 3px 0;
+    }
+
+    .hw-btn-card span {
+      font-size: 0.76rem;
+      color: var(--arc-cyan-bright);
+      display: block;
+      line-height: 1.4;
+    }
+
+    .sim-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #f59e0b;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      color: #78350f;
+    }
+
+    /* 4 张真实接线实拍画廊（浅云灰蓝小模块） */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .photo-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid var(--arc-cyan);
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-card figcaption {
+      padding: 13px 16px;
+      font-size: 0.84rem;
+      color: var(--arc-muted);
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .photo-card figcaption strong {
+      color: #0c2238;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* 接线核对表格 */
+    .tbl-wrap {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 4px 14px rgba(8, 145, 178, 0.05);
+    }
+
+    table.wire-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .wire-table th, .wire-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e0f2fe;
+    }
+
+    .wire-table th {
+      background: #ecfeff;
+      color: #155e75;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .wire-table tr:last-child td { border-bottom: none; }
+
+    .pin-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .pin-pwr  { background: #fef3c7; color: #b45309; }
+    .pin-spi  { background: #cffafe; color: #0e7490; }
+    .pin-btn  { background: #dcfce7; color: #15803d; }
+
+    /* 排坑与代码改造双列专属底色卡片 */
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .tech-card {
+      background: var(--tc-bg, #f8fafc);
+      border: 1px solid var(--tc-bd, #cbd5e1);
+      border-top: 4px solid var(--tc, var(--arc-cyan));
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .tech-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.04rem;
+      color: var(--tc-ink, #0c2238);
+    }
+
+    .tech-card p, .tech-card li {
+      font-size: 0.87rem;
+      color: #334155;
+      margin: 0 0 8px;
+    }
+
+    .tech-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .code-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .code-top {
+      background: #1e293b;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #67e8f9;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-box pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.62;
+      color: #e2e8f0;
+    }
+
+    /* 实机运行界面 4 格高清画廊 + 双演示视频模块 */
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .live-card {
+      background: #f0fdff;
+      border: 1px solid #a5f3fc;
+      border-top: 3px solid var(--arc-cyan);
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 5px 16px rgba(8, 145, 178, 0.07);
+    }
+
+    .live-media {
+      position: relative;
+      height: 280px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .live-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .live-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(12, 20, 40, 0.86);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+    }
+
+    .live-tag.cap {
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .live-card figcaption {
+      padding: 12px 14px 14px;
+      font-size: 0.81rem;
+      color: var(--arc-muted);
+      line-height: 1.56;
+      flex: 1;
+    }
+
+    .live-card figcaption strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #0c2238;
+      margin-bottom: 4px;
+    }
+
+    .demo-video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .demo-video-card {
+      background: #f8fafc;
+      border: 1px solid #bae6fd;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 20px rgba(12, 20, 40, 0.07);
+    }
+
+    .demo-video-head {
+      padding: 12px 16px;
+      background: linear-gradient(90deg, #0c1428 0%, #152b47 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-video-head strong {
+      color: #f8fafc;
+      font-size: 0.9rem;
+    }
+
+    .demo-video-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.18);
+      color: #67e8f9;
+    }
+
+    .demo-video-stage {
+      background: #020617;
+      display: flex;
+      justify-content: center;
+    }
+
+    .demo-video-stage video {
+      width: 100%;
+      max-height: 440px;
+      display: block;
+      background: #000000;
+    }
+
+    .demo-video-desc {
+      padding: 14px 16px 16px;
+      font-size: 0.85rem;
+      color: var(--arc-muted);
+      line-height: 1.62;
+    }
+
+    /* 总结感悟（淡紫青渐变独立块） */
+    .arcade-outro {
+      margin-top: 26px;
+      background: linear-gradient(135deg, #f5f3ff 0%, #ecfeff 100%);
+      border: 1px solid #d8b4fe;
+      border-left: 4px solid var(--arc-magenta);
+      border-radius: 14px;
+      padding: 24px 26px;
+    }
+
+    .arcade-outro h3 {
+      margin: 0 0 10px;
+      color: #86198f;
+      font-size: 1.08rem;
+    }
+
+    .arcade-outro p {
+      margin: 0 0 10px;
+      font-size: 0.91rem;
+      color: #334155;
+    }
+    .arcade-outro p:last-child { margin-bottom: 0; }
+
+    @media (max-width: 900px) {
+      .sim-shell, .cards-2, .photo-grid, .demo-video-grid { grid-template-columns: 1fr; }
+      .metric-strip, .state-tabs, .btn-map-grid, .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .live-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="tetris" data-root-prefix="../">
+
+  <div id="global-nav-mount"></div>
+
+  <main class="wrap">
+    <!-- 独立深邃街机 Hero 模块 -->
+    <section class="arc-hero">
+      <div class="tetro-deco">
+        <span class="px-bar">
+          <i style="background:#06b6d4"></i><i style="background:#facc15"></i>
+          <i style="background:#d946ef"></i><i style="background:#4ade80"></i>
+          <i style="background:#f97316"></i><i style="background:#ef4444"></i>
+        </span>
+        <span class="arc-kicker">MODULE 06 · MIDTERM MAKER PROJECT · 756 LINES C++</span>
+      </div>
+      <h1>合宙 ESP32-S3 × ILI9341 掌上俄罗斯方块：复现、排坑与深度二次开发</h1>
+      <p>
+        基于开源项目 <code>derdacavga/esp32-Tetris-Game</code>（GPL-3.0）起步，在面包板上完成硬件查错与点屏后，针对原版“通电即下落、无法主动退出、开机方块序列完全相同”的体验痛点，彻底重构了 <strong>四状态机界面、三档速度选择、NVS 断电最高分持久化、以及长按右 1 键 1.2s 读条呼出暂停菜单与误转回滚</strong>。
+      </p>
+      <div class="metric-strip">
+        <div class="metric-card">
+          <span>MCU CORE</span>
+          <strong>合宙 CORE-ESP32S3</strong>
+        </div>
+        <div class="metric-card">
+          <span>DISPLAY SPI 40MHz</span>
+          <strong>2.8" ILI9341 (240×320)</strong>
+        </div>
+        <div class="metric-card">
+          <span>COMPILED FOOTPRINT</span>
+          <strong>Flash 28% · RAM 7%</strong>
+        </div>
+        <div class="metric-card">
+          <span>SOURCE CODE</span>
+          <strong><a href="../课程/期中创客项目/esp32-Tetris-Game/Tetris_game/Tetris_game.ino" style="color:#facc15;">Tetris_game.ino ↗</a></strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 一、交互式四状态机与按键模拟器 -->
+    <div class="sec-head">
+      <h2>一、交互体验预览：四状态机画面 &amp; 4 键复用设计模拟器</h2>
+      <span>忠实还原 Tetris_game.ino 渲染逻辑 · 点击状态切换</span>
+    </div>
+
+    <section class="sim-shell">
+      <div>
+        <div class="tft-bezel">
+          <div class="tft-screen" id="tft-screen"></div>
+          <div class="tft-label">ILI9341 · 240×320 · 8-BIT SPRITE</div>
+        </div>
+      </div>
+
+      <div class="sim-controls">
+        <h3>只有 4 颗微动按键，如何塞进完整掌机交互？</h3>
+        <p>
+          原版程序只有 <code>!gameOver</code> 与 <code>else</code> 两个分支；改造后通过枚举 <code>GameState</code> 统一管理整个生命周期，并在每次切界面时触发松手锁 <code>waitingForRelease = true</code>，彻底杜绝跨界面误触。点击下方四个状态体验各界面布局与按键映射：
+        </p>
+
+        <div class="state-tabs" role="tablist">
+          <button class="st-btn active" data-state="menu">STATE_MENU</button>
+          <button class="st-btn" data-state="playing">STATE_PLAYING</button>
+          <button class="st-btn" data-state="paused">STATE_PAUSED</button>
+          <button class="st-btn" data-state="gameover">STATE_GAMEOVER</button>
+        </div>
+
+        <div class="btn-map-grid" id="btn-map-grid"></div>
+
+        <div class="sim-note" id="sim-note"></div>
+      </div>
+    </section>
+
+    <!-- 二、硬件清单、接线实拍与核对表 -->
+    <div class="sec-head">
+      <h2>二、硬件接线实拍与合宙 ESP32-S3 引脚核对表</h2>
+      <span>点击实拍照片可全屏放大核对孔位</span>
+    </div>
+
+    <section class="photo-grid">
+      <figure class="photo-card">
+        <img src="../课程/期中创客项目/连接图片/IMG20261211152745.jpg"
+             alt="合宙 ESP32-S3 与面包板及 2.8寸 ILI9341 彩屏接线全景"
+             data-lightbox
+             data-caption="图 1：面包板与合宙 CORE-ESP32S3、4 颗轻触按键、2.8 寸红板 ILI9341 彩屏接线全景">
+        <figcaption>
+          <strong>图 1 · 硬件接线全景</strong>
+          合宙 S3 采用 2×16 双排引脚设计，平放在面包板外侧，用公对母杜邦线将 13 路信号规整引至面包板。
+        </figcaption>
+      </figure>
+
+      <figure class="photo-card">
+        <img src="../课程/期中创客项目/连接图片/IMG20261211152902.jpg"
+             alt="合宙 CORE-ESP32S3 背面丝印与双排排针接线特写"
+             data-lightbox
+             data-caption="图 2：合宙 CORE-ESP32S3 背面丝印 (LUATOS.COM/T/ESP32S3) 与 RX/TX 双排针脚核对特写">
+        <figcaption>
+          <strong>图 2 · 合宙核心板双排引脚特写</strong>
+          ESP32-S3 的 GPIO 8/9/11 均为普通可用口（老款 ESP32-WROOM-32 内部 SPI Flash 占用了 GPIO 6~11，不能直接照抄！）。
+        </figcaption>
+      </figure>
+
+      <figure class="photo-card">
+        <img src="../课程/期中创客项目/连接图片/IMG20261211152926.jpg"
+             alt="面包板按键区与红色 TFT 屏幕排针查线特写"
+             data-lightbox
+             data-caption="图 3：上电前拍照逐列查线现场！照片清楚记录了屏幕排针（47~60列）与按键区（29~44列）的精确对齐排查">
+        <figcaption>
+          <strong>图 3 · 上电前“拍图逐列查线”排错现场</strong>
+          正是靠这张近景照顺着列号一格格核对，提前揪出了“屏幕偏左 1 格”和“按键区 3 根线插进空列”两处大坑！
+        </figcaption>
+      </figure>
+
+      <figure class="photo-card">
+        <img src="../课程/期中创客项目/连接图片/IMG20261211152941.jpg"
+             alt="桌面广角开发环境与面包板掌机"
+             data-lightbox
+             data-caption="图 4：完整软硬件联调工作台（Arduino IDE 串口烧录 + 面包板掌机原型）">
+        <figcaption>
+          <strong>图 4 · 软硬件联调桌面环境</strong>
+          按键全部启用 ESP32 内部上拉（<code>INPUT_PULLUP</code>），无需额外外接上拉电阻，简洁清晰。
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="tbl-wrap" style="margin-top:20px;">
+      <table class="wire-table">
+        <thead>
+          <tr>
+            <th>外设模块</th>
+            <th>模块引脚</th>
+            <th>合宙 ESP32-S3 引脚</th>
+            <th>排针位置</th>
+            <th>工程备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>ILI9341 彩屏</td><td>VCC / LED</td><td><span class="pin-chip pin-pwr">3V3</span></td><td>RX 后排 / TX 前排</td><td>3.3V 供电与背光常亮</td></tr>
+          <tr><td>ILI9341 彩屏</td><td>GND</td><td><span class="pin-chip pin-pwr">GND</span></td><td>RX 后排</td><td>引出跳线作 4 颗按键公共地</td></tr>
+          <tr><td>ILI9341 彩屏</td><td>CS / RESET / DC</td><td><span class="pin-chip pin-spi">GPIO 4 / 9 / 15</span></td><td>RX 后排 / TX 前排</td><td>SPI 片选 / 硬复位 / 数据命令切换</td></tr>
+          <tr><td>ILI9341 彩屏</td><td>MOSI / SCK / MISO</td><td><span class="pin-chip pin-spi">GPIO 11 / 12 / 13</span></td><td>TX 前排</td><td>G11 并联板载灯 LEDB，刷屏微闪说明 SPI 推送正常</td></tr>
+          <tr><td>微动按键 (左1→右1)</td><td>L1 / L2 / L3 / R1</td><td><span class="pin-chip pin-btn">GPIO 16 / 17 / 18 / 8</span></td><td>TX 前排 / RX 后排</td><td>左移 / 右移 / 加速下落 / 旋转·确认·长按 1.2s 暂停</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 三、搭电路与点屏四大排坑实录 -->
+    <div class="sec-head">
+      <h2>三、点屏排坑四大关 &amp; 代码深度二次开发亮点</h2>
+      <span>DEBUGGING &amp; RE-ENGINEERING</span>
+    </div>
+
+    <section class="cards-2">
+      <div class="tech-card" style="--tc-bg:#fff5f5; --tc-bd:#fecaca; --tc:#dc2626; --tc-ink:#991b1b;">
+        <h3>🔧 硬件与驱动排坑四大关</h3>
+        <ul>
+          <li><strong>上电前揪出面包板两处“错位一格”：</strong>红色 TFT 插在 47~60 列而杜邦线插在 48~56 列，差点把 3.3V 戳到 GND；直接将屏幕整体右移 1 格至 48~61 列瞬间对齐！同时查出右两颗按键有 3 根线插在空列（39/41/43），各右移一格解决。</li>
+          <li><strong>README 漏掉的白屏元凶 <code>USE_HSPI_PORT</code>：</strong>ESP32-S3 配置 <code>TFT_eSPI</code>（2.5.43）时仅改引脚仍会白屏，必须在 <code>User_Setup.h</code> 末尾开启 <code>#define USE_HSPI_PORT</code> 并注释掉旧 ESP8266 宏定义。</li>
+          <li><strong>合宙 S3 烧录模式避坑：</strong>开发板选 <code>ESP32S3 Dev Module</code>，<code>Flash Mode</code> 必选 <strong><code>DIO 80MHz</code></strong>（默认 QIO 会反复重启），<code>PSRAM</code> 与 <code>USB CDC On Boot</code> 均选 Disabled。</li>
+          <li><strong>按真实握持手感重映射：</strong>习惯排线朝下（左屏右按键），将屏幕改为 <code>tft.setRotation(2)</code> 并直接在宏定义层顺排四键功能，免去拆线重插。</li>
+        </ul>
+
+        <div class="code-box">
+          <div class="code-top">
+            <span>TFT_eSPI / User_Setup.h 核心有效配置</span>
+            <button class="copy-btn" data-copy-target="#code-tft">复制配置</button>
+          </div>
+          <pre id="code-tft">#define ILI9341_DRIVER
+#define TFT_RGB_ORDER TFT_BGR
+
+#define TFT_MISO 13
+#define TFT_MOSI 11
+#define TFT_SCLK 12
+#define TFT_CS   4
+#define TFT_DC   15
+#define TFT_RST  9
+
+#define SPI_FREQUENCY       40000000
+#define SPI_READ_FREQUENCY  20000000
+#define USE_HSPI_PORT   // ESP32-S3 关键宏，不开极易白屏</pre>
+        </div>
+      </div>
+
+      <div class="tech-card" style="--tc-bg:#f0fdfa; --tc-bd:#99f6e4; --tc:#0891b2; --tc-ink:#115e59;">
+        <h3>⚡ 源码深度重构与三大隐蔽 Bug 修复</h3>
+        <ul>
+          <li><strong>修复开机方块顺序一模一样：</strong>原代码 <code>randomSeed(analogRead(0))</code> 在 ESP32-S3 上 GPIO0 并非 ADC 且接 Boot 上拉，永远返回 0；替换为片内硬件真随机数 <strong><code>randomSeed(esp_random())</code></strong> 彻底解决。</li>
+          <li><strong>修复 8 位色深下棋盘网格点“隐身”：</strong><code>spr.setColorDepth(8)</code> 会将 RGB565 截断为 RGB332，原色值 <code>0x18E3</code> 高位全 0 直接变纯黑；替换为 <strong><code>0x4208</code></strong> 后暗灰对齐网格点清晰显现。</li>
+          <li><strong>旋转键改边沿触发 + 长按 1.2s 回滚暂停：</strong>短按 R1 零延迟旋转 90° 并记录 <code>rotBeforeHold</code>；按住超 0.2s 侧边栏出现黄色 <code>PAUSING</code> 进度条，按满 1.2s 自动回滚刚才误转的角度并冻结棋盘弹出暂停窗！</li>
+          <li><strong>NVS 断电保存最高分 + 三档难度：</strong>借助 <code>&lt;Preferences.h&gt;</code> 将 <code>highScore</code> 写入片内 NVS（命名空间 <code>"tetris"</code>），拔电不丢；提供 EASY(650ms) / NORMAL(500ms) / HARD(300ms) 三档开局速度。</li>
+        </ul>
+
+        <div class="code-box">
+          <div class="code-top">
+            <span>Tetris_game.ino · 长按回滚暂停 &amp; 松手锁核心片段</span>
+            <button class="copy-btn" data-copy-target="#code-fsm">复制片段</button>
+          </div>
+          <pre id="code-fsm">enum GameState { STATE_MENU, STATE_PLAYING, STATE_PAUSED, STATE_GAMEOVER };
+
+void enterState(GameState nextState) {
+  gameState = nextState;
+  waitingForRelease = true; // 必须等 4 键全松开消抖后才响应新界面
+  rotBtnHeld = false;
+}
+
+// 长按右 1 满 1.2s：自动撤销按下瞬间触发的那次旋转，再弹出暂停窗
+if (now - rotPressStart >= PAUSE_HOLD_MS) {
+  if (!checkCollision(currentX, currentY, rotBeforeHold)) {
+    currentRot = rotBeforeHold;
+  }
+  pauseMenuIndex = 0;
+  enterState(STATE_PAUSED);
+  return;
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四、实机运行界面图集与完整上手演示视频 -->
+    <div class="sec-head">
+      <h2>四、实机成品界面实拍 &amp; 双段完整操作演示视频</h2>
+      <span>4 张实机界面（含 2 张视频高清截帧）· 2 段 H.264 演示视频 · <a href="../课程/期中创客项目/ESP32俄罗斯方块博客正文.md" style="color:#0891b2;font-weight:800;">博客原文 ↗</a></span>
+    </div>
+
+    <section class="live-grid">
+      <figure class="live-card">
+        <div class="live-media">
+          <span class="live-tag">STATE_MENU · 实拍</span>
+          <img src="../课程/期中创客项目/演示视频/IMG20261218184435.jpg"
+               alt="通电后的 TETRIS 开始界面实拍（HIGH SCORE 900）"
+               data-lightbox
+               data-caption="实机图 1 · TETRIS 开始界面（STATE_MENU）：断电持久化的 HIGH SCORE 900、顶部四色装饰方块、START GAME 与 SPEED: NORMAL 档位">
+        </div>
+        <figcaption>
+          <strong>1. 开始界面（STATE_MENU）</strong>
+          通电默认进入复古街机主页，清晰显示片内 NVS 断电保存的 <code>HIGH SCORE 900</code> 与三档速度选择。
+        </figcaption>
+      </figure>
+
+      <figure class="live-card">
+        <div class="live-media">
+          <span class="live-tag cap">STATE_PLAYING · 视频截帧</span>
+          <img src="../课程/期中创客项目/演示视频/03_正式游戏界面_视频截取.jpg"
+               alt="正式游戏画面（右侧显示 NEXT/SCORE/BEST/EASY 与暗灰网格点）"
+               data-lightbox
+               data-caption="实机图 2 · 正式游戏画面（STATE_PLAYING，自演示视频高清截取）：右侧清晰显示 NEXT、SCORE、BEST 900、EASY，棋盘内可见修复后的 0x4208 辅助网格点">
+        </div>
+        <figcaption>
+          <strong>2. 正式游戏画面（PLAYING）</strong>
+          从实机演示视频高清截取：棋盘内暗灰对齐网格点清晰可见，右侧实时刷新下一个方块预览与当前分数。
+        </figcaption>
+      </figure>
+
+      <figure class="live-card">
+        <div class="live-media">
+          <span class="live-tag cap">HOLD R1 读条 · 视频截帧</span>
+          <img src="../课程/期中创客项目/演示视频/04_长按暂停读条_视频截取.jpg"
+               alt="游戏中持续按住右1键触发右下角黄色 PAUSING 进度条"
+               data-lightbox
+               data-caption="实机图 3 · 长按右 1 触发黄色 PAUSING 进度条（自演示视频高清截取）：持续按住超过 0.2s 开始读条，按满 1.2s 自动回滚旋转并暂停">
+        </div>
+        <figcaption>
+          <strong>3. 长按 R1 黄色暂停读条</strong>
+          手指按住右 1 键超过 0.2 秒，右下角立即变为黄色 <code>PAUSING</code> 进度条，按满 1.2 秒自动回滚误转角度。
+        </figcaption>
+      </figure>
+
+      <figure class="live-card">
+        <div class="live-media">
+          <span class="live-tag">STATE_PAUSED · 实拍</span>
+          <img src="../课程/期中创客项目/演示视频/IMG20261218185356.jpg"
+               alt="游戏中长按右1弹出的 PAUSED 暂停菜单实拍"
+               data-lightbox
+               data-caption="实机图 4 · PAUSED 暂停弹窗（STATE_PAUSED）：背景冻结当前棋盘，提供 RESUME / RESTART / MAIN MENU 三个选项">
+        </div>
+        <figcaption>
+          <strong>4. 暂停弹窗（STATE_PAUSED）</strong>
+          背景完整冻结当前对局棋盘，居中弹出青框菜单，支持无缝继续、立即重开或主动退出返回开始界面。
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="demo-video-grid">
+      <div class="demo-video-card">
+        <div class="demo-video-head">
+          <strong>🎬 演示视频 1 · 切换难度、开局与四键操控实录</strong>
+          <span class="demo-video-pill">12s · 10.1 MB · H.264</span>
+        </div>
+        <div class="demo-video-stage">
+          <video controls preload="metadata" poster="../课程/期中创客项目/演示视频/IMG20261218184435.jpg">
+            <source src="../课程/期中创客项目/演示视频/VID_20261218_184631.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="demo-video-desc">
+          完整演示从 <code>STATE_MENU</code> 切换 <code>SPEED</code> 难度档位 → 选定 <code>START GAME</code> 开局 → 实测左 1/左 2 左右移动、左 3 加速下落及右 1 单次边沿旋转的顺滑手感。
+        </div>
+      </div>
+
+      <div class="demo-video-card">
+        <div class="demo-video-head">
+          <strong>🎬 演示视频 2 · 长按读条呼出暂停与主动回主页</strong>
+          <span class="demo-video-pill">14s · 28.6 MB · H.264</span>
+        </div>
+        <div class="demo-video-stage">
+          <video controls preload="metadata" poster="../课程/期中创客项目/演示视频/03_正式游戏界面_视频截取.jpg">
+            <source src="../课程/期中创客项目/演示视频/VID20261218184938.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="demo-video-desc">
+          实机演示对局中连续落块 → 长按右 1 键出现右下角黄色 <code>PAUSING</code> 进度条 → 满 1.2 秒弹出 <code>PAUSED</code> 窗口 → 移动光标选 <code>MAIN MENU</code> 安全结束本局并返回主页（<code>HIGH SCORE 900</code> 完整保留）。
+        </div>
+      </div>
+    </section>
+
+    <!-- 五、项目感悟与下一步迭代 -->
+    <div class="arcade-outro">
+      <h3>💭 创客项目总结与 V2.0 迭代路线</h3>
+      <p>
+        1. <strong>开源项目的 README 不能盲信，要学会对照源码和芯片手册验证：</strong>像 <code>USE_HSPI_PORT</code>、老款 ESP32 Flash 引脚冲突和合宙 S3 必选 <code>DIO</code> 模式，都是文档一笔带过的暗坑；上电前拍照逐列查线的习惯直接救了我的屏幕。
+      </p>
+      <p>
+        2. <strong>硬件按键受限时，优秀的软件交互设计能化腐朽为神奇：</strong>仅靠 4 颗微动开关，通过边沿触发、长按读条反馈、旋转角度回滚与状态机松手锁，在不加一颗物理按钮的情况下优雅装下了主菜单、选难度、暂停、重开和回主页全套流程。
+      </p>
+      <p>
+        3. <strong>下一步 V2.0 计划：</strong>在 <code>GPIO 14</code> 补上一颗无源蜂鸣器还原经典复古音效，把易松动的面包板杜邦线迁移到自绘 PCB 或洞洞板，结合激光雕刻/3D 打印做一套便携掌机外壳，并把“贴墙旋转踢墙补偿（Wall Kick）”写进游戏核心逻辑！
+      </p>
+    </div>
+  </main>
+
+  <div id="module-pager-mount"></div>
+
+  <footer class="global-footer">
+    © 2026 冯昊 · 《从代码到实物》 · 模块 06：期中创客项目（ESP32-S3 掌上俄罗斯方块）
+  </footer>
+
+  <script src="../assets/common.js"></script>
+  <script>
+    // 交互式四状态机屏幕与按键映射模拟器
+    const screenEl = document.getElementById('tft-screen');
+    const mapGrid  = document.getElementById('btn-map-grid');
+    const noteEl   = document.getElementById('sim-note');
+
+    const STATES = {
+      menu: {
+        btns: [
+          { k: 'L1 · GPIO16', name: '左 1', fn: '向左切换难度档位' },
+          { k: 'L2 · GPIO17', name: '左 2', fn: '向右切换难度档位' },
+          { k: 'L3 · GPIO18', name: '左 3', fn: '切换 START / SPEED' },
+          { k: 'R1 · GPIO8',  name: '右 1', fn: '确认开局 / 切换速度' }
+        ],
+        note: '通电默认进入 STATE_MENU：读取片内 NVS Flash 中断电保存的 HIGH SCORE，支持在 EASY(650ms) / NORMAL(500ms) / HARD(300ms) 之间切换开局速度。',
+        render: () => `
+          <div style="border:2px solid #94a3b8;margin:4px;height:308px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#000;">
+            <div style="display:flex;gap:12px;margin-top:4px;">
+              <span style="display:inline-block;width:24px;height:14px;background:#d946ef;box-shadow:inset 0 0 0 1px #fff;"></span>
+              <span style="display:inline-block;width:24px;height:14px;background:#ef4444;box-shadow:inset 0 0 0 1px #fff;"></span>
+              <span style="display:inline-block;width:24px;height:14px;background:#f97316;box-shadow:inset 0 0 0 1px #fff;"></span>
+              <span style="display:inline-block;width:24px;height:14px;background:#22c55e;box-shadow:inset 0 0 0 1px #fff;"></span>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:26px;font-weight:900;color:#22d3ee;text-shadow:2px 2px 0 #1d4ed8;letter-spacing:2px;">TETRIS</div>
+              <div style="font-size:11px;color:#facc15;letter-spacing:1px;">ESP32 ARCADE</div>
+            </div>
+            <div style="width:184px;background:#1f2937;border:1px solid #64748b;padding:8px 0;text-align:center;">
+              <div style="font-size:10px;color:#fb923c;">HIGH SCORE</div>
+              <div style="font-size:22px;font-weight:800;color:#fff;">2400</div>
+            </div>
+            <div style="width:190px;display:flex;flex-direction:column;gap:8px;">
+              <div style="background:#0f172a;border:1.5px solid #facc15;color:#facc15;text-align:center;padding:5px 0;font-size:12px;font-weight:700;">&gt; START GAME &lt;</div>
+              <div style="border:1px solid #64748b;color:#22d3ee;text-align:center;padding:5px 0;font-size:12px;">SPEED: &lt; NORMAL &gt;</div>
+            </div>
+            <div style="font-size:8px;color:#94a3b8;">L3:SELECT  L1/L2:LEVEL  R1:OK</div>
+          </div>`
+      },
+      playing: {
+        btns: [
+          { k: 'L1 · GPIO16', name: '左 1', fn: '方块左移（支持连发）' },
+          { k: 'L2 · GPIO17', name: '左 2', fn: '方块右移（支持连发）' },
+          { k: 'L3 · GPIO18', name: '左 3', fn: '按住加速下落 (~50ms)' },
+          { k: 'R1 · GPIO8',  name: '右 1', fn: '短按旋转90° · 长按1.2s暂停' }
+        ],
+        note: '游戏中旋转键采用边沿触发杜绝手慢连转；按住 R1 超过 0.2 秒右下角即显示黄色 PAUSING 进度条，按满 1.2 秒自动回滚误转角度并进入暂停！',
+        render: () => `
+          <div style="display:flex;height:100%;background:#000;padding:12px 6px 10px 8px;gap:8px;">
+            <div style="width:142px;height:282px;border:2px solid #94a3b8;position:relative;background-image:radial-gradient(#475569 1px, transparent 1px);background-size:14px 14px;background-position:7px 7px;">
+              <div style="position:absolute;left:56px;top:42px;width:42px;height:14px;background:#d946ef;border:1px solid #fff;"></div>
+              <div style="position:absolute;left:70px;top:28px;width:14px;height:14px;background:#d946ef;border:1px solid #fff;"></div>
+              <div style="position:absolute;left:0;bottom:0;width:56px;height:14px;background:#22d3ee;border:1px solid #fff;"></div>
+              <div style="position:absolute;left:56px;bottom:0;width:28px;height:28px;background:#facc15;border:1px solid #fff;"></div>
+              <div style="position:absolute;left:84px;bottom:0;width:42px;height:14px;background:#22c55e;border:1px solid #fff;"></div>
+            </div>
+            <div style="flex:1;background:#1e293b;border:1px solid #64748b;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;">
+              <div>
+                <div style="font-size:10px;">NEXT</div>
+                <div style="border:1px solid #fff;width:54px;height:44px;margin-top:4px;display:flex;align-items:center;justify-content:center;">
+                  <span style="width:36px;height:10px;background:#22d3ee;border:1px solid #fff;display:block;"></span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:10px;">SCORE</div>
+                <div style="font-size:18px;font-weight:800;">700</div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:#fb923c;">BEST</div>
+                <div style="font-size:12px;">2400</div>
+              </div>
+              <div style="font-size:10px;color:#22d3ee;font-weight:700;">NORMAL</div>
+              <div style="width:100%;">
+                <div style="font-size:8px;color:#facc15;">PAUSING</div>
+                <div style="border:1px solid #fff;height:9px;margin-top:2px;padding:1px;">
+                  <div style="width:68%;height:100%;background:#facc15;"></div>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      paused: {
+        btns: [
+          { k: 'L1 · GPIO16', name: '左 1', fn: '菜单光标上移' },
+          { k: 'L2 · GPIO17', name: '左 2', fn: '菜单光标下移' },
+          { k: 'L3 · GPIO18', name: '左 3', fn: '菜单光标下移' },
+          { k: 'R1 · GPIO8',  name: '右 1', fn: '确认（继续/重开/回主页）' }
+        ],
+        note: '长按触发 STATE_PAUSED 后棋盘冻结在背景中，松手锁确保手指松开 R1 后才允许点击确认；选择 RESUME 时重置 lastDropTime 防止方块猛掉一格，选 MAIN MENU 立即保存最高分并安全退回主页。',
+        render: () => `
+          <div style="position:relative;height:100%;background:#020617;">
+            <div style="position:absolute;inset:0;opacity:0.28;background-image:radial-gradient(#64748b 1px, transparent 1px);background-size:14px 14px;"></div>
+            <div style="position:absolute;left:22px;top:54px;width:192px;height:208px;background:#000;border:2px solid #22d3ee;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+              <div style="font-size:20px;font-weight:900;color:#facc15;">PAUSED</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#0f172a;border:1.5px solid #facc15;color:#facc15;padding:4px 0;font-size:12px;">&gt; RESUME &lt;</div>
+                <div style="border:1px solid #64748b;padding:4px 0;font-size:12px;">RESTART</div>
+                <div style="border:1px solid #64748b;padding:4px 0;font-size:12px;">MAIN MENU</div>
+              </div>
+              <div style="font-size:8px;color:#94a3b8;">L1-L3:SELECT   R1:OK</div>
+            </div>
+          </div>`
+      },
+      gameover: {
+        btns: [
+          { k: 'L1 · GPIO16', name: '左 1', fn: '切换再来一局 / 回主页' },
+          { k: 'L2 · GPIO17', name: '左 2', fn: '切换再来一局 / 回主页' },
+          { k: 'L3 · GPIO18', name: '左 3', fn: '切换再来一局 / 回主页' },
+          { k: 'R1 · GPIO8',  name: '右 1', fn: '确认执行选中项' }
+        ],
+        note: '触顶触发 STATE_GAMEOVER，自动对比并写入 NVS 最高分；若打破纪录，顶部会以 350ms 频率闪烁金色 * NEW RECORD! * 徽标。',
+        render: () => `
+          <div style="border:2px solid #ef4444;margin:4px;height:308px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#000;">
+            <div style="text-align:center;margin-top:8px;">
+              <div style="font-size:22px;font-weight:900;color:#ef4444;">GAME OVER</div>
+              <div style="font-size:11px;color:#facc15;margin-top:6px;">* NEW RECORD! *</div>
+            </div>
+            <div style="width:184px;background:#1f2937;border:1px solid #64748b;padding:10px 0;text-align:center;">
+              <div style="font-size:10px;color:#94a3b8;">FINAL SCORE</div>
+              <div style="font-size:24px;font-weight:800;">2800</div>
+              <div style="font-size:11px;color:#fb923c;">BEST: 2800</div>
+            </div>
+            <div style="width:176px;display:flex;flex-direction:column;gap:8px;">
+              <div style="background:#0f172a;border:1.5px solid #facc15;color:#facc15;text-align:center;padding:5px 0;font-size:12px;">&gt; PLAY AGAIN &lt;</div>
+              <div style="border:1px solid #64748b;text-align:center;padding:5px 0;font-size:12px;">MAIN MENU</div>
+            </div>
+            <div style="font-size:8px;color:#94a3b8;">L1-L3:SELECT   R1:OK</div>
+          </div>`
+      }
+    };
+
+    function switchState(key) {
+      const st = STATES[key];
+      if (!st) return;
+      document.querySelectorAll('.st-btn').forEach(b => b.classList.toggle('active', b.dataset.state === key));
+      screenEl.innerHTML = st.render();
+      mapGrid.innerHTML = st.btns.map(b => `
+        <div class="hw-btn-card">
+          <div class="pin">${b.k}</div>
+          <strong>${b.name}</strong>
+          <span>${b.fn}</span>
+        </div>
+      `).join('');
+      noteEl.textContent = '💡 状态说明：' + st.note;
+    }
+
+    document.querySelectorAll('.st-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchState(btn.dataset.state));
+    });
+    switchState('menu');
+  </script>
+</body>
+</html>

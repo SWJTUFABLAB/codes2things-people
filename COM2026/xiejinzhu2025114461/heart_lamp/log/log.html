@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掌心的彩虹 · 开发日志</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#1f2328; --sub:#5b6470;
+    --line:#e3e6ea; --accent:#d7263d; --accent-soft:#fdecee;
+    --code-bg:#f4f6f8; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 20px 80px}
+
+  header.project{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:28px 30px;margin-bottom:28px}
+  header.project h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+  header.project .tagline{color:var(--sub);font-size:15px;margin:0 0 18px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 24px}
+  .meta div{font-size:14px;color:var(--sub)}
+  .meta b{color:var(--ink);font-weight:600}
+
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 24px;margin-bottom:28px;font-size:14px}
+  nav.toc h2{margin:0 0 10px;font-size:14px;letter-spacing:1px;color:var(--sub);font-weight:600}
+  nav.toc ol{margin:0;padding-left:20px}
+  nav.toc li{margin:4px 0}
+  nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+  nav.toc a:hover{border-bottom-color:var(--accent);color:var(--accent)}
+
+  article.entry{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:24px 28px;margin-bottom:22px;border-left:4px solid var(--accent)}
+  article.entry h2{margin:0 0 4px;font-size:19px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  article.entry h2 .date{font-size:13px;font-weight:600;color:#fff;background:var(--accent);
+    padding:2px 9px;border-radius:20px;letter-spacing:.5px}
+  .tags{margin:6px 0 14px}
+  .tags span{display:inline-block;font-size:12px;color:var(--sub);background:var(--accent-soft);
+    border:1px solid #f6ced4;padding:1px 9px;border-radius:20px;margin-right:6px}
+  article.entry h3{font-size:15px;margin:18px 0 6px}
+  article.entry ul{margin:6px 0;padding-left:22px}
+  article.entry li{margin:3px 0}
+  article.entry p{margin:8px 0}
+
+  .evidence{background:#fbfcfd;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:14px 0}
+  .evidence .label{font-size:12px;color:var(--sub);letter-spacing:1px;margin-bottom:6px}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;
+    font-family:Consolas,"Courier New",monospace;margin:10px 0}
+  code{font-family:Consolas,"Courier New",monospace;font-size:13.5px}
+  figure{margin:16px 0;text-align:center}
+  figure img{max-width:100%;border-radius:10px;border:1px solid var(--line)}
+  figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+  .gif{max-width:240px;border-radius:12px;border:1px solid var(--line)}
+
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#f2f4f7;font-weight:600}
+
+  .ok{color:var(--ok);font-weight:600}
+  .warn{color:var(--warn);font-weight:600}
+  .bad{color:var(--bad);font-weight:600}
+
+  .todo{background:#fffbea;border:1px solid #f0e0a8;border-radius:10px;padding:14px 18px;margin:16px 0}
+  .todo .label{font-size:12px;color:var(--warn);letter-spacing:1px;margin-bottom:6px}
+  .ph{background:#fff;border:1px dashed #e0b4b9;border-radius:10px;padding:14px 18px;margin:14px 0;
+      font-size:14px;color:var(--sub)}
+  .ph b{color:var(--accent)}
+  .mood{background:#f3f0ff;border:1px solid #ddd4f5;border-radius:10px;padding:14px 18px;margin:16px 0}
+  .mood .label{font-size:12px;color:#6b4fbb;letter-spacing:1px;margin-bottom:6px}
+  .mood p{margin:0;color:#40357a}
+
+  footer{color:var(--sub);font-size:13px;text-align:center;margin-top:48px}
+  @media print{body{background:#fff}article.entry,nav.toc,header.project{break-inside:avoid}nav.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="project">
+    <h1>《掌心的彩虹》 · 开发日志</h1>
+    <p class="tagline">把看不见的心跳，变成看得见的光</p>
+    <div class="meta">
+      <div>小组成员：<b>谢金珠</b> / <b>郭芯彤</b></div>
+      <div>开发周期：<b>2026-12-02 → 2026-12-18</b></div>
+      <div>主控平台：<b>LOLIN ESP32-S2 Mini</b></div>
+      <div>仓库：<b>gitee.com/joanna-solis/joanna_works</b></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>目录</h2>
+    <ol id="toc-list"></ol>
+  </nav>
+
+  <!-- ===================== 作品设定 ===================== -->
+  <article class="entry">
+    <h2><span class="date">作品设定</span>《掌心的彩虹》：名字与构思</h2>
+    <div class="tags"><span>构思</span><span>硬件</span></div>
+
+    <p>手掌，是最能传递温度和生命的部位；彩虹，是希望与心绪流动的象征。
+      我想把看不见的心跳，变成看得见的光：当手指轻轻按在传感器上，每跳一次，
+      掌心的灯环就亮起一种颜色，红、橙、黄、绿、蓝、紫轮番绽放，再缓缓熄灭。
+      它像一颗在掌心安静发光的心，也像情绪化作的一圈圈彩虹。</p>
+
+    <p>结构上，用 3D 打印做一个手掌模型，把 WS2812B 环形灯粘在掌心正中央，
+      主控板和心率传感器藏在手背或手腕处。打开电源，把手放上去，
+      掌心便随着真实的脉搏散发出彩虹般的光芒。</p>
+
+    <h3>硬件与接线</h3>
+    <table>
+      <tr><th>编号</th><th>元件</th><th>型号 / 作用</th></tr>
+      <tr><td>1</td><td>主控板</td><td>LOLIN ESP32-S2 Mini（紫色小板，老师要求的 ESP 型号）</td></tr>
+      <tr><td>2</td><td>心率传感器</td><td>MAX30102 心率血氧模块（HW-605，I2C 接口）</td></tr>
+      <tr><td>3</td><td>灯</td><td>WS2812B 环形 RGB 灯（8 颗，可编程全彩）</td></tr>
+      <tr><td>4</td><td>结构</td><td>3D 打印手掌模型（待组装，环形灯粘于掌心）</td></tr>
+    </table>
+
+    <div class="evidence">
+      <div class="label">说明</div>
+      <p>上面是设计稿阶段的目标效果。实际制作中先用 Arduino UNO 调通了
+         MAX30102 + WS2812 的采集和心跳检测，后按作业要求把主控换成 LOLIN ESP32-S2 Mini，
+         并重写了采集与灯效：不再依赖 MAX30105 库，直接读写寄存器；每跳一次换一种颜色、
+         亮起后缓缓熄灭。3D 打印手掌外壳目前尚未组装。</p>
+    </div>
+  </article>
+
+  <!-- ===================== 2026-12-18 ===================== -->
+  <article class="entry">
+    <h2><span class="date">2026-12-18</span>最终版：ESP32-S2 Mini 跑通</h2>
+    <div class="tags"><span>演示</span><span>ESP32-S2</span><span>验收</span></div>
+
+    <h3>结果</h3>
+    <p>主控换成 <b>LOLIN ESP32-S2 Mini</b>（作业要求的 ESP 平台），8 颗 WS2812B 环形灯接上后亮起蓝光，
+       手指按在 MAX30102 上时能读到脉搏。早期用 UNO 的那一版因为板子规格不符被替换掉，
+       记录见下一条。</p>
+
+    <figure>
+      <img src="assets/board-s2mini.jpg" alt="LOLIN ESP32-S2 Mini 与 MAX30102 在面包板上">
+      <figcaption>实际接线：紫色小板 LOLIN ESP32-S2 Mini + HW-605 心率模块，插在面包板上</figcaption>
+    </figure>
+
+    <figure>
+      <img class="gif" src="assets/s2-demo-1.gif" alt="S2 Mini 版随心跳亮灯（动图）">
+      <figcaption>演示录像 1（原视频 14 秒）</figcaption>
+    </figure>
+
+    <figure>
+      <img class="gif" src="assets/s2-demo-2.gif" alt="S2 Mini 面包板近景（动图）">
+      <figcaption>演示录像 2（原视频 26 秒，面包板近景）</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/s2-still-2.jpg" alt="S2 Mini 与环形灯近景">
+      <figcaption>近景：S2 Mini、传感器与发光的环形灯</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/s2-still-1.jpg" alt="S2 Mini 版的整体视野">
+      <figcaption>整体视野：蓝光从面包板上的灯环透出来</figcaption>
+    </figure>
+
+    <h3>最终版代码</h3>
+    <p>相对早期 UNO 版的变化：</p>
+    <table>
+      <tr><th>项目</th><th>早期 UNO 版</th><th>最终 S2 版</th></tr>
+      <tr><td>传感器读写</td><td>MAX30105 库</td><td>直接 Wire 读写寄存器（FIFO 0x07）</td></tr>
+      <tr><td>心跳判断</td><td>零点交叉 + FIR 滤波</td><td>20 点滑窗均值，高出 8000 判为一次心跳</td></tr>
+      <tr><td>灯效</td><td>亮度累加 / 递减</td><td>命中一次 flash=255，每轮 -6 衰减</td></tr>
+      <tr><td>颜色</td><td>单一紫色</td><td>红、橙、黄、绿、蓝、紫 6 色轮换</td></tr>
+      <tr><td>引脚</td><td>SDA A4 / SCL A5 / DIN A3</td><td>SDA 33 / SCL 35 / DIN 2</td></tr>
+    </table>
+
+    <div class="evidence">
+      <div class="label">关键代码</div>
+<pre>#define PIN_SDA 33   // SDA -> GPIO33
+#define PIN_SCL 35   // SCL -> GPIO35
+#define PIN_LED 2    // 灯环 DIN -> GPIO2
+
+const byte RAINBOW[6][3] = { {255,0,0}, {255,128,0}, {255,255,0},
+                             {0,255,0}, {0,0,255}, {160,0,255} };
+
+if (ir > avg + BEAT_RISE && now - lastBeat > BEAT_GAP_MS) {
+  lastBeat = now;
+  flash = 255;                          // 检测到心跳 -> 亮
+  colorIndex = (colorIndex + 1) % 6;    // 换下一个颜色
+}
+if (flash > 0) flash -= FADE_STEP;      // 每轮 -6 -> 约 340ms 熄灭</pre>
+    </div>
+
+    <div class="evidence">
+      <div class="label">现象</div>
+      <ul>
+        <li>上电后环形灯随心跳闪亮，颜色在红 / 橙 / 黄 / 绿 / 蓝 / 紫之间轮换</li>
+        <li>手指按在传感器上才有反应；抬起后不再触发，亮度自然衰减到 0</li>
+        <li>串口打印 <code>MAX30102 Part ID</code> 和 <code>检测到一次心跳</code></li>
+      </ul>
+    </div>
+
+    <h3>下一步</h3>
+    <ul>
+      <li>把环形灯粘到 3D 打印手掌的掌心，主控和传感器藏进手背 / 手腕</li>
+      <li>整理导线，做成可独立摆放的成品</li>
+      <li>可选：给心跳检测加一个基线自适应，减少手指压力变化造成的误判</li>
+    </ul>
+
+    <div class="mood">
+      <div class="label">心情</div>
+      <p>换成 S2 Mini 之后重新查引脚、改代码，灯终于跟着心跳换颜色亮起来的那一刻挺有成就感。
+         回头看，最早用 UNO 其实绕了远路，但走一遍对 I²C 和灯效的理解反而更扎实。</p>
+    </div>
+  </article>
+
+  <!-- ===================== 2026-12-18 早期版本 ===================== -->
+  <article class="entry">
+    <h2><span class="date">2026-12-18</span>早期版本：UNO + 手形外壳（已废弃）</h2>
+    <div class="tags"><span>废弃</span><span>Arduino UNO</span><span>记录</span></div>
+
+    <p>这是最开始做的一版：Arduino UNO 主控，外面套了一个 3D 打印的手形灯罩，灯从手指缝里透出来。
+       但作业要求平台是 ESP32 系列，UNO 不合规，所以改用 S2 Mini 重新做，这一版只作为过程记录保留。</p>
+
+    <figure>
+      <img class="gif" src="assets/demo.gif" alt="早期 UNO 手形灯（动图）">
+      <figcaption>早期版本演示（UNO 主控，14 秒）</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/demo-2.jpg" alt="早期手形灯">
+      <figcaption>早期版本：3D 打印手形外壳 + UNO，灯光青色</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/demo-1.jpg" alt="早期手形灯另一角度">
+      <figcaption>另一角度：能看到面包板上的 UNO 与传感器</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/demo-3.jpg" alt="早期手形灯侧视角">
+      <figcaption>侧视角，手指按在传感器上</figcaption>
+    </figure>
+
+    <div class="mood">
+      <div class="label">心情</div>
+      <p>手形灯做好那会儿挺开心，后来发现板子规格不对、只能当过程记录，有点可惜。
+         不过这一版留下了图和视频，也算给最终版铺了路。</p>
+    </div>
+  </article>
+
+  <!-- ===================== 2026-12-09 ===================== -->
+  <article class="entry">
+    <h2><span class="date">2026-12-09</span>定位「灯不随心跳闪」：数据说话</h2>
+    <div class="tags"><span>调试</span><span>灯效</span><span>数据</span></div>
+
+    <h3>目标</h3>
+    <p>灯能亮了，但看起来只是常亮，不像跟着心跳闪。先判断是传感器没测到，还是灯效写法的问题。</p>
+
+    <h3>做了什么</h3>
+    <p>在串口里加了三项诊断输出（不改逻辑，只加打印）：</p>
+    <table>
+      <tr><th>输出</th><th>含义</th></tr>
+      <tr><td><code>IR=</code></td><td>传感器原始红外值</td></tr>
+      <tr><td><code>L=</code></td><td>灯亮度变量 lium（0~255）</td></tr>
+      <tr><td><code>S=</code></td><td>S_AND_X：1=波形上升沿，2=下降沿</td></tr>
+      <tr><td><code>&gt;&gt;&gt; BEAT &lt;&lt;&lt;</code></td><td>checkForBeat() 返回 true</td></tr>
+    </table>
+
+    <p>按住传感器记录了 100 秒，统计结果：</p>
+    <div class="evidence">
+      <div class="label">证据 / 统计</div>
+<pre>BEAT_COUNT = 16
+IR_MIN = 599     IR_MAX = 138307
+L_MIN  = 0       L_MAX  = 255
+S_VALUES = 0,1,2</pre>
+    </div>
+
+    <h3>分析</h3>
+    <ul>
+      <li>识别出 16 次心跳 → <span class="ok">传感器和算法都正常</span></li>
+      <li>亮度确实在 0~255 之间变化 → <span class="ok">灯也在工作</span></li>
+      <li>S 出现过 1 也出现过 2 → 波形有上升沿也有下降沿</li>
+    </ul>
+    <p>问题出在写法：原代码是 <code>S==1 时 lium+=8</code>、<code>S==2 时 lium-=12</code>，
+       loop 一圈只要几毫秒，算下来 255/8≈32 轮（约 150ms）就冲到顶，255/12≈21 轮（约 100ms）就灭到底。
+       人眼看到的不是心跳的「亮一下慢暗」，而是很快的开关。</p>
+
+    <h3>结论 / 下一步</h3>
+    <p><span class="warn">原因已定位</span>，但当天先没改（先保证能演示）。
+       要得到心跳感，需要改成「BEAT 触发时置 255，然后按时间常数衰减」。</p>
+
+    <div class="mood">
+      <div class="label">心情</div>
+      <p>明明测到了心跳、灯也变了亮度，看起来却一直常亮，当时有点懵。
+         后来把数据打出来一算才明白是累加写法的问题，感觉「先量再猜」真的省时间。</p>
+    </div>
+  </article>
+
+  <!-- ===================== 2026-12-09 ===================== -->
+  <article class="entry">
+    <h2><span class="date">2026-12-09</span>拔插 USB 后程序卡死：I²C 总线死锁</h2>
+    <div class="tags"><span>I2C</span><span>踩坑</span><span>硬件</span></div>
+
+    <h3>现象</h3>
+    <p>把 USB 拔掉又插回来，程序就不工作了：串口只打印开机那一行，之后没有输出；灯也不亮。
+       接线一根都没动过。</p>
+
+    <h3>排查过程</h3>
+    <ol>
+      <li>先怀疑代码：重新读了一遍，结构没问题</li>
+      <li>烧一个只用 <code>pinMode/digitalRead</code>（完全不碰 Wire）的小程序，读 A4/A5 电平：
+<pre>SDA(A4)=LOW!   SCL(A5)=HIGH</pre></li>
+      <li>确认是 <b>SDA 被一直拉在低电平</b>，<code>Wire</code> 在等总线空闲 → 永远等下去</li>
+      <li>判断：从机在传输中途被复位打断，一直拉低 SDA 等时钟，是典型的 I²C 总线死锁</li>
+    </ol>
+
+    <h3>解决</h3>
+    <p>写了一段解锁程序：手动发 9 个 SCL 时钟 + 一个 STOP 条件，让从机把没发完的字节吐出来释放总线。
+       跑完的结果：</p>
+    <div class="evidence">
+      <div class="label">证据 / 解锁后</div>
+<pre>before  SDA=HIGH  SCL=HIGH
+after   SDA=HIGH  SCL=HIGH
+  FOUND 0x57
+  devices=1</pre>
+    </div>
+    <p>传感器回来了，重新烧回心率灯程序就能正常读取。</p>
+
+    <h3>结论</h3>
+    <p><span class="ok">已解决</span>。拔插 USB 会触发这个问题，重新烧录一次（或按复位）通常也能恢复。
+       如果把解锁代码放进 <code>setup()</code> 开头，就能每次上电自动恢复（C3 版已经加了）。</p>
+
+    <div class="mood">
+      <div class="label">心情</div>
+      <p>一根线没动过、程序就挂了，第一反应是“是不是把板子弄坏了”，心里挺慌。
+         后来发现只是拔插 USB 引起的总线死锁，松了口气。</p>
+    </div>
+  </article>
+
+  <!-- ===================== 2026-12-09 ===================== -->
+  <article class="entry">
+    <h2><span class="date">2026-12-09</span>工程落地：编译、烧录、跑通</h2>
+    <div class="tags"><span>搭建</span><span>烧录</span></div>
+
+    <h3>做了什么</h3>
+    <ul>
+      <li>新建工程 <code>max30102_ws2812_heart</code>，用本地拷贝的 MAX30105 / heartRate 库，免装第三方库</li>
+      <li>引脚：传感器 SDA→A4、SCL→A5；灯带 DIN→A3；灯珠 8 颗</li>
+      <li>Arduino UNO 编译通过，烧录成功</li>
+      <li>手指按上去能读到 <code>IR=126765</code> 这样的值，说明传感器工作正常</li>
+    </ul>
+
+    <div class="evidence">
+      <div class="label">证据 / 首次读到的数据</div>
+<pre>IR=126765  L=207
+IR=121440  L=208
+IR=122544  L=255
+IR=23625   L=243   ← 手指抬起
+IR=618     L=0</pre>
+    </div>
+
+    <h3>踩过的坑</h3>
+    <table>
+      <tr><th>问题</th><th>原因</th><th>解决</th></tr>
+      <tr><td>上传卡在“正在上传”</td><td>串口监视器占着 COM 口</td><td>先关监视器再上传</td></tr>
+      <tr><td>找不到端口 / 端口号变了</td><td>每次拔插端口号会重新分配</td><td>重新在 IDE 里选端口</td></tr>
+      <tr><td>USB 拔插后程序卡死</td><td>I²C 总线死锁</td><td>补时钟解锁 / 重烧</td></tr>
+    </table>
+
+    <div class="mood">
+      <div class="label">心情</div>
+      <p>第一次在串口看到 IR 跳到 12 万，确认传感器真的活了，很兴奋。
+         中间被串口占用和端口号折腾了几次，好在都不算难，就是得有耐心。</p>
+    </div>
+  </article>
+
+  <!-- ===================== 2026-12-02 ===================== -->
+  <article class="entry">
+    <h2><span class="date">2026-12-02</span>选题与起步：从成品套件到自己做</h2>
+    <div class="tags"><span>选题</span><span>调研</span></div>
+
+    <h3>目标</h3>
+    <p>确定做什么。一开始参照的是网上的「arduino 心率灯」教程视频，材料是 MAX30102 + WS2812 + UNO。</p>
+
+    <h3>做了什么</h3>
+    <ul>
+      <li>照着视频接线：传感器插面包板，VIN/GND 接电源，SDA/SCL 接 A4/A5，灯带接 A3</li>
+      <li>遇到板子连不上：设备管理器报「未知 USB 设备（设备描述符请求失败）」</li>
+      <li>换 USB 口后出现新端口（FTDI 串口），能烧录了</li>
+      <li>第一次 I²C 扫描 0 个设备，逐项排查供电和接线，后来恢复正常</li>
+    </ul>
+
+    <h3>结论</h3>
+    <p>注意作业要求里「禁止购买成品套件进行组装」，所以没有直接照搬套件：代码是按公开库自己改的、
+       外壳后来是用 3D 打印做的手形灯，接线也是自己搭的。</p>
+
+    <div class="mood">
+      <div class="label">心情</div>
+      <p>刚开始觉得照着视频接上线应该就能亮，结果连板子都识别不了，有点急。
+         一点点查完之后发现每个报错其实都能说清楚，对做实物没有那么怕了。</p>
+    </div>
+  </article>
+
+  <div class="todo">
+    <div class="label">还剩</div>
+    <ul>
+      <li>☐ 把环形灯粘到 3D 打印手掌的掌心，主控和传感器藏进手背 / 手腕</li>
+      <li>☐ 整理导线，做成可独立摆放的成品</li>
+    </ul>
+  </div>
+
+  <footer>本页面为课程作业要求的 HTML 过程记录 · 每次更新随代码一起 git 提交</footer>
+</div>
+
+<script>
+  const list = document.getElementById('toc-list');
+  document.querySelectorAll('article.entry').forEach(function (a, i) {
+    const h2 = a.querySelector('h2');
+    if (!h2) return;
+    if (!a.id) a.id = 'entry-' + (i + 1);
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + a.id;
+    link.textContent = h2.textContent.replace(/\s+/g, ' ').trim();
+    li.appendChild(link);
+    list.appendChild(li);
+  });
+</script>
+</body>
+</html>

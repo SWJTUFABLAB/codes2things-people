@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2 Git 项目管理</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>从代码到实物：DIY半导体设备 · 个人日志（HTMLLog）</h1>
+    <a href="index.html">返回首页</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="pager">
+    <a href="1.html">← 上一篇：什么是创客</a>
+    <a href="index.html">目录</a>
+    <a href="3.html">下一篇：3D 设计 →</a>
+  </nav>
+
+  <div class="card">
+    <h2 class="page-title">2　Git 项目管理</h2>
+    <p class="meta">姓名：林晨瀚　|　专业班级：半导体体一班　|　学号：2026112701</p>
+
+    <h3>为什么一台风扇也要用 Git</h3>
+    <p>风扇项目会同时产生三类会反复修改的文件：CAD 工程、切片参数、嵌入式 C 代码。三类文件都出现过"改坏了想退回上一版"的情况，尤其是切片参数——我调到一组很好打印的参数后，手贱又改了一次，结果再也调不回去。这就是我第一次认真用 Git 的原因。</p>
+
+    <h3>仓库结构</h3>
+    <pre><code>fan-2026/
+├── cad/            # 扇叶、轮毂、风道外壳 STEP / 源文件
+│   ├── blade_v3.step
+│   └── housing_v2.step
+├── slice/          # 切片配置与 gcode
+│   └── blade_v3.3mf
+├── firmware/       # 嵌入式调速程序
+│   └── main.c
+├── docs/           # 实验记录、日志页面源码
+└── README.md</code></pre>
+
+    <h3>常用命令（本学期实际高频使用的几条）</h3>
+    <pre><code>git init                       # 项目开局
+git add cad/ firmware/
+git commit -m "blade: 后掠角改到 32°，轮毂孔扩到 5.2mm"
+git log --oneline              # 回看扇叶一共改过几版
+git diff HEAD~1 -- firmware/main.c   # 看调速逻辑这次动了什么
+git tag fan-runnable            # 给"第一次成功转起来"打个标签</code></pre>
+
+    <h3>踩到的坑</h3>
+    <ul>
+      <li><strong>二进制文件冲突</strong>：STEP 文件合并会直接冲突，Git 无法逐行比对。解决办法是每版换新文件名并打上标签，不做分支合并；</li>
+      <li><strong>gcode 太大</strong>：一次切片几 MB，提交十个版本仓库就上百 MB。后来把 <code>slice/*.gcode</code> 写进 <code>.gitignore</code>，只保留切片配置文件；</li>
+      <li><strong>提交信息写"update"</strong>：三周后完全看不懂改了啥。现在强制自己写"改了什么 + 为什么"。</li>
+    </ul>
+
+    <div class="placeholder">关键收获：把版本控制用在实物项目上，等于给每一次"手感不错"的参数留了回退的路。</div>
+  </div>
+
+  <footer>林晨瀚 · 集成电路科学与工程学院 半导体体一班 · 学号 2026112701 · 2026 秋</footer>
+</div>
+</body>
+</html>

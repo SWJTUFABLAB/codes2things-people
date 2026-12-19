@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDA PCB 电路板设计 | 从代码到实物 · 冯昊</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <style>
+    /* ==========================================================================
+       模块 03：EDA PCB 板设计 —— 纯白总背景 + 蓝油阻焊 / 翡翠电路主题小模块
+       整体画布：纯白 (#ffffff) + 极淡翡翠工程栅格
+       独立小模块：深蓝阻焊沉金 Hero / 分状态迭代视口卡 / 翡翠 BOM 选型与限流计算块
+       ========================================================================== */
+    :root {
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --nav-border: #dceee7;
+      --nav-brand: #064e3b;
+      --nav-text: #475569;
+      --nav-hover-bg: #ecfdf5;
+      --nav-hover-text: #059669;
+      --nav-active-bg: #d1fae5;
+      --nav-active-text: #047857;
+      --nav-active-border: rgba(5, 150, 105, 0.35);
+
+      --pager-bg: #ffffff;
+      --pager-border: #d1e7dd;
+      --pager-text: #064e3b;
+      --pager-muted: #64748b;
+      --pager-accent: #059669;
+
+      --pcb-green: #059669;
+      --pcb-deep: #0b2239;
+      --pcb-silk: #facc15;
+      --pcb-ink: #0f172a;
+      --pcb-muted: #475569;
+      --pcb-border: #cde4db;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--pcb-ink);
+      line-height: 1.72;
+      font-size: 15px;
+      background-image:
+        linear-gradient(to right, rgba(5, 150, 105, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(5, 150, 105, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 10px;
+    }
+
+    /* 独立深蓝油沉金 PCB 图框 Hero 模块 */
+    .pcb-hero {
+      position: relative;
+      background: linear-gradient(135deg, #0b2239 0%, #09353c 100%);
+      border: 2px solid #1e5b6e;
+      border-radius: 18px;
+      padding: 34px 36px;
+      margin-bottom: 32px;
+      box-shadow: 0 18px 36px -12px rgba(11, 34, 57, 0.28);
+      overflow: hidden;
+    }
+
+    /* 四角沉金定位孔装饰 */
+    .pcb-hole {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 3px solid #eab308;
+      background: #071724;
+    }
+    .pcb-hole.tl { top: 12px; left: 12px; }
+    .pcb-hole.tr { top: 12px; right: 12px; }
+    .pcb-hole.bl { bottom: 12px; left: 12px; }
+    .pcb-hole.br { bottom: 12px; right: 12px; }
+
+    .pcb-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--pcb-silk);
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .pcb-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .pcb-hero p {
+      margin: 0 0 20px;
+      color: #dbeafe;
+      max-width: 760px;
+      font-size: 0.95rem;
+    }
+
+    .pcb-specs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .spec-box {
+      background: rgba(7, 23, 36, 0.62);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .spec-box span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+
+    .spec-box strong {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #34d399;
+    }
+
+    /* 分区标题 */
+    .sec-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 38px 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #d1fae5;
+    }
+
+    .sec-title h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      color: var(--pcb-deep);
+      font-weight: 800;
+    }
+
+    .sec-title span {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--pcb-green);
+    }
+
+    /* 四步迭代画廊（独立分色模块卡） */
+    .evo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .evo-card {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-top: 4px solid #0284c7;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 5px 16px rgba(11, 34, 57, 0.05);
+    }
+
+    .evo-card.drc-err {
+      background: #fff5f5;
+      border-color: #fecaca;
+      border-top-color: #dc2626;
+    }
+
+    .evo-card.drc-ok {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      border-top-color: #059669;
+    }
+
+    .evo-img-box {
+      height: 270px;
+      background: #07141f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      position: relative;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .evo-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .time-chip {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(7, 23, 36, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: var(--pcb-silk);
+    }
+
+    .drc-chip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .drc-chip.err { background: rgba(220, 38, 38, 0.9); color: #ffffff; }
+    .drc-chip.ok  { background: rgba(5, 150, 105, 0.9); color: #ffffff; }
+
+    .evo-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+    }
+
+    .evo-body h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      color: var(--pcb-deep);
+    }
+
+    .evo-card.drc-err .evo-body h3 { color: #991b1b; }
+    .evo-card.drc-ok  .evo-body h3 { color: #065f46; }
+
+    .evo-body p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: #334155;
+      line-height: 1.65;
+    }
+
+    /* 工作区全览大图（浅青灰卡） */
+    .workspace-shot {
+      margin-top: 20px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid var(--pcb-deep);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .workspace-shot img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+      border: 1px solid #e2e8f0;
+    }
+
+    .workspace-meta {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.87rem;
+      color: var(--pcb-muted);
+    }
+
+    /* BOM 表与限流计算面板 */
+    .bom-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .bom-wrap {
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.05);
+    }
+
+    table.bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .bom-table th, .bom-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2f3ec;
+    }
+
+    .bom-table th {
+      background: #d1fae5;
+      color: #065f46;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .bom-table tr:last-child td { border-bottom: none; }
+
+    .ref-des {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .calc-card {
+      background: linear-gradient(160deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--pcb-green);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .calc-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #065f46;
+    }
+
+    .formula-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #fde047;
+      margin: 10px 0 12px;
+    }
+
+    .calc-card p {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+      color: #334155;
+    }
+
+    /* 感悟卡（浅金翠渐变模块） */
+    .insight-pcb {
+      margin-top: 26px;
+      background: linear-gradient(135deg, #fffbeb 0%, #ecfdf5 100%);
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 14px;
+      padding: 22px 26px;
+    }
+
+    .insight-pcb h3 {
+      margin: 0 0 10px;
+      color: #92400e;
+      font-size: 1.06rem;
+    }
+
+    .insight-pcb p {
+      margin: 0 0 10px;
+      color: #334155;
+      font-size: 0.91rem;
+    }
+    .insight-pcb p:last-child { margin-bottom: 0; }
+
+    @media (max-width: 860px) {
+      .pcb-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .evo-grid, .bom-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="eda" data-root-prefix="../">
+
+  <div id="global-nav-mount"></div>
+
+  <main class="wrap">
+    <!-- 独立深蓝油沉金 PCB Hero 模块 -->
+    <section class="pcb-hero">
+      <span class="pcb-hole tl"></span>
+      <span class="pcb-hole tr"></span>
+      <span class="pcb-hole bl"></span>
+      <span class="pcb-hole br"></span>
+
+      <span class="pcb-tag">MODULE 03 · EASYEDA STANDARD · PROJECT: my_PCB · 2026-11-11</span>
+      <h1>EDA PCB 电路板设计：便携双路 LED 微光板</h1>
+      <p>
+        使用嘉立创 EDA 标准版（网页端）完成从原理图符号选型、网络电气连接、PCB 元器件布局、顶层铜箔走线、DRC 规则排查修复到 3D 实时立体渲染的完整流程，亲手设计出一块由 CR1220 纽扣电池供电、带实体拨动开关的双路 0603 红光 LED 迷你微光挂件板。
+      </p>
+      <div class="pcb-specs">
+        <div class="spec-box">
+          <span>EDA PLATFORM</span>
+          <strong>嘉立创 EDA 标准版</strong>
+        </div>
+        <div class="spec-box">
+          <span>POWER SUPPLY</span>
+          <strong>CR1220 3V 纽扣电池</strong>
+        </div>
+        <div class="spec-box">
+          <span>TRACE WIDTH / ANGLE</span>
+          <strong>1.000 mm · 45° 折角</strong>
+        </div>
+        <div class="spec-box">
+          <span>SMD PACKAGE</span>
+          <strong>0603 贴片阻容 + 拨动开关</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 一、从原理图到 3D PCB 四步演进 -->
+    <div class="sec-title">
+      <h2>一、设计演进实录：原理图 → DRC 排错 → 1mm 走线优化 → 3D 预览</h2>
+      <span>点击任意截图全屏查看细节</span>
+    </div>
+
+    <section class="evo-grid">
+      <!-- Step 1 -->
+      <article class="evo-card">
+        <div class="evo-img-box">
+          <span class="time-chip">STEP 01 · 14:50 原理图</span>
+          <img src="../课程/EDA%20PCB板设计/屏幕截图%202026-11-11%20145005.png"
+               alt="嘉立创EDA 原理图 Sheet_1"
+               data-lightbox
+               data-caption="Step 1 原理图绘制（14:50）：CR1220-2 电源 + 双路并联 LED-0603_R & 1kΩ 限流电阻 + SS12D00G2 拨动开关">
+        </div>
+        <div class="evo-body">
+          <h3>1. 原理图设计（Sheet_1）</h3>
+          <p>
+            搭建两路独立的并联发光支路（<code>LED1 + R1</code> 与 <code>LED2 + R2</code>），确保单颗 LED 压降互不干扰；电池正负极经由单刀双掷拨动开关 <code>U1 (SS12D00G2)</code> 的 1、2 脚控制通断，未使用的 3 脚规范放置了绿色 <strong>NC 非连接标志（×）</strong> 防止 ERC 告警。
+          </p>
+        </div>
+      </article>
+
+      <!-- Step 2 -->
+      <article class="evo-card drc-err">
+        <div class="evo-img-box">
+          <span class="time-chip">STEP 02 · 14:55 初版布线</span>
+          <span class="drc-chip err">⚠ DRC 报错：R2 焊盘冲突</span>
+          <img src="../课程/EDA%20PCB板设计/屏幕截图%202026-11-11%20145502.png"
+               alt="初版 PCB 布线出现黄色 DRC 错误叉号"
+               data-lightbox
+               data-caption="Step 2 初版 PCB 布线（14:55）：注意 R2 左侧焊盘上的黄色 × 标志，说明 R1 的回流走线错连至 R2 输入端引发网络短路/冲突">
+        </div>
+        <div class="evo-body">
+          <h3>2. 初版布线踩坑：揪出 R2 焊盘黄色 ×（DRC 冲突）</h3>
+          <p>
+            原理图转 PCB 后拉出第一版飞线时，布线默认线宽偏细，且把下方 <code>R1</code> 出来的铜线误接到了 <code>R2</code> 左侧焊盘（而非右侧公共汇合端），嘉立创 EDA 立刻在 <code>R2</code> 焊盘上打出了醒目的<strong>黄色 DRC 冲突叉号</strong>，及时拦下了一次会导致支路串联异常的物理布线错误。
+          </p>
+        </div>
+      </article>
+
+      <!-- Step 3 -->
+      <article class="evo-card drc-ok">
+        <div class="evo-img-box">
+          <span class="time-chip">STEP 03 · 15:03 修正与加粗</span>
+          <span class="drc-chip ok">✓ DRC 0 错误</span>
+          <img src="../课程/EDA%20PCB板设计/屏幕截图%202026-11-11%20150329.png"
+               alt="修正走线并加粗至 1mm 的规范 PCB"
+               data-lightbox
+               data-caption="Step 3 走线优化（15:03）：消除 R2 冲突，全板采用 1.000mm 宽顶层走线与 45° 折角规范，丝印排布清晰无遮挡">
+        </div>
+        <div class="evo-body">
+          <h3>3. 修复网络并升级 1.000mm 宽走线规范</h3>
+          <p>
+            重新将 <code>R1</code> 右端与 <code>R2</code> 右端正确汇合后引向拨动开关 <code>U1</code>，顺手把全板走线宽度统一加粗至 <strong>1.000 mm</strong>（既降低供电阻抗，又方便后续若采用实验室 CNC 雕刻制板时不易断线），所有拐角严守 45° 钝角走线规范，并重新整理 <code>R1/R2/LED1/LED2</code> 丝印避免压焊盘。
+          </p>
+        </div>
+      </article>
+
+      <!-- Step 4 -->
+      <article class="evo-card drc-ok">
+        <div class="evo-img-box">
+          <span class="time-chip">STEP 04 · 15:19 3D 渲染</span>
+          <span class="drc-chip ok">✓ 3D 封装核验通过</span>
+          <img src="../课程/EDA%20PCB板设计/屏幕截图%202026-11-11%20151957.png"
+               alt="深蓝色阻焊层 3D PCB 渲染预览"
+               data-lightbox
+               data-caption="Step 4 嘉立创 EDA 3D 实时预览（15:19）：深蓝色阻焊油墨，清晰可见 CR1220 电池座弹片、0603 贴片 LED/电阻与 U1 开关直插焊盘">
+        </div>
+        <div class="evo-body">
+          <h3>4. 3D 实时立体预览与装配空间检查</h3>
+          <p>
+            切入 3D 预览视图检查实物装机效果：深蓝色阻焊板面上，<code>CR1220</code> 电池座开口朝向右侧方便插拔电池，两颗 0603 红色 LED 与 1kΩ 贴片电阻对齐排布在电池座下方，留出充足的镊子夹持与电烙铁焊接操作空间。
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 完整 EDA 工作区与板框造型图 -->
+    <div class="workspace-shot">
+      <img src="../课程/EDA%20PCB板设计/网页EDA.png"
+           alt="嘉立创EDA 完整界面与顶部弧形异形板框"
+           data-lightbox
+           data-caption="嘉立创 EDA 完整工作区截图：右侧属性栏清晰可见线宽 1.000mm、45° 折角、2.54mm 网格，紫色板框层顶部进一步设计了弧形异形轮廓">
+      <div class="workspace-meta">
+        <span><strong style="color:#0b2239;">进阶打磨（网页 EDA 全局视图）：</strong>在最终工作区版本中，将原本呆板的矩形紫色板框层（BoardOutLine）顶部切出了带圆弧的异形轮廓，并进一步把 R1 到 R2 的走线改作舒展的 45° 斜线，视觉上更像一块精致的创客小挂件。</span>
+        <span class="mono">
+          <a href="../课程/EDA%20PCB板设计/屏幕截图%202026-11-11%20153958.png" style="color:#059669;font-weight:800;" target="_blank">查看最终归档原理图 (15:39) ↗</a>
+        </span>
+      </div>
+    </div>
+
+    <!-- 二、BOM 元器件清单与电路参数计算 -->
+    <div class="sec-title">
+      <h2>二、元器件清单（BOM）与限流参数校核</h2>
+      <span>COMPONENT &amp; ELECTRICAL CHECK</span>
+    </div>
+
+    <section class="bom-layout">
+      <div class="bom-wrap">
+        <table class="bom-table">
+          <thead>
+            <tr>
+              <th>位号</th>
+              <th>元器件型号</th>
+              <th>封装 / 类型</th>
+              <th>数量</th>
+              <th>功能说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="ref-des">B1</span></td>
+              <td>CR1220-2</td>
+              <td>贴片纽扣电池座</td>
+              <td>1</td>
+              <td>提供 3.0V 直流微型电源，体积小巧适合便携挂件</td>
+            </tr>
+            <tr>
+              <td><span class="ref-des">LED1, LED2</span></td>
+              <td>LED-0603_R</td>
+              <td>0603 贴片红光</td>
+              <td>2</td>
+              <td>两路并联红光发光二极管（正向压降 V<sub>F</sub> ≈ 1.9–2.0V）</td>
+            </tr>
+            <tr>
+              <td><span class="ref-des">R1, R2</span></td>
+              <td>1kΩ 贴片电阻</td>
+              <td>0603 SMD</td>
+              <td>2</td>
+              <td>独立串联限流，保护 LED 并防止两颗灯因压降差异亮度不均</td>
+            </tr>
+            <tr>
+              <td><span class="ref-des">U1</span></td>
+              <td>SS12D00G2</td>
+              <td>3 脚直插拨动开关</td>
+              <td>1</td>
+              <td>总电源机械通断开关（1-2 脚串联供电回路，3 脚悬空 NC）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-card">
+        <h3>⚡ 单支路电流与续航估算</h3>
+        <p>为什么每颗红色 LED 要串联一颗 1kΩ 电阻，而不是直接接 3V 纽扣电池？</p>
+        <div class="formula-box">
+          I<sub>LED</sub> = (V<sub>CC</sub> - V<sub>F</sub>) / R<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;= (3.0V - 2.0V) / 1000Ω ≈ 1.0 mA<br>
+          I<sub>总</sub> = 2 × 1.0 mA = 2.0 mA
+        </div>
+        <p>
+          CR1220 纽扣电池标称容量约 40 mAh，且内阻偏大，不适合大电流放电。将单路电流精准限制在 <strong>1 mA 左右</strong>，既能让 0603 高亮红灯发出柔和醒目的微光，又能将持续亮灯续航拉长到约 <strong>20 小时</strong>，避免瞬间过流烧灯或电池压降过快。
+        </p>
+      </div>
+    </section>
+
+    <!-- 三、感悟 -->
+    <div class="insight-pcb">
+      <h3>💭 实验感悟：原理图是“源代码”，PCB 是“物理编译产物”</h3>
+      <p>
+        用软件工程的视角去理解 EDA 设计后，整套流程突然变得无比亲切：<strong>原理图（Schematic）</strong>就像只关心逻辑关系的源代码，<strong>封装库（Footprint）</strong>是底层硬件 ABI 接口，<strong>DRC（设计规则检查）</strong>就是极其严格的静态编译器——就像我在 14:55 截图里不小心把 R1 接到 R2 左焊盘时，DRC 瞬间打出的黄色叉号就像 IDE 标红一样救了整块板子。
+      </p>
+      <p>
+        同时我也切身体会到，一块好用的 PCB 不只是“连通就行”，线宽要匹配电流和加工工艺（比如留足 1.0mm 宽度兼容 CNC 铣板），元件间距要照顾手工焊接与换电池的手感，连紫色板框的一道弧形倒角都决定着最终实物的精致度。
+      </p>
+    </div>
+  </main>
+
+  <div id="module-pager-mount"></div>
+
+  <footer class="global-footer">
+    © 2026 冯昊 · 《从代码到实物》 · 模块 03：EDA PCB 电路板设计
+  </footer>
+
+  <script src="../assets/common.js"></script>
+</body>
+</html>

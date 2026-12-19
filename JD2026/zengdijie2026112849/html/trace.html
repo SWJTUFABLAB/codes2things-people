@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 红外循迹小车（初赛） · 曾荻杰</title>
+<link rel="stylesheet" href="./chapters.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <p class="back"><a href="./index.html">← 返回目录</a></p>
+    <p class="kicker">Chapter 07</p>
+    <h1>红外循迹小车（初赛）</h1>
+    <p class="lead">两路红外探头 + 差速转向：照着教程把一堆零件装成一辆能自己沿黑线跑的小车。</p>
+    <ul class="meta">
+      <li><span class="k">DATE</span><span class="v">2026-10-20 ~ 11-05</span></li>
+      <li><span class="k">赛事</span><span class="v">电子设计竞赛初赛 · 简易循迹小车</span></li>
+      <li><span class="k">主控</span><span class="v">STM32 开发板 + L298N</span></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">01</span>赛题与要求</h2>
+    <p>要跑的赛道有三种：直线赛道长 200 cm；圆形赛道直径 100 cm；跑道赛道两段圆弧直径 100 cm、两段直线各长 100 cm（一圈约 514 cm，其中一侧直线上有一个十字交叉）。</p>
+    <ul>
+      <li>黑色边线线宽 1.8 cm（±0.2 cm），画在白色哑光喷绘布上</li>
+      <li>电源用独立开关控制；合上开关，小车能自己起步</li>
+      <li>在直线、圆形赛道自动寻迹跑完，跑道赛道连续跑 3 圈，总时间越短越好</li>
+      <li>必须是轮式（不能用履带、麦氏轮）；行驶中不能手扶、不能遥控；车身投影不能脱离边线；测试中途不能换电池</li>
+    </ul>
+    <figure>
+      <img src="./assets/trace-flow.png" alt="循迹控制流程">
+      <figcaption>图 7-1 循迹程序流程：合上开关 → 初始化 → 读两路探头 → 判断黑线位置 → 控制左右轮转速</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>硬件与组装</h2>
+    <p>按底盘孔位，从前到后依次是：车头最前端两路红外循迹模块 → L298N 驱动模块 → 四节电池盒 → 两只 1:48 减速电机带动左右驱动轮 → 车尾万向轮，开发板和功能扩展板架在车尾。</p>
+    <ul>
+      <li><strong>主控</strong>：STM32 开发板 + 功能扩展板</li>
+      <li><strong>驱动</strong>：L298N 模块</li>
+      <li><strong>电机</strong>：两只 1:48 减速电机（左右驱动轮）</li>
+      <li><strong>传感器</strong>：两路红外循迹模块（车头，分居车身中线两侧）</li>
+      <li><strong>电源</strong>：四节 5 号电池</li>
+      <li><strong>底盘</strong>：车尾万向轮；轮式，两轮差速转向</li>
+    </ul>
+    <figure>
+      <img src="./assets/trace-car.jpg" alt="简易循迹小车实物">
+      <figcaption>图 7-2 循迹小车实物</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/trace-sensor.png" alt="红外循迹模块原理图">
+      <figcaption>图 7-3 红外循迹模块电路原理图（LM358 比较器 + 探头，带灵敏度调节电位器 W1）</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/trace-driver.png" alt="L298N 驱动电路">
+      <figcaption>图 7-4 L298N 电机驱动电路原理图</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>控制逻辑</h2>
+    <p>探头压到黑线时输出低电平（实测极性相反时把程序里的 0 和 1 对调），程序只做四条判断：</p>
+    <ul>
+      <li><strong>左探头压线、右没压</strong>：车偏右了，黑线在左边 → 左轮停、右轮转，向左修正</li>
+      <li><strong>右探头压线</strong>：右轮停、左轮转，向右修正</li>
+      <li><strong>两个都不压线</strong>：车在中线上 → 两轮同速前进</li>
+      <li><strong>两路同时压线</strong>：当作十字交叉或横线 → 两轮同速直行通过，并把圈数加一</li>
+    </ul>
+    <p>上电后先留 2 秒延时方便放手；圈数计到 3 次时把两路输出清零，小车停下。</p>
+<pre><code>/* 两路红外循迹：压到黑线时输出低电平 */
+#define L_SENSOR   GPIO_ReadInputDataBit(GPIOB, GPIO_Pin_4)
+#define R_SENSOR   GPIO_ReadInputDataBit(GPIOB, GPIO_Pin_5)
+
+if (l == 0 &amp;&amp; r == 0) {            /* 十字：直行并计数 */
+  motor_left(RUN, FORWARD); motor_right(RUN, FORWARD);
+} else if (l == 0) {               /* 左压线：向左修正 */
+  motor_left(0, FORWARD);   motor_right(RUN, FORWARD);
+} else if (r == 0) {               /* 右压线：向右修正 */
+  motor_left(RUN, FORWARD); motor_right(0, FORWARD);
+} else {                           /* 都不压线：直行 */
+  motor_left(RUN, FORWARD); motor_right(RUN, FORWARD);
+}</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>调试过程</h2>
+    <ul>
+      <li><strong>下载程序</strong>：USB 经扩展板下载口烧录；装好驱动、在设备管理器确认串口号；把 BOOT0 跳线帽拨到 1、按复位，用串口下载软件选好串口和 hex 文件；下载完把 BOOT0 拨回 0 再复位运行。</li>
+      <li><strong>上电检查</strong>：看电源指示灯；架空小车看两轮转向是否一致（一正一反就对调电机两根线）；用手遮挡探头看指示灯能不能亮灭切换。</li>
+      <li><strong>调灵敏度电位器</strong>：车放白布上慢慢拧到指示灯刚灭，再移到黑线上确认能亮。</li>
+      <li><strong>调探头间距</strong>：太窄，车稍微一歪两路同时压线被误判成十字；太宽，反应变迟。</li>
+      <li><strong>调速度</strong>：从慢到快试，直到直道跑满、弯道又不冲出去。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>测试结果与问题</h2>
+    <table>
+      <thead><tr><th>赛道</th><th>用时</th></tr></thead>
+      <tbody>
+        <tr><td>直线 200 cm</td><td>约 5 s</td></tr>
+        <tr><td>圆形（直径 100 cm）单圈</td><td>约 8 s</td></tr>
+        <tr><td>跑道（一圈约 514 cm）3 圈</td><td>约 40 s</td></tr>
+      </tbody>
+    </table>
+    <p>折算平均速度约 0.4 m/s，全程车体没有脱线。还有三个问题：</p>
+    <ul>
+      <li>十字处车身会晃：两路探头进入十字区域没有偏差信息，只能靠惯性直冲；</li>
+      <li>电池电量下降后明显变慢，3 圈要多花几秒，只能每轮换新电池；</li>
+      <li>两路探头太粗，只知道压没压线、不知道压了多少，追线只能左右摆动；以后想换多路灰度传感器。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>资料</h2>
+    <ul>
+      <li><code>初赛-简易循迹小车_赛题.pdf</code>、<code>初赛_简易循迹小车_评分表.pdf</code></li>
+      <li>《简易循迹小车》设计报告（含程序与测试数据）</li>
+      <li><code>A套餐. 红外循迹功能模块安装和调试教程.mp4</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span>心得</h2>
+    <p>
+      装的时候觉得“不就是拼积木”，真正跑起来才发现难点在接线和一遍遍试车：插头插反、电机转向一正一反、探头调不准，车都不会按预想方向走。
+      印象最深的是调探头——一开始间距太窄，车稍微一歪就被判成十字直冲出去，一直以为是程序写错了，后来把间距调开才明白是安装问题。
+    </p>
+    <p>
+      最后看着它第一次沿黑线跑完一整圈，还是很有成就感。这次是两个人配合：一个负责机械和接线，一个负责烧程序和试车。
+    </p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap"><p>创客实践 · 曾荻杰 2026112849</p></div>
+</footer>
+
+</body>
+</html>

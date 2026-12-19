@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>激光切割 · 2D 平面图 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;--card:#fffdfa;--ink:#1e2328;--ink-soft:#5b6670;--line:#e2ddd4;
+    --copper:#b4561f;--copper-soft:#f2e3d7;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%), var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:rgba(246,244,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;}
+  .topbar .badge{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:5px;}
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+  .hero{padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);max-width:1120px;margin:0 auto;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:18px;}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{margin:0 0 14px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:-.02em;font-weight:800;}
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:680px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;padding:0;margin:30px 0 0;font-size:14px;}
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:#9aa4ad;}
+  .layout{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;}
+  .toc{position:sticky;top:80px;font-size:13px;padding-top:6px;}
+  .toc-title{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#9aa4ad;margin-bottom:12px;}
+  .toc a{display:block;padding:5px 0 5px 12px;color:var(--ink-soft);text-decoration:none;border-left:2px solid var(--line);transition:.18s;}
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,2.3vw,23px);margin:0 0 18px;letter-spacing:-.01em;}
+  h2 em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.1em;color:var(--copper);border:1px solid var(--copper);border-radius:4px;padding:1px 6px;transform:translateY(-2px);}
+  p{margin:0 0 14px;}
+  .lead{font-size:clamp(15px,1.7vw,16.5px);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink-soft);}
+  .chips li b{color:var(--ink);font-weight:600;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;}
+  th{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf9f6;}
+  td{padding:10px 16px;border-bottom:1px solid #f0ece5;vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .file{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--copper);}
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{position:absolute;left:3px;top:4px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:1px solid var(--copper);color:var(--copper);font-family:ui-monospace,Consolas,monospace;font-size:11px;display:grid;place-items:center;}
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .steps ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14px;}
+  .steps ul li{margin-bottom:4px;}
+  .drawing{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .drawing svg{display:block;width:100%;height:auto;}
+  .drawing .cap{padding:12px 18px;font-size:13px;color:var(--ink-soft);border-top:1px solid var(--line);}
+  .drawing .cap b{color:var(--ink);font-weight:600;}
+  .note{font-size:13px;color:var(--ink-soft);background:#fbf9f6;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin-top:12px;}
+  .download{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--copper);text-decoration:none;border:1px solid var(--copper);border-radius:10px;padding:10px 16px;}
+  .download:hover{background:var(--copper-soft);}
+  .summary{background:linear-gradient(135deg,#fffdfa,#f7efe6);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;}
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--copper);}
+  footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,48px) 50px;max-width:1120px;margin:0 auto;font-size:12.5px;color:#9aa4ad;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}.toc{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 12 / 激光切割</div>
+  <h1>90×90 mm 的<span>方形切割轮廓</span></h1>
+  <p class="sub">在 CAD / Fusion 草图中完成激光切割用的 2D 平面图，导出为 DXF 交换格式：图面为一条闭合方形外轮廓，单位毫米，可直接导入切割软件排版。</p>
+  <ul class="meta">
+    <li><span>图纸</span>方形外轮廓 · 90×90 mm</li>
+    <li><span>格式</span>DXF R14（AC1014）</li>
+    <li><span>交付</span>2D 切割图 .dxf</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#overview">图纸概况</a>
+    <a href="#params">图面参数</a>
+    <a href="#preview">平面预览</a>
+    <a href="#flow">切割流程</a>
+    <a href="#notes">注意事项</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <section id="overview">
+      <h2><em>01</em>图纸概况</h2>
+      <p class="lead">本讲的交付物是一张激光切割用的 2D 平面图：图中只有一条闭合的方形多段线，四个顶点依次连成 90×90 mm 的正方形外轮廓；文件以毫米为单位，保存为 DXF，供切割软件读取轮廓、排版并上料切割。</p>
+      <ul class="chips">
+        <li><b>轮廓</b>闭合正方形</li>
+        <li><b>尺寸</b>90 × 90 mm</li>
+        <li><b>单位</b>毫米（mm）</li>
+        <li><b>内孔/文字</b>本文件未含</li>
+      </ul>
+    </section>
+
+    <section id="params">
+      <h2><em>02</em>图面参数</h2>
+      <table>
+        <thead><tr><th>项目</th><th>内容</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>实体类型</td><td>闭合多段线（LWPOLYLINE）</td><td>4 个顶点，闭合标志开启，轮廓连续不断开</td></tr>
+          <tr><td>轮廓尺寸</td><td>90 mm × 90 mm</td><td>X 向 65 − (−25) = 90 mm；Y 向 23.314 − (−66.686) = 90 mm</td></tr>
+          <tr><td>坐标范围</td><td>X ∈ [−25, 65]，Y ∈ [−66.686, 23.314]</td><td>轮廓相对图纸原点偏移，原点在方形内部偏左下</td></tr>
+          <tr><td>图形单位</td><td>毫米（INSUNITS = 4）</td><td>导入切割软件时单位保持 mm，避免尺寸缩放错误</td></tr>
+          <tr><td>文件格式</td><td>DXF R14（AC1014）</td><td>激光切割 / 雕刻软件通用的二维交换格式</td></tr>
+          <tr><td>内孔与雕刻层</td><td>无</td><td>本次导出仅含外轮廓，未包含内孔、镂空或文字雕刻图层</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="preview">
+      <h2><em>03</em>平面预览</h2>
+      <div class="drawing">
+        <svg viewBox="0 0 400 400" role="img" aria-label="90×90 毫米方形切割轮廓示意图">
+          <!-- 图纸底纹网格 -->
+          <g stroke="#f0ece5" stroke-width="1">
+            <line x1="50" y1="50" x2="350" y2="50"/><line x1="50" y1="100" x2="350" y2="100"/>
+            <line x1="50" y1="150" x2="350" y2="150"/><line x1="50" y1="200" x2="350" y2="200"/>
+            <line x1="50" y1="250" x2="350" y2="250"/><line x1="50" y1="300" x2="350" y2="300"/>
+            <line x1="50" y1="350" x2="350" y2="350"/>
+            <line x1="50" y1="50" x2="50" y2="350"/><line x1="100" y1="50" x2="100" y2="350"/>
+            <line x1="150" y1="50" x2="150" y2="350"/><line x1="200" y1="50" x2="200" y2="350"/>
+            <line x1="250" y1="50" x2="250" y2="350"/><line x1="300" y1="50" x2="300" y2="350"/>
+            <line x1="350" y1="50" x2="350" y2="350"/>
+          </g>
+          <!-- 图纸原点十字（DXF 坐标 0,0 → 绘图位置 133.3, 127.7） -->
+          <g stroke="#c9c0b4" stroke-width="1" stroke-dasharray="4 4">
+            <line x1="133.3" y1="50" x2="133.3" y2="350"/>
+            <line x1="50" y1="127.7" x2="350" y2="127.7"/>
+          </g>
+          <circle cx="133.3" cy="127.7" r="3.5" fill="#c9c0b4"/>
+          <text x="141" y="123" font-size="11" fill="#9aa4ad" font-family="ui-monospace,Consolas,monospace">原点 (0, 0)</text>
+          <!-- 方形外轮廓 -->
+          <rect x="50" y="50" width="300" height="300" fill="none" stroke="#b4561f" stroke-width="3"/>
+          <!-- 顶部尺寸线 -->
+          <g stroke="#5b6670" stroke-width="1.2">
+            <line x1="50" y1="24" x2="350" y2="24"/>
+            <line x1="50" y1="18" x2="50" y2="30"/>
+            <line x1="350" y1="18" x2="350" y2="30"/>
+          </g>
+          <text x="200" y="18" text-anchor="middle" font-size="13" fill="#1e2328" font-family="ui-monospace,Consolas,monospace">90 mm</text>
+          <!-- 左侧尺寸线 -->
+          <g stroke="#5b6670" stroke-width="1.2">
+            <line x1="24" y1="50" x2="24" y2="350"/>
+            <line x1="18" y1="50" x2="30" y2="50"/>
+            <line x1="18" y1="350" x2="30" y2="350"/>
+          </g>
+          <text x="16" y="204" text-anchor="middle" font-size="13" fill="#1e2328" font-family="ui-monospace,Consolas,monospace" transform="rotate(-90 16 200)">90 mm</text>
+          <!-- 顶点标注 -->
+          <g font-size="10" fill="#9aa4ad" font-family="ui-monospace,Consolas,monospace">
+            <text x="58" y="44">(−25, 23.314)</text>
+            <text x="262" y="44">(65, 23.314)</text>
+            <text x="58" y="368">(−25, −66.686)</text>
+            <text x="262" y="368">(65, −66.686)</text>
+          </g>
+        </svg>
+        <div class="cap"><b>图 1 · DXF 轮廓还原</b>　按文件内顶点坐标绘制的方形外轮廓，宽高均为 90 mm；虚线为 DXF 坐标系原点位置，仅用于核对坐标，不参与切割。</div>
+      </div>
+      <a class="download" href="assets/2026112754 杨胜宇.dxf" download>⬇ 下载切割平面图（2026112754 杨胜宇.dxf）</a>
+    </section>
+
+    <section id="flow">
+      <h2><em>04</em>激光切割流程</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>草图绘制</h3>
+          <p>在 CAD / Fusion 草图中按实物配合尺寸画出切割轮廓，线条闭合、不重叠；配合部位留出材料厚度与公差余量。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>导出 2D 文件</h3>
+          <p>二维轮廓导出为 DXF（切割软件通用交换格式），单位统一为毫米；导出前检查轮廓是否连续闭合、有无碎线。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>导入与排版</h3>
+          <p>把 DXF 导入切割软件，按材料幅面排版，轮廓之间留出安全间距；需要镂空或雕刻时分别放在对应图层，区分「切割」与「雕刻」。</p>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <h3>切缝补偿</h3>
+          <p>激光束有实际直径（切缝 / kerf），外轮廓和内孔要按材料、焦距做切缝补偿：补偿方向与大小不对时，成品会整体偏大或偏小。</p>
+        </li>
+        <li>
+          <span class="dot">5</span>
+          <h3>试切成板</h3>
+          <p>先用边角小料试切验证尺寸和外观，确认无误后再正式上料；切割完成后清理残边、检查尺寸与配合。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="notes">
+      <h2><em>05</em>注意事项</h2>
+      <p class="note">本次 DXF 仅包含一条闭合方形外轮廓，未含内孔、镂空和文字雕刻图层；材料种类（亚克力 / 椴木胶合板等）、切割功率、速度与切缝补偿值，以现场设备和材料实测为准。DXF 导入软件后先核对图纸尺寸是否仍为 90×90 mm，防止单位被误缩放。</p>
+    </section>
+
+    <section id="summary">
+      <h2><em>06</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>激光切割的输入是一张干净的 2D 轮廓图：线条闭合连续、尺寸明确、单位统一，导出 DXF 即可交给切割软件。</li>
+          <li>本图为 90×90 mm 方形外轮廓，四个顶点坐标已核对，图纸原点与轮廓相对位置已记录在文件中。</li>
+          <li>正式切割前要在软件里完成排版与切缝补偿，并先小料试切，确认尺寸配合后再成板。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ links.forEach(function(a){ a.classList.remove('active'); }); if(map[en.target.id]) map[en.target.id].classList.add('active'); }
+      });
+    }, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

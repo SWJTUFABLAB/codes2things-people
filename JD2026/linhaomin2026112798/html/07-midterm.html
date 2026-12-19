@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07 · 中期创客项目 · 林昊旻的 HTMLLog</title>
+  <meta name="description" content="中期项目：智能桌面伴侣。ESP32-S2 Mini + ST7789 240×240 屏 + DHT11，显示天气、室内温度与湿度。">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#article">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="林昊旻的 HTMLLog 首页">
+      <span class="brand-mark">林</span>
+      <span class="brand-text"><strong>林昊旻</strong><small>HTMLLog · JD2026</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a class="nav-link" href="index.html">首页</a>
+      <a class="nav-link is-active" href="07-midterm.html">中期项目</a>
+      <a class="nav-link" href="10-final.html">期末项目</a>
+      <a class="nav-link nav-ext" href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <section class="article-hero">
+    <span class="ghost-num" aria-hidden="true">07</span>
+    <div class="wrap">
+      <p class="kicker"><span class="dot"></span> LOG 07 / 10 · 第 10–11 周</p>
+      <h1>中期创客项目：智能桌面伴侣</h1>
+      <p class="lead">一块 240×240 的屏、一颗温湿度传感器、一个 3D 打印外壳，做成桌上抬头就能看天气的小摆件。</p>
+      <div class="article-meta">
+        <span class="chip">2026-11-11</span>
+        <span class="sep">/</span>
+        <span class="chip">约 10 分钟</span>
+        <span class="sep">/</span>
+        <span class="status done">已完成</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page-layout">
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <nav aria-label="本页目录">
+        <a href="#overview">项目概览</a>
+        <a href="#team">团队与分工</a>
+        <a href="#req">需求与指标</a>
+        <a href="#design">方案设计</a>
+        <a href="#bom">物料清单</a>
+        <a href="#process">制作过程</a>
+        <a href="#problems">三个难点</a>
+        <a href="#result">验收结果</a>
+        <a href="#retro">复盘</a>
+        <a href="#next">下一步</a>
+      </nav>
+      <p class="toc-back"><a href="index.html">← 返回目录</a></p>
+    </aside>
+
+    <article class="article-main prose" id="article">
+
+      <h2 id="overview">项目概览</h2>
+      <p>
+        中期想做的东西很简单：一个放在桌角的小摆件，抬头就能看到今天的天气、室内的温度和湿度。
+        不追求复杂的交互，先把“屏幕 + 传感器 + 联网 + 外壳”这条链路完整跑通。
+      </p>
+      <p>
+        真正动手之后才发现，最花时间的不是写逻辑，而是<strong>让屏幕稳定点亮、让布局在 240×240 里放得下</strong>。
+        中期验收时，天气和温湿度都能正常显示，外壳的第一版也能把屏幕装进去。
+      </p>
+      <dl class="spec-grid">
+        <div class="spec"><dt>项目名称</dt><dd>智能桌面伴侣 · v1</dd></div>
+        <div class="spec"><dt>周期</dt><dd>2026-10-28 → 11-11</dd></div>
+        <div class="spec"><dt>团队</dt><dd>2 人小组</dd></div>
+        <div class="spec"><dt>我的角色</dt><dd>硬件 + 固件</dd></div>
+        <div class="spec"><dt>状态</dt><dd>已验收 · 可演示</dd></div>
+        <div class="spec"><dt>关键词</dt><dd>ST7789 / ESP32-S2 / DHT11</dd></div>
+      </dl>
+
+      <h2 id="team">团队与分工</h2>
+      <p>
+        两个人分工很直接：我负责电子和代码，张硕博负责结构、打印和测试记录。
+        但屏幕开孔、支架角度这些尺寸必须一起定，否则打出来的壳装不进板子。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col style="width:16%">
+            <col style="width:18%">
+            <col style="width:36%">
+            <col style="width:30%">
+          </colgroup>
+          <thead>
+            <tr><th>成员</th><th>角色</th><th>负责内容</th><th>交付物</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>林昊旻</td><td>硬件 / 固件</td><td>选型、接线、ST7789 驱动、天气接口、UI 与联调</td><td>接线图、固件、点屏与测试记录</td></tr>
+            <tr><td>张硕博</td><td>结构 / 测试</td><td>外壳草图、3D 建模与打印、装配、验收测试</td><td>SolidWorks 模型、STL、打印件、测试表</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="req">需求与指标</h2>
+      <p>中期只做“看得见”的部分，把指标写得具体一点，验收时才有得测。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>需求</th><th>指标</th><th>验收方式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>屏幕显示</td><td>240×240 IPS，天气 / 室内温度 / 湿度同屏，无花屏</td><td>上电连续观察 30 min</td></tr>
+            <tr><td>联网天气</td><td>Wi-Fi 2.4 GHz，开机 30 s 内拿到天气；失败自动重试</td><td>断网、重启各测 3 次</td></tr>
+            <tr><td>室内温湿度</td><td>DHT11，5 s 刷新，温度 ±2 ℃、湿度 ±5 %RH</td><td>与温湿度计对比</td></tr>
+            <tr><td>结构</td><td>3D 打印外壳，屏幕后仰约 15°，USB-C 可插拔</td><td>装配后插线、视角检查</td></tr>
+            <tr><td>供电</td><td>USB-C 5 V 供电；预留 LiPo + 充电板位置</td><td>连续运行 2 h</td></tr>
+            <tr><td>扩展</td><td>预留 PIR 与 2 路舵机接口，供后续版本使用</td><td>万用表通断检查</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="design">方案设计</h2>
+      <p>
+        主控用手上现有的 <strong>ESP32-S2 Mini</strong>：带 Wi-Fi、240 MHz、4 MB Flash，
+        刷一块 240×240 的屏、每几分钟拉一次天气完全够用。屏幕用 <strong>ST7789</strong>，
+        SPI 接口，8 根线，接线比并口简单很多。
+      </p>
+
+      <figure class="figure">
+        <div class="fig-frame">
+          <img src="assets/img/cover-companion.svg" alt="智能桌面伴侣示意：ESP32-S2 Mini、ST7789 屏幕、DHT11 与 PIR" width="800" height="420">
+        </div>
+        <figcaption>图 1 · 整机示意（自绘）：S2 Mini 在左侧，屏幕在右侧，DHT11 / PIR 通过排线接入</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>型号 / 接口</th><th>作用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主控</td><td>ESP32-S2 Mini（240 MHz / 4 MB）</td><td>联网、解析天气、刷屏</td></tr>
+            <tr><td>显示</td><td>ST7789 1.54″ 240×240 IPS，SPI</td><td>天气、温度、湿度、状态栏</td></tr>
+            <tr><td>室内传感器</td><td>DHT11（单总线）</td><td>室内温度与相对湿度</td></tr>
+            <tr><td>人体感应</td><td>PIR（预留）</td><td>有人靠近时亮屏，后续版本使用</td></tr>
+            <tr><td>执行</td><td>MG90S 舵机 ×2（预留）</td><td>外壳的点头 / 转头动作，后续版本使用</td></tr>
+            <tr><td>供电</td><td>USB-C 5 V；预留 103450 LiPo + 升压充电板</td><td>桌面供电 / 便携</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="ico">i</span>
+        <div>
+          <span class="callout-title">屏幕的两种规格</span>
+          <p>v1 点屏用的是 <strong>1.54″ 240×240 方屏</strong>；BOM 里的 <strong>1.28″ 圆屏</strong> 计划用在下一版外壳上。两者都是 ST7789、240×240，代码主要改布局和外观。</p>
+        </div>
+      </div>
+
+      <h2 id="bom">物料清单</h2>
+      <p>下面是这个项目实际列的 BOM。舵机、PIR、电池属于后续版本的扩展，中期只验证了屏幕和 DHT11。</p>
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col style="width:18%">
+            <col style="width:46%">
+            <col style="width:10%">
+            <col style="width:26%">
+          </colgroup>
+          <thead>
+            <tr><th>项目</th><th>规格 / 备注</th><th>数量</th><th>预估价格</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主控板</td><td>ESP32-S2 Mini（沿用现有）</td><td>1</td><td>0 元</td></tr>
+            <tr><td>显示屏</td><td>ST7789 1.54″ 方屏（v1）；BOM 选 1.28″ 圆屏（v2）</td><td>1</td><td>12–18 元</td></tr>
+            <tr><td>舵机</td><td>MG90S 金属齿轮 ×2</td><td>2</td><td>12–16 元</td></tr>
+            <tr><td>传感器</td><td>PIR 人体红外 + DHT11</td><td>各 1</td><td>5–10 元</td></tr>
+            <tr><td>电池</td><td>103450 聚合物锂电 3.7 V，带保护板</td><td>1</td><td>6–10 元</td></tr>
+            <tr><td>供电</td><td>充放电升压一体板（5 V，Type-C）</td><td>1</td><td>3–5 元</td></tr>
+            <tr><td>开关与辅料</td><td>拨动开关、杜邦线、细导线、螺丝</td><td>若干</td><td>5–8 元</td></tr>
+            <tr><td>外壳</td><td>3D 打印 PLA / 激光切割板材</td><td>1 套</td><td>5–15 元</td></tr>
+            <tr><td><strong>合计</strong></td><td>—</td><td>—</td><td><strong>约 48–107 元</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="process">制作过程</h2>
+      <ol class="timeline">
+        <li>
+          <span class="t-date">10-28 · 需求与选型</span>
+          <span class="t-title">先确定屏幕和主控</span>
+          <p>对比了 1.28 圆屏和 1.54 方屏，最后先用手上的 1.54 方屏点灯；主控用现有的 S2 Mini，避免等快递。</p>
+        </li>
+        <li>
+          <span class="t-date">10-31 · 点屏</span>
+          <span class="t-title">ST7789 第一次亮</span>
+          <p>按模块丝印接 SPI、DC、RES、BLK，改 TFT_eSPI 的 <code>User_Setup.h</code>，跑通色条、文字和精灵图。</p>
+        </li>
+        <li>
+          <span class="t-date">11-03 · 传感器</span>
+          <span class="t-title">DHT11 读数</span>
+          <p>单总线接 3.3 V，串口先确认温湿度稳定，再接进屏幕布局。采样间隔放到 2 s 以上，避免读失败。</p>
+        </li>
+        <li>
+          <span class="t-date">11-05 · 联网与 UI</span>
+          <span class="t-title">天气上屏</span>
+          <p>连 Wi-Fi、请求天气接口，把城市、天气、室外温度、室内温湿度排进 240×240。中文字用取模字库，避免大字号糊成一片。</p>
+        </li>
+        <li>
+          <span class="t-date">11-08 · 结构</span>
+          <span class="t-title">外壳第一版</span>
+          <p>先用纸板做 1:1 模板确认视角，再打印外壳。屏幕后仰 15°，侧面留 USB-C 和走线孔。</p>
+        </li>
+        <li>
+          <span class="t-date">11-10 · 验收</span>
+          <span class="t-title">连续运行与记录</span>
+          <p>上电连续跑 2 小时，记录掉线、花屏和 DHT11 读失败次数，补测试表与演示视频。</p>
+        </li>
+      </ol>
+
+      <h2 id="problems">三个难点</h2>
+      <h3>1. 屏幕白屏、颜色不对</h3>
+      <p>
+        第一次上电只有背光亮，屏幕全白。查了三件事：SPI 引脚有没有接反、<code>User_Setup.h</code> 里的驱动型号是不是 ST7789、
+        以及初始化顺序里 RES 和 BLK 的时序。最后发现是 DC 和 RES 接反了，改线后色条正常。
+      </p>
+      <p>
+        第二版又遇到颜色偏蓝，原因是 RGB/BGR 顺序没设对。在初始化里改 <code>TFT_RGB_ORDER</code> 之后，
+        肤色和色条都正常了。<strong>点屏一定要先跑色条</strong>，不然调 UI 时根本分不清是配色问题还是驱动问题。
+      </p>
+      <div class="code">
+        <div class="code-head"><span class="lang">cpp · 点屏与页面骨架</span><span>firmware</span></div>
+        <pre><code>tft.init();
+tft.setRotation(1);              <span class="c">// 横屏：240 × 240</span>
+tft.fillScreen(TFT_BLACK);
+tft.setTextColor(TFT_WHITE, TFT_BLACK);
+
+<span class="c">// 非阻塞刷新：每 10 分钟拉一次天气，不挡 DHT11 采样</span>
+<span class="k">if</span> (millis() - lastWeather &gt;= 600000UL) {
+  lastWeather = millis();
+  fetchWeather();
+}
+readDHT11();
+drawUI();</code></pre>
+      </div>
+
+      <h3>2. 240×240 放不下中文</h3>
+      <p>
+        方屏只有 240 像素宽，一开始用默认字体，中文要么糊、要么一行放不下“成都 · 多云”。
+        后来把页面拆成三层：顶部状态栏、中间天气大图标、底部两列温湿度，字号只保留 3 档。
+        中文字用取模字库，按 16 px 和 24 px 两套字模存进 Flash。
+      </p>
+
+      <h3>3. 天气接口偶尔失败</h3>
+      <p>
+        最开始的写法是“刷新页面时同步请求”，网络一慢，屏幕就卡住，DHT11 也停止更新。
+        后来改成<strong>先显示缓存数据，后台异步刷新</strong>：请求失败就沿用上一次的天气，并在状态栏显示一个小圆点，
+        不再阻塞主循环。
+      </p>
+
+      <h2 id="result">验收结果</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>测试项</th><th>结果</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ST7789 点屏</td><td>通过</td><td>240×240 色条、文字、精灵图正常</td></tr>
+            <tr><td>天气显示</td><td>通过</td><td>城市、天气、室外温度可正常刷新</td></tr>
+            <tr><td>室内温湿度</td><td>通过</td><td>DHT11 读数与温湿度计基本一致</td></tr>
+            <tr><td>连续运行</td><td>通过</td><td>2 h 内未重启；偶发一次 Wi-Fi 重连</td></tr>
+            <tr><td>外壳</td><td>部分通过</td><td>屏幕能装入，卡槽偏紧；下一版放大 0.3 mm</td></tr>
+            <tr><td>PIR / 舵机 / 电池</td><td>未开始</td><td>接口已预留，属于后续版本范围</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure">
+        <div class="fig-frame">
+          <img src="assets/img/midterm-st7789.jpg" alt="ST7789 240x240 屏幕点屏测试，显示色条、绿色精灵图和 ST7789 OK 字样" width="1200" height="900">
+        </div>
+        <figcaption>图 2 · ST7789 点屏测试：色条与精灵图正常，屏幕下方显示 S2 Mini（中期联调实拍）</figcaption>
+      </figure>
+
+      <p>
+        点屏通过之后，把测试图案换成了天气页面：顶部城市与状态，中间大号温度，底部室内温湿度。
+        下面是留给成品运行照和装配照的位置。
+      </p>
+      <div class="photo-grid">
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>天气页面实拍</b>
+          <small>屏幕显示城市、天气、室内温湿度</small>
+        </div>
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>外壳装配照</b>
+          <small>屏幕装入外壳，侧面能看到 USB-C</small>
+        </div>
+      </div>
+      <div class="photo-slot">
+        <span class="plus">▶</span>
+        <b>演示视频位（10–20 秒）</b>
+        <small>建议 MP4 / WebM，≤ 10 MB；拍上电、天气刷新、温湿度变化</small>
+      </div>
+
+      <h2 id="retro">复盘</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>做得好</th><th>待改进</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>先用色条验证屏幕，再调 UI</td><td>外壳卡槽只留了 0.1 mm，装进去很紧</td></tr>
+            <tr><td>把天气请求改成异步，UI 不再卡死</td><td>DHT11 没有做多次采样平均，读数会跳</td></tr>
+            <tr><td>屏幕布局先画草图再写代码</td><td>视频拍得太晚，桌面光线偏暗</td></tr>
+            <tr><td>两个人每天同步一次尺寸</td><td>BOM 价格没有及时更新</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <blockquote>
+        <p>中期最大的收获不是“屏幕亮了”，而是知道了下一次要先定结构尺寸，再画 PCB。</p>
+      </blockquote>
+
+      <h2 id="next">下一步</h2>
+      <p>
+        如果继续做桌面伴侣 v2，就要把杜邦线收进一块自己画的 PCB，加上 PIR 和两路舵机，
+        让它在有人靠近时抬头、平时安静显示天气；外壳也会重做一版，把屏幕角度、走线和电池仓一起解决。
+      </p>
+      <p><a href="10-final.html">→ 继续读：期末创新项目</a></p>
+
+      <nav class="page-nav" aria-label="翻页">
+        <a class="prev" href="06-embedded.html"><span class="dir">← PREV</span><span class="name">06 · 嵌入式计算</span></a>
+        <a class="next" href="08-pcb.html"><span class="dir">NEXT →</span><span class="name">08 · PCB 设计</span></a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0;">
+      <span>© <span data-year>2026</span> 林昊旻 · 集成电路科学与工程学院</span>
+      <span><a href="index.html">返回目录</a> · <a href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库 ↗</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

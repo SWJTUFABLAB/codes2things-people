@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 · 嵌入式计算 · 林昊旻的 HTMLLog</title>
+  <meta name="description" content="用 ESP32-S2 Mini 点亮 ST7789 屏幕、读取 DHT11，并用 millis 写出不阻塞的程序。">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#article">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="林昊旻的 HTMLLog 首页">
+      <span class="brand-mark">林</span>
+      <span class="brand-text"><strong>林昊旻</strong><small>HTMLLog · JD2026</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a class="nav-link" href="index.html">首页</a>
+      <a class="nav-link" href="07-midterm.html">中期项目</a>
+      <a class="nav-link" href="10-final.html">期末项目</a>
+      <a class="nav-link nav-ext" href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <section class="article-hero">
+    <span class="ghost-num" aria-hidden="true">06</span>
+    <div class="wrap">
+      <p class="kicker"><span class="dot"></span> LOG 06 / 10 · 第 7 周</p>
+      <h1>嵌入式计算</h1>
+      <p class="lead">写程序让一块小板子“感知”世界：点屏、读温湿度、连 Wi-Fi、控制舵机。没有操作系统，一切都要自己安排。</p>
+      <div class="article-meta">
+        <span class="chip">2026-10-21</span>
+        <span class="sep">/</span>
+        <span class="chip">约 9 分钟</span>
+        <span class="sep">/</span>
+        <span class="status done">已完成</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page-layout">
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <nav aria-label="本页目录">
+        <a href="#what">嵌入式到底是什么</a>
+        <a href="#board">为什么选 ESP32-S2</a>
+        <a href="#ide">开发环境</a>
+        <a href="#blink">第一个程序</a>
+        <a href="#display">点一块屏</a>
+        <a href="#sensor">读一个传感器</a>
+        <a href="#millis">别再用 delay 了</a>
+        <a href="#wiring">接线与引脚</a>
+        <a href="#debug">调试记录</a>
+        <a href="#result">成果</a>
+        <a href="#reflect">复盘</a>
+      </nav>
+      <p class="toc-back"><a href="index.html">← 返回目录</a></p>
+    </aside>
+
+    <article class="article-main prose" id="article">
+
+      <h2 id="what">嵌入式到底是什么</h2>
+      <p>
+        电脑上写程序，下面是操作系统、驱动、文件系统；嵌入式写程序，下面是空的。
+        你要自己决定哪个引脚输出高电平、多久读一次传感器、屏幕什么时候刷新。
+        没有“窗口”，没有“进程”，只有一个 <code>setup()</code> 和一个不停循环的 <code>loop()</code>。
+      </p>
+      <p>
+        我把它理解成三层：<strong>单片机（MCU）</strong>提供算力和引脚，<strong>外设</strong>负责感知和执行，
+        <strong>固件</strong>把两者按时间顺序组织起来。难的不是写某一行代码，而是安排“什么时候做什么”。
+      </p>
+
+      <h2 id="board">为什么选 ESP32-S2</h2>
+      <p>
+        中期用的是手上现有的 <strong>ESP32-S2 Mini</strong>：带 Wi-Fi、240 MHz、足够刷一块 240×240 的屏，
+        而且体积小，能塞进桌面伴侣的外壳里。它没有蓝牙，但这个项目不需要。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>项目</th><th>参数</th><th>对项目的意义</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>内核</td><td>32 位 Xtensa LX7 单核，240 MHz</td><td>刷 240×240 屏、解析天气足够</td></tr>
+            <tr><td>存储</td><td>4 MB Flash / 2 MB PSRAM</td><td>放字库、缓存天气数据和图片</td></tr>
+            <tr><td>无线</td><td>Wi-Fi 4（2.4 GHz），无蓝牙</td><td>联网拉天气；不需要 BLE</td></tr>
+            <tr><td>接口</td><td>SPI / I2C / UART / PWM / ADC</td><td>ST7789、DHT11、PIR、舵机都能接</td></tr>
+            <tr><td>供电</td><td>3.3 V 逻辑，USB-C 5 V 输入</td><td>注意外设不要直接给 5 V 信号</td></tr>
+            <tr><td>开发</td><td>Arduino / ESP-IDF / MicroPython</td><td>先用 Arduino 快速验证</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="ico">i</span>
+        <div>
+          <span class="callout-title">3.3 V 不是 5 V</span>
+          <p>ESP32 的 GPIO 不耐 5 V。接 5 V 传感器或舵机信号时，要么确认模块自带电平转换，要么加分压/电平转换。舵机电源也要单独走 5 V，不要从 3.3 V 引脚取电。</p>
+        </div>
+      </div>
+
+      <h2 id="ide">开发环境</h2>
+      <p>
+        我用的是 Arduino IDE 2.x。装好后需要添加 ESP32 的板卡支持，再选对开发板型号。
+        这一步看起来琐碎，但选错板子会出现“能编译、传不上去”或者“引脚编号对不上”的问题。
+      </p>
+      <ol class="steps">
+        <li>
+          <b>安装 Arduino IDE</b>
+          <p>从官网下载 2.x 版本，安装时允许它安装 USB 驱动。</p>
+        </li>
+        <li>
+          <b>添加板卡地址</b>
+          <p>文件 → 首选项 → 附加开发板管理器网址，填入 Espressif 的 <code>package_esp32_index.json</code>。</p>
+        </li>
+        <li>
+          <b>安装 esp32 包</b>
+          <p>开发板管理器搜索 <code>esp32</code>，安装最新稳定版。第一次下载体积较大，耐心等。</p>
+        </li>
+        <li>
+          <b>选择开发板</b>
+          <p>工具 → 开发板 → ESP32 Arduino → <code>ESP32S2 Dev Module</code>（或 <code>LOLIN S2 Mini</code>）；端口选新出现的串口。</p>
+        </li>
+      </ol>
+      <div class="code">
+        <div class="code-head"><span class="lang">text · 板卡管理器地址</span><span>Arduino IDE</span></div>
+        <pre><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></pre>
+      </div>
+
+      <h2 id="blink">第一个程序</h2>
+      <p>
+        嵌入式的“Hello World”是点灯。代码只有十几行，但它验证了整条链路：
+        编译 → 上传 → 复位 → 运行。灯亮了，后面的问题才有讨论的基础。
+      </p>
+      <div class="code">
+        <div class="code-head"><span class="lang">cpp · blink.ino</span><span>ESP32-S2</span></div>
+        <pre><code><span class="c">// 用 LED_BUILTIN 避免记错板载 LED 的 GPIO</span>
+<span class="k">void</span> setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(<span class="s">115200</span>);
+  Serial.println(<span class="s">"boot"</span>);
+}
+
+<span class="k">void</span> loop() {
+  digitalWrite(LED_BUILTIN, LOW);    <span class="c">// 亮（部分板子为低电平点亮）</span>
+  delay(<span class="s">500</span>);
+  digitalWrite(LED_BUILTIN, HIGH);   <span class="c">// 灭</span>
+  delay(<span class="s">500</span>);
+}</code></pre>
+      </div>
+      <p>
+        上传时如果卡在 <code>Connecting...</code>，按住板上的 BOOT 键再点上传，看到 <code>Writing</code> 后松手。
+        S2 Mini 的 BOOT 键同时参与启动模式，上电时按住会进入下载模式，程序不会运行——这是后面调试时最容易忘的一点。
+      </p>
+
+      <h2 id="display">点一块屏</h2>
+      <p>
+        中期最想先跑通的是 ST7789。它是 SPI 屏，接线不多，但<strong>引脚定义、驱动型号、颜色顺序</strong>
+        三个地方任何一个不对，都会得到白屏、花屏或偏色。
+      </p>
+      <div class="code">
+        <div class="code-head"><span class="lang">cpp · st7789.ino</span><span>TFT_eSPI</span></div>
+        <pre><code><span class="k">#include</span> <span class="s">&lt;TFT_eSPI.h&gt;</span>       <span class="c">// 引脚和驱动在 User_Setup.h 里配置</span>
+TFT_eSPI tft = TFT_eSPI();
+
+<span class="k">void</span> setup() {
+  tft.init();
+  tft.setRotation(<span class="s">1</span>);              <span class="c">// 横屏 240 × 240</span>
+  tft.fillScreen(TFT_BLACK);
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
+  tft.drawString(<span class="s">"ST7789 OK"</span>, <span class="s">20</span>, <span class="s">100</span>, <span class="s">4</span>);
+}
+
+<span class="k">void</span> loop() {
+  <span class="c">// 刷天气页面由后面的 UI 任务负责</span>
+}</code></pre>
+      </div>
+      <p>
+        第一版只跑了色条和文字，确认 240×240 的分辨率、颜色和方向都对，再接天气数据。
+        先点屏再写 UI，可以少掉一半“到底是驱动问题还是布局问题”的怀疑。
+      </p>
+
+      <h2 id="sensor">读一个传感器</h2>
+      <p>
+        第二个练习是读 DHT11 温湿度。它也是单总线，只需要一根数据线，但时序要求比较严格，
+        所以直接用现成的库，不手写时序。
+      </p>
+      <div class="code">
+        <div class="code-head"><span class="lang">cpp · dht11.ino</span><span>ESP32-S2</span></div>
+        <pre><code><span class="k">#include</span> <span class="s">"DHT.h"</span>
+
+<span class="k">#define</span> DHTPIN  <span class="s">6</span>
+<span class="k">#define</span> DHTTYPE DHT11
+DHT dht(DHTPIN, DHTTYPE);
+
+<span class="k">void</span> setup() {
+  Serial.begin(<span class="s">115200</span>);
+  dht.begin();
+}
+
+<span class="k">void</span> loop() {
+  delay(<span class="s">2500</span>);                    <span class="c">// DHT11 采样间隔 ≥ 2 s</span>
+  <span class="k">float</span> t = dht.readTemperature();
+  <span class="k">float</span> h = dht.readHumidity();
+
+  <span class="k">if</span> (isnan(t) || isnan(h)) {       <span class="c">// 读失败要处理，不能直接打印</span>
+    Serial.println(<span class="s">"read failed"</span>);
+    <span class="k">return</span>;
+  }
+  Serial.printf(<span class="s">"temp=%.1f C  hum=%.1f %%\n"</span>, t, h);
+}</code></pre>
+      </div>
+      <p>
+        第一次读出来是 <code>nan</code>，查了半天发现是采样间隔太短：DHT11 两次读取至少要隔 2 秒，
+        我在 <code>loop</code> 里没有延时，读得比它转换还快。加了 2.5 秒间隔后就稳定了。
+      </p>
+
+      <h2 id="millis">别再用 delay 了</h2>
+      <p>
+        <code>delay()</code> 会让整个程序停住。点灯时无所谓，但当你要同时做“读传感器、刷屏幕、控舵机、连 Wi-Fi”时，
+        任何一个 <code>delay(1000)</code> 都会让其他任务错过时间。
+      </p>
+      <p>
+        正确做法是记录“上一次执行的时间”，每次循环只检查“到现在够不够久”。这样主循环永远不被堵住。
+      </p>
+      <div class="code">
+        <div class="code-head"><span class="lang">cpp · non-blocking.ino</span><span>millis 调度</span></div>
+        <pre><code><span class="k">const</span> uint32_t INTERVAL = 2500;
+uint32_t lastRead = 0;
+
+<span class="k">void</span> loop() {
+  uint32_t now = millis();
+
+  <span class="c">// 用减法而不是 now &gt;= last + INTERVAL，millis 溢出时也正确</span>
+  <span class="k">if</span> (now - lastRead &gt;= INTERVAL) {
+    lastRead = now;
+    readSensor();
+  }
+
+  updateDisplay();   <span class="c">// 其他任务照常执行</span>
+  handleMotion();
+}</code></pre>
+      </div>
+      <div class="callout tip">
+        <span class="ico">✓</span>
+        <div>
+          <span class="callout-title">一句话记住</span>
+          <p><code>delay</code> 是“我现在就要等”；<code>millis</code> 是“到点了再来叫我”。嵌入式里绝大多数等待，都应该用后者。</p>
+        </div>
+      </div>
+
+      <h2 id="wiring">接线与引脚</h2>
+      <p>
+        S2 Mini 的引脚比 C3 多一些，但 SPI 屏、传感器和舵机加起来，还是要把启动引脚和 USB 占用避开。
+        下面是中期项目的实际连接方式，具体 GPIO 以 <code>User_Setup.h</code> 和板子丝印为准。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>模块引脚</th><th>接到 ESP32-S2</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ST7789（1.54″）</td><td>VCC / GND / SCL / SDA / RES / DC / CS / BLK</td><td>3V3 / GND / SCLK / MOSI / GPIO / GPIO / GPIO / 3V3</td><td>SPI 屏；BLK 可接 3V3 或 PWM 调光</td></tr>
+            <tr><td>DHT11</td><td>+ / OUT / −</td><td>3V3 / GPIO6 / GND</td><td>模块自带上拉则不用外加</td></tr>
+            <tr><td>PIR</td><td>VCC / OUT / GND</td><td>5V / GPIO / GND</td><td>输出 3.3 V 电平，可直接读</td></tr>
+            <tr><td>MG90S ×2</td><td>橙 / 红 / 棕</td><td>PWM GPIO / 5V / GND</td><td>两路舵机用独立 5 V，别从板子取电</td></tr>
+            <tr><td>供电</td><td>USB-C 5V / LiPo 升压 5V</td><td>5V / GND</td><td>和主控共地</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        要避开的是启动模式和 USB 占用的引脚，拿不准时先查开发板引脚图，不要凭“排针顺序”猜。
+        舵机线最好单独走一组电源，和逻辑电源只在一点共地。
+      </p>
+
+      <figure class="figure">
+        <div class="fig-frame">
+          <svg viewBox="0 0 760 380" role="img" aria-labelledby="sysTitle sysDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="sysTitle">嵌入式系统框图</title>
+            <desc id="sysDesc">ESP32-S2 Mini 位于中心，左侧连接 ST7789 屏幕与 DHT11，右侧连接舵机与 USB 串口，上方连接 Wi-Fi，下方连接电源。</desc>
+            <defs>
+              <marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#9a9588"/>
+              </marker>
+            </defs>
+            <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif">
+              <text x="380" y="26" text-anchor="middle" font-family="'Cascadia Code',Consolas,monospace" font-size="11" letter-spacing="3" fill="#9a9588">SYSTEM BLOCK DIAGRAM</text>
+
+              <rect x="292" y="150" width="176" height="96" rx="12" fill="#17191c"/>
+              <text x="380" y="188" text-anchor="middle" font-size="17" font-weight="700" fill="#fdfbf5">ESP32-S2 Mini</text>
+              <text x="380" y="210" text-anchor="middle" font-size="10" fill="#fdfbf5" opacity="0.65" font-family="'Cascadia Code',Consolas,monospace">LX7 · 240 MHz</text>
+              <text x="380" y="230" text-anchor="middle" font-size="10" fill="#ff7a4d" font-family="'Cascadia Code',Consolas,monospace">3.3 V LOGIC</text>
+
+              <g>
+                <rect x="36" y="60" width="150" height="62" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <text x="111" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">ST7789</text>
+                <text x="111" y="106" text-anchor="middle" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">240×240 · SPI</text>
+              </g>
+              <g>
+                <rect x="36" y="270" width="150" height="62" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <text x="111" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">DHT11</text>
+                <text x="111" y="316" text-anchor="middle" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">单总线 · GPIO6</text>
+              </g>
+
+              <g>
+                <rect x="574" y="60" width="150" height="62" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <text x="649" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">MG90S ×2</text>
+                <text x="649" y="106" text-anchor="middle" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">PWM · 舵机</text>
+              </g>
+              <g>
+                <rect x="574" y="270" width="150" height="62" rx="10" fill="#fdfbf5" stroke="#ddd5c4"/>
+                <text x="649" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">USB 串口</text>
+                <text x="649" y="316" text-anchor="middle" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">烧录 / 调试</text>
+              </g>
+
+              <g>
+                <rect x="316" y="56" width="128" height="54" rx="10" fill="#0d6b63"/>
+                <text x="380" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#fdfbf5">Wi-Fi</text>
+                <text x="380" y="98" text-anchor="middle" font-size="9.5" fill="#fdfbf5" opacity="0.7" font-family="'Cascadia Code',Consolas,monospace">2.4 GHz</text>
+              </g>
+              <g>
+                <rect x="316" y="292" width="128" height="54" rx="10" fill="#fdfbf5" stroke="#c9481f"/>
+                <text x="380" y="316" text-anchor="middle" font-size="13" font-weight="700" fill="#c9481f">电源</text>
+                <text x="380" y="334" text-anchor="middle" font-size="9.5" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">USB / LiPo 5V</text>
+              </g>
+
+              <path d="M186 96 L250 96 L250 150" fill="none" stroke="#9a9588" stroke-width="1.4" marker-end="url(#sa)"/>
+              <text x="196" y="88" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">SPI</text>
+
+              <path d="M186 300 L250 300 L250 246" fill="none" stroke="#9a9588" stroke-width="1.4" marker-end="url(#sa)"/>
+              <text x="196" y="292" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">1-Wire</text>
+
+              <path d="M574 96 L510 96 L510 150" fill="none" stroke="#9a9588" stroke-width="1.4" marker-end="url(#sa)"/>
+              <text x="520" y="88" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">PWM</text>
+
+              <path d="M574 300 L510 300 L510 246" fill="none" stroke="#9a9588" stroke-width="1.4" marker-end="url(#sa)"/>
+              <text x="520" y="292" font-size="10" fill="#6d6a60" font-family="'Cascadia Code',Consolas,monospace">USB</text>
+
+              <line x1="380" y1="110" x2="380" y2="150" stroke="#9a9588" stroke-width="1.4" marker-end="url(#sa)"/>
+              <line x1="380" y1="292" x2="380" y2="246" stroke="#9a9588" stroke-width="1.4" marker-end="url(#sa)"/>
+
+              <text x="380" y="374" text-anchor="middle" font-size="11" fill="#6d6a60">中心是主控，左边的“输入”，右边的“输出”，上下是“连接”和“能量”</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>图 1 · 中期项目的系统框图：显示、感知、执行、供电</figcaption>
+      </figure>
+
+      <h2 id="debug">调试记录</h2>
+      <p>
+        嵌入式的 bug 有一半不在代码里。下面这些问题我几乎都遇到过，按“先硬件、再配置、最后代码”的顺序排查最省时间。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>现象</th><th>可能原因</th><th>处理</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>屏幕全白 / 只有背光</td><td>DC / RES 接反、驱动型号不对</td><td>对照 <code>User_Setup.h</code> 逐脚检查，确认 ST7789 驱动</td></tr>
+            <tr><td>颜色偏蓝 / 偏红</td><td>RGB / BGR 顺序错</td><td>改 <code>TFT_RGB_ORDER</code>，或换初始化参数</td></tr>
+            <tr><td>画面偏移 / 有黑边</td><td>分辨率或 rotation 设置不对</td><td>确认 240×240，改 <code>setRotation()</code></td></tr>
+            <tr><td>电脑不识别串口</td><td>USB 线只有供电、没数据；驱动未装</td><td>换数据线；装对应 USB 驱动</td></tr>
+            <tr><td>上传失败 <code>Connecting...</code></td><td>没进下载模式</td><td>按住 BOOT → 点上传 → 出现 Writing 后松手</td></tr>
+            <tr><td>DHT11 读数 <code>nan</code></td><td>采样太快、上拉缺失、线太长</td><td>间隔 ≥ 2 s；检查上拉；缩短线</td></tr>
+            <tr><td>舵机一动就复位</td><td>启动电流拉低 5 V</td><td>舵机独立供电、共地、加 470–1000 µF</td></tr>
+            <tr><td>PIR 频繁误触发</td><td>热源、气流、灵敏度太高</td><td>调电位器、加两次确认、避开窗口</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="result">成果</h2>
+      <p>
+        最后跑通的版本：ST7789 点屏、DHT11 温湿度、Wi-Fi 天气都能工作，串口每 2.5 秒输出一行数据，
+        板载 LED 按心跳闪烁表示程序还活着。代码从“一个 delay 到底”改成了基于 <code>millis()</code> 的调度，
+        为后面加天气页面和舵机留出了空间。
+      </p>
+      <figure class="figure">
+        <div class="fig-frame">
+          <img src="assets/img/midterm-st7789.jpg" alt="ST7789 240x240 屏幕点屏测试实拍：色条、绿色精灵图与 ST7789 OK 字样" width="1200" height="900">
+        </div>
+        <figcaption>图 2 · ST7789 点屏测试（S2 Mini）：色条、精灵图和驱动信息正常</figcaption>
+      </figure>
+      <div class="photo-grid">
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>天气页面</b>
+          <small>屏幕显示城市、天气、室内温湿度</small>
+        </div>
+        <div class="photo-slot">
+          <span class="plus">＋</span>
+          <b>串口监视器截图</b>
+          <small>包含 3–5 行连续读数</small>
+        </div>
+      </div>
+
+      <h2 id="reflect">复盘</h2>
+      <p>
+        写嵌入式的感觉很像“带着镣铐跳舞”：内存有限、引脚有限、时间有限。以前写 Python 习惯“先跑起来再说”，
+        现在会先想清楚每个任务的周期，再决定放在主循环还是中断里。
+      </p>
+      <p>
+        下一步想把页面做成状态机：天气页、温湿度页、设置页，用 PIR 或按键切换；        再把这些飞线收进一块 PCB，让桌面伴侣从“能显示”变成“能放在桌上长期用”。
+      </p>
+
+      <nav class="page-nav" aria-label="翻页">
+        <a class="prev" href="05-soldering.html"><span class="dir">← PREV</span><span class="name">05 · 电子焊接</span></a>
+        <a class="next" href="07-midterm.html"><span class="dir">NEXT →</span><span class="name">07 · 中期创客项目</span></a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0;">
+      <span>© <span data-year>2026</span> 林昊旻 · 集成电路科学与工程学院</span>
+      <span><a href="index.html">返回目录</a> · <a href="https://gitee.com/linhaomindezhuanshukongjian/linhaomindezhuanshucangkuya" target="_blank" rel="noopener">Gitee 仓库 ↗</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

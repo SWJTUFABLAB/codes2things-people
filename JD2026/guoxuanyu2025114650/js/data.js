@@ -386,34 +386,39 @@ window.COURSE_DATA = {
       title: "中期项目 · 自主制作（一）",
       en: "MIDTERM I",
       summary:
-        "中期项目第一阶段：用 STM32F103 输出两路 50 Hz PWM，驱动两个 XXD 30A 无刷电调，让两个涵道无刷电机同步启停、同步调速。",
+        "中期项目第一阶段：做一个陆空两栖机器人。ESP32（S2 Mini）负责四个舵机的 WiFi 网页控制，STM32 负责四个电调/无刷电机、能源模块和 MPU-9250 姿态传感器；当前 ESP32 舵机代码为两路调试版，后续扩展到四路。",
       date: "2026.12.02",
-      status: "doing",
+      status: "done",
       milestone: true,
-      tags: ["中期项目", "STM32F103", "无刷电调", "PWM"],
+      tags: ["中期项目", "ESP32", "陆空两栖", "舵机", "四路电调", "MPU-9250"],
       notes: [
-        "中期项目选的是双无刷电机同步驱动。硬件是 STM32F103C8T6 最小系统板、两个 XXD 30A 无刷电调、两个涵道无刷电机、动力锂电池和 ST-Link 下载器。",
-        "无刷电机不能直接接电源，要通过电调（ESC）把控制信号转换成三相驱动。常见电调使用 50 Hz、1.0–2.0 ms 的 PWM：1.0 ms 代表停机，脉宽越大转速越高。",
-        "接线上，PA0（TIM2_CH1）接 ESC1 的信号线，PA1（TIM2_CH2）接 ESC2 的信号线；两个电调和 STM32 必须共地。电调的动力电源来自动力电池，控制板单独供电，注意不要把电池正负极接反。",
-        "时基计算：STM32F103 的 HSI 是 8 MHz，取 PSC = 7 得到 1 MHz，1 tick = 1 μs；ARR = 19999 得到 20000 μs = 20 ms，即 50 Hz；CCR 直接写脉宽的微秒数（1000–2000）。",
-        "启动顺序很重要：先把两路 CCR 设到最低油门（1000 μs），再启动 PWM；保持 3 s 让电调完成自检和解锁；然后用 5 μs / 20 ms 的斜坡把脉宽从 1000 μs 加到 1400 μs。如果上电时油门在高位，电调会进入校准或编程模式，只响不转。",
-        "代码分两步写：先让一个电机转起来，确认 TIM2 的时基、PWM 输出和电调解锁都正常；再把通道 2 加进来，两个通道共用同一个计数器，所以 50 Hz 的帧和相位天然对齐，只需要用 ESC2_TRIM_US 微调第二路的起转点。",
-        "第一阶段先完成硬件接线和单/双电机旋转，后面再继续做同步调速、电源和结构的部分。"
+        "项目一句话：做一个陆空两栖机器人。ESP32（S2 Mini）控制四个舵机，负责陆地和空中模式的切换；STM32 控制四个电调/无刷电机、能源模块和 MPU-9250 姿态传感器。",
+        "我具体做了：ESP32 的舵机控制程序和手机网页；STM32 的四路电调 PWM、MPU-9250 姿态读取和能源/供电接线；SolidWorks 的机身中体、折叠臂和电机座建模与装配。",
+        "ESP32 部分：S2 Mini 开 WiFi 热点 S2Mini-Servo，密码 12345678；手机连上后打开 http://192.168.4.1，点击页面按钮让舵机 1 和舵机 2 同步反向转动（0°→90° / 90°→0°），再点一次返回。",
+        "舵机用 50 Hz PWM、500–2500 μs 脉宽、14 位分辨率，每 10 ms 走 1°，0°→90° 约 0.9 秒，动作比较平滑。",
+        "当前这份 S2Mini_Servo_Two 代码是两路舵机调试版（IO4/IO5）；项目目标是四个舵机，后面把另外两路接到空闲 GPIO 并复制控制逻辑。",
+        "STM32 部分的详细电机/电调调试记录放在下面的代码区作为前期参考；页面的重点是 ESP32 舵机控制和陆空两栖的整体方案。",
+        "结构部分用 SolidWorks 建模：机身中体 1、机身中体 2、可折叠臂、电机座 1、电机座 2 五个零件，并完成装配；装配图和五个模型在素材区。"
       ],
       questions: [
-        "电调只响三声不转，或者转一下就停，先检查启动顺序：是不是先给了低油门再启动 PWM，是否等了足够的时间让电调自检解锁。再检查信号线是否接在正确的引脚、频率是不是 50 Hz、脉宽是否在 1.0–2.0 ms 范围内，以及电调和控制板是否共地。",
-        "两个电机不同步，常见原因是信号不同源或电源压降。让两路信号来自同一个定时器的两个通道，共用同一个计数器和同一个斜坡；如果起转点差一点，用 ESC2_TRIM_US 微调。动力电源也要有足够余量，电池电压掉得太多，两路电调的响应会不一致。",
-        "调试时先不要装桨叶，把电机固定好；用限流电源或合适的电池，注意正负极和电调 BEC 的输出。接线前断电，确认无误再上电；遇到电容爆裂、冒烟、异味，立刻断电。"
+        "ESP32 的舵机 PWM 用 50 Hz、500–2500 μs，和普通舵机一致；如果舵机抖动，先检查供电和共地，再检查角度范围和步进速度。",
+        "S2 Mini 开 WiFi 热点后，手机连接 S2Mini-Servo / 12345678，浏览器打开 http://192.168.4.1；如果网页打不开，先确认手机连的是热点，再看串口输出的 IP。",
+        "当前代码只有两路舵机（IO4/IO5），项目目标是四路；扩展到四路时要确认剩余 GPIO 不被 WiFi/串口占用，并给舵机单独供电、共地。"
       ],
       materials: [
-        "单电机旋转代码（main.c）：assets/files/single-motor.c",
-        "双电机同步旋转代码（main.c）：assets/files/dual-motor.c"
+        "ESP32 舵机控制代码（S2 Mini，两路调试版）：assets/files/S2Mini_Servo_Two.ino"
       ],
       media: [
         {
           type: "image",
+          src: "assets/images/midterm1-bom.png",
+          caption: "中期项目物料清单（BOM）：STM32F103C8T6 + ESP32S2 mini 双主控，2204 无刷电机 ×4、新西达 30A 电调 ×4、GY-6500、HC-05、SG90 舵机 ×4 等",
+          fit: "contain"
+        },
+        {
+          type: "image",
           src: "assets/images/midterm-stage1-a.jpg",
-          caption: "中期项目第一阶段：STM32F103 控制板、ST-Link、电池与电调接线",
+          caption: "中期项目第一阶段：电机控制板、ST-Link、电池与电调接线",
           fit: "contain"
         },
         {
@@ -421,6 +426,42 @@ window.COURSE_DATA = {
           src: "assets/images/midterm-stage1-b.jpg",
           caption: "中期项目第一阶段：两个涵道电机、电调与电池",
           fit: "contain"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm2-assembly.png",
+          caption: "SOLIDWORKS 装配图：四个涵道电机、防护圈与机身支架的装配关系",
+          fit: "contain"
+        },
+        {
+          type: "model",
+          key: "midterm2-central-body1",
+          src: "assets/models/midterm2-central-body1.stl",
+          caption: "机身中体 1（160 × 4 × 49 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-central-body2",
+          src: "assets/models/midterm2-central-body2.stl",
+          caption: "机身中体 2（160 × 12 × 70 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-foldable-arm",
+          src: "assets/models/midterm2-foldable-arm.stl",
+          caption: "可折叠臂（170 × 34 × 64.5 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-motor-mount1",
+          src: "assets/models/midterm2-motor-mount1.stl",
+          caption: "电机座 1（48.5 × 4 × 48.5 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-motor-mount2",
+          src: "assets/models/midterm2-motor-mount2.stl",
+          caption: "电机座 2（40 × 14 × 40 mm）"
         }
       ]
     },
@@ -430,15 +471,42 @@ window.COURSE_DATA = {
       title: "中期项目 · 自主制作（二）",
       en: "MIDTERM II",
       summary:
-        "继续制作和迭代：解决结构、电路或代码上的问题，让原型一步步接近可演示的状态。",
+        "继续中期项目（ESP32 陆空两栖）：ESP32 负责四个舵机的网页控制；STM32 负责四路电调/无刷电机、MPU-9250 姿态传感器和蓝牙调试，完成四涵道电机与舵机装配。",
       date: "2026.12.09",
-      status: "todo",
+      status: "done",
       milestone: true,
-      tags: ["迭代", "调试", "制作"],
-      notes: [],
-      questions: [],
+      tags: ["中期项目", "ESP32", "蓝牙", "MPU-9250", "四路电调", "舵机"],
+      notes: [
+        "ESP32 负责四个舵机，STM32 负责四路电调、MPU-9250 姿态传感器和蓝牙；下面记录的是电机/姿态/蓝牙的调试过程。",
+        "中期项目第二阶段把第一阶段的方案扩展了：动力部分从两个涵道电机增加到四个涵道无刷电机，结构上还装了四个舵机；控制部分加入 MPU-9250/MPU-6500 姿态传感器和蓝牙模块。",
+        "硬件：STM32F103C8T6 最小系统板、四个 XXD 30A 电调、四个涵道无刷电机、四个 TowerPro MG90S 舵机、MPU-9250/MPU-6500、蓝牙模块（USART3）、动力电池、ST-Link。",
+        "接线：PA0–PA3 输出 TIM2_CH1–CH4 四路 50 Hz PWM 给四个电调；PB6/PB7 用软件 I2C 接 MPU 的 SCL/SDA；PB10/PB11 接蓝牙模块的 RXD/TXD（9600 baud，共地）。",
+        "代码里 MPU-9250 用软件 I2C 读取加速度和角速度，做了互补滤波，得到 roll 和 pitch；蓝牙通过单字符命令控制油门：u/+ 加速、d/- 减速、0 停止、1–9 固定速度、i 查询姿态。",
+        "四路电调共用 TIM2：这次 HSI 8 MHz 经 PLL 到 64 MHz，APB1 = 32 MHz，TIM2CLK = 64 MHz，PSC = 63 得到 1 MHz，ARR = 19999 得到 50 Hz。主循环里用 5 μs / 20 ms 的斜坡限速，避免油门突变。",
+        "结构上四个涵道电机和四个舵机装在同一块白色框架上，舵机负责带动连杆/摆臂动作。最终版的舵机调试视频记录了这个阶段；调试前先调机械中位，再上电，舵机电源和 STM32 要共地。",
+        "从第一阶段到第二阶段，最大的变化是通道数、供电和结构复杂度都上来了。四路电调同时启动电流很大，调试时先不装桨叶，用限流电源确认接线和转向，再逐步加油门。"
+      ],
+      questions: [
+        "四路 PWM 同时输出时，先把 PSC/ARR 重新算一遍：STM32F103 用 HSI 8 MHz 经 PLL 可以到 64 MHz，APB1 分频后 32 MHz，但 TIM2CLK 是 64 MHz；PSC=63 得到 1 MHz，ARR=19999 得到 20 ms。算错时基，电调会只响不转或者频率不对。",
+        "蓝牙模块和 MPU 都不一定一次就通：蓝牙要交叉接 TX/RX、共地，波特率 9600；MPU 软件 I2C 要在 PB6/PB7 开漏并加上拉，地址可能是 0x68 或 0x69，WHO_AM_I 可能是 0x70 或 0x71。先分别确认模块能通信，再把它们放进主循环。",
+        "四个电调同时启动，电源压降和电流冲击比两个电机大得多；舵机也是大电流负载。调试时先不装桨叶、固定好结构，用限流电源或足够余量的电池，确认共地和正负极；遇到异常立即断电。"
+      ],
       materials: [],
-      media: []
+      media: [
+        {
+          type: "image",
+          src: "assets/images/midterm2-model.jpg",
+          caption: "中期项目第二阶段：四个涵道电机 + 四个舵机的最终模型",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm2-servo.mp4",
+          caption: "最终版舵机调试",
+          orientation: "portrait"
+        }
+      ]
     },
     {
       id: "lesson-11",
@@ -446,15 +514,71 @@ window.COURSE_DATA = {
       title: "中期项目 · 自主制作（三）",
       en: "MIDTERM III",
       summary:
-        "最后一次课内制作时间：收尾、联调、整理材料，准备中期项目的展示和答辩。",
+        "中期项目第三阶段（ESP32 陆空两栖）：ESP32 负责四个舵机；STM32 负责四路电调和飞控，第二版代码加入姿态 PID 和蓝牙飞行模式；重新校准四个电机，并记录了试飞失败（机身不平衡、重心不稳）的过程。",
       date: "2026.12.16",
-      status: "todo",
+      status: "done",
       milestone: true,
-      tags: ["联调", "展示", "收尾"],
-      notes: [],
-      questions: [],
+      tags: ["中期项目", "ESP32", "飞控", "PID", "电机校准", "试飞"],
+      notes: [
+        "ESP32 负责四个舵机，STM32 负责四路电调和飞控；下面记录第二版飞控代码和试飞过程。",
+        "第三阶段主要做飞控调试。第二版代码在原来的蓝牙控制、MPU-9250 和四路电调基础上，加入了飞行模式（f/g）、姿态 PID（roll/pitch/yaw）和 X 型四旋翼混控。",
+        "调试中发现，之前单个电机的转速和其他电机不同，给它信号时四不转，一度误判为电调损坏；后来通过 5、6、7 等实验发现 M2 电机明显落后其他电机，初始油门比其他电机更高。重新校准后，四个电机实现了同步运转。",
+        "机身电机俯视图：M1 前左、M2 前右、M3 后左、M4 后右。第二版代码里的 Flight_Mix 按这个 X 型布局，把油门、roll、pitch、yaw 分配到四个电调；M2 对应前右、M4 对应后右，写代码时要和实际接线一一对应。",
+        "第二版飞控代码增加了 Flight_Mix：根据 roll/pitch/yaw 的目标误差和角速度做 PID，再叠加到四个电机的油门输出；蓝牙命令 f 进入飞行模式、g 退出，l/r 控制横滚目标，w/y 控制俯仰目标，n/o 控制偏航目标，h 回中。",
+        "试飞时出现失败：机身不平衡、重心不稳。四个涵道电机、四个舵机、电池和控制板的重量分布不一致，机体一离地就向一侧偏；飞行模式下 PID 也会因为姿态基准和机械重心不对而难以稳定。",
+        "这次失败说明飞控不是只把 PID 写进去就行：机械结构、重心、电机转向、螺旋桨方向和传感器安装方向都要先确认。后续需要重新配重、检查四个电机的推力和转向，再逐步加油门测试。",
+        "制作过程包括：工作台上的器件和接线、面包板与控制板连线、四个涵道电机与舵机的装配、整机全貌，以及电机校准和试飞失败的视频。"
+      ],
+      questions: [
+        "四个电机不同步时，先做单电机测试：用蓝牙 a/b/c/e 分别让 M1–M4 以 1300 μs 转动，观察哪个电机起转慢、初始油门高。M2 落后其他电机，就是通过对比实验发现的；重新做油门行程校准后同步。",
+        "试飞失败、机身不平衡、重心不稳，优先查机械：电池和电调的位置、四个涵道电机的安装角、舵机连杆是否卡、机架是否变形；再查飞行模式下的传感器方向、混控符号和电机编号。",
+        "飞控调试要循序渐进：先不装桨叶，确认电机编号和转向；再装桨叶、低油门离地测试；每次改动只改一个变量，记录现象。试飞失败后要保留视频和现场状态，便于复盘。"
+      ],
       materials: [],
-      media: []
+      media: [
+        {
+          type: "image",
+          src: "assets/images/midterm3-process-1.jpg",
+          caption: "制作过程：工作台上的涵道电机、电调、电池和测试设备",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-process-2.jpg",
+          caption: "制作过程：面包板、杜邦线和机架接线",
+          fit: "contain"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-process-3.jpg",
+          caption: "制作过程：四个涵道电机、舵机和控制板的装配",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-full.jpg",
+          caption: "整机全貌：四个涵道电机 + 四个舵机 + 控制板",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm3-build.mp4",
+          caption: "制作过程记录"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm3-calibrate.mp4",
+          caption: "电机校准：重新校准四个电机的油门行程"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm3-flight-test.mp4",
+          caption: "试飞失败：机身不平衡、重心不稳"
+        }
+      ]
     }
   ],
 
@@ -714,25 +838,41 @@ window.COURSE_DATA = {
       title: "中期创客项目",
       en: "MIDTERM",
       icon: "flag",
-      lead: "从需求到原型的第一次完整交付。",
+      lead: "ESP32 陆空两栖中期项目：ESP32 控制四个舵机，STM32 控制四路电调、能源模块和姿态传感器。",
       desc:
         "第一个完整的项目：怎么找到真问题、怎么砍需求、怎么在有限时间里做出能演示的原型。这里放过程，也放不完美。",
       milestone: true,
       slots: ["选题与需求", "方案草图", "原型迭代", "中期答辩"],
       notes: [
+        "课程要求：中期项目必须使用 ESP32。项目一句话：做一个陆空两栖机器人；ESP32 控制四个舵机，负责陆地和空中模式的切换，STM32 控制四个电调/无刷电机、能源模块和 MPU-9250 姿态传感器。下面保留的是前期调试代码和过程记录，作为参考。",
         "中期项目的第一阶段是双无刷电机同步驱动。目标是用一块 STM32F103 输出两路 50 Hz PWM，驱动两个 XXD 30A 无刷电调，让两个涵道无刷电机同步启停、同步调速。",
         "硬件包括 STM32F103C8T6 最小系统板、两个 XXD 30A 电调、两个涵道无刷电机、动力锂电池、ST-Link 下载器和杜邦线。",
         "接线：PA0（TIM2_CH1）接 ESC1 的信号线，PA1（TIM2_CH2）接 ESC2 的信号线；两个电调和 STM32 共地。动力电源给电调，控制板单独供电，注意正负极不要接反。",
         "时基：HSI 8 MHz，PSC = 7 得到 1 MHz（1 tick = 1 μs），ARR = 19999 得到 20 ms（50 Hz）；CCR 直接写脉宽微秒数，范围 1000–2000。",
         "启动顺序：先把 CCR 设到 1000 μs，再启动 PWM；保持 3 s 让电调自检解锁；然后用 5 μs / 20 ms 的斜坡升到 1400 μs。上电时油门在高位会进入校准模式，只响不转。",
         "代码先写单电机，再扩展到双电机。两个通道共用 TIM2 的同一个计数器，所以频率和相位天然对齐；第二路用 ESC2_TRIM_US 微调起转点。两段代码都放在下面的“代码”区域，可以展开查看和下载。",
-        "第一阶段先完成硬件接线和单/双电机旋转，后面再继续做同步调速、电源和结构的部分。"
+        "第一阶段先完成硬件接线和单/双电机旋转，后面再继续做同步调速、电源和结构的部分。",
+        "第二阶段把动力部分扩展到四个涵道无刷电机和四个舵机，并加入 MPU-9250/MPU-6500 姿态传感器和蓝牙模块（USART3）。",
+        "代码里 MPU-9250 用软件 I2C（PB6/PB7）读取姿态，蓝牙用 9600 baud 接收单字符速度命令；四路电调都接在 TIM2 的 CH1–CH4 上，共用同一个 50 Hz 时基。",
+        "结构上四个涵道电机和四个舵机固定在白色框架上，舵机带动连杆/摆臂动作；最终版舵机调试的视频和模型照片都放在素材区。",
+        "第二阶段最大的变化是通道数、供电和结构复杂度都提高了。四路电调同时启动电流很大，调试时先不装桨叶，用限流电源确认接线和转向，再逐步加油门。",
+        "结构部分用 SolidWorks 建模：机身中体 1、机身中体 2、可折叠臂、电机座 1、电机座 2 五个零件，并完成装配。",
+        "SOLIDWORKS 装配图里可以看到四个涵道电机、四个防护圈、机身中板和折叠臂/电机座的关系；五个零件模型都放在素材区，可旋转查看。",
+        "第三阶段做飞控调试：第二版代码加入姿态 PID、X 型混控和蓝牙飞行模式，并在蓝牙命令里增加单电机测试（a/b/c/e）和飞行控制（f/g、l/r、w/y、n/o、h）。",
+        "调试中发现 M2 电机明显落后其他电机，初始油门比其他电机更高；之前一度误判为电调损坏，重新校准后四个电机同步运转。",
+        "试飞失败：机身不平衡、重心不稳，离地后向一侧偏。制作过程、整机全貌、电机校准和试飞失败的视频都放在素材区。"
       ],
       media: [
         {
           type: "image",
+          src: "assets/images/midterm1-bom.png",
+          caption: "中期项目物料清单（BOM）：STM32F103C8T6 + ESP32S2 mini 双主控，2204 无刷电机 ×4、新西达 30A 电调 ×4、GY-6500、HC-05、SG90 舵机 ×4 等",
+          fit: "contain"
+        },
+        {
+          type: "image",
           src: "assets/images/midterm-stage1-a.jpg",
-          caption: "中期项目第一阶段：STM32F103 控制板、ST-Link、电池与电调接线",
+          caption: "中期项目第一阶段：电机控制板、ST-Link、电池与电调接线",
           fit: "contain"
         },
         {
@@ -740,6 +880,97 @@ window.COURSE_DATA = {
           src: "assets/images/midterm-stage1-b.jpg",
           caption: "中期项目第一阶段：两个涵道电机、电调与电池",
           fit: "contain"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm2-model.jpg",
+          caption: "中期项目第二阶段：四个涵道电机 + 四个舵机的最终模型",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm2-assembly.png",
+          caption: "SOLIDWORKS 装配图：四个涵道电机、防护圈与机身支架的装配关系",
+          fit: "contain"
+        },
+        {
+          type: "model",
+          key: "midterm2-central-body1",
+          src: "assets/models/midterm2-central-body1.stl",
+          caption: "机身中体 1（160 × 4 × 49 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-central-body2",
+          src: "assets/models/midterm2-central-body2.stl",
+          caption: "机身中体 2（160 × 12 × 70 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-foldable-arm",
+          src: "assets/models/midterm2-foldable-arm.stl",
+          caption: "可折叠臂（170 × 34 × 64.5 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-motor-mount1",
+          src: "assets/models/midterm2-motor-mount1.stl",
+          caption: "电机座 1（48.5 × 4 × 48.5 mm）"
+        },
+        {
+          type: "model",
+          key: "midterm2-motor-mount2",
+          src: "assets/models/midterm2-motor-mount2.stl",
+          caption: "电机座 2（40 × 14 × 40 mm）"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm2-servo.mp4",
+          caption: "最终版舵机调试",
+          orientation: "portrait"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-process-1.jpg",
+          caption: "制作过程：工作台上的涵道电机、电调、电池和测试设备",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-process-2.jpg",
+          caption: "制作过程：面包板、杜邦线和机架接线",
+          fit: "contain"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-process-3.jpg",
+          caption: "制作过程：四个涵道电机、舵机和控制板的装配",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "image",
+          src: "assets/images/midterm3-full.jpg",
+          caption: "整机全貌：四个涵道电机 + 四个舵机 + 控制板",
+          fit: "contain",
+          orientation: "portrait"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm3-build.mp4",
+          caption: "制作过程记录"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm3-calibrate.mp4",
+          caption: "电机校准：重新校准四个电机的油门行程"
+        },
+        {
+          type: "video",
+          src: "assets/videos/midterm3-flight-test.mp4",
+          caption: "试飞失败：机身不平衡、重心不稳"
         }
       ]
     },

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>6：嵌入式计算</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：造你所想” 课程个人日志网站（HTMLLog）</h1>
+<h2>6：嵌入式计算</h2>
+<ul>
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="5.html">上一条：5：电子焊接</a></li>
+  <li><a href="7.html">下一条：7：中期创客项目</a></li>
+</ul>
+
+<ul>
+  <li>日期：2026-10-14</li>
+  <li>要点：学习嵌入式计算 —— 用 ESP32-S2 Mini 读取输入、处理逻辑、驱动输出，并把状态存进非易失存储。</li>
+  <li>主控平台：ESP32-S2 Mini（单核 Xtensa LX7 240MHz，4MB Flash，2.4GHz Wi-Fi，原生 USB-C CDC；逻辑电平 3.3V，所有 GPIO 不耐 5V）。</li>
+  <li>引脚避让（重要）：GPIO19/20 是 USB D−/D+，GPIO26–32 接 Flash，GPIO15/16 被板载 LED/晶振占用，GPIO0/45/46 是启动配置脚 —— 全部避开；本项目只用安全脚 GPIO1–8、17、21、33。</li>
+  <li>实现的软件功能：
+    <ul>
+      <li>4×4 矩阵键盘逐行扫描（行输出、列输入 + 内部上拉），带 50ms 消抖。</li>
+      <li>默认密码 1234；按键：0–9 输入，A/# 确认，B 退格，D/* 清空或上锁，C（解锁后）改密码。</li>
+      <li>密码用 Preferences（NVS）保存，断电不丢；连续输错 3 次锁定 30 秒。</li>
+      <li>单绿灯状态约定：上锁=每 1s 慢闪，开锁=常亮，改密码=每 400ms 中闪，锁定报警=每 150ms 快闪；蜂鸣器按键音、成功音、报警音。</li>
+      <li>解锁 20 秒后自动上锁；舵机用 ESP32 自带 ledc 输出 50Hz PWM 驱动，无需第三方库，上锁位 15°（挡片顶住门）/ 开锁位 105°（挡片让开门，差 90°），配串口校准工具实测角度。</li>
+    </ul>
+  </li>
+  <li>程序文件：<a href="期中项目保险箱代码/safe_password_lock_servo.ino">正式主程序（舵机版）</a> · <a href="期中项目保险箱代码/servo_calibrate.ino">舵机角度校准</a> · <a href="期中项目保险箱代码/full_test.ino">一键全量自检</a></li>
+  <li>配图：<a href="期中项目保险箱接线示意图/pinout.svg">引脚示意图 SVG</a></li>
+  <li>心得：嵌入式的关键是“软硬结合” —— 同一个 GPIO，配置成输出可以扫描键盘，配置成 PWM 就能控制舵机角度；理解底层原理后，调 bug 才有方向。</li>
+</ul>
+
+</body>
+</html>

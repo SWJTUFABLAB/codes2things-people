@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小智 AI 语音助手 · 桌面外壳开发日志 | 胡锦鹏</title>
+<meta name="description" content="小智 AI 语音助手桌面外壳：CadQuery 参数化建模、SolidWorks 原生装配体、3D 打印排盘开发日志">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top">
+    <div class="brand"><a href="index.html">胡锦鹏</a> <span>/ 小智外壳</span></div>
+    <div class="links">
+      <a href="#top">概览</a>
+      <a href="#design">外壳设计</a>
+      <a href="#modeling">建模流程</a>
+      <a href="#printing">打印排盘</a>
+      <a href="#files">工程文件</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <h1>小智 AI 语音助手 · 桌面外壳开发日志</h1>
+    <div class="sub">课程实践项目｜2026 秋｜个人独立项目｜建模 · 装配 · 3D 打印排盘</div>
+    <p class="lead">
+      用 ESP32-S3 面包板搭了一套“小智”语音助手：0.96″ OLED 显示、数字麦克风拾音、
+      I2S 功放推腔体喇叭。这一轮为它做一个 118 × 96 × 62 mm 的桌面外壳——
+      正面露出屏幕，顶面露出喇叭并开格栅，右侧留出 USB-C 接口，后盖用 4 颗 M3 螺丝可拆。
+      整个外壳用 CadQuery 参数化生成，再转成 SolidWorks 原生零件与装配体，最后导入 Bambu Studio 排盘。
+    </p>
+  </header>
+
+  <div class="grid">
+    <div class="card"><b>项目一句话</b><div class="v">给小智语音助手做一个“屏幕/喇叭/接口都露出来”的桌面外壳</div></div>
+    <div class="card"><b>我的角色</b><div class="v">独立完成：尺寸测绘、结构设计、参数化建模、SolidWorks 装配、渲染、打印排盘</div></div>
+    <div class="card"><b>关键器件</b><div class="v">ESP32-S3 / 0.96″ OLED / INMP441 / I2S 功放 / 腔体喇叭</div></div>
+    <div class="card"><b>当前状态</b><div class="v"><span class="ok">模型与 3MF 已完成</span>，待打印试装</div></div>
+  </div>
+
+  <h2>一、需求与验收</h2>
+  <table>
+    <tr><th>要求</th><th>本方案怎么满足</th><th>状态</th></tr>
+    <tr>
+      <td>容纳小智的电路</td>
+      <td>内部给面包板组件（107.7 × 82.7 × 21.7 mm）做三面定位围框 + 4 个 Ø7 支撑柱，底部抬高 11 mm 避让后盖螺丝柱</td>
+      <td class="ok">已建模</td>
+    </tr>
+    <tr>
+      <td>露出屏幕</td>
+      <td>前面板开 24.5 × 13.5 mm 圆角窗（中心 x=0、z=38），内侧做 27.5 × 28.0 mm 定位框，压框压住 0.96″ OLED（27.3 × 27.8 × 2.9）</td>
+      <td class="ok">已建模</td>
+    </tr>
+    <tr>
+      <td>露出音响</td>
+      <td>顶面做 Ø34 mm 圆形沉台 + 19 个 Ø3 六边形排布格栅孔（孔距 5 mm），内部喇叭定位框 + 85 mm 压条固定腔体喇叭（69.4 × 31.0 × 16.5）</td>
+      <td class="ok">已建模</td>
+    </tr>
+    <tr>
+      <td>露出接口</td>
+      <td>右侧壁开 26 × 10 mm 圆角槽（中心 y=1.75、z=26.5），对准 ESP32-S3 的两个 USB-C</td>
+      <td class="ok">已建模</td>
+    </tr>
+    <tr>
+      <td>可拆装、好复制</td>
+      <td>4 个打印件 + 8 颗螺丝；全部尺寸集中在 <code>model.py</code> 顶部参数区，改一个数就能重新生成全套文件</td>
+      <td class="ok">已完成</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    外壳零件：主体 body、后盖 rear_cover、屏幕压框 screen_retainer、喇叭压条 speaker_retainer，
+    全部 PLA 3D 打印。螺丝清单：M2.5 × 2（屏幕压框）、M3 × 2（喇叭压条）、M3 × 4（后盖）。
+  </div>
+
+  <h2>二、系统构成</h2>
+  <p>
+    小智的硬件全部插在一块面包板上：ESP32-S3-DevKitC-1 主控（带两个 USB-C）、0.96″ I2C OLED、
+    INMP441 数字麦克风、紫色 I2S 功放模块（带绿色接线端子），再由两根红黑线接到腔体喇叭。
+  </p>
+
+  <pre><code>  0.96″ OLED（I2C）  ─────────────┐
+  INMP441 麦克风（I2S） ──────────┤
+  紫色 I2S 功放 ──► 腔体喇叭      ├── ESP32-S3-DevKitC-1 ── USB-C ×2
+  （69.4 × 31.0 × 16.5）          │      （插在面包板上）
+  面包板组件（实测）107.7 × 82.7 × 21.7（含插在上面的模块，最高 21.7）</code></pre>
+
+  <table>
+    <tr><th>模块</th><th>规格 / 实测</th><th>在外壳中的位置</th></tr>
+    <tr><td>面包板组件</td><td>107.7 × 82.7 × 最大高度 21.7 mm（ESP32-S3 + OLED + 麦克风 + 功放）</td><td>底部围框，z = 11.0 起，最高到 z = 32.7</td></tr>
+    <tr><td>腔体喇叭</td><td>69.4 × 31.0 × 16.5 mm，圆振膜</td><td>顶面内侧，z = 43.0 ~ 59.5，振膜朝上</td></tr>
+    <tr><td>0.96″ OLED</td><td>模块 27.3 × 27.8 mm，厚约 2.9 mm</td><td>前面板内侧，窗口 24.5 × 13.5，屏中心 z = 38</td></tr>
+    <tr><td>麦克风</td><td>INMP441 圆形模块，约 Ø14 mm</td><td>顶面内凹圆 Ø16 × 0.8，拾音孔在 x = −47、y = −20</td></tr>
+    <tr><td>USB-C 接口</td><td>ESP32-S3-DevKitC-1 板载两个 USB-C</td><td>右侧壁 26 × 10 槽，中心 y = 1.75、z = 26.5</td></tr>
+  </table>
+
+  <div class="gallery">
+    <figure>
+      <img src="images/zhixi_proto.jpg" alt="小智原型通电实拍">
+      <figcaption>原型通电实拍：OLED 显示“小智”并连上 Wi-Fi，面包板上是 ESP32-S3、麦克风与 I2S 功放</figcaption>
+    </figure>
+    <figure>
+      <img src="images/zhixi_breadboard.jpg" alt="面包板原型">
+      <figcaption>12-15 拍的面包板原型（当时还没接屏）：组件、跳线和喇叭分开放</figcaption>
+    </figure>
+    <figure>
+      <img src="images/zhixi_oldbox.jpg" alt="旧白色外壳">
+      <figcaption>之前试用过的白色打印盒：只露出两个 USB-C，屏幕和喇叭都包在里面——本轮要重做一个更合理的</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="design">三、外壳总体设计</h2>
+  <p>
+    外壳外形 <strong>118（宽 X）× 96（深 Y）× 62（高 Z）mm</strong>，壁厚 2.5 mm，内腔 113 × 91 × 57 mm；
+    外轮廓竖边圆角 R8、顶底外缘 R2，内腔竖边留 R4 方便脱模/不刮手。
+    坐标约定：X 左右、Y 前后（前面板 y = −48）、Z 垂直（底面 z = 0）。
+  </p>
+
+  <table>
+    <tr><th>位置</th><th>开口</th><th>用途</th></tr>
+    <tr><td>前面板</td><td>24.5 × 13.5 mm 圆角窗（R2），中心 x = 0、z = 38</td><td>0.96″ OLED 屏幕</td></tr>
+    <tr><td>顶面中央</td><td>Ø34 mm 圆形沉台（深 1 mm）+ 19 个 Ø3 格栅孔，六边形排布、孔距 5 mm</td><td>腔体喇叭出声</td></tr>
+    <tr><td>顶面 x = −47、y = −20</td><td>Ø3 mm 通孔 + Ø6 × 1 外沉孔 + 内侧 Ø16 × 0.8 凹圆</td><td>麦克风拾音</td></tr>
+    <tr><td>右侧壁（x = +59）</td><td>26 × 10 mm 圆角槽（R2.5），中心 y = 1.75、z = 26.5</td><td>ESP32-S3 的两个 USB-C</td></tr>
+    <tr><td>后盖</td><td>4 颗 M3（x = ±52.5，z = 6.5 / 55.5；盖孔 Ø3.4，沉孔 Ø6.2 × 2）+ 20 个 Ø3.2 散热孔（x = −42…42 步距 14，z = 20/27/34/41）</td><td>拆装与散热</td></tr>
+  </table>
+
+  <div class="gallery">
+    <figure>
+      <img src="images/zhixi_iso.png" alt="外壳等轴测">
+      <figcaption>等轴测：前面板屏幕窗、顶面喇叭格栅与麦克风孔、右侧 USB-C 槽</figcaption>
+    </figure>
+    <figure>
+      <img src="images/zhixi_back.png" alt="后盖">
+      <figcaption>后盖：4 颗 M3 沉头螺丝 + 20 个散热孔</figcaption>
+    </figure>
+    <figure>
+      <img src="images/zhixi_top.png" alt="顶视图">
+      <figcaption>顶视图：中央 Ø34 沉台 + 六边形 Ø3 格栅，右侧小圆是麦克风孔</figcaption>
+    </figure>
+  </div>
+
+  <h2>四、内部结构与装配</h2>
+  <p>
+    内腔里有几条关键的“让位”关系：面包板组件从底面 z = 11.0 架到 z = 32.7（4 个 Ø7 支撑柱，
+    顺便避开后盖下方两个角柱的顶面 z = 10.5）；喇叭从顶面向下占 z = 43.0 ~ 59.5，
+    和面包板之间还剩约 10.3 mm 走线/装配空间。屏幕模块贴在前壁内侧（y = −45.5 ~ −42.6），
+    和面包板前缘（y = −39.6）留 1 mm 间隙。
+  </p>
+
+  <table>
+    <tr><th>零件</th><th>作用</th><th>关键尺寸 / 固定方式</th></tr>
+    <tr><td><code>body</code> 主体</td><td>盒体，含全部开孔、定位框、围壁和螺丝柱</td><td>外形 118 × 96 × 62，壁厚 2.5；后盖 4 × M3</td></tr>
+    <tr><td><code>rear_cover</code> 后盖</td><td>封闭后部，带散热孔与 4 个沉头螺丝孔</td><td>厚 2.5；4 × M3 自攻</td></tr>
+    <tr><td><code>screen_retainer</code> 屏幕压框</td><td>压住 OLED，左右两条 + 中间横桥的 H 形</td><td>厚 2.0；2 × M2.5，底孔 Ø2.1 × 4.0</td></tr>
+    <tr><td><code>speaker_retainer</code> 喇叭压条</td><td>从下方托住喇叭，锁在顶壳螺丝柱上</td><td>85 × 7 × 2.5；2 × M3，底孔 Ø2.6 × 9</td></tr>
+  </table>
+
+  <h3>装配顺序</h3>
+  <ol>
+    <li>OLED 从内侧放进前面板定位框（屏幕朝外），扣上 H 形压框，拧 2 颗 M2.5。</li>
+    <li>喇叭放进顶面内侧定位框（振膜朝上对准 Ø34 沉台），压条横跨喇叭底部，拧 2 颗 M3 到顶壳螺丝柱。</li>
+    <li>面包板组件放进底部围框（USB-C 端朝右侧），底面坐在 4 个 Ø7 支撑柱上；可在四周加一圈双面胶。</li>
+    <li>麦克风装进顶面内凹圆，拾音面朝上，用少量热熔胶/双面胶固定。</li>
+    <li>插好 OLED（I2C）、麦克风（I2S）、功放（I2S）和喇叭线。</li>
+    <li>盖上后盖，四角拧紧 4 颗 M3。</li>
+  </ol>
+
+  <div class="gallery">
+    <figure>
+      <img src="images/zhixi_open.png" alt="开盖内部视图">
+      <figcaption>打开后盖看内部：前侧屏幕压框、上方喇叭压条、底部面包板围框与支撑柱</figcaption>
+    </figure>
+    <figure>
+      <img src="images/zhixi_section.png" alt="剖视图">
+      <figcaption>剖面（x = 0）：屏幕、喇叭、面包板、后盖的相对位置一目了然</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="modeling">五、参数化建模流程</h2>
+  <pre><code>实测尺寸 → CadQuery 参数化建模（model.py）
+        → 导出 STEP / STL + VTK 预览（等轴测/前后/剖面/装配参考件）
+        → SolidWorks 2023 转为原生 .SLDPRT ×4 + .SLDASM 装配
+        → Bambu Studio 导入 4 个 STL、自动摆放、转正 → .3mf 打印项目</code></pre>
+
+  <p>
+    所有尺寸都在 <code>zhixi-enclosure/model.py</code> 顶部的参数区，改一处，壳体开孔、定位框、
+    螺丝柱、压框和压条跟着一起联动：
+  </p>
+  <pre><code># 外壳主体（mm）
+W, D, H = 118.0, 96.0, 62.0      # 宽 X / 深 Y / 高 Z
+T = 2.5                          # 壁厚
+
+# 正面 0.96″ OLED
+OLED_W, OLED_H, OLED_T = 27.3, 27.8, 2.9
+WIN_W, WIN_H, OLED_CZ = 24.5, 13.5, 38.0
+
+# 面包板组件（实测）107.7 × 82.7 × 21.7
+BB_L, BB_WD, BB_H = 107.7, 82.7, 21.7
+BB_Z0 = 11.0                     # 4 个 Ø7 支撑柱托起
+
+# 腔体喇叭（实测）69.4 × 31.0 × 16.5
+SPK_W, SPK_D, SPK_H = 69.4, 31.0, 16.5
+
+# 右侧 USB-C 槽
+USB_SLOT_W, USB_SLOT_H, USB_SLOT_CZ = 26.0, 10.0, 26.5</code></pre>
+
+  <h3>各阶段工具</h3>
+  <table>
+    <tr><th>阶段</th><th>工具 / 接口</th><th>结果</th></tr>
+    <tr><td>参数化建模</td><td>CadQuery 2.8（Python）</td><td>4 个零件 + 总装 STEP，以及 4 个 STL</td></tr>
+    <tr><td>渲染校验</td><td>VTK 离屏渲染（matplotlib 3D 遮挡不对，弃用）</td><td><code>preview_iso/open/section/front/back/top.png</code></td></tr>
+    <tr><td>转 SolidWorks 原生</td><td>SolidWorks 2023 SP5 + API（<code>LoadFile4</code> 导入 STEP、<code>SaveAs3</code> 保存、<code>AddComponent5</code> 按原点装配）</td><td>4 × .SLDPRT + <code>zhixi_enclosure.SLDASM</code>（导入实体，无特征历史）</td></tr>
+    <tr><td>打印排盘</td><td>Bambu Studio（Bambu Lab A1 / PLA Basic / 0.20 mm Standard @BBL A1）</td><td><code>zhixi_enclosure_bambu.3mf</code>，4 个 STL 分别载入、自动摆放并转平</td></tr>
+  </table>
+
+  <h2 id="printing">六、3D 打印排盘</h2>
+  <p>
+    4 个零件以 STL 形式分别导入 Bambu Studio（多零件提示框选“否”，不要合成一个对象）。
+    自动摆放后，主体 body 立放（底面在热床上），而 <code>rear_cover</code> 和
+    <code>screen_retainer</code> 因为 CAD 里是竖直姿态被摆成了侧立，于是把它们绕 X 轴旋转 −90° 平放到热床：
+    body 在 (128, 136.75)，后盖在 (128, 221)，屏幕压框在 (128, 40)，喇叭压条在 (134.62, 76)（256 × 256 热床坐标）。
+  </p>
+
+  <div class="gallery">
+    <figure>
+      <img src="images/zhixi_bambu.jpg" alt="Bambu Studio 排盘">
+      <figcaption>Bambu Studio 排盘完成：主体、喇叭压条、屏幕压框、后盖平放在 A1 热床上（PLA / 0.2 mm）</figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    打印建议：<strong>body</strong> 立放，内部定位框/悬空螺丝柱位置需要打开“支撑”；后盖、屏幕压框、喇叭压条
+    都平放打印，不需要支撑。切片前先确认打印机型号与耗材后，点“切片单盘”看路径与用量，再决定是否打印。
+  </div>
+
+  <h2>七、踩坑与迭代记录</h2>
+
+  <div class="entry">
+    <div class="date">2026-12-15 · 需求确认与初版模型</div>
+    <h3>先按“开发板”尺寸做了一个小盒子</h3>
+    <p>
+      初版按 ESP32-S3-DevKitC-1（62.74 × 25.4 mm）单独放置来算，外壳 100 × 46 × 62 mm，
+      屏幕在前壁、喇叭在顶面、USB-C 在右侧。预览图上看到内部布局合理。
+    </p>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-16 · 按实测尺寸重做整套参数</div>
+    <h3>面包板和喇叭比想象中大得多</h3>
+    <p>
+      实测面包板组件 <strong>107.7 × 82.7 × 21.7 mm</strong>、腔体喇叭 <strong>69.4 × 31.0 × 16.5 mm</strong>，
+      原来的外壳完全塞不进去。于是把外壳放大到 118 × 96 × 62 mm，并把所有相关尺寸一起重算：
+      内腔 113 × 91 × 57；底部增加面包板三面围框和 4 个 Ø7 支撑柱（z = 11 起，避免压住后盖角柱）；
+      喇叭定位框放大到 69.9 × 31.5 内口，压条加长到 85 mm、螺丝位置改到 x = ±39；
+      麦克风孔从与喇叭框重叠的位置挪到 x = −47、y = −20；USB 槽中心改到 z = 26.5。
+    </p>
+    <p>
+      改完后做了一次实体相交检查：屏幕压框与外壳的螺丝柱有干涉（体积 47.46 mm³），
+      把柱高/预孔深度缩短后干涉归零；并核对了关键间隙：面包板前缘 −39.6 与屏幕模块背面 −40.6 相距 1.0，
+      面包板顶部 32.7 与喇叭底部 43.0 相距 10.3，后缘 43.1 距后盖内面 45.5 留 2.4。
+    </p>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-16 · SolidWorks 原生文件与排盘</div>
+    <h3>从 STEP 转成 .SLDPRT / .SLDASM，再导入 Bambu Studio</h3>
+    <p>
+      STEP 直接导入 SolidWorks 时 <code>OpenDoc6</code> 报 <code>swFileRequiresRepairError</code>（2097152），
+      改成 <code>LoadFile4 + ImportFileData</code> 导入成功，再 <code>SaveAs3</code> 存成 4 个 .SLDPRT；
+      新建装配体用 <code>AddComponent5</code> 按原点把 4 件合起来，保存为 .SLDASM（4 个组件，验证打开正常）。
+      随后把 4 个 STL 分别导入 Bambu Studio，自动摆放后把后盖和屏幕压框转正平放，另存为 3MF 项目。
+    </p>
+  </div>
+
+  <table>
+    <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+    <tr>
+      <td>预览里前壁被切出一个大洞</td>
+      <td>内腔切割体长度写错，把前壁一起切掉了</td>
+      <td>按内腔前后范围精确重算切割体长度（D + 0.5）</td>
+    </tr>
+    <tr>
+      <td>CadQuery 倒圆角报 “Cannot find a solid”</td>
+      <td>对二维草图顶点直接 fillet 不支持</td>
+      <td>改用 <code>cq.Sketch().rect().vertices().fillet()</code> 后再 extrude</td>
+    </tr>
+    <tr>
+      <td>VTK 渲染全黑</td>
+      <td>额外添加的灯光把默认头灯关掉了</td>
+      <td>删掉自加灯光，调整相机距离与视角</td>
+    </tr>
+    <tr>
+      <td>SolidWorks 导入 STEP 失败</td>
+      <td>OpenDoc6 对该 STEP 返回 swFileRequiresRepairError</td>
+      <td>用 LoadFile4 + ImportFileData 导入，成功后再 SaveAs3</td>
+    </tr>
+    <tr>
+      <td>Bambu 提示“检测到多零件对象”</td>
+      <td>一次导入多个 STL 时询问是否合成多零件对象</td>
+      <td>选“否”保持 4 个独立零件；自动摆放后再单独转正后盖/压框</td>
+    </tr>
+  </table>
+
+  <h2 id="files">八、工程文件与复现</h2>
+  <p>页面同仓库附了完整工程文件，都在 <code>zhixi-enclosure/</code> 目录：</p>
+  <ul>
+    <li><a href="zhixi-enclosure/model.py">model.py</a> — CadQuery 参数化建模源码（生成主体/后盖/压框/压条 + STEP/STL）</li>
+    <li><a href="zhixi-enclosure/render_vtk.py">render_vtk.py</a> — VTK 离屏预览渲染（含参考件）</li>
+    <li><a href="zhixi-enclosure/README.md">README.md</a> — 尺寸参数、装配顺序、打印建议说明</li>
+    <li><a href="zhixi-enclosure/solidworks/zhixi_enclosure.SLDASM">zhixi_enclosure.SLDASM</a> — SolidWorks 2023 装配体（与 4 个 .SLDPRT 同目录）</li>
+    <li><a href="zhixi-enclosure/zhixi_enclosure_bambu.3mf">zhixi_enclosure_bambu.3mf</a> — Bambu Studio 排盘项目（A1 / PLA / 0.2 mm）</li>
+    <li><a href="zhixi-enclosure/build/body.stl">build/</a> — 4 个零件的 STL（body / rear_cover / screen_retainer / speaker_retainer）</li>
+    <li><a href="zhixi-enclosure/solidworks/sw_build_parts.ps1">solidworks/</a> — STEP → SLDPRT、SLDASM 的自动化脚本（<code>sw_late.cs</code> 为 COM 封装）</li>
+  </ul>
+
+  <pre><code># 1) 生成模型（需先 pip install cadquery）
+cd zhixi-enclosure
+python model.py                 # 输出 build/*.step、build/*.stl
+
+# 2) 生成预览图（需 vtk、trimesh）
+python render_vtk.py            # 输出 build/preview_*.png
+
+# 3) SolidWorks 2023 中运行 tools 下的脚本转原生文件：
+#    sw_build_parts.ps1 → sw_build_asm.ps1 → 可选 sw_verify.ps1
+
+# 4) Bambu Studio：文件 → 导入 → 4 个 STL → 自动摆放 → 另存 3MF</code></pre>
+
+  <h2>九、复盘与下一步</h2>
+  <p>
+    这次做外壳最大的收获是“参数化”：当初版按开发板尺寸做完后，实测面包板和喇叭完全变了，
+    但因为所有尺寸都集中成参数，修改外形并没有推倒重来，而是重新生成、再用预览和实体相交检查验证一遍。
+    另外把 CadQuery 生成的模型转成 SolidWorks 原生装配体、再到 Bambu Studio 排盘的整条链路也跑通了，
+    后面改版只需要改几个数、重跑一遍。
+  </p>
+  <div class="warnbox">
+    <strong>待确认（打印前核对）：</strong>当前模型按“OLED 固定在前面板、面包板 USB-C 朝右侧”的布局开孔；
+    但实拍原型里 OLED 是插在面包板上、屏幕朝上，USB-C 线插在面包板短边一侧。
+    如果保持照片里的插法，需要把屏幕窗改到顶面对应位置、把 USB-C 槽换到对应侧壁——
+    这些都在 <code>model.py</code> 里改参数重生成即可。下一轮打印前先按实物摆一下，
+    核对屏幕/接口开孔位置，再决定是否改版。
+  </div>
+  <h3>下一步</h3>
+  <ul>
+    <li>打印 4 个零件，试装面包板、喇叭、屏幕和麦克风，检查配合与拼缝；</li>
+    <li>按实物最终位置调整开孔（屏幕朝向、USB-C 位置）、补按键/开关孔与锂电供电空间；</li>
+    <li>让外壳里的小智联网、跑通语音对话，拍演示视频并补到本页；</li>
+    <li>后续可选：加一个舵机云台/小摆件（照片里那只黑色舵机还没用上），让桌面外壳更有互动感。</li>
+  </ul>
+
+  <h3>参考资料</h3>
+  <ul>
+    <li><a href="https://gitee.com/F-N2H4-B/diy-xiaozhi-ai-chatbot">本项目 Gitee 仓库</a></li>
+    <li><a href="https://gitee.com/F-N2H4-B/daimashiwuziganyingla">课程 HTMLLog 仓库</a></li>
+    <li><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/hw-reference/esp32s3/user-guide-devkitc-1.html">ESP32-S3-DevKitC-1 官方文档（Espressif）</a></li>
+    <li><a href="https://bambulab.com/en/download/studio">Bambu Studio</a></li>
+    <li><a href="https://github.com/CadQuery/cadquery">CadQuery</a></li>
+  </ul>
+
+  <footer>
+    <div>© 2026 胡锦鹏 · 从代码到实物 HtmlLog · 2026112848</div>
+    <div>Last update: 2026-12-18 · <a href="https://gitee.com/F-N2H4-B/daimashiwuziganyingla">课程 HTMLLog</a> · <a href="https://gitee.com/F-N2H4-B/diy-xiaozhi-ai-chatbot">本仓库</a></div>
+  </footer>
+
+</div>
+</body>
+</html>

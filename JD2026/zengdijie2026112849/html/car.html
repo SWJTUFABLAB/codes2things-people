@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15 院赛小车：点阵盲径导航 · 曾荻杰</title>
+<link rel="stylesheet" href="./chapters.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <p class="back"><a href="./index.html">← 返回目录</a></p>
+    <p class="kicker">Chapter 15</p>
+    <h1>院赛小车：点阵盲径导航</h1>
+    <p class="lead">一辆自己找路的两轮小车：编码器算距离，陀螺仪保航向，按坐标走到 5×5 黑点阵列上的指定点。</p>
+    <ul class="meta">
+      <li><span class="k">DATE</span><span class="v">2026-12-10 ~ 12-17</span></li>
+      <li><span class="k">赛事</span><span class="v">集成电路学院电子设计竞赛（院赛）</span></li>
+      <li><span class="k">主控</span><span class="v">Arduino UNO + TB6612FNG</span></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">01</span>赛题与目标</h2>
+    <p>
+      场地 350 cm × 350 cm，由 5×5 个直径 8 cm 的黑色圆形标记点与外围矩形黑线框组成，
+      相邻点中心间距 70 cm；点按从上到下、从左到右编号 1~25，起点 S 位于框底边中点。
+    </p>
+    <ul>
+      <li><strong>基础</strong>：从 S 出发，按给定顺序经过若干目标点（如 S→17→19→9→7→17→S），每经过一个目标点给出声光提示，最后回到 S 停稳。</li>
+      <li><strong>发挥</strong>：现场随机抽取目标点、沿外接圆行驶、优化访问顺序。</li>
+      <li><strong>指标</strong>：定位精度优于半个点直径（约 4 cm）；航向误差控制在数度以内；单次路径 120 s 内完成。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>硬件与接线</h2>
+    <table>
+      <thead><tr><th>部分</th><th>选型</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>主控</td><td>Arduino UNO R3（ATmega328P，16 MHz，32 KB Flash，2 KB SRAM）</td><td>资料多、5V 逻辑与常用模块兼容</td></tr>
+        <tr><td>电机驱动</td><td>TB6612FNG</td><td>MOSFET 双 H 桥，单通道约 1.2 A</td></tr>
+        <tr><td>电机</td><td>2 × MG310P20 直流减速电机（7.4V，自带霍尔编码器，约 1:20，D 形输出轴）</td><td>两轮差速 + 万向轮</td></tr>
+        <tr><td>航向</td><td>GYRO-521（MPU6050），I2C 地址 0x68，量程 ±250 °/s</td><td>积分得到航向角</td></tr>
+        <tr><td>电源</td><td>2 × 18650 串联，7.4V（满电 8.4V）</td><td>分 7.4V / 5V / GND 三张网，独立端子</td></tr>
+        <tr><td>声光</td><td>有源蜂鸣器 D6；LED + 220 Ω 电阻 A0</td><td>到点提示</td></tr>
+        <tr><td>底盘</td><td>144 mm × 100 mm</td><td>车体地面投影小于 40 × 30 cm 规定</td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="./assets/race-car.jpg" alt="点阵盲径导航小车实物（侧视）">
+      <figcaption>图 15-1 整车实物</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/race-car-top.jpg" alt="点阵盲径导航小车（俯视）与走线">
+      <figcaption>图 15-2 小车与传感器走线（俯视）</figcaption>
+    </figure>
+    <p>关键接线：</p>
+    <ul>
+      <li>左电机 M+→A01、M−→A02；右电机 M+→B02、M−→B01（镜像反接）</li>
+      <li>编码器：左 A→D2、B→D4；右 A→D5、B→D3（A/B 对调）</li>
+      <li>MPU6050：SDA→A4，SCL→A5；水平安装、元件面朝上</li>
+      <li>TB6612：STBY→D11（使能）；VM 接电池；VCC 接 UNO 5V</li>
+      <li>蜂鸣器 +→D6；LED 长脚串 220 Ω→A0</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>控制思路</h2>
+    <figure>
+      <img src="./assets/race-diagram.png" alt="系统总体框图">
+      <figcaption>图 15-3 系统总体框图</figcaption>
+    </figure>
+    <p>
+      采用“编码器 + 陀螺仪航迹推算”：编码器累计脉冲换算行驶距离，陀螺仪积分得到航向角，
+      用坐标维护自身位置，再由“对准—直行—更新坐标”的循环依次走过目标点。
+    </p>
+    <ul>
+      <li><strong>直行</strong>：编码器定距 + 陀螺仪保向的双闭环，航向误差送入 PD 控制器修正左右轮差速。早期 KP=5.0、KD=0.6、死区 2.5°；定稿 KP=10.0、KI=0.05、KD=0.6、死区 1.0°，直行速度 100、转弯速度 70。</li>
+      <li><strong>转向</strong>：误差大时按比例给转速，接近目标自动减速；到点附近反向施力，直到角速度小于 30 °/s 才停（角速度闭环刹车，抑制惯性超调）。</li>
+      <li><strong>陀螺仪标定</strong>：上电静止采样 2000 次（约 4 s）求平均作零偏；运行中角速度小于 5 °/s 时，以 0.002 的系数让零偏缓慢跟踪读数。</li>
+      <li><strong>坐标与走点</strong>：x = 35 +（列号−1）× 70，y = 315 −（行号−1）× 70；goTo 先算方向角并转向，再按距离直行，最后按实际航向更新坐标。</li>
+    </ul>
+<pre><code>float COUNTS_PER_CM = 35.5;        // 实测标定
+const float KP = 10.0, KI = 0.05, KD = 0.6;   // 直行航向 PID
+直行速度 100，转弯速度 70；软起步 150 ms</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>调试与结果</h2>
+    <table>
+      <thead><tr><th>项目</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>编码器标定</td><td>手推 100 cm：左 3414、右 3488 脉冲 → 34.5 脉冲/cm；闭环后修正为 31.6 / 31.2，取 31.2；后面复测再改为 35.5</td></tr>
+        <tr><td>100 cm 直行</td><td>102.5、97.5、99.1、102 cm，平均约 100.3 cm，最大偏差约 2.5%</td></tr>
+        <tr><td>90° 转向</td><td>报告阶段平均绝对误差约 5°；后续调参后 90° 三次几乎无误差、90° 重复测试 ±3°</td></tr>
+        <tr><td>135° / 45°</td><td>135° 稳定在 2~2.5° 内；45° 三次几乎无误差</td></tr>
+        <tr><td>完整点阵路径</td><td>单段直行与单次转向达到可用精度，6 点全场路径仍在调试（12/17 记录）</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>踩过的坑</h2>
+    <ul>
+      <li><strong>7.4V 和 5V 被接到同一个端子上</strong>：插上 USB 电机就转——排查很久才明白是两张电源网被短接。</li>
+      <li><strong>左右电机镜像安装</strong>：统一正接时前进指令变成原地右转，把右电机 B01/B02 对调后正常。</li>
+      <li><strong>编码器单边沿 vs 双边沿</strong>：驱动里误用 RISING，同样脉冲数对应两倍距离；统一为 CHANGE 并重新标定。</li>
+      <li><strong>转向惯性超调</strong>：固定延时的刹车对电池电压敏感（电压高多转、低则少转），改成按角速度判断后一致性明显改善。</li>
+      <li><strong>方向反馈符号写反</strong>：正反馈让误差越修越大（车一直转圈），一度以为是陀螺仪坏了。</li>
+      <li><strong>万向轮</strong>：换成更顺滑的备用轮后，90° 转向的随机误差减小。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>代码与资料</h2>
+    <ul>
+      <li>工程：<code>01_motor_test</code>、<code>02_encoder_test</code>、<code>03_imu_test</code>、<code>04_straight_pid</code>、<code>05_path_follow</code>、<code>06_speed_control</code></li>
+      <li>报告：《电子设计竞赛设计报告——点阵盲径导航小车》</li>
+      <li>进度记录：<code>小车代码/进度记录.md</code>（含 12-15 ~ 12-17 的参数与测试数据）</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span>心得</h2>
+    <p>
+      这是第一次完整做一件“从零件到能跑”的作品。印象最深的是“现象与判断”的差距：
+      车一直转圈，起初以为是陀螺仪坏了，实际是转向反馈的符号写反；转弯总是多转十几度，
+      换了几次参数才发现是惯性超调，最后用角速度闭环刹车才稳定下来。
+    </p>
+    <p>
+      也逐渐体会到工程方法的重要：一次只改一个变量、每改一次都记录数据、把每个阶段的参数写在纸上——
+      这些看起来笨的办法，比反复“凭感觉调”有效得多。
+    </p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap"><p>创客实践 · 曾荻杰 2026112849</p></div>
+</footer>
+
+</body>
+</html>

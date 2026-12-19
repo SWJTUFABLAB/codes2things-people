@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 C 语言入门</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>从代码到实物：DIY半导体设备 · 个人日志（HTMLLog）</h1>
+    <a href="index.html">返回首页</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="pager">
+    <a href="5.html">← 上一篇：电子焊接</a>
+    <a href="index.html">目录</a>
+    <a href="7.html">下一篇：嵌入式计算 →</a>
+  </nav>
+
+  <div class="card">
+    <h2 class="page-title">6　C 语言入门</h2>
+    <p class="meta">姓名：林晨瀚　|　专业班级：半导体体一班　|　学号：2026112701</p>
+
+    <h3>我要用 C 做的那件事</h3>
+    <p>风扇的操作逻辑很简单：<strong>按一下按键，风速在"停—低—中—高—停"之间循环</strong>。听起来只有一句话，但要让它可靠工作，需要状态变量、边界判断、按键消抖三块知识，正好对应 C 语言里的变量与枚举、条件分支、以及和时间相关的循环。</p>
+
+    <h3>第一版：能跑但有 bug</h3>
+    <pre><code>int level = 0;               /* 0 停, 1 低, 2 中, 3 高 */
+
+while (1) {
+    if (button_pressed()) {
+        level = level + 1;   /* 忘记处理上限 */
+    }
+    set_pwm(level);
+}</code></pre>
+    <p>现象：按到第四下 PWM 值变成 4，超出占空比范围，电机行为直接乱掉。原因非常朴素——没有把 <code>level</code> 限制回 0。</p>
+
+    <h3>第二版：加了取模，但按键会"跳档"</h3>
+    <pre><code>level = (level + 1) % 4;     /* 0→1→2→3→0 循环 */</code></pre>
+    <p>新问题：按一下有时候直接跳两档。原因是机械按键按下瞬间金属片会抖动，在几毫秒内产生多次通断，而我的循环跑得比抖动快得多，一次按压被读成了好几次。解决办法是<strong>消抖</strong>：检测到按下后延时约 20 ms 再确认一次，并且加"必须松开才能再次触发"的标志位。</p>
+
+    <h3>第三版：可用的核心逻辑</h3>
+    <pre><code>#define GEAR_NUM 4          /* 0 停 / 1 低 / 2 中 / 3 高 */
+
+static const int duty[GEAR_NUM] = {0, 45, 70, 100};
+static int  gear = 0;
+static char key_locked = 0;
+
+void poll_button(void)
+{
+    char raw = button_pressed();
+
+    if (raw &amp;&amp; !key_locked) {
+        delay_ms(20);                      /* 消抖 */
+        if (button_pressed()) {
+            gear = (gear + 1) % GEAR_NUM;
+            set_pwm(duty[gear]);
+            key_locked = 1;                /* 按住不放不再重复触发 */
+        }
+    } else if (!raw) {
+        key_locked = 0;                    /* 松开解锁 */
+    }
+}</code></pre>
+
+    <h3>这一章真正学到的三件事</h3>
+    <ul>
+      <li><strong>边界必须显式处理</strong>：数组下标、档位上限，少一个判断就会写出越界访问；</li>
+      <li><strong>静态变量的生命周期</strong>：<code>static</code> 让 <code>gear</code> 在每次调用之间保留，这是状态机能持续"记住当前档位"的关键；</li>
+      <li><strong>真实世界不是干净的输入</strong>：按键抖动、传感器噪声都要求代码里留防御逻辑。</li>
+    </ul>
+
+    <div class="placeholder">本篇结论：C 语言不难，难的是把"物理世界的不可靠"翻译成代码里的条件判断。</div>
+  </div>
+
+  <footer>林晨瀚 · 集成电路科学与工程学院 半导体体一班 · 学号 2026112701 · 2026 秋</footer>
+</div>
+</body>
+</html>

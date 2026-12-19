@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 打印 · 戒指与桌面增高架 | 杨胜宇 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;--card:#fffdfa;--ink:#1e2328;--ink-soft:#5b6670;--line:#e2ddd4;
+    --copper:#b4561f;--copper-soft:#f2e3d7;--teal:#0f6b62;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%), var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:rgba(246,244,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;}
+  .topbar .badge{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:5px;}
+  .topbar .course{color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+  .hero{padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);max-width:1120px;margin:0 auto;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:18px;}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{margin:0 0 14px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:-.02em;font-weight:800;}
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{margin:0;max-width:660px;color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;padding:0;margin:30px 0 0;font-size:14px;}
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:#9aa4ad;}
+  .layout{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;}
+  .toc{position:sticky;top:80px;font-size:13px;padding-top:6px;}
+  .toc-title{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#9aa4ad;margin-bottom:12px;}
+  .toc a{display:block;padding:5px 0 5px 12px;color:var(--ink-soft);text-decoration:none;border-left:2px solid var(--line);transition:.18s;}
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,2.3vw,23px);margin:0 0 18px;letter-spacing:-.01em;}
+  h2 em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.1em;color:var(--copper);border:1px solid var(--copper);border-radius:4px;padding:1px 6px;transform:translateY(-2px);}
+  p{margin:0 0 14px;}
+  .lead{font-size:clamp(15px,1.7vw,16.5px);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink-soft);}
+  .chips li b{color:var(--ink);font-weight:600;}
+  .bom{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;}
+  .bom th{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf9f6;}
+  .bom td{padding:10px 16px;border-bottom:1px solid #f0ece5;}
+  .bom tr:last-child td{border-bottom:none;}
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{position:absolute;left:3px;top:4px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:1px solid var(--copper);color:var(--copper);font-family:ui-monospace,Consolas,monospace;font-size:11px;display:grid;place-items:center;}
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .steps ul{margin:8px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14px;}
+  .steps ul li{margin-bottom:4px;}
+  .figures{display:grid;gap:26px;}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);}
+  figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);}
+  figcaption b{color:var(--ink);font-weight:600;}
+  .summary{background:linear-gradient(135deg,#fffdfa,#f7efe6);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;}
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--copper);}
+  footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,48px) 50px;max-width:1120px;margin:0 auto;font-size:12.5px;color:#9aa4ad;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}.toc{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 04 / 3D 打印</div>
+  <h1>戒指与<span>桌面增高架</span></h1>
+  <p class="sub">把 Fusion 模型送进切片软件分层打印：素圈戒指一次成型，桌面增高架分件打印后拼接成双侧三层盒加中间支撑板。</p>
+  <ul class="meta">
+    <li><span>工艺</span>FDM 层积成型</li>
+    <li><span>实物</span>粉色戒指 · 白色增高架</li>
+    <li><span>装配</span>分件拼接</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#intro">打印成果</a>
+    <a href="#bom">实物清单</a>
+    <a href="#flow">打印流程</a>
+    <a href="#figures">成品截图</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <section id="intro">
+      <h2><em>01</em>打印成果</h2>
+      <p class="lead">本课把 3D 设计模型分层打印成实物：素圈戒指小而规整，一次成型；桌面增高架体积较大，拆成盒体、抽屉、盖板和支撑板等单件分别打印，再拼装成显示器下方的双侧三层储物架。</p>
+      <ul class="chips">
+        <li><b>戒指</b>粉色素圈</li>
+        <li><b>增高架</b>模组化抽屉盒</li>
+        <li><b>成型</b>FDM 逐层挤出</li>
+        <li><b>装配</b>分件插接拼装</li>
+      </ul>
+    </section>
+
+    <section id="bom">
+      <h2><em>02</em>实物清单</h2>
+      <table class="bom">
+        <thead>
+          <tr><th>实物</th><th>说明</th><th>颜色</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>素圈戒指</td><td>环形主体，表面层纹均匀，可直接佩戴</td><td>粉色</td></tr>
+          <tr><td>桌面增高架</td><td>双侧三层储物盒 + 中间横向支撑板，分件打印后拼装，置于显示器下方</td><td>白色</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="flow">
+      <h2><em>03</em>打印流程</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>模型导入切片</h3>
+          <p>把 3mf 模型导入切片软件，摆放方向并检查悬空面是否需要支撑。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>切片参数</h3>
+          <ul>
+            <li>设置层高、填充、壁厚与打印温度，小零件优先保证层间结合</li>
+            <li>大零件拆分单件打印，避免整体过大造成失败</li>
+          </ul>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>打印成型</h3>
+          <p>逐层挤出耗材成型；戒指一次成型，增高架按盒体、抽屉、盖板、支撑板分别出件。</p>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <h3>后处理与装配</h3>
+          <p>去除支撑、打磨配合面，按卡扣和插接位置拼装，检查晃动量与配合间隙。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="figures">
+      <h2><em>04</em>成品截图</h2>
+      <div class="figures">
+        <figure>
+          <img src="assets/ring-print.png" alt="打印完成的粉色素圈戒指">
+          <figcaption><b>图 1 · 粉色戒指实物</b>　一次成型的素圈戒指，环形表面层纹均匀。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/riser.png" alt="白色桌面增高架实物">
+          <figcaption><b>图 2 · 桌面增高架</b>　双侧三层储物盒加中间支撑板，分件打印后拼装，摆放在显示器下方。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2><em>05</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>戒指小而规整，一次成型；增高架靠分件设计避开大件打印失败风险，也方便单独换件。</li>
+          <li>打印配合件要预留公差：卡扣过紧会裂，过松会晃，需要实测后回调模型尺寸。</li>
+          <li>两个实物都摆回桌面使用，建模参数与打印效果形成闭环。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>杨胜宇 · 大功率半导体科学与工程 · 2026112754</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ links.forEach(function(a){ a.classList.remove('active'); }); if(map[en.target.id]) map[en.target.id].classList.add('active'); }
+      });
+    }, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

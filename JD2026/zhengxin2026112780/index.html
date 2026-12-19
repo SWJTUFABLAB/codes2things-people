@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>从代码到实物 · 我的创客实践日志 | HTMLLOG</title>
+  <meta name="description" content="从代码到实物：造你所想 课程个人实践日志。记录 3D 打印、电子焊接、PCB 设计，以及中期项目「空气时间」——由郑鑫（ESP32 代码）与沈中源（3D 建模）完成的 OLED 环境与网络监视器。">
+  <meta name="theme-color" content="#f6f1e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='7' width='50' height='50' rx='14' fill='%231f2430' stroke='%231f2430' stroke-width='4'/%3E%3Cpath d='M22 19v26M42 19v26M22 32h20' fill='none' stroke='%23fffdf9' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <!-- ==================== 顶栏 ==================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="HTMLLOG，回到页面顶部">
+        <span class="logo-mark" aria-hidden="true">H</span>
+        <span class="brand-text">
+          <strong>HTMLLOG</strong>
+          <small>从代码到实物：造你所想</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a class="nav-link" href="#log">日志</a>
+        <a class="nav-link" href="#demo">演示</a>
+        <a class="nav-link" href="#bom">物料</a>
+        <a class="nav-link" href="#review">复盘</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ==================== 首屏 ==================== -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>课程个人日志 · 2026 秋</p>
+        <h1 id="hero-title">
+          从代码到实物
+          <span class="h1-sub">我的创客<span class="mark">实践日志</span></span>
+        </h1>
+        <p class="hero-lead">
+          4 个实践单元、10 张照片和 1 段 12.57 秒的实拍演示，记录我从 3D 打印、电子焊接、PCB 设计，一路做到中期项目「空气时间」——一个会轮播三屏信息的桌面小装置。
+        </p>
+
+        <div class="hero-meta" aria-label="日志概览">
+          <div class="meta-item">
+            <span>记录周期</span>
+            <strong>2026.10.20 — 12.18</strong>
+          </div>
+          <div class="meta-item">
+            <span>记录人</span>
+            <strong>郑鑫</strong>
+          </div>
+          <div class="meta-item">
+            <span>日志条目</span>
+            <strong>5 条</strong>
+          </div>
+          <div class="meta-item">
+            <span>影像素材</span>
+            <strong>10 张照片 + 1 段视频</strong>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#log">开始读日志 <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#demo"><span class="play-tri" aria-hidden="true">▶</span> 直接看演示</a>
+        </div>
+
+        <p class="hero-footnote">
+          <span class="fn-mark" aria-hidden="true">✎</span>
+          <span>页面依据照片与演示视频整理：看得见的细节写清楚，素材里没有的参数与步骤留作下一步。</span>
+        </p>
+      </div>
+
+      <div class="hero-visual">
+        <aside class="toc-card" aria-label="日志目录">
+          <div class="toc-head">
+            <div>
+              <p class="toc-kicker">CONTENTS</p>
+              <p class="toc-title">日志目录</p>
+            </div>
+            <span class="toc-count">5 条记录</span>
+          </div>
+          <ol class="toc-list">
+            <li>
+              <a class="toc-item tone-pink" href="#entry-1">
+                <span class="toc-num" aria-hidden="true">01</span>
+                <span class="toc-text"><strong>3D 打印 · 粉色镂空字环</strong><small>从逐层堆叠到成品</small></span>
+                <span class="toc-date">10.20</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item tone-teal" href="#entry-2">
+                <span class="toc-num" aria-hidden="true">02</span>
+                <span class="toc-text"><strong>电子焊接 · 洞洞板电阻练习</strong><small>6 只色环电阻与分区定位</small></span>
+                <span class="toc-date">11.05</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item tone-amber" href="#entry-3">
+                <span class="toc-num" aria-hidden="true">03</span>
+                <span class="toc-text"><strong>套件实战 · 22 路 LED 流水灯</strong><small>从零散器件到通电点亮</small></span>
+                <span class="toc-date">11.19</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item tone-blue" href="#entry-4">
+                <span class="toc-num" aria-hidden="true">04</span>
+                <span class="toc-text"><strong>PCB 设计 · 双 LED 指示板</strong><small>原理图 → 2D 布局 → 3D 预览</small></span>
+                <span class="toc-date">11.25</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item tone-violet" href="#demo">
+                <span class="toc-num" aria-hidden="true">05</span>
+                <span class="toc-text"><strong>中期项目 · 空气时间</strong><small>郑鑫 × 沈中源 · 成品与合照</small></span>
+                <span class="toc-date">12.18</span>
+              </a>
+            </li>
+          </ol>
+          <p class="toc-foot">
+            <span>点击条目直达对应日志</span>
+            <span>共 10 张照片 · 1 段视频</span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 实践日志 ==================== -->
+    <section class="wrap section tone-pink" id="log" aria-labelledby="log-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">PROCESS LOG</p>
+          <h2 id="log-title">五条日志，按时间排开</h2>
+        </div>
+        <p class="section-lead">每个条目先放过程与成品照片，再写“做了什么”和“下一步”。点击任意图片可放大查看。</p>
+      </div>
+
+      <div class="entries">
+        <!-- 01 3D 打印 -->
+        <article class="entry tone-pink" id="entry-1" aria-labelledby="entry-1-title">
+          <header class="entry-head">
+            <span class="entry-num" aria-hidden="true">01</span>
+            <span class="pill">3D 打印</span>
+            <time class="entry-date" datetime="2026-10-20">2026.10.20</time>
+          </header>
+          <h3 id="entry-1-title">粉色镂空字环：先看它一层层长出来</h3>
+          <p class="entry-lead">
+            10 月 20 日晚上，用 Bambu Lab 桌面 FDM 打印机打印了一枚粉色镂空字环。两张照片相隔约 22 分钟：前一张记录打印进行中，后一张记录取下的成品。
+          </p>
+
+          <div class="media-grid cols-2">
+            <figure class="media">
+              <a class="shot" href="assets/images/full/printer.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/full/printer.jpg"
+                 data-title="图 1 · 打印进行中"
+                 data-caption="Bambu Lab FDM 打印机在纹理 PEI 板上打印粉色字环，喷头正逐层堆积耗材。"
+                 data-alt="Bambu Lab 3D 打印机正在纹理 PEI 打印板上打印一枚粉色字环，喷头位于字环上方。">
+                <img src="assets/images/printer.jpg" width="1440" height="1080"
+                     alt="Bambu Lab 3D 打印机正在纹理 PEI 打印板上打印一枚粉色字环，喷头位于字环上方。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <figcaption><b>图 1</b>　打印进行中：喷头在纹理 PEI 板上逐层堆积粉色耗材。</figcaption>
+            </figure>
+
+            <figure class="media">
+              <a class="shot" href="assets/images/full/ring.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/full/ring.jpg"
+                 data-title="图 2 · 粉色镂空字环成品"
+                 data-caption="取下的粉色镂空字环：字符与环体一体打印，底部边缘可见少量毛刺。"
+                 data-alt="取下的粉色 3D 打印镂空字环，侧壁镂空出字符，底部边缘有少量毛边。">
+                <img src="assets/images/ring.jpg" width="1080" height="810"
+                     alt="取下的粉色 3D 打印镂空字环，侧壁镂空出字符，底部边缘有少量毛边。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <figcaption><b>图 2</b>　成品：字符与环体一体打印，底部边缘可见少量毛刺。</figcaption>
+            </figure>
+          </div>
+
+          <div class="notes-2">
+            <div class="note-box">
+              <h4>画面里的工艺细节</h4>
+              <ul class="bullets">
+                <li><strong>设备与平台：</strong>Bambu Lab FDM 打印机，纹理 PEI 打印板；粉色线材在板上逐层堆叠成环。</li>
+                <li><strong>结构特点：</strong>环体侧壁直接镂空出字符，上下保留一圈连续边框。字符与环边一起打印，属于带悬空与桥接的侧壁结构，是这次最值得观察的部分。</li>
+                <li><strong>时间线：</strong>20:26 记录打印进行中，20:48 记录成品，中间相隔约 22 分钟。</li>
+              </ul>
+            </div>
+            <div class="note-box">
+              <h4>问题与下一步</h4>
+              <ul class="bullets">
+                <li><strong>看到的问题：</strong>成品底部边缘有毛刺与不平整，环体内壁有清晰的打印层纹。</li>
+                <li><strong>参数缺口：</strong>层高、喷嘴温度、打印速度与填充率都没有入镜，下次打印前先截一张切片参数图。</li>
+                <li><strong>改进方向：</strong>重点检查首层附着、悬空部分冷却与底部毛边处理；必要时降低层高或做后处理，再拍一张底部细节照做对比。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="facts" aria-label="第 1 条要点">
+            <span class="fact">设备 <b>Bambu Lab FDM</b></span>
+            <span class="fact">材料 <b>粉色线材</b></span>
+            <span class="fact">记录时间 <b>20:26 / 20:48</b></span>
+            <span class="fact">待补充 <b>层高 · 温度 · 速度</b></span>
+          </div>
+        </article>
+
+        <!-- 02 洞洞板焊接 -->
+        <article class="entry tone-teal" id="entry-2" aria-labelledby="entry-2-title">
+          <header class="entry-head">
+            <span class="entry-num" aria-hidden="true">02</span>
+            <span class="pill">电子焊接</span>
+            <time class="entry-date" datetime="2026-11-05">2026.11.05</time>
+          </header>
+          <h3 id="entry-2-title">洞洞板上的 6 只电阻：先把跨距与分区排清楚</h3>
+          <p class="entry-lead">
+            在 6×8 cm 洞洞板（板面丝印 KY00012、6*8 CM）上，按行与列给 6 只蓝色色环电阻定位并焊接：左侧 2 只，右侧 4 只，全部沿列方向跨接。板面上的白色网格让跨距和位置一眼可核对。
+          </p>
+
+          <div class="split">
+            <div class="media-col">
+              <figure class="media">
+                <a class="shot" href="assets/images/full/perfboard.jpg" target="_blank" rel="noopener"
+                   data-full="assets/images/full/perfboard.jpg"
+                   data-title="图 3 · 洞洞板电阻练习"
+                   data-caption="6 只蓝色色环电阻沿列跨接在洞洞板上；白色线条为板面分区标记。"
+                   data-alt="绿色 6×8 cm 洞洞板上焊有 6 只蓝色色环电阻，左侧 2 只、右侧 4 只，板面画有白色分区线。">
+                  <img src="assets/images/perfboard.jpg" width="1440" height="1080"
+                       alt="绿色 6×8 cm 洞洞板上焊有 6 只蓝色色环电阻，左侧 2 只、右侧 4 只，板面画有白色分区线。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>图 3</b>　洞洞板上的 6 只色环电阻；白色线条为板面分区标记。</figcaption>
+              </figure>
+            </div>
+
+            <div class="notes-col">
+              <div class="note-box">
+                <h4>布局记录</h4>
+                <ul class="bullets">
+                  <li><strong>板材：</strong>6×8 cm 单面洞洞板，板面印有行号 A–V 与 KY00012 标识，方便按坐标定位。</li>
+                  <li><strong>电阻：</strong>6 只蓝色直插色环电阻，左侧 2 只、右侧 4 只，引脚均沿列方向跨接。</li>
+                  <li><strong>做法：</strong>先用白线把孔阵列划成小块，再按分区摆放与焊接；先把位置与跨距排清楚，后面装套件、做 PCB 时同样用得上。</li>
+                </ul>
+              </div>
+              <div class="note-box">
+                <h4>还没记录的部分</h4>
+                <ul class="bullets">
+                  <li>色环对应的阻值、焊接温度与板子背面的焊点情况没有照片。</li>
+                  <li>下一步用万用表复核 6 只电阻的阻值，并补拍背面焊点；正面照片上标注阻值后，这张练习照才算信息完整。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="facts" aria-label="第 2 条要点">
+            <span class="fact">板材 <b>6×8 cm 洞洞板</b></span>
+            <span class="fact">器件 <b>色环电阻 ×6</b></span>
+            <span class="fact">布局 <b>左 2 / 右 4</b></span>
+            <span class="fact">待补充 <b>阻值 · 焊点背面</b></span>
+          </div>
+        </article>
+
+        <!-- 03 LED 套件 -->
+        <article class="entry tone-amber" id="entry-3" aria-labelledby="entry-3-title">
+          <header class="entry-head">
+            <span class="entry-num" aria-hidden="true">03</span>
+            <span class="pill">套件实战</span>
+            <time class="entry-date" datetime="2026-11-19">2026.11.19</time>
+          </header>
+          <h3 id="entry-3-title">22 路 LED 流水灯套件：把一块蓝色板子点亮</h3>
+          <p class="entry-lead">
+            11 月 19 日，一块蓝色 22 路 LED 套件板已经装配完成并通电点亮。照片里能看到 LED1–LED22 的丝印编号，外圈与内圈的多颗红色 LED 同时发光；从洞洞板上的 6 只电阻到这样一块多器件套件板，焊接对象一下子复杂了不少。
+          </p>
+
+          <div class="split rev">
+            <div class="media-col">
+              <figure class="media">
+                <a class="shot" href="assets/images/full/led-board.jpg" target="_blank" rel="noopener"
+                   data-full="assets/images/full/led-board.jpg"
+                   data-title="图 4 · 22 路 LED 套件板点亮"
+                   data-caption="蓝色套件板通电后多颗红色 LED 点亮；丝印可见 LED1–LED22 编号。"
+                   data-alt="手持的蓝色 22 路 LED 套件板已通电，多颗红色 LED 点亮，板面可见色环电阻、电容、开关与排针。">
+                  <img src="assets/images/led-board.jpg" width="1440" height="1080"
+                       alt="手持的蓝色 22 路 LED 套件板已通电，多颗红色 LED 点亮，板面可见色环电阻、电容、开关与排针。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>图 4</b>　套件板通电后多颗红色 LED 点亮；丝印可见 LED1–LED22 编号。</figcaption>
+              </figure>
+            </div>
+
+            <div class="notes-col">
+              <div class="note-box">
+                <h4>板上有什么</h4>
+                <ul class="bullets">
+                  <li><strong>器件阵容：</strong>可见 12 只直插色环电阻（左右各 6 只）、多只贴片电阻与三极管、电解电容、拨动开关、DC 电源座和两组 8 针排针。</li>
+                  <li><strong>LED 编号：</strong>丝印从 LED1 排到 LED22，说明这是一块 22 路 LED 流水灯／花样灯套件。</li>
+                  <li><strong>点亮状态：</strong>外圈与内圈的多颗红色 LED 同时发光，照片记录的是静态点亮画面，没有记录具体流水花样。</li>
+                </ul>
+              </div>
+              <div class="note-box">
+                <h4>下一步</h4>
+                <ul class="bullets">
+                  <li>套件型号、供电电压与流水模式都没有出现在素材里，未作补写。</li>
+                  <li>补一段 10–15 秒视频，记录上电后的流水效果与模式切换；再补拍背面焊点、套件型号或说明书，让物料清单能从“套件板”拆到可核对的元器件。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="facts" aria-label="第 3 条要点">
+            <span class="fact">板卡 <b>蓝色 22 路 LED 套件</b></span>
+            <span class="fact">直插电阻 <b>×12</b></span>
+            <span class="fact">状态 <b>已点亮（静态照片）</b></span>
+            <span class="fact">待补充 <b>型号 · 流水视频</b></span>
+          </div>
+        </article>
+
+        <!-- 04 PCB 设计 -->
+        <article class="entry tone-blue" id="entry-4" aria-labelledby="entry-4-title">
+          <header class="entry-head">
+            <span class="entry-num" aria-hidden="true">04</span>
+            <span class="pill">PCB 设计</span>
+            <time class="entry-date" datetime="2026-11-25">2026.11.25</time>
+          </header>
+          <h3 id="entry-4-title">双 LED 指示板：从原理图、2D 布局到 3D 预览</h3>
+          <p class="entry-lead">
+            11 月 25 日，在 EDA 软件里完成了双 LED 指示板的原理图、2D 布局与 3D 预览。电路目标很直接：一枚纽扣电池，经 SS12D00G2 拨动开关控制，点亮两路各带 100 Ω 限流电阻的 LED。
+          </p>
+
+          <div class="media-stack">
+            <figure class="media media-feature">
+              <a class="shot ratio-32" href="assets/images/full/schematic.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/full/schematic.jpg"
+                 data-title="图 5 · 双 LED 指示板原理图"
+                 data-caption="原理图：两路“LED + 100 Ω”支路，由 SS12D00G2 开关（1、2 脚）控制，3 脚标注未用。"
+                 data-alt="EDA 原理图：SS12D00G2 拨动开关、电池 B1、两路 LED 与 100 Ω 电阻 R1、R22 构成双 LED 电路。">
+                <img src="assets/images/schematic.jpg" width="1440" height="960"
+                     alt="EDA 原理图：SS12D00G2 拨动开关、电池 B1、两路 LED 与 100 Ω 电阻 R1、R22 构成双 LED 电路。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <figcaption><b>图 5 · 原理图</b>　两路“LED + 100 Ω”支路，由 SS12D00G2 开关的 1、2 脚控制通断，3 脚标注未用（×）。</figcaption>
+            </figure>
+
+            <div class="media-grid cols-2">
+              <figure class="media">
+                <a class="shot ratio-32" href="assets/images/full/pcb-layout.jpg" target="_blank" rel="noopener"
+                   data-full="assets/images/full/pcb-layout.jpg"
+                   data-title="图 6 · 双 LED 指示板 2D 布局"
+                   data-caption="2D 布局：纽扣电池座 B1 占左侧，开关 U1 在左上，两只 LED 与电阻位于右侧；红、蓝走线分处不同层。"
+                   data-alt="EDA 2D 布局：洋红色板框内有拨动开关 U1、纽扣电池座 B1、电阻 R1 与 R22、LED1 与 LED2，红蓝两色走线相连。">
+                  <img src="assets/images/pcb-layout.jpg" width="1440" height="960"
+                       alt="EDA 2D 布局：洋红色板框内有拨动开关 U1、纽扣电池座 B1、电阻 R1 与 R22、LED1 与 LED2，红蓝两色走线相连。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>图 6 · 2D 布局</b>　B1 电池座在左，U1 开关在左上，LED1、LED2 与 R1、R22 在右侧；红、蓝走线分处不同导电层。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot ratio-32" href="assets/images/full/pcb-3d.jpg" target="_blank" rel="noopener"
+                   data-full="assets/images/full/pcb-3d.jpg"
+                   data-title="图 7 · 双 LED 指示板 3D 预览"
+                   data-caption="3D 预览：电池座、拨动开关、电阻与 LED 的相对位置与 2D 布局对应。"
+                   data-alt="双 LED 指示板的 3D 预览：蓝色电路板上有纽扣电池座、白色拨动开关、电阻 R1、R22 与两颗 LED。">
+                  <img src="assets/images/pcb-3d.jpg" width="1440" height="960"
+                       alt="双 LED 指示板的 3D 预览：蓝色电路板上有纽扣电池座、白色拨动开关、电阻 R1、R22 与两颗 LED。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>图 7 · 3D 预览</b>　电池座、拨动开关、电阻与 LED 的相对位置与 2D 布局对应。</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="notes-2">
+            <div class="note-box">
+              <h4>电路怎么走</h4>
+              <ul class="bullets">
+                <li><strong>电源入口：</strong>电池正极 B1-1 接到开关中间脚 2；开关闭合后，正极从 1 脚送到两只 LED 的阳极。</li>
+                <li><strong>两路限流：</strong>每只 LED 的阴极各串一只 100 Ω 电阻（R1、R22），两条支路的尾端汇合后回到电池负极 B1-2。</li>
+                <li><strong>未用引脚：</strong>SS12D00G2 的第 3 脚在原理图上打叉，不参与电路连接。</li>
+              </ul>
+            </div>
+            <div class="note-box">
+              <h4>版图观察与当前状态</h4>
+              <ul class="bullets">
+                <li><strong>布局：</strong>纽扣电池座占据左侧主要面积，开关放在左上角，LED1、LED2 与 R1、R22 分布在右侧；黄色为丝印与封装标识，洋红色为板框。</li>
+                <li><strong>阶段：</strong>素材只包含原理图、2D 布局和 3D 预览，还没有这块自定义板的打样成品与实测照片，所以状态只写到“设计 + 3D 预览”。</li>
+                <li><strong>下一步：</strong>打样后先核对开关 1／2／3 脚、LED 极性与电池正负极，再上电确认两路都能点亮，并测量限流电阻后的电流。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="facts" aria-label="第 4 条要点">
+            <span class="fact">电路 <b>2 路 LED + 100 Ω ×2</b></span>
+            <span class="fact">开关 <b>SS12D00G2</b></span>
+            <span class="fact">供电 <b>纽扣电池 B1</b></span>
+            <span class="fact">状态 <b>设计 / 3D 预览（未见成品）</b></span>
+          </div>
+        </article>
+
+        <!-- 05 中期项目 · 空气时间 -->
+        <article class="entry tone-violet" id="demo" aria-labelledby="entry-5-title">
+          <header class="entry-head">
+            <span class="entry-num" aria-hidden="true">05</span>
+            <span class="pill">中期项目 · 空气时间</span>
+            <time class="entry-date" datetime="2026-12-13">备料 2026.12.05 · 演示 2026.12.13</time>
+          </header>
+          <h3 id="entry-5-title">「空气时间」：一块 OLED 里的环境、时间与网络</h3>
+          <p class="entry-lead">
+            中期项目「空气时间」由我和沈中源共同完成：我（郑鑫）负责 ESP32 代码编写，沈中源负责 3D 建模。装置用一块 OLED 轮播三屏信息——网络状态、系统状态、日期时间与环境温湿度。12 月 5 日是器件合照，12 月 13 日是一段 12.57 秒的竖屏实拍；12 月 18 日补充了装入 3D 打印外壳后的成品特写与团队合照。
+          </p>
+
+          <div class="team-grid" aria-label="团队分工">
+            <div class="team-card tone-pink">
+              <span class="team-role">ESP32 代码</span>
+              <div class="team-info">
+                <strong>郑鑫</strong>
+                <small>负责 ESP32 主控程序与 OLED 三屏显示逻辑</small>
+              </div>
+            </div>
+            <div class="team-card tone-teal">
+              <span class="team-role">3D 建模</span>
+              <div class="team-info">
+                <strong>沈中源</strong>
+                <small>负责「空气时间」外壳的三维建模</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="media-grid cols-2">
+            <figure class="media">
+              <a class="shot" href="assets/images/full/air-time-device.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/full/air-time-device.jpg"
+                 data-title="图 8 · 空气时间成品特写"
+                 data-caption="成品特写（未通电）：橙绿配色的 3D 打印外壳把 OLED 嵌在正面，左侧通过杜邦线接出 DHT11 温湿度模块与 Buzzer 蜂鸣器模块。"
+                 data-alt="未通电的「空气时间」成品：橙绿配色的 3D 打印外壳正面嵌着一块方形 OLED 屏，左侧通过杜邦线连接 DHT11 温湿度模块和蓝色 Buzzer 蜂鸣器模块。">
+                <img src="assets/images/air-time-device.jpg" width="1400" height="1050"
+                     alt="未通电的「空气时间」成品：橙绿配色的 3D 打印外壳正面嵌着一块方形 OLED 屏，左侧通过杜邦线连接 DHT11 温湿度模块和蓝色 Buzzer 蜂鸣器模块。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <figcaption><b>图 8 · 成品特写</b>　3D 打印的橙绿外壳把 OLED 嵌在正面（照片中未通电）；左侧通过杜邦线接出 DHT11 温湿度模块与 Buzzer 蜂鸣器模块。</figcaption>
+            </figure>
+
+            <figure class="media">
+              <a class="shot" href="assets/images/full/air-time-team.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/full/air-time-team.jpg"
+                 data-title="图 9 · 团队合照：郑鑫与沈中源"
+                 data-caption="团队合照：郑鑫与沈中源在宿舍展示「空气时间」成品，装置由右侧同学拿在手中。"
+                 data-alt="两名同学在宿舍里与「空气时间」成品合照，右侧同学手持橙绿配色的方形装置，左侧同学伸手示意。">
+                <img src="assets/images/air-time-team.jpg" width="1440" height="1080"
+                     alt="两名同学在宿舍里与「空气时间」成品合照，右侧同学手持橙绿配色的方形装置，左侧同学伸手示意。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <figcaption><b>图 9 · 团队合照</b>　郑鑫与沈中源在宿舍展示「空气时间」成品，装置由右侧同学拿在手中。</figcaption>
+            </figure>
+          </div>
+
+          <div class="demo-grid">
+            <div class="video-col">
+              <div class="video-frame">
+                <div class="video-bar">
+                  <span class="rec-dot" aria-hidden="true"></span>
+                  <span>演示实拍</span>
+                  <span class="video-len">00:12 · 竖屏</span>
+                </div>
+                <video controls playsinline preload="auto"
+                       src="assets/video/oled-demo.mp4"
+                       poster="assets/video/demo-poster.jpg"
+                       width="720" height="1280"
+                       aria-label="演示视频：OLED 屏幕依次轮播网络、系统与时钟三个页面"
+                       aria-describedby="video-desc">
+                  您的浏览器不支持 HTML5 视频，请<a href="assets/video/oled-demo.mp4">下载演示视频（MP4）</a>查看。
+                </video>
+                <p id="video-desc" class="visually-hidden">演示视频共 12.57 秒，OLED 屏幕依次轮播 NETWORK、SYSTEM、CLOCK 三个页面，随后回到 NETWORK。</p>
+              </div>
+              <p class="video-cap">
+                视频 1 · 上电运行实拍，网页版已转码为 720×1280 H.264。
+                <a href="assets/video/oled-demo.mp4" target="_blank" rel="noopener">单独打开网页版</a>
+                ·
+                <a href="assets/video/oled-demo-original.mp4" download>下载原视频（17.3 MB，HEVC）</a>
+              </p>
+            </div>
+
+            <div class="demo-side">
+              <figure class="media">
+                <a class="shot ratio-32" href="assets/images/full/modules.jpg" target="_blank" rel="noopener"
+                   data-full="assets/images/full/modules.jpg"
+                   data-title="图 10 · 备料合照：OLED、DHT11 与 ESP32 开发板"
+                   data-caption="备料合照（12.05）：左为 OLED 显示模块（4 针：GND / VCC / SCL / SDA），中间为 DHT11 温湿度模块，右为紫色 ESP32 开发板。"
+                   data-alt="木桌上并排摆放三个模块：左侧是 4 针 OLED 显示模块，中间是蓝色 DHT11 温湿度模块，右侧是紫色 ESP32 开发板。">
+                  <img src="assets/images/modules.jpg" width="1320" height="880"
+                       alt="木桌上并排摆放三个模块：左侧是 4 针 OLED 显示模块，中间是蓝色 DHT11 温湿度模块，右侧是紫色 ESP32 开发板。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>图 10 · 备料合照（12.05）</b>　左：OLED 显示模块（4 针：GND / VCC / SCL / SDA）；中：DHT11 温湿度模块；右：紫色 ESP32 开发板。</figcaption>
+              </figure>
+
+              <div class="flow" role="img" aria-label="系统连接关系：DHT11 温湿度模块把数据送到 ESP32 主控开发板，ESP32 通过 I²C 驱动 OLED 显示屏；USB-C 线缆为主控供电。">
+                <p class="flow-label">系统连接示意 / HOW IT CONNECTS</p>
+                <div class="flow-row">
+                  <div class="flow-node tone-teal">
+                    <span>传感</span>
+                    <strong>DHT11</strong>
+                    <small>温湿度模块</small>
+                  </div>
+                  <div class="flow-arrow" aria-hidden="true"><span>数据</span>→</div>
+                  <div class="flow-node tone-violet">
+                    <span>主控</span>
+                    <strong>ESP32</strong>
+                    <small>主控开发板</small>
+                  </div>
+                  <div class="flow-arrow" aria-hidden="true"><span>I²C</span>→</div>
+                  <div class="flow-node tone-amber">
+                    <span>显示</span>
+                    <strong>OLED</strong>
+                    <small>4 针 I²C</small>
+                  </div>
+                </div>
+              </div>
+              <p class="flow-note">
+                连接关系按备料照片、成品特写、模块丝印与屏幕读数整理，USB‑C 线缆为主控供电。成品特写里还接有一只 Buzzer 蜂鸣器模块，但触发逻辑没有出现在演示视频中；具体 GPIO 引脚编号与 ESP32 型号留待补接线表时核对。
+              </p>
+            </div>
+          </div>
+
+          <div class="screens" aria-label="视频中出现的三屏读数">
+            <div class="screen-card s-network">
+              <div class="screen-head">
+                <h4>网络信息</h4>
+                <span class="screen-kind">NETWORK</span>
+              </div>
+              <a class="shot" href="assets/images/screen-network.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/screen-network.jpg"
+                 data-title="视频截帧 · NETWORK 页"
+                 data-caption="视频约 0.5 秒截帧：NETWORK 页显示 SSID、IP 状态与 RSSI。"
+                 data-alt="视频截帧：OLED 屏幕显示 NETWORK 页，SSID 1000AA，IP Disconnected，RSSI -40 dBm。">
+                <img src="assets/images/screen-network.jpg" width="720" height="720"
+                     alt="视频截帧：OLED 屏幕显示 NETWORK 页，SSID 1000AA，IP Disconnected，RSSI -40 dBm。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <dl class="readout">
+                <div><dt>SSID</dt><dd>1000AA</dd></div>
+                <div><dt>IP</dt><dd class="is-warn">Disconnected</dd></div>
+                <div><dt>RSSI</dt><dd>-40 dBm</dd></div>
+              </dl>
+              <p class="screen-note">屏幕显示 SSID 与 RSSI，但 IP 仍是 Disconnected。根因与改进见下方 WiFi 排障记录。</p>
+            </div>
+
+            <div class="screen-card s-system">
+              <div class="screen-head">
+                <h4>系统状态</h4>
+                <span class="screen-kind">SYSTEM</span>
+              </div>
+              <a class="shot" href="assets/images/screen-system.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/screen-system.jpg"
+                 data-title="视频截帧 · SYSTEM 页"
+                 data-caption="视频约 4.5 秒截帧：SYSTEM 页显示运行时间、芯片温度与剩余内存。"
+                 data-alt="视频截帧：OLED 屏幕显示 SYSTEM 页，Uptime 38 s，Chip Temp 39.6 C，Free RAM 99 KB。">
+                <img src="assets/images/screen-system.jpg" width="720" height="720"
+                     alt="视频截帧：OLED 屏幕显示 SYSTEM 页，Uptime 38 s，Chip Temp 39.6 C，Free RAM 99 KB。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <dl class="readout">
+                <div><dt>Uptime</dt><dd>38 s</dd></div>
+                <div><dt>Chip Temp</dt><dd>39.6 C</dd></div>
+                <div><dt>Free RAM</dt><dd>99 KB</dd></div>
+              </dl>
+              <p class="screen-note">运行时间在视频中持续递增；芯片温度是主控自身温度，不等于环境温度。</p>
+            </div>
+
+            <div class="screen-card s-clock">
+              <div class="screen-head">
+                <h4>时钟与环境</h4>
+                <span class="screen-kind">CLOCK</span>
+              </div>
+              <a class="shot" href="assets/images/screen-clock.jpg" target="_blank" rel="noopener"
+                 data-full="assets/images/screen-clock.jpg"
+                 data-title="视频截帧 · CLOCK 页"
+                 data-caption="视频约 8.5 秒截帧：日期、时间、温度 14.2 °C 与湿度 61 % 同屏。"
+                 data-alt="视频截帧：OLED 屏幕显示 2026-12-13、10:46:39、Temp 14.2 C、Humi 61%。">
+                <img src="assets/images/screen-clock.jpg" width="720" height="720"
+                     alt="视频截帧：OLED 屏幕显示 2026-12-13、10:46:39、Temp 14.2 C、Humi 61%。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <dl class="readout">
+                <div><dt>Date</dt><dd>2026-12-13</dd></div>
+                <div><dt>Time</dt><dd>10:46:39</dd></div>
+                <div><dt>Temp</dt><dd>14.2 C</dd></div>
+                <div><dt>Humi</dt><dd>61 %</dd></div>
+              </dl>
+              <p class="screen-note">日期、时:分:秒与温湿度同屏显示，钟表秒数在视频中正常走动。</p>
+            </div>
+          </div>
+
+          <p class="round-note">
+            <strong>轮播顺序</strong>
+            <span class="step">约 0–3 s · NETWORK</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="step">约 3–7 s · SYSTEM</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="step">约 8–12 s · CLOCK</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="step">回到 NETWORK</span>
+          </p>
+
+          <div class="debug-card" aria-labelledby="debug-title">
+            <div class="debug-head">
+              <span class="debug-tag">问题与改进</span>
+              <h4 id="debug-title">屏幕一直连不上 WiFi：根因在手机热点的设备上限</h4>
+            </div>
+            <div class="debug-body">
+              <div class="debug-col">
+                <h5>现象</h5>
+                <p>调试时，OLED 的网络页一直拿不到 IP，停在 <code>IP: Disconnected</code>；屏幕上能看到 <code>SSID</code> 与 <code>RSSI</code>，但 ESP32 始终没有真正入网。</p>
+                <h5>原因</h5>
+                <p>手机热点当时只开放了 <strong>1 台设备</strong>的连接名额，而电脑已经先连上了热点，占用了这个唯一名额。ESP32 被挡在热点之外，所以无论怎么重试都拿不到 IP。</p>
+              </div>
+              <div class="debug-col">
+                <h5>改进方案</h5>
+                <ul class="bullets">
+                  <li><strong>先改热点设置：</strong>把手机热点的设备上限调到 2 台以上（或关闭单设备限制）；调试时先断开电脑，或让电脑改连有线／其他网络，把接入名额留给 ESP32。</li>
+                  <li><strong>再改代码与界面：</strong>上电后连接指定 SSID，等待 <code>WL_CONNECTED</code> 并超时重试；拿到有效 IP 后再显示“已联网”，网络页同时显示连接状态、失败原因与 IP。</li>
+                  <li><strong>最后补验证：</strong>按新配置重连，重新录一段网络页出现有效 IP 的演示。当前视频里的网络页仍是 <code>Disconnected</code>，所以这里只记为“已定位、待复测”。</li>
+                </ul>
+              </div>
+            </div>
+            <p class="debug-takeaway"><strong>复盘：</strong>联网问题要先检查网络入口——热点允许的设备数量、2.4 GHz 频段与账号密码，再查 ESP32 代码；屏幕上的“扫描到 SSID / RSSI”不等于“已经拿到 IP”。</p>
+          </div>
+
+          <div class="notes-2">
+            <div class="note-box success">
+              <h4>已经跑通</h4>
+              <ul class="bullets">
+                <li>主控能驱动 OLED 轮播三页；系统页的运行时间与时钟页的秒数都会实时刷新。</li>
+                <li>环境页给出温度 14.2 °C、湿度 61 % 的读数，说明 DHT11 的温湿度数据已经进入显示流程。</li>
+                <li>与沈中源合作完成 3D 打印外壳装配，成品特写与团队合照已经补齐。</li>
+              </ul>
+            </div>
+            <div class="note-box warn">
+              <h4>下一步要补齐</h4>
+              <ul class="bullets">
+                <li><strong>联网复测：</strong>按热点设备上限的改进方案重连，目标是网络页出现有效 IP；当前演示视频里仍是 Disconnected，需要补录验证画面。</li>
+                <li><strong>资料：</strong>补齐源码／固件、接线引脚表、ESP32 具体型号与三页刷新间隔；如蜂鸣器承担提醒逻辑，也把触发条件写进说明。</li>
+                <li><strong>演示：</strong>再录一段包含 DHT11 读数变化与联网状态的视频，让人看清传感器数据如何影响屏幕显示。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="facts" aria-label="第 5 条要点">
+            <span class="fact">显示 <b>0.96″ I²C OLED</b></span>
+            <span class="fact">传感 <b>DHT11 温湿度</b></span>
+            <span class="fact">主控 <b>ESP32 开发板</b></span>
+            <span class="fact">结构 <b>3D 打印外壳（沈中源建模）</b></span>
+            <span class="fact">扩展 <b>Buzzer 蜂鸣器模块</b></span>
+            <span class="fact">演示 <b>12.57 s · 720×1280</b></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 物料清单 ==================== -->
+    <section class="wrap section tone-teal" id="bom" aria-labelledby="bom-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">BILL OF MATERIALS</p>
+          <h2 id="bom-title">物料与工具清单</h2>
+        </div>
+        <p class="section-lead">把五个条目里出现过的设备和器件汇总到一张表：只列画面里看得到、或丝印与图纸上明确标注的内容。</p>
+      </div>
+
+      <div class="bom-card">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="物料与工具清单，可横向滚动">
+          <table class="bom">
+            <caption class="visually-hidden">按实践环节汇总的物料与工具清单</caption>
+            <colgroup>
+              <col class="bom-stage">
+              <col style="width: 43%">
+              <col style="width: 10%">
+              <col style="width: 31%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">环节</th>
+                <th scope="col">物料 / 工具</th>
+                <th scope="col">数量</th>
+                <th scope="col">素材依据</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="stage tone-pink">3D 打印</span></td>
+                <td class="bom-item">Bambu Lab FDM 3D 打印机<small>纹理 PEI 打印平台</small></td>
+                <td class="bom-qty">1 台</td>
+                <td class="bom-why">打印进行中照片</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-pink">3D 打印</span></td>
+                <td class="bom-item">粉色打印线材<small>型号、直径与颜色编号未记录</small></td>
+                <td class="bom-qty">若干</td>
+                <td class="bom-why">打印中的字环与成品照片</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-teal">电子焊接</span></td>
+                <td class="bom-item">6×8 cm 单面洞洞板<small>板面丝印 KY00012</small></td>
+                <td class="bom-qty">1 块</td>
+                <td class="bom-why">板面丝印与洞洞板照片</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-teal">电子焊接</span></td>
+                <td class="bom-item">蓝色直插色环电阻<small>阻值与精度未记录</small></td>
+                <td class="bom-qty">6 只</td>
+                <td class="bom-why">洞洞板照片（左 2、右 4）</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-teal">电子焊接</span></td>
+                <td class="bom-item">22 路 LED 流水灯套件板<small>丝印 LED1–LED22，具体套件型号未记录</small></td>
+                <td class="bom-qty">1 套</td>
+                <td class="bom-why">通电点亮照片</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-blue">PCB 设计</span></td>
+                <td class="bom-item">拨动开关 SS12D00G2<small>位号 U1，三脚，3 脚未用</small></td>
+                <td class="bom-qty">1 只</td>
+                <td class="bom-why">原理图与 2D 布局</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-blue">PCB 设计</span></td>
+                <td class="bom-item">纽扣电池座 B1 与纽扣电池<small>电池规格未记录</small></td>
+                <td class="bom-qty">1 套</td>
+                <td class="bom-why">原理图与 3D 预览</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-blue">PCB 设计</span></td>
+                <td class="bom-item">LED<small>位号 LED1、LED2</small></td>
+                <td class="bom-qty">2 只</td>
+                <td class="bom-why">2D 布局与 3D 预览</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-blue">PCB 设计</span></td>
+                <td class="bom-item">100 Ω 电阻<small>位号 R1、R22，原理图标注 100</small></td>
+                <td class="bom-qty">2 只</td>
+                <td class="bom-why">原理图、2D 布局与 3D 预览</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-violet">中期项目</span></td>
+                <td class="bom-item">「空气时间」3D 打印外壳<small>橙色前面板 + 绿色外壳；沈中源负责 3D 建模，耗材型号与打印参数未记录</small></td>
+                <td class="bom-qty">1 套</td>
+                <td class="bom-why">成品特写、团队合照</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-violet">中期项目</span></td>
+                <td class="bom-item">I²C OLED 显示模块<small>0.96 英寸；4 针：GND / VCC / SCL / SDA；嵌在外壳正面</small></td>
+                <td class="bom-qty">1 块</td>
+                <td class="bom-why">备料照、运行画面与成品特写</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-violet">中期项目</span></td>
+                <td class="bom-item">DHT11 温湿度模块<small>3 针模块，板载指示灯；成品特写中经杜邦线外接</small></td>
+                <td class="bom-qty">1 块</td>
+                <td class="bom-why">备料照、成品特写与温湿度读数</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-violet">中期项目</span></td>
+                <td class="bom-item">Buzzer 低电压蜂鸣器模块<small>蓝色模块、板载红色指示灯；触发逻辑未在视频中出现</small></td>
+                <td class="bom-qty">1 块</td>
+                <td class="bom-why">成品特写（Buzzer 丝印）</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-violet">中期项目</span></td>
+                <td class="bom-item">紫色 ESP32 主控开发板<small>双 Type‑C 接口与排针；具体芯片型号待核对</small></td>
+                <td class="bom-qty">1 块</td>
+                <td class="bom-why">备料照、视频背景与成品线缆</td>
+              </tr>
+              <tr>
+                <td><span class="stage tone-violet">中期项目</span></td>
+                <td class="bom-item">杜邦线、USB‑C 线缆<small>用于模块连接与供电</small></td>
+                <td class="bom-qty">若干</td>
+                <td class="bom-why">视频画面与成品特写</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="bom-note">
+        表中不含未在素材里出现的线材型号、电阻阻值、电池规格、ESP32 具体型号、引脚分配、蜂鸣器触发逻辑与源码链接。这些内容补齐后，物料表就能从“看图识物”升级为可采购、可复现的版本。
+      </p>
+    </section>
+
+    <!-- ==================== 复盘 ==================== -->
+    <section class="wrap section tone-blue" id="review" aria-labelledby="review-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">REVIEW &amp; NEXT</p>
+          <h2 id="review-title">复盘与下一步</h2>
+        </div>
+        <p class="section-lead">把能看到的写清楚，把还没做的留成下一步。下面按“已经走通的 / 还差的一环 / 下一步清单”整理。</p>
+      </div>
+
+      <div class="review-grid">
+        <div class="review-card tone-teal">
+          <div class="review-icon" aria-hidden="true">✓</div>
+          <h3>已经走通的</h3>
+          <ul class="bullets">
+            <li><strong>3D 打印：</strong>从打印机上的进行中画面到取下的粉色镂空字环，过程和成品都有照片。</li>
+            <li><strong>电子焊接：</strong>洞洞板上 6 只电阻的定位练习；22 路 LED 套件板装配并通电点亮。</li>
+            <li><strong>PCB 设计：</strong>双 LED 板完成原理图、2D 布局与 3D 预览，电路结构清楚。</li>
+            <li><strong>中期项目「空气时间」：</strong>与沈中源合作完成（我负责 ESP32 代码，沈中源负责 3D 建模），OLED 三屏轮播实拍，成品装入 3D 打印外壳并补了团队合照。</li>
+          </ul>
+        </div>
+
+        <div class="review-card tone-pink">
+          <div class="review-icon" aria-hidden="true">!</div>
+          <h3>还差的一环</h3>
+          <ul class="bullets">
+            <li>字环底部毛边与内壁层纹还在，但层高、温度、速度等打印参数没有入镜。</li>
+            <li>LED 套件只有一张静态点亮照，流水花样、套件型号与供电参数没有记录。</li>
+            <li>自定义双 LED 板停在设计预览，还没有打样和上电实测。</li>
+            <li>「空气时间」的网络页 IP 仍为 Disconnected：根因已定位为手机热点仅允许 1 台设备且被电脑占用，改进方案已写入日志，但还缺修复后的有效 IP 演示，以及源码、引脚表与完整 BOM。</li>
+          </ul>
+        </div>
+
+        <div class="review-card tone-blue">
+          <div class="review-icon" aria-hidden="true">→</div>
+          <h3>下一步清单</h3>
+          <ol class="step-list">
+            <li>给 3D 打印补一张切片参数截图与底部细节照，试一次降层高或调冷却后的对比。</li>
+            <li>给 LED 套件录 10–15 秒流水视频，补齐型号、供电参数与背面焊点照片。</li>
+            <li>双 LED 板打样后核对开关 1／2／3 脚、LED 极性与电池正负极，再测两路电流。</li>
+            <li>按热点设备上限的改进方案重新联网：让热点开放至少 2 台设备名额、电脑让出名额，重测到有效 IP 后补录网络页；同时补齐源码、接线引脚图与完整型号。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="reflection">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p>
+          这次记录最大的收获，是意识到“做出来”和“说清楚”是两件事：照片能证明结果，但只有参数、测试数据和失败记录，才能让别人复现。「空气时间」的 WiFi 排障也提醒我：嵌入式问题不一定出在代码，热点设备上限这样的网络侧限制同样会让屏幕一直停在 Disconnected。下一步会把每个“待补”都换成一张截图、一段视频或一组实测数字，让这份日志从作品展示变成真正可追溯的制作档案。
+        </p>
+      </div>
+
+      <p class="closing-line"><span>把“待补”变成“已测”，这份日志才算真正闭环。</span></p>
+    </section>
+  </main>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-brand">
+            <span class="logo-mark" aria-hidden="true">H</span>
+            <span>HTMLLOG</span>
+          </div>
+          <p class="footer-tag">从代码到实物：造你所想 · 个人创客实践日志</p>
+          <p class="footer-meta">记录人：郑鑫（大功率半导体专业） · 记录周期 2026.10.20 — 2026.12.18 · 10 张照片 · 1 段 12.57 秒演示视频</p>
+        </div>
+        <div class="footer-notes">
+          <p><strong>整理说明</strong>　页面只依据提交的照片与演示视频整理；元件参数、型号与功能以画面可读信息为限，未拍到的步骤与未标注的规格没有补写。</p>
+          <p><strong>待补充</strong>　学号、班级、源码链接、接线引脚表与完整物料型号。</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>
+          <span class="footer-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          3D 打印 · 电子焊接 · PCB 设计 · 中期项目「空气时间」
+        </span>
+        <a class="to-top" href="#top">回到顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 图片放大层 ==================== -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <p id="lightbox-title">图片预览</p>
+        <button class="lb-close" id="lightbox-close" type="button" aria-label="关闭图片预览">关闭 ✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" alt="放大预览图片" width="1600" height="1200">
+      </div>
+      <p class="lightbox-cap" id="lightbox-cap"></p>
+    </div>
+  </dialog>
+</body>
+</html>
