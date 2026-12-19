@@ -2,17 +2,15 @@
 
 生成时间：由 tools/sync_students.py 自动生成
 
-## 克隆失败（链接无效或仓库不存在）（3 人）
+## 克隆失败（链接无效或仓库不存在）（2 人）
 
-- 李彦成 2023112509（软件班） — https://github.com/lunaairo271-jpg/code-to-object.git | fatal: repository 'https://github.com/lunaairo271-jpg/code-to-object.git/' not found
+- 李彦成 2023112509（软件班） — https://github.com/lunaairo271-jpg/notes.git | fatal: repository 'https://github.com/lunaairo271-jpg/notes.git/' not found
 - 王玉瑶 2026112799（集成） — https://github.com/wangyuyao2026/codes2things-htmllog.git | fatal: unable to access 'https://github.com/wangyuyao2026/codes2things-htmllog.git/': Failed to connect to github.com:443 after 21096 ms: Could not connect to s
-- 胡义博 2026112836（集成） — https://gitee.com/huyibo6.git | fatal: repository 'https://gitee.com/huyibo6.git/' not found
 
-## 仓库中未找到 index.html（27 人）
+## 仓库中未找到 index.html（26 人）
 
 - 廖仁川 2023112417（交通天下） — https://github.com/liaorenchuan/x1.git；pull失败(沿用旧缓存): fatal: unable to access 'https://github.com/liaorenchuan/x1.git/': Empty reply from server
 - 陶志国 2025112483（交通天下） — https://gitee.com/grid-paper/Maker.git
-- 李秋瑛琦 2025112554（交通天下） — https://gitee.com/li-qiuyingqi/from-code-to-reality.git
 - 刘卓然 2025113470（交通天下） — https://gitee.com/zhuoran66/git-log-homework.git
 - 包俊杰 2025115273（交通天下） — https://gitee.com/fwricochet/homework.git
 - 王颖 2023112463（软件班） — https://github.com/yuhan-null/coding-to-entity.git
@@ -25,10 +23,10 @@
 - 唐楠 2026112718（半导体） — https://gitee.com/swjtu191039/semiconductor-project-swjtu.tn.git
 - 李晟睿 2026112720（半导体） — https://gitee.com/Lishengrui0927/my-project.git
 - 于丰硕 2026112733（半导体） — https://gitee.com/yu-shenghuo/my-project.git
-- 翟常盟 2026112735（半导体） — https://gitee.com/zhai-changmeng/zcmmidterm.git
 - 李睿航 2026112737（半导体） — https://gitee.com/liruih/megumi.git
 - 陈梓俊 2026112738（半导体） — https://gitee.com/fresh93/my-project.git
-- 谭登志 2026112744（半导体） — https://gitee.com/xxzz9999/xxzz9999.git
+- 谭登志 2026112744（半导体） — https://gitee.com/xxzz9999/tan-dengzhi.git
+- 王振宇 2026112760（半导体） — https://gitee.com/joy-first/homework.git
 - 陈东 2026112766（半导体） — https://gitee.com/went-down/car.git
 - 黄睿竣 2026112775（半导体） — https://github.com/Fa11Leaf/fa11leaf.github.io.git
 - 胡子超 2026112786（半导体） — https://gitee.com/lapsedplan/taptostart.git
@@ -46,15 +44,13 @@
 - 郑科奥 2026112761（半导体）
 - 朱祉豪 2025111226（集成）
 
-## 未提交 Git 链接（7 人）
+## 未提交 Git 链接（5 人）
 
 - 江瑞 2023115115（交通天下）
 - 陈震宇 2024116980（交通天下）
 - 曾柏涵 2025113126（交通天下）
 - 付辛格 2022112354（软件班）
 - 旦增格列 2023112492（软件班）
-- 王振宇 2026112760（半导体）
-- 范宇和 2026112794（半导体）
 
 ## 已同步成功（进入目录页）
 
@@ -73,6 +69,7 @@
 - 李林澤 2025112528（交通天下）-> COM2026/lilinze2025112528/index.html
 - 朱天铭 2025112530（交通天下）-> COM2026/zhutianming2025112530/index.html
 - 李若水 2025112538（交通天下）-> COM2026/liruoshui2025112538/html/index.html — 入口在子目录 html/index.html
+- 李秋瑛琦 2025112554（交通天下）-> COM2026/liqiuyingqi2025112554/index.html
 - 李顺凯 2025112555（交通天下）-> COM2026/lishunkai2025112555/index.html
 - 谢金珠 2025114461（交通天下）-> COM2026/xiejinzhu2025114461/index.html
 - 李萌 2025114495（交通天下）-> COM2026/limeng2025114495/index.html
@@ -142,6 +139,7 @@
 - 陈健涛 2026112731（半导体）-> JD2026/chenjiantao2026112731/index.html
 - 汪鹏展 2026112732（半导体）-> JD2026/wangpengzhan2026112732/index.html
 - 崔雅婕 2026112734（半导体）-> JD2026/cuiyajie2026112734/JD2026/崔雅婕2026112734/index.html — 入口在子目录 JD2026/崔雅婕2026112734/index.html
+- 翟常盟 2026112735（半导体）-> JD2026/zhaichangmeng2026112735/index.html
 - 赵一鸣 2026112736（半导体）-> JD2026/zhaoyiming2026112736/index.html
 - 佘睿峰 2026112739（半导体）-> JD2026/sheruifeng2026112739/index.html
 - 万俣辰 2026112740（半导体）-> JD2026/wanyuchen2026112740/index.html
@@ -191,6 +189,7 @@
 - 罗浩宇 2026112791（半导体）-> JD2026/luohaoyu2026112791/html/index.html — 入口在子目录 html/index.html
 - 陈治宇 2026112792（半导体）-> JD2026/chenzhiyu2026112792/index.html
 - 汪雯卿 2026112793（半导体）-> JD2026/wangwenqing2026112793/DIY半导体设备日志.html — 入口在子目录 DIY半导体设备日志.html
+- 范宇和 2026112794（半导体）-> JD2026/fanyuhe2026112794/index.html
 - 徐晨瑞 2026112795（半导体）-> JD2026/xuchenrui2026112795/index.html
 - 金裕涵 2026112796（半导体）-> JD2026/jinyuhan2026112796/index.html
 - 胡善柯 2026112797（半导体）-> JD2026/hushanke2026112797/index.html
@@ -228,6 +227,7 @@
 - 李福星 2026112832（集成）-> JD2026/lifuxing2026112832/index.html
 - 方同恩 2026112833（集成）-> JD2026/fangtongen2026112833/index.html
 - 靳一鸣 2026112835（集成）-> JD2026/jinyiming2026112835/html/index.html — 入口在子目录 html/index.html
+- 胡义博 2026112836（集成）-> JD2026/huyibo2026112836/index.html
 - 熊凌傲 2026112838（集成）-> JD2026/xionglingao2026112838/index.html
 - 阮一晗 2026112839（集成）-> JD2026/ruanyihan2026112839/html/index.html — 入口在子目录 html/index.html
 - 蒋星怡 2026112840（集成）-> JD2026/jiangxingyi2026112840/html/index.html — 入口在子目录 html/index.html

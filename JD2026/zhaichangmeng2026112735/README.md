@@ -1,7 +1,7 @@
-# zcmmidterm
+# 2026112735zhaichangmeng
 
 #### 介绍
-中期项目
+dayi
 
 #### 软件架构
 软件架构说明
@@ -35,4 +35,3 @@
 4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
 5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
 6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
-![输入图片说明](af3c34b112ef7331d265fcffe3832c44.jpg)![输入图片说明](73026ed26789b5db941ee8b5b7435c9c.jpg)![输入图片说明](af3c34b112ef7331d265fcffe3832c44.jpg)![输入图片说明](af3c34b112ef7331d265fcffe3832c44.jpg)![输入图片说明](af3c34b112ef7331d265fcffe3832c44.jpg)![输入图片说明](7d1e86fb877a540701644f4f04baa3b1.jpg)

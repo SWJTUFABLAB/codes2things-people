@@ -1,4 +1,8 @@
-# 从代码到实物 · 李秋琦的仓库
+# 从代码到实物 · 李秋瑛琦的仓库
+
+> HTML 日志页面：[index.html](index.html)
+>
+> 在线预览：[https://liqiuyingqi.github.io/from-code-to-reality/](https://liqiuyingqi.github.io/from-code-to-reality/)
 
 ## 介绍
 
@@ -7,7 +11,7 @@
 
 ## 作者信息
 
-- 姓名：李秋琦
+- 姓名：李秋瑛琦
 - 专业：计算机科学与技术
 - 课程：SWJTU 计算机学院 · 从代码到实物：造你所想
 - 选课原因：想亲手做出能摸得到的"实物"

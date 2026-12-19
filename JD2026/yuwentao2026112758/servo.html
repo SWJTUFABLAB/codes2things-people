@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>中期创客项目：舵机调试</title>
+  <style>
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px;
+      line-height: 1.8;
+    }
+
+    a {
+      color: #0066cc;
+      text-decoration: underline;
+    }
+
+    img {
+      max-width: 100%;
+      border: 1px solid #ddd;
+      margin-top: 10px;
+    }
+
+    pre {
+      background: #f4f4f4;
+      padding: 15px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html">← 返回首页</a>
+
+  <h1>中期创客项目：ESP32-S2 Mini 与 SG90 舵机调试</h1>
+
+  <h2>项目目标</h2>
+  <p>使用 ESP32-S2 Mini 控制 SG90 舵机，实现指定角度转动，并带动齿条机构动作。</p>
+
+  <h2>硬件清单</h2>
+  <ul>
+    <li>ESP32-S2 Mini 开发板</li>
+    <li>SG90 舵机</li>
+    <li>杜邦线</li>
+    <li>USB 数据线</li>
+  </ul>
+
+  <h2>接线记录</h2>
+  <ul>
+    <li>红色线：VBUS，即 USB 提供的 5 V</li>
+    <li>棕色线：GND</li>
+    <li>黄色或橙色信号线：GPIO15</li>
+  </ul>
+
+  
+    <img src="images/servo-wiring.jpg" alt="舵机接线照片">
+
+
+  <h2>调试过程</h2>
+  <p>一开始舵机没有动作。经过检查，发现杜邦线存在接触不牢的问题。</p>
+  <p>重新插紧杜邦线，并再次核对开发板引脚后，舵机成功完成动作。</p>
+
+  <h2>关键代码</h2>
+  <pre>
+#include <ESP32Servo.h>
+
+// 信号线接 GPIO15
+const int servoPin = 15;
+Servo myservo;
+
+// 摆动范围
+const int minAngle = 20;
+const int maxAngle = 160;
+
+// 每次移动的角度和间隔
+const int stepAngle = 1;
+const int delayTime = 20;
+
+int currentAngle = minAngle;
+int direction = 1;  // 1：增大角度；-1：减小角度
+
+void setup() {
+  myservo.setPeriodHertz(50);
+  myservo.attach(servoPin, 500, 2400);
+  myservo.write(currentAngle);
+}
+
+void loop() {
+  // 更新角度
+  currentAngle += direction * stepAngle;
+
+  // 到达两端后反向
+  if (currentAngle >= maxAngle) {
+    currentAngle = maxAngle;
+    direction = -1;
+  } else if (currentAngle <= minAngle) {
+    currentAngle = minAngle;
+    direction = 1;
+  }
+
+  myservo.write(currentAngle);
+  delay(delayTime);
+}
+  </pre>
+
+  <h2>项目总结</h2>
+  <p>通过本次调试，我理解了电源、接地和控制信号的区别，也积累了硬件排错经验。</p>
+
+  <p><a href="index.html">← 返回首页</a></p>
+
+</body>
+</html>

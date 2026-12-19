@@ -1,7 +1,7 @@
-# zhutianlei
+# homework
 
 #### Description
-学习
+提交半期作业
 
 #### Software Architecture
 Software architecture description

@@ -85,7 +85,7 @@ def norm_url(raw: str):
 
     if host in ('gitee.com', 'www.gitee.com', 'github.com', 'www.github.com', 'gitclone.com'):
         # 去掉 blob/tree/commit/分支 等深层路径、query、fragment
-        path = re.split(r'/(?:blob|tree|commit|commits|src|raw|releases)/', path)[0]
+        path = re.split(r'/(?:blob|tree|commit|commits|src|raw|releases|edit)/', path)[0]
         path = path.split('?')[0].split('#')[0].rstrip('/')
         base = 'https://gitee.com' if 'gitee' in host else 'https://github.com'
         return 'git', base + path + ('' if path.endswith('.git') else '.git')

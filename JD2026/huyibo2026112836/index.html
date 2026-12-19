@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Ultrasonic Radar — 胡义博 Portfolio</title>
+<style>
+  /* =========================================
+     雷达云台 — 作品集页面
+     风格参考：MIT Fab Academy 2025 / AnitaLin
+     ========================================= */
+
+  :root {
+    --bg:        #0d1117;
+    --bg-alt:    #161b22;
+    --border:    #30363d;
+    --text:      #c9d1d9;
+    --text-dim:  #8b949e;
+    --accent:    #3fb950;    /* 雷达绿 */
+    --accent-2:  #f778ba;    /* 粉紫 */
+    --warn:      #d29922;
+    --placeholder-bg: #3d2e00;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code',
+                 Consolas, Menlo, monospace;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ---------- 占位符样式（个人信息） ---------- */
+  .placeholder {
+    display: inline-block;
+    background: var(--placeholder-bg);
+    border: 1px dashed var(--warn);
+    color: var(--warn);
+    padding: 2px 10px;
+    font-size: 12px;
+    font-style: italic;
+    border-radius: 3px;
+    line-height: 1;
+  }
+  .placeholder-block {
+    background: var(--placeholder-bg);
+    border: 1px dashed var(--warn);
+    padding: 20px;
+    text-align: center;
+    color: var(--warn);
+    font-style: italic;
+    margin: 10px 0;
+    border-radius: 4px;
+  }
+
+  /* ---------- ASCII Banner ---------- */
+  .banner {
+    color: var(--accent);
+    font-size: 10px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 30px;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    font-size: 32px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  h1 .arrow { color: var(--text-dim); }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .subtitle .tag {
+    display: inline-block;
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    margin-right: 8px;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .status-bar {
+    margin-top: 15px;
+    padding: 10px 15px;
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .status-bar .key   { color: var(--accent-2); }
+  .status-bar .value { color: var(--accent); }
+
+  /* ---------- Author Info (个人信息区) ---------- */
+  .author-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 20px 25px;
+    margin-bottom: 30px;
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .author-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 11px;
+    text-align: center;
+    border: 2px dashed var(--text-dim);
+  }
+
+  .author-info h2 {
+    color: var(--accent-2);
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .author-info .bio {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .author-info .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .author-info .links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12px;
+    border-bottom: 1px dotted var(--accent);
+  }
+
+  /* ---------- Section ---------- */
+  section {
+    margin-bottom: 50px;
+  }
+
+  .section-title {
+    font-size: 18px;
+    color: var(--accent-2);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 25px;
+  }
+
+  .section-title .hash { color: var(--text-dim); margin-right: 8px; }
+
+  /* ---------- Card ---------- */
+  .card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+
+  .card h3 {
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+
+  .card p {
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .card .label {
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  /* ---------- Info Grid ---------- */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+
+  .info-item {
+    background: var(--bg-alt);
+    border: 1px dashed var(--border);
+    padding: 15px;
+  }
+
+  .info-item .key {
+    color: var(--accent-2);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+  }
+
+  .info-item .val {
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  /* ---------- Code Block ---------- */
+  pre {
+    background: #010409;
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin: 15px 0;
+    border-radius: 4px;
+  }
+
+  .kw  { color: #ff7b72; }
+  .str { color: #a5d6ff; }
+  .fn  { color: #d2a8ff; }
+  .cm  { color: #8b949e; font-style: italic; }
+  .num { color: #79c0ff; }
+  .var { color: #ffa657; }
+
+  /* ---------- Photo Gallery ---------- */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+
+  .photo-slot {
+    background: #010409;
+    border: 2px dashed var(--border);
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---------- Link List ---------- */
+  .link-list { list-style: none; }
+  .link-list li {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .link-list li:last-child { border-bottom: none; }
+  .link-list a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .link-list a:hover { color: var(--accent-2); }
+  .link-list .desc {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-left: 10px;
+  }
+
+  /* ---------- Pinout Table ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    color: var(--accent-2);
+    background: var(--bg-alt);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  tr:hover td { background: var(--bg-alt); }
+
+  /* ---------- Hardware List ---------- */
+  .hw-list {
+    list-style: none;
+    margin: 15px 0;
+  }
+  .hw-list li {
+    padding: 8px 15px;
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent-2);
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .hw-list li .hw-qty {
+    color: var(--accent);
+    margin-left: auto;
+    float: right;
+  }
+
+  /* ---------- Flow Diagram ---------- */
+  .flow {
+    background: #010409;
+    border: 1px solid var(--border);
+    padding: 25px;
+    margin: 15px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px dashed var(--border);
+    color: var(--text-dim);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .scanline {
+    height: 2px;
+    background: linear-gradient(90deg,
+      transparent, var(--accent), transparent);
+    animation: scan 3s linear infinite;
+    margin: 20px 0;
+  }
+
+  @keyframes scan {
+    0%   { transform: translateX(-100%); opacity: 0.3; }
+    50%  { opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0.3; }
+  }
+
+  /* ---------- Tip Box ---------- */
+  .tip-box {
+    background: rgba(210,153,34,0.08);
+    border: 1px solid var(--warn);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 15px 0;
+    font-size: 12px;
+    color: var(--warn);
+  }
+  .tip-box::before {
+    content: '📌 ';
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ====================================================================
+     胡义博 · DIY半导体 · HTML 日志
+     课程要求板块：
+       [01] 个人简介
+       [02] 什么是创客
+       [03] Git 版本控制
+       [04] 3D设计、3D打印
+       [05] 电子焊接
+       [06] 嵌入式计算（★ 本课程的核心实践）
+       [07] 中期创客项目
+       [08] PCB设计
+       [09] 设计思维
+===================================================================== -->
+
+<!-- ==================== Banner ==================== -->
+<pre class="banner">
+                 |
+                 |  HC-SR04 Ultrasonic
+                 |  Servo Motor 0~180°
+            --- ESP32-S2 LOLIN S2 Mini ---
+</pre>
+
+<!-- ==================== 作者卡片 ==================== -->
+<div class="author-card">
+  <div class="author-avatar" style="border:none;border-radius:50%;overflow:hidden;">
+    <img src="images/avatar.png" style="width:80px;height:80px;object-fit:cover;border-radius:50%;">
+  </div>
+  <div class="author-info">
+    <h2>胡义博</h2>
+    <div class="bio">
+      西南交通大学 · 集成电路2班 · 大一
+    </div>
+    <div class="bio">
+      DIY半导体 <span style="color:var(--text-dim)">·</span> 2026.12.12 完成作品
+    </div>
+    <div class="links">
+      <a href="https://gitee.com/huyibo6/diy.git" target="_blank">Gitee 仓库</a>
+      <a href=>ainilaoji0310@163.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Header ==================== -->
+<header>
+  <h1>DIY Semiconductor · HTML Log <span class="arrow">></span></h1>
+  <div class="subtitle">
+    <span class="tag">COURSE.2026</span>
+    <span class="tag">MAKER</span>
+    <span class="tag">EMBEDDED</span>
+    <span class="tag">PCB</span>
+    <span class="tag">3DPRINT</span>
+  </div>
+  <div class="status-bar">
+    <span class="key">AUTHOR:</span>   <span class="value">胡义博</span> &nbsp;│&nbsp;
+    <span class="key">COURSE:</span>   <span class="value">DIY半导体</span> &nbsp;│&nbsp;
+    <span class="key">CLASS:</span>    <span class="value">集成电路2班</span> &nbsp;│&nbsp;
+    <span class="key">DATE:</span>    <span class="value">2026.12.12</span>
+  </div>
+</header>
+
+<div class="scanline"></div>
+
+<!-- ================================================================
+     [01] 个人简介
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[01]</span>个人简介 / PERSONAL INTRO</h2>
+
+  <div class="card">
+    <h3></h3>
+    <p>
+      我是西南交通大学 <strong>集成电路2班</strong> 的胡义博
+    </p>
+    <p>
+      这份 HTML 日志记录了我一学期来的每一次练习：从
+      <span style="color:var(--accent-2)">"什么是创客"</span> 的理论讨论，
+      到 <span style="color:var(--accent)">ESP32 超声波雷达云台</span> 的完整制作，
+      从 <span style="color:var(--accent-2)">第一次焊歪的电阻</span>，
+      到能独立看懂 PCB 原理图。
+    </p>
+    <p class="label">→ 座右铭：动手之前，先把想做的东西画下来。</p>
+  </div>
+
+  <div class="card">
+    <h3>📋 课程任务书</h3>
+    <img src="images/assignment.png"
+         style="width:100%;border:1px solid var(--border);border-radius:4px;background:#fff;padding:10px;">
+    <p class="label" style="margin-top:10px;">
+      课程要求 HTML 日志覆盖 10 个板块 + 日常 Git 更新。本次提交包含板块 1–9。
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     [02] 什么是创客
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[02]</span>什么是创客 / WHAT IS A MAKER</h2>
+
+  <div class="card">
+    <p>
+      <strong>创客（Maker）</strong> 是一群<strong>不再满足于"消费"产品，
+      而是想要"创造"产品</strong>的人。他们用 Arduino、3D 打印机、电烙铁、
+      开源硬件和互联网上免费的知识，把脑子里的想法变成真实可触摸的东西。
+    </p>
+    <p>我理解的创客有三个关键词：</p>
+    <table>
+      <thead>
+        <tr><th>关键词</th><th>含义</th><th>我的例子</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong style="color:var(--accent)">动手</strong></td><td>不只看教程，亲手焊、亲手写、亲手调</td><td>焊 HC-SR04 接线时反复改了 3  次</td></tr>
+        <tr><td><strong style="color:var(--accent)">开放</strong></td><td>站在前人肩膀上，用开源方案</td><td>ESP32Servo 库、Matplotlib 雷达模板</td></tr>
+        <tr><td><strong style="color:var(--accent)">迭代</strong></td><td>第一次做不好没关系，改到能跑</td><td>舵机支架失败 2 次，第 3 次才装上</td></tr>
+      </tbody>
+    </table>
+    <p class="label">
+      → 参考：MIT Fab Academy — 全球创客教育的标杆课程。
+      本作品集的网站风格也参考了 Fab Academy 学生作品页。
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     [03] Git 版本控制
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[03]</span>Git 版本控制 / VERSION CONTROL</h2>
+
+  <div class="card">
+    <h3>为什么要用 Git</h3>
+    <p>
+      写代码的时候改来改去、焊板子的时候接错一根线、调舵机的时候把延时改了又改——
+      如果没有版本控制，每次"改坏了"就只能从头来。Git 就是给<strong>每一次重要修改拍快照</strong>，
+      随时可以回到上一个能跑的版本。
+    </p>
+
+    <h3 style="margin-top:20px;">我的日常 Git 工作流</h3>
+<pre>
+<span class="cm"># 1. 每次做完一件事就提交</span>
+git add .
+git commit -m <span class="str">"舵机扫描能跑了，角度 0→180→0"</span>
+
+<span class="cm"># 2. 推送到 Gitee 远程仓库</span>
+git push origin master
+
+<span class="cm"># 3. 某天搞坏了，回到上一个好版本</span>
+git log --oneline          <span class="cm"># 查看历史快照</span>
+git checkout <span class="num">a1b2c3d</span>            <span class="cm"># 回到指定版本</span>
+</pre>
+
+    <h3 style="margin-top:20px;">我的仓库</h3>
+    <ul class="link-list">
+      <li><a href="https://gitee.com/xiong-lingao/diy.git" target="_blank">→ xiong-lingao/diy</a>
+        <span class="desc">· Gitee 仓库（日常更新）</span></li>
+      <li><a href="https://gitee.com/kai080914/school-program" target="_blank">· school-program</a>
+        <span class="desc">· 同学的仓库（参考）</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================
+     [04] 3D 设计、3D 打印
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[04]</span>3D 设计与打印 / 3D DESIGN & PRINTING</h2>
+
+  <div class="card">
+    <h3>为什么需要 3D 打印</h3>
+    <p>
+      做雷达云台需要一个支架把舵机和 HC-SR04 传感器固定住。
+      网上买的现成支架要么孔位不对，要么尺寸不合适，
+      所以决定 <strong>自己 3D 打印一个</strong>。
+    </p>
+
+    <h3 style="margin-top:20px;">遇到的问题</h3>
+    <p>▶ <strong>外壳与云台尺寸不匹配</strong></p>
+    <p class="label">
+      最初选的开源舵机支架和我手上的 MG90S 孔位对不上，
+      前两款模型都打印出来了但装不上。在 Thingiverse 和 Printables
+      上反复筛选对比安装孔尺寸，终于找到了一款孔距完全匹配的，
+      打印一次成功。
+    </p>
+
+    <h3 style="margin-top:20px;">3D 打印小贴士（踩坑总结）</h3>
+    <table>
+      <thead><tr><th>问题</th><th>原因</th><th>解决</th></tr></thead>
+      <tbody>
+        <tr><td>打印翘边</td><td>热收缩，底板不够热</td><td>加热床到 60°C 以上</td></tr>
+        <tr><td>层纹明显</td><td>层高太大</td><td>改用 0.2mm 层厚</td></tr>
+        <tr><td>尺寸偏小</td><td>冷却收缩</td><td>建模时放大 1–2% 补偿</td></tr>
+        <tr><td>孔位对不上</td><td>没有卡尺量过</td><td>打印前先用游标卡尺量实物</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================
+     [05] 电子焊接
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[05]</span>电子焊接 / ELECTRONIC SOLDERING</h2>
+
+  <div class="card">
+    <p>
+      这门课第一次拿起电烙铁之前，我以为"焊东西很简单"——
+      插上去加热、涂焊锡、拔下来就完了。实际做了才发现：
+    </p>
+    <table>
+      <thead><tr><th>阶段</th><th>我的状态</th></tr></thead>
+      <tbody>
+        <tr><td>第一次焊电阻</td><td>焊出来一坨锡，电阻站不起来</td></tr>
+        <tr><td>焊 HC-SR04 接线</td><td>前 3 根线焊歪了，剪掉重焊</td></tr>
+        <tr><td>现在</td><td>能在 2mm 间距的排针上焊得干净漂亮</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:20px;">实操图片（接线效果）</h3>
+    <div class="gallery">
+      <img src="images/hw1.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
+      <img src="images/hw2.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
+    </div>
+    <p class="label" style="margin-top:10px;">
+      面包板 + 杜邦线 + ESP32 + HC-SR04 + 舵机 —— 一开始全是面包板搭建，
+      后续如果稳定了可以考虑做 PCB。
+    </p>
+
+    <h3 style="margin-top:20px;">接线表</h3>
+    <table>
+      <thead>
+        <tr><th>ESP32 (LOLIN S2 Mini)</th><th>→</th><th>外设</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3.3V</td><td>→</td><td>HC-SR04 VCC + 舵机 VCC</td></tr>
+        <tr><td>GND</td><td>→</td><td>HC-SR04 GND + 舵机 GND</td></tr>
+        <tr><td>GPIO17</td><td>→</td><td>舵机 PWM 信号线</td></tr>
+        <tr><td>GPIO18</td><td>→</td><td>HC-SR04 TRIG（触发）</td></tr>
+        <tr><td>GPIO19</td><td>→</td><td>HC-SR04 ECHO（回波）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================
+     [06] 嵌入式计算 ★ 核心实践
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[06]</span>嵌入式计算 / EMBEDDED COMPUTING ★</h2>
+
+  <div class="card">
+    <h3>ESP32 超声波雷达云台 —— 核心项目</h3>
+    <p>
+      这是我这门课投入时间最多、学到东西最多的一个作品：
+      用 <strong>ESP32-S2 (LOLIN S2 Mini)</strong> 做主控，
+      舵机携带 HC-SR04 超声波传感器在 <span style="color:var(--accent)">0°~180°</span>
+      范围内来回扫描，测距数据通过串口发送到 Python 客户端，
+      实时绘制 <span style="color:var(--accent-2)">极坐标雷达图</span>。
+    </p>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="key">Scan Range</div>
+        <div class="val">0° ↔ 180°</div>
+      </div>
+      <div class="info-item">
+        <div class="key">Distance Range</div>
+        <div class="val">2 ~ 400 cm</div>
+      </div>
+      <div class="info-item">
+        <div class="key">Sample Rate</div>
+        <div class="val">~20 次/秒</div>
+      </div>
+      <div class="info-item">
+        <div class="key">Components</div>
+        <div class="val">ESP32 + HC-SR04 + Servo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 实物照片 -->
+  <div class="card">
+    <h3>📷 运行效果</h3>
+    <div class="gallery">
+      <img src="images/radar.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
+      <img src="images/serial.jpg" style="width:100%;height:180px;object-fit:cover;border:1px solid var(--border);">
+    </div>
+    <p class="label" style="margin-top:10px;">
+      左：Python 极坐标雷达界面（绿色点云 = 障碍物）；
+      右：ESP32 串口监视器实时输出距离数据
+    </p>
+  </div>
+
+  <!-- HC-SR04 原理 -->
+  <div class="card">
+    <h3>HC-SR04 测距原理</h3>
+    <div class="flow">
+<span style="color:var(--accent)">         10μs HIGH 触发
+  ──────────────────────────┐
+                            ▼
+       TRIG ──────────────────────────►
+                            ▲
+     ECHO ◄─────────────────┘
+                            │
+                  HIGH 电平持续时间 = 超声波往返时间
+
+  距离 = (343 m/s × time) / 2 = time(μs) × 0.0343 / 2 (cm)</span>
+    </div>
+<pre>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.begin(<span class="num">115200</span>);
+  <span class="fn">pinMode</span>(TRIG, OUTPUT);
+  <span class="fn">pinMode</span>(ECHO, INPUT);
+  radarServo.<span class="fn">attach</span>(SERVO_PIN);
+}
+
+<span class="kw">float</span> <span class="fn">measureDistance</span>() {
+  <span class="fn">digitalWrite</span>(TRIG, LOW);
+  <span class="fn">delayMicroseconds</span>(<span class="num">2</span>);
+  <span class="fn">digitalWrite</span>(TRIG, HIGH);
+  <span class="fn">delayMicroseconds</span>(<span class="num">10</span>);
+  <span class="fn">digitalWrite</span>(TRIG, LOW);
+  <span class="kw">long</span> t = <span class="fn">pulseIn</span>(ECHO, HIGH, <span class="num">30000</span>);
+  <span class="kw">return</span> t * <span class="num">0.0343</span> / <span class="num">2.0</span>;
+}
+</pre>
+  </div>
+
+  <!-- 固件主循环 -->
+  <div class="card">
+    <h3>固件主循环 —— 扫描状态机</h3>
+<pre>
+<span class="cm">// 舵机在 0° → 180° → 0° 之间来回扫</span>
+<span class="kw">int</span> angle = <span class="num">0</span>;
+<span class="kw">bool</span> right = <span class="kw">true</span>;
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  radarServo.<span class="fn">write</span>(angle);            <span class="cm">// 舵机转到当前角度</span>
+  <span class="fn">delay</span>(<span class="num">25</span>);                         <span class="cm">// 等舵机到位</span>
+
+  <span class="kw">float</span> d = <span class="fn">measureDistance</span>();
+  <span class="kw">if</span> (d > <span class="num">0</span>) {
+    Serial.<span class="fn">print</span>(angle); Serial.<span class="fn">print</span>(<span class="str">","</span>);
+    Serial.<span class="fn">println</span>(d, <span class="num">1</span>);       <span class="cm">// 输出 "角度,距离"</span>
+  }
+
+  <span class="cm">// 更新角度</span>
+  angle += right ? <span class="num">2</span> : -<span class="num">2</span>;
+  <span class="kw">if</span> (angle >= <span class="num">180</span>) right = <span class="kw">false</span>;
+  <span class="kw">if</span> (angle <= <span class="num">0</span>)   right = <span class="kw">true</span>;
+}
+</pre>
+  </div>
+
+  <!-- Python 可视化 -->
+  <div class="card">
+    <h3>Python 雷达可视化</h3>
+    <p>
+      ESP32 通过串口每 <code>25ms</code> 输出一行数据（<code>angle,dist\n</code>），
+      Python 端用 <code>pyserial</code> 实时读取，再用 <code>matplotlib</code>
+      极坐标投影绘制。
+    </p>
+<pre>
+<span class="kw">import</span> serial
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">update</span>(frame):
+    <span class="kw">while</span> ser.in_waiting:
+        line = ser.<span class="fn">readline</span>().decode().<span class="fn">strip</span>()
+        <span class="kw">if</span> <span class="str">','</span> <span class="kw">in</span> line:
+            a, d = line.<span class="fn">split</span>(<span class="str">','</span>)
+            points.<span class="fn">append</span>((<span class="fn">float</span>(a), <span class="fn">float</span>(d)))
+    rad = np.<span class="fn">deg2rad</span>([p[<span class="num">0</span>] <span class="kw">for</span> p <span class="kw">in</span> points])
+    r   = [p[<span class="num">1</span>] <span class="kw">for</span> p <span class="kw">in</span> points]
+    scatter.<span class="fn">set_offsets</span>(np.<span class="fn">column_stack</span>([rad, r]))
+
+fig = plt.<span class="fn">figure</span>(facecolor=<span class="str">'#0a0a1a'</span>)
+ax  = fig.<span class="fn">add_subplot</span>(<span class="num">111</span>, projection=<span class="str">'polar'</span>)
+ax.<span class="fn">set_theta_zero_location</span>(<span class="str">'N'</span>)
+ax.<span class="fn">set_theta_direction</span>(-<span class="num">1</span>)
+</pre>
+  </div>
+
+  <!-- 调试记录 -->
+  <div class="card">
+    <h3>🐛 踩过的坑</h3>
+
+    <p>▶ <strong>舵机抖动 / 噪音大</strong></p>
+    <p class="label">
+      STEP_DELAY_MS 太小，舵机还没到位就被要求转向下一角度。
+      增大延时到 30ms 以上解决。
+    </p>
+
+    <p style="margin-top:15px;">▶ <strong>距离读数跳变</strong></p>
+    <p class="label">
+      舵机启动电流大，供电瞬间降压导致 HC-SR04 不稳定。
+      确认 ESP32 板载 3.3V LDO 能提供足够电流后解决。
+    </p>
+
+    <p style="margin-top:15px; color:var(--accent-2);">▶ <strong>外壳与云台尺寸不匹配（自己踩的）</strong></p>
+    <p class="label">
+      前两款 3D 打印的支架孔位都对不上，浪费了时间和耗材。
+      后来养成习惯：打印前先用游标卡尺量实物再建模。
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     [07] 中期创客项目
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[07]</span>中期创客项目 / MID-TERM PROJECT</h2>
+
+  <div class="card">
+    <h3>项目回顾</h3>
+    <p>
+      中期阶段我选的主题是 <strong>超声波测距模块的应用探索</strong>。
+      那时候还没做完整的雷达云台，只是把 HC-SR04 连到 ESP32 上，
+      用串口监视器看距离读数是不是稳定。
+    </p>
+    <p>
+      中期展示时演示了：
+    </p>
+    <ul style="padding-left:25px;color:var(--text);">
+      <li>① 静态测距精度测试（对着白纸、塑料、金属分别测）</li>
+      <li>② 不同角度对反射的影响（超声波是锥形波束）</li>
+      <li>③ 然后就有了"让传感器转起来扫一圈"的想法 → 这就是雷达云台的来源</li>
+    </ul>
+    <p class="label" style="margin-top:10px;">
+      → 中期报告里记录了一个重要发现：金属表面反射最强、吸收最弱的物体（例如泡沫）读不到距离。
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     [08] PCB 设计
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[08]</span>PCB 设计 / PCB DESIGN</h2>
+
+  <div class="card">
+    <h3>什么时候需要 PCB</h3>
+    <p>
+      一开始全用面包板 + 杜邦线。面包板方便但有问题：
+      线一多就乱、插拔容易松、长期固定的项目不够稳定。
+      PCB（印制电路板）就是把这些"临时接线"变成"永久连线"。
+    </p>
+
+    <h3 style="margin-top:20px;">我学到的 PCB 基础</h3>
+    <table>
+      <thead><tr><th>概念</th><th>说明</th><th>我的雷达用到了吗</th></tr></thead>
+      <tbody>
+        <tr><td>原理图（Schematic）</td><td>用符号画出电路逻辑</td><td>面包板上的接线表就是原理图的"文字版"</td></tr>
+        <tr><td>PCB Layout</td><td>把元件摆到板子上，连线走铜箔</td><td>雷达项目还没做 PCB，用的面包板</td></tr>
+        <tr><td>Gerber 文件</td><td>给工厂的生产文件</td><td>未涉及</td></tr>
+        <tr><td>跳线 / 0Ω 电阻</td><td>走不通时的"过桥"方案</td><td>面包板上常用</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:20px;">未来可以做的改进</h3>
+    <p class="label">
+      如果把雷达云台做成真正的产品，可以设计一个小型 PCB：
+      直接把 ESP32-S2 芯片、HC-SR04 接口、舵机接口都焊在板子上，
+      去掉面包板和大部分杜邦线。那将是下一个阶段的目标。
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     [09] 设计思维
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[09]</span>设计思维 / DESIGN THINKING</h2>
+
+  <div class="card">
+    <h3>从"想做"到"做成"的 5 步</h3>
+
+<pre>
+<span class="cm"># 1. 共情 —— 我想解决什么问题</span>
+  → 想让 ESP32 看到周围的物体（不像人有眼睛）
+
+<span class="cm"># 2. 定义 —— 把模糊想法变清晰</span>
+  → 用舵机 + 超声波传感器，做一个能扫描 180° 的迷你雷达
+
+<span class="cm"># 3. 创意 —— 头脑风暴方案</span>
+  → 方案 A: 工业雷达模块（贵、难买）
+  → 方案 B: ESP32 + HC-SR04（便宜、教程多、可行）✓
+
+<span class="cm"># 4. 原型 —— 做最小可验证版本</span>
+  → 第 1 版：ESP32 + HC-SR04 + 舵机，串口打印角度和距离 ✓
+
+<span class="cm"># 5. 测试 —— 发现问题再迭代</span>
+  → 加 Python 可视化界面 ✓
+  → 解决支架尺寸不匹配 ✓
+  → 继续优化扫描速度和角度精度（待做）
+</pre>
+
+    <p style="margin-top:15px; color:var(--accent-2);">
+      💡 最大的体会：<strong>不要等"完美"了才动手。</strong>
+      先跑起来，有问题再改。第一次焊的板子肯定有瑕疵，
+      第一次写的代码肯定能跑起来但不优雅——这些都是正常的。
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     [10] 参考链接 + Footer
+================================================================ -->
+<section>
+  <h2 class="section-title"><span class="hash">[10]</span>参考链接 / REFERENCES</h2>
+  <ul class="link-list">
+    <li><a href="https://gitee.com/huyibo6/" target="_blank">→ xiong-lingao/diy @ Gitee</a>
+      <span class="desc">· 我的代码仓库（日常 Git 更新）</span></li>
+    <li><a href="https://fab.cba.mit.edu/classes/863.25/people/AnitaLin/">→ AnitaLin @ MIT Fab Academy 2025</a>
+      <span class="desc">· 本页面风格参考 · 创客教育标杆</span></li>
+    <li><a href="https://docs.arduino.cc/hardware/espressiv/esp32/boards/LOLIN_S2_MINI">→ ESP32-S2 Mini 文档</a>
+      <span class="desc">· 开发板规格和引脚</span></li>
+    <li><a href="https://electropeak.com/learn/interfacing-hc-sr04-ultrasonic-sensor-with-esp32/">→ HC-SR04 + ESP32 接线教程</a>
+      <span class="desc">· 原理和代码参考</span></li>
+  </ul>
+</section>
+
+<!-- ==================== Footer ==================== -->
+<footer>
+
+  BUILT WITH ESP32 · HC-SR04 · MATPLOTLIB · GIT · MONOSPACE
+</pre>
+  <p>→ 胡义博 · DIY半导体 · 2026 · 西南交通大学 · 集成电路2班</p>
+  <p class="label" style="margin-top:5px;">ainilaoji0310@163.com · https://gitee.com/xiong-lingao/diy.git</p>
+</footer>
+
+</div>
+</body>
+</html>
