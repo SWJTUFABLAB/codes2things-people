@@ -205,7 +205,15 @@ def sync_one(student: dict, pull: bool) -> dict:
 
     result['dir'] = f'{group}/{dir_name}'
     if idx is not None:
-        rel = idx.relative_to(repo).as_posix()
+        rel_path = idx.relative_to(repo)
+        if idx.suffix == '':
+            # 无扩展名的 HTML 在 Pages 上以 application/octet-stream 提供，
+            # 浏览器会下载而不是渲染，补一份 index.html 作为可访问入口
+            alias = dest / rel_path.parent / HTML_NAME
+            if not alias.exists():
+                shutil.copy2(idx, alias)
+            rel_path = rel_path.parent / HTML_NAME
+        rel = rel_path.as_posix()
         result['link'] = f'{group}/{dir_name}/{rel}'
         if rel != HTML_NAME:
             result['msg'] = f'入口在子目录 {rel}'

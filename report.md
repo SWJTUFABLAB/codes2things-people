@@ -133,7 +133,7 @@
 - 崔雅婕 2026112734（半导体）-> JD2026/cuiyajie2026112734/JD2026/崔雅婕2026112734/index.html — 入口在子目录 JD2026/崔雅婕2026112734/index.html
 - 翟常盟 2026112735（半导体）-> JD2026/zhaichangmeng2026112735/index.html
 - 赵一鸣 2026112736（半导体）-> JD2026/zhaoyiming2026112736/index.html
-- 陈梓俊 2026112738（半导体）-> JD2026/chenzijun2026112738/index/html — 入口在子目录 index/html
+- 陈梓俊 2026112738（半导体）-> JD2026/chenzijun2026112738/index/index.html — 入口在子目录 index/index.html
 - 佘睿峰 2026112739（半导体）-> JD2026/sheruifeng2026112739/index.html
 - 万俣辰 2026112740（半导体）-> JD2026/wanyuchen2026112740/index.html
 - 陈思甫 2026112741（半导体）-> JD2026/chensifu2026112741/diy半导体设备课程记录/index.html — 入口在子目录 diy半导体设备课程记录/index.html
