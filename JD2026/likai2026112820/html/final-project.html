@@ -1,0 +1,473 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · 期末项目：MSL 暴露计时保管箱 ｜ Likai · HTMLLog</title>
+<meta name="description" content="期末创新项目：用 ESP32-S3、OLED、限位开关和继电器做的 MSL 暴露计时保管箱，记录创意、系统组成、遇到的问题、解决过程与验收合影。">
+<meta name="author" content="Likai">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="11 · 期末项目：MSL 暴露计时保管箱 ｜ Likai · HTMLLog">
+<meta property="og:description" content="期末创新项目：用 ESP32-S3、OLED、限位开关和继电器做的 MSL 暴露计时保管箱，记录创意、系统组成、遇到的问题、解决过程与验收合影。">
+<meta property="og:locale" content="zh_CN">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+/* 在首屏绘制前定好主题，避免闪白 */
+(function () {
+  try {
+    var t = localStorage.getItem('htmllog-theme');
+    if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><div class="progress__bar"></div></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">L</span>
+      <span class="brand__name">Likai <span>· HTMLLog</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html" >首页</a>
+      <a href="index.html#weeks">学习过程</a>
+      <a href="midterm.html" >中期项目</a>
+      <a href="final-project.html" aria-current="page">期末项目</a>
+      <a href="bom.html">物料</a>
+      <a href="issues.html">问题</a>
+      <a class="ext" href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">Gitee</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="切换主题">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+﻿<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span>WEEK 11</span></nav>
+    <h1><span class="num">11</span>期末项目：MSL 暴露计时保管箱</h1>
+    <div class="article-meta">
+      <span class="tag tag--copper">final</span>
+      <span>2026 秋 · 第 11 周</span>
+      <span>小组</span>
+      <span>约 12 分钟</span>
+    </div>
+    <p class="article-summary">
+      一个会提醒你“这盘料还能在空气里放多久”的盒子：开盖开始计时，到 80% 黄灯预警，到 100% 红灯报警。
+      存放芯片的是一只聚乙烯小盒子（模拟芯片组装车间），再用真空泵抽出空气、创造真空环境保护芯片。
+    </p>
+  </div>
+</header>
+
+<div class="wrap article-layout">
+  <article class="prose">
+    <h2><span class="h2-no">01</span>它解决什么问题</h2>
+    <p>
+      拆封后的 IC 和湿敏元件有一个“车间寿命”（floor life）：MSL 等级越高，允许暴露在车间空气里的时间越短。
+      MSL 3 是 168 小时，MSL 5a 只有 24 小时（≤30 ℃ / 60% RH）。超过时间还没用完，就必须按 J-STD-033 烘烤后再上回流焊，
+      否则封装里的水汽在高温下膨胀，会把芯片“撑裂”——做硬件的人叫它“爆米花效应”。
+    </p>
+    <p>
+      问题是：<strong>拆封之后，没有人记得它是什么时候拆的。</strong>
+      防静电袋一剪开，标签还在袋子上，芯片已经进了料盒；过两周想用，只能靠回忆。
+      实验室也没有一台真正能记录这个时间的防潮柜。于是我们做了这个盒子：把拆封的器件放进聚乙烯小盒子
+      （模拟芯片组装车间），<strong>第一次开盖就开始计时</strong>，屏幕告诉你还剩多少时间，快到了会响；
+      同时用一台微型真空泵把盒子里的空气抽走，创造真空环境来保护芯片。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>MSL</th><th>车间寿命（≤30 ℃ / 60% RH）</th><th>本项目的处理</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1</td><td>无限制</td><td>不计时</td></tr>
+          <tr><td class="mono">2</td><td>1 年（8760 h）</td><td>计时</td></tr>
+          <tr><td class="mono">2a</td><td>4 周（672 h）</td><td>计时</td></tr>
+          <tr><td class="mono">3</td><td>168 h</td><td>计时</td></tr>
+          <tr><td class="mono">4</td><td>72 h</td><td>计时</td></tr>
+          <tr><td class="mono">5</td><td>48 h</td><td>计时</td></tr>
+          <tr><td class="mono">5a</td><td>24 h</td><td>计时</td></tr>
+          <tr><td class="mono">6</td><td>必须烘烤后再使用</td><td>提示，不计时</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <span class="callout__label">边界</span>
+      <p>它用聚乙烯小盒子模拟芯片组装车间来装载芯片，用微型真空泵抽真空创造保护环境；但它没有湿度传感器和干燥剂，不能替代认证的防潮柜。它能做的三件事很明确：<strong>提醒时间、减少落灰、抽走空气</strong>。</p>
+    </div>
+
+    <h2><span class="h2-no">02</span>创意：从“防潮柜”到“计时盒”，最后加回真空泵</h2>
+    <p>
+      最开始，我们想做的是一台真正的真空防潮柜：微型真空泵、三通阀、气压传感器、带 O 圈的密封腔体。
+      清单越列越长，问题也越来越多——没有真空源，密封面不达标，泵的电流、阀的驱动、气压读数，每一项都要从头验证。
+      那两天说实话挺挫败的：<strong>想做的事明明就在眼前，却怎么也拼不起来。</strong>
+    </p>
+    <p>
+      后来停下来问了自己一个问题：拆封后的芯片，最实际的风险到底是什么？是<strong>没人记得它暴露了多久</strong>。
+      于是我们先砍掉泵、阀、气压计，只保留“计时 + 报警 + 防尘”。做减法的那天晚上反而轻松了：
+      先做出一个自己能跑通的核心，再一点点把想要的功能加回来。
+    </p>
+    <p>
+      计时版跑通之后，我们把真空泵又加了回来：用一只<strong>聚乙烯小盒子</strong>模拟芯片组装车间来装载芯片，
+      再用<strong>微型真空泵</strong>把空气抽走，创造真空环境来保护芯片。这次不再追求一步到位，
+      而是把真空当成一个独立模块——先单独试泵和密封，再接到存放盒上。
+      最后它成了一个“计时 + 报警 + 真空保护”的完整装置。
+    </p>
+
+    <h2><span class="h2-no">03</span>团队与分工</h2>
+    <p>
+      期末是五个人一组：付城瑞（组长）负责建模、接线、写代码和封装；我负责接线、焊接和写代码；
+      林昊旻负责接线、焊接和 3D 打印；郑少卿和武子博负责记录、整理资料。
+      这次配合比中期顺很多——因为接口在一开始就说好了：谁定引脚、谁管电源、改代码之前先说一声。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>角色</th><th>负责</th><th>交付</th></tr></thead>
+        <tbody>
+          <tr><td>组长 / 建模与封装（付城瑞）</td><td>建模、接线、编写代码、封装</td><td>结构件与封装、代码</td></tr>
+          <tr><td>代码 / 接线 / 焊接（我，李楷）</td><td>接线、焊接、编写代码；MSL 状态机、NVS、摇杆、报警；5V 供电、继电器、蜂鸣器、限位开关、真空泵与共地；上电检查与故障排查</td><td>可烧录固件、逐线接线表、硬件排查记录、本页文档</td></tr>
+          <tr><td>接线 / 焊接 / 3D 打印（林昊旻）</td><td>接线、焊接、3D 打印</td><td>打印件、接线与焊接</td></tr>
+          <tr><td>记录（郑少卿、武子博）</td><td>现场记录、整理资料</td><td>设计卡与过程记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="h2-no">04</span>系统组成</h2>
+    <div class="flow">
+      <div class="flow-box">盖子开关 S1<small>关盖导通</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box is-key">ESP32-S3<small>计时 / 判断 / 保存</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">OLED<small>MSL / 已暴露 / 剩余</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">蜂鸣器<small>经 HW-803 继电器</small></div>
+      <span class="flow-label">信号：开盖 → 计时 → 预警 / 报警</span>
+    </div>
+    <div class="flow">
+      <div class="flow-box">摇杆 X / Y / SW<small>ADC + 长按</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box is-key">ESP32-S3<small>选 MSL / 演示模式 / 复位</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">WS2812<small>状态灯</small></div>
+      <span class="flow-label">交互：推一下是选择，按住 2 秒是复位</span>
+    </div>
+    <div class="flow">
+      <div class="flow-box">微型真空泵<small>抽走空气</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box is-key">聚乙烯小盒子<small>模拟芯片组装车间 / 装载芯片</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">真空环境<small>保护芯片</small></div>
+      <span class="flow-label">真空：泵 → 存放盒 → 真空环境</span>
+    </div>
+    <p>
+      整机分成两块：<strong>存放盒</strong>（聚乙烯小盒子，模拟芯片组装车间，装载芯片，带限位开关）和<strong>控制盒</strong>（装 ESP32-S3、OLED、摇杆、继电器、蜂鸣器）。
+      控制盒放在存放盒外，电子件不进入存放空间；5V 适配器给继电器、蜂鸣器、灯板和真空泵供电，ESP32 用 USB 供电，两边必须共地。
+    </p>
+    <p>器件清单与用途整理在附录的 <a href="bom.html">物料清单</a> 里。</p>
+    <figure>
+      <img src="assets/img/final-bench.jpg" width="1100" height="619" alt="桌面上的调试现场：面包板、摇杆、继电器模块和一台笔记本电脑" loading="lazy">
+      <figcaption><b>图 1</b> 调试现场：面包板上是 ESP32-S3、摇杆和继电器模块，电脑上开着接线表和代码</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">05</span>工作过程</h2>
+    <ol class="steps">
+      <li><b>把需求收敛成清单</b><span>开盖计时、80% 预警、100% 报警、断电保存、演示模式；最后再加上“抽真空保护芯片”。</span></li>
+      <li><b>选型与接线</b><span>ESP32-S3、0.96″ OLED、摇杆、机械限位开关、HW-803 + 5V 有源蜂鸣器、WS2812。先断电，公共地 → 5V → 信号 → 负载。</span></li>
+      <li><b>加真空泵</b><span>先单独试泵，再接气管和存放盒；检查接头、密封条和盖边，确认能抽上真空，最后把泵的供电并进 5V 母线。</span></li>
+      <li><b>写固件</b><span>MSL 表、计时状态机、摇杆 ADC 与长按、NVS 每 30 秒保存一次、OLED 刷新与报警闪烁。</span></li>
+      <li><b>打印结构件</b><span>控制盒 + 前面板、限位开关支架 + 拨片、存放盒内部托盘、ESP32 / 继电器安装座。0.2 mm 层高、4 圈壁、20–30% 填充。</span></li>
+      <li><b>联调</b><span>先单独测 OLED、摇杆、继电器，再把盖子开关接上，最后合起来跑演示模式。</span></li>
+      <li><b>联调与演示</b><span>12 月 19 日是项目第一天，在教室里调试、演示；第二天继续收尾；成果演示视频见第 10 节，照片之后补上。</span></li>
+    </ol>
+
+    <div class="codeblock">
+      <div class="codeblock__bar"><span class="lang">c++ · MSL 表与报警判断</span></div>
+<pre><code>struct MslLevel { const char *name; uint32_t hours; bool unlimited; bool bake; };
+
+const MslLevel MSL_LEVELS[] = {
+  {"1",  0,    true,  false},
+  {"2",  8760, false, false},
+  {"2a", 672,  false, false},
+  {"3",  168,  false, false},
+  {"4",  72,   false, false},
+  {"5",  48,   false, false},
+  {"5a", 24,   false, false},
+  {"6",  0,    false, true},
+};
+
+<span class="c">// 80% 预警，100% 到期</span>
+alarmExpired = timerRunning &amp;&amp; lim &gt; 0 &amp;&amp; virtualMs &gt;= lim;
+alarmWarning = timerRunning &amp;&amp; lim &gt; 0 &amp;&amp; !alarmExpired &amp;&amp;
+               virtualMs &gt;= (lim * 4ULL / 5ULL);</code></pre>
+    </div>
+    <p>
+      交互用了一个摇杆替代原本的两个按键：X 轴短推切 MSL，Y 轴短推切演示模式，任意方向（或 SW）长按 2 秒复位。
+      演示模式把 1 实际秒当成 1 虚拟小时，演示时不用真的等 24 小时。
+    </p>
+
+    <figure>
+      <img src="assets/img/final-wiring.jpg" width="1100" height="1467" alt="在面包板上逐根接线的过程" loading="lazy">
+      <figcaption><b>图 2</b> 一根根把线插上面包板——这一步最慢，也最容易接错</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/final-solder.jpg" width="1100" height="1467" alt="用烙铁和工具处理接头" loading="lazy">
+      <figcaption><b>图 3</b> 有些接头还是要靠烙铁和热缩管，面包板不是万能</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">06</span>遇到的问题</h2>
+    <p>
+      这个项目表面上是“一个计时器 + 一个盒子”，真正花时间的全是那些看起来很小的问题。
+      下面六个，是代码、接线和真空泵上把我卡得最久的地方——现在回头看，每一个都值得写进日志。
+    </p>
+
+    <h3>① 方案改了三次：防潮柜 → 计时盒 → 又把真空泵加回来</h3>
+    <p>
+      最初想做的是一台带泵、带阀、带气压传感器的真空防潮柜。列清单的时候很兴奋，
+      真正开始查资料才发现：没有真空源，密封腔体买不到现成的，泵的电流和阀的驱动又是两套东西。
+      那两天很沮丧，甚至想过“要不就这样交了吧”。
+    </p>
+    <p>
+      第一次转向，是先把问题缩到最小：<strong>先解决“没人记得暴露了多久”</strong>，砍掉泵、阀、气压计，
+      只做计时、报警、防尘。计时版跑通之后，我们又回头把真空泵加了回来——用聚乙烯小盒子模拟芯片组装车间装芯片，
+      用微型真空泵创造真空环境。那一刻的感觉和第一次不一样：不是“我放弃了”，而是<strong>“我分两步把它做完了”。</strong>
+    </p>
+
+    <h3>② 摇杆“自己会动”</h3>
+    <p>
+      摇杆接上之后，不碰它也会自己切 MSL，推到底反而没反应。我一度以为是程序写错了，
+      把状态机翻来覆去看了好几遍。后来把串口的原始值打印出来，才看到问题出在输入这一层：
+      摇杆是模拟量，不是按键，X/Y 要接 ADC 引脚（GPIO1 / GPIO2）；中心的读数不在我以为的位置，
+      阈值又定得太窄，手一松就在临界值附近跳。
+    </p>
+    <p>
+      把 VCC 确认接到 3.3V（<strong>绝不能接 5V 母线</strong>）、GND 共好、阈值按实际中心重新标定之后，
+      屏幕上的选择终于不再乱跳。那一刻我长舒了一口气——原来问题一直在最不起眼的地方。
+    </p>
+
+    <h3>③ 继电器吸合了，蜂鸣器却不响</h3>
+    <p>
+      报警测试的时候，HW-803“嗒”一声，蜂鸣器没有声音；有时候又反过来，一上电就一直响。
+      我拿着万用表一段一段量：继电器线圈有没有电、触点有没有闭合、蜂鸣器两端有没有 5V。
+      最后发现是<strong>跳线位置和触发极性</strong>的问题：模块跳线在 L/H 之间接错，和代码里的低电平触发对不上；
+      蜂鸣器也必须是有源的 5V 型号，正负极不能反。
+    </p>
+    <p>
+      改完跳线、把 COM/NO 接对、确认共地，蜂鸣器终于按“80% 短响、100% 连响”的节奏叫了起来。
+      听到那一声，我差点笑出声——卡了一下午的答案，就印在模块的丝印上。
+    </p>
+
+    <h3>④ 盖子明明关着，程序却说“开盖”</h3>
+    <p>
+      限位开关 S1 用的是机械开关，COM 接 GND、NO 接 GPIO6，关盖时应该导通。但上电之后状态一直是反的，
+      计时永远不启动。拿着万用表通断档量了半天，才发现接的是 NC 那一组。
+      换到关盖导通的触点之后，开盖 → 开始计时、关盖 → 继续计时，逻辑终于对了。
+      <strong>传感器写进程序之前，先用万用表把两个状态各确认一遍</strong>——这是那之后我给自己定的规矩。
+    </p>
+
+    <h3>⑤ 断电之后，时间不能丢</h3>
+    <p>
+      最初的版本时间只存在内存里，拔掉 USB 再插上就归零。可它是要在实验室长期待着的，
+      不能因为一次断电就让计时白费。最后的做法是：用 ESP32 的 NVS（Preferences）每 30 秒保存一次，
+      上电自动读回；断电的那段时间不计时，因为没有 RTC，时钟停了。
+    </p>
+    <p>
+      这个限制我们老老实实写进了 README。接受它、写清楚它，比假装它是一台认证防潮柜要安心得多。
+    </p>
+
+    <h3>⑥ 真空泵在转，盒子里的空气却抽不干净</h3>
+    <p>
+      泵接上之后声音很大、也在转，但盒子里的空气并没有明显被抽走。我们没有气压计，只能靠“手感 + 密封面检查”来排：
+      先看气管有没有折、接头有没有插紧，再看盒子盖边和密封条有没有压到位，最后一段段试——把泵单独接一小段管，
+      确认它本身能抽，再把盒子接上去。
+    </p>
+    <p>
+      找到漏气的地方之后，用密封条把盖边压紧，抽真空才算真的开始工作。
+      看到盒盖被吸住、泵的声音慢慢变沉，那一刻才觉得“这次是真的”。
+      这件事让我记住：<strong>真空不是“有泵就行”，密封和接头才是关键。</strong>
+    </p>
+
+    <figure>
+      <img src="assets/img/final-class-1.jpg" width="1100" height="1467" alt="在教室里对着电脑查引脚和阈值" loading="lazy">
+      <figcaption><b>图 4</b> 在教室里对着电脑查引脚、对阈值——大部分坑都是这样一个个排掉的</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">07</span>解决的那一刻</h2>
+    <p>
+      真正知道“成了”，是在演示模式下。
+    </p>
+    <p>
+      把 MSL 调到 5a（24 小时），摇杆 Y 轴切到 <code>DEMO 1h=1s</code>，合上聚乙烯小盒子的盖子、接上真空泵，
+      再打开盖子——屏幕上的时间开始加速。大约 19.2 秒，黄灯亮起、蜂鸣器短响；24 秒，红灯闪起来、蜂鸣器连响。
+      我们几个人围着桌子，谁都没说话，就看着那串数字跑完。
+    </p>
+    <p>
+      那一刻，之前所有的“不响、乱跳、接反了、又接反了”都不重要了。它真的在按我们设计的逻辑工作：
+      开盖开始计时，80% 提醒，100% 报警，断电再上电还在。
+      我的第一反应不是“终于做完了”，而是——<strong>“它真的在用。”</strong>
+      那一瞬间的开心，比交上一个作业要真实得多。
+    </p>
+    <figure>
+      <img src="assets/img/final-harness.jpg" width="1100" height="1466" alt="手拿着一束接好的杜邦线" loading="lazy">
+      <figcaption><b>图 5</b> 调试时，把接好的线束拿在手里——每根线都对应着接线表上的一个编号</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">08</span>一起做项目的日子</h2>
+    <p>
+      这个项目只做了<strong>两天</strong>。教室里的时间几乎都花在接线和写代码上：一个模块一个模块地接、一段一段地试，
+      卡住了就围着电脑一起看。下面的照片记录的是过程，不是最后完成的成品。
+    </p>
+    <figure>
+      <img src="assets/img/final-class-2.jpg" width="1100" height="1467" alt="制作期间在座位上核对线束和接线" loading="lazy">
+      <figcaption><b>图 6</b> 制作期间：在座位上核对线束和接线</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/final-class-3.jpg" width="1100" height="1467" alt="制作期间同学们一起讨论装置" loading="lazy">
+      <figcaption><b>图 7</b> 制作期间：一起讨论装置和接线</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/final-group.jpg" width="1100" height="825" alt="做项目期间的一张集体照" loading="lazy">
+      <figcaption><b>图 8</b> 做项目第一天的集体照（2026-12-19），不是最终完成后的验收照</figcaption>
+    </figure>
+    <p>
+      这张是<strong>第一天收工前</strong>的集体照，不是“成品完成”的留影。项目只有两天，第二天还要继续收尾；
+      最后做出来的样子，先看第 10 节的成果演示视频；成品照片之后再补到这里。
+      照片里大家笑得很轻松，但只有我们自己知道，第一天背后是多少次拆线、重接和重新烧录。
+    </p>
+    <p>
+      第二天（12 月 20 日）一早，我们又拎着包出发去教室，继续把剩下的部分做完。这张是那天早上走在路上的照片，
+      手里提着的是当天要用的东西。
+    </p>
+    <figure>
+      <img src="assets/img/final-day2-depart.jpg" width="1080" height="810" alt="做项目第二天早上，手里拎着包走在去教室的路上" loading="lazy">
+      <figcaption><b>图 9</b> 做项目第二天早上，出发去教室（2026-12-20）</figcaption>
+    </figure>
+    <p>
+      第二天的桌面：面包板上的电路、主控、电源，一堆杜邦线，还有电脑上开着的接线表。
+    </p>
+    <figure>
+      <img src="assets/img/final-day2-breadboard.jpg" width="1100" height="619" alt="第二天的桌面：面包板、主控、电源和杜邦线" loading="lazy">
+      <figcaption><b>图 10</b> 第二天的桌面：面包板上的电路和接了一半的线</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/final-day2-hands.jpg" width="960" height="1280" alt="双手在面包板上接线、整理线束" loading="lazy">
+      <figcaption><b>图 11</b> 继续接线：每一根线都要对回接线表</figcaption>
+    </figure>
+    <p>
+      中午学校还发了午饭——而且<strong>是免费的</strong>。
+    </p>
+    <figure>
+      <img src="assets/img/final-day2-lunch.jpg" width="1080" height="810" alt="学校免费发的三明治" loading="lazy">
+      <figcaption><b>图 12</b> 学校免费发的三明治——做项目第二天的午饭</figcaption>
+    </figure>
+    <div class="callout">
+      <span class="callout__label">免费午饭</span>
+      <p>必须单独记一笔：这顿三明治是<strong>学校免费发的</strong>。做项目两天，这是最实在的福利。</p>
+    </div>
+
+    <h2><span class="h2-no">09</span>Hackathon 项目设计卡</h2>
+    <p>
+      这是 Hackathon 第一天填的项目设计卡：小组名、项目名、用户、场景、问题、HMW、核心方案、
+      输入输出、MVP、器件与结构材料、3D 打印与焊接、最大技术风险、备用方案、两天目标和五人分工，
+      都写在了这张纸上。回头看，它像是项目的“第一版说明书”。
+    </p>
+    <figure>
+      <img src="assets/img/final-design-card.jpg" width="1280" height="1707" alt="Hackathon 项目设计卡：半导体封装件 MSL 暴露计时防尘保管箱" loading="lazy">
+      <figcaption><b>图 13</b> Hackathon 项目设计卡（第一天）：最初的方案，后来存放盒改成了聚乙烯小盒子并加入真空泵</figcaption>
+    </figure>
+    <p>
+      卡上写的两天目标后来基本都做了：第一天把硬件核心和计时闭环跑通；第二天做边界与可靠性测试——
+      开盖超时、长按复位、断电恢复、到期与消音、误触发测试。最大技术风险里写的“门开关抖动或断线导致误触发/漏计”，
+      在调限位开关的时候也真的遇到了。
+    </p>
+
+    <h2><span class="h2-no">10</span>成果演示</h2>
+    <p>
+      这是项目完成后的成果展示视频。画面里是面包板上的整套电路、OLED 和摇杆：
+      OLED 上显示当前 MSL 等级与剩余时间，摇杆用来切换 MSL / 演示模式。
+    </p>
+    <figure class="video-figure">
+      <video controls preload="metadata" playsinline poster="assets/video/msl-demo-poster.jpg" width="720" height="1280">
+        <source src="assets/video/msl-demo.mp4" type="video/mp4">
+        你的浏览器不支持视频播放，请直接下载 <a href="assets/video/msl-demo.mp4">msl-demo.mp4</a>。
+      </video>
+      <figcaption><b>视频 1</b> 期末项目成果演示（约 41 秒）</figcaption>
+    </figure>
+
+    <h2><span class="h2-no">11</span>反思</h2>
+    <p>
+      回头看，这个项目教我的不是某个库或某个传感器，而是三件事：
+    </p>
+    <ol class="steps">
+      <li><b>先做出能跑的核心，再加想要的功能</b><span>一步到位做不出来，不代表这件事做不成。先做计时器，最后把真空泵加回来——分步做，反而真的做完了。</span></li>
+      <li><b>把“状态”想清楚</b><span>盖子的开/关、计时的启/停、断电后的继续——状态一乱，后面全乱。</span></li>
+      <li><b>接线表和文档也是产品的一部分</b><span>没有那张逐线表，换一个人接、换一天再接，都会接错。</span></li>
+    </ol>
+    <p>
+      从代码到实物，最后一步不是把线接上，而是把“它能稳定工作”写下来、讲清楚。
+      这个项目做完，我对“做出来”这三个字的理解变了：
+      <strong>不是能演示一次，而是别人照着做也能成功。</strong>
+    </p>
+
+    <h2><span class="h2-no">12</span>独立完成与感受</h2>
+    <p>
+      这个项目的代码、接线和硬件排查是我独立完成的：从 MSL 表、计时状态机，到摇杆的 ADC 阈值和长按逻辑，
+      再到 5V 供电、继电器、蜂鸣器、限位开关、真空泵和共地，每一行代码、每一根线都要自己解释得通。
+      中间卡住的时候没有人能替我看代码或量电压，只能把串口打印打开、把万用表拿出来、把同一个问题拆得更小。
+    </p>
+    <p>
+      独立做完之后，最大的感受不是“我会写了”，而是<strong>“我知道自己为什么这样写”</strong>。
+      也第一次体会到，一个装置能用，靠的不只是代码：电源、接线、存放盒、限位开关、打印件，每一环都要有人负责，
+      而每个人都要把自己的接口说清楚。
+    </p>
+    <p>
+      如果要用一句话总结这个期末项目，我会说：
+      <strong>我们做出来的不是一个看起来更高级的盒子，而是一个更诚实、真的能用的东西。</strong>
+    </p>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="design-thinking.html"><span class="pager__dir">← 上一周</span><span class="pager__title">10 · 设计思维</span></a>
+      <a class="next" href="index.html"><span class="pager__dir">返回 →</span><span class="pager__title">首页</span></a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="本页目录"><p class="toc__title">目录</p></aside>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <strong>Likai · 从代码到实物 · HTMLLog</strong>
+        课程学习日志。每周一页，记录目标、过程、踩过的坑和最后的成品。
+        全站为手写 HTML / CSS / JavaScript，通过 Git 管理，托管在 Gitee。
+      </div>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="final-project.html">期末项目</a>
+        <a href="bom.html">物料清单</a>
+        <a href="issues.html">问题日志</a>
+        <a href="https://gitee.com/likaiqqqqqq" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+        <a href="https://swjtufablab.github.io/codes2things-people/" target="_blank" rel="noopener">课程主页 ↗</a>
+        <a href="https://fab.cba.mit.edu/classes/863.24/people.html" target="_blank" rel="noopener">参考站点 ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Likai · 西南交通大学</span>
+      <span>最后更新 2026-12-19</span>
+      <span>Built with HTML · Git</span>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

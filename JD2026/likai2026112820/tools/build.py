@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 把 tools/base.html + tools/pages/*.html 组装成 html/ 下的静态站点。
@@ -24,7 +24,7 @@ OUT = ROOT / "html"
 
 PAGES = [
     ("index", "index.html", "Likai · HTMLLog ｜ 从代码到实物 学习日志",
-     "从代码到实物课程的个人学习日志：每周一页，记录 3D 设计、3D 打印、电子焊接、嵌入式计算、PCB 与中期项目的制作过程。",
+     "从代码到实物课程的个人学习日志：每周一页，记录 3D 设计、3D 打印、电子焊接、嵌入式计算、PCB、中期与期末项目的制作过程。",
      "HOME"),
     ("about", "about.html", "0 · 关于我 ｜ Likai · HTMLLog",
      "个人简介：我是谁、我参与的团队，以及为什么选这门课。", ""),
@@ -48,8 +48,10 @@ PAGES = [
      "矢量图、DXF 导出、切割参数与 45×45 mm 徽章的拼装记录。", ""),
     ("design-thinking", "design-thinking.html", "10 · 设计思维 ｜ Likai · HTMLLog",
      "双钻模型：同理心、定义问题、发散构思、原型与测试，以及它如何改变我的项目。", ""),
-    ("bom", "bom.html", "附录 · 物料与成本 ｜ Likai · HTMLLog",
-     "中期项目的物料清单、单价与合计，以及其他制造环节的耗材、实验室工具和省钱方案。", ""),
+    ("final-project", "final-project.html", "11 · 期末项目：MSL 暴露计时保管箱 ｜ Likai · HTMLLog",
+     "期末创新项目：用 ESP32-S3、OLED、限位开关和继电器做的 MSL 暴露计时保管箱，记录创意、系统组成、遇到的问题、解决过程与验收合影。", "FINAL"),
+    ("bom", "bom.html", "附录 · 物料清单 ｜ Likai · HTMLLog",
+     "中期与期末两套装置的物料、耗材和工具清单：器件、规格、数量与用途。", ""),
     ("issues", "issues.html", "附录 · 问题日志 ｜ Likai · HTMLLog",
      "这一学期真正卡住的问题：Git、3D 打印、焊接、嵌入式、PCB、激光切割与网站，逐条记录现象、原因、解决和教训。", ""),
 ]
