@@ -111,7 +111,7 @@
 - 张嘉恒 2026112712（半导体）-> JD2026/zhangjiaheng2026112712/index.html
 - 熊柯旭 2026112713（半导体）-> JD2026/xiongkexu2026112713/index.html
 - 唐小涛 2026112714（半导体）-> JD2026/tangxiaotao2026112714/final-task/index.html — 入口在子目录 final-task/index.html
-- 李永熙 2026112715（半导体）-> JD2026/liyongxi2026112715/期中/index.html — 入口在子目录 期中/index.html；pull失败(沿用旧缓存): fatal: Could not reset index file to revision 'FETCH_HEAD'.
+- 李永熙 2026112715（半导体）-> JD2026/liyongxi2026112715/index.html
 - 王悠然 2026112716（半导体）-> JD2026/wangyouran2026112716/mini tank/index.html — 沿用上次同步（本次更新失败: fatal: repository 'https://gitee.com/KOMMISATO/kommisato-midproject.githttps:/gitee.com/KOMMISATO/kommisatos-endproject.githttps:/gitee.com/KOMMISATO/my-project）
 - 李怡萱 2026112717（半导体）-> JD2026/liyixuan2026112717/日志/index.html — 入口在子目录 日志/index.html
 - 唐楠 2026112718（半导体）-> JD2026/tangnan2026112718/index.html

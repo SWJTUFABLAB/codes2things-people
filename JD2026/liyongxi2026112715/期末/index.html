@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 半导体晶圆清洗模拟 - 期末项目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f4f7fa;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #00000018;
+        }
+        h1 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 16px;
+        }
+        .desc {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        .trouble {
+            background-color: #fff8e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .trouble h2 {
+            font-size: 20px;
+            color: #b45c00;
+            margin-bottom: 12px;
+        }
+        .trouble li {
+            margin: 10px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        .pic-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 24px 0 12px;
+            color: #333;
+        }
+        img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ESP32 半导体晶圆清洗模拟平台</h1>
+        <div class="desc">
+            本项目为半导体工艺模拟装置，使用 ESP32 控制两套流程：
+            流程一：模拟晶圆清洗，自动加液、延时、排水；流程二：模拟氮气吹扫吹干。
+            采用双引脚信号触发，独立时序，支持泵、气泵、蜂鸣器时序控制。
+        </div>
+
+        <div class="trouble">
+            <h2>项目经历与踩坑记录</h2>
+            <ul>
+                <li>1. 小组变故：原本四人小组，两名成员中途退出，最后只剩我和另一位同学。同伴不太熟悉开发，大部分工作由我独立完成，他主要帮忙在 3D 打印室占座,提供后勤。硬件、软件、3D建模打印、焊接几乎全部自己负责，工作量非常大。</li>
+                <li>2. 方案推翻重改：最初计划做二境监测安全报警装置，但是方案不符合要求，被建议更换。在下午两点半紧急重新构思，最后确定晶圆清洗+吹干模拟装置这个选题。</li>
+                <li>3. 降压模块故障：一开始选用两块可变降压模块，两块都存在异常，反复调试很久，换成固定降压模块之后供电问题直接解决。</li>
+                <li>4. 接线反复调试：连线完成之后不断出现各类 bug，多次拆线、重新接线，持续寻找优化方案，过程十分折磨。</li>
+                <li>5. 外壳开孔波折：制作外壳时不熟悉激光切割，打算用电钻开孔，排队轮到我时电钻刚好没电。最后用电烙铁手工开孔，效果意外不错，缝隙严丝合缝。</li>
+                <li>6. 软硬件联动适配：代码写完又发现硬件问题；硬件修好之后，原来的代码逻辑又不再适配，需要同步修改。软硬件来回调整，最后以意想不到的方式达成预期效果。</li>
+                <li>7. 引脚干扰误触发：前期依靠引脚内部下拉，电机、12V 功率线带来感应干扰，开关断开也会自动跑程序；同时发现不能直接用 5V 信号输入 ESP 引脚，存在烧毁风险，改用 3.3V 触发信号，并且做好共地。</li>
+                <li>8. 水位传感器不稳定：水位传感器输出异常，会跳过排水时序，流程混乱，最后取消水位检测，改为固定时长时序，保证流程稳定运行。</li>
+                <li>9. 文件预览问题：一开始直接在压缩包里面打开网页，图片加载失败，需要全部解压之后再本地测试。</li>
+                <li>✅ 收获：虽然一路磕磕绊绊，但最后完整实现功能，成就感很强，也真切感受到自己可以独立完成一整套嵌入式项目。</li>
+            </ul>
+        </div>
+
+        <div class="pic-title">项目实拍图 1</div>
+        <img src="IMG_20261219_203933..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 2</div>
+        <img src="IMG_20261219_204108..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 3</div>
+        <img src="IMG_20261219_210330..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 4</div>
+        <img src="IMG_20261219_210344..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 5</div>
+        <img src="IMG_20261219_210408..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 6</div>
+        <img src="IMG_20261219_210423..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 7</div>
+        <img src="IMG_20261219_213446..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 8</div>
+        <img src="IMG_20261220_110701..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 9</div>
+        <img src="IMG_20261220_110703..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 10</div>
+        <img src="IMG_20261220_110726..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 11</div>
+        <img src="IMG_20261220_110744..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 12</div>
+        <img src="IMG_20261220_110750..jpg" alt="实拍图">
+
+        <div class="pic-title">项目实拍图 13</div>
+        <img src="IMG_20261220_113141..jpg" alt="实拍图">
+
+        <div class="pic-title">补充截图</div>
+        <img src="Screenshot_20261219_210030..jpg" alt="截图">
+    </div>
+</body>
+</html>

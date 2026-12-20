@@ -61,6 +61,9 @@ def ensure_clone(url: str, sid: str, pull: bool):
     if dest.exists() and not (dest / '.git' / 'HEAD').exists():
         force_remove(dest)
     if dest.exists() and (dest / '.git' / 'HEAD').exists():
+        # 学生仓库可能含 Windows 非法文件名（如 "index.html " 末尾空格），
+        # 默认 protectNTFS=true 会让 checkout/reset 整体失败
+        run(['git', '-C', str(dest), 'config', 'core.protectNTFS', 'false'], timeout=60)
         if pull:
             # 浅克隆的历史边界不构成共同祖先，git pull --ff-only 会报
             # "Not possible to fast-forward"，改用 fetch --depth 1 + reset --hard
@@ -84,6 +87,7 @@ def ensure_clone(url: str, sid: str, pull: bool):
         for attempt in range(3):
             r = run(['git', 'clone', '--depth', '1', url, str(dest)], timeout=600)
             if r.returncode == 0:
+                run(['git', '-C', str(dest), 'config', 'core.protectNTFS', 'false'], timeout=60)
                 return dest, None
             shutil.rmtree(dest, ignore_errors=True)
             lines = (r.stderr or r.stdout or '').strip().splitlines()
