@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 5–6 周 · 嵌入式计算 | 刘卓然的学习日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="back-nav"><a href="index.html">← 返回周日志首页</a><span class="sep">·</span><a href="../index.html">HTML Log 主页</a></nav>
+
+  <article class="post">
+    <header class="post-header">
+      <span class="week-badge">第 5–6 周</span>
+      <h1>嵌入式计算</h1>
+      <p class="post-date">日期：第 5–6 周</p>
+    </header>
+
+    <div class="keypoints">
+      <h2>本周要点</h2>
+      <p>ESP32-S2 Mini 最小系统与外设；GPIO 输入输出；PWM；ADC 采样；WiFi 通信；SG90 舵机控制；串口调试与阈值标定。</p>
+    </div>
+
+    <section class="post-body">
+      <p>这两周用 ESP32-S2 Mini 做了九个循序渐进的实验：</p>
+
+      <table class="exp-table">
+        <thead>
+          <tr><th>序号</th><th>实验内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td>串口通信，打印 Hello World</td></tr>
+          <tr><td>02</td><td>数字输出，GPIO 控制 LED 闪烁</td></tr>
+          <tr><td>03</td><td>数字输入，按键读取（内部上拉）</td></tr>
+          <tr><td>04</td><td>模拟输出，PWM 呼吸灯</td></tr>
+          <tr><td>05</td><td>模拟输入，ADC 读取光敏电阻 / 电位器</td></tr>
+          <tr><td>06</td><td>WiFi 通信，搭建简单的 Web Server</td></tr>
+          <tr><td>07</td><td>SG90 舵机角度控制，0–180° 扫角</td></tr>
+          <tr><td>08</td><td>ADC 阈值触发舵机，光敏联动</td></tr>
+          <tr><td>09</td><td>综合实验：遮挡检测装置 + 充电宝脱机运行</td></tr>
+        </tbody>
+      </table>
+
+      <p>做到第九个实验时，接线已经固定成两条逻辑：光敏那条走 3V3，舵机那条走 VBUS 的 5V；光敏与 10kΩ 电阻的分压中点接 GPIO4（ADC 0–4095），舵机橙线接 GPIO40（50Hz PWM），棕线必须和板子共地。阈值不是随便填的：先烧一版只打印 <code>analogRead()</code> 的程序，记下「遮住」和「见光」两个读数，取中间值 1500。</p>
+
+      <h2>遇到的问题与解决</h2>
+      <ol class="problems">
+        <li><strong>官方 Servo 库编不过：</strong><code>SOC_LEDC_TIMER_BIT_WIDE_NUM was not declared</code>，原因是 Arduino 官方 Servo 库按旧版核心写的，ESP32 core 3.x 底层宏改了名。换装 ESP32Servo，加 <code>setPeriodHertz(50)</code> 与 <code>attach(40,500,2400)</code> 后编译通过；两个 Servo 库不能同时装着。</li>
+        <li><strong>卡在 Hard resetting via RTS pin：</strong>进度条走完 100%、界面像死住了一样。这只是自动复位失败，程序其实已完整写进 Flash，手动按一下 RESET 就能跑；后来把上传波特率降到 115200，卡住次数明显变少。</li>
+        <li><strong>舵机嗡嗡响不转：</strong>典型的 3V3 供电不足。红线改接 VBUS 5V、棕线共 GND；还踩过一次丝印坑——小板子 39 / 40 并排，信号线插到 39 上，从正面完全看不出区别。</li>
+        <li><strong>阈值与环境光不匹配：</strong>光敏在不同光线下整个区间都可能高于或低于预设值，看着像程序没反应。回到只打印读数的版本重新标定，遮住约 200–600、室内约 2600–3200、手电直照 3800+，取 1500 留一段安全余量。</li>
+        <li><strong>按键抖动：</strong>一次按压识别成多次触发，增加软件消抖、延时过滤短暂杂波后稳定下来。</li>
+        <li><strong>充电宝中途断电：</strong>不少充电宝检测到电流只有几十毫安会以为设备充满而自动断电。演示到一半突然停了，先换充电宝或插充电器，别急着怀疑代码。</li>
+      </ol>
+
+      <div class="reflection">
+        <h2>心得</h2>
+        <p>以前总觉得嵌入式就是写一段代码让板子跑起来。这一系列练习让我意识到硬件和软件是绑在一起的：代码逻辑没问题，接线、引脚、供电、信号干扰都可能让整个功能失效。比起追求一次性写出完整效果，学会耐心观察现象、把「不动」拆成几个可以分别验证的小问题更重要——一次只改一个变量，这条对以后调任何硬件都成立。</p>
+      </div>
+    </section>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="index.html">← 返回周日志首页</a> · 刘卓然 · Gitee: zhuoran66</p>
+  </footer>
+</div>
+</body>
+</html>

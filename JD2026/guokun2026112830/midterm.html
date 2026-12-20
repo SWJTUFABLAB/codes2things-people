@@ -3,88 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中期开发日志 · ESP32 桌面机械臂 | Azathothex</title>
+<meta name="theme-color" content="#0a0910">
+<title>中期项目开发日志 · ESP32 四轴舵机机械臂 | Azathothex</title>
 <link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 <div class="wrap">
 
   <nav class="top">
-    <div class="brand"><a href="index.html">Azathothex</a> <span>/ 中期日志</span></div>
+    <div class="brand"><a href="index.html">Azathothex</a> <span>/ 中期项目</span></div>
     <div class="links">
       <a href="index.html">首页</a>
+      <a href="assembly.html">3D 装配演示（中期）</a>
+      <a href="upgrade.html">升级 3D 动画</a>
       <a href="final.html">期末项目</a>
+      <a href="https://guokun-dev.eu.cc/" target="_blank" rel="noopener">主站 guokun-dev ↗</a>
     </div>
   </nav>
 
   <header class="hero">
-    <h1>ESP32 桌面机械臂 · 开发日志</h1>
-    <div class="sub">中期创客项目｜2026-12-08 → 2026-12-19｜个人项目</div>
+    <h1>ESP32 四轴舵机机械臂 · 中期项目开发日志</h1>
+    <div class="sub">中期创客项目（20%）｜2026-12-08 → 2026-12-19｜个人项目</div>
     <p class="lead">
-      目标：用 ESP32 + 舵机 + 3D 打印结构，做一台手机网页可控的桌面机械臂，
-      完成“夹起—移动—放下”，并在 12 月 19 日 Hackathon 现场展示。
+      用一块 ESP32-S2 Mini、4 只 SG90 舵机（底座 / 大臂 / 小臂 / 夹爪）和全套自定义 3D 打印结构件，
+      做一台四自由度桌面机械臂：GPIO 直接输出 50Hz PWM，带软限位、限速平滑插值，
+      串口与 WiFi 网页双通道控制。这一页记录它从选型、打印翻车、接线踩坑到四轴联调通过的完整过程；
+      期末在同一台臂上升级为晶圆传输机械臂（见<a href="final.html">期末项目页</a>，
+      12 步升级装配动画见 <a href="upgrade.html">upgrade.html</a>）。
     </p>
   </header>
 
   <div class="grid">
-    <div class="card"><b>项目一句话</b><div class="v">一个连上 WiFi 就能用手机操控的三轴桌面机械臂</div></div>
-    <div class="card"><b>我的角色</b><div class="v">独立完成：方案、结构、接线、固件、调试、文档</div></div>
-    <div class="card"><b>关键器件</b><div class="v">ESP32-S2 Mini / 9g 舵机 ×3 / 3D 打印件 ×20</div></div>
-    <div class="card"><b>当前状态</b><div class="v"><span class="ok">电路通、固件通</span>，机械装配进行中</div></div>
+    <div class="card"><b>项目一句话</b><div class="v">一台 ESP32 控制、4 只舵机驱动、结构件全 3D 打印的四轴桌面机械臂</div></div>
+    <div class="card"><b>我的角色</b><div class="v">独立完成：方案、结构打印、接线、固件、调试、文档</div></div>
+    <div class="card"><b>关键器件</b><div class="v">ESP32-S2 Mini / SG90 舵机 ×4 / 自定义 3D 打印结构件 / 外部 5V 降压</div></div>
+    <div class="card"><b>当前状态</b><div class="v"><span class="ok">固件已烧录并实测通过</span>：四轴全行程扫描正常、夹爪开合到位、串口回执完整</div></div>
   </div>
 
-  <h2>一、需求与验收</h2>
-  <table>
-    <tr><th>项</th><th>要求</th><th>我的实现</th></tr>
-    <tr><td>主控</td><td>ESP 系列开发板</td><td>ESP32-S2 Mini</td></tr>
-    <tr><td>执行器</td><td>直流/步进/无刷/舵机任选</td><td>9g 舵机 ×3</td></tr>
-    <tr><td>结构</td><td>必须 3D 打印或激光切割</td><td>20 件 FDM 打印结构</td></tr>
-    <tr><td>交互</td><td>可演示</td><td>手机网页滑杆 + 一键演示序列</td></tr>
-    <tr><td>记录</td><td>开发流程写进个人 HtmlLog</td><td>本页面</td></tr>
-  </table>
-
-  <h2>二、方案对比</h2>
-  <table>
-    <tr><th>方案</th><th>优点</th><th>缺点</th><th>结论</th></tr>
-    <tr><td>CoreXY 绘图机</td><td>出图直观、精度高</td><td>需要皮带/光轴/轴承，采购多</td><td>放弃</td></tr>
-    <tr><td>五连杆平面臂</td><td>结构新奇</td><td>只有软件包，无实测模型</td><td>放弃</td></tr>
-    <tr><td><b>SG90 三轴机械臂</b></td><td>20+ 舵机库存直接匹配、全打印、装配简单</td><td>自由度只有 3 轴</td><td><b>采用</b></td></tr>
+  <h2>一、任务与验收：课程硬性要求逐条对照</h2>
+  <table class="score">
+    <tr><th>课程要求</th><th>我的实现</th><th style="width:52px">状态</th></tr>
+    <tr class="key">
+      <td><b>综合应用 3D 设计</b><span class="kp">关键</span></td>
+      <td>结构件由参数化脚本生成并做实体校核（manifold3d 水密 / 单连通 / 体积断言）；导出 STEP 与 3MF 两套格式互校</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr class="key">
+      <td><b>综合应用 3D 打印</b><span class="kp">关键</span></td>
+      <td>四盘 31 件打印包（Bambu A1 256×256 床，v2 当前最终版），含 3MF / STL / 俯视图 / manifest 与精简 STEP；逐件做朝向择优与空层检查</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr class="key">
+      <td><b>综合应用嵌入式技术</b><span class="kp">关键</span></td>
+      <td>从零写固件：LEDC 50Hz/14bit PWM、软限位、限速插值、非阻塞状态机、WiFi AP + WebServer、I2C 驱动、串口命令解析</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr>
+      <td>结构件必须包含<b>自定义 3D 打印或激光切割</b>部件</td>
+      <td>整机结构件全部为自定义 3D 打印件（底座、臂节、夹爪、舵盘连接件等）</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr>
+      <td>必须包含<b>微控制器（ESP32）</b></td>
+      <td>LOLIN ESP32-S2 Mini（ESP32-S2FNR2，4MB Flash / 2MB PSRAM）</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr>
+      <td><b>尽量少用胶水、胶带</b>进行固定</td>
+      <td>主体靠螺丝 + 卡槽 + 舵盘中心螺丝装配；仅屏幕与个别线材用少量双面胶，可拆可维护</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr>
+      <td>必须使用舵机 / 步进 / 直流减速等执行器之一</td>
+      <td>SG90 模拟舵机 ×4：底座 GPIO1、大臂 GPIO7、小臂 GPIO2、夹爪 GPIO4</td>
+      <td><span class="ok">✓</span></td>
+    </tr>
+    <tr>
+      <td>开发流程记录在个人 HTML Log</td>
+      <td>本页（Design Log、失败记录、接线表、固件接口）+ 站点 <code>codes2things</code></td>
+      <td><span class="ok">✓</span></td>
+    </tr>
   </table>
   <div class="note">
-    选型逻辑：优先复用现有物料，把时间留给“能跑通”而不是“买不到”。期末再在同一结构上升级第四轴。
+    <b>验收方式</b>（现场实测）：上电后夹爪先自检（张开 → 夹紧 → 回中），
+    随后串口持续输出 <code>B=.. A=.. F=.. G=..</code> 四轴实时角度；
+    发 <code>s</code> / <code>q</code> / <code>w</code> 可分别做夹爪 / 小臂 / 大臂全行程扫描，
+    发 <code>d</code> 跑整套取片传输演示。手机连 <code>ArmBot</code> 热点后可用网页四滑杆手动控制。
   </div>
 
-  <h2>三、系统架构</h2>
-  <pre><code>手机浏览器（滑杆 / 按钮）
-        │  HTTP  (WiFi AP: ArmBot)
-        ▼
-ESP32-S2 Mini  ── WebServer + LEDC(PWM)
-        │  GPIO1 / GPIO2 / GPIO3
-        ▼
-   3 × 9g 舵机（底座 / 肩 / 夹爪）
+  <h2>二、创客精神在这一阶段怎么体现<span class="kp">关键评分点</span></h2>
+  <div class="maker">
+    <div class="m">
+      <h4>模型坏了就换方案，不等</h4>
+      <p>原定机械臂模型打印出来后装配不上——是<b>建模本身损坏</b>，不是公差问题，打磨救不回来。距展示只剩一天时，我用已成功打印的零件重新搭方案。</p>
+      <div class="q">详见下方 Design Log「机械臂模型损坏 → 换方案」</div>
+    </div>
+    <div class="m">
+      <h4>失败件留着，原因是查出来的</h4>
+      <p>PLA 被 255℃ 打成糖稀、18mm 的件被喷头撞飞、合盘报重叠走线——每一条都写了根因和修正参数，不是简单写「重打了一次」。</p>
+      <div class="q">详见 Design Log「3D 打印翻车（一）（二）」</div>
+    </div>
+    <div class="m">
+      <h4>用工具确认，不靠感觉</h4>
+      <p>舵机乱转发烫时，没有反复改代码，而是先用万用表蜂鸣档量 GND 是否导通——一次就定位到「没共地」。</p>
+      <div class="q">详见 Design Log「舵机乱转、发烫、板子掉线」</div>
+    </div>
+    <div class="m">
+      <h4>做可降级的设计</h4>
+      <p>手柄来不及接也不影响交付：固件把手柄做成可选输入，读不到就自动进演示模式，保证作品始终完整可用。</p>
+      <div class="q">详见「复盘」一节</div>
+    </div>
+  </div>
 
-供电：12V 3S 锂电 → 船型开关 → 固定 5V 降压 → 舵机 + 主控（共地）</code></pre>
-
-  <h2>四、硬件清单</h2>
+  <h2>三、方案演变：为什么最后是「四轴舵机机械臂」</h2>
   <table>
-    <tr><th>物料</th><th>规格</th><th>数量</th><th>来源</th></tr>
-    <tr><td>主控</td><td>ESP32-S2 Mini（LOLIN 兼容）</td><td>1</td><td>课程发放</td></tr>
-    <tr><td>舵机</td><td>9g 模拟舵机 1.5/1.8 kg·cm</td><td>3（备 20+）</td><td>自有库存</td></tr>
-    <tr><td>结构件</td><td>PLA / PETG，0.2mm 层高</td><td>20 件</td><td>3D 打印</td></tr>
-    <tr><td>降压模块</td><td>5.5–24V → 固定 5V 3A</td><td>1</td><td>网购</td></tr>
-    <tr><td>电池</td><td>3S 18650 组 12V 2200mAh</td><td>1</td><td>自有</td></tr>
-    <tr><td>螺丝</td><td>M2×10 / M2×12 不锈钢</td><td>各 50</td><td>网购</td></tr>
+    <tr><th>阶段</th><th>方案</th><th>结果</th></tr>
+    <tr><td>最初设想</td><td>CoreXY 绘图机 / 五连杆平面臂</td><td>需要皮带、光轴、轴承，采购多、装配复杂 → 放弃</td></tr>
+    <tr><td>原定方案</td><td>开源模型 SG90 Robot Arm 三轴机械臂（底座 / 肩 / 夹爪，3 只舵机）</td><td>打印件完成，但装配时发现<b>模型本身建模损坏</b>（关键件装不上）→ 放弃</td></tr>
+    <tr><td>临时方案</td><td>双舵机 + Grove LCD 显示云台（复用已打印的底座件）</td><td>可演示，但只有 2 个自由度，机械臂本体没做出来</td></tr>
+    <tr><td><b>最终采用</b></td><td><b>HomeGenie 四轴机械臂</b>：底座旋转 / 大臂 / 小臂 / 夹爪各一只 SG90，结构件全套重新 3D 打印</td><td><span class="ok">已实现并烧录运行</span></td></tr>
+  </table>
+  <div class="note">
+    改方案时的判断：双舵机云台虽然能演示，但自由度太少、算不上「机械臂」。
+    换成 HomeGenie 四轴臂后重新打印了全套结构件，<b>这才是中期该交的东西</b>——
+    而且它的底座、关节、夹爪在期末直接复用成晶圆传输臂，不浪费。
+  </div>
+
+  <h2>四、系统架构与接线</h2>
+  <pre><code>外部 5V 降压模块（舵机专用，电流要够）
+   ├─ 4 只 SG90 舵机红线（+5V）
+   └─ 舵机棕/黑线（GND）─┬─ 与 ESP32-S2 Mini 的 GND 相连（必须共地）
+                          └─ 与超声波 GND 相连
+
+ESP32-S2 Mini（固件 arm_final.ino，串口 115200）
+   ├─ GPIO1 ──PWM(50Hz/14bit)──> 底座舵机 信号（橙/黄线）
+   ├─ GPIO7 ──PWM(50Hz/14bit)──> 大臂舵机 信号
+   ├─ GPIO2 ──PWM(50Hz/14bit)──> 小臂舵机 信号
+   ├─ GPIO4 ──PWM(50Hz/14bit)──> 夹爪舵机 信号
+   ├─ GPIO5 ──TRIG──┐
+   ├─ GPIO6 ──ECHO──┘ HC-SR04 超声波（双线）
+   ├─ GPIO8 ──SDA──┐
+   ├─ GPIO9 ──SCL──┘ 同一路 I2C：0x3E LCD 字符 / 0x62 RGB 背光 / 0x48 PCF8591(手柄可选)
+   └─ GPIO18 ──> 板载 LED（近物 &lt;15cm 或演示中亮）</code></pre>
+
+  <h3>4.1 引脚分配（当前实际接线）</h3>
+  <table>
+    <tr><th>功能</th><th>ESP32-S2 Mini</th><th>板上位置（背面丝印）</th><th>备注</th></tr>
+    <tr><td>底座舵机 信号</td><td>GPIO1</td><td>右列 <code>1/EN</code> 左针</td><td>限位 10–170°</td></tr>
+    <tr><td>大臂舵机 信号</td><td>GPIO7</td><td>右列标 <code>7</code> 的针</td><td>限位 20–160°</td></tr>
+    <tr><td>小臂舵机 信号</td><td>GPIO2</td><td>右列 <code>2/3</code> 左针</td><td>限位 20–160°</td></tr>
+    <tr><td>夹爪舵机 信号</td><td>GPIO4</td><td>右列标 <code>4</code> 的针</td><td>限位 15–150°</td></tr>
+    <tr><td>超声波 TRIG</td><td>GPIO5</td><td>右列 <code>5</code> 针</td><td>HC-SR04 双线</td></tr>
+    <tr><td>超声波 ECHO</td><td>GPIO6</td><td>左列 <code>6</code> 针</td><td>实测 <code>dist=34cm</code> 正常</td></tr>
+    <tr><td>LCD SDA / SCL</td><td>GPIO8 / GPIO9</td><td>右列 <code>8/9</code> 左/右针</td><td>与背光、手柄共用总线</td></tr>
+  </table>
+  <div class="warnbox">
+    <b>引脚选择的讲究</b>：避开了 strapping 脚（0/3/45/46）和原生 USB 脚（19/20），
+    否则上电时舵机会瞬间乱动一下，或者一插 USB 就进下载模式。
+  </div>
+
+  <h3>4.2 屏幕：Seeed Grove LCD RGB Backlight v4.0</h3>
+  <table>
+    <tr><th>项目</th><th>参数</th></tr>
+    <tr><td>模块卡片原文</td><td>Interface: I2C ｜ Input Voltage: 3.3/5V ｜ Resolution: 64×8 ｜ Built-in English and Japanese fonts</td></tr>
+    <tr><td>字符控制器</td><td>JHD1313M3（ST7066 兼容），I2C 地址 <b>0x3E</b></td></tr>
+    <tr><td>背光控制器</td><td>PCA9633，I2C 地址 <b>0x62</b>（写 0x04/0x03/0x02 调 R/G/B）</td></tr>
+    <tr><td>对比度</td><td>板上<b>没有电位器</b>，靠扩展指令集寄存器调</td></tr>
+    <tr><td>供电</td><td>3.3V 时字符完全不显示（VLCD 不足）；5V 正常</td></tr>
+    <tr><td>当前用途</td><td>第一行显示超声波距离与当前演示步骤，第二行显示 <code>B.. A.. F.. G..</code> 四轴实时角度</td></tr>
   </table>
 
-  <h2>五、开发记录</h2>
+  <div class="warnbox">
+    <b>供电三条铁律</b>：① 舵机电流不走开发板——红线直接上外部 5V，<b>绝不能从板子 3V3 取电</b>（电流不够会掉线重启）；任何时候不把 12V 接到 5V 口。
+    ② 烧录只插 USB（拔掉外部 5V），避免两路 5V 互相倒灌。
+    ③ 一切异常先量 GND：5V 模块 GND ↔ 舵机棕线 ↔ S2 GND ↔ 超声波 GND 蜂鸣档必须响，<b>不共地 = 舵机乱转、发烫、板子掉线</b>。
+  </div>
+
+  <h2>五、硬件清单</h2>
+  <table>
+    <tr><th>物料</th><th>规格</th><th>数量</th><th>来源</th></tr>
+    <tr><td>主控</td><td>LOLIN ESP32-S2 Mini（ESP32-S2FNR2，4MB Flash / 2MB PSRAM）</td><td>1</td><td>课程发放</td></tr>
+    <tr><td>舵机</td><td>SG90 模拟舵机（塑料齿轮，1.5/1.8 kg·cm，4.8–6.0V）</td><td>4（备 20+）</td><td>自有库存</td></tr>
+    <tr><td>结构件</td><td><b>自定义 3D 打印</b>：HomeGenie 四轴臂全套（底座 / 大臂 / 小臂 / 夹爪 / 舵盘连接件）</td><td>20+ 件</td><td>3D 打印（Bambu A1）</td></tr>
+    <tr><td>屏幕</td><td>Seeed Grove LCD RGB Backlight v4.0（16×2 字符，I2C）</td><td>1</td><td>课程发放</td></tr>
+    <tr><td>超声波</td><td>HC-SR04 双探头模块（VCC/GND/TRIG/ECHO）</td><td>1</td><td>课程发放</td></tr>
+    <tr><td>降压模块</td><td>固定 5V/3A（舵机供电，电流要够）</td><td>1</td><td>网购</td></tr>
+    <tr><td>紧固件</td><td>M2 / M3 螺丝、舵盘中心螺丝</td><td>1 套</td><td>网购</td></tr>
+    <tr><td>线材</td><td>杜邦线（舵机信号线用 3 根独立线，勿用 2 孔壳插 3 孔座）</td><td>1 套</td><td>网购</td></tr>
+    <tr><td>手柄（可选）</td><td>SWJTU 手柄板：ESP-12F + PCF8591（I2C 0x48），双摇杆 + 按钮</td><td>1</td><td>自有；接入后摇杆控制</td></tr>
+  </table>
+
+  <h2>六、装配步骤</h2>
+  <ol>
+    <li><b>认零件</b>：底座、大臂节、小臂节、夹爪壳体与左右夹指、舵盘连接件、4 只 SG90、ESP32-S2 Mini、外部 5V 模块。</li>
+    <li><b>底座装舵机</b>：底座翻过来（开口朝上），底座舵机放进内腔，输出轴对准顶板水滴孔穿出，三根线从缺口引出；翻正平放。</li>
+    <li><b>舵盘 + 转台</b>：舵盘压到输出轴上（对准齿、压到底），转台中心孔对准轴放上去，从中心孔拧一颗中心螺丝锁死；<b>手转不晃</b>才算合格。</li>
+    <li><b>大臂 / 小臂</b>：依次装大臂舵机（GPIO7）与小臂舵机（GPIO2），用 M2 螺丝固定两侧耳朵。注意<b>舵盘螺丝不要拧太紧</b>——过紧会卡住舵机导致不动。</li>
+    <li><b>夹爪</b>：夹爪舵机（GPIO4）装入夹爪壳体，左右夹指装上并与齿轮啮合；先手动确认开合顺畅再上电。</li>
+    <li><b>接线</b>：四路信号线分别接 GPIO1 / 7 / 2 / 4；四只舵机红线并到外部 5V，棕线并到 GND；S2 的 GND 与 5V 电源、超声波 GND 共地。</li>
+    <li><b>上电验证</b>：插 USB 上电 → 夹爪自检（张开 → 夹紧 → 回中）→ 串口出现 <code>PINS: base=1 upper=7 fore=2 grip=4</code> → 发 <code>s</code> 扫夹爪确认行程。</li>
+  </ol>
+  <div class="warnbox">
+    模拟舵机静止时轻微「嗡嗡」是死区特性；<b>持续大响 + 发烫 = 堵转</b>，立即发 <code>x</code> 断力并检查是否超出行程。
+    黑色 2 孔杜邦壳插 3 孔母座会<b>错位</b>导致 5V 误接，务必用 3 根独立杜邦线并核对线色。
+  </div>
+  <div class="warnbox">
+    模拟舵机静止时轻微「嗡嗡」是死区特性，持续大响 + 发烫 = 堵转/扫齿，立即断电换舵机。
+    黑色 2 孔杜邦壳插 3 孔母座会<b>错位</b>导致 5V 误接，务必用 3 根独立杜邦线并核对线色。
+  </div>
+
+  <h2>七、开发记录（Design Log）</h2>
+
+  <h3>7.1 3D 打印：自定义结构件与四盘打印包（v2）</h3>
+  <p>
+    结构件是我自己设计并打印的。装盘脚本对每件枚举 24 个 90° 刚体旋转，
+    按「向下悬空面积最小 → 单层最大悬空最小 → 底面接触最大」自动选朝向，<b>只旋转、不镜像、不缩放</b>，
+    保证尺寸孔位与装配关系完全不变。
+  </p>
+  <div class="shots" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <figure><img src="assets/plate1_halvesA_small.png" alt="打印盘 1：晶圆座半件 L×2 + R×1 + 旧臂小件 7 件"><figcaption>盘 1（10 件）：半件 L×2 + R×1 + 旧臂小件 7；半件正放，需树状支撑。</figcaption></figure>
+    <figure><img src="assets/plate2_halvesB_small.png" alt="打印盘 2：晶圆座半件 L×1 + R×2 + 旧臂小件 7 件"><figcaption>盘 2（10 件）：半件 L×1 + R×2 + 旧臂小件 7；半件正放，需树状支撑。</figcaption></figure>
+    <figure><img src="assets/plate3_ring_riser_wheel_wafer.png" alt="打印盘 3：定位环 + 步进垫高座 + 摩擦轮 + Ø50 打印晶圆"><figcaption>盘 3（4 件）：定位环 + 垫高座 + 摩擦轮 + Ø50 晶圆；垫高座耳片需支撑。</figcaption></figure>
+    <figure><img src="assets/plate4_fork_arm_large.png" alt="打印盘 4：晶圆叉爪（外宽 50）+ 旧臂大件 6 件"><figcaption>盘 4（7 件）：叉爪（外宽 50）+ 旧臂大件 6；臂壳小悬空需支撑。</figcaption></figure>
+  </div>
+  <div class="evidence">
+    <b>打印包可核验</b>：每盘输出 <code>.3mf</code>（每件独立命名）+ <code>.stl</code> + <code>.png</code> 俯视图 + <code>manifest.json</code>，
+    逐盘断言「件在床内、底面贴床、包围盒不重叠、间距 ≥10 mm、名称唯一」，并做水密 / 单连通 / 逐层无空层检查。
+    12-19 深夜按试打手感做成 <b>v2 几何</b>（打印件 M2 槽 1.8 自攻 / 底板 2.2 过孔 / Ø50×3 打印晶圆 + 50 mm 叉爪 / 吊篮托轨 / 驱动塔 37 mm），
+    共 4 盘 31 件；并额外导出 4 盘 STEP（完整 195 MB；合并共面后的精简版 39.0 MB，逐件体积偏差 0、整盘回读全部有效）。
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2/　— 4 盘 31 件（v2 当前最终版，3MF + STL + 俯视图 + manifest）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP/　— 4 盘 STEP + 31 单件（完整）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP_slim/　— 精简 STEP（4 盘 39.0 MB，压缩包 8 MB，无损）</div>
+    <div class="path">esp32-arm/mechanical/test_fit_20261219/test_pack_v2/　— 先打的 1 盘 8 件试装包</div>
+  </div>
 
   <div class="entry">
     <div class="date">2026-12-08 · 立项</div>
-    <h3>确定三轴舵机方案</h3>
+    <h3>确定舵机机械臂方案</h3>
     <p>对比四个结构方案后选定开源模型 <b>SG90 Robot Arm</b>：底座旋转 + 肩 + 夹爪，共 3 只 9g 舵机，
-    与我手头 20 多只舵机、两块 DRV8825、12V 电池组完全匹配。</p>
+    与手头 20 多只舵机、两块 DRV8825、12V 电池组匹配。</p>
     <ul>
-      <li>引脚规划：GPIO1 底座、GPIO2 肩、GPIO3 夹爪（预留 GPIO4 给第四轴）</li>
+      <li>引脚规划：底座 GPIO1、肩 GPIO2、夹爪 GPIO4、GPIO3 预留</li>
       <li>供电规划：12V 只进降压模块，5V 给舵机与主控，所有 GND 共地</li>
     </ul>
     <div class="ph">照片位：方案草图 / 舵机与开发板实物</div>
@@ -93,50 +253,48 @@ ESP32-S2 Mini  ── WebServer + LEDC(PWM)
   <div class="entry">
     <div class="date">2026-12-09 · 固件 v1</div>
     <h3>WiFi 网页控制第一版</h3>
-    <p>写好 <code>arm_web.ino</code>：AP 模式（ArmBot / 12345678），4 路滑杆、回中/夹紧/松开、
+    <p>写好 <code>arm_web.ino</code>：AP 模式（ArmBot），滑杆、回中/夹紧/松开、
     软限位与 15ms 平滑插值。用 core 自带 LEDC，不依赖 Servo 库。</p>
-    <pre><code>GET /set?a=90&amp;b=90&amp;c=90   设置目标角
-GET /center               全部回中
-GET /grip?g=1             夹爪闭合
-GET /free                 停止输出</code></pre>
+    <pre><code>GET /set?j=0&amp;v=90      设置某关节目标角
+GET /demo               一键演示序列
+GET /stop               急停并释放舵机
+GET /status             查询目标/当前角度 JSON</code></pre>
     <p>烧录后手机能打开控制页，拖滑杆时串口能看到目标角变化，说明链路通。</p>
   </div>
 
   <div class="entry">
     <div class="date">2026-12-10 · 电气踩坑</div>
     <h3>舵机乱转、发烫、板子掉线：根因是没共地</h3>
-    <p>第一次把舵机接到 5V 适配器，信号接 GPIO1，但没有把适配器 GND 和开发板 GND 连起来。
-    现象是舵机不受控乱转、外壳发烫，WiFi 热点消失、手机页面打不开。</p>
-    <p>用万用表蜂鸣档量“适配器 GND ↔ 开发板 GND”，<b>不响</b>，确认没有共地。
+    <p>第一次把舵机接到 5V 适配器，信号接 GPIO，但没有把适配器 GND 和开发板 GND 连起来。
+    现象是舵机不受控乱转、外壳发烫，热点消失、页面打不开。</p>
+    <p>用万用表蜂鸣档量「适配器 GND ↔ 开发板 GND」，<b>不响</b>，确认没有共地。
     补一根地线后再测，舵机动作恢复可控。</p>
     <div class="warnbox">教训：舵机信号是以 GND 为参考的。电源不共地时 PWM 等于悬空，舵机会把噪声当指令，转到限位后堵转发热，电流把板子拉复位。</div>
   </div>
 
   <div class="entry">
     <div class="date">2026-12-11 · 调参</div>
-    <h3>静止嗡鸣与“停不下来”</h3>
-    <p>共地后仍有轻微嗡鸣。排查结论：</p>
+    <h3>静止嗡鸣与「停不下来」</h3>
     <ul>
-      <li>20°/160° 两端接近舵机内部机械限位，堵转就会持续响，改为 30°~150° 测试</li>
+      <li>两端接近舵机内部机械限位，堵转会持续响，改为 30°~150° 测试</li>
       <li>模拟舵机本身有小死区，静止时轻微哼声正常，不发热即可</li>
-      <li>舵盘没压到底会打滑，出现“电机响、输出盘不转”，压紧并拧中心螺丝后消失</li>
+      <li>舵盘没压到底会打滑，出现「电机响、输出盘不转」，压紧并拧中心螺丝后消失</li>
     </ul>
-    <p>固件加了 1° 死区和 60°/s 限速，减少微调和电流冲击。</p>
   </div>
 
   <div class="entry">
     <div class="date">2026-12-12 · 3D 打印翻车（一）</div>
-    <h3>PLA 被 255℃ 打印成“糖稀”</h3>
+    <h3>PLA 被 255℃ 打印成「糖稀」</h3>
     <p>第一次打印用了带 PETG 参数的项目文件，机器里装的却是 PLA。温度覆盖值残留 255℃，
     结果材料过稀、拉丝、糊成一团。</p>
-    <p>处理：新建空项目，重新导入纯几何 3MF，确认喷嘴 220℃、热床 65℃、探头与通道都设 10×。</p>
+    <p>处理：新建空项目，重新导入纯几何 3MF，确认喷嘴 220℃、热床 65℃、各轴降速。</p>
     <div class="ph">照片位：失败件（拉丝、糊团）</div>
   </div>
 
   <div class="entry">
     <div class="date">2026-12-13 · 3D 打印翻车（二）</div>
     <h3>竖着打 18mm 的件被喷头撞倒</h3>
-    <p>第二个件打印到一半“起飞”：件从床上脱开挂在喷头上，后面的层全打在空气里。
+    <p>第二个件打印到一半「起飞」：件从床上脱开挂在喷头上，后面的层全打在空气里。
     回看模型朝向，<code>horn-base</code> 原始摆放是 30×6×18 竖立，底面积只有 180mm²。</p>
     <p>把件绕 X 轴转 90° 平放：高度 18 → 6mm，底面积 180 → 540mm²，
     中间通孔变成竖直孔，不需要支撑，之后一次打印成功。</p>
@@ -145,57 +303,193 @@ GET /free                 停止输出</code></pre>
 
   <div class="entry">
     <div class="date">2026-12-14 · 排盘</div>
-    <h3>合盘报“第 2 层重叠走线”，拆成两盘</h3>
-    <p>19 件塞进 180×180 的 A1 mini，件间距只有 6mm，切片器判定喷头路径会扫到相邻 18mm 高的件。
+    <h3>合盘报「第 2 层重叠走线」，拆成两盘</h3>
+    <p>多件塞进 180×180 的 A1 mini，件间距只有 6mm，切片器判定喷头路径会扫到相邻 18mm 高的件。
     把间距拉到 20mm 和 30mm 分成两盘后，切片通过。</p>
     <p>另外做了打印预设文件：0.2mm 层高、4 壁、30% gyroid、Z 抬升 0.4mm，导入即用。</p>
   </div>
 
   <div class="entry">
-    <div class="date">2026-12-15 · 装配</div>
-    <h3>打印件到手，开始机械装配</h3>
-    <p>20 件打印件齐全（含多打的一套第四轴连杆）。开始装底座：舵机放进底座凹槽、
-    输出轴从水滴孔穿出、线从 T 槽引出，再套舵盘与 <code>horn-base</code>。</p>
-    <p>同时测降压模块：12V 适配器输入，万用表确认输出 5.0~5.2V 后再接舵机。</p>
-    <div class="ph">照片位：打印件全家福 / 底座装配</div>
+    <div class="date">2026-12-18 · 方案转向</div>
+    <h3>机械臂模型损坏 → 改为双舵机 + LCD 显示云台</h3>
+    <p>打印件到手开始装配时发现：SG90 Robot Arm 的<b>建模本身损坏</b>，关键连接件装不上，
+    不是打印公差问题，无法通过打磨补救。此时距离 12-19 展示只剩一天。</p>
+    <p>决定立刻换方案：保留已成功打印的 <code>robot-base</code> 和 <code>horn-base</code> 做底座，
+    用 2 只舵机做两个自由度，把 Grove 16×2 RGB LCD 装上去做实时状态显示，
+    固件改为 <code>arm_lcd.ino</code>（串口 + I2C + 双路 LEDC）。</p>
+    <ul>
+      <li>舵机1 信号 GPIO3，舵机2 因位置关系改接 GPIO39</li>
+      <li>LCD SDA=GPIO8、SCL=GPIO9，VCC 接 5V</li>
+      <li>读不到手柄（PCF8591 0x48）时自动进入 AUTO 演示模式，保证无手柄也能演示</li>
+    </ul>
   </div>
 
-  <h2>六、踩坑清单</h2>
+  <div class="entry">
+    <div class="date">2026-12-19 · LCD 调试（核心踩坑）</div>
+    <h3>屏幕只有方块没有字：两个协议级 Bug</h3>
+    <p>现象：背光 RGB 能正常调色（0x62 正常），但字符屏只显示第一行 16 个黑方块。
+    3.3V 供电时完全无字，改 5V 后出现方块；换过三版初始化序列都无变化。</p>
+    <p><b>Bug 1：I2C 每次只发了 1 个字节。</b> ST7066 要求写操作必须是 2 字节
+    <code>[控制字节][数据]</code>：命令 <code>{0x00, cmd}</code>、数据 <code>{0x40, data}</code>。
+    原来 <code>lcdCmd</code> 只发 <code>c</code>，<code>lcdData</code> 把 <code>0x40 | d</code> 或成一个字节——
+    这些字节被屏当控制字节解析，低 5 位非 0 即判为无效并丢弃。所以三版序列一条都没送进去，
+    屏停在上电默认状态 → 一行黑方块。</p>
+    <p><b>Bug 2：初始化末尾的 <code>0x28</code> 把控制器切进了 4 位模式。</b>
+    I2C 背包内部是 8 位并口转 I2C，必须一直跑 8 位；发了 <code>0x28</code>（DL=0）后
+    后续数据全被当半字节解析，照样出不了字。改成 <code>0x38</code>（8 位 + 2 行 + 基本指令集）收尾。</p>
+    <pre><code>static void lcdCmd(uint8_t c) {
+  Wire.beginTransmission(0x3E);
+  Wire.write((uint8_t)0x00);   // 控制字节
+  Wire.write(c);               // 指令
+  Wire.endTransmission();
+  delay(2);
+}
+static void lcdData(uint8_t d) {
+  Wire.beginTransmission(0x3E);
+  Wire.write((uint8_t)0x40);   // 控制字节（不能和数据按位或）
+  Wire.write(d);
+  Wire.endTransmission();
+  delay(1);
+}</code></pre>
+    <p>修正后烧录，串口输出 <code>[LCD] addr3E=1 addr62=1 lastErr=0 pcf=0</code>，
+    屏幕成功显示 <code>X128 Y128</code> / <code>S1 88 S2 90</code>（AUTO 演示时的实时角度）。</p>
+    <div class="ph">照片位：LCD 显示字符实物照片</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-19 · 最终状态</div>
+    <h3>双舵机扫动 + LCD 实时显示 + RGB 背光常亮</h3>
+    <ul>
+      <li>固件 <code>arm_lcd.ino</code>：Flash 346,947 B（26%），RAM 50,440 B（15%），COM7 烧录 Hash verified</li>
+      <li>AUTO 模式：舵机1 <code>90 + 50·sin(1.1t)</code>、舵机2 <code>90 + 40·sin(0.7t + 1)</code></li>
+      <li>LCD 每 200ms 刷新：第一行 <code>AUTO DEMO</code>（有手柄时显示 <code>X/Y</code>），第二行 <code>S1 xx S2 xx</code></li>
+      <li>RGB 背光按模式常亮：AUTO=蓝、JOY=绿、ADC=青</li>
+      <li>串口 115200 每 200ms 输出 <code>mode/raw/servo</code>，每 2s 输出 <code>[LCD] addr3E=... lastErr=...</code></li>
+    </ul>
+    <div class="ph">照片位：整机实物（底座 + 双舵机 + LCD）/ 演示视频截图</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-19 · 四轴联调</div>
+    <h3>把「3 轴」改成「4 轴」：原来驱动的一直是小臂</h3>
+    <p>固件跑通后我按模型核对关节数，发现 HomeGenie 臂其实是<b>4 个舵机</b>（底座 / 大臂 / 小臂 / 夹爪），
+    而我之前驱动的 GPIO2 是<b>小臂</b>，真正的大臂一直没接——所以动作看起来总是"幅度小、够不着"。</p>
+    <ul>
+      <li>新增大臂 GPIO7，GPIO2 改称小臂，网页滑杆、JSON、LCD 第二行同步成四轴</li>
+      <li>限位重设为 底座 10–170 / 大臂 20–160 / 小臂 20–160 / 夹爪 15–150</li>
+      <li>串口命令扩展为 <code>b</code> 底座 / <code>a</code> 大臂 / <code>f</code> 小臂 / <code>g</code> 夹爪</li>
+      <li>逐轴扫描验证：夹爪 150→15→150→90、小臂 160→20→90、大臂 150→30→90，回执全部正确</li>
+    </ul>
+    <div class="note">
+      这一步让我意识到：<b>「能动」和「动得对」是两件事</b>。舵机在转、串口有回执，
+      但如果接错关节，整个运动学都是错的。核对模型比调参数重要。
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-19 · 夹爪发烫</div>
+    <h3>舵机发烫 = 堵转：我把脉宽范围开得太宽了</h3>
+    <p>夹爪在张开位长时间保持后<b>明显发烫</b>。排查后确认是堵转——舵机一直顶在机械死点上硬推，
+    持续大电流会烧掉 SG90。</p>
+    <p><b>根因有两条，都出在我自己身上：</b></p>
+    <ul>
+      <li><b>脉宽范围开得太宽</b>：为了"夹得更有劲"，我把脉宽从 SG90 标准的 500–2500µs 扩到了 450–2550µs。
+        超出实际行程后，舵机内部会顶到机械限位持续堵转。</li>
+      <li><b>夹持增力命令写得太狠</b>：<code>t</code> 命令直接把夹爪压到 0°/450µs 并保持最大扭矩——这是必然堵转的写法。</li>
+    </ul>
+    <p><b>修正</b>：脉宽回到 500–2500µs；夹爪限位从 0–170 收到 15–150 避开两端死点；
+    <code>t</code> 改为压到限位下限 15° 而非 0°；并新增<b>到位后自动泄力</b>——夹爪到位且空闲超过 1.2 秒就停掉它那一路 PWM，
+    演示过程中（要夹住片）仍保持出力。</p>
+    <pre><code>// 修正前：超出 SG90 行程 → 顶死点堵转发热
+float us = 450.0f + ang * 2100.0f / 180.0f;
+
+// 修正后：回到安全范围
+static const float PULSE_MIN_US = 500.0f;
+static const float PULSE_MAX_US = 2500.0f;
+float us = PULSE_MIN_US + ang * (PULSE_MAX_US - PULSE_MIN_US) / 180.0f;</code></pre>
+    <div class="warnbox">
+      <b>教训</b>：想靠"加大行程"获得更大力度是错的——超出行程的部分只会转化成热量，不会变成力矩。
+      力度由舵机自身扭矩和力臂决定，正确做法是缩短力臂或换金属齿轮舵机。
+      另外串口命令<b>必须带换行符</b>才被解析，只发单字符会石沉大海。
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-19 · 最终状态</div>
+    <h3>四轴全部通过实测</h3>
+    <ul>
+      <li>夹爪全行程扫描：<code>SWEEP j3 -&gt; 150 / 15 / 150 / 90</code>，四个位置全部到位</li>
+      <li>单点开合：<code>g150</code> / <code>g15</code> / <code>g90</code> 回执正确，G 值实时跟随</li>
+      <li>超声波：<code>dist=34cm us=1991</code> 稳定读数（之前一直 -1，双线接法 + 5V 供电后修好）</li>
+      <li>整套演示 8 步约 9 秒跑完：HOME → MOVE TO WAFER → GRIP → LIFT → ROTATE 90 → PLACE → RELEASE → INSPECT</li>
+    </ul>
+    <div class="ph">照片位：四轴整机实物 / 夹爪夹持特写 / 演示视频截图</div>
+  </div>
+
+  <h2>八、现场演示脚本（3 分钟）</h2>
   <table>
-    <tr><th>现象</th><th>根因</th><th>解决</th></tr>
-    <tr><td>舵机乱转、发烫、板子掉线</td><td>电源与主控未共地</td><td>补 GND，蜂鸣档确认导通</td></tr>
-    <tr><td>电机响、输出盘不转</td><td>舵盘未压到底 / 中心螺丝未拧</td><td>压紧并固定</td></tr>
-    <tr><td>静止持续嗡鸣</td><td>目标角顶到机械限位</td><td>范围收到 30°~150°，加死区</td></tr>
-    <tr><td>打印件成“糖稀”</td><td>PLA 用了 PETG 的 255℃ 参数</td><td>新建项目，220℃ / 65℃</td></tr>
-    <tr><td>打印中途“起飞”</td><td>高而窄的件底面积不足</td><td>平放重排，加大接触面</td></tr>
-    <tr><td>切片报重叠走线</td><td>件间距小于喷头安全距离</td><td>间距 ≥20mm，拆盘</td></tr>
-    <tr><td>网页打不开</td><td>手机因“无互联网”切回流量</td><td>关移动数据，关 WLAN+</td></tr>
+    <tr><th>时间</th><th>动作</th><th>一句话</th></tr>
+    <tr><td>0:00–0:30</td><td>指实物：ESP32-S2 Mini、4 只 SG90、自定义 3D 打印结构件、外部 5V 模块</td><td>“这是一台四轴机械臂：ESP32-S2 Mini 做主控，四路 GPIO 直接输出 50Hz PWM 驱动底座 / 大臂 / 小臂 / 夹爪，结构件全部是我自己 3D 打印的。”</td></tr>
+    <tr><td>0:30–1:20</td><td>上电，看夹爪自检 → 自动跑全流程</td><td>“上电先做夹爪自检，然后自动完成取片—传输—旋转—放片—检测 8 步，约 9 秒。任何手动操作都会立刻打断自动循环，方便随时接管。”</td></tr>
+    <tr><td>1:20–2:10</td><td>串口发 <code>s</code> / <code>q</code> / <code>w</code> 逐轴扫描</td><td>“这三条命令分别扫夹爪、小臂、大臂的全行程，用来现场证明四个关节都能动到极限位置，且不会顶死点。”</td></tr>
+    <tr><td>2:10–3:00</td><td>讲踩坑：没共地发烫、3 轴其实是 4 轴、脉宽太宽堵转</td><td>“最大的坑是接错关节和超出行程——舵机在转、串口有回执，但动得不对。期末我会把它升级成搬晶圆的传输臂。”</td></tr>
   </table>
 
-  <h2>七、固件说明</h2>
+  <h2>九、故障速查（现场 1 分钟定位）</h2>
   <table>
-    <tr><th>接口</th><th>作用</th></tr>
-    <tr><td><code>/set?a=&amp;b=&amp;c=</code></td><td>设置三路目标角（软限位 30~150）</td></tr>
-    <tr><td><code>/center</code></td><td>全部回中</td></tr>
-    <tr><td><code>/grip?g=1|0</code></td><td>夹爪闭合 / 张开</td></tr>
-    <tr><td><code>/demo</code></td><td>一键演示序列（回中→开合→底座扫掠）</td></tr>
-    <tr><td><code>/stop</code> · <code>/free</code></td><td>急停 / 释放舵机出力</td></tr>
-    <tr><td><code>/status</code></td><td>返回当前角度 JSON</td></tr>
+    <tr><th>现象</th><th>先查</th><th>处理</th></tr>
+    <tr><td>舵机乱转 / 发烫 / 板子掉线</td><td>共地</td><td><b>立即发 <code>x</code> 断力</b>；蜂鸣档量 5V 模块 GND ↔ 舵机棕线 ↔ S2 GND，补地线后再上电</td></tr>
+    <tr><td>某个关节不动 / 幅度特别小</td><td>是否接错 GPIO</td><td>发 <code>s</code>/<code>q</code>/<code>w</code> 看哪个关节在动，把它挪到对应 GPIO；确认四路是 1/7/2/4</td></tr>
+    <tr><td>夹爪发烫但没卡东西</td><td>是否超出行程堵转</td><td>脉宽必须在 500–2500µs；夹爪限位 15–150°；<code>p</code> 命令也只接受 500–2500</td></tr>
+    <tr><td>串口命令没反应</td><td>是否带换行符</td><td>固件只在收到 <code>\r</code>/<code>\n</code> 时解析命令，<b>必须带换行</b>；读串口时 DTR 要置 True</td></tr>
+    <tr><td>超声波一直 <code>dist=-1</code></td><td>TRIG/ECHO 是否接反、供电</td><td>双线模块 TRIG→GPIO5、ECHO→GPIO6，VCC 接 5V；单线模块改 <code>ULTRA_ONE_WIRE=1</code></td></tr>
+    <tr><td>LCD 只有方块没字</td><td>I2C 控制字节</td><td>确认 <code>lcdCmd</code> 发 2 字节 <code>{0x00, cmd}</code>、<code>lcdData</code> 发 <code>{0x40, data}</code>；初始化结尾必须是 <code>0x38</code> 不是 <code>0x28</code></td></tr>
+    <tr><td>烧录失败找不到串口</td><td>USB 线是否只充电 / 端口号变化</td><td>换数据线；设备管理器看新 COM 号；按住 <b>BOOT</b> + 点按 <b>RST</b> 松开再烧</td></tr>
   </table>
 
-  <h2>八、复盘</h2>
+  <h2>十、固件接口（串口命令）</h2>
+  <p>固件 <code>esp32-arm/firmware/arm_final/arm_final.ino</code>，串口 115200，<b>命令必须带换行符</b>：</p>
+  <table>
+    <tr><th>命令</th><th>作用</th></tr>
+    <tr><td><code>b&lt;角度&gt;</code> / <code>a</code> / <code>f</code> / <code>g</code></td><td>底座 / 大臂 / 小臂 / 夹爪 立即到位（自动限幅到安全范围）</td></tr>
+    <tr><td><code>d</code></td><td>播放整套「取片传输演示」8 步，串口同步打 <code>DEMO n/8 步骤名</code> 方便配字幕</td></tr>
+    <tr><td><code>s</code> / <code>q</code> / <code>w</code></td><td>夹爪 / 小臂 / 大臂 全行程扫描（每步 1 秒）</td></tr>
+    <tr><td><code>t</code></td><td>夹持增力：夹爪压到限位下限并保持</td></tr>
+    <tr><td><code>p&lt;us&gt;</code></td><td>夹爪原始脉宽，仅接受 500–2500µs（超出即堵转发热）</td></tr>
+    <tr><td><code>x</code> / <code>e</code></td><td>释放 / 恢复出力</td></tr>
+  </table>
+  <p class="meta">状态行每秒一行：<code>B=.. A=.. F=.. G=.. dist=..cm us=.. demo=..</code>，四轴角度 + 超声波距离 + 当前演示步骤。</p>
+
+  <h2>十一、复现（编译与烧录）</h2>
+  <pre><code># 编译（ESP32 core 3.3.10，板卡 LOLIN S2 Mini）
+arduino-cli compile --config-file arduino-cli.local.yaml \
+  --fqbn esp32:esp32:lolin_s2_mini esp32-arm/firmware/arm_final
+# 烧录（COM 口以设备管理器为准；只插 USB、拔掉外部 5V）
+arduino-cli upload -p COM7 --config-file arduino-cli.local.yaml \
+  --fqbn esp32:esp32:lolin_s2_mini esp32-arm/firmware/arm_final</code></pre>
+  <div class="note">
+    烧录后上电：夹爪自检 → 串口出现 <code>PINS: base=1 upper=7 fore=2 grip=4</code> → 自动开始演示。
+    注意 S2 Mini 用原生 USB CDC，复位会重新枚举端口，串口助手抓不到启动横幅属正常。
+  </div>
+
+  <h2>十二、复盘</h2>
   <p>
-    这个项目最大的坑不在代码，而在“看起来都对”的物理层：没有共地、舵盘没压紧、
-    打印件朝向不对、温度参数残留。它们的共同点是——现象很像软件问题，但根因都在硬件。
+    这个项目最大的坑不在代码，而在「看起来都对」的物理层与协议层：没有共地、舵盘没压紧、
+    打印件朝向不对、温度参数残留、I2C 少一个控制字节、<b>把 4 轴臂当 3 轴接</b>、<b>脉宽开太宽导致堵转</b>。
+    它们的共同点是——现象很像软件问题，但根因都在硬件和接线。
   </p>
   <p>
-    我后来固定了一套排查顺序：<b>电源 → 地线 → 信号 → 机械 → 固件</b>。
-    每一层先用万用表或肉眼确认，再往下走，效率比反复改代码高得多。
+    我后来固定了一套排查顺序：<b>电源 → 地线 → 信号 → 协议 → 机械 → 固件</b>。
+    每一层先用万用表或串口数据确认，再往下走，效率比反复改代码高得多。
+  </p>
+  <p>
+    另一个收获是「可降级的设计」：固件里手柄输入做成可选项，读不到 PCF8591 就自动进演示模式；
+    夹爪到位后自动泄力防止发热——这样即使某个外设来不及接，作品仍然完整可用、也不会烧舵机。
   </p>
 
   <footer>
-    <div>© 2026 Azathothex · 中期开发日志</div>
-    <div><a href="index.html">返回首页</a></div>
+    <div>© 2026 Azathothex · 中期项目开发日志</div>
+    <div><a href="index.html">返回首页</a> · <a href="final.html">期末项目 →</a></div>
   </footer>
 
 </div>

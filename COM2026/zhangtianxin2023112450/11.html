@@ -7,13 +7,408 @@
 </head>
 <body>
 <h1>11：期末创新项目</h1>
+<p>期末 Hackathon 是在 48 小时现场做一个「为他人 DIY 的产品」。做的是<strong>看得见的门铃</strong>：给听障者用的门铃提示器，把「有人按门铃」和「有人敲门」变成看得见、分得清的信号。</p>
+
 <h2>一、Project Profile</h2>
+<p>成员：张田欣 2023112450。</p>
+<p>用户是白天独自在家的听障者。门铃和敲门都靠声音提醒，听不见就等于没人来。我的做法是把灯带（10 颗 WS2812B）、SG90 舵机（白色摇臂，转一下当提示）和无源蜂鸣器（S8050 驱动，4200 Hz 方波）都装进 3D 打印盒里；门口那部分件很少，只有一颗轻触按键和 LM393 声音模块（咪头），直接插在面包板上（不另做面板），用一根 4 芯线连回主控 ESP32-S2 Mini。按按钮：灯带青蓝闪 5 秒 + 蜂鸣两声 + 白色摇臂转出 3 秒；敲门：暖黄闪 5 秒 + 短促一声 + 摇臂转出 3 秒。主盒按键短按停当前提示，长按 3 秒切免打扰。上电自检后整机由 5 V 锂电模组供电，不接电脑、不连网。</p>
+<p>一句话 POV：我做的不是把门铃变响，而是把它变成看得见、有方向的信号。</p>
 
 <h2>二、Design Log</h2>
+<p><strong>12/18 定方案：把无线砍了。</strong>最早想的是两块 ESP32 用 ESP-NOW 无线，一块在门口一块在桌上。算了一下 48 小时要烧两块板、配两块电源、还可能卡在通信上，最后决定改成一块板：门口只留按键和咪头，用 4 芯线连回主盒。代价是丢了「无线、免打孔」的卖点，换来的是把时间留给外壳、调试和这份记录。</p>
+<p><strong>12/19 上午：面包板接线。</strong>今天按单板方案把电路搭在面包板上：一块 S2 Mini 接灯带、舵机、声音模块、按键和蜂鸣器，5 V 从板子的 VBUS 引脚拉到面包板上红轨，3.3 V 从 3V3 引脚拉到下红轨。下面记今天遇到的坑。</p>
+<img src="Project/期末项目/现场_面包板与咪头.jpg" alt="面包板上的 LM393 声音模块（红色小板 + 咪头）、蜂鸣器、S8050 和电阻，旁边是 S2 Mini 与笔记本">
+<img src="Project/期末项目/现场_桌面全景1.jpg" alt="12/19 现场全景：面包板上的 S2 Mini、WS2812B 灯带、SG90 舵机、LM393 模块和蓝色锂电模组，杜邦线绕成一团">
+<img src="Project/期末项目/现场_桌面全景2.jpg" alt="12/19 现场另一角度：弯成一圈的灯带、SG90 舵机、蓝色锂电模组和主控面包板">
+<p class="note">12/19 下午的桌面：左边是主控面包板和 S2 Mini，中间是 LM393 声音模块，桌上有 WS2812B 灯带、SG90 舵机和蓝色锂电模组。</p>
+
+<p><strong>12/19 下午到晚上：联调，把每个外设拆开一个个查。</strong>下午开始上电联调。先是串口监视器一直显示 Not connected，折腾半天才知道要在端口里选 COM4 Serial Port (USB)、板型里把 USB CDC On Boot 打开；中途点了一次「调试」还弹 OpenOCD: GDB Server Quit Unexpectedly，后来知道 S2 Mini 只点「上传」就没事。之后按顺序一个个过：LM393 的 DO 一直 HIGH / LOW 乱刷，灯带还时不时闪一下黄灯——拧模块上的蓝色十字电位器把阈值调好，又发现 3.3 V 的线不知什么时候插到了 GPIO7 上，插回 3V3 后模块的电源灯才亮；拍手只出 HIGH/LOW、不触发事件 2，把 KNOCK_CONFIRM_MS 从 60 改到 15 再到 5，吹气这种能持续的才稳稳触发；灯带有一阵不亮，最后是 GPIO4 的杜邦线松了，插紧就恢复。最折腾的是蜂鸣器（见下面十三～十五）：前后并了电阻、拆了三极管、直接插 5 V 试、又借来一颗「有源」的试，最后确认手上这颗是<strong>无源</strong>的——给方波才响，能响之后又小得几乎听不见，就写了两个测试程序找频率：buzzer_test（先直流后 2.7 kHz 方波，判断有源 / 无源）和 buzzer_sweep（3.6 k～4.4 kHz 每段 0.6 秒扫频，4000 Hz 最响）。最后把所有提示音统一成 4200 Hz 并把每一声拉长，舵机、灯带、蜂鸣器总算都能按事件响应了。</p>
+
+<video src="Project/期末项目/联调_按铃灯亮.mp4" controls poster="Project/期末项目/联调_按铃灯亮_截图.jpg"></video>
+<p class="note">12/19 晚的联调录屏（92 秒）：手指按一下面包板上的轻触按键，灯带随即亮起青蓝光（约 1 分 13 秒处）；其余时间是在试按键、看串口和拍桌面全貌。</p>
+
+<p><strong>12/19 晚：外壳——不从零画，拿着期中的盒子改。</strong>本来按 110×70×45 画了一版主盒加 60×40×20 的门口面板，一算现在这块面包板约 165×55，装不进去，搬洞洞板又要重新焊。最后走期中做音乐盒的路子：直接拿期中的盒子 STL（180×150×150、壁厚 5）改。整体思路是保留原来的壳体、顶面长槽和刻字位置，只动「看得见」的地方：</p>
+<ul>
+<li><strong>正面</strong>：把原来 80×50 的口放大一倍成 <strong>160×100 大窗</strong>（底边贴内底面），盒里的面包板、灯带、舵机的白色摇臂从正面一眼看得见；</li>
+<li><strong>左右侧面</strong>：原来右侧那个 φ10 小圆孔封平，改成左右两个侧面<strong>中心各开 1 个 φ16 圆孔</strong>（前后居中、对称）；</li>
+<li><strong>背面</strong>：本来想开 SG90 舵机孔，后来发现用不着，干脆<strong>整面封平，不开任何孔</strong>；</li>
+<li><strong>顶面</strong>：刻着我的名字和学号「张田欣 2023112450」；</li>
+<li><strong>外廓</strong>：打印时间紧，按「矮 1 cm、窄 1 cm、短 1 cm」一路收，最终 <strong>170×140×140</strong>（壁厚 5、内腔 160×130×130），体积从 686.6 cm³ 降到 535.7 cm³，省打印时间。</li>
+</ul>
+<p>中间按这些想法前后改了好几版（v2→v7，每版都存了 STL 在 <code>Project/期末项目/</code> 里），迭代完的结论就是上面五条；最终版是 v7（170×140×140）。下面是 v7 在 Bambu Studio 里的实际建模截图：</p>
+<img src="Project/期末项目/盒子v7_建模_轴测.png" alt="Bambu Studio 里盒子 v7 的轴测截图：正面 160×100 大窗、右侧面 φ16 圆孔、顶面长槽与刻字">
+<img src="Project/期末项目/盒子v7_建模_正面.png" alt="Bambu Studio 里盒子 v7 的正面截图：正面 160×100 大窗，透过盒身能看到左右侧壁上的 φ16 圆孔">
+<img src="Project/期末项目/盒子v7_建模_俯视.png" alt="Bambu Studio 里盒子 v7 的俯视截图：顶面长槽贯穿全长">
+<img src="Project/期末项目/盒子v7_建模_顶面刻字.png" alt="Bambu Studio 里盒子 v7 顶面的刻字：张田欣 2023112450">
+<p class="note">↑ 盒子 v7 在 Bambu Studio 里的实际建模截图：轴测、正面、俯视、顶面刻字。背面整面封平（没有孔）。</p>
+<p class="note">盒子最终版（v7，170×140×140，单一闭合实体）的 STL：<a href="Project/期末项目/盒子v7_170x140x140.stl">Project/期末项目/盒子v7_170x140x140.stl</a></p>
+<p><strong>12/20（周日）：热熔胶加固接线；等打印——盒子要打 6 个小时，得下午 16 点才完。</strong>今天用热熔胶把线粘了一下：4 芯线接门口线的接头、杜邦线、灯带引线这些容易松的地方都点了胶，这样线不会太松，不会碰一下就掉了。盒子这边，打印要 <strong>6 个小时</strong>，得等到下午 16 点左右才能打完，不知道来不来得及；主要是打印机不够——昨天排不上，不然昨天就可以开打了。备用计划：万一赶不上，就把<b>期中的盒子</b>（音乐盒那个）口开大一点拿来用，先保住能演示。</p>
+<img src="Project/期末项目/12月20日_热熔胶加固接线.jpg" alt="12/20 用热熔胶加固接线后的桌面：面包板上的 S2 Mini、SG90 舵机、蓝色电池和导线接头处点了热熔胶">
+<p class="note">12/20：导线接头和引线处点了热熔胶（图中白色胶点），线不容易一碰就掉了。</p>
+
+<h3>今天的踩坑与 Bug（上午）</h3>
+<p><strong>一、以为 S2 Mini 没有 5 V 可用。</strong>第 7 章做氛围灯时记的是「板上没引出 5V，只能从锂电模组 USB 取电」。今天对着排针丝印重新查了引脚图，靠边有一个 <strong>VBUS</strong> 脚，就是 USB-C 进来的 5 V。用一根杜邦线从 VBUS 接到面包板上红轨，灯带、舵机、蜂鸣器的 5V 都从这条轨取，USB 转接板不用买了。第 7 章那句话是当时没查仔细。</p>
+<p><strong>二、470 µF 电容找不到。</strong>方案里舵机电源两端要并一只 470 µF 防复位，焊接课那两颗用掉了，手上只有三颗 10 µF。先三颗并联成 30 µF 顶上（长脚进 5V、短脚进 GND），再看舵机白色摇臂转那一下板子会不会重启；不复位就先用着，复位再去要一只大的。（后来拿到 470 µF 后换上了，那三颗 10 µF 不再用。）</p>
+<p><strong>三、没有三极管，蜂鸣器驱动不了。</strong>S9014 找不到，本来打算先不接蜂鸣器。后来翻到一只 S8050，壳上印着「S8050 D 331」，查了是 NPN，脚序和 S9014 一样（平面朝自己、脚朝下从左到右 E、B、C），可以替代。接法：GPIO16 → 电阻 → B，E 接 GND，C 接蜂鸣器负，蜂鸣器正接 5 V。</p>
+<p><strong>四、电阻色环看错，1 kΩ 变成 10 kΩ。</strong>上手看是「棕黑黑棕棕」= 1 kΩ，凑近才发现第四环是红：棕黑黑红棕 = 10 kΩ。算了算基极电流 (3.3 − 0.7) / 10 kΩ ≈ 0.26 mA，S8050 的 D 档放大倍数 160–300，0.26 mA × 200 ≈ 52 mA，仍大于蜂鸣器的 20–30 mA，先接上试；不响或声音小再换 1 kΩ。</p>
+<p><strong>五、按键插进面包板，把同列的孔挡住了。</strong>轻触按键一插下去，那一列 h 行被外壳盖住，只剩 j 行能插。同列 f–j 五个孔内部是通的，所以线改插 j 行就行，不用挪地方。</p>
+<p><strong>六、4 芯线来不及买。</strong>门口面板到主盒要 4 根线（3V3、GND、按键、声音 DO），网购来不及，把手上那卷 4 芯线剥出橙、蓝、黄、绿四根，铜丝塞进母对公杜邦线的母头里再缠胶带，公头插面包板；演示时主盒和面板距半步远，够用。</p>
+<p><strong>七、按键接同侧两只脚没反应。</strong>轻触按键同侧的两只脚内部常通，接在同侧等于把 GPIO 和 GND 短死。要接在按键不同侧的两只脚上，按下才导通。</p>
+<p><strong>八、LM393 模块上没有写 VCC。</strong>模块丝印是「+、G、DO、AO」：+ 就是 VCC（接 3.3 V，不能接 5 V），G 是 GND，DO 是数字输出接 GPIO6，AO 空着。原表里写的「红芯、黑芯」是笔误，实际剥出来是橙、蓝、黄、绿，按 橙=3V3、蓝=GND、黄=按键、绿=DO 对。</p>
+
+<h3>下午到晚上新踩的坑（九～十五）</h3>
+<p><strong>九、串口监视器一直 Not connected，还蹦出 OpenOCD 报错。</strong>点「调试」会弹 <em>OpenOCD: GDB Server Quit Unexpectedly</em>——S2 Mini 的 USB 调试走不通，点「上传」就没事，不是程序错了。串口那边要在弹窗里选 <strong>COM4 Serial Port (USB)</strong>，板型设置里把 <strong>USB CDC On Boot</strong> 改成 Enabled，再开 115200 的监视器，就能看到启动打印（「DO 空闲电平 = HIGH」、事件提示、DO 电平变化）。</p>
+<p><strong>十、LM393 的 DO 一直 HIGH / LOW 乱刷，黄灯时不时亮一下（事件 2 误触发）。</strong>先拧模块上的蓝色十字电位器调阈值：安静时串口不刷 DO 翻转，拍手才冒一两行。中间还发现 3.3 V 的线不知什么时候插到了 GPIO7 上，插回 3V3 后模块的电源灯才亮。另外确认了 DO 有声音时输出低电平（SOUND_ACTIVE_LOW = 1）。</p>
+<p><strong>十一、拍手只出 HIGH/LOW，触发不了事件 2。</strong>拍手的声音太短，DO 只跳一下；原来 KNOCK_CONFIRM_MS 是 60 ms，一路 60 → 15 → 5，改成 5 ms 后拍手能触发，持续吹气也稳稳触发；误触发靠 1.5 s 的锁（KNOCK_LOCK_MS）压住。</p>
+<p><strong>十二、灯带不亮，以为 5 V 轨没电。</strong>查了半天是 GPIO4 的杜邦线松了，插紧就亮；之前还怀疑过 VBUS 引到上红轨的那根线，白忙一阵。</p>
+<p><strong>十三、蜂鸣器不响，从 10 kΩ 电阻一路怀疑到蜂鸣器本身。</strong>① 先怀疑 GPIO16 的基极电阻太大（10 kΩ），又并了 4 只 10 kΩ（≈2.5 kΩ），还是不响；② 把蜂鸣器负极从 S8050 的 C 脚拔下来直接接 GND，还是不响；③ 干脆把蜂鸣器整个拔下来，两脚直接插到 5 V 红轨和 GND 蓝轨上——只有插进去那一瞬间「嗒」地轻响一声，之后就没声了。有源蜂鸣器这样直接接 5 V 应该一直响，所以手上这颗是<strong>无源</strong>的，要给方波才行。把 BUZZER_PASSIVE 改成 1（tone() 驱动）后终于出声了。</p>
+<p><strong>十四、以为借一颗有源蜂鸣器就能解决，结果一接上就一直叫。</strong>换成有源的、BUZZER_PASSIVE 改 0，上电蜂鸣器就响个不停，把它接 5 V 的那只脚拔掉才停——怀疑负极还直通着 GND（之前 e11→GND 的那根线没拔）或者 S8050 的 C、E 插反了。没查完，先换回无源顶着。</p>
+<p><strong>十五、无源蜂鸣器能响了，但声音特别小，几乎听不到。</strong>写了 buzzer_sweep.ino 在 3.6 k～4.4 kHz 之间每 0.6 秒换一个频率（串口同步打印频率），听哪段最响——4000 Hz 最响，最后定在 <strong>4200 Hz</strong>。原来的「叮咚」「敲门」几个音高全删掉，只留 TONE_BUZZ 一个频率，再把每一声拉长：事件 1 两声各 500 ms（中间停 200 ms）、事件 2 一声 300 ms、自检 250 ms。还是不算大声，但至少听得见了。</p>
 
 <h2>三、Tech Stack &amp; Code</h2>
+<p>主控 ESP32-S2 Mini，Arduino IDE 2.3.10，板型 LOLIN S2 Mini（USB CDC On Boot = Enabled，端口 COM4）；灯带用 Adafruit NeoPixel，舵机用 LEDC PWM，无源蜂鸣器用 tone()。</p>
+<table>
+<tr><th>外设</th><th>接 S2 Mini</th><th>备注</th></tr>
+<tr><td>WS2812B 灯带 DIN</td><td>GPIO4</td><td>5 V 从 VBUS 拉出的上红轨取</td></tr>
+<tr><td>SG90 舵机 信号</td><td>GPIO5</td><td>5 V 取上红轨，并 470 µF；LEDC 50 Hz；0° 原位、90° 转出（白色摇臂）</td></tr>
+<tr><td>蜂鸣器（S8050 驱动）</td><td>GPIO16 经 10 kΩ（4 只并联 ≈2.5 kΩ）到 B</td><td>E 接 GND，C 接蜂鸣器负，正接 5 V；<strong>无源</strong>，tone() 4200 Hz</td></tr>
+<tr><td>主盒静音键</td><td>GPIO2</td><td>INPUT_PULLUP，按下读低；短按取消提示，长按 3 s 切免打扰</td></tr>
+<tr><td>门口面板 按键</td><td>GPIO3</td><td>经 4 芯线 黄芯；另一脚经蓝芯到 GND</td></tr>
+<tr><td>LM393 的 DO</td><td>GPIO6</td><td>经 4 芯线 绿芯；+ 接 3V3；G 接 GND；AO 悬空；有声音输出低电平</td></tr>
+<tr><td>5 V 轨</td><td>VBUS</td><td>接面包板上红轨</td></tr>
+<tr><td>3.3 V 轨</td><td>3V3</td><td>接下红轨，供 LM393</td></tr>
+</table>
+<p>程序逻辑：按键 20 ms 消抖，松手记事件 1；LM393 的 DO 为低（有声音）连续 5 ms 记事件 2，触发后 1.5 s 内不再触发。事件 1 = 青蓝灯闪 5 s（每 300 ms 亮 150 / 灭 150）+ 4200 Hz 蜂鸣两声（500 ms、停 200 ms、500 ms）+ 200 ms 后白色摇臂转出 3 s；事件 2 = 暖黄灯 5 s + 一声 300 ms + 摇臂转出 3 s；静音键短按取消当前提示、长按 3 s 切免打扰（紫灯=开、绿灯=关，闪 0.5 s）；上电自检：灯带青蓝 1 s → 蜂鸣 250 ms → 摇臂转一下；舵机每 10 ms 转 2° 分步走，避免和灯带抢电流。</p>
+<p>主程序（<a href="Project/期末项目/visual_doorbell.ino">Project/期末项目/visual_doorbell.ino</a>）：</p>
+<pre>/*
+ * 看得见的门铃 —— 期末 Hackathon（单板有线版）
+ * 主板：ESP32-S2 Mini（LOLIN S2 Mini）
+ * 依赖库：Adafruit NeoPixel（舵机和蜂鸣器不用装库）
+ *
+ * 接线（与方案 v10 一致）：
+ *   WS2812B 灯带 DIN        -&gt; GPIO4（5V 取 VBUS 上红轨）
+ *   SG90 舵机 信号（橙线）   -&gt; GPIO5（红 5V、棕 GND）
+ *   蜂鸣器（S8050 驱动）     -&gt; GPIO16 经 10kΩ（可多只并联）到 B 极（E-&gt;GND，C-&gt;蜂鸣器负）
+ *   主盒静音键               -&gt; GPIO2（另一脚 GND，按下读低）
+ *   门口面板按键（黄芯）     -&gt; GPIO3（另一脚经蓝芯到 GND，按下读低）
+ *   LM393 DO（绿芯）         -&gt; GPIO6（+ 接 3V3，G 接 GND，AO 悬空）
+ *
+ * Arduino IDE 设置：
+ *   开发板 = LOLIN S2 Mini，USB CDC On Boot = Enabled，端口 = COM4
+ *   只用“上传”（→），不要点“调试”（虫子 / F5），S2 Mini 的 USB 调试会报 OpenOCD 错
+ *
+ * 运行效果：
+ *   开机自检：灯带青蓝 1 s -&gt; 蜂鸣 80 ms -&gt; 舵机举旗一次
+ *   事件 1（门口按键）：青蓝闪 5 s + “叮—咚”两声 + 举旗 3 s
+ *   事件 2（敲门/拍手）：暖黄闪 5 s + 短促一声 + 举旗 3 s
+ *   静音键：短按取消当前提示；长按 3 s 开 / 关免打扰（串口打印状态）
+ *
+ * 调 LM393 灵敏度：拧模块上的十字旋钮，串口监视器 115200 会打印 DO 电平变化。
+ * 如果 DO 方向反了（安静时却一直显示“有声音”）：把 SOUND_ACTIVE_LOW 改成 0。
+ * 如果蜂鸣器不响：先烧 buzzer_test 判断是有源还是无源；若是无源，把 BUZZER_PASSIVE 改成 1。
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+
+// ================= 引脚 =================
+#define LED_PIN         4
+#define NUM_LEDS        10
+#define SERVO_PIN       5
+#define BUZZER_PIN      16
+#define MUTE_PIN        2
+#define DOORBELL_PIN    3
+#define SOUND_DO_PIN    6
+
+// ================= 可调参数 =================
+#define BRIGHT           80      // 灯带亮度 0~255（一开舵机就复位的话把它调小）
+#define ALERT_MS         5000    // 一次提示总时长（想短一点就改这里，比如 3000）
+#define FLAG_UP_MS       3000    // 旗子举着的时间
+#define FLAG_DELAY_MS    200     // 先亮灯，200 ms 后舵机再动（错开电流）
+#define SERVO_REST_DEG   0       // 旗子放下
+#define SERVO_UP_DEG     90      // 旗子举起
+#define SERVO_STEP_DEG   2       // 舵机每 10 ms 转 2°（90° 约 450 ms）
+#define SERVO_STEP_MS    10
+#define KNOCK_CONFIRM_MS 5       // DO 连续“有声音”5 ms 就算一次敲门（拍手极短，15 ms 仍会漏；老被噪声误触发就加到 20~60）
+#define KNOCK_LOCK_MS    1500    // 触发一次后 1.5 s 内不再触发
+#define MUTE_LONG_MS     3000    // 长按多久算长按
+#define SOUND_ACTIVE_LOW 1       // LM393 DO 有声音时输出低电平（多数模块如此）
+#define BUZZER_PASSIVE   1       // 1 = 无源蜂鸣器（要 tone() 方波才响，现在用回这颗）；0 = 有源蜂鸣器（高电平就响）
+#define TONE_BUZZ        4200    // 只发扫频实测最响的 4200 Hz（这只无源蜂鸣器的谐振点），其他音调不用
+// ============================================
+
+// 老版本 ESP32 核心（2.x）和新版（3.x 及以上）的 LEDC API 不同，这里做个兼容
+#if defined(ESP_ARDUINO_VERSION_MAJOR) &amp;&amp; (ESP_ARDUINO_VERSION_MAJOR &gt;= 3)
+  #define ESP32_CORE_3 1
+  #define SERVO_CH SERVO_PIN          // 3.x 直接拿引脚号当通道
+#else
+  #define SERVO_CH 0
+#endif
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+uint32_t COLOR_DOORBELL;   // 青蓝
+uint32_t COLOR_KNOCK;      // 暖黄
+uint32_t COLOR_DND_ON;     // 紫：免打扰开
+uint32_t COLOR_DND_OFF;    // 绿：免打扰关
+
+uint32_t lastPixelColor = 0xFFFFFFFF;
+
+// -------------------- 灯带 --------------------
+void setStrip(uint32_t color) {
+  if (color == lastPixelColor) return;
+  lastPixelColor = color;
+  if (color == 0) strip.clear();
+  else            strip.fill(color);
+  strip.show();
+}
+
+// -------------------- 舵机（LEDC 直接出 50 Hz PWM） --------------------
+void servoInit() {
+#ifdef ESP32_CORE_3
+  ledcAttach(SERVO_PIN, 50, 14);
+#else
+  ledcSetup(SERVO_CH, 50, 14);
+  ledcAttachPin(SERVO_PIN, SERVO_CH);
+#endif
+}
+
+void servoWrite(uint8_t deg) {
+  if (deg &gt; 180) deg = 180;
+  // SG90：0.5 ms ~ 2.5 ms 对应 0° ~ 180°，周期 20 ms，14 bit = 16384
+  uint32_t us   = 500UL + (uint32_t)deg * 2000UL / 180UL;
+  uint32_t duty = us * 16384UL / 20000UL;
+#ifdef ESP32_CORE_3
+  ledcWrite(SERVO_PIN, duty);
+#else
+  ledcWrite(SERVO_CH, duty);
+#endif
+}
+
+// -------------------- 蜂鸣器（S8050 高电平导通） --------------------
+bool buzzerOn = false;
+
+void buzzerApply(bool on, uint16_t freq) {
+  if (on == buzzerOn) return;
+  buzzerOn = on;
+  if (BUZZER_PASSIVE) {
+    if (on) tone(BUZZER_PIN, freq);
+    else    noTone(BUZZER_PIN);
+  } else {
+    digitalWrite(BUZZER_PIN, on ? HIGH : LOW);
+  }
+}
+
+// -------------------- 提示状态机 --------------------
+uint8_t  alertType  = 0;      // 0 = 没有提示，1 = 门铃，2 = 敲门
+uint32_t alertStart = 0;
+
+bool     dnd         = false; // 免打扰
+uint32_t statusUntil = 0;     // 免打扰切换后的闪灯截止时刻
+uint32_t statusColor = 0;
+
+uint8_t  servoAngle  = SERVO_REST_DEG;
+uint8_t  servoTarget = SERVO_REST_DEG;
+uint32_t lastServoStepAt = 0;
+
+void startAlert(uint8_t type, uint32_t now) {
+  alertType  = type;
+  alertStart = now;
+  Serial.print(F(&quot;[事件 &quot;));
+  Serial.print(type);
+  Serial.print(F(&quot;] &quot;));
+  Serial.println(type == 1 ? F(&quot;门口按铃：青蓝灯 + 叮咚两声 + 举旗&quot;)
+                           : F(&quot;敲门：暖黄灯 + 短促一声 + 举旗&quot;));
+}
+
+void endAlert() {
+  alertType = 0;
+  buzzerApply(false, 0);
+  setStrip(0);
+  servoTarget = SERVO_REST_DEG;
+}
+
+void serviceAlert(uint32_t now) {
+  if (!alertType) return;
+  uint32_t t = now - alertStart;
+  if (t &gt;= ALERT_MS) { endAlert(); return; }
+
+  // 蜂鸣器：统一用 4200 Hz（最响），把每声拉长：事件 1 两声各 500 ms（中间停 200 ms），事件 2 一声 300 ms
+  bool bz;
+  if (alertType == 1) bz = (t &lt; 500) || (t &gt;= 700 &amp;&amp; t &lt; 1200);
+  else                bz = (t &lt; 300);
+  buzzerApply(bz, TONE_BUZZ);
+
+  // 灯带：每 300 ms 闪一下（亮 150 / 灭 150）
+  uint32_t color = (alertType == 1) ? COLOR_DOORBELL : COLOR_KNOCK;
+  setStrip(((t % 300) &lt; 150) ? color : 0);
+
+  // 舵机：晚 200 ms 再举，举 3 s 后放回
+  if (t &gt;= FLAG_DELAY_MS) {
+    servoTarget = (t &lt; FLAG_DELAY_MS + FLAG_UP_MS) ? SERVO_UP_DEG : SERVO_REST_DEG;
+  }
+}
+
+void serviceServo(uint32_t now) {
+  if (servoAngle == servoTarget) return;
+  if (now - lastServoStepAt &lt; SERVO_STEP_MS) return;
+  lastServoStepAt = now;
+  if (servoAngle &lt; servoTarget)
+    servoAngle = (uint8_t)min((int)servoAngle + SERVO_STEP_DEG, (int)servoTarget);
+  else
+    servoAngle = (uint8_t)max((int)servoAngle - SERVO_STEP_DEG, (int)servoTarget);
+  servoWrite(servoAngle);
+}
+
+// -------------------- 按键 --------------------
+struct Btn {
+  uint8_t  pin;
+  bool     raw;       // 上一次原始读数
+  bool     stable;    // 消抖后的状态
+  uint32_t rawAt;     // 原始读数变化时刻
+  uint32_t downAt;
+  bool     longSent;
+};
+
+Btn btnDoorbell = {DOORBELL_PIN, HIGH, HIGH, 0, 0, false};
+Btn btnMute     = {MUTE_PIN,     HIGH, HIGH, 0, 0, false};
+
+uint8_t pollBtn(Btn &amp;b, uint32_t now, uint32_t longMs);   // 先声明，免得 Arduino 自动原型把它放到 struct 前面
+
+// 返回：0 无事件；1 短按（松手时出）；2 长按（到时间立刻出）
+uint8_t pollBtn(Btn &amp;b, uint32_t now, uint32_t longMs) {
+  bool r = digitalRead(b.pin);
+  if (r != b.raw) { b.raw = r; b.rawAt = now; }
+
+  uint8_t ev = 0;
+  if (now - b.rawAt &gt;= 20 &amp;&amp; r != b.stable) {   // 20 ms 消抖
+    b.stable = r;
+    if (r == LOW) { b.downAt = now; b.longSent = false; }
+    else if (!b.longSent) ev = 1;
+  }
+  if (longMs &amp;&amp; b.stable == LOW &amp;&amp; !b.longSent &amp;&amp; now - b.downAt &gt;= longMs) {
+    b.longSent = true;
+    ev = 2;
+  }
+  return ev;
+}
+
+// -------------------- 声音（敲门） --------------------
+bool soundActive() {
+  bool level = digitalRead(SOUND_DO_PIN);
+  return SOUND_ACTIVE_LOW ? (level == LOW) : (level == HIGH);
+}
+
+uint32_t soundSinceAt = 0;
+bool     soundTiming  = false;
+uint32_t lastKnockAt  = 0;
+bool     lastDoLevel  = HIGH;
+
+// ================= setup =================
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Serial.println();
+  Serial.println(F(&quot;=== 看得见的门铃 · 单板有线版 ===&quot;));
+
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, LOW);
+  pinMode(DOORBELL_PIN, INPUT_PULLUP);
+  pinMode(MUTE_PIN, INPUT_PULLUP);
+  pinMode(SOUND_DO_PIN, INPUT_PULLUP);
+
+  strip.begin();
+  strip.setBrightness(BRIGHT);
+  strip.clear();
+  strip.show();
+  lastPixelColor = 0;
+
+  COLOR_DOORBELL = strip.Color(0, 170, 255);
+  COLOR_KNOCK    = strip.Color(255, 150, 20);
+  COLOR_DND_ON   = strip.Color(120, 0, 255);
+  COLOR_DND_OFF  = strip.Color(0, 255, 80);
+
+  servoInit();
+  servoWrite(SERVO_REST_DEG);
+
+  // ---------- 开机自检：灯带 -&gt; 蜂鸣 -&gt; 舵机 ----------
+  Serial.println(F(&quot;自检：灯带 -&gt; 蜂鸣 -&gt; 舵机&quot;));
+  setStrip(COLOR_DOORBELL); delay(1000); setStrip(0);
+  buzzerApply(true, TONE_BUZZ); delay(250); buzzerApply(false, TONE_BUZZ); delay(120);
+  servoWrite(SERVO_UP_DEG); delay(600);
+  servoWrite(SERVO_REST_DEG); delay(600);
+  servoAngle = servoTarget = SERVO_REST_DEG;
+
+  lastKnockAt = millis();
+  lastDoLevel = digitalRead(SOUND_DO_PIN);
+  Serial.print(F(&quot;DO 空闲电平 = &quot;));
+  Serial.println(lastDoLevel ? F(&quot;HIGH&quot;) : F(&quot;LOW&quot;));
+  Serial.println(F(&quot;就绪：短按静音键=取消提示，长按 3 秒=切换免打扰&quot;));
+}
+
+// ================= loop =================
+void loop() {
+  uint32_t now = millis();
+
+  serviceAlert(now);
+  serviceServo(now);
+
+  // 没在提示时：免打扰切换后闪 0.5 s，其余时间灯带熄灭
+  if (!alertType) {
+    if ((int32_t)(statusUntil - now) &gt; 0) setStrip(statusColor);
+    else                                  setStrip(0);
+  }
+
+  // ---- 调试：DO 电平一变就打印，拧 LM393 旋钮时看串口 ----
+  bool doLevel = digitalRead(SOUND_DO_PIN);
+  if (doLevel != lastDoLevel) {
+    lastDoLevel = doLevel;
+    Serial.print(F(&quot;DO -&gt; &quot;));
+    Serial.println(doLevel ? F(&quot;HIGH&quot;) : F(&quot;LOW&quot;));
+  }
+
+  // ---- 敲门检测：DO 连续 5 ms 有声音就算，触发后锁 1.5 s ----
+  if (!alertType &amp;&amp; !dnd) {
+    if (soundActive()) {
+      if (!soundTiming) { soundTiming = true; soundSinceAt = now; }
+      else if (now - soundSinceAt &gt;= KNOCK_CONFIRM_MS &amp;&amp; now - lastKnockAt &gt;= KNOCK_LOCK_MS) {
+        lastKnockAt = now;
+        startAlert(2, now);
+      }
+    } else {
+      soundTiming = false;
+    }
+  }
+
+  // ---- 静音键：短按取消当前提示，长按 3 s 切免打扰 ----
+  uint8_t evMute = pollBtn(btnMute, now, MUTE_LONG_MS);
+  if (evMute == 1) {
+    if (alertType) {
+      Serial.println(F(&quot;静音：取消当前提示&quot;));
+      endAlert();
+    }
+  } else if (evMute == 2) {
+    dnd = !dnd;
+    Serial.print(F(&quot;免打扰：&quot;));
+    Serial.println(dnd ? F(&quot;开&quot;) : F(&quot;关&quot;));
+    statusColor = dnd ? COLOR_DND_ON : COLOR_DND_OFF;
+    statusUntil = now + 500;
+  }
+
+  // ---- 门口按键：事件 1 ----
+  if (pollBtn(btnDoorbell, now, 0) == 1) {
+    if (dnd)            Serial.println(F(&quot;门口按铃（免打扰中，忽略）&quot;));
+    else if (alertType) Serial.println(F(&quot;门口按铃（正在提示中，忽略）&quot;));
+    else                startAlert(1, now);
+  }
+
+  delay(5);
+}</pre>
+<p>蜂鸣器排障用的两个小程序：<a href="Project/期末项目/buzzer_test.ino">buzzer_test.ino</a>（A 阶段直流高电平 ×5、B 阶段 2.7 kHz 方波 ×5：A 响 = 有源，A 不响 B 响 = 无源）；<a href="Project/期末项目/buzzer_sweep.ino">buzzer_sweep.ino</a>（3.6 k～4.4 kHz 每段 0.6 s 扫频，找最响的频率）。</p>
 
 <h2>四、Reflections</h2>
+<p>今天最大的感受是：方案越简单，越容易碰到「手上没有那个件」的问题。VBUS 当 5V、S8050 代 S9014、10 kΩ 代 1 kΩ、3×10 µF 代 470 µF、杜邦线代 4 芯线，每一样都先算一下或者试一下能不能用，再决定要不要换。这些替代都写进了上面的记录。</p>
+<p>下午第一次看到按键按下去、灯带亮起来、舵机白色摇臂转起来、串口刷出「[事件 1] 门口按铃…」的时候真的很激动，觉得两天没白熬；然后是蜂鸣器——电阻并了四只、三极管拆了又插、借来有源的一直接着叫、换回无源又小到贴着耳朵才听得见，一度非常崩溃。最后靠两个测试小程序（一个判断有源还是无源、一个扫频找最响点）把它弄到「听得见」，那一下比灯亮还开心。今天的体会是：遇到「不响」别靠猜，把变量拆开一个一个试——像 10 kΩ 还是 2.5 kΩ、60 ms 还是 5 ms 这种，算一算、量一量比反复插线快得多；外壳也是，时间不够就把能复用的复用（直接改期中的盒子 STL）。每一步都拍照、录屏、写下来，回头看一眼就知道这几小时花在哪了。</p>
 
 <p><a href="index.html">返回目录</a></p>
 </body>

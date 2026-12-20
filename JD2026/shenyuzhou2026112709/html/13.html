@@ -41,7 +41,9 @@
 <tr><th>课程 / 班级</th><td>从代码到实物 · B2712 半导体 2026</td></tr>
 <tr><th>时间</th><td>2026-12-19 ~ 12-20（第 15 周 Hackathon）</td></tr>
 <tr><th>核心产出</th><td>硬件实物原型 + 这份 HTML Log 第 13 页</td></tr>
+<tr><th>现场展示</th><td>2026-12-20 上午 · 犀浦校区 9203</td></tr>
 </table>
+<div class="image-container"><img class="project-image" src="../images/group-1220.jpg" alt="团队合照（2026-12-20 10:53，9203）：高哲、沈裕洲、唐小涛、罗浩四人" loading="lazy" decoding="async"><div class="image-caption">团队合照（2026-12-20 10:53，9203）：高哲、沈裕洲、唐小涛、罗浩四人</div></div>
   </div>
 </section>
 <section class="section">
@@ -84,8 +86,17 @@
 <div class="image-container"><img class="project-image" src="../images/arm5-measure-108.jpg" alt="卡尺量爪指，读数 108.5 mm" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指，读数 108.5 mm</div></div>
 <div class="image-container"><img class="project-image" src="../images/arm5-measure-406.jpg" alt="卡尺量爪指根部，读数 40.6 mm" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指根部，读数 40.6 mm</div></div>
 <div class="image-container"><img class="project-image" src="../images/arm5-measure-54.jpg" alt="卡尺量爪指厚度，读数 5.4 mm" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指厚度，读数 5.4 mm</div></div>
-<h3>周日早晨（12/20）· 待补</h3>
-<div class="todo">待补：装料盘、录完整的分选轨迹、拍现场照片。</div>
+<h3>周日（12/20）· 现场调试与展示</h3>
+<ul>
+  <li>上午在 9203 集合，四人把机械臂摆在桌上跑演示，10:53 拍了一张团队合照（见「一、项目概况」）。</li>
+  <li>调试：串口和 WiFi 两路都试了——串口用 USB 连 ESP32（9600 8N1），WiFi 连热点 <code>ESP32-Arm</code> / <code>12345678</code>、打开 192.168.4.1 的网页面板；网页面板拖滑块、发轨迹帧，机械臂按帧动起来（见视频）。这中间<strong>串口和 WiFi 都出现过连不上</strong>的情况（见下面的失败照片）。</li>
+  <li>中途翻出第一版底座的废稿（<code>废稿2.stl</code>）：圆盘和连杆在 Bambu Studio 里排盘时报红字——「以下物体位于盘的边界上或超过了高度限制」；尺寸不合适、打印机难打，废弃重画，才有了后来能打的 Ø120 圆盘 + 4 条插脚。</li>
+  <li>连不上时的排查思路（串口 + WiFi 两路分别查）：<strong>串口</strong>——① 插的是数据线不是充电线；② 设备管理器里看 COM 口出没出来，没出来就装 CH340 驱动（DevKitC-32E 用 CH340C），还不认就按住 BOOT 再上电；③ 浏览器 Web Serial 只认 Chrome / Edge，点「连接」后在弹窗里选对那个 COM 口，端口被 Arduino IDE 的串口监视器或别的程序占着就先关掉；④ 波特率 9600 8N1，指令格式（<code>h</code> / <code>s</code> / <code>0 90</code>）对得上才有回显。<strong>WiFi</strong>——① 看页面顶部的小圆点，绿点「已连接 192.168.4.1」才是通了，红点「未连接」就先查电脑 WiFi 有没有连到 ESP32 的热点（常常还挂在别的 WiFi / 手机热点上）；② 连上热点还打不开就手动在浏览器输 <code>http://192.168.4.1</code>，别等它自己弹；③ 电脑开着代理 / VPN 的话把代理关掉，局域网 IP 会被绕走。<strong>供电</strong>——舵机堵转电流大，只靠 USB 会把板子拉得重启，舵机接 9 V 2 A 适配器、和 ESP32 共地；都不行按一下 RST 重新上电，等 5 秒再刷页面。</li>
+</ul>
+<div class="image-container"><img class="project-image" src="../images/arm-draft-fail.jpg" alt="第一版底座的废稿排盘（Bambu Studio 截图）：圆盘 / 连杆超出盘边界或高度限制，报「废稿2.stl 位于盘的边界上或超过了高度限制」——尺寸不合适、难以打印，废弃重画" loading="lazy" decoding="async"><div class="image-caption">第一版底座的废稿排盘（Bambu Studio 截图）：圆盘 / 连杆超出盘边界或高度限制，报「废稿2.stl 位于盘的边界上或超过了高度限制」——尺寸不合适、难以打印，废弃重画</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm-debug-1.jpg" alt="调试现场（9203）：笔记本打开网页面板，机械臂接 ESP32 扩展板、放在桌上" loading="lazy" decoding="async"><div class="image-caption">调试现场（9203）：笔记本打开网页面板，机械臂接 ESP32 扩展板、放在桌上</div></div>
+<div class="image-container"><video class="project-image" controls preload="metadata" poster="../images/arm-debug-poster.jpg" playsinline><source src="../files/arm-debug.mp4" type="video/mp4"></video><div class="image-caption">调试视频（9 秒）：网页面板拖滑块、发轨迹帧，机械臂按帧动作</div></div>
+<div class="image-container"><img class="project-image" src="../images/arm-debug-fail.jpg" alt="失败照片：串口和 WiFi 都没连上——网页面板顶部红点显示「未连接」，滑块拖了机械臂不动" loading="lazy" decoding="async"><div class="image-caption">失败照片：串口和 WiFi 都没连上——网页面板顶部红点显示「未连接」，滑块拖了机械臂不动</div></div>
   </div>
 </section>
 <section class="section">
@@ -140,6 +151,9 @@ void loop() {
   <li><strong>遇到什么棘手问题</strong>：① 舵机一收到指令就「弹」到目标，机械臂会甩；② 夹爪行程只有 90°，指令超了会顶坏爪片；③ S2 小臂装的方向和其他舵机相反，角度一给就反着转；④ 打印盘里薄齿、悬空件多，拆件和摆盘要一个个看。</li>
   <li><strong>最后如何妥协 / 解决</strong>：① 用 <code>targets[]</code> / <code>angles[]</code> 两个数组 + 20 ms 节拍把速度和平滑从指令里解耦出来；② 限位统一收在 <code>setTargetAngle</code>，任何入口都绕不过去；③ S2 在输出前做 <code>180 - angle</code>，内部仍存逻辑角度；④ 参数化脚本生成模型、切片时给齿轮和桁架指加支撑，试打再批量。</li>
   <li><strong>个人思考</strong>：分选机在封装线里是后道工位——前面是减薄、划片、装片、键合、塑封、切筋，后面是测试和分选。这次把「测试完的芯片按结果分进不同 bin」这一步桌面化：没有真芯片，就用料块 + 机械臂的轨迹去演一遍。它现在只按轨迹分选（没有传感器判断），下一步可以加光电或颜色传感器，让分选真的由读数触发。</li>
+  <li><strong>做完之后的个人思考</strong>：把一学期学的 3D 设计、3D 打印、嵌入式计算串起来，最难的往往不是某一个知识点，而是把每一段接起来：底座插脚和插槽差 0.2 mm 就装不进，齿轮中心距差一点就卡齿，S2 舵机方向不取反整条臂就乱甩，上位机和 ESP32 的 9600 波特率、指令格式对不上就一条都发不出去，串口和 WiFi 有一路没连上就动不了（页面红点「未连接」、串口也读不到回显）。所谓「做出来」，就是把每个接口对齐，然后在实物上一次次验证。另外这次只做到了按轨迹分选——真分选机是按测试结果（PASS / FAIL）分流的，我们还差一个把结果送进来的传感器，这是下次最想补上的一步。</li>
+  <li><strong>关于团队合作</strong>：四个人各管一段，谁也离不开谁——1 号的结构件装不上，2 号的电接不通、上位机连不上，3 号的动作就无从谈起；3 号不把动作跑通，4 号在台前也讲不出「分选」的样子。我们最后是互相装、互相试，出问题一起排出来的（那次串口和 WiFi 连不上，就是几个人一起查端口、驱动、热点和供电才弄明白的）。合作里最有用的一件事是<strong>把接口说清楚</strong>：谁交出什么、谁接什么线、给什么信号、发什么指令——说清楚了，出了问题才知道先找谁。也学到不要等别人做完才动手：我这边卡着供电和连接时，先把手上能测的先测、把页面和记录先写好，别浪费时间。</li>
+  <li><strong>关于创客精神</strong>：第一版底座没下打印机就废在切片界面，舵机一收指令就「弹」，串口和 WiFi 都连不上、页面一直红点——但这些失败其实都在告诉我们下一步该改哪里：重画底座、加 20 ms 平滑、查串口和热点、查供电。敢做、敢拆、敢重来，把真问题和解决办法记下来留给别人看，这比最后那个能动的成品更值钱——成品下次可能会坏，折腾出来的方法和记录还在。</li>
 </ul>
   </div>
 </section>
@@ -158,7 +172,7 @@ void loop() {
 
   <footer class="sub-footer">
     &copy; 2026 沈裕洲（2026112709）&middot; 西南交通大学 · 集成电路学院 &middot; 从代码到实物：造你所想（COM）<br>
-    构建于 12-19 16:44（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+    构建于 12-20 11:28（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
   </footer>
 </div>
 <script src="../js/main.js"></script>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="12 月 19 日项目日志：领物料、焊灯板、排队打印，以及舵机始终无法驱动的完整排查记录。">
+    <meta name="theme-color" content="#0a0c0f">
+    <title>12.19 单日日志 · 灯板通了，舵机没转 · 从代码到实物</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="log1219">
+    <div class="progress"><i></i></div>
+    <div data-rail></div>
+
+    <div class="shell">
+      <div class="topbar">
+        <span><span class="dot"></span>HTML LOG</span>
+        <b>12.19 · 单日项目日志</b>
+        <span style="margin-left:auto">DAILY LOG</span>
+      </div>
+
+      <main id="main">
+        <section class="page-head wrap">
+          <nav class="crumb" aria-label="面包屑">
+            <a href="index.html">总览</a><span>/</span><a href="index.html#course">课程记录</a><span>/</span><span>12.19</span>
+          </nav>
+          <h1>灯板焊通了，<br>舵机到最后也没转。</h1>
+          <p class="hero__lead">
+            今天原本是三件事：领物料、把灯板焊完、把打印排上队。前两件按计划走完了，
+            第三件在两个地方卡住——舵机始终不转，打印机在打了一半的时候被终止。
+            这一页按时间点把过程、照片和当时的判断都留下来。
+          </p>
+          <div class="page-meta">
+            <span>日期 · <b>2026.12.19 周六</b></span>
+            <span>地点 · <b>犀浦 · 9 号楼 X9350 / K8-307</b></span>
+            <span>我的分工 · <b>物料 / 焊接 / 记录，参与接线与打印</b></span>
+            <span>状态 · <b>舵机方案放弃，改屏幕显示音量；建模重做</b></span>
+          </div>
+        </section>
+
+        <article class="doc wrap">
+          <section>
+            <div class="doc__side"><b>01</b>today</div>
+            <div class="doc__body">
+              <h2>今天做了什么</h2>
+              <p>
+                组里今天的分工是我先领物料、焊灯板，同时负责全过程记录，另外参与电路连接和模型打印。
+                记录这件事听起来最轻，但今天最有用：后面两次排查，都是靠下午拍的照片和截图把时间线回推出来的。
+              </p>
+              <table class="table">
+                <thead>
+                  <tr><th>时间</th><th>地点</th><th>做了什么</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>12:37</td><td>X9350</td><td>领取物料，按结构件、电路件、耗材分堆清点，摊开拍照留底</td></tr>
+                  <tr><td>12:52</td><td>X9350</td><td>接 USB 转串口，把电脑和面包板先连上，确认串口能认到</td></tr>
+                  <tr><td>14:48—14:51</td><td>X9350</td><td>SolidWorks 里把装配体过一遍，核对零件形状与开孔位置</td></tr>
+                  <tr><td>17:04</td><td>K8-307 外</td><td>Bambu Lab A1 排上打印，第一层出件正常</td></tr>
+                  <tr><td>17:46</td><td>X9350</td><td>焊灯板、理线束，逐根核对接线去向</td></tr>
+                  <tr><td>18:08—18:55</td><td>X9350</td><td>舵机接上面包板调试，改程序、重烧录、试外接 5V，均未驱动</td></tr>
+                  <tr><td>19:17</td><td>9350</td><td>把下机的紫色件摊开，对着装配体逐件核对</td></tr>
+                  <tr><td>收工后</td><td>9350</td><td>复盘：放弃舵机，改做屏幕显示音量；建模缩小重做</td></tr>
+                </tbody>
+              </table>
+              <p class="muted small">下面的照片都是当场拍的，右下角的时间戳可以对上上面的表。</p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>02</b>parts</div>
+            <div class="doc__body">
+              <h2>12:37 · 先把件点清楚</h2>
+              <p>
+                物料到手第一件事不是开工，是摊开。桌面一共就这么大，把面包板、Arduino Pro Mini、SG90 舵机、
+                一排杜邦线、灯珠、亚克力片和外壳件全摆出来拍一张，回去照着照片对清单，比在纸上勾快得多。
+                今天这批件基本齐全，缺的是独立电源那一样——到晚上才发现它有多要紧。
+              </p>
+              <figure class="figure">
+                <img src="assets/images/log1219/01-parts-check.jpg" alt="桌面上摊开的物料：面包板、Arduino 小板、SG90 舵机、杜邦线、灯珠与外壳件" width="1600" height="1200">
+                <figcaption>12:37 · 物料清点。先分成结构、电路、耗材三堆，再谈怎么装。</figcaption>
+              </figure>
+              <p>
+                第二张是二十分钟后：把那根红色的 USB 转串口线接上杜邦线，一头插电脑、一头插面包板。
+                这一步是为了先确认“能下载、串口能认到”，不然后面写什么程序都白搭。
+              </p>
+              <figure class="figure">
+                <img src="assets/images/log1219/02-code-setup.jpg" alt="笔记本屏幕上的 Arduino IDE 与连接面包板的红色 USB 转串口线" loading="lazy" width="1600" height="1200">
+                <figcaption>12:52 · 先把下载链路打通，再谈接线对不对。</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>03</b>design</div>
+            <div class="doc__body">
+              <h2>14:48 · 出图前把装配过一遍</h2>
+              <p>
+                打印前我在 SolidWorks 里又检查了一遍装配。灯板的长条、带两个孔的小方块、带镂空的底板、
+                格子状的装饰件，各自对应壳上的哪个位置、螺丝从哪里进，都要先在电脑里对一遍。
+                这一步花二十分钟，能省掉一次两小时的返工。
+              </p>
+              <div class="figgrid">
+                <figure class="figure">
+                  <img src="assets/images/log1219/03-cad-assembly.jpg" alt="SolidWorks 中的装配体：屏幕件、支架与连接臂的相对位置" loading="lazy" width="1600" height="1200">
+                  <figcaption>14:48 · 装配体检查：开孔位置和支架的干涉。</figcaption>
+                </figure>
+                <figure class="figure">
+                  <img src="assets/images/log1219/04-cad-detail.jpg" alt="SolidWorks 中的花瓣状装饰件模型" loading="lazy" width="1600" height="1200">
+                  <figcaption>14:51 · 装饰件单独核尺寸，重点看能不能一次打印成型。</figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>04</b>solder</div>
+            <div class="doc__body">
+              <h2>17:46 · 焊灯板</h2>
+              <p>
+                灯板是整个项目里最“老实”的一段活：不难，但要一根一根来。焊之前我们先在纸上把每根线的去向写了一遍，
+                正极、地、信号分开标色，谁扶板、谁焊、谁检查，都分好。
+              </p>
+              <p>
+                焊点要小、要亮、要能经得起后面拆装。虚焊在万用表上不一定露馅，一上电就露。
+                今天灯板通电是亮的，这是全天最踏实的一件事——至少在“它能不能亮”这个问题上，答案是能。
+              </p>
+              <div class="figgrid">
+                <figure class="figure">
+                  <img src="assets/images/log1219/06-solder-a.jpg" alt="学生在笔记本前检查焊好的灯板与排线" loading="lazy" width="1279" height="1706">
+                  <figcaption>17:46 · 焊完先不通电，拿在手里逐根对线序。</figcaption>
+                </figure>
+                <figure class="figure">
+                  <img src="assets/images/log1219/07-solder-b.jpg" alt="手持灯板与排线，在键盘前核对引脚" loading="lazy" width="1279" height="1706">
+                  <figcaption>17:46 · 排线一根根插，插完再核对一遍图纸。</figcaption>
+                </figure>
+              </div>
+              <figure class="figure">
+                <img src="assets/images/log1219/08-solder-c.jpg" alt="两人一起在工位上处理灯板与接线" loading="lazy" width="1600" height="1200">
+                <figcaption>17:46 · 一个人扶着看图纸，一个人插线，比一个人弄快一倍。</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>05</b>servo</div>
+            <div class="doc__body">
+              <h2>18:08 起 · 舵机为什么不动</h2>
+              <p>
+                灯板通了之后，接下来是接舵机。接完上电，屏幕有反应、灯也亮着，唯独舵机一动不动——
+                不响、不抖、不发热。它不报错，只是沉默，这就是硬件问题最讨厌的地方。
+              </p>
+              <figure class="figure figure--narrow">
+                <img src="assets/images/log1219/09-servo-test.jpg" alt="笔记本键盘上放着接线中的 SG90 舵机与面包板" loading="lazy" width="1279" height="1706">
+                <figcaption>18:08 · 舵机先脱离机构，单独接在键盘前面试。能排除的先排除。</figcaption>
+              </figure>
+              <p>我们按顺序排查了一轮，每一步都记了结果：</p>
+              <table class="table">
+                <thead>
+                  <tr><th>步骤</th><th>怀疑什么</th><th>做了什么</th><th>结果</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>接线错</td><td>对照引脚重新插一遍，信号、电源、地逐根核对</td><td>不动</td></tr>
+                  <tr><td>2</td><td>程序错</td><td>改 PWM 引脚和角度范围，重新编译烧录</td><td>不动</td></tr>
+                  <tr><td>3</td><td>舵机坏</td><td>烧一个最简测试程序：固定角度 + 慢速扫角，只留与舵机相关的最小代码</td><td>不动，代码这条路基本排除</td></tr>
+                  <tr><td>4</td><td>电压不够</td><td>怀疑板载稳压带不动启动电流，决定单独给 5V</td><td>现场没找到现成电源</td></tr>
+                  <tr><td>5</td><td>临时供电</td><td>手机充电头接插排，经 USB 转串口出线，再用杜邦线接到舵机</td><td>仍然不动</td></tr>
+                </tbody>
+              </table>
+              <p>
+                第 5 步是我们现场能想到的最接近“独立 5V”的办法：材料里正好有一块 USB 转串口的小板，
+                能把 USB 的 5V 和 GND 引到杜邦线上。但这样临时拼出来的供电有两个隐患——
+                电流够不够，以及外部电源和主板有没有共地。这两点当时都没条件测，只能说“试过了，没成”。
+              </p>
+              <div class="figgrid">
+                <figure class="figure">
+                  <img src="assets/images/log1219/10-servo-macro.jpg" alt="Tower Pro SG90 9g 微型舵机的特写，橙色信号线与黑色接头" loading="lazy" width="1600" height="900">
+                  <figcaption>18:55 · 舵机本体：Tower Pro SG90，9g 微型舵机。线序是棕地、红 5V、橙信号。</figcaption>
+                </figure>
+                <figure class="figure">
+                  <img src="assets/images/log1219/11-power-try.jpg" alt="桌面上摊开的临时供电与接线：白色充电头、面包板、USB 转串口板与杜邦线" loading="lazy" width="1600" height="900">
+                  <figcaption>18:55 · 临时方案现场。桌面越乱，越要先画一张接线图再动手。</figcaption>
+                </figure>
+              </div>
+              <div class="note">
+                <strong>到现在能确定的只有两件事</strong>
+                <p>舵机不响、不抖、不热；换成外部供电之后现象没有变化。也就是说，还不能把原因归到某一条上。
+                按正常顺序，下一步该拿万用表把“到底有没有 5V”“信号脚有没有脉冲”量出来——
+                但晚上复盘时我们做了另一个决定：不再顺着这条线查，见第 09 节。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>06</b>print</div>
+            <div class="doc__body">
+              <h2>17:04 · 打印排在电路中间</h2>
+              <p>
+                电路卡在舵机这一步的时候，我们决定先把打印排上，别让等待时间空着。K8-307 教室外面那台
+                Bambu Lab A1，AMS 四色，选的是浅紫色的 PLA，件在热床上排得挺满。
+                17:04 拍这张的时候第一层已经走完，形状都出来了。
+              </p>
+              <figure class="figure">
+                <img src="assets/images/log1219/05-printing.jpg" alt="Bambu Lab A1 打印机正在打印紫色零件，热床上已排出完整一层" loading="lazy" width="1600" height="900">
+                <figcaption>17:04 · 出件正常的一盘。这张照片后来成了很重要的一份记录。</figcaption>
+              </figure>
+              <p>
+                我们按预估时间回去取件，得到的答复是：因为选的耗材和这台打印机不匹配，已经帮我们终止了打印。
+              </p>
+              <p>
+                回来之后我核对了拓竹软件里的默认耗材设置，和那台机器上装的是同一卷；再看下午那张照片，
+                模型已经打了一半多。所以“耗材不匹配”这个理由，和我在软件里看到的东西对不上。
+                至于真正的原因是什么，我不确定，也不打算替对方下结论——但这一条，我有截图和照片。
+              </p>
+              <div class="note note--cool">
+                <strong>今天这条规矩救了两次</strong>
+                <p>出问题先拍照、记现象，再一次只改一处。舵机是这样，打印也是这样。没有 17:04 那张进度照，
+                现在这件事就只能靠嘴说。</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>07</b>back</div>
+            <div class="doc__body">
+              <h2>19:17 · 回 9350 点件</h2>
+              <p>
+                想再排一台重打，结果发现所有机器都已经被占了，只能先停。我们把手里能拿到的紫色件带回 9350，
+                摊在垫子上，对着装配体一件一件点：长条、带两个孔的小方块、带镂空的底板、格子状装饰件、
+                还有几根细的加强条——形状和下午打印床上那盘是对得上的。
+              </p>
+              <figure class="figure figure--narrow">
+                <img src="assets/images/log1219/12-parts-plate.jpg" alt="绿色垫子上摊开的紫色 3D 打印零件，包括长条、方块、镂空底板与装饰件" loading="lazy" width="1279" height="1706">
+                <figcaption>19:17 · 点件。件不在多，在于能不能一次点清——点不清，明天就会重复打。</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>08</b>mood</div>
+            <div class="doc__body">
+              <h2>今天的心情</h2>
+              <p>
+                上午顺得有点轻敌。领料、清点、接线、写程序，一路没出岔子，我甚至觉得今天能提前收工。
+                真正让人不舒服的不是舵机不转——那是技术问题，能查；是取件时那句“耗材不匹配”。
+                疑惑在于我核对的设置和他说的是两回事，气愤在于已经打了一半的件被终止，事先也没人说一声。
+              </p>
+              <p>
+                冷静下来想，我这边也有要改的地方：排打印时没当面确认机型和耗材，没留一个到点提醒，
+                被终止之后也没有第一时间去找负责老师问清楚。下次宁可多问一句，也别等到回来才发现件没了。
+              </p>
+              <p>
+                今天最真实的状态是“卡住了，但不能停”。电路卡在一个点上，打印卡在别人手里，两头都不由自己。
+                这种时候能做的只有两件：把现象记清楚，把明天要做的第一件事写下来。
+              </p>
+              <p>
+                晚上定下“不修舵机”的时候，反而比下午轻松。不是认输——是把时间从一件不确定的事上拿回来，
+                换到一个明天能看见结果的地方去。
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>09</b>pivot</div>
+            <div class="doc__body">
+              <h2>晚上复盘：舵机这条线停掉，换一个功能</h2>
+              <p>
+                收工前我们把这个决定定下来了：<strong>不再修舵机</strong>。理由有两条。
+                一是今天查了五种办法，接线、程序、最小测试代码、外接供电都试过，现象一次都没变；
+                继续查下去要花多少时间完全不可控，而这是在赌。
+                二是就算明天上午它突然转了，装壳、联调、整机测试的时间也已经不够——
+                它转起来也只是“能转”，撑不起一个能演示的成品。
+              </p>
+              <p>
+                与其在一个点上继续赌，不如把这个位置的功能换掉。
+              </p>
+              <table class="table">
+                <thead>
+                  <tr><th></th><th>原方案</th><th>改后</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>反馈方式</td><td>两个舵机做点头、摇头</td><td>小屏幕显示当前音量，太吵时给提醒</td></tr>
+                  <tr><td>核心器件</td><td>SG90 × 2 + 独立 5V</td><td>模拟麦克风模块 + 现有的屏</td></tr>
+                  <tr><td>实现的难点</td><td>供电未知，已卡住一天</td><td>采样与阈值标定，属于能一步步调的事</td></tr>
+                  <tr><td>做出来的样子</td><td>头会动</td><td>“小声一点”，对着自习室里说话太大声的人</td></tr>
+                </tbody>
+              </table>
+              <h3>新功能怎么落地</h3>
+              <ul>
+                <li>麦克风先用<b>模拟输出</b>的模块（MAX9814、MAX4466 一类），接 ADC，比上 I2S 数字麦省事得多。</li>
+                <li>每 50—100 ms 采一个窗口算 RMS，换算成相对分贝，屏幕显示数值 + 三档状态：安静 / 有点吵 / 太吵。</li>
+                <li>要说清楚的是：<b>这不是计量级的声压计</b>，没标定之前只能叫“相对音量”，不能写成多少 dB(A)。
+                这一点我会在页面上标注，避免吹得比做的大。</li>
+                <li>外壳要给麦克风留开孔，别让壳把它闷住——这件事和下面的建模一起改。</li>
+              </ul>
+              <h3>建模：缩小，重新设计</h3>
+              <p>
+                原来那版是按“最终形态”画的，太占地方，按现在的打印时间根本排不进计划。
+                新的一版按“能一次打完”倒推尺寸，整体比原来小一截，思路也变了：
+              </p>
+              <ul>
+                <li>先保装配和强度，装饰件（格子件、花瓣件）能砍就砍，能合并的合并。</li>
+                <li>尽量立起来打，减少支撑；支撑多一层，打印时间就多一截。</li>
+                <li>先打一版<b>验装件</b>：只看孔位、屏幕窗口、麦克风孔对不对，通过之后再打成品。</li>
+              </ul>
+              <h3>明天开工的清单</h3>
+              <ul class="check">
+                <li>画一张信号链路图：麦克风 → ADC → 阈值判断 → 屏幕，先画在纸上</li>
+                <li>面包板上先把麦克风读数跑通，串口里能看到数值随说话变化</li>
+                <li>定两三个阈值，把“安静 / 有点吵 / 太吵”分出来，别一开始就追求精确</li>
+                <li>建模缩尺寸，只改外壳主体和开孔，装饰件全部延后</li>
+                <li>打一版验装件，控制在两小时内出件，只看装配</li>
+                <li>重排打印机：当面确认机型与耗材，开打后拍一张进度照存底</li>
+                <li>把方案变更这一节补进日志，提交到 Git 仓库</li>
+              </ul>
+            </div>
+          </section>
+
+          <section>
+            <div class="doc__side"><b>10</b>log</div>
+            <div class="doc__body">
+              <h2>关于这份记录</h2>
+              <p>
+                这门课的过程记录本身也是评分环节，所以这一页不只是“写完了什么”，也写了“没做成什么”。
+                照片都是当场拍的，时间戳在右下角，和第一节的表能一一对上；排查表里的每一步也都是真实做过的，
+                没有把没验证的结论写成结论。
+              </p>
+              <p>
+                一天里最值钱的一句话，大概是下午在实验室听到的那句：先量电压、再看串口、最后才怀疑代码。
+                今天我们把顺序走反了一次，晚上干脆换了方向。
+              </p>
+              <p>
+                方案改了，这一页也跟着改：舵机那段的排查记录我不删，它证明我们试过，也留着证据；
+                第 09 节写的是改了什么、为什么改。日志如果只记成功的那条路，后面回看就没有用了。
+              </p>
+            </div>
+          </section>
+
+          <nav class="pager" aria-label="翻页">
+            <a href="project.html"><small>上一篇 · 07</small><strong>← 中期创客项目</strong></a>
+            <a class="next" href="log-1220.html"><small>下一篇 · 12.20</small><strong>壳体没打出来 →</strong></a>
+          </nav>
+        </article>
+      </main>
+
+      <div data-foot></div>
+    </div>
+  </body>
+</html>

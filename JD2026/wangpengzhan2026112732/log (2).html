@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期末项目开发日志 - 2026.12.19</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 20px;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.8;
+        }
+        .container {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #222;
+            border-bottom: 2px solid #e8e8e8;
+            padding-bottom: 15px;
+        }
+        .info {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        h2 {
+            margin-top: 30px;
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 12px;
+        }
+        ul {
+            padding-left: 25px;
+        }
+        .problem {
+            background: #fff8e6;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .solve {
+            background: #eef9f0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        figure {
+            margin: 25px 0;
+            text-align: center;
+        }
+        figure img {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+        figcaption {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>期末项目开发日志</h1>
+        <div class="info">
+            <p><strong>日期：</strong>2026 年 12 月 19 日</p >
+            <p><strong>项目：</strong>ESP32-S2 步进电机与继电器控制系统</p >
+            <p><strong>成员：</strong>我和队友</p >
+            <p><strong>今日进度：</strong>完成大部分焊接与接线工作，项目已接近完成</p >
+        </div>
+
+        <h2>一、今日完成</h2>
+        <p>今天，我和队友继续推进期末项目，主要完成了大部分焊接和接线工作。项目以 ESP32-S2 为主控，连接 ATD5833 步进电机驱动模块、OLED 显示屏、机械限位开关，以及分别控制水泵和风扇的两块单路继电器。</p >
+        <p>我们按照之前确定的引脚分配，依次完成了电源线路、步进电机驱动模块、显示模块、限位开关和继电器控制线路的连接。在焊接过程中，我们逐个处理排针和导线，尽量保证焊点牢固、线路整齐。对于暂时没有使用的引脚和模块，我们先保留悬空，避免多余接线造成短路。</p >
+        <p>除了完成主要线路的连接，我们还对水泵进行了绕铜丝处理，用来固定导线并加强连接。虽然只是一个小细节，但也花了不少时间反复调整，确保铜丝绕得整齐、牢固，不会影响水泵的正常安装和运行。</p >
+
+        <h2>二、现场照片</h2>
+        <figure>
+            <img src="team.jpg" alt="我和队友在实验室调试项目">
+            <figcaption>2026.12.19 21:46，西南交通大学犀浦校区 9 号教学楼，我和队友正在进行期末项目的焊接与接线调试。</figcaption>
+        </figure>
+
+        <h2>三、遇到的问题</h2>
+        <div class="problem">
+            <p>今天遇到的问题比较多，其中最麻烦的是 ESP32-S2 的 GND 需要同时连接多个模块。OLED、ATD5833、两块继电器、限位开关、水泵和风扇等都需要共地，算下来大约有十根线要接到 GND 上。</p >
+            <p>一开始，我们准备把这些 GND 线全部接到 ESP32-S2 的同一个 GND 针脚中。但实际操作后发现，一个针脚很难固定这么多导线，线芯容易松动，相邻焊点也可能碰到一起。水泵和风扇的工作电流相对较大，如果这些电流也经过 ESP32-S2 的 GND 针脚，还可能造成电压波动，影响主控和其他模块的稳定运行。</p >
+            <p>除此之外，我们还遇到了一些问题：</p >
+            <ul>
+                <li>继电器控制侧的 5 V 供电与负载侧的 12 V 供电容易混淆。</li>
+                <li>机械限位开关的 COM、NO、NC 需要用万用表确认。</li>
+                <li>步进电机的四根线需要先分成两组线圈。</li>
+                <li>裸摇杆的按键引脚没有明显丝印，需要通过两两测量找到按下后导通的两个脚。</li>
+                <li>焊接排针时，个别焊点出现连锡和虚焊，需要重新熔化并整理。</li>
+                <li>水泵上的导线不太好固定，绕铜丝时需要反复调整位置。</li>
+            </ul>
+            <p>这些问题一个接一个出现，确实让人有点着急，但我们没有直接跳过，而是一边排查，一边记录每个模块的接线状态。</p >
+        </div>
+
+        <h2>四、解决过程</h2>
+        <div class="solve">
+            <p>我和队友一起分析后，没有继续把所有 GND 线挤在 ESP32-S2 上，而是设置了公共 GND 端子排。各个模块的 GND 先接到端子排，再用一根线把端子排连接到 ESP32-S2 的任意一个 GND 针脚。</p >
+            <p>这样既解决了一个针脚连接过多导线的问题，也让整个线路更加整齐。水泵和风扇的负极直接接到电源负极附近的公共 GND，不经过 ESP32-S2 的 GND 针脚。</p >
+            <p>对于其他问题，我们也逐个排查：</p >
+            <ul>
+                <li>使用万用表确认限位开关的 COM、NC 和 NO。</li>
+                <li>通过测量电阻，将步进电机的四根线分成两组。</li>
+                <li>将继电器的 IN、VCC、GND 与负载侧的 COM、NO 分开接线。</li>
+                <li>重新检查并焊接出现连锡、虚焊的位置。</li>
+                <li>在水泵上绕铜丝，帮助固定导线并加强连接。</li>
+                <li>完成接线后，先检查 12 V、5 V 和 3.3 V 线路是否短路，再准备通电测试。</li>
+            </ul>
+        </div>
+
+        <h2>五、今日收获</h2>
+        <p>今天虽然遇到了很多问题，但我们也逐渐理清了整个电路的连接关系。以前我以为所有 GND 都必须接到 ESP32-S2 的同一个针脚上，现在明白了，共地是让所有 GND 最终连接在一起，并不一定要全部挤在主控板的一个针脚中。</p >
+        <p>我也更加熟悉了万用表的使用，学会了用它判断开关触点、电机线圈和线路是否导通。在焊接方面，我对虚焊、连锡以及焊点检查有了更多经验。水泵绕铜丝的过程也让我体会到，一个小结构如果处理不好，同样会影响整个项目的稳定性。</p >
+
+        <h2>六、明日计划</h2>
+        <ul>
+            <li>检查全部焊点，处理剩余的虚焊和连锡。</li>
+            <li>分别测量 12 V、5 V 和 3.3 V，确认电压正常。</li>
+            <li>先只连接 USB，测试 ESP32-S2、OLED 和限位开关。</li>
+            <li>烧录测试程序，检查限位开关的电平变化。</li>
+            <li>测试步进电机的方向和转动情况。</li>
+            <li>分别测试水泵与风扇继电器。</li>
+            <li>检查水泵绕铜丝的位置是否牢固。</li>
+            <li>整理线路并继续完善 HTML Log。</li>
+        </ul>
+
+        <h2>七、今日总结</h2>
+        <p>今天我们完成了项目大部分的焊接和接线工作，整体已经差一点就完成了。虽然中途遇到了共地、引脚识别、电机分组、焊接和水泵导线固定等问题，但我和队友一起分析并解决了这些问题。整个过程让我对电路连接和硬件调试有了更直观的理解，也体会到接线完成后仔细检查的重要性。明天继续加油，把剩下的调试和整理工作完成。</p >
+    </div>
+</body>
+</html>

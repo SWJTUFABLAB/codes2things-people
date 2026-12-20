@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>13：期末创新项目</title>
+<title>13：期末黑客松项目——ChipSort · 桌面芯片分选机</title>
 <link rel="stylesheet" href="css/log.css">
 </head>
 <body>
@@ -16,9 +16,278 @@
 <div class="wrap">
 <nav class="pager"><a href="index.html">返回首页</a><a href="12.html">上一条：激光切割</a><a href="0.html">下一条：个人简介</a></nav>
 <div class="card">
-<h2 class="page-title">13：期末创新项目</h2>
-<p class="meta">日期：待更新</p>
-<div class="placeholder">后续将在中期 AI 对话机器人的基础上完成期末创新项目，并持续更新本页。<br>本页将在课程后续阶段持续更新。</div>
+<h2 class="page-title">13：期末黑客松项目——ChipSort · 桌面芯片分选机</h2>
+<p class="meta">日期：2026 年 12 月 20 日　|　角色：1 号 高哲 · 机械结构与工位搭建　|　状态：最终版（2026-12-20 上午）</p>
+
+<div class="notice"><strong>项目状态：</strong>ChipSort 桌面芯片分选机已完成团队联调与现场演示；机械结构/工位部分由 1 号高哲负责。团队合照拍摄于 <strong>2026-12-20 10:53，9203</strong>，演示视频已上传。以下为期末黑客松最终版日志。</div>
+
+<h3>Project Profile</h3>
+<div class="table-wrap">
+<table>
+<tr><th>项目名称</th><td>ChipSort · 桌面芯片分选机（期末黑客松，B2712 半导体 2026 班）</td></tr>
+<tr><th>团队成员 / 分工</th><td>
+<strong>高哲（1 号）</strong>：机械结构与工位搭建——组装调试机械臂本体、加固底座、改造夹爪（防滑垫 / 转接件）、来料 Tray / 模拟测试座 / 良品区 / 不良品区、定位治具。<br>
+<strong>沈裕洲（2 号）</strong>：电控与接口集成——多舵机独立稳压供电与共地、控制器 / 驱动板接线、限位与光电传感器、急停 / 复位按键、PASS/FAIL 模拟测试信号接口。<br>
+<strong>唐小涛（3 号）</strong>：运动控制与分拣流程编程——标定各工位点位、轨迹平滑与夹爪开合时序、检测→夹取→测试→取回→分拣→计数闭环。<br>
+<strong>罗浩（4 号）</strong>：工艺原理还原、联调统筹——对应真实后道环节、原理讲解、协调机械—电控—程序联调。
+</td></tr>
+<tr><th>个人贡献</th><td>高哲负责 1 号机械结构与工位：用底座配重、ESD 防滑夹爪、倒角导向 + 定位销把机械误差吸收掉，完成机械臂装配、工位布局、尺寸测量和机械部分日志；并配合团队完成软硬件联调。</td></tr>
+<tr><th>一句话产品定义（POV）</th><td><strong>把封装产线后道的“分选”工位缩到一张课桌上：一台五自由度机械臂 + 自己建模/打印的底座与夹爪，ESP32 收到串口/网页发来的轨迹帧，机械臂把料从进料位抓起、搬运、按程序放进不同的料格。</strong></td></tr>
+<tr><th>为什么做</th><td>看过封装线、也听了封装讲座：芯片封装完要经过测试，再由分选机（Handler）按测试结果把好品、坏品分到不同料盘（bin）。一学期学过的 3D 设计、3D 打印、嵌入式计算和电机控制，正好能拼成一台“桌面小分选机”。</td></tr>
+<tr><th>代码仓库</th><td><a href="https://gitee.com/gaozhe2007/semiconductor-excellence">https://gitee.com/gaozhe2007/semiconductor-excellence</a><br><a href="https://github.com/91nbhhh/shenyuzhou">https://github.com/91nbhhh/shenyuzhou</a>（团队固件 / 上位机 / 模型）</td></tr>
+</table>
+</div>
+
+<h3>项目组合照（2026-12-20 10:53，9203）</h3>
+<figure style="margin:14px 0;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px">
+  <img src="images/final_team.jpg" alt="ChipSort 项目组合照，2026-12-20 10:53，9203" style="width:100%;height:auto;border-radius:6px;display:block">
+  <figcaption class="small" style="text-align:center;margin-top:8px">ChipSort 项目组合照：2026-12-20 10:53，9203（高哲、沈裕洲、唐小涛、罗浩）</figcaption>
+</figure>
+
+<h3>Design Log（设计迭代时间轴）</h3>
+<p class="small">记录 2026-12-18 至 2026-12-20 的制作过程；截至 12-20 11:16 最终整理。</p>
+<div class="table-wrap">
+<table>
+<tr><th>时间</th><th>设计迭代</th><th>证据 / 结果</th></tr>
+<tr><td>周五晚<br>12/18</td><td>定题、读材料：ARM5 五自由度机械臂、5 路 MG995、ESP32 + 30P 扩展板、9V 2A 电源；读 <code>servo_control_serial_esp32.ino</code> 和上位机，确定以“轨迹帧”为动作单位。</td><td>团队方案讨论</td></tr>
+<tr><td>周六上午<br>12/19</td><td>检查 6 个 STL / 3MF 并切片排盘；发现打印盘零件多、齿薄、悬空件多；用卡尺测量 6 处打印件。初版硬夹爪、轻底座、只靠机械臂直接对位不可靠。</td><td>卡尺照片；切片截图；打印失败截图</td></tr>
+<tr><td>周六下午<br>12/19</td><td>上电跑串口与 WiFi 网页：<code>h</code> 帮助、<code>s</code> 状态、五值批量设置；用轨迹帧做抓放动作。机械结构侧完成底座/夹爪/工位方案。</td><td>现场联调照片；工位布局图</td></tr>
+<tr><td>周六傍晚<br>12/19</td><td>整机装配完成：底座 + 机械臂 + 夹爪；卡尺复测主体、厚度、槽宽等尺寸；网页端角度和日志可见。</td><td>机械臂照片；卡尺照片；Web UI 照片</td></tr>
+<tr><td>周日早晨<br>12/20</td><td>团队合照（10:53，9203）、现场演示视频（9 秒，11:11）、最后整理与提交；确认团队照片、视频和日志链接。</td><td>团队合照；演示视频</td></tr>
+</table>
+</div>
+
+<p><strong>打印失败 / 废弃件记录：</strong><code>废稿2.stl</code> 在切片时提示“物体位于盘的边界上或超过了高度限制”，且部分打印件尺寸不合适、打印难度大，团队判断废稿并只保留可用件，重新选取可打印零件。后续改为分体打印、先试装再批量，避免把时间耗在难打印的废稿上。</p>
+<figure style="margin:14px 0;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px">
+  <img src="images/final_print_error.png" alt="Bambu Studio 打印盘报错：废稿2.stl 尺寸不合适" style="width:100%;height:auto;border-radius:6px;display:block">
+  <figcaption class="small" style="text-align:center;margin-top:8px">打印失败记录：废稿2.stl 超出打印盘边界/高度限制，尺寸不合适、难以打印，废弃并选取可用件</figcaption>
+</figure>
+<figure style="margin:14px 0;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px">
+  <img src="images/final_iteration.svg" alt="失败草图与设计迭代" style="width:100%;height:auto;border-radius:6px;display:block">
+  <figcaption class="small" style="text-align:center;margin-top:8px">失败草图 / 设计迭代：从“让机械臂更准”改为“让机械结构吸收误差”</figcaption>
+</figure>
+
+<div class="img-grid">
+  <figure><img src="images/final_demo.jpg" alt="机械臂与上位机现场联调" loading="lazy"><figcaption>现场联调：机械臂与上位机轨迹面板（12/20）</figcaption></figure>
+  <figure><img src="images/final_gripper.jpg" alt="夹爪与机械臂现场照片" loading="lazy"><figcaption>整机与夹爪侧视：蓝色 3D 打印结构 + 舵机走线</figcaption></figure>
+</div>
+
+<h3>项目目标</h3>
+<ul>
+  <li>组装、调试 ARM5 机械臂本体，保证运动稳定；</li>
+  <li>加固底座（三脚底座较轻，运动时易晃，加配重或固定在底板上）；</li>
+  <li>改造末端夹爪：增加 ESD 防滑软垫；备选真空吸嘴转接件 + 微型真空泵；</li>
+  <li>搭建来料 Tray 区、模拟测试座、良品区、不良品区；</li>
+  <li>设计定位治具（倒角导向 + 定位销），用机械结构补偿重复定位误差；</li>
+  <li>交付：完整机械台架、夹具、工位布局图，并持续更新 HTMLLog。</li>
+</ul>
+
+<h3>我的职责</h3>
+<p>我是 1 号高哲，机械结构与工位搭建负责人：负责 ARM5 的机械装配与调试、底座加固、夹爪改造、来料 Tray / 模拟测试座 / 良品区 / 不良品区、定位治具，以及打印件尺寸核对；电控、运动控制和联调分别由沈裕洲、唐小涛、罗浩负责。</p>
+
+<h3>当前进度</h3>
+<div class="table-wrap">
+<table>
+<tr><th>项目</th><th>状态</th><th>说明</th></tr>
+<tr><td>ARM5 机械臂本体</td><td>已有整机</td><td>5 自由度，ESP32 主控，5 路 MG995 舵机</td></tr>
+<tr><td>关键尺寸测量</td><td>已完成</td><td>用数显卡尺测量 6 处打印件尺寸</td></tr>
+<tr><td>STL / 3MF 模型</td><td>已整理</td><td>主体、底座、3MF 切片文件</td></tr>
+<tr><td>切片参数</td><td>已设置</td><td>Bambu Lab X1 Carbon，PLA Basic，0.20 mm 层高</td></tr>
+<tr><td>底座加固</td><td>已装配，配重按现场</td><td>底座 + 插脚；加配重 / 固定在底板上</td></tr>
+<tr><td>夹爪改造</td><td>方案确定并装配</td><td>ESD 防滑软垫 / 真空吸嘴转接件，现场验证抓取</td></tr>
+<tr><td>外围工位</td><td>布局完成，现场搭建中</td><td>来料 Tray、模拟测试座、良品/不良品区；装料盘待补</td></tr>
+<tr><td>定位治具</td><td>方案确定，待装配</td><td>倒角导向 + 定位销</td></tr>
+<tr><td>抓放联调 / 循环测试</td><td>演示已跑通，完整循环待补</td><td>记录成功率、失败原因和节拍</td></tr>
+<tr><td>演示视频</td><td>已录制（约 9 秒）</td><td>机械臂与上位机现场演示</td></tr>
+</table>
+</div>
+
+<h3>ARM5 关键参数</h3>
+<p>以下参数来自《机械臂 ARM5 产品说明书》：</p>
+<ul>
+  <li><strong>自由度</strong>：5（底座 / 大臂 / 小臂 / 腕部 / 夹爪）；</li>
+  <li><strong>主控</strong>：ESP32-DevKitC-32E（WROOM-32E，4MB Flash，CH340C）；</li>
+  <li><strong>舵机</strong>：MG995 × 5，10.5 kg·cm；</li>
+  <li><strong>臂长 / 臂展</strong>：35 cm，最大抓取负载 200 g；</li>
+  <li><strong>角度范围</strong>：S0~S3 为 0~180°，S4 夹爪为 0~90°；</li>
+  <li><strong>供电</strong>：9V 2A 电源适配器；</li>
+  <li><strong>通信</strong>：USB 串口 9600 8N1 / WiFi AP；</li>
+  <li><strong>WiFi 热点</strong>：ESP32-Arm，密码 12345678；网页控制地址 http://192.168.4.1。</li>
+</ul>
+
+<h3>尺寸测量</h3>
+<p>为了确认打印件和设计尺寸，我用数显卡尺测量了 6 处关键位置：</p>
+<div class="table-wrap">
+<table>
+<tr><th>测量位置</th><th>读数</th><th>用途</th></tr>
+<tr><td>主体长度</td><td>108.4 mm</td><td>核对主体打印件长度</td></tr>
+<tr><td>一处宽度</td><td>27.0 mm</td><td>核对安装/配合宽度</td></tr>
+<tr><td>一处厚度</td><td>5.8 mm</td><td>核对薄壁/板厚</td></tr>
+<tr><td>一处壁厚/槽宽</td><td>11.4 mm</td><td>核对槽宽与装配间隙</td></tr>
+<tr><td>一处厚度</td><td>13.1 mm</td><td>核对打印件厚度</td></tr>
+<tr><td>一处宽度</td><td>9.4 mm</td><td>核对小结构宽度</td></tr>
+</table>
+</div>
+<div class="img-grid">
+  <figure><img src="images/final_measure_108.jpg" alt="108.4 mm 尺寸测量"><figcaption>主体长度：108.4 mm</figcaption></figure>
+  <figure><img src="images/final_measure_27.jpg" alt="27.0 mm 尺寸测量"><figcaption>宽度：27.0 mm</figcaption></figure>
+  <figure><img src="images/final_measure_5_8.jpg" alt="5.8 mm 尺寸测量"><figcaption>厚度：5.8 mm</figcaption></figure>
+  <figure><img src="images/final_measure_11_4.jpg" alt="11.4 mm 尺寸测量"><figcaption>壁厚/槽宽：11.4 mm</figcaption></figure>
+  <figure><img src="images/final_measure_13_1.jpg" alt="13.1 mm 尺寸测量"><figcaption>厚度：13.1 mm</figcaption></figure>
+  <figure><img src="images/final_measure_9_4.jpg" alt="9.4 mm 尺寸测量"><figcaption>宽度：9.4 mm</figcaption></figure>
+</div>
+
+<h3>模型与切片</h3>
+<div class="table-wrap">
+<table>
+<tr><th>文件</th><th>包围盒尺寸（mm）</th><th>说明</th></tr>
+<tr><td>机械臂主体.stl</td><td>169.09 × 168.63 × 40.00</td><td>主体结构打印件</td></tr>
+<tr><td>机械臂主体2.stl</td><td>155.10 × 171.45 × 92.60</td><td>主体结构打印件</td></tr>
+<tr><td>机械臂主体3.stl</td><td>164.89 × 170.86 × 18.18</td><td>主体结构打印件</td></tr>
+<tr><td>底座.stl</td><td>126.95 × 229.13 × 5.00</td><td>底座 / 安装板</td></tr>
+<tr><td>机械臂主体4.3mf</td><td>—</td><td>Bambu Studio 3MF 切片文件</td></tr>
+</table>
+</div>
+<p>切片设置：Bambu Lab X1 Carbon、0.4 mm 喷嘴、PLA Basic、0.20 mm Strength @BBL X1C、层高 0.2 mm。3MF 中已摆放主体/底座等打印件，打印前检查摆放方向和支撑。</p>
+<figure style="margin:14px 0;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px">
+  <img src="images/final_slicer.png" alt="Bambu Studio 切片截图" style="width:100%;height:auto;border-radius:6px;display:block">
+  <figcaption class="small" style="text-align:center;margin-top:8px">Bambu Studio 切片界面：X1 Carbon、PLA Basic、0.20 mm 层高</figcaption>
+</figure>
+
+<h3>工位布局</h3>
+<figure style="margin:14px 0;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px">
+  <img src="images/final_workstation.svg" alt="ARM5 分选机工作站布局示意" style="width:100%;height:auto;border-radius:6px;display:block">
+  <figcaption class="small" style="text-align:center;margin-top:8px">ARM5 分选机工作站布局示意（俯视）：来料、测试、良品/不良品分区</figcaption>
+</figure>
+<ul>
+  <li>机械臂安装在底板中心偏左，底座加配重并固定；</li>
+  <li>来料 Tray 区位于机械臂可达范围一侧，测试座位于另一侧；</li>
+  <li>测试座使用倒角导向和定位销，先粗定位再精定位；</li>
+  <li>良品区和不良品区分开，避免人工或程序混淆；</li>
+  <li>夹爪增加 ESD 防滑软垫；若改用真空吸嘴，则设计转接件并接微型真空泵。</li>
+</ul>
+
+<h3>Tech Stack &amp; Code</h3>
+<p><strong>硬件清单：</strong>ARM5 五自由度机械臂（ESP32-DevKitC-32E + 30P 扩展板 + 5 路 MG995 舵机）、9V 2A 电源适配器 + DC 转接口、3D 打印 PLA 件（机械臂主体 1–4、夹爪、底座 + 插脚）、ESD 防滑软垫、测试座与定位销、来料 Tray、良品/不良品盒、M3 螺丝/螺母、杜邦线。</p>
+<p><strong>软件与文档：</strong>固件使用 Arduino IDE 2 + esp32 核心，ESP32 LEDC 输出 50 Hz 舵机脉冲；上位机有 Chrome/Edge Web Serial 网页和 Python/Tkinter 版。团队代码、固件与模型：</p>
+<ul>
+  <li><a href="https://github.com/91nbhhh/shenyuzhou">团队代码仓库（GitHub）</a></li>
+  <li><a href="https://gitee.com/gaozhe2007/semiconductor-excellence">个人 HTMLLog 仓库（Gitee）</a></li>
+  <li><a href="期末项目_分选机工作站/docs/ARM5上位机代码解说.docx">ARM5 上位机代码解说</a></li>
+  <li><a href="期末项目_分选机工作站/docs/机械臂ARM5_产品说明书.docx">ARM5 产品说明书</a></li>
+</ul>
+<p>核心嵌入式代码（团队固件 <code>servo_control_serial_esp32.ino</code> 节选）：指令只改 <code>targets[]</code>，主循环每 20 ms 让 <code>angles[]</code> 朝目标走一步，避免舵机“弹”到目标；夹爪限位 0～90°，S2 小臂在输出时做 180° 反向。</p>
+<pre><code>const int servoPins[] = {21, 19, 18, 5, 17};  // S0..S4
+const int moveDelay = 20;   // 20 ms 一拍
+const int smoothStep = 1;   // 每拍最多 1°
+
+void setTargetAngle(int idx, int angle) {
+  if (idx &lt; 0 || idx &gt;= SERVO_COUNT) return;
+  targets[idx] = constrain(angle, 0, servoLimit(idx));  // 夹爪 0~90°
+}
+
+void smoothServoMove() {
+  for (int i = 0; i &lt; SERVO_COUNT; i++) {
+    if (angles[i] &lt; targets[i])      angles[i] += smoothStep;
+    else if (angles[i] &gt; targets[i]) angles[i] -= smoothStep;
+    servos[i].writeAngle(getRealAngle(i, angles[i]));  // S2 内部 180-angle
+  }
+}
+
+void loop() {
+  if (millis() - lastMoveTick &gt;= moveDelay) {
+    lastMoveTick = millis();
+    smoothServoMove();
+  }
+  handleSerialInput();
+}</code></pre>
+<p>ARM5 串口/网页的角度指令示例（S0～S4，顺序为底座、大臂、小臂、腕部、夹爪）：</p>
+<pre><code>0 90 90 90 40      // 五路角度：底座 0°，夹爪 40°
+h                  // 帮助
+s                  // 查询五路当前角度</code></pre>
+
+<h3>制作过程</h3>
+<ol>
+  <li><strong>需求拆解</strong>：把任务拆成“抓得稳、放得准、分得开”三件事，对应夹爪、定位治具、工位分区。</li>
+  <li><strong>测量打印件</strong>：用数显卡尺核对 6 处尺寸，记录 108.4、27.0、5.8、11.4、13.1、9.4 mm 等读数。</li>
+  <li><strong>模型与切片</strong>：整理主体、底座 STL 和 3MF 切片文件，设置 Bambu Studio 的打印参数。</li>
+  <li><strong>底座加固</strong>：计划增加配重并把底座固定在底板上，减少机械臂运动时的晃动。</li>
+  <li><strong>夹爪改造</strong>：在夹爪接触面增加 ESD 防滑软垫，提高抓取摩擦力；同时评估真空吸嘴方案。</li>
+  <li><strong>工位搭建</strong>：布置来料 Tray、模拟测试座、良品/不良品区，并把定位销/倒角导向装到测试座上。</li>
+  <li><strong>联调与记录</strong>：后续记录抓放成功率、失败原因和每次修改前后的对比，并补上演示视频。</li>
+</ol>
+
+<h3>问题 / bug 与解决思路</h3>
+<ul>
+  <li><strong>底座轻，运动时易晃</strong>：加配重或把底座固定到底板；后续比较加配重前后的晃动幅度。</li>
+  <li><strong>夹爪太粗、抓取不稳</strong>：增加 ESD 防滑软垫；如果软垫仍不稳定，改做真空吸嘴转接件并接微型真空泵。</li>
+  <li><strong>重复定位精度有限</strong>：不硬拼机械臂精度，改用测试座的倒角导向和定位销，让料件先被导向再到位。</li>
+  <li><strong>打印件孔位有公差</strong>：用卡尺测量后打磨，或修改模型尺寸后重新打印。</li>
+  <li><strong>舵机堵转 / 供电波动</strong>：使用 9V 2A 适配器，避免长时间堵转；必要时主控与舵机分开供电、共地。</li>
+  <li><strong>接线与调试</strong>：5 路舵机、USB 串口和 WiFi 控制同时存在，调试时注意线束整理、急停断电和接口紧固。</li>
+</ul>
+
+<h3>心情记录</h3>
+<p>这周最磨人的不是写代码，而是和尺寸较劲：卡尺读数差 0.1 mm，打印件就可能装不进去；夹爪多厚一点，抓取姿态就要重新调。每次测量、改图、再打印，都会怀疑自己是不是把问题想复杂了。但看到打印件能装进底座、模型在切片盘里排好，又觉得这些反复是值得的。现在最担心的是底座晃动和夹爪抓不稳，接下来要把“能转”变成“抓得稳、放得准、能连续跑”。</p>
+
+<h3>Reflections（踩坑与思考）</h3>
+<p><strong>最硬的 Bug：</strong>底座太轻，机械臂一动就晃；蓝色硬夹爪抓不牢；只靠机械臂自身重复定位精度去对测试座，料件总是有偏差。这三件事叠在一起，靠“把程序调准”解决不了。</p>
+<p><strong>妥协 / 解决：</strong>我不再追求机械臂绝对精度，而是让机械结构吸收误差：底座加配重并固定，夹爪加 ESD 防滑软垫（备选真空吸嘴），测试座加倒角导向和定位销。机械臂负责“到位”，治具负责“纠偏”。</p>
+<p><strong>团队协作：</strong><strong>高哲（1 号）</strong>负责机械结构/工位，<strong>沈裕洲（2 号）</strong>负责电控与接口，<strong>唐小涛（3 号）</strong>负责运动控制与分拣流程，<strong>罗浩（4 号）</strong>负责工艺原理与联调统筹。机械装配、电控接线和轨迹程序必须尽早对齐，否则机械装好了、程序却不知道工位在哪里。</p>
+<p><strong>个人思考：</strong>机械结构不是“配角”。在这个项目里，夹具和导向结构其实就是系统的一部分算法：它把机械臂的重复定位误差转换成可控制的机械公差，让低成本方案也能稳定工作。比起单纯追求更贵的舵机或更高精度的机械臂，我更愿意先把工位、治具和抓取方式做对。</p>
+
+<h3>里程碑与现场安排</h3>
+<div class="table-wrap">
+<table>
+<tr><th>时间 / 里程碑</th><th>任务</th><th>当前状态</th></tr>
+<tr><td>周六 12/19 上午</td><td>任务拆解、打印件尺寸测量、初版方案草图</td><td>已完成</td></tr>
+<tr><td>周六 12/19 下午</td><td>模型/切片、工位布局、底座/夹爪/治具方案</td><td>已完成方案</td></tr>
+<tr><td>周六 21:30（里程碑 2）</td><td>实验室闭门前：核心功能跑通，允许散装结构</td><td>已完成（团队联调 + 现场演示）</td></tr>
+<tr><td>周日 12/20 上午</td><td>团队合照、演示视频、最后整理</td><td>已完成（合照 10:53 / 9203；视频 11:11）</td></tr>
+<tr><td>周日 12:00</td><td>截止开发与制作，封存作品，提交 HTML Log 链接</td><td>冲刺提交</td></tr>
+<tr><td>答辩 / 摆摊</td><td>教室外长廊摆摊：实物原型、HTML Log 屏幕、产品说明书；评委提前浏览线上日志</td><td>待进行</td></tr>
+<tr><td>收尾</td><td>课桌归位、教室清洁、交到 9318 签字确认；物料陈列到第 18 周</td><td>待进行</td></tr>
+</table>
+</div>
+
+<h3>项目组成员合照</h3>
+<p>已加入本页顶部：<strong>2026-12-20 10:53，9203</strong>，ChipSort 项目组 4 人合照（高哲、沈裕洲、唐小涛、罗浩）。照片自带地点和时间戳，可直接用于答辩摊位和 HTML Log。</p>
+
+<h3>演示视频</h3>
+<figure style="margin:14px 0;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px">
+  <video controls preload="metadata" poster="images/final_demo.jpg" style="width:100%;height:auto;border-radius:6px;display:block">
+    <source src="期末项目_分选机工作站/video/final_demo.mp4" type="video/mp4">
+    你的浏览器不支持 HTML5 视频，请 <a href="期末项目_分选机工作站/video/final_demo.mp4">下载演示视频</a>。
+  </video>
+  <figcaption class="small" style="text-align:center;margin-top:8px">现场演示视频（约 9 秒，MP4 / H.264）；拍摄于 2026-12-20</figcaption>
+</figure>
+
+<h3>交付物与下载</h3>
+<ul>
+  <li><a href="期末项目_分选机工作站/video/final_demo.mp4">现场演示视频（MP4，约 9 秒）</a></li>
+  <li><a href="images/final_team.jpg">项目组合照（2026-12-20 10:53，9203）</a></li>
+  <li><a href="期末项目_分选机工作站/产品说明书.pdf">产品说明书（PDF，答辩摊位用）</a></li>
+  <li><a href="期末项目_分选机工作站/产品说明书.docx">产品说明书（Word，可修改）</a></li>
+  <li><a href="期末项目_分选机工作站/工位布局示意.svg">工位布局示意图（SVG）</a></li>
+  <li><a href="期末项目_分选机工作站/设计迭代草图.svg">失败草图 / 设计迭代（SVG）</a></li>
+  <li><a href="期末项目_分选机工作站/docs/机械臂ARM5_产品说明书.docx">机械臂 ARM5 产品说明书</a></li>
+  <li><a href="期末项目_分选机工作站/docs/ARM5上位机代码解说.docx">ARM5 上位机代码解说</a></li>
+  <li><a href="期末项目_分选机工作站/models/机械臂主体.stl">机械臂主体.stl</a></li>
+  <li><a href="期末项目_分选机工作站/models/机械臂主体2.stl">机械臂主体2.stl</a></li>
+  <li><a href="期末项目_分选机工作站/models/机械臂主体3.stl">机械臂主体3.stl</a></li>
+  <li><a href="期末项目_分选机工作站/models/底座.stl">底座.stl</a></li>
+  <li><a href="期末项目_分选机工作站/models/机械臂主体4.3mf">机械臂主体4.3mf</a></li>
+</ul>
+
+<h3>下一步</h3>
+<ol>
+  <li>打印并装配底座/主体，完成底座配重和固定；</li>
+  <li>安装 ESD 防滑软垫，验证夹爪抓取；</li>
+  <li>搭建来料 Tray、测试座、良品/不良品区；</li>
+  <li>安装定位销/倒角治具，测试抓放循环；</li>
+  <li>记录成功率、失败原因和改进前后对比；</li>
+  <li>录制分选流程演示视频，继续更新本页。</li>
+</ol>
 </div>
 <footer>高哲 · 集成电路科学与工程学院 · 2026 秋</footer>
 </div>

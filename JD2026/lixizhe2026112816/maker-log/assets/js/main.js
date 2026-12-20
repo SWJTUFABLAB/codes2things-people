@@ -50,7 +50,7 @@
   function renderBlocks(src) {
     if (!src) return "";
 
-    return src.split(/\n[ \t]*\n/).map(function (block) {
+    return src.split(/\n[ \t]*\n+/).map(function (block) {
       var lines = block.split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); });
       var first = lines[0].trim();
       var m;
@@ -67,6 +67,11 @@
         var quoted = lines.filter(function (l) { return l.trim(); })
           .map(function (l) { return l.replace(/^>\s?/, ""); });
         return "<blockquote>" + quoted.map(inline).join("<br>") + "</blockquote>";
+      }
+
+      // [文档] docs/xxx.pdf | 说明   ← 插入一份文档（PDF 可直接在线看）
+      if ((m = first.match(/^\[文档\]\s*(.+)$/))) {
+        return renderDoc(m[1]);
       }
 
       var nonEmpty = lines.filter(function (l) { return l.trim(); });
@@ -90,6 +95,47 @@
     }).join("");
   }
 
+  function renderDoc(raw) {
+    var parts = String(raw).split("|");
+    var src = (parts[0] || "").trim();
+    var cap = (parts[1] || "").trim();
+    if (!src) return "";
+
+    var ext = (src.split(".").pop() || "").toLowerCase();
+    var name = cap || src.split("/").pop();
+
+    // PDF：直接嵌在页面里看，同时给「新窗口打开 / 下载」
+    if (ext === "pdf") {
+      return '<figure class="doc doc-pdf">' +
+        '<div class="doc-frame"><iframe src="' + esc(src) + '" title="' + esc(name) + '" loading="lazy"></iframe></div>' +
+        "<figcaption>" +
+          '<span class="doc-name">' + esc(name) + "</span>" +
+          '<a class="doc-btn" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">新窗口打开 ↗</a>' +
+          '<a class="doc-btn" href="' + esc(src) + '" download>下载</a>' +
+        "</figcaption>" +
+      "</figure>";
+    }
+
+    // 图片：当普通照片显示
+    if (/^(png|jpe?g|webp|gif)$/.test(ext)) {
+      var attrs = /^data:/i.test(src) ? "" : ' loading="lazy" decoding="async"';
+      return '<figure class="shot">' +
+        '<img src="' + esc(src) + '" alt="' + esc(name) + '"' + attrs + ">" +
+        (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") +
+        "</figure>";
+    }
+
+    // 其他类型（Word / PPT / Excel…）：给一张下载卡片
+    return '<figure class="doc doc-file">' +
+      '<a class="doc-file-link" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer" download>' +
+        '<span class="doc-icon" aria-hidden="true">📄</span>' +
+        '<span class="doc-file-text"><b>' + esc(name) + "</b>" +
+          "<small>" + esc(ext ? ext.toUpperCase() + " 文件 · 点击下载" : "点击查看") + "</small>" +
+        "</span>" +
+      "</a>" +
+    "</figure>";
+  }
+
   function renderShots(images) {
     if (!Array.isArray(images) || !images.length) return "";
     var items = images.map(function (raw) {
@@ -105,6 +151,21 @@
         "</figure>";
     }).join("");
     return items ? '<div class="shots">' + items + "</div>" : "";
+  }
+
+  function renderVideos(videos) {
+    if (!Array.isArray(videos) || !videos.length) return "";
+    var items = videos.map(function (raw) {
+      var parts = String(raw).split("|");
+      var src = (parts[0] || "").trim();
+      var cap = (parts[1] || "").trim();
+      if (!src) return "";
+      return '<figure class="video">' +
+        '<video controls playsinline preload="metadata" src="' + esc(src) + '"></video>' +
+        (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") +
+        "</figure>";
+    }).join("");
+    return items ? '<div class="videos">' + items + "</div>" : "";
   }
 
   /* 摘要：取正文里第一段「普通文字」，跳过小标题 / 引用 / 代码块 */
@@ -227,6 +288,7 @@
           "</header>" +
           '<div class="prose">' + renderBody(item.body) + "</div>" +
           renderShots(item.images) +
+          renderVideos(item.videos) +
         "</div>" +
         '<nav class="pager" aria-label="上一篇和下一篇">' + prevHTML + nextHTML + "</nav>" +
       "</article>";

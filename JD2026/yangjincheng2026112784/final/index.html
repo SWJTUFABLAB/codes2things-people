@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>锦舟遇晨潮 BF-8 · 期末项目日志 —— 半自动固晶工作站</title>
+<meta name="description" content="2026 秋 从代码到实物 期末 Hackathon：锦舟遇晨潮组（BF-8）半自动固晶工作站的方案、结构、电路、代码与制作过程记录">
+<style>
+  :root{
+    --ink:#1a1c1f;
+    --ink-2:#3d4248;
+    --muted:#7a8189;
+    --line:#e6e4e0;
+    --bg:#fbfaf8;
+    --card:#ffffff;
+    --accent:#c2410c;
+    --accent-soft:#fdf1ea;
+    --tag:#eef1f4;
+    --radius:14px;
+    --maxw:820px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(194,65,12,.3)}
+  a:hover{border-bottom-color:var(--accent)}
+
+  /* ---------- 布局 ---------- */
+  .wrap{display:flex;gap:56px;max-width:1180px;margin:0 auto;padding:0 28px}
+  aside{
+    position:sticky;top:0;align-self:flex-start;
+    width:212px;flex:0 0 212px;
+    padding:44px 0 44px;
+    height:100vh;overflow-y:auto;
+  }
+  main{flex:1 1 auto;min-width:0;max-width:var(--maxw);padding:44px 0 96px}
+
+  /* ---------- 侧栏 ---------- */
+  .brand{font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+  .brand-name{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:22px}
+  nav ul{list-style:none;padding:0;margin:0}
+  nav a{
+    display:block;padding:6px 0 6px 12px;font-size:13.5px;color:var(--ink-2);
+    border-left:2px solid var(--line);border-bottom:none;transition:.18s;
+  }
+  nav a:hover{color:var(--accent);border-left-color:rgba(194,65,12,.4)}
+  nav a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .repo-mini{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ---------- 头部 ---------- */
+  header.hero{padding-bottom:34px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .kicker{font-size:12.5px;letter-spacing:.12em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:34px;line-height:1.25;margin:12px 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);font-size:15.5px;margin:0 0 22px;max-width:62ch}
+  .meta{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    font-size:12.5px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;color:var(--ink-2);
+  }
+  .chip b{font-weight:600;color:var(--ink)}
+
+  /* ---------- 章节 ---------- */
+  section{padding-top:52px;scroll-margin-top:20px}
+  h2{
+    font-size:20px;margin:0 0 6px;letter-spacing:-.01em;
+    display:flex;align-items:baseline;gap:10px;
+  }
+  h2 .num{
+    font-size:12px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:2px 7px;letter-spacing:.04em;
+  }
+  .sec-desc{color:var(--muted);font-size:14px;margin:0 0 24px}
+
+  h3{font-size:15.5px;margin:28px 0 10px}
+  p{margin:0 0 14px}
+
+  /* ---------- 时间线条目 ---------- */
+  .timeline{border-left:2px solid var(--line);margin-left:5px;padding-left:24px}
+  .entry{position:relative;padding-bottom:26px}
+  .entry:last-child{padding-bottom:4px}
+  .entry::before{
+    content:"";position:absolute;left:-31px;top:7px;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--card);border:2px solid var(--accent);
+  }
+  .entry .when{font-size:12.5px;color:var(--muted);letter-spacing:.02em;display:block;margin-bottom:3px}
+  .entry .what{font-weight:650;font-size:15.5px;margin:0 0 6px}
+  .entry p{font-size:14.5px;color:var(--ink-2);margin:0 0 8px}
+
+  /* ---------- 卡片 / 图 ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin:0 0 18px;
+  }
+  figure{margin:22px 0}
+  figure img{width:100%;display:block;border-radius:var(--radius);border:1px solid var(--line);background:#fff}
+  figcaption{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.6}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+  .duo figure{margin:0}
+  .ph{
+    border:1px dashed #d9d4cc;border-radius:var(--radius);background:#fff;
+    padding:30px 20px;text-align:center;font-size:13px;color:var(--muted);
+  }
+
+  /* ---------- 表格 ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 20px;background:var(--card)}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;letter-spacing:.04em;color:var(--muted);font-weight:600;background:#faf9f7}
+  td:first-child{white-space:nowrap;color:var(--muted)}
+
+  /* ---------- 待补标记 ---------- */
+  .todo{
+    background:var(--accent-soft);color:#9a3412;border:1px dashed #e9b79c;
+    border-radius:6px;padding:1px 6px;font-size:13px;font-weight:600;
+  }
+
+  /* ---------- 标签 ---------- */
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+  .tag{font-size:12px;background:var(--tag);color:var(--ink-2);border-radius:6px;padding:3px 9px}
+
+  /* ---------- 代码 ---------- */
+  pre{
+    background:#1f2328;color:#e6edf3;border-radius:12px;padding:16px 18px;
+    overflow-x:auto;font-size:13px;line-height:1.65;margin:14px 0 20px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+
+  /* ---------- 页脚 ---------- */
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;font-size:13px;color:var(--muted);line-height:1.9}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:900px){
+    .wrap{display:block;padding:0 20px}
+    aside{
+      position:static;width:auto;height:auto;padding:24px 0 18px;
+      overflow:visible;border-bottom:1px solid var(--line);margin-bottom:8px;
+    }
+    nav ul{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    nav ul::-webkit-scrollbar{display:none}
+    nav a{border-left:none;border-bottom:2px solid var(--line);padding:6px 10px;white-space:nowrap}
+    nav a.on{border-left:none;border-bottom-color:var(--accent)}
+    .repo-mini{margin-top:14px}
+    main{padding-top:28px}
+    h1{font-size:26px}
+    .duo{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <aside>
+    <div class="brand">2026 Fall · Codes to Things</div>
+    <div class="brand-name">锦舟遇晨潮 · BF-8<br>期末项目 · 固晶工作站</div>
+    <nav>
+      <ul>
+        <li><a href="#about">00 / 关于这个项目</a></li>
+        <li><a href="#plan">01 / 方案：三个改动</a></li>
+        <li><a href="#system">02 / 系统组成</a></li>
+        <li><a href="#circuit">03 / 电路与引脚</a></li>
+        <li><a href="#flow">04 / 六步流程与代码</a></li>
+        <li><a href="#build">05 / 制作过程</a></li>
+        <li><a href="#demo">06 / 验收与演示</a></li>
+        <li><a href="#bugs">07 / Bug 与降级</a></li>
+        <li><a href="#log">08 / 更新日志</a></li>
+      </ul>
+    </nav>
+    <div class="repo-mini">
+      中期日志：<a href="../index.html">/index.html</a><br>
+      产品说明书：<a href="./manual.html">manual.html</a><br>
+      仓库：<a href="https://gitee.com/yang-jincheng20071124/yangjincheng-project/tree/main">Gitee · main</a>
+    </div>
+  </aside>
+
+  <main>
+
+    <header class="hero">
+      <div class="kicker">锦舟遇晨潮 · BF-8 · 期末 Hackathon</div>
+      <h1>半自动固晶工作站</h1>
+      <p class="sub">
+        以封装工艺讲座里的 ASMPT 贴片机为蓝本，还原画胶、取片、对位、贴装、固化、PBI 检测六道工序。
+        机械上只有 Z 轴一根带电，对位交给双手——把两天里最容易翻车的双轴自动定位整个砍掉。
+      </p>
+      <div class="meta">
+        <span class="chip">姓名 <b>杨锦程</b></span>
+        <span class="chip">组名 <b>锦舟遇晨潮</b></span>
+        <span class="chip">组号 <b>BF-8</b></span>
+        <span class="chip">成员 <b>杨锦程 · 周易 · 李舒钰 · 徐晨瑞 · 胡子超</b></span>
+        <span class="chip">我的角色 <b>产品经理</b></span>
+      </div>
+    </header>
+
+    <!-- ============ 00 ============ -->
+    <section id="about">
+      <h2><span class="num">00</span>关于这个项目</h2>
+      <p class="sec-desc">把「贴片」这一道工序，做成一台能看见、能摸到的桌面设备。</p>
+
+      <p>
+        die attach 是把裸芯片固定到基板或引线框架上。讲座把贴片机分成 Dispenser 画胶区、Wafer table 区、
+        贴 die 区、基板上料区和 PBI 检测区；这台机器按同样的分区布置，评委看到的每一个工位都能对上讲座原图。
+      </p>
+
+      <h3>成员与分工</h3>
+      <table>
+        <thead><tr><th>成员</th><th>角色</th><th>负责范围</th></tr></thead>
+        <tbody>
+          <tr><td>杨锦程</td><td>产品经理</td><td>方案与接口仲裁、讲解词、测试标定与数据记录、产品说明书</td></tr>
+          <tr><td>周易</td><td>组长</td><td>系统联调与接口仲裁、进度把控、21:30 硬线决策、评委问答</td></tr>
+          <tr><td>胡子超</td><td>结构</td><td>7 个打印件的建模与打印、机架与 Z 轴 / XY 台装配、载具切割、外观收边</td></tr>
+          <tr><td>李舒钰</td><td>电控</td><td>三路电压与共地、真空管路与负压实测、NTC 分压、热台与 130°C 保险丝、理线</td></tr>
+          <tr><td>徐晨瑞</td><td>代码</td><td>传感器读取、Z 轴运动与限位打断、继电器点动、温控回差闭环、六步状态机与 PBI 判定</td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <thead><tr><th>讲座工位</th><th>本机实现</th><th>对应部件</th></tr></thead>
+        <tbody>
+          <tr><td>Dispenser 画胶区</td><td>贴装前在焊盘手动点一滴胶，说明银胶 / DAF 的作用</td><td>点胶针筒 + 支架</td></tr>
+          <tr><td>Wafer table 区</td><td>载具固定模拟晶圆，手动顶针演示 ejector 顶起动作</td><td>载具 + 顶针滑块</td></tr>
+          <tr><td>Rubber tip 取片</td><td>橡胶吸嘴 + 弹簧缓冲，真空负压确认吸住才允许抬升</td><td>吸嘴座 + 真空泵</td></tr>
+          <tr><td>贴 die 区</td><td>Z 轴丝杆下压，触底限位 + 弹簧控力，停留后破真空</td><td>丝杆 Z 轴 + 硬限位</td></tr>
+          <tr><td>基板上料区</td><td>激光切割亚克力载具，定位销 + 卡扣固定，可快速换片</td><td>基板载具</td></tr>
+          <tr><td>PBI 检测区</td><td>贴装后第二路光电检测 die 是否在位、是否贴歪，异常立即蜂鸣</td><td>光电 + 可调支架</td></tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <div class="tags">
+          <span class="tag">3D 打印</span>
+          <span class="tag">MGN9 导轨</span>
+          <span class="tag">T8 丝杆</span>
+          <span class="tag">真空吸附</span>
+          <span class="tag">PID / 回差控温</span>
+          <span class="tag">状态机</span>
+        </div>
+        <p style="margin:0">
+          <b>要解决的问题：</b>贴片工序在课堂里只是一张工位图，看不见力、温度和真空在做什么。
+          这台机器把讲座里的四个关键参数——bond force、bond time、bond temperature、ejector——
+          各自对应到一个真实的旋钮或参数上，让"参数"变成可以拧、可以看、可以讲错的东西。
+        </p>
+      </div>
+
+      <h3>现场（2026.12.19）</h3>
+      <figure>
+        <img src="assets/scene-classroom.jpg" alt="实验室全景，两台笔记本上开着方案页" loading="lazy">
+        <figcaption>12.19 上午的实验室。两台笔记本上同时开着方案页，屏幕里那张工位图就是我们要还原的对象。</figcaption>
+      </figure>
+
+      <div class="duo">
+        <figure>
+          <img src="assets/team-laptop.jpg" alt="两名组员在电脑前核对方案" loading="lazy">
+          <figcaption>两个人在电脑前逐条核对引脚与孔位，另一人手里拿着刚领到的开发板。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/team-plan-review.jpg" alt="三名组员围着一台电脑看 v1.0 风险表" loading="lazy">
+          <figcaption>三个人围着一台电脑看 v1.0 的风险表——"双轴定位失败"这一行，最后促成了砍掉一个自由度的决定。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 01 ============ -->
+    <section id="plan">
+      <h2><span class="num">01</span>方案：三个改动</h2>
+      <p class="sec-desc">相对 v1.0 只动三处，每一处都直接砍掉一整类失败模式。</p>
+
+      <table>
+        <thead><tr><th>改动</th><th>做了什么</th><th>砍掉了什么</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>−1 自由度</td>
+            <td>XY 不再电动，改手动 MGN9 导轨台</td>
+            <td>省下 2 个步进、2 套驱动，以及丢步、打滑、原点丢失、对位失败四类问题</td>
+          </tr>
+          <tr>
+            <td>Z → 丝杆</td>
+            <td>Z 轴改 T8 丝杆 + 铜螺母，配弹簧缓冲与可调硬限位</td>
+            <td>丝杆自锁断电不掉片；机械上就不可能压碎芯片，不再靠软件限位兜底</td>
+          </tr>
+          <tr>
+            <td>三层交付</td>
+            <td>P0 / P1 / P2 分层，P0 单独就能完整演示并满足全部硬约束</td>
+            <td>"全自动做不完就没有退路"这个风险</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>为什么 v1.0 不稳</h3>
+      <p>
+        v1.0 有四个子系统必须<strong>同时</strong>成功才能演示：双轴自动定位、真空吸附、Z 下压、热台控温。
+        任何一环在 21:30 前没跑通，现场就是一桌零件。而双轴皮带定位是纯调参活，最容易吃掉整个下午。
+      </p>
+
+      <table>
+        <thead><tr><th>风险项</th><th>v1.0 的做法</th><th>稳健版处置</th><th>剩下什么</th></tr></thead>
+        <tbody>
+          <tr><td>双轴定位失败</td><td>2× 步进 + 皮带 + 张紧轮 + 回零逻辑</td><td>手动十字滑台，人工对位</td><td>对位慢一点，但不会失败</td></tr>
+          <tr><td>皮带打滑 / 原点丢失</td><td>反复调张紧与限位</td><td>无皮带、无回零、无原点</td><td>—</td></tr>
+          <tr><td>Z 下压压碎芯片</td><td>步进下压，只靠软件限位</td><td>丝杆自锁 + 弹簧缓冲 + 可调硬限位</td><td>弹簧疲劳（可换）</td></tr>
+          <tr><td>真空漏气吸不住</td><td>全流程依赖，失败即停摆</td><td>硅胶管 + 管箍锁紧，螺纹缠生料带；压力未达标不允许下一步</td><td>管路老化（可换）</td></tr>
+          <tr><td>热台超温</td><td>仅软件联锁</td><td>软件联锁 + 130°C 温度保险丝硬件兜底</td><td>加热片局部过热</td></tr>
+          <tr><td>两天做不完</td><td>全自动方案，没有退路</td><td>P0 独立可交付，P1/P2 随时可砍</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <h3>与商用机同构</h3>
+      <p>
+        市面实验室固晶机 FINEPLACER pico 2、Tresky T-4909-AE 的主流形态就是「手动 XY 对位 + 自动 Z + 力控 + 热台」。
+        这个骨架不是降级，是回到成熟形态。两条自我约束：打印件不做运动副（滑动走导轨、螺纹走铜螺母）；
+        热区一律不用打印件直接接触（铝板下方 4 根尼龙柱架空 10mm 气隙 + 铝箔反射层）。
+      </p>
+    </section>
+
+    <!-- ============ 02 ============ -->
+    <section id="system">
+      <h2><span class="num">02</span>系统组成</h2>
+      <p class="sec-desc">机械层完全不带电，断电也能对位；电气层只有真空与加热两路功率输出。</p>
+
+      <table>
+        <thead><tr><th>层</th><th>组成</th><th>职责</th></tr></thead>
+        <tbody>
+          <tr><td>INPUT 传感器</td><td>BMP280 真空压力 · 光电 ENDSTOP ×2 · 机械 ENDSTOP · NTC 100K</td><td>吸住/未吸住、有片检测、PBI 检测、Z 触底、热台温度</td></tr>
+          <tr><td>MANUAL 不带电</td><td>MGN9 双导轨 X/Y 台</td><td>人工对位，机械硬限位</td></tr>
+          <tr><td>CONTROL</td><td>ESP32-C3（原定 S3，芯片受损后替换）</td><td>六步状态机 · 四路联锁 + PBI 判定 · 温度回差 ±5°C</td></tr>
+          <tr><td>OUTPUT 执行器</td><td>42 步进 + T8 丝杆 · 真空泵 · 电磁阀 · PTC 加热片</td><td>Z 轴升降（自锁）、吸附取片、破真空落片、热台固化</td></tr>
+          <tr><td>人机</td><td>OLED 0.96" · 蜂鸣器 · 启动/中止键</td><td>显示工序、温度、真空度；联锁触发即提示并蜂鸣</td></tr>
+        </tbody>
+      </table>
+
+      <figure>
+        <div class="ph">系统框图：五路传感器汇入 ESP32-S3，输出四路执行器<br><span class="todo">待补：框图图片</span></div>
+        <figcaption>机械层独立不带电，可脱离软件单独演示。</figcaption>
+      </figure>
+
+      <h3>自制结构件</h3>
+      <p>吸嘴座、Z 滑座、导轨转接板 ×2、基板载具、热台外圈支架、顶针滑块、机架角件与线夹，
+        全部自行建模打印；滑动与转动一律由 MGN9 导轨、铜螺母承担，打印件只做转接与支撑，配合孔一律放大 0.4mm。</p>
+
+      <table>
+        <thead><tr><th>件</th><th>材料 / 参数</th><th>关键约束</th></tr></thead>
+        <tbody>
+          <tr><td>X/Y 导轨转接板 ×2</td><td>PLA · 4 壁 · 25% 填充</td><td>承力件，层纹垂直于受力方向</td></tr>
+          <tr><td>Z 滑座 + 铜螺母压板</td><td>PLA</td><td>铜螺母螺钉夹紧或热熔植入，不打印螺纹</td></tr>
+          <tr><td>吸嘴座</td><td>PLA + 弹簧</td><td>内置弹簧导向，弹簧外径按实物</td></tr>
+          <tr><td>基板载具</td><td>亚克力 3mm 激光切割</td><td>80×80，基板 50×50，四角 M3 定位销 + 卡扣</td></tr>
+          <tr><td>手动顶针滑块</td><td>PLA</td><td>演示 ejector，限位螺丝调顶起高度</td></tr>
+          <tr><td>热台外圈支架</td><td>PETG</td><td>距铝板 10mm 气隙，中间加铝箔反射层</td></tr>
+          <tr><td>机架角件 / 线夹 / PBI 支架</td><td>PLA</td><td>2020 角码 + T 型螺母，全程不打胶</td></tr>
+        </tbody>
+      </table>
+
+      <h3>关键物料</h3>
+      <p>教学耗材现场领用（ESP32-S3、42 步进、TMC2208、MGN9×3、真空泵、吸嘴、BMP280、光电×2、
+        机械限位、OLED、蜂鸣器、继电器×2、降压模块、2020 型材、亚克力、PLA、螺丝、硅胶管）；
+        必购部分合计约 220 元，五人平摊约 44 元。</p>
+    </section>
+
+    <!-- ============ 03 ============ -->
+    <section id="circuit">
+      <h2><span class="num">03</span>电路与引脚</h2>
+      <p class="sec-desc">引脚表冻结后禁止私自更改，代码与电控共用同一份。</p>
+
+      <table>
+        <thead><tr><th>功能</th><th>GPIO</th><th>电气要求</th></tr></thead>
+        <tbody>
+          <tr><td>步进 STEP / DIR / EN</td><td>4 / 5 / 6</td><td>3.3V 逻辑，TMC2208 EN 低电平使能</td></tr>
+          <tr><td>Z 轴机械限位</td><td>7</td><td>INPUT_PULLUP，触发接 GND，常闭接法</td></tr>
+          <tr><td>I2C SDA / SCL</td><td>8 / 9</td><td>3.3V，OLED 与 BMP280 共用总线</td></tr>
+          <tr><td>蜂鸣器</td><td>10</td><td>有源，高电平响</td></tr>
+          <tr><td>启动键 / 中止键</td><td>11 / 12</td><td>INPUT_PULLUP，按下接 GND；中止键任何状态有效</td></tr>
+          <tr><td>光电 1（有片检测）</td><td>15</td><td>5V 输出须 1kΩ + 2kΩ 分压</td></tr>
+          <tr><td>光电 2（PBI 检测）</td><td>16</td><td>5V 输出须 1kΩ + 2kΩ 分压</td></tr>
+          <tr><td>NTC 热台温度</td><td>1（ADC1_CH0）</td><td>3.3V → 100kΩ → GPIO1 → NTC → GND</td></tr>
+          <tr><td>继电器：真空泵</td><td>18</td><td>高电平吸合，接常开触点</td></tr>
+          <tr><td>继电器：电磁阀</td><td>21</td><td>高电平吸合，破真空用</td></tr>
+          <tr><td>继电器：PTC 加热</td><td>13</td><td>高电平吸合，接常开触点</td></tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <p style="margin:0 0 10px">
+          <b>主控替换说明：</b>原定 ESP32-S3。第一次上电后板载芯片受损，烧录失败、串口无输出，
+          传感器读取和 Z 轴运动整条链都没法往下走。改用 <b>ESP32-C3</b> 开发板后工作状态良好，
+          但引脚必须按 C3 重新核对，不是插上就能用：
+        </p>
+        <p style="margin:0">
+          C3 没有 GPIO15 / GPIO16（GPIO11–17 供 SPI Flash 使用），两路光电要重新分配；
+          NTC 仍接 GPIO1，但在 C3 上属于 ADC1_CH1，读通道号要跟着改；
+          GPIO4/5/6、8/9、10、11/12、18、21 与 C3 兼容，可直接沿用。
+          <span class="todo">最终引脚以实物接线为准</span>
+        </p>
+      </div>
+
+      <h3>电压轨与共地</h3>
+      <p>
+        12V → PTC 加热片（经继电器）与降压模块输入；5V（xl1509 输出）→ 真空泵、电磁阀、继电器 VCC、开发板；
+        3.3V → OLED、BMP280、光电信号侧、NTC 分压上端。
+        <strong>所有地必须共地</strong>：12V 地、5V 地、ESP32 GND 在一点汇接——不共地是继电器误动作的首要原因。
+      </p>
+      <p>
+        两条硬性警告：<strong>光电若为 5V 输出，必须经 1k + 2k 分压</strong>再进 GPIO，否则烧引脚；
+        <strong>禁用 GPIO0 / 3 / 45 / 46</strong>（启动配置脚）与 <strong>GPIO19 / 20</strong>（USB）。
+      </p>
+
+      <h3>安全兜底</h3>
+      <p>
+        PTC 回路串入 KSD9700 130°C 常闭温度保险丝，与软件联锁互为备份；
+        上电顺序固定为「先不接负载测电压 → 接 ESP32 单测 → 逐个接继电器负载 → 最后接热台」，任一步异常立即断电。
+      </p>
+    </section>
+
+    <!-- ============ 04 ============ -->
+    <section id="flow">
+      <h2><span class="num">04</span>六步流程与代码</h2>
+      <p class="sec-desc">OLED 文案、状态机、讲解词三方必须一字不差。</p>
+
+      <table>
+        <thead><tr><th>步骤</th><th>OLED</th><th>进入条件</th><th>退出条件</th></tr></thead>
+        <tbody>
+          <tr><td>S1 取片</td><td><code>PICK</code></td><td>按启动键</td><td>负压 ≥25kPa 且光电 1 有片</td></tr>
+          <tr><td>S2 对位</td><td><code>ALIGN</code></td><td>取片成功</td><td>人工推台对位后按启动键</td></tr>
+          <tr><td>S3 贴装</td><td><code>BOND</code></td><td>对位确认</td><td>Z 触底限位触发，停留 bond time</td></tr>
+          <tr><td>S4 破真空</td><td><code>RELEASE</code></td><td>停留结束</td><td>电磁阀开 1 秒，Z 回上位</td></tr>
+          <tr><td>S5 固化</td><td><code>CURE</code></td><td>破真空完成</td><td>热台到 120°C 并保温</td></tr>
+          <tr><td>S6 PBI 检测</td><td><code>PBI PASS</code></td><td>固化完成</td><td>光电 2 确认在位且未偏移</td></tr>
+          <tr><td>异常</td><td><code>FAULT</code></td><td>任一联锁触发</td><td>排除后按中止键复位</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        默认参数：bond time = 2.0 s（可设 0.5–5 s）；温控回差 115°C 通 / 125°C 断；
+        硬上限 130°C 断加热并蜂鸣；负压低于 15kPa 判未吸住。
+        负压阈值以现场实测为准，实测值写进本页。
+      </p>
+
+      <h3>机械换算</h3>
+      <p>
+        Z 轴行程 40mm，T8 丝杆导程 2mm，200 步/转 × 8 微步 = 1600 步/转，即 <strong>800 步/mm</strong>
+        （40mm = 32000 步）。升降速度设 8mm/s，全程约 5 秒。导程 2 的代价是慢，好处是断电基本自锁。
+      </p>
+
+      <h3>关键代码</h3>
+      <p>NTC 100K 3950 的 Beta 方程换算，用冰水与沸水各标定一次：</p>
+<pre><code>// 3.3V → 100kΩ → GPIO1 → NTC → GND
+float readTempC() {
+  int adc = analogRead(1);                       // 0~4095
+  if (adc &lt;= 0 || adc &gt;= 4095) return -99;       // 断线 / 短路保护
+  float rNtc = 100000.0 * adc / (4095.0 - adc);  // 分压反推
+  return 1.0 / (1.0/298.15 + log(rNtc/100000.0)/3950.0) - 273.15;
+}</code></pre>
+
+      <p>Z 轴换算与限位打断，任何运动都必须能被限位立即终止：</p>
+<pre><code>const float STEPS_PER_MM = 800.0;   // 导程 2mm · 8 微步
+const int   TRAVEL_MM    = 40;
+
+// 中止键与限位优先于一切状态
+if (digitalRead(PIN_KEY_ABORT) == LOW || digitalRead(PIN_Z_LIMIT) == LOW) {
+  stepper.stop();
+  digitalWrite(PIN_RELAY_HEAT, LOW);
+  digitalWrite(PIN_RELAY_PUMP, LOW);
+  fault("LIMIT / ABORT");
+}</code></pre>
+
+      <p>四路联锁统一走一个函数，触发即断加热、断泵、蜂鸣、置 FAULT：
+        Z 触底、负压不足、超温 130°C、中止键。</p>
+
+      <p>固件最终跑在 ESP32-C3 上，PlatformIO 板型 <code>esp32-c3-devkitm-1</code>。
+        上面的换算与状态机逻辑不变，只有引脚分配与 ADC 通道号按 03 节的替换说明调整。</p>
+
+      <figure>
+        <div class="ph">实物与屏幕照片：OLED 显示 BOND、热台温度曲线<br><span class="todo">待补：现场照片 / 视频</span></div>
+        <figcaption>演示视频与过程照片放在这一节。</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ 05 ============ -->
+    <section id="build">
+      <h2><span class="num">05</span>制作过程</h2>
+      <p class="sec-desc">周六一天搭出 P0，周日上午只做收尾，21:30 是硬线。</p>
+
+      <div class="timeline">
+        <div class="entry">
+          <span class="when">赛前 · 12.15 – 12.18</span>
+          <p class="what">方案定型与采购</p>
+          <p>v1.0 双轴电动方案被否，改为手动 XY + 自动 Z；确认丝杆实际导程 2mm，换算从 400 步/mm 修正为 800 步/mm；
+            下单 9 件必购件，核对领用清单。</p>
+        </div>
+        <div class="entry">
+          <span class="when">12.19 · 09:50 – 11:30</span>
+          <p class="what">结构与单点</p>
+          <p>导轨转接板、Z 滑座、吸嘴座出图开印；五个传感器各自点亮读数。<span class="todo">实际进展待补</span></p>
+        </div>
+        <div class="entry">
+          <span class="when">12.19 · 上午 · 卡点</span>
+          <p class="what">主控芯片受损，换 C3 才继续</p>
+          <p>接好线第一次上电，ESP32-S3 就再也连不上——烧录失败、串口没有任何输出，判断为板载芯片已经受损。
+            这一步卡住的是整条链：传感器读不到、Z 轴动不了、状态机连第一步都跑不起来。</p>
+          <p>处理方式是换板：改用 ESP32-C3 开发板，按 C3 重新核对引脚（它没有 GPIO15/16，NTC 的 ADC 通道号也不同），
+            换完工作状态良好，后续流程才继续往下走。<span class="todo">芯片受损的具体原因待补</span></p>
+        </div>
+        <div class="entry">
+          <span class="when">12.19 · 13:00 – 18:00</span>
+          <p class="what">Z 与真空</p>
+          <p>丝杆装配、限位与弹簧；真空管路用管箍锁紧，测出稳定负压值。<span class="todo">实际负压与卡点待补</span></p>
+        </div>
+        <div class="entry">
+          <span class="when">12.19 · 19:00 – 21:30</span>
+          <p class="what">P0 联调</p>
+          <p>六步状态机跑通，首次成功落片并通过 PBI，四路联锁逐条验证。<span class="todo">联调结果待补</span></p>
+        </div>
+        <div class="entry">
+          <span class="when">12.20 · 09:50 – 12:00</span>
+          <p class="what">P1 或封版</p>
+          <p>能上 P1 就上，10:30 未通立刻放弃；之后只理线、录演示、贴分区标识。</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="assets/team-design-card.jpg" alt="组员在填项目设计卡，桌上摆着纸质表格" loading="lazy">
+        <figcaption>项目设计卡。纸上先写，再誊到表里——微信群里那句"先把不做什么定下来"就是这时候说的。</figcaption>
+      </figure>
+
+      <div class="duo">
+        <figure>
+          <img src="assets/wiring-hands.jpg" alt="两名组员蹲在一起接线" loading="lazy">
+          <figcaption>电控和结构两个人凑在一起接线：剥线、压端子、过开关，一根一根对着引脚表来。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/wiring-close.jpg" alt="接线特写，红色与紫色导线、小型开关" loading="lazy">
+          <figcaption>接线特写。红色是 12V 主回路，紫色那根是信号线，交到电控手上的时候还没编号，靠颜色和长度认。</figcaption>
+        </figure>
+      </div>
+
+      <div class="duo">
+        <figure>
+          <img src="assets/board-esp32s3.jpg" alt="手心里托着一块 ESP32-S3 开发板" loading="lazy">
+          <figcaption>手心里这块就是原定的 ESP32-S3。它在这天上午受损，之后的开发全部迁到 C3 上。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/multimeter.jpg" alt="万用表测通断，读数为 -0.53，旁边是 12V 电源适配器" loading="lazy">
+          <figcaption>换板之前先量一遍：万用表测通断与压降，确认是板子的问题而不是线接反了。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 06 ============ -->
+    <section id="demo">
+      <h2><span class="num">06</span>验收与演示</h2>
+      <p class="sec-desc">按时间轴走一遍，每个动作对应一句话。</p>
+
+      <table>
+        <thead><tr><th>时间</th><th>动作</th><th>讲解要点</th></tr></thead>
+        <tbody>
+          <tr><td>0:00</td><td>基板放入载具，卡扣锁紧</td><td>OLED 显示 READY，人和机器只有载具一个接口</td></tr>
+          <tr><td>0:10</td><td>点胶针筒挤一滴胶</td><td>Dispenser 画胶区，银胶 / DAF 的作用</td></tr>
+          <tr><td>0:20</td><td>按取片，真空到 −40kPa，绿灯亮，Z 上升</td><td>负压不到阈值不允许抬升，这是联锁</td></tr>
+          <tr><td>0:40</td><td>手指推动 X/Y 台对位</td><td>手动对位就是商用机主流形态</td></tr>
+          <tr><td>1:00</td><td>按贴装，Z 匀速下降，触底停，停留 bond time</td><td>bond force = 弹簧压缩量，bond time = 程序参数</td></tr>
+          <tr><td>1:10</td><td>破真空落片，Z 回位</td><td>顺序不能反，先破真空再抬 Z</td></tr>
+          <tr><td>1:20</td><td>热台升到 120°C 保温</td><td>bond temperature，低于 Tg 的理由</td></tr>
+          <tr><td>1:35</td><td>PBI 检测，屏幕 PASS</td><td>讲座里贴装后的确认工位</td></tr>
+          <tr><td>1:45</td><td>遮光电 / 拔温度探头，立即停机报警</td><td>四路联锁触发都是同一个反应</td></tr>
+          <tr><td>1:55</td><td>取出成品，按参数表讲原理</td><td>四个参数各自的物理对应</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>验收线：</strong>21:30 前「取片—对位—落片—检测」全程不断片；任何一次联锁触发都能正确停机；
+        热台能升到 120°C 并稳定保温。</p>
+
+      <h3>四个必须讲到的点</h3>
+      <p>我们还原的是讲座里的 Die Attach 贴片机，不是普通机械臂；
+        bond force / bond time / bond temperature 分别对应弹簧压缩量、程序停留时间、热台闭环；
+        取片侧 ejector 由手动顶针演示，取片力由真空负压阈值体现；贴装后有 PBI 检测，这是讲座明确提到的工位。</p>
+    </section>
+
+    <!-- ============ 07 ============ -->
+    <section id="bugs">
+      <h2><span class="num">07</span>Bug 与降级</h2>
+      <p class="sec-desc">任何一项失效都不该让整台机器不能演示。</p>
+
+      <table>
+        <thead><tr><th>失效项</th><th>降级做法</th></tr></thead>
+        <tbody>
+          <tr><td>真空吸不住</td><td>换 3D 打印两指机械夹爪 + 舵机，把「吸附」换成「夹取」，商用机两种都有</td></tr>
+          <tr><td>丝杆卡滞</td><td>拆电机改手轮直连，Z 轴变全手动，联锁用限位开关保留</td></tr>
+          <tr><td>热台烤软支架</td><td>铝板架空 10mm 气隙 + 铝箔反射 + 尼龙柱；演示完立即断电，不长时保温</td></tr>
+          <tr><td>热台不升温</td><td>机器只做贴装，固化用热风枪现场演示并说明温区</td></tr>
+          <tr><td>PBI 误判</td><td>关掉自动判定，改人工目视 + 屏幕显示原始光电信号</td></tr>
+          <tr><td>全部失效</td><td>退化为静态工艺演示台：吸嘴、载具、热台逐一讲解 + 录好的视频</td></tr>
+        </tbody>
+      </table>
+
+      <h3>踩坑记录</h3>
+      <table>
+        <thead><tr><th>时间</th><th>现象</th><th>原因</th><th>怎么解决</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>12.18</td>
+            <td>方案里的步数换算和实物对不上</td>
+            <td>买到的 T8 丝杆是导程 2mm，方案按 8mm 写的</td>
+            <td>实测算出 800 步/mm（1600 步/转 ÷ 2mm），代码与讲稿同步改</td>
+          </tr>
+          <tr>
+            <td>12.19</td>
+            <td>ESP32-S3 烧录失败、串口无输出，传感器与 Z 轴全部无法验证</td>
+            <td>板载芯片受损（<span class="todo">具体原因待补</span>）</td>
+            <td>改用 ESP32-C3 开发板，按 C3 重新分配引脚与 ADC 通道，之后工作状态良好</td>
+          </tr>
+          <tr>
+            <td><span class="todo">待补</span></td>
+            <td><span class="todo">调试中出现的真实问题</span></td>
+            <td><span class="todo">原因</span></td>
+            <td><span class="todo">解决方式</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 08 ============ -->
+    <section id="log">
+      <h2><span class="num">08</span>更新日志</h2>
+      <p class="sec-desc">记录这个项目是怎么一天天长出来的。</p>
+
+      <table>
+        <thead><tr><th>日期</th><th>这次改了什么</th></tr></thead>
+        <tbody>
+          <tr><td>2026.12.15</td><td>方案 v2.3 定稿：砍掉双轴电动、Z 改丝杆、分三层交付，按实物导程 2mm 修订换算</td></tr>
+          <tr><td>2026.12.18</td><td>核对领用清单与采购件，确认铝板、硅胶板物流；完成接口契约表 31 条</td></tr>
+          <tr><td>2026.12.19</td><td>搭出本页；上午 ESP32-S3 芯片受损，改用 C3 后恢复；补入现场八张照片与成员分工</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      锦舟遇晨潮 · BF-8<br>
+      杨锦程 · 周易 · 李舒钰 · 徐晨瑞 · 胡子超<br>
+      从代码到实物：造你所想 · 2026 秋 · 期末 Hackathon 2026.12.19–12.20
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // 侧栏高亮当前章节
+  const links = [...document.querySelectorAll('nav a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  sections.forEach(s => io.observe(s));
+</script>
+</body>
+</html>

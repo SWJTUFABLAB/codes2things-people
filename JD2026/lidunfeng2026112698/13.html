@@ -48,12 +48,13 @@
 <tr><th>类别</th><th>名称 / 型号</th><th>作用 / 位置</th></tr>
 <tr><td>主控</td><td>ESP32-S3 开发板（带 PSRAM）</td><td>总控，放底盖 4 根定位柱上，USB 线从后壁槽出</td></tr>
 <tr><td>执行器</td><td>SG90 180° 舵机 ×2</td><td>① 底座中心 → 转盘（GPIO5）② 立柱 → 压头（GPIO6）</td></tr>
-<tr><td>传感</td><td>TCRT5000 反射式灰度模块</td><td>135° 悬臂滑槽，探头朝下看纸板 r≈30~40 mm，模拟量接 GPIO2</td></tr>
+<tr><td>传感</td><td>双路 TCRT5000 灰度模块（VCC / GND / LO / RO，数字输出，带两个电位器）</td><td>135° 悬臂，探头朝下看纸板；LO → GPIO2、RO → GPIO1，阈值用板载电位器调</td></tr>
 <tr><td>显示</td><td>0.96″ OLED，SSD1306 128×64，I²C 0x3C</td><td>底座前窗，压条 07 压住；I²C0：SDA GPIO8 / SCL GPIO9</td></tr>
 <tr><td>提示</td><td>有源蜂鸣器（5 V，三针模块）</td><td>顶板出声孔，GPIO7</td></tr>
 <tr><td>提示</td><td>5 mm 红色 LED + 220 Ω</td><td>标记头，打标时点亮，GPIO4</td></tr>
 <tr><td>距离（可选）</td><td>VL53L0X，I²C 0x29</td><td>立柱顶部滑槽，确认压头到位；I²C1：SDA GPIO10 / SCL GPIO11</td></tr>
-<tr><td>电源</td><td>5 V ≥2 A 适配器</td><td>两只舵机独立供电，GND 与 S3 共地（不能从开发板 5V 取电）</td></tr>
+<tr><td>电源</td><td>DC-DC 降压模块（输入 6~30 V，输出 5 V / 3.3 V）+ 12 V 适配器</td><td>5 V 排针供舵机、蜂鸣器、继电器；3.3 V 供 OLED、灰度；GND 与 S3 共地</td></tr>
+<tr><td>执行器</td><td>继电器模块（1 路，5 V 模块）</td><td>GPIO15 控制：COM 为输出端，NO 接 5 V、NC 接 3.3 V → 可切换输出电压</td></tr>
 <tr><td>结构</td><td>3D 打印 7 件（PLA，约 250 g）</td><td>0.2 mm 层高 / 3 墙 / 15% 填充，分 3 盘打印</td></tr>
 <tr><td>模拟晶圆</td><td>Ø89~89.5 mm、厚 4 mm 浅色圆纸板</td><td>放进转盘 Ø90 深 4 mm 凹槽，顶面与盘面齐平</td></tr>
 <tr><td>五金</td><td>M2×8 ×2、M2×6 ×1、M2.5×10 ×2、M2.5×8 ×2、M3×10 ×4、M3×14 ×4</td><td>舵机耳片、压条、OLED 压条、底盖、底座→立柱</td></tr>
@@ -69,8 +70,25 @@
 <tr><td>俯仰舵机（压头）</td><td>GPIO6</td><td>SG90 #2 信号线</td></tr>
 <tr><td>有源蜂鸣器</td><td>GPIO7</td><td>蜂鸣器 I/O，高电平响</td></tr>
 <tr><td>标记 LED</td><td>GPIO4</td><td>LED + 220 Ω → GND</td></tr>
-<tr><td>灰度传感器 AO</td><td>GPIO2</td><td>TCRT5000 模拟输出（12 位 ADC）</td></tr>
+<tr><td>双路灰度 LO / RO</td><td>GPIO2 / GPIO1</td><td>数字输出（高 / 低），阈值由电位器设</td></tr>
+<tr><td>继电器 IN</td><td>GPIO15</td><td>拉高吸合 → 输出 5 V；释放 → 输出 3.3 V</td></tr>
 </table>
+
+<h3>供电与接线</h3>
+<p>完整接线见 <a href="wiring.html">晶圆检测分选台 · 接线流程方案</a>。三条规矩：</p>
+<ul>
+  <li><strong>舵机 / 蜂鸣器 / 继电器只用 DC-DC 的 5 V 排针</strong>，不要从开发板 5 V / 3.3 V 取电（舵机电流大，会把主控拉到复位）；</li>
+  <li><strong>OLED、灰度只用 3.3 V</strong>（ESP32-S3 的 GPIO 不耐 5 V）；</li>
+  <li><strong>所有 GND 连成一片</strong>：DC-DC 的 GND、S3 的 GND、每个外设的 GND 都要通。</li>
+</ul>
+<table>
+<tr><th>电压</th><th>供给</th></tr>
+<tr><td>5 V</td><td>SG90 ×2、有源蜂鸣器、继电器模块、ESP32-S3 的 5 V 引脚（脱机运行时）</td></tr>
+<tr><td>3.3 V</td><td>OLED、双路灰度模块</td></tr>
+<tr><td>6~30 V 输入</td><td>12 V 适配器 → DC-DC 的 DC 圆孔或 IN+ / GND 端子</td></tr>
+</table>
+<p><strong>接线顺序：</strong>先接电源（空载量 5 V / 3.3 V）→ 接主控供电 → 接两只舵机（5 V 独立供电、共地，上电测动作）→ 接 OLED（I²C 扫描确认 0x3C）→ 接双路灰度（拧两个电位器标定白 / 黑翻转）→ 接蜂鸣器和 LED → 最后接继电器（验证 5 V / 3.3 V 切换）。</p>
+<figure><img src="image/final_wiring.png" alt="接线总图"><figcaption>接线总图（单路 TCRT5000 版：DC-DC 供电 + 各信号线）；双路灰度模块（LO→GPIO2 / RO→GPIO1）和继电器（GPIO15）的接法见上面的 <a href="wiring.html">接线流程方案</a>。</figcaption></figure>
 </section>
 
 <section class="sec"><h2>制作过程</h2>
@@ -98,7 +116,7 @@
 <tr><th>量</th><th>值</th></tr>
 <tr><td>俯仰舵机（压头）</td><td>水平 90°；抬起 73°；印垫触板 102.5°；推荐压合 104°；机械上限 105.1°（不能超过 105°）</td></tr>
 <tr><td>水平舵机（转盘）</td><td>扫描 60° → 170°，步进 2°，每步 25 ms；扫到标记后回退 55.3° 到压头下方</td></tr>
-<tr><td>灰度阈值（12 位 ADC 0–4095）</td><td>纸板亮面 &gt; 1500；黑标 &lt; 1100（现场标定）</td></tr>
+<tr><td>灰度判据</td><td>双路模块为数字输出，阈值由板载电位器定（黑 = 低电平）；若接 AO 模拟量，用 12 位 ADC 阈值：纸板亮面 &gt; 1500、黑标 &lt; 1100</td></tr>
 <tr><td>VL53L0X（可选）</td><td>抬头 34.2 mm → 压下 39.4 mm（Δ≈5 mm）；固件里 <code>USE_TOF 0</code>，不装也能跑</td></tr>
 </table>
 </section>
@@ -149,7 +167,10 @@ int target = foundAngle + PAN_DIR * (int)MARK_OFFSET;
 
 // 下压打标：抬起 73° → 压合 104°
 tiltServo.write((int)TILT_DOWN_DEG);</code></pre>
-<span class="pending">实物照片 / 实拍视频待补（12/20 上午拍）。</span>
+<h3>实物</h3>
+<figure><img src="image/final_real1.jpg" alt="实物整机"><figcaption>实物整机（黄绿底座 + 蓝色立柱与摆臂）：OLED 装在底座前窗，正显示「NG - Fail / Mark found」；手里拿的是双路 TCRT5000 灰度模块（两个橙色电位器，两路各自调阈值）。</figcaption></figure>
+<figure><img src="image/final_real2.jpg" alt="OLED 特写"><figcaption>OLED 特写：扫到黑标后显示「NG - Fail / Mark found」，背后是 ESP32-S3 和杜邦线接线。</figcaption></figure>
+<span class="pending">实拍演示视频待补。</span>
 </section>
 <div class="pager"><a href="12.html"><span class="lab">上一节</span>← 12 激光切割</a><a href="index.html" style="text-align:right"><span class="lab">结束</span>返回目录 →</a></div>
 </article></div>

@@ -1,6 +1,6 @@
 # Lin Haomin's HTMLLog · From Code to Things (JD2026)
 
-A personal course log for *From Code to Things* (JD2026), built as a plain static website. It records the full making process: Git, 3D design and printing, soldering, embedded programming, PCB design, design thinking, and a smart desktop companion project.
+A personal course log for *From Code to Things* (JD2026), built as a plain static website. It records the full making process: Git, 3D design and printing, soldering, embedded programming, PCB design, design thinking, a smart desktop companion, and an MSL exposure-timer storage box.
 
 > **Entry point: `html/index.html`** (required by the course)
 >
@@ -29,7 +29,7 @@ The root `index.html` redirects to `html/index.html`, so hosting the repository 
 | 07 | [Midterm Project](html/07-midterm.html) | Smart desktop companion: requirements, BOM, ST7789 bring-up, weather UI, enclosure |
 | 08 | [PCB Design](html/08-pcb.html) | Schematic, layout, routing, fabrication, bring-up |
 | 09 | [Design Thinking](html/09-design-thinking.html) | Double diamond, interviews, prototypes, testing |
-| 10 | [Final Project](html/10-final.html) | Not started: course requirements, candidate topics, preparation |
+| 10 | [Final Project](html/10-final.html) | Semiconductor package MSL exposure timer storage box (5-person team, completed · demo) |
 
 ## Structure
 

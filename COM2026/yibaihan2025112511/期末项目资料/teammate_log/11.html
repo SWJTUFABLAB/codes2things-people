@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11：期末创新项目 · 雪人造型互动摆件</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .photo-grid {
+    columns: 2;
+    column-gap: 16px;
+    margin: 18px 0;
+  }
+  .photo-grid figure {
+    display: inline-block;
+    width: 100%;
+    margin: 0 0 16px;
+    break-inside: avoid;
+  }
+  .photo-grid img {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .photo-grid figcaption,
+  .video-frame figcaption {
+    margin-top: 7px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-3);
+  }
+  .video-frame {
+    margin: 18px 0;
+  }
+  .video-frame video {
+    display: block;
+    width: 100%;
+    max-height: 72vh;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #111;
+  }
+  .video-frame.vertical video {
+    max-width: 390px;
+    margin: 0 auto;
+  }
+  .video-pair {
+    columns: 2;
+    column-gap: 16px;
+    margin: 18px 0;
+  }
+  .video-pair figure {
+    display: inline-block;
+    width: 100%;
+    margin: 0 0 16px;
+    break-inside: avoid;
+  }
+  @media (max-width: 640px) {
+    .photo-grid, .video-pair { columns: 1; }
+    .facts li { flex-direction: column; gap: 4px; }
+    code, a { overflow-wrap: anywhere; word-break: break-word; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+  }
+  .callout {
+    margin: 16px 0;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--blue-soft);
+    color: #1d3f72;
+  }
+  .callout strong { color: #0b4fa8; }
+  code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--fill);
+    font-size: 0.92em;
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">“从代码到实物：造你所想” 课程个人日志</a>
+  <span>李林澤 · 2025112528</span>
+</header>
+
+<p class="pager">
+  <a href="index.html">返回首页</a><span class="sep">|</span>
+  <a href="10.html">上一条 10：设计思维</a><span class="sep">|</span>
+  <a href="0.html">下一条 0：个人简介</a>
+</p>
+
+<h1>11：期末创新项目 · 雪人造型桌面互动摆件</h1>
+
+<ul class="facts">
+  <li><span class="k">时间</span><span>2026 年 12 月 19 日—20 日 · 期末黑客松</span></li>
+  <li><span class="k">造型演进</span><span>最初以《绝区零》“邦布 / Eous”为灵感；因现场 3D 打印机资源不足，最终改为更适合平板激光切割的<strong>雪人式分层盒体</strong>（工程名和热点名保留 EOUS）</span></li>
+  <li><span class="k">主控</span><span>两块 LOLIN S2 mini（ESP32-S2）：一块负责追光云台，一块负责音乐、网页与 OLED；新增的温湿度监测先以独立环境固件和单独接线验证</span></li>
+  <li><span class="k">当前成果</span><span>四向光敏追光、双舵机云台、六首曲目网页播放器、播放控制、OLED 颜文字、DHT11 温湿度采集与网页实时仪表、SolidWorks 外壳初稿、雪人式激光切割 v1/v2 图纸、最终拼装样机与三段演示视频</span></li>
+  <li><span class="k">代码仓库</span><span><a href="https://gitee.com/zanelin7/from-codes-to-foods" target="_blank" rel="noopener">Gitee：from-codes-to-foods</a></span></li>
+</ul>
+
+<h2>一、从三个想法到“雪人造型”</h2>
+<p>周六上午完成中期项目展示后，小组在中午开始构思期末项目。最初主要有三个方向：</p>
+<ul class="plain">
+  <li><strong>想法 1 · 护眼追光摆件：</strong>由中期的双轴舵机云台启发，用光敏电阻检测光照方向和桌面亮度，在光线过暗时提醒用户注意用眼。</li>
+  <li><strong>想法 2 · 仿生花：</strong>在追光结构外加入花朵造型，并增加温度、湿度检测，用舵机控制花瓣开合来表现环境变化。</li>
+  <li><strong>想法 3 · 邦布桌面摆件：</strong>结合游戏《绝区零》里的“邦布”形象，把追光、温湿度、音乐播放和表情显示集成到一个桌面陪伴装置中，增强趣味性。</li>
+</ul>
+<p>讨论初期也暴露了两个现实问题：舵机本身体积较大，直接做仿生花可能不够美观；单个舵机和连杆能否自然实现花瓣开合也不确定。最终选择第三个方向，并把本期重点收敛为<strong>“追光 + 音乐 + 网页控制 + OLED 表情 + 外壳结构”</strong>。初期记录时，温湿度、RGB 灯效等仍保留扩展空间；<strong>12 月 20 日补充：</strong>温湿度检测、本地 OLED 显示和网页实时监测已由独立的 <code>env_monitor</code> 固件补齐，目前尚未与音乐或云台固件合并，RGB 灯效仍未完成集成。</p>
+
+<div class="callout">
+  <strong>方案纠偏：</strong>前期与 GPT 讨论时曾被建议加入 TF 卡模块、AHT20 等物料，但这些并不都在小组实际领取的清单内。后来明确“只使用已有材料”，撤销额外采购和硬件假设，歌曲改为先写入 ESP32-S2 的 Flash，控制方式改为网页控制，不增加实体旋钮或按键。
+</div>
+
+<h2>二、系统分工与接线</h2>
+<p>为了避免把舵机实时控制、音频解码、网页服务和 OLED 刷新全部压在同一块板子上，当前使用<strong>两块独立的 LOLIN S2 mini</strong> 分模块开发。两块板子可以分别烧录、分别测试；后续整机联动时再考虑串口通信或统一主控。</p>
+
+<table>
+  <tr>
+    <th>模块</th>
+    <th>当前引脚 / 网络</th>
+    <th>说明</th>
+  </tr>
+  <tr>
+    <td>四向光敏电阻</td>
+    <td>GPIO 1 / 2 / 3 / 4</td>
+    <td>上、下、左、右四路分压采样，使用 1kΩ 电阻适配</td>
+  </tr>
+  <tr>
+    <td>水平 / 垂直舵机</td>
+    <td>GPIO 18 / GPIO 16</td>
+    <td>舵机由 5V / VBUS 供电，必须与主控共地，避免舵机峰值电流导致复位</td>
+  </tr>
+  <tr>
+    <td>低亮度 LED</td>
+    <td>GPIO 12</td>
+    <td>平均光照低于阈值时提示</td>
+  </tr>
+  <tr>
+    <td>MAX98357A 功放</td>
+    <td>BCLK=5，LRC/WS=6，DIN=7</td>
+    <td>I2S 数字音频；VIN 接 5V，GND 与 S2 共地</td>
+  </tr>
+  <tr>
+    <td>音箱模块 0.96 寸 OLED</td>
+    <td>SDA=8，SCL=9</td>
+    <td>SSD1306、128×64、四针 I2C，自动探测 0x3C / 0x3D</td>
+  </tr>
+  <tr>
+    <td>DHT11 温湿度模块（环境固件）</td>
+    <td>VCC=GPIO17，DATA=GPIO18，GND=GND</td>
+    <td>蓝色外壳三脚模块；GPIO17 输出高电平充当 3.3V 电源，数据线使用模块自带上拉</td>
+  </tr>
+  <tr>
+    <td>环境监测 OLED（环境固件）</td>
+    <td>SDA=GPIO6，SCL=GPIO4</td>
+    <td>SSD1306、128×64、地址 0x3C；与音箱固件的 8/9 脚不同，两套接线不能直接混用</td>
+  </tr>
+</table>
+
+<p>当前音箱与 OLED 共用第二块 S2 mini；追光云台使用第一块 S2 mini。新增的环境监测节点对应第三个独立 sketch，使用表中最后两行的引脚。功放输出端的 <code>SPK+</code>、<code>SPK−</code> 直接接喇叭两端，不能把喇叭负极接到 GND；功放的 <code>SD</code> 引脚不能接到 GND，否则会进入静音状态。三套程序目前需要分别编译、烧录和验证；若把环境监测合并到音箱板，必须先统一 I2C 引脚、供电方式、网页路由和主循环。</p>
+
+<h2>三、制作过程记录</h2>
+
+<h3>1. 追光部分：焊接、分压电路与第一次接线</h3>
+<p>先把四路光敏电阻与分压电阻焊接起来，再通过面包板连接到 S2 mini 的 ADC 引脚。实物连线比较多，第一次通电前重点核对 3.3V、GND 和四个信号脚，避免电源与地短接。追光程序沿用并整理了中期向日葵项目的阈值、方向系数和非阻塞步进逻辑。</p>
+
+<div class="photo-grid">
+  <figure>
+    <img src="../final_media/project-start-gimbal.jpg" alt="项目初期的双轴云台与手绘结构草图" loading="lazy">
+    <figcaption>项目刚开始：中期留下的双轴云台、舵机支架和结构草图。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/ldr-soldering.jpg" alt="焊接好的四路光敏电阻和分压电阻" loading="lazy">
+    <figcaption>四路光敏电阻与 1kΩ 分压电阻焊接完成，裸脚和焊点较多，后续用线材与绝缘处理整理。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/light-wiring-1.jpg" alt="追光模块第一次接线全景" loading="lazy">
+    <figcaption>追光部分第一次接线：光敏分压网络、面包板、舵机与 S2 mini。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/light-wiring-2.jpg" alt="光敏电阻接到笔记本和面包板的接线细节" loading="lazy">
+    <figcaption>上电调试前检查四路信号、电源和地，使用串口观察各方向光照数值。</figcaption>
+  </figure>
+</div>
+
+<figure class="video-frame vertical">
+  <video controls preload="metadata" poster="../final_media/light-tracking-poster.jpg">
+    <source src="../videos/demos/light-tracking-demo.mp4" type="video/mp4">
+    你的浏览器不支持视频播放，可直接打开 <a href="../videos/demos/light-tracking-demo.mp4">光敏追光阶段演示视频</a>。
+  </video>
+  <figcaption>光敏电阻与双轴云台阶段演示：用光源改变不同方向的光敏读数，观察云台跟随和舵机动作。</figcaption>
+</figure>
+
+<h3>2. 发声模块：从 440Hz 测试音到网页音乐播放器</h3>
+<p>音频部分按照“先让喇叭响，再播放歌曲，最后加网页控制”的顺序推进。最初使用 <code>ESP_I2S</code> 输出 440Hz 测试音，验证 S2 mini、MAX98357A 和喇叭的硬件链路；测试音成功后，再处理歌曲转码、MP3 解码、曲目切换和网页接口。</p>
+
+<div class="photo-grid">
+  <figure>
+    <img src="../final_media/audio-wiring-overview.jpg" alt="音箱模块与追光模块同时摊在桌面上的接线总览" loading="lazy">
+    <figcaption>发声部分接线总览：MAX98357A、喇叭、面包板和 S2 mini。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/amplifier-speaker-closeup.jpg" alt="MAX98357A 功放和黑色喇叭特写" loading="lazy">
+    <figcaption>功放与腔体喇叭。喇叭两端接功放桥接输出，不与 GND 相连。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/audio-flash-test.jpg" alt="音箱模块烧录与桌面调试场景" loading="lazy">
+    <figcaption>发声部分的烧录与尝试：先验证测试音，再进入歌曲和网页控制开发。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/modules-combined.jpg" alt="把喇叭、开发板、面包板和向日葵放在一起尝试组合" loading="lazy">
+    <figcaption>尝试把喇叭、功放、追光结构和其他模块组合到同一桌面摆件中。</figcaption>
+  </figure>
+</div>
+
+<figure class="video-frame">
+  <video controls preload="metadata" poster="../final_media/music-web-poster.jpg">
+    <source src="../videos/demos/music-web-demo.mp4" type="video/mp4">
+    你的浏览器不支持视频播放，可直接打开 <a href="../videos/demos/music-web-demo.mp4">音箱网页控制演示视频</a>。
+  </video>
+  <figcaption>音箱阶段演示：手机连接 <code>EOUS_Music</code> 热点后打开控制网页，进行曲目切换、播放暂停和音量调节。</figcaption>
+</figure>
+
+<h3>3. OLED 表情与整机组装尝试</h3>
+<p>OLED 被安排在头部或正面位置，用来显示待机、开心、播放音乐、惊讶、困倦和生气等表情。由于整机外壳还在从 3D 打印转向激光切割拼接，屏幕模块先通过杜邦线连接并进行点亮和组装位置测试。后续照片中 OLED 已经能够显示蓝绿色表情图案，说明屏幕、供电和 I2C 链路在测试程序下可以工作。</p>
+
+<div class="photo-grid">
+  <figure>
+    <img src="../final_media/oled-face-test.jpg" alt="手持 OLED 模块，屏幕显示颜文字表情" loading="lazy">
+    <figcaption>OLED 模块的组装与显示测试：屏幕已点亮并显示颜文字。与音箱网页固件合并后的最终联动仍以实际上电和串口日志为准。</figcaption>
+  </figure>
+</div>
+
+<h3 id="structure">4. 结构方案：从邦布曲面壳转向雪人式激光切割</h3>
+<p>结构部分先在 SolidWorks 中延续 EOUS 头壳、身体、脖子转接件和电子盒等零件。零件 04 头壳原本底面封闭，为了给脖子结构和走线留出通道，在底面增加了一个约 <strong>46mm × 30mm</strong> 的居中大开口，切深 4.5mm，以穿过约 3mm 的底壁；外形包围盒仍为 64×60×40mm。修改后的零件和重新导出的 STL 已提交，源文件现统一整理在 <a href="../cad/eous/">cad/eous</a> 与 <a href="../STL/">STL</a> 目录。</p>
+
+<div class="callout">
+  <strong>外观调整原因：</strong>邦布方案依赖较完整的曲面头壳和身体，原本更适合 3D 打印。现场 3D 打印机不够、排队和加工时间紧张，而激光切割更适合平板拼接。因此我们<strong>舍弃了对邦布外形的直接复刻</strong>，改为类似<strong>雪人分层身体</strong>的简洁造型：用多个方形/圆角盒体叠出“头—身体—底座”的层次，面板通过开槽、卡扣或拼接孔组合，后续再用雕刻、贴纸或小配件补表情和识别特征。
+</div>
+
+<p>激光切割图包含 <code>CUT</code> 和 <code>ENGRAVE</code> 图层，以及 <code>L_F1/F2</code>、<code>L_S1/S2</code>、<code>L_TOP/BOT</code>、<code>M_BOT</code>、<code>S_TOP/BOT</code> 等板面编号；图中可以看到多块面板、方形/圆形开孔和拼接槽。文件名中的 <code>boxes</code> 对应“分层盒体/雪人身体块”的结构思路。加工前仍需在激光切割软件中核对板材实际厚度、槽口宽度、刀缝补偿和零件摆放方向。</p>
+
+<div class="callout update-note">
+  <strong>2026.12.20 更新：</strong>昨天的 450×600mm 首版在实际组装时暴露出一些拼接配合上的小问题。今天上传了修订后的 <strong>600×300mm 版本</strong>，对部分板件的连接卡位、开槽与排版进行调整。新版文件作为当前加工版本保留在 <code>laser_cut/snowman_boxes_v2_600x300.*</code>；昨天的首版保留为 <code>snowman_boxes_v1_450x600.*</code>，方便对比改动。修订版仍需用实际板材先切小件确认槽宽和刀缝补偿，再进行整板切割。
+</div>
+
+<div class="photo-grid">
+  <figure>
+    <img src="../final_media/laser-cutting-machine-1.jpg" alt="激光切割机工作台与正在切割的板材" loading="lazy">
+    <figcaption>激光切割阶段：板材上机、定位并按切割图层加工。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/laser-cutting-machine-2.jpg" alt="激光切割机中的多块面板和切割路径" loading="lazy">
+    <figcaption>切割软件/机身工作台中的面板排布，先确认比例、板材边界和切割顺序。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/laser-cut-parts.jpg" alt="激光切割后的木板零件散落在桌面" loading="lazy">
+    <figcaption>激光切割后的木板零件：面板、小方块和开槽件。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/enclosure-assembly.jpg" alt="把舵机和光敏电路放入激光切割木盒试装" loading="lazy">
+    <figcaption>把舵机、光敏组件和线材放入盒体试装，检查开孔、高度和走线空间。</figcaption>
+  </figure>
+</div>
+
+<figure class="drawing-preview">
+  <a href="../laser_cut/snowman_boxes_v2_600x300.pdf" target="_blank" rel="noopener">
+    <img src="../final_media/laser-cut-layout-v2.png" alt="修订版 600×300 雪人分层盒体激光切割排版预览" loading="lazy">
+  </a>
+  <figcaption>
+    <strong>当前版本 v2（2026.12.20，600×300mm）：</strong>
+    <a href="../laser_cut/snowman_boxes_v2_600x300.pdf" target="_blank" rel="noopener">PDF 示意图</a>
+    ｜ <a href="../laser_cut/snowman_boxes_v2_600x300.dxf">DXF 切割文件</a>。
+    已根据首版组装反馈调整连接卡位、开槽与排版。
+  </figcaption>
+</figure>
+
+<details class="version-details">
+  <summary>查看昨天的首版 v1（450×600mm）与预览</summary>
+  <figure>
+    <a href="../laser_cut/snowman_boxes_v1_450x600.pdf" target="_blank" rel="noopener">
+      <img src="../final_media/laser-cut-layout.jpg" alt="首版 450×600 雪人分层盒体激光切割示意图预览" loading="lazy">
+    </a>
+    <figcaption>
+      首版 v1（2026.12.19，450×600mm）：
+      <a href="../laser_cut/snowman_boxes_v1_450x600.pdf" target="_blank" rel="noopener">PDF</a>
+      ｜ <a href="../laser_cut/snowman_boxes_v1_450x600.dxf">DXF</a>。
+      该版本已完成实物切割和初步组装，拼接配合问题在 v2 中修订。
+    </figcaption>
+  </figure>
+</details>
+
+<h3 id="env-monitor">5. 环境温湿度监测与网页浏览（12 月 20 日新增）</h3>
+<p>在追光、音乐和激光切割外壳之外，又加入了一个独立的环境监测节点：DHT11 负责采集温度和相对湿度，0.96 寸 OLED 在设备端显示温度、湿度、当前 IP 和状态，ESP32-S2 同时提供网页服务。网页使用环形仪表、湿度舒适条和状态提示，每 <strong>1.5 秒</strong>请求一次 <code>/sensor</code> 接口；后端根据数据返回 <code>comfort</code>、<code>warning</code>、<code>alert</code> 或 <code>sensor_error</code>，页面随之切换颜色、动效和提示语。</p>
+
+<ul class="facts">
+  <li><span class="k">接线</span><span>DHT11：VCC→GPIO17、DATA→GPIO18、GND→GND；OLED：VDD→3V3、GND→GND、SCL→GPIO4、SDA→GPIO6。</span></li>
+  <li><span class="k">采样与阈值</span><span>至少每 2 秒读取一次；<code>温度≥30℃</code> 或 <code>湿度≥75%</code> 为警报，<code>温度≥26℃</code> 或 <code>湿度≤35%</code> 为注意，其余为舒适；读取失败或超范围时保留上一次有效值并标记异常。</span></li>
+  <li><span class="k">源码与预览</span><span><a href="../env_monitor/env_monitor.ino">env_monitor/env_monitor.ino</a> ｜ <a href="../env_monitor/web_preview.html" target="_blank" rel="noopener">打开网页视觉预览</a></span></li>
+</ul>
+
+<div class="callout update-note">
+  <strong>传感器型号需要按实物复核：</strong>上传的接线示意图标题和元件标注为 <strong>DHT22 4-pin</strong>，但当前程序明确写的是 <code>#define DHTTYPE DHT11</code>，源码注释和照片中的蓝色格栅外壳、三脚模块也对应 DHT11。本页暂按当前固件记录为 <strong>DHT11</strong>；如果模块丝印或实际引脚确认是 DHT22，需要把型号定义改为 <code>DHT22</code>，并重新核对供电、数据脚和上拉电阻。
+</div>
+
+<div class="photo-grid">
+  <figure>
+    <img src="../final_media/env-monitor-wiring.png" alt="环境监测模块接线示意图：DHT 数据接 GPIO18、供电接 GPIO17，OLED 的 SCL 接 GPIO4、SDA 接 GPIO6" loading="lazy">
+    <figcaption>接线示意图。图中仍写作 DHT22 4-pin；实际提交程序按蓝色三脚 DHT11 模块配置，引脚连接以本页文字和源码为准。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/env-monitor-hardware.jpg" alt="面包板和杜邦线连接的 DHT11、OLED 与 ESP32-S2 Mini 实物" loading="lazy">
+    <figcaption>桌面样机连接：DHT11 蓝色模块、OLED 与 S2 Mini 通过杜邦线一对一连接，尚未固定进激光切割外壳。</figcaption>
+  </figure>
+  <figure>
+    <a href="../env_monitor/web_preview.html" target="_blank" rel="noopener">
+      <img src="../final_media/env-web-preview.png" alt="环境监测网页视觉预览，显示温度 24.0℃、湿度 58.0% 和舒适状态" loading="lazy">
+    </a>
+    <figcaption><strong>网页视觉预览（静态演示页）：</strong>预览页顶部的“舒适 / 注意 / 警报 / 离线”按钮仅用于切换视觉状态；固件内置的设备页面没有这排演示按钮，而是通过 <code>/sensor</code> 自动获取实时数据。<a href="../env_monitor/web_preview.html" target="_blank" rel="noopener">打开可交互预览</a>。</figcaption>
+  </figure>
+</div>
+
+<h3 id="final-assembly">6. 最后拼装与整机演示：热熔胶、线束和老师赞助的早餐</h3>
+<p>最后阶段的重点从“零件能不能切出来”转到“模块能不能塞进盒子并通电展示”。激光切割出的头、身体和底座面板被逐层叠放，舵机、主控、面包板或转接板、OLED 与传感器需要在有限空间里重新安排位置。由于实际板件、舵机和线束体积仍比最初建模更紧张，现场大量使用热熔胶、扎带和额外小木板做临时固定，杜邦线则从层间缝和开孔中引出。最终样机还不是完全收纳干净的商品外壳，但追光云台、OLED 表情、音乐网页和温湿度模块已经能集中摆到同一张工作台上展示。</p>
+
+<figure class="video-frame vertical">
+  <video controls preload="metadata" poster="../final_media/final-assembly-demo-poster.jpg">
+    <source src="../videos/demos/final-assembly-demo.mp4" type="video/mp4">
+    你的浏览器不支持视频播放，可直接打开 <a href="../videos/demos/final-assembly-demo.mp4">最终拼装样机演示视频</a>。
+  </video>
+  <figcaption>最终拼装样机演示（网页版剪去原视频末尾约 15 秒镜头被桌面、衣物遮挡的误拍片段，保留前 41 秒）：可以看到头部/云台动作、OLED 表情以及手机上的 <code>EOUS_Music</code> 音乐控制页。各模块仍主要由独立固件驱动，视频用于记录整机摆放和通电效果，不等同于已经完成板间联动。</figcaption>
+</figure>
+
+<div class="photo-grid">
+  <figure>
+    <img src="../final_media/final-assembly-wiring-hands.jpg" alt="组员在激光切割盒体之间整理和连接杜邦线" loading="lazy">
+    <figcaption>收尾时重新核对线束和模块位置；桌面还放着未安装的激光切割小板、OLED 与传感器。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/final-assembly-hotglue-servo.jpg" alt="用黄色热熔胶枪固定盒体和蓝色舵机" loading="lazy">
+    <figcaption>用热熔胶在榫卯和层板之外增加固定点，先保证舵机和头部支架在演示时不晃动。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/final-assembly-box-gluing.jpg" alt="给堆叠的木质盒体接缝打热熔胶" loading="lazy">
+    <figcaption>头、身体分层盒体试拼和打胶，较多线材需要从层间接缝和侧面开口绕出。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/final-assembly-desk-overview.jpg" alt="桌面上的面包板、云台、传感器和多个木质盒体" loading="lazy">
+    <figcaption>拼装阶段的桌面总览：面包板、云台、光敏电路和盒体同时铺开，方便随时拆线、测量和替换。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/final-robot-oled-sleep.jpg" alt="最终雪人式叠层盒体和显示睡眠表情的 OLED" loading="lazy">
+    <figcaption>叠层后的整机效果：头部 OLED 显示 <code>(-_-)</code> 类睡眠表情；DHT11 等模块和部分线束仍放在盒体外侧，环境监测接线与网页见第 5 小节。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/final-light-sensor-install.jpg" alt="双手把光敏传感器小面板安装到木质开孔上" loading="lazy">
+    <figcaption>调整光敏组件小面板的开孔位置和接线，尽量让检测方向与头部朝向一致。</figcaption>
+  </figure>
+  <figure>
+    <img src="../final_media/teacher-breakfast-sandwich.jpg" alt="老师赞助的三明治早餐，背景是电脑和激光切割零件" loading="lazy">
+    <figcaption>老师赞助的早餐：热熔胶味、杜邦线和三明治凑成了期末黑客松最后的记忆。先补充能量，再继续和线束、公差和舵机角度“搏斗”。</figcaption>
+  </figure>
+</div>
+
+<p>温湿度检测模块的接线图、实物连线、网页仪表和 <code>/sensor</code> 数据接口已整理在前面的<a href="#env-monitor">第 5 小节“环境温湿度监测与网页浏览”</a>；这一版主要作为独立节点展示，尚未完全收进雪人盒体内部。</p>
+
+<h3>7. 阶段合影</h3>
+<figure>
+  <img src="../final_media/team-photo.jpg" alt="小组在工作台上的阶段合影" loading="lazy">
+  <figcaption>方案讨论、焊接、接线、切割与组装并行推进时的小组记录。</figcaption>
+</figure>
+
+<h2>四、网页控制方式与端口地址</h2>
+
+<h3>音箱 + OLED 模块（本次期末新增）</h3>
+<ul class="facts">
+  <li><span class="k">Wi-Fi 名称</span><span><code>EOUS_Music</code></span></li>
+  <li><span class="k">Wi-Fi 密码</span><span><code>12345678</code></span></li>
+  <li><span class="k">控制网址</span><span><a href="http://192.168.4.1" target="_blank" rel="noopener"><code>http://192.168.4.1</code></a>（HTTP 80 端口）</span></li>
+  <li><span class="k">串口波特率</span><span><code>115200</code>，启动后会打印热点 IP、OLED 地址等诊断信息</span></li>
+</ul>
+
+<p>手机或电脑连接热点后，浏览器打开 <code>192.168.4.1</code>。网页支持播放、暂停、继续、上一首、下一首、音量加/减、音量滑条和点击曲目列表切歌，并每秒请求一次状态接口同步曲名、播放状态和时间。</p>
+
+<table>
+  <tr><th>操作</th><th>接口示例</th></tr>
+  <tr><td>播放 / 暂停 / 切换状态</td><td><code>/api/control?cmd=play</code>、<code>pause</code>、<code>toggle</code></td></tr>
+  <tr><td>下一首 / 上一首</td><td><code>/api/control?cmd=next</code>、<code>prev</code></td></tr>
+  <tr><td>播放指定曲目</td><td><code>/api/control?cmd=play&amp;index=0</code>（index 从 0 开始）</td></tr>
+  <tr><td>设置音量</td><td><code>/api/volume?value=70</code>（0–100）</td></tr>
+  <tr><td>获取状态与曲目列表</td><td><code>/api/status</code></td></tr>
+</table>
+
+<p>当前共六首曲目，列表由 <code>/api/status</code> 返回的数据动态生成，因此新增音频后网页行数会自动更新：</p>
+
+<table>
+  <tr><th>#</th><th>网页名称</th><th>时长</th><th>音频来源</th></tr>
+  <tr><td>1</td><td>视频音频 1</td><td>00:04</td><td><a href="../audio/tracks/track01.mp3">track01.mp3</a></td></tr>
+  <tr><td>2</td><td>视频音频 2</td><td>00:06</td><td><a href="../audio/tracks/track02.mp3">track02.mp3</a></td></tr>
+  <tr><td>3</td><td>视频音频 3</td><td>00:10</td><td><a href="../audio/tracks/track03.mp3">track03.mp3</a></td></tr>
+  <tr><td>4</td><td>兰花草</td><td>01:09</td><td><a href="../audio/tracks/track04.mp3">track04.mp3</a></td></tr>
+  <tr><td>5</td><td>视频音频 4</td><td>00:07</td><td><a href="../audio/tracks/track05.mp3">track05.mp3</a></td></tr>
+  <tr><td>6</td><td>视频音频 5</td><td>00:08</td><td><a href="../audio/tracks/track06.mp3">track06.mp3</a></td></tr>
+</table>
+
+<h3>环境温湿度监测模块（12 月 20 日新增独立固件）</h3>
+<ul class="facts">
+  <li><span class="k">固件入口</span><span><a href="../env_monitor/env_monitor.ino">env_monitor/env_monitor.ino</a>；仓库版的 Wi-Fi 名称和密码使用占位符，烧录前需在本地填写。</span></li>
+  <li><span class="k">联网方式</span><span>启动后先以 STA 模式连接指定热点，最多等待约 20 秒；连接成功后的 IP 由路由器分配，应以 OLED 和串口打印的 <code>IP:</code> 为准，<strong>不一定是 <code>192.168.4.1</code></strong>。</span></li>
+  <li><span class="k">AP 兜底</span><span>STA 连接失败后开启热点 <code>S2-Monitor</code>，密码 <code>12345678</code>；连接后访问 <a href="http://192.168.4.1" target="_blank" rel="noopener"><code>http://192.168.4.1</code></a>。</span></li>
+  <li><span class="k">页面与接口</span><span><code>/</code> 返回监测网页，<code>/sensor</code> 返回 JSON；页面每 1.5 秒自动刷新一次数据。</span></li>
+  <li><span class="k">串口与开发板</span><span>波特率 <code>115200</code>；开发板可选 <code>ESP32S2 Dev Module</code> 或 <code>LOLIN S2 Mini</code>，并打开 <code>USB CDC On Boot</code>。</span></li>
+</ul>
+<p><code>/sensor</code> 返回格式示例：<code>{"temperature":24.0,"humidity":58.0,"state":"comfort","ip":"..."}</code>。若只想查看页面视觉效果，可打开仓库中的 <a href="../env_monitor/web_preview.html" target="_blank" rel="noopener">web_preview.html</a>；该静态预览页提供四种状态演示按钮，但不等同于设备实时页面。</p>
+
+<h3>追光云台模块（沿用中期成果）</h3>
+<ul class="facts">
+  <li><span class="k">Wi-Fi 名称</span><span><code>ESP32_Sunflower</code></span></li>
+  <li><span class="k">Wi-Fi 密码</span><span><code>12345678</code></span></li>
+  <li><span class="k">控制网址</span><span><code><a href="http://192.168.4.1" target="_blank" rel="noopener">http://192.168.4.1</a></code></span></li>
+  <li><span class="k">操作方式</span><span>切换自动追光 / 手动遥控，拖动水平、垂直滑条，或点击居中复位。</span></li>
+</ul>
+
+<h2>五、遇到的问题与解决过程</h2>
+
+<h3>1. 开发环境、端口和上传问题</h3>
+<table>
+  <tr><th>现象</th><th>分析与处理</th></tr>
+  <tr>
+    <td><code>Error downloading index ... library_index.tar.bz2: context canceled</code></td>
+    <td>这是 Arduino IDE 下载库索引失败，不等于音频代码编译错误。开发板支持包已经可用时，可以先确认网络/代理，再重试索引更新；不要直接重装系统或盲目重建工程。</td>
+  </tr>
+  <tr>
+    <td><code>Could not open COM4, the port is busy or doesn't exist</code></td>
+    <td>先拔插 USB 并在“工具 → 端口”中确认真实出现的 COM 号；关闭串口监视器和其他占用串口的软件；确认 USB 线支持数据传输。上传卡住时按住 <strong>BOOT</strong>、点一下 <strong>RST</strong>、再松开 BOOT，进入下载模式。</td>
+  </tr>
+  <tr>
+    <td>显示 <code>Hard resetting via RTS pin...</code>，但板子看似没反应</td>
+    <td>这行通常表示烧录流程已完成并尝试复位。需要打开串口监视器、选择 <code>115200</code>，按 RST 查看程序日志；同时确认 <strong>USB CDC On Boot</strong> 已启用、选择的开发板是 <strong>LOLIN S2 Mini</strong>。“上传成功”和“外设正常发声/显示”是两层问题，要分别验证。</td>
+  </tr>
+</table>
+
+<h3>2. 音频格式、播放架构与 Flash 分区</h3>
+<table>
+  <tr><th>问题</th><th>原因与解决</th></tr>
+  <tr>
+    <td>下载的“WAV”无法按 WAV 播放</td>
+    <td>检查文件头发现是 <code>OggS</code>，即文件实际为 Ogg 容器，只是后缀名写成了 <code>.wav</code>。使用 FFmpeg 重新编码为真正的音频文件；最终统一转为 <code>44.1kHz / 单声道 / 64kbps MP3</code>，再生成 C 数组头文件。</td>
+  </tr>
+  <tr>
+    <td><code>I2S.playWAV()</code> 播放期间网页按钮响应不及时</td>
+    <td>阻塞式播放会占住主流程。改为 FreeRTOS <code>audioTask</code> 持续解码并送 I2S，网页服务通过命令队列发送播放、暂停、切歌和音量指令；OLED 刷新放在独立的 <code>oledTask</code>。</td>
+  </tr>
+  <tr>
+    <td><code>Sketch too big</code> / <code>text section exceeds available space in board</code></td>
+    <td>六首曲目版本固件约 <strong>1.85MB</strong>，而默认 APP 分区约 1.2MB。在 Arduino IDE 中选择 <strong>工具 → Partition Scheme → No OTA (2MB APP/2MB SPIFFS)</strong> 后才能放入。最后一次编译占用 1,852,983 字节，约为 2MB APP 空间的 88%。</td>
+  </tr>
+  <tr>
+    <td>想存三五首歌，但 Flash 越来越紧张</td>
+    <td>当前六首 MP3 源数据合计约 827KB，属于短视频音频和一首压缩后的《兰花草》片段/低码率版本。继续增加完整歌曲时，应改用更低码率、LittleFS 文件系统或 SD 卡；C 数组只适合当前少量短音频演示。</td>
+  </tr>
+  <tr>
+    <td>网页音量加减如何实现</td>
+    <td>MAX98357A 没有可由代码直接配置的数字音量寄存器，因此在送入 I2S 前对 PCM 采样做软件增益缩放。软件音量主要用于调小，不能无损放大超过原始音频幅度。</td>
+  </tr>
+</table>
+
+<h3>3. OLED 不显示与特殊字符问题</h3>
+<p>OLED 使用 GPIO8 作为 SDA、GPIO9 作为 SCL。程序启动后会依次探测 <code>0x3C</code> 和 <code>0x3D</code>，串口出现下面任一日志才说明主控和屏幕完成了 I2C 通信：</p>
+
+<pre><code>[OLED] SSD1306 found at 0x3C
+[OLED] SSD1306 found at 0x3D</code></pre>
+
+<table>
+  <tr><th>排查点</th><th>处理方式</th></tr>
+  <tr><td>SDA / SCL 引脚不一致</td><td>本工程没有使用部分 ESP32 默认的 33/35，而是明确使用 <strong>GPIO8 / GPIO9</strong>；若屏幕接到其他引脚，需要同步修改代码或接线。</td></tr>
+  <tr><td>完全黑屏</td><td>先查 VCC、GND、SDA、SCL 和杜邦线接触；确认屏幕供电电压与模块要求；必要时对调一次 SDA/SCL；通过串口判断是否扫描到地址。</td></tr>
+  <tr><td>新固件可能没有真正烧入</td><td>如果仍有 <code>Sketch too big</code>，上传其实失败，芯片里可能还是旧程序。必须先选择 <code>No OTA</code> 分区并看到上传完成。</td></tr>
+  <tr><td>屏幕驱动不一致</td><td>四针 0.96 寸屏常见为 SSD1306，但也可能是 SH1106。若 I2C 地址存在、初始化后仍花屏或偏移，需要按 SH1106 驱动调整列地址和显示偏移。</td></tr>
+  <tr><td>颜文字缺字</td><td><code>(눈_눈)</code> 的韩文、<code>๑</code> 泰文和 <code>ᴖ</code> 等字符不一定被 OLED 字库覆盖。最终在电脑端用系统字体把六组表情渲染成 128×64 全屏位图，保存到 <code>oled_faces.h</code>，并直接写入显存，避免现场缺字。</td></tr>
+</table>
+
+<p>表情状态规则：开机先显示待机脸；非播放状态下，待机、开心、惊讶、困倦、生气五个表情每 <strong>5–10 秒随机切换</strong>，且不会连续重复同一个；音乐真正处于 <code>PLAYING</code> 状态时固定显示 <code>♪(๑ᴖ◡ᴖ๑)♪</code>，暂停或切歌间隙后恢复随机轮换。</p>
+
+<h3>4. SolidWorks 坐标和底部开口失败</h3>
+<p>修改零件 04 时，最初按照已经归零的 STL 坐标填写草图，导致切除矩形落在实体外。实际 SolidWorks 零件坐标中 X 范围约为 <code>−32～32mm</code>、Y 为 <code>0～60mm</code>、Z 为 <code>0～40mm</code>；而之前发布的 STL 被归一化到最小点为 0，两者不能直接混用。此外，上视基准面草图的 <code>(x, y)</code> 对应模型的 <code>(X, Z)</code>，Y 方向符号也曾判断错误。</p>
+<p>最终把矩形改为 X 向 <code>−23～23mm</code>、Z 向 <code>5～35mm</code>，即 46mm × 30mm 的居中空腔开口，并设置约 4.5mm 切深穿过底壁。修改后重新导出 STL，保持头壳原有的打印朝向（正面/屏幕面朝向打印平台），没有再旋转模型。</p>
+
+<h3>5. 激光切割结构的后续注意点</h3>
+<ul class="plain">
+  <li>木板和亚克力的实际厚度可能与设计槽宽不一致，首件应先试切小片验证卡位和公差。</li>
+  <li>激光切割存在刀缝（kerf），榫卯槽口需要按实测板厚和切割间隙调整。</li>
+  <li>盒子要给喇叭、OLED、S2 mini、功放、面包板或转接板留出高度和走线孔，不能只按外观尺寸拼装。</li>
+  <li>舵机转动范围、头部开口和线材弯曲半径要一起检查，避免组装后线材拉住云台。</li>
+  <li>v1 已完成切割和初步组装并暴露拼接配合问题；v2 已调整连接卡位、开槽和排版，但仍需再次试装确认。照片中的模块组合仍是桌面样机状态，最终固定和遮盖还需要继续迭代。</li>
+</ul>
+
+<h3>6. 环境监测节点的供电、OLED 引脚与数据稳定性</h3>
+<table>
+  <tr><th>问题</th><th>原因与处理</th></tr>
+  <tr>
+    <td>S2 Mini 只有一个物理 <code>3V3</code> 引脚，OLED 已占用</td>
+    <td>DHT11 模块功耗较低，程序把 <code>GPIO17</code> 配成输出并持续拉高，用该引脚给传感器提供约 3.3V；OLED 仍接专用 <code>3V3</code>，两者共地。该做法只适用于代码注释中低于约 3mA 的小电流模块，不能直接扩展到舵机、灯板等大电流外设。</td>
+  </tr>
+  <tr>
+    <td>OLED 点不亮或自定义 I2C 引脚被覆盖</td>
+    <td>环境固件把 OLED 的 <code>SDA</code> 接到 <code>GPIO6</code>、<code>SCL</code> 接到 <code>GPIO4</code>，并使用 <code>TwoWire i2cOLED(0)</code> 与 <code>i2cOLED.begin(6, 4, 400000)</code> 初始化。随后调用 <code>display.begin(SSD1306_SWITCHCAPVCC, 0x3C, false, false)</code>，第四个参数传 <code>false</code>，避免 SSD1306 库再次执行默认 <code>Wire.begin()</code> 而覆盖自定义引脚。注意这与音箱固件的 SDA=8、SCL=9 不同，不能只复制屏幕代码而忽略引脚差异。</td>
+  </tr>
+  <tr>
+    <td>DHT 读数偶发 <code>NaN</code> 或超范围</td>
+    <td>DHT11 采样间隔不能过短，程序限制为至少 2 秒，并只接受温度 <code>0–50℃</code>、湿度 <code>20–90%</code> 的数据；无效或越界读数不会覆盖上一次有效值。硬件上建议使用短于 20cm 的杜邦线、上电后等待 1 秒以上，并检查数据脚连接和模块上拉电阻。</td>
+  </tr>
+  <tr>
+    <td>串口和网页中的 IP 与 <code>192.168.4.1</code> 不一致</td>
+    <td>固件会先尝试连接外部 Wi-Fi；STA 模式下获得的是路由器分配的 IP，需查看 OLED 第二行或串口日志。只有连接超时并进入 AP 兜底模式后，才使用热点 <code>S2-Monitor</code>（密码 <code>12345678</code>）和固定地址 <code>192.168.4.1</code>。提交到仓库的源码不保留真实 Wi-Fi 名称和密码，烧录自己的板子前需要替换占位符。</td>
+  </tr>
+  <tr>
+    <td>接线图写 DHT22，代码写 DHT11</td>
+    <td>示意图、源码注释和实物模块存在型号标注不一致。当前程序按 <code>DHT11</code> 编译，照片中的蓝色格栅、三脚模块也更符合 DHT11 小板；最终应以模块丝印、引脚数和实际读数验证。若更换为 DHT22，应同步修改 <code>DHTTYPE</code>、接线图和日志说明，并重新检查上拉与采样时序。</td>
+  </tr>
+</table>
+
+<h2>六、源码、模型与提交记录</h2>
+
+<h3>1. 直接相关代码</h3>
+<ul class="plain">
+  <li>音箱 + 网页 + OLED 主程序：<a href="../speaker_web/speaker_web.ino">speaker_web/speaker_web.ino</a></li>
+  <li>OLED 颜文字位图：<a href="../speaker_web/oled_faces.h">speaker_web/oled_faces.h</a></li>
+  <li>音箱工程说明（含烧录分区和 API）：<a href="../speaker_web/README.md">speaker_web/README.md</a></li>
+  <li>追光云台程序：<a href="../sunflower_esp32s2/sunflower_esp32s2.ino">sunflower_esp32s2/sunflower_esp32s2.ino</a></li>
+  <li>环境温湿度监测与网页程序：<a href="../env_monitor/env_monitor.ino">env_monitor/env_monitor.ino</a>；界面视觉预览：<a href="../env_monitor/web_preview.html">env_monitor/web_preview.html</a></li>
+  <li>中期云台网页与结构记录：<a href="7.html">7：中期创客项目</a>、<a href="pan_tilt.html">pan_tilt.html</a></li>
+</ul>
+
+<h3>2. 结构、音视频与素材文件</h3>
+<ul class="plain">
+  <li>当前激光切割文件 v2：<a href="../laser_cut/snowman_boxes_v2_600x300.pdf">snowman_boxes_v2_600x300.pdf（600×300mm）</a> ｜ <a href="../laser_cut/snowman_boxes_v2_600x300.dxf">DXF</a></li>
+  <li>首版激光切割文件 v1：<a href="../laser_cut/snowman_boxes_v1_450x600.pdf">snowman_boxes_v1_450x600.pdf（450×600mm）</a> ｜ <a href="../laser_cut/snowman_boxes_v1_450x600.dxf">DXF</a></li>
+  <li>头壳零件：<a href="../cad/eous/EOUS_04_HeadShell.SLDPRT">cad/eous/EOUS_04_HeadShell.SLDPRT（底部开口版）</a>；对应 <a href="../STL/EOUS_04_HeadShell.STL">STL</a></li>
+  <li>其他 EOUS 零件：<a href="../cad/eous/EOUS_01_Body.SLDPRT">Body</a>、<a href="../cad/eous/EOUS_03_NeckAdapter.SLDPRT">NeckAdapter</a>、<a href="../cad/eous/EOUS_07_ElectronicsBox.SLDPRT">ElectronicsBox</a>、<a href="../cad/eous/EOUS_08_BoxLid.SLDPRT">BoxLid</a></li>
+  <li>环境监测素材：<a href="../final_media/env-monitor-wiring.png">接线示意图</a> ｜ <a href="../final_media/env-monitor-hardware.jpg">实物接线图</a> ｜ <a href="../final_media/env-web-preview.png">网页预览截图</a></li>
+  <li>最终拼装与演示：<a href="../videos/demos/final-assembly-demo.mp4">final-assembly-demo.mp4（41 秒）</a> ｜ <a href="../final_media/final-assembly-demo-poster.jpg">视频封面</a> ｜ 拼装、整机与早餐照片见 <a href="../final_media/">final_media</a></li>
+  <li>六首音频：<a href="../audio/tracks/">audio/tracks</a>；原始视频：<a href="../videos/sources/">videos/sources</a>；其余网页演示视频：<a href="../videos/demos/">videos/demos</a></li>
+  <li>日志图片与视频封面：<a href="../final_media/">final_media</a></li>
+</ul>
+
+<h3>3. 已推送的关键提交</h3>
+<p>下列提交链接对应远程仓库中的历史版本；环境监测源码与网页展示已在 <code>07f327c</code> 提交。本次最终拼装照片、演示视频、早餐花絮和日志更新随当前版本一起提交。</p>
+<ul class="plain">
+  <li><a href="https://gitee.com/zanelin7/from-codes-to-foods/commit/07f327c1ca0c03841fc24c220ced7fe3db5d548f" target="_blank" rel="noopener"><code>07f327c</code></a> 新增环境温湿度监测与网页展示记录</li>
+  <li><a href="https://gitee.com/zanelin7/from-codes-to-foods/commit/4c39e07" target="_blank" rel="noopener"><code>4c39e07</code></a> 更新激光切割结构文件并记录组装修订</li>
+  <li><a href="https://gitee.com/zanelin7/from-codes-to-foods/commit/3f38b1b2e3dae04453fd1cd4a5e9882e1c44338a" target="_blank" rel="noopener"><code>3f38b1b</code></a> Add EOUS enclosure draft parts and STL files</li>
+  <li><a href="https://gitee.com/zanelin7/from-codes-to-foods/commit/c1bb9b716cfa21663733d30592fb3099225d48dc" target="_blank" rel="noopener"><code>c1bb9b7</code></a> 终于做好放声模块了我真服了（四首曲目与网页控制）</li>
+  <li><a href="https://gitee.com/zanelin7/from-codes-to-foods/commit/23e55986d9860b0b4cf7b894d9d3126f5fb5a23b" target="_blank" rel="noopener"><code>23e5598</code></a> 更新 04 头壳底部开口</li>
+  <li><a href="https://gitee.com/zanelin7/from-codes-to-foods/commit/5d5237febbc2c269a625ea91b3808c3d87edfa97" target="_blank" rel="noopener"><code>5d5237f</code></a> 新增两首曲目与 OLED 颜文字显示</li>
+</ul>
+
+<h2>七、团队分工</h2>
+<table>
+  <tr><th>学号 / 姓名</th><th>本次分工</th></tr>
+  <tr><td>2025112528 李林澤</td><td>项目功能设计、硬件接线、软件测试、网页与音频程序调整、提交记录整理</td></tr>
+  <tr><td>2025112530 朱天铭</td><td>激光切割、焊接、外壳拼接、总体架构</td></tr>
+  <tr><td>2025112511 易柏函</td><td>领取器材、记录发展过程、软件测试、图纸设计与大量辅助事务</td></tr>
+  <tr><td>2025112520 李沛航</td><td>项目初期设计、基础模型构建</td></tr>
+</table>
+
+<h2>八、当前边界与下一步</h2>
+<ul class="plain">
+  <li>最终展示样机已完成多层盒体堆叠、舵机/OLED/传感器布置和通电演示，但仍使用热熔胶、扎带和外露杜邦线做临时固定；外壳公差、走线空间、维修拆解和长期结构强度仍需继续整理。</li>
+  <li>雪人式激光切割外壳已从 450×600mm 的 v1 迭代到 600×300mm 的 v2；最终拼装也再次说明，切割卡位要和实际板厚、舵机体积、线材弯曲半径一起复核，当前版本仍属于比赛原型。</li>
+  <li>音箱网页固件与 OLED 联动已编译通过；OLED 单点显示测试已有实物照片，但与六首曲目网页固件合并后的长时间播放稳定性仍需在硬件上确认。</li>
+  <li>现有两块 S2 mini 分别承载追光和音箱固件；新增的环境监测目前是第三套独立 sketch。若把它烧录到音箱板，会覆盖原有音乐程序；真正整合前需要合并初始化、主循环、OLED 引脚、网页路由和供电设计，也可以保留为独立节点，通过 HTTP 或板间通信交换数据。</li>
+  <li>环境监测源码、接线素材和静态网页预览已经归档；本次整理未重新执行 Arduino 编译，实际读数稳定性、长时间联网以及 STA/AP 切换仍需以上电测试为准。</li>
+  <li>传感器型号还需按实物确认：接线示意图写的是 DHT22 4-pin，而当前固件和实物模块按 DHT11 三脚模块使用。WS2812 灯板等物料也尚未完成程序集成，后续可继续加入现有外壳和网页。</li>
+  <li>若继续增加完整歌曲，优先改为文件系统或 SD 卡存储，避免固件体积继续逼近 2MB APP 分区上限。</li>
+</ul>
+
+<footer class="site">
+  从代码到实物：造你所想 · 课程个人日志 · 李林澤 2025112528
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

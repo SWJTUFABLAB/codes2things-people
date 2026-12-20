@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>4｜C 语言与嵌入式</title>
+<title>4｜3D打印</title>
 <style>
   body{max-width:760px;margin:0 auto;padding:24px 18px 40px;background:#fff;color:#333;
        font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
@@ -13,8 +13,11 @@
   h2{font-size:18px;color:#14346b;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid #eee;}
   h3{font-size:15px;color:#14346b;margin:18px 0 8px;}
   p{color:#444;margin:0 0 12px;}
-  ul{padding-left:20px;margin:0 0 12px;}
+  ul,ol{padding-left:20px;margin:0 0 12px;}
   li{color:#444;margin-bottom:4px;}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 14px;}
+  th,td{border-bottom:1px solid #eee;padding:8px 10px;text-align:left;}
+  th{background:#f6f8fb;color:#14346b;}
   pre{background:#f6f8fb;border-left:3px solid #2f6bd8;padding:12px 14px;overflow-x:auto;
       font-size:13px;line-height:1.7;font-family:Consolas,Menlo,monospace;color:#333;}
   footer{border-top:1px solid #e5e5e5;margin-top:34px;padding-top:14px;font-size:14px;}
@@ -37,33 +40,23 @@
   <a href="5.html">5</a>
   <a href="6.html">6</a>
   <a href="7.html">7</a>
+  <a href="8.html">8</a>
+  <a href="9.html">9</a>
+  <a href="10.html">10</a>
+  <a href="11.html">11</a>
+  <a href="12.html">12</a>
+  <a href="13.html">13</a>
 </nav>
 
-<h2>4　C 语言与嵌入式</h2>
+<h2>4　3D打印</h2>
 
-<p>这门课的 C 是写给单片机的。第一个程序是点灯：让 LED 每 500ms 闪一次。</p>
-
-<pre>while (1) {
-    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-    HAL_Delay(500);
-}</pre>
-
-<p>之后改用定时器中断替代 <code>HAL_Delay</code>，主循环才不会被卡住。再往后接上光敏电阻，用 ADC 采集、串口把数据发到电脑画曲线。</p>
-
-<h3>调试清单</h3>
-<ul>
-  <li>先量电源，VCC、GND 是否正常；</li>
-  <li>串口波特率两边是否一致（我第一次就是乱码）；</li>
-  <li>先怀疑硬件和配置，再怀疑代码。</li>
-</ul>
-
-<div class="figs">
-  <figure><img src="assets/esp32s2.jpg" alt="ESP32-S2 主控板"><figcaption>Wemos S2 Mini 主控板（ESP32-S2）</figcaption></figure>
-  <figure><img src="assets/lcd-i2c.jpg" alt="LCD1602 I2C 模块"><figcaption>LCD1602 液晶屏与 I2C 转接模块</figcaption></figure>
-  <figure><img src="assets/keypad.jpg" alt="4×4 键盘矩阵"><figcaption>4×4 矩阵键盘特写</figcaption></figure>
-  <figure><img src="assets/lcd-keypad.jpg" alt="液晶屏与键盘接线"><figcaption>液晶屏与矩阵键盘桌面接线</figcaption></figure>
-  <figure><img src="assets/lcd-keypad-2.jpg" alt="液晶屏与键盘特写"><figcaption>液晶屏与键盘近距离接线</figcaption></figure>
-</div>
+<p>设计好的模型导出 <code>.stl</code> 切片，送 FDM 打印机一层层成型。</p>
+<h3>打印参数</h3>
+<table>
+  <tr><th>层高</th><th>填充</th><th>喷头 / 热床</th><th>速度</th></tr>
+  <tr><td>0.2 mm</td><td>20%</td><td>205℃ / 60℃</td><td>50 mm/s</td></tr>
+</table>
+<p>前三次都失败：首层没调平、悬空没加支撑、速度太快。第四次成功，才发现<strong>首层决定了整次打印</strong>。</p>
 
 <footer>
   <a href="3.html">← 上一篇</a>

@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云村小站 · 控制台</title>
+<style>
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; margin: 0; background: #f4f6fa; color: #222; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  h1 { margin: 8px 0 4px; }
+  .muted { color: #667085; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; margin-top: 16px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  button { border: 1px solid #c7d2fe; background: #eef2ff; color: #1e3a8a; border-radius: 7px; padding: 8px 14px; cursor: pointer; margin-right: 8px; }
+  button.primary { background: #2f6bd8; border-color: #2f6bd8; color: #fff; }
+  button.active { background: #2f6bd8; color: #fff; border-color: #2f6bd8; }
+  input[type=text], input[type=number], input[type=password], select, textarea { width: 100%; box-sizing: border-box; border: 1px solid #d0d5dd; border-radius: 6px; padding: 7px 9px; margin: 4px 0 10px; background: #fff; }
+  input[type=range] { width: 100%; margin: 2px 0 8px; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; }
+  .check-row input[type=checkbox] { width: auto; margin: 0; }
+  .wifi-status { font-size: 13px; line-height: 1.5; margin-top: 6px; padding: 8px 10px; border-radius: 7px; background: #f8fafc; color: #475467; border: 1px solid #e4e7ec; }
+  .wifi-status.connecting { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+  .wifi-status.connected { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+  .wifi-status.failed { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+  textarea { font-family: Consolas, monospace; font-size: 12px; }
+  label.field { display: block; font-size: 13px; color: #344054; margin-top: 8px; }
+  .inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .wifi-toggle-row { flex-wrap: nowrap; }
+  .wifi-toggle-row button { flex: 1; margin-right: 0; white-space: nowrap; }
+  .hint { font-size: 12px; color: #667085; }
+  img.preview { display: block; width: 100%; max-width: 480px; margin: 0 auto 8px; border-radius: 8px; border: 1px solid #263244; background: #0e1726; image-rendering: auto; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>云村小站 · 控制台</h1>
+  <div class="muted">电脑端投影与控制；切页、壁纸、课程表都可以在这里操作。</div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>电脑端投影</h2>
+        <img id="preview" class="preview" src="/api/preview.png" alt="电脑端投影">
+        <p class="hint">按当前显示数据实时渲染；切换页面后这里也会跟着变。</p>
+      </div>
+
+      <div class="card">
+        <h2>主页面壁纸</h2>
+        <input type="file" id="wallpaperFile" accept="image/*">
+        <div class="inline" style="margin-top:8px">
+          <button id="btnWallpaper" class="primary">上传壁纸</button>
+          <button id="btnWallpaperClear">恢复天气背景</button>
+          <span id="wallpaperStatus" class="muted"></span>
+        </div>
+        <p class="hint">上传后的图片会裁成 80×64、压暗虚化，全屏铺在数据页；清除后恢复天气氛围背景。</p>
+      </div>
+
+      <div class="card">
+        <h2>壁纸亮度与虚化</h2>
+        <p class="hint">“氛围页”指歌词页的专辑封面背景；修改后会同步到板子和电脑端投影。也可以直接调用 <code>GET/POST /api/appearance</code>。</p>
+
+        <label class="field">主页壁纸亮度 <span id="mainBrightnessVal" class="muted"></span></label>
+        <input type="range" id="mainBrightness" min="0.05" max="1.5" step="0.01">
+
+        <label class="field">主页壁纸虚化 <span id="mainBlurVal" class="muted"></span></label>
+        <input type="range" id="mainBlur" min="0" max="6" step="0.1">
+
+        <label class="field">氛围页封面亮度 <span id="ambianceBrightnessVal" class="muted"></span></label>
+        <input type="range" id="ambianceBrightness" min="0.05" max="1.5" step="0.01">
+
+        <label class="field">氛围页封面虚化 <span id="ambianceBlurVal" class="muted"></span></label>
+        <input type="range" id="ambianceBlur" min="0" max="6" step="0.1">
+
+        <div class="inline">
+          <button id="btnApplyAppearance" class="primary">应用</button>
+          <span id="appearanceStatus" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>切换页面</h2>
+        <button id="btnData">数据页</button>
+        <button id="btnAmbiance">歌词氛围页</button>
+        <span id="pageNow" class="muted"></span>
+        <p class="hint">页面切换后固件下一次轮询会自动生效；板载 BOOT 键也可以本地切换。</p>
+      </div>
+
+      <div class="card">
+        <h2>连接 WiFi</h2>
+        <p class="hint">首次配置需要 USB 串口连接；列表由板子扫描，只显示 2.4GHz WiFi。同一路由器下会自动发现电脑；跨网络请使用下面的 ngrok 卡片。</p>
+        <div class="inline">
+          <button id="btnWifiScan">扫描 2.4GHz WiFi</button>
+        </div>
+        <label class="field">选择 WiFi</label>
+        <select id="wifiNetwork" size="5"></select>
+        <label class="field">密码（开放网络可留空）</label>
+        <input type="password" id="wifiPassword" autocomplete="off" placeholder="输入 WiFi 密码">
+        <details>
+          <summary>高级：其他 HTTPS 隧道地址</summary>
+          <label class="field">公网地址（Cloudflare 等手动隧道时填写）</label>
+          <input type="text" id="wifiRemoteBase" autocomplete="off" placeholder="https://xxxx.trycloudflare.com">
+          <p class="hint">使用 ngrok 卡片时无需手填；这里仅用于其他指向本机 8788 端口（remote_gateway.py）的 HTTPS 隧道。</p>
+        </details>
+        <div class="inline">
+          <button id="btnWifiConnect" class="primary">连接 WiFi</button>
+        </div>
+        <div class="inline wifi-toggle-row">
+          <button id="btnWifiOn">开启 WiFi</button>
+          <button id="btnWifiOff">断开 WiFi</button>
+        </div>
+        <p class="hint">断开后不再自动连接，重启后保持 USB 模式；WiFi 凭据会保留，可用“开启 WiFi”重新连接。</p>
+        <label class="check-row"><input type="checkbox" id="autostart"> <span>Windows 登录后自动启动后台服务</span></label>
+        <p class="hint">勾选后，电脑登录 Windows 会自动运行服务；板子恢复供电后会自动连接 WiFi，并在同一局域网内自动发现电脑，无需填写 IP。 <span id="autostartStatus" class="muted"></span></p>
+        <div id="wifiStatus" class="wifi-status" role="status">尚未扫描 WiFi</div>
+      </div>
+
+      <div class="card">
+        <h2>跨网络访问（ngrok 固定域名）</h2>
+        <p class="hint">一次性：<a href="https://dashboard.ngrok.com/signup" target="_blank" rel="noopener">注册 ngrok</a>，复制 <a href="https://dashboard.ngrok.com/get-started/your-authtoken" target="_blank" rel="noopener">Authtoken</a>，并在 <a href="https://dashboard.ngrok.com/cloud-edge/domains" target="_blank" rel="noopener">Domains</a> 保留一个免费固定域名。之后都在这里操作，不需要手动敲隧道命令。电脑登录 Windows 后会自动启动 ngrok；板子会自动切换到公网地址，不需要重新填 IP。</p>
+
+        <label class="field">ngrok authtoken（仅用于调用一次 ngrok config add-authtoken，不保存在本项目）</label>
+        <input type="password" id="ngrokAuthtoken" autocomplete="off" placeholder="粘贴 ngrok dashboard 的 Authtoken">
+
+        <label class="field">ngrok 固定域名</label>
+        <input type="text" id="ngrokUrl" autocomplete="off" placeholder="https://xxxx.ngrok-free.app">
+
+        <label class="check-row"><input type="checkbox" id="ngrokEnabled"> <span>启用跨网络访问</span></label>
+        <div class="inline">
+          <button id="btnSaveTunnel" class="primary">保存并启动</button>
+          <span id="tunnelStatus" class="muted"></span>
+        </div>
+        <p class="hint">如果板子当前通过 USB 或局域网连接电脑，启用后它会在下一次状态同步时自动切换到公网地址。关闭此项后，板子下次请通过 USB 或用“连接 WiFi”重新配置回局域网。</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>课程表识别与录入</h2>
+        <p class="hint">上传文本文件，或直接粘贴课程表文本。点击“自动识别”预览结果，确认后保存为每周课表；保存时会自动关闭“手动覆盖今日日程”。</p>
+
+        <label class="field">上传课程表文件（.txt / .csv / .tsv / .md / .json）</label>
+        <input type="file" id="scheduleFile" accept=".txt,.csv,.tsv,.md,.json,text/plain,text/csv,application/json">
+
+        <label class="field">课程表文本</label>
+        <textarea id="scheduleText" rows="8" placeholder="周一 08:00-09:40 高等数学 A101&#10;周一 第3-4节 大学英语 B203&#10;周二 14:00-15:40 程序设计基础 实验楼 305"></textarea>
+
+        <div class="inline">
+          <button id="btnParseSchedule" class="primary">自动识别</button>
+          <button id="btnSaveSchedule">保存为每周课表</button>
+          <span id="scheduleStatus" class="muted"></span>
+        </div>
+
+        <label class="field">识别结果（可先修改 JSON，再保存）</label>
+        <textarea id="schedulePreview" rows="14"></textarea>
+
+        <p class="hint">支持每行一门课，也支持 CSV/制表符/表格列。课程与教室可用空格、逗号或制表符分开；例如：<br>
+        周一 08:00-09:40 高等数学 A101<br>
+        周一 第1-2节 高等数学 实验楼 305<br>
+        周一,08:00,09:40,高等数学,A101</p>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+
+async function fetchJson(url, options) {
+  const r = await fetch(url, options);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+
+function refreshPreview() {
+  if (!state) return;
+  const preview = $('preview');
+  if (preview) preview.src = '/api/preview.png?page=' + state.page + '&t=' + Date.now();
+}
+
+function renderState() {
+  if (!state) return;
+  const page = state.page ? '歌词氛围页' : '数据页';
+  refreshPreview();
+  $('pageNow').textContent = '当前：' + page;
+  $('btnData').classList.toggle('active', state.page === 0);
+  $('btnAmbiance').classList.toggle('active', state.page === 1);
+  if ($('wallpaperStatus')) {
+    $('wallpaperStatus').textContent = state.has_wallpaper ? '当前：自定义壁纸' : '当前：天气背景';
+  }
+}
+
+async function loadAll() {
+  try {
+    state = await fetchJson('/api/state');
+    renderState();
+  } catch (e) {}
+}
+
+function showAppearanceValues(appearance) {
+  if (!appearance) return;
+  for (const section of ['main', 'ambiance']) {
+    const item = appearance[section] || {};
+    const brightness = Number(item.brightness ?? 0);
+    const blur = Number(item.blur ?? 0);
+    const b = $(section + 'Brightness');
+    const z = $(section + 'Blur');
+    if (b) {
+      b.value = brightness;
+      $(section + 'BrightnessVal').textContent = brightness.toFixed(2);
+    }
+    if (z) {
+      z.value = blur;
+      $(section + 'BlurVal').textContent = blur.toFixed(1);
+    }
+  }
+}
+
+async function loadAppearance() {
+  try {
+    const result = await fetchJson('/api/appearance');
+    showAppearanceValues(result.appearance);
+  } catch (e) {}
+}
+
+async function applyAppearance() {
+  const payload = {
+    main: {
+      brightness: Number($('mainBrightness').value),
+      blur: Number($('mainBlur').value)
+    },
+    ambiance: {
+      brightness: Number($('ambianceBrightness').value),
+      blur: Number($('ambianceBlur').value)
+    }
+  };
+  $('appearanceStatus').textContent = '应用中...';
+  try {
+    const result = await fetchJson('/api/appearance', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    showAppearanceValues(result.appearance);
+    $('appearanceStatus').textContent = '已应用';
+    await loadAll();
+  } catch (e) {
+    $('appearanceStatus').textContent = '应用失败：' + e.message;
+  }
+}
+
+async function setPage(p) {
+  try {
+    await fetchJson('/api/page', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({page: p})});
+    await loadAll();
+  } catch (e) {
+    alert('切换失败: ' + e.message);
+  }
+}
+
+async function uploadWallpaper() {
+  const fileInput = $('wallpaperFile');
+  if (!fileInput.files || !fileInput.files.length) {
+    $('wallpaperStatus').textContent = '请先选择图片';
+    return;
+  }
+  const fd = new FormData();
+  fd.append('file', fileInput.files[0]);
+  try {
+    const r = await fetch('/api/wallpaper', {method: 'POST', body: fd});
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('wallpaperStatus').textContent = '壁纸已上传';
+    await loadAll();
+  } catch (e) {
+    $('wallpaperStatus').textContent = '上传失败: ' + e.message;
+  }
+}
+
+async function clearWallpaper() {
+  try {
+    const r = await fetch('/api/wallpaper', {method: 'DELETE'});
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('wallpaperStatus').textContent = '已恢复天气背景';
+    await loadAll();
+  } catch (e) {
+    $('wallpaperStatus').textContent = '清除失败: ' + e.message;
+  }
+}
+
+async function scheduleFileChanged() {
+  const f = $('scheduleFile').files && $('scheduleFile').files[0];
+  if (!f) return;
+  try {
+    $('scheduleText').value = await f.text();
+    await parseSchedule();
+  } catch (e) {
+    $('scheduleStatus').textContent = '读取文件失败: ' + e.message;
+  }
+}
+
+async function parseSchedule() {
+  const text = $('scheduleText').value || '';
+  if (!text.trim()) {
+    $('scheduleStatus').textContent = '请先粘贴或上传课程表文本';
+    return;
+  }
+  $('scheduleStatus').textContent = '识别中...';
+  try {
+    const r = await fetchJson('/api/schedule/parse', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text})
+    });
+    $('schedulePreview').value = JSON.stringify(r.schedule, null, 2);
+    let msg = '已识别 ' + r.count + ' 节课程';
+    if (r.warnings && r.warnings.length) msg += '；提示：' + r.warnings[0];
+    $('scheduleStatus').textContent = msg;
+  } catch (e) {
+    $('scheduleStatus').textContent = '识别失败: ' + e.message;
+  }
+}
+
+async function saveSchedule() {
+  let schedule;
+  try {
+    const text = $('schedulePreview').value || '';
+    if (!text.trim()) throw new Error('请先点击“自动识别”，或填写识别结果');
+    schedule = JSON.parse(text);
+    if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule)) {
+      throw new Error('识别结果必须是按星期分组的 JSON 对象');
+    }
+  } catch (e) {
+    $('scheduleStatus').textContent = '保存失败: ' + e.message;
+    return;
+  }
+  $('scheduleStatus').textContent = '保存中...';
+  try {
+    const r = await fetchJson('/api/schedule', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({schedule})
+    });
+    await fetchJson('/api/control', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({schedule_override: {enabled: false, items: []}})
+    });
+    $('scheduleStatus').textContent = '已保存 ' + r.count + ' 节课程，并关闭今日手动覆盖';
+    await loadAll();
+  } catch (e) {
+    $('scheduleStatus').textContent = '保存失败: ' + e.message;
+  }
+}
+
+async function loadSchedule() {
+  try {
+    const r = await fetchJson('/api/schedule');
+    if (r && r.schedule) {
+      $('schedulePreview').value = JSON.stringify(r.schedule, null, 2);
+      let count = 0;
+      for (const k of Object.keys(r.schedule)) count += (r.schedule[k] || []).length;
+      $('scheduleStatus').textContent = '当前每周课表：' + count + ' 节';
+    }
+  } catch (e) {}
+}
+
+let wifiState = null;
+let wifiNetworkSignature = '';
+
+function setWifiStatus(text, state) {
+  const el = $('wifiStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'wifi-status' + (state ? ' ' + state : '');
+}
+
+function renderWifi() {
+  if (!wifiState) return;
+  const networks = wifiState.networks || [];
+  const signature = (wifiState.state || '') + '|' + networks.map(n => n.ssid + ':' + n.rssi).join('|');
+  const select = $('wifiNetwork');
+  if (select && signature !== wifiNetworkSignature) {
+    const previous = select.value;
+    select.innerHTML = '';
+    if (!networks.length) {
+      const opt = document.createElement('option');
+      opt.textContent = wifiState.state === 'scanning' ? '正在扫描...' : '未发现 2.4GHz WiFi';
+      opt.disabled = true;
+      select.appendChild(opt);
+    } else {
+      for (const n of networks) {
+        const opt = document.createElement('option');
+        opt.value = n.ssid;
+        const lock = Number(n.auth || 0) ? '🔒 ' : '';
+        opt.textContent = lock + n.ssid + '  ·  ' + n.rssi + ' dBm';
+        select.appendChild(opt);
+      }
+      if (previous && [...select.options].some(o => o.value === previous)) select.value = previous;
+    }
+    wifiNetworkSignature = signature;
+  }
+  const remote = $('wifiRemoteBase');
+  if (remote && document.activeElement !== remote && wifiState.remote_base) {
+    remote.value = wifiState.remote_base;
+  }
+  setWifiStatus(wifiState.message || '尚未扫描 WiFi', wifiState.state);
+}
+
+async function enableWifi() {
+  setWifiStatus('正在开启 WiFi...', 'connecting');
+  try {
+    await fetchJson('/api/wifi/on', {method: 'POST'});
+    await loadWifi();
+  } catch (e) {
+    setWifiStatus('开启失败：' + e.message, 'failed');
+  }
+}
+
+async function loadTunnel() {
+  try {
+    const result = await fetchJson('/api/tunnel');
+    $('ngrokUrl').value = result.url || '';
+    $('ngrokEnabled').checked = !!result.enabled;
+    $('tunnelStatus').textContent = result.message || (result.running ? 'ngrok 运行中' : '未启用');
+  } catch (e) {}
+}
+
+async function saveTunnel() {
+  const url = $('ngrokUrl').value.trim();
+  const enabled = $('ngrokEnabled').checked;
+  const authtoken = $('ngrokAuthtoken').value.trim();
+  if (enabled && !/^https:\/\//.test(url)) {
+    $('tunnelStatus').textContent = '请填写 https:// 开头的固定域名';
+    return;
+  }
+  $('tunnelStatus').textContent = '正在设置...';
+  try {
+    const result = await fetchJson('/api/tunnel', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({url, enabled, authtoken})
+    });
+    $('ngrokAuthtoken').value = '';
+    $('tunnelStatus').textContent = result.message || (enabled ? '已启用' : '已关闭');
+    if (enabled && url) $('wifiRemoteBase').value = url;
+    await loadTunnel();
+  } catch (e) {
+    $('tunnelStatus').textContent = '设置失败：' + e.message;
+  }
+}
+
+async function loadAutostart() {
+  try {
+    const result = await fetchJson('/api/autostart');
+    $('autostart').checked = !!result.enabled;
+  } catch (e) {}
+}
+
+async function autostartChanged() {
+  const enabled = $('autostart').checked;
+  $('autostartStatus').textContent = enabled ? '正在设置...' : '正在取消...';
+  try {
+    const result = await fetchJson('/api/autostart', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({enabled})
+    });
+    $('autostartStatus').textContent = result.enabled ? '已启用' : '未启用';
+  } catch (e) {
+    $('autostartStatus').textContent = '设置失败：' + e.message;
+  }
+}
+
+async function disconnectWifi() {
+  setWifiStatus('正在断开 WiFi，切回 USB...', 'connecting');
+  try {
+    await fetchJson('/api/wifi/off', {method: 'POST'});
+    await loadWifi();
+  } catch (e) {
+    setWifiStatus('断开失败：' + e.message, 'failed');
+  }
+}
+
+async function loadWifi() {
+  try {
+    wifiState = await fetchJson('/api/wifi/status');
+    renderWifi();
+  } catch (e) {}
+}
+
+async function scanWifi() {
+  setWifiStatus('正在扫描 WiFi...', 'connecting');
+  try {
+    await fetchJson('/api/wifi/scan', {method: 'POST'});
+    await loadWifi();
+  } catch (e) {
+    setWifiStatus('扫描失败：' + e.message, 'failed');
+  }
+}
+
+async function connectWifi() {
+  const select = $('wifiNetwork');
+  const ssid = select ? select.value : '';
+  if (!ssid) {
+    setWifiStatus('请先扫描并选择一个 WiFi', 'failed');
+    return;
+  }
+  const password = $('wifiPassword').value || '';
+  setWifiStatus('正在连接 WiFi：' + ssid + '...', 'connecting');
+  try {
+    await fetchJson('/api/wifi/connect', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ssid, password, api_base: ($('wifiRemoteBase') ? $('wifiRemoteBase').value.trim() : '')})
+    });
+    $('wifiPassword').value = '';
+    await loadWifi();
+  } catch (e) {
+    setWifiStatus('连接失败：' + e.message, 'failed');
+  }
+}
+
+$('btnData').onclick = () => setPage(0);
+$('btnAmbiance').onclick = () => setPage(1);
+$('btnWallpaper').onclick = uploadWallpaper;
+$('btnWallpaperClear').onclick = clearWallpaper;
+$('btnParseSchedule').onclick = parseSchedule;
+$('btnSaveSchedule').onclick = saveSchedule;
+$('scheduleFile').onchange = scheduleFileChanged;
+$('btnWifiScan').onclick = scanWifi;
+$('btnWifiConnect').onclick = connectWifi;
+$('btnWifiOff').onclick = disconnectWifi;
+$('btnWifiOn').onclick = enableWifi;
+$('autostart').onchange = autostartChanged;
+$('btnSaveTunnel').onclick = saveTunnel;
+$('btnApplyAppearance').onclick = applyAppearance;
+loadAll();
+loadSchedule();
+loadWifi();
+loadAutostart();
+loadTunnel();
+setInterval(loadTunnel, 2000);
+setInterval(async () => {
+  try {
+    state = await fetchJson('/api/state');
+    renderState();
+  } catch (e) {}
+}, 1000);
+// The firmware marquee labels are mirrored in the PC projection. Refresh the
+// rendered frame faster than the state so long lines visibly scroll.
+setInterval(refreshPreview, 150);
+setInterval(loadWifi, 1000);
+for (const section of ['main', 'ambiance']) {
+  for (const field of ['Brightness', 'Blur']) {
+    const input = $(section + field);
+    if (!input) continue;
+    input.addEventListener('input', () => {
+      $(section + field + 'Val').textContent =
+        Number(input.value).toFixed(field === 'Brightness' ? 2 : 1);
+    });
+  }
+}
+loadAppearance();
+</script>
+</body>
+</html>

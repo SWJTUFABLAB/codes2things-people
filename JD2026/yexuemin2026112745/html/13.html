@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>13：期末创新项目 · HTMLLog</title>
+    <meta name="author" content="叶学敏">
+    <meta name="description" content="期末创新项目晶圆干燥柜：用 ESP32-S3 和 DHT22 检测湿度，AT8236 驱动 4040 风扇自动除湿，包含成品展示、制作过程、遇到的问题和 ESP32 程序。">
+    <title>13：期末创新项目｜晶圆干燥柜 · HTMLLog</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,17 +24,467 @@
                 <h1>13：期末创新项目</h1>
                 <span class="date-pill">2026 年秋季学期</span>
             </div>
-            <p class="page-summary">本模块尚未开始，内容待更新。</p>
-            
+            <p class="page-summary">晶圆干燥柜（Wafer Dry Cabinet）：用 ESP32-S3 读取 DHT22 的湿度，自动控制 4040 风扇除湿的桌面原型；已装进临时简易外壳完成实物展示，同时保留了一版 Fusion 360 3D 打印外壳设计。</p>
+            <div class="tags" aria-label="关键词">
+                <span class="tag">ESP32-S3</span>
+                <span class="tag">DHT22</span>
+                <span class="tag">AT8236</span>
+                <span class="tag">WS2812</span>
+                <span class="tag">Fusion 360</span>
+                <span class="tag">晶圆干燥柜</span>
+            </div>
         </header>
 
         <main>
-        <section class="block">
-            <h2>模块记录</h2>
-            <div class="empty-panel">
-                <strong>待更新</strong>
-                期末创新项目完成后，将在这里补充项目介绍、制作过程和成果演示。
-            </div>
+            <section class="block">
+                <h2>项目概览</h2>
+                <p>晶圆和封装前的器件对湿度比较敏感：受潮会影响可焊性，在回流焊时，水汽膨胀还可能造成分层、开裂。工业上会用干燥柜、氮气柜、低湿存储柜来防潮。我们这个期末项目用 ESP32-S3、DHT22 和一个 4040 风扇，做成一个<strong>晶圆干燥柜</strong>原型：检测柜内湿度，湿度高时自动开风扇除湿，湿度降到目标值后自动停止。</p>
+                <div class="info-grid">
+                    <div class="info-card"><span class="info-label">主控</span><span class="info-value">ESP32-S3 DevKitC-1</span></div>
+                    <div class="info-card"><span class="info-label">传感器</span><span class="info-value">DHT22 温湿度传感器</span></div>
+                    <div class="info-card"><span class="info-label">驱动与执行</span><span class="info-value">AT8236 + 4040 风扇</span></div>
+                    <div class="info-card"><span class="info-label">显示</span><span class="info-value">0.96 英寸 OLED · SSD1306</span></div>
+                    <div class="info-card"><span class="info-label">状态指示</span><span class="info-value">WS2812 × 8</span></div>
+                    <div class="info-card"><span class="info-label">结构</span><span class="info-value">临时简易外壳（展示用）</span></div>
+                </div>
+                <p class="note">设计目标：尽量用最简单的硬件和控制逻辑，把自动除湿原型做出来。</p>
+            </section>
+
+            <section class="block">
+                <h2>创意过程</h2>
+                <p>这个项目的出发点是“寻找最简单的编程项目”。结合课程里的半导体设备内容，最后选定了晶圆干燥柜：核心逻辑只有“读湿度、判断、开关风扇”，却对应着晶圆存储的真实需求。</p>
+                <ul>
+                    <li><strong>做减法：</strong>只用 DHT22 一个传感器；输出是风扇、OLED 和 WS2812 灯带。不加按键、定时和复杂状态机。</li>
+                    <li><strong>回差控制：</strong>湿度到 60%RH 时开风扇，降到 50%RH 时停风扇。10%RH 的差值可以避免风扇在阈值附近反复启停。</li>
+                    <li><strong>选料：</strong>尽量使用课程采购清单里的元件。DHT22 选带 PCB 的模块（板载上拉）；WS2812 的数据线短线直连 GPIO12；供电用 USB 线或充电宝，不另购电源适配器。</li>
+                    <li><strong>程序优化：</strong>给风扇加了 0.8 秒软启动；DHT22 读取代码里启用内部上拉，作为只有裸传感器时的应急方案。</li>
+                </ul>
+                <p class="note">方案与程序在 TRAE 分享对话中整理。围绕物料、接线和程序做了几轮修改，最后把自备件和复杂功能都简化掉，留下现在的版本。</p>
+                <p>从选题、物料准备到焊接、接线和调试，我们小组一起完成了这次期末项目。</p>
+            </section>
+
+            <section class="block">
+                <h2>主要物料</h2>
+                <div class="table-wrap">
+                    <table class="data-table" aria-label="晶圆干燥柜主要物料">
+                        <thead>
+                            <tr><th scope="col">类别</th><th scope="col">物料</th><th scope="col">用途</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>主控</td><td>ESP32-S3 DevKitC-1</td><td>读取湿度、控制风扇、刷新显示</td></tr>
+                            <tr><td>传感器</td><td>DHT22（带 PCB 模块，板载上拉）</td><td>测量柜内温度、湿度</td></tr>
+                            <tr><td>驱动与执行</td><td>AT8236 电机驱动模块 + 4040 5V 风扇</td><td>根据湿度控制风扇启停</td></tr>
+                            <tr><td>显示</td><td>0.96 英寸 OLED（SSD1306，I²C）</td><td>显示湿度、温度和风扇状态</td></tr>
+                            <tr><td>状态指示</td><td>WS2812 5V 8 灯</td><td>用颜色表示干燥、除湿、故障等状态</td></tr>
+                            <tr><td>接线</td><td>杜邦线、AWG22 红／黑电线、USB 线</td><td>连接模块与供电</td></tr>
+                            <tr><td>结构</td><td>临时简易外壳（原计划 3D 打印）</td><td>固定主控、模块、风扇和线束</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>供电时，ESP32-S3 通过 USB 线接电脑，或换用 5V 手机充电头／充电宝；5V 从开发板 5V 引脚引出给 AT8236 和 WS2812，3.3V 给 OLED 和 DHT22。</p>
+            </section>
+
+            <section class="block">
+                <h2>硬件接线</h2>
+                <div class="table-wrap">
+                    <table class="data-table" aria-label="ESP32-S3 引脚接线">
+                        <thead>
+                            <tr><th scope="col">ESP32-S3 引脚</th><th scope="col">连接对象</th><th scope="col">说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>GPIO4</td><td>DHT22 DATA</td><td>单总线数据</td></tr>
+                            <tr><td>GPIO5</td><td>AT8236 PWM / IN1</td><td>风扇 PWM 控制</td></tr>
+                            <tr><td>GPIO8</td><td>OLED SDA</td><td>I²C 数据</td></tr>
+                            <tr><td>GPIO9</td><td>OLED SCL</td><td>I²C 时钟</td></tr>
+                            <tr><td>GPIO12</td><td>WS2812 DIN</td><td>灯带数据</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>AT8236 电机驱动模块的 VM 接 5V、GND 接 GND，DIR/IN2 直接接 GND 固定方向，OUT1/OUT2 接 4040 风扇的红黑线；PWM/IN1 接收 GPIO5 的控制信号。4040 风扇选 5V 两线规格。</p>
+                <p>OLED 和 DHT22 使用 3.3V 供电，WS2812 使用 5V 供电，所有模块必须共地。DHT22 尽量选带 PCB 的模块（板载上拉）；程序里也打开了内部上拉作为应急。</p>
+                <p class="note">调试顺序：先只接 OLED 和 DHT22，确认温湿度读数正常，再接 AT8236 和风扇。</p>
+            </section>
+
+            <section class="block">
+                <h2>工作原理与 ESP32 程序</h2>
+                <p>程序用 Arduino 框架编写，用到 U8g2（oliver）、Adafruit NeoPixel 和 DHT sensor library（Adafruit）。ESP32-S3 每 2 秒读一次 DHT22，按湿度决定风扇开关，同时刷新 OLED 和 WS2812。</p>
+                <h3 class="subhead">引脚和关键参数</h3>
+                <pre class="code-block"><code>#define PIN_DHT        4
+#define PIN_FAN_PWM    5
+#define PIN_OLED_SDA   8
+#define PIN_OLED_SCL   9
+#define PIN_WS2812     12
+
+#define FAN_PWM_ON            255
+#define FAN_RAMP_MS           800UL
+#define RH_ON_PCT             60.0f
+#define RH_OFF_PCT            50.0f
+#define DHT_READ_INTERVAL_MS  2000UL
+#define DHT_ERR_LIMIT         3</code></pre>
+                <h3 class="subhead">湿度判断与回差</h3>
+                <pre class="code-block"><code>void updateDht() {
+  uint32_t now = millis();
+  if (now - lastDhtReadMs &lt; DHT_READ_INTERVAL_MS) return;
+  lastDhtReadMs = now;
+
+  float h = dht.readHumidity();
+  float t = dht.readTemperature();
+
+  if (isnan(h) || isnan(t) || h &lt; 0.0f || h &gt; 100.0f) {
+    dhtErrCount++;
+    if (dhtErrCount &gt;= DHT_ERR_LIMIT) {
+      sensorError = true;
+      if (fanOn) {
+        fanOn = false;
+        fanWrite(0);
+        Serial.println(&quot;[FAN] OFF (sensor error)&quot;);
+      }
+    }
+    return;
+  }
+
+  dhtErrCount = 0;
+  sensorError = false;
+  dhtValid = true;
+  humidity = h;
+  tempC = t;
+
+  if (humidity &gt;= RH_ON_PCT &amp;&amp; !fanOn) {
+    fanOn = true;
+    fanRampStartMs = millis();
+    fanWrite(0);
+    Serial.printf(&quot;[FAN] ON  RH=%.1f%%\n&quot;, humidity);
+  } else if (humidity &lt;= RH_OFF_PCT &amp;&amp; fanOn) {
+    fanOn = false;
+    fanWrite(0);
+    Serial.printf(&quot;[FAN] OFF RH=%.1f%%\n&quot;, humidity);
+  }
+}</code></pre>
+                <p>当湿度达到 <strong>60%RH</strong> 时，程序把 <code>fanOn</code> 置为 <code>true</code>，并在 0.8 秒内把风扇 PWM 从 0 逐渐升到 255；当湿度降到 <strong>50%RH</strong> 以下时，<code>fanWrite(0)</code> 让风扇停止。两个阈值之间留出的差值就是回差，它能让风扇在临界点附近保持稳定，不会频繁启停。</p>
+                <h3 class="subhead">0.8 秒软启动</h3>
+                <pre class="code-block"><code>void updateFan() {
+  if (!fanOn) return;
+  uint32_t t = millis() - fanRampStartMs;
+  int duty = (t &gt;= FAN_RAMP_MS) ? FAN_PWM_ON : (int)((uint32_t)FAN_PWM_ON * t / FAN_RAMP_MS);
+  fanWrite(duty);
+}</code></pre>
+                <p>风扇刚启动时电流比较大，如果立刻满速，USB 供电可能会掉压，甚至让开发板重启。软启动通过逐步增加 PWM 占空比，把启动瞬间的电流冲击降下来。</p>
+                <p>若 DHT22 连续 3 次读取失败，程序会停风扇、亮红灯，并在 OLED 显示 <code>DHT ERR - CHECK</code>；读取恢复后会自动清除故障状态。正常时，OLED 显示湿度、温度和风扇状态；WS2812 用蓝色表示上电读取中，绿色表示干燥，黄色表示除湿中，红色表示传感器故障。</p>
+                <details class="code-details">
+                    <summary>展开查看完整 ESP32 程序（wafer_dry_cabinet.ino）</summary>
+                    <pre class="code-block"><code>/*
+ * 晶圆干燥柜 / 自动除湿柜（Wafer Dry Cabinet）控制程序
+ * 主控：ESP32-S3 DevKitC-1（Arduino 框架）
+ * 依赖库：U8g2（oliver）、Adafruit NeoPixel、DHT sensor library（Adafruit）
+ *
+ * 功能：
+ *  - DHT22 每 2 秒读取柜内温度、湿度
+ *  - 湿度 &gt;= RH_ON_PCT：自动开风扇除湿；湿度 &lt;= RH_OFF_PCT：自动停风扇（回差控制）
+ *  - OLED 显示湿度、温度、风扇状态；WS2812 指示绿（干燥）/ 黄（除湿中）/ 红（传感器故障）
+ *  - 连续读取失败 3 次判传感器故障，停风扇并红灯提示
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+#include &lt;DHT.h&gt;
+
+// ==================== 引脚定义（ESP32-S3） ====================
+#define PIN_DHT        4    // DHT22 DATA（选带 PCB 的模块，板载上拉）
+#define PIN_FAN_PWM    5    // AT8236 PWM / IN1（DIR / IN2 直接接 GND）
+#define PIN_OLED_SDA   8    // OLED SDA
+#define PIN_OLED_SCL   9    // OLED SCL
+#define PIN_WS2812     12   // WS2812 DIN（短线直接连接）
+
+// ==================== 可调参数 ====================
+#define WS2812_COUNT          8
+#define DHT_TYPE              DHT22
+#define FAN_PWM_ON            255      // 风扇运行 PWM（0～255）
+#define FAN_RAMP_MS           800UL    // 风扇软启动时间，降低 USB 供电瞬间冲击
+#define RH_ON_PCT             60.0f    // 湿度高于该值开风扇除湿
+#define RH_OFF_PCT            50.0f    // 湿度低于该值停风扇（回差）
+#define DHT_READ_INTERVAL_MS  2000UL   // DHT22 最小采样间隔 2 秒
+#define DHT_ERR_LIMIT         3        // 连续读取失败次数判传感器故障
+#define UI_PERIOD_MS          100
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE, PIN_OLED_SCL, PIN_OLED_SDA);
+Adafruit_NeoPixel strip(WS2812_COUNT, PIN_WS2812, NEO_GRB + NEO_KHZ800);
+DHT dht(PIN_DHT, DHT_TYPE);
+
+bool  fanOn = false;
+bool  dhtValid = false;
+bool  sensorError = false;
+float tempC = NAN;
+float humidity = NAN;
+int   dhtErrCount = 0;
+
+uint32_t lastDhtReadMs = 0;
+uint32_t lastUiMs = 0;
+uint32_t fanRampStartMs = 0;
+
+// LED 状态缓存
+uint8_t ledR = 255, ledG = 255, ledB = 255;
+int fanDuty = -1;
+
+// ==================== 风扇输出（带软启动） ====================
+void fanWrite(int duty) {
+  duty = constrain(duty, 0, 255);
+  if (duty == fanDuty) return;
+  fanDuty = duty;
+  analogWrite(PIN_FAN_PWM, duty);
+}
+
+void updateFan() {
+  if (!fanOn) return;
+  uint32_t t = millis() - fanRampStartMs;
+  int duty = (t &gt;= FAN_RAMP_MS) ? FAN_PWM_ON : (int)((uint32_t)FAN_PWM_ON * t / FAN_RAMP_MS);
+  fanWrite(duty);
+}
+
+// ==================== WS2812 ====================
+void setLed(uint8_t r, uint8_t g, uint8_t b) {
+  if (r == ledR &amp;&amp; g == ledG &amp;&amp; b == ledB) return;
+  ledR = r;
+  ledG = g;
+  ledB = b;
+  for (int i = 0; i &lt; WS2812_COUNT; i++) {
+    strip.setPixelColor(i, strip.Color(r, g, b));
+  }
+  strip.show();
+}
+
+void updateLed() {
+  if (sensorError) {
+    setLed(60, 0, 0);      // 红：传感器故障
+  } else if (fanOn) {
+    setLed(50, 35, 0);     // 黄：除湿中
+  } else if (dhtValid) {
+    setLed(0, 50, 0);      // 绿：干燥
+  } else {
+    setLed(0, 0, 50);      // 蓝：上电读取中
+  }
+}
+
+// ==================== DHT22 读取与风扇回差控制 ====================
+void updateDht() {
+  uint32_t now = millis();
+  if (now - lastDhtReadMs &lt; DHT_READ_INTERVAL_MS) return;
+  lastDhtReadMs = now;
+
+  float h = dht.readHumidity();
+  float t = dht.readTemperature();
+
+  if (isnan(h) || isnan(t) || h &lt; 0.0f || h &gt; 100.0f) {
+    dhtErrCount++;
+    if (dhtErrCount &gt;= DHT_ERR_LIMIT) {
+      sensorError = true;
+      if (fanOn) {
+        fanOn = false;
+        fanWrite(0);
+        Serial.println(&quot;[FAN] OFF (sensor error)&quot;);
+      }
+    }
+    return;
+  }
+
+  dhtErrCount = 0;
+  sensorError = false;
+  dhtValid = true;
+  humidity = h;
+  tempC = t;
+
+  if (humidity &gt;= RH_ON_PCT &amp;&amp; !fanOn) {
+    fanOn = true;
+    fanRampStartMs = millis();
+    fanWrite(0);
+    Serial.printf(&quot;[FAN] ON  RH=%.1f%%\n&quot;, humidity);
+  } else if (humidity &lt;= RH_OFF_PCT &amp;&amp; fanOn) {
+    fanOn = false;
+    fanWrite(0);
+    Serial.printf(&quot;[FAN] OFF RH=%.1f%%\n&quot;, humidity);
+  }
+}
+
+// ==================== OLED 显示 ====================
+void drawUi() {
+  char buf[24];
+
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_6x10_tf);
+  u8g2.drawStr(0, 9, &quot;WAFER DRY CABINET&quot;);
+
+  // 湿度大字
+  if (dhtValid &amp;&amp; !isnan(humidity)) {
+    int h = (int)(humidity + 0.5f);
+    if (h &lt; 0) h = 0;
+    if (h &gt; 100) h = 100;
+    snprintf(buf, sizeof(buf), &quot;%3d&quot;, h);
+  } else {
+    snprintf(buf, sizeof(buf), &quot; --&quot;);
+  }
+  u8g2.setFont(u8g2_font_logisoso20_tn);
+  u8g2.drawStr(0, 34, buf);
+  u8g2.setFont(u8g2_font_6x10_tf);
+  u8g2.drawStr(58, 34, &quot;%RH&quot;);
+
+  // 温度与风扇状态
+  if (dhtValid &amp;&amp; !isnan(tempC)) {
+    snprintf(buf, sizeof(buf), &quot;T:%4.1fC  FAN:%s&quot;, tempC, fanOn ? &quot;ON &quot; : &quot;OFF&quot;);
+  } else {
+    snprintf(buf, sizeof(buf), &quot;T: --.-C  FAN:%s&quot;, fanOn ? &quot;ON &quot; : &quot;OFF&quot;);
+  }
+  u8g2.drawStr(0, 47, buf);
+
+  // 状态提示
+  const char* msg = &quot;&quot;;
+  if (sensorError) {
+    msg = &quot;DHT ERR - CHECK&quot;;
+  } else if (!dhtValid) {
+    msg = &quot;READING...&quot;;
+  } else if (fanOn) {
+    msg = &quot;DEHUMIDIFYING&quot;;
+  } else {
+    msg = &quot;DRY OK&quot;;
+  }
+  u8g2.drawStr(0, 59, msg);
+
+  u8g2.sendBuffer();
+}
+
+// ==================== 初始化与主循环 ====================
+void setup() {
+  Serial.begin(115200);
+  delay(100);
+
+  pinMode(PIN_FAN_PWM, OUTPUT);
+  fanWrite(0);
+
+  Wire.begin(PIN_OLED_SDA, PIN_OLED_SCL);
+  Wire.setClock(400000);
+  u8g2.setI2CAddress(0x3C &lt;&lt; 1);
+  u8g2.begin();
+  u8g2.setBusClock(400000);
+
+  pinMode(PIN_DHT, INPUT_PULLUP);   // 若只有裸 DHT22，可用内部上拉应急
+  dht.begin();
+
+  strip.begin();
+  strip.setBrightness(40);
+  setLed(0, 0, 50);
+
+  lastDhtReadMs = millis();
+  lastUiMs = millis();
+  drawUi();
+
+  Serial.println(&quot;Wafer dry cabinet ready.&quot;);
+}
+
+void loop() {
+  updateDht();
+  updateFan();
+  updateLed();
+
+  uint32_t now = millis();
+  if (now - lastUiMs &gt;= UI_PERIOD_MS) {
+    lastUiMs = now;
+    drawUi();
+  }
+}</code></pre>
+                </details>
+                <p class="code-note">完整程序源文件：<a href="final/wafer_dry_cabinet.ino">final/wafer_dry_cabinet.ino</a>。</p>
+            </section>
+
+            <section class="block">
+                <h2>制作过程</h2>
+                <p>第一步是焊接 AT8236 电机驱动模块，第二步是接线、装壳和调试。</p>
+                <div class="media-grid">
+                    <figure class="media">
+                        <img src="images/dry-cabinet-solder.jpg" width="1440" height="1920" loading="lazy" alt="正在用电烙铁焊接 AT8236 电机驱动模块，桌面上有焊锡丝和清洁海绵。">
+                        <figcaption>焊接 AT8236 电机驱动模块。板子比较小，焊点也密，需要注意烙铁温度和焊锡量。</figcaption>
+                    </figure>
+                    <figure class="media">
+                        <img src="images/dry-cabinet-wiring.jpg" width="1920" height="1440" loading="lazy" alt="桌面上连接 ESP32-S3、显示和传感器模块的接线与组装过程。">
+                        <figcaption>按接线关系连接 ESP32-S3、DHT22、OLED、WS2812 和驱动模块。</figcaption>
+                    </figure>
+                </div>
+                <p>接线完成后，先检查 OLED 与 DHT22 的读数，再接入 AT8236 和风扇做带载测试。外壳原本计划用 3D 打印制作；要把主控板、传感器、OLED、驱动模块、风扇和线束都安排进去，这一步也是制作过程中很花时间的部分。</p>
+                <p>传感器位置也要考虑：DHT22 要能反映柜内湿度，尽量避开风扇直吹。遗憾的是，期末前 3D 打印机出了故障，原计划的外壳没来得及打印；我们最后用临时简易外壳完成实物装配和展示。</p>
+            </section>
+
+            <section class="block">
+                <h2>遇到的问题与解决</h2>
+                <h3 class="subhead">1. 风扇连接后不转：供电带不动</h3>
+                <p>风扇连接好后不会转。我们用万用表检查了接线和 AT8236 电机驱动模块，确认接线和模块没有问题；继续检查后发现是<strong>供电电压不足</strong>，无法驱动风扇电机转动。把供电源换成充电宝后，风扇可以正常转动。</p>
+                <p>这说明问题不在接线或程序，而在电源带载后电压不够。程序里的 0.8 秒软启动，也是为了降低风扇启动时的电流冲击。</p>
+                <div class="media-grid single center">
+                    <figure class="media">
+                        <img src="images/dry-cabinet-fan-test.jpg" width="1440" height="1920" loading="lazy" alt="风扇不转时，在桌面上用万用表检查接线和供电的排查现场。">
+                        <figcaption>风扇不转的排查现场：接线和模块无误，最后发现是供电不足，换用充电宝后正常转动。</figcaption>
+                    </figure>
+                </div>
+                <h3 class="subhead">2. 3D 打印机故障：改用简易外壳完成装配</h3>
+                <p>原计划是打印我们在 Fusion 360 里设计的专用外壳，但期末前 3D 打印机出了故障，来不及打印。为了按时完成展示，我们临时改用简单外壳，把 ESP32-S3、DHT22、OLED、AT8236、4040 风扇和接线装了进去。</p>
+                <p>简易壳内空间有限，模块位置和走线都要重新调整。装配时优先给风扇留出风道，并把 DHT22 放在能测到柜内湿度、又不被风扇直吹的位置；OLED 则用热熔胶固定在正面面板上。后来我们还是用 Fusion 360 把原计划的两件式外壳建模做完了，保留在下面作为后续升级方案。</p>
+            </section>
+
+            <section class="block" id="enclosure-design">
+                <h2>3D 打印外壳设计（后续升级稿 · 外框 0.8× · Fusion 360）</h2>
+                <p class="note">说明：这版是原计划的专用外壳，因 3D 打印机故障没能来得及打印；本次成品展示使用的是临时简易外壳。</p>
+                <p>为了把上面的结构排版难题解决得更彻底，我在 Fusion 360 里重新搭了一版外壳。整体为主壳 + 可拆前盖两部分：外框从最初的 180 × 135 × 150 mm 缩小到 0.8 倍，成为 <strong>144 × 108 × 120 mm</strong>；前盖 3.2 mm 厚，用四颗 M3 螺丝固定，方便打开后装调和接线。OLED、WS2812、DHT22、ESP32-S3、AT8236 和 4040 风扇都保持原来的 1:1 尺寸，只重新排布了安装位和窗口。</p>
+                <ul>
+                    <li><strong>外面看得到：</strong>前面板上部露出 0.96 寸 OLED 显示窗和 8 灯 WS2812 灯条槽，屏幕和灯板都从正面可见。</li>
+                    <li><strong>里面看得见：</strong>前面板下半部是大观察窗，左右侧板各有一扇侧窗，顶部还能直接看到 4040 风扇；三扇窗都按 1.6 mm 透明片留了沉槽。</li>
+                    <li><strong>壳内布置：</strong>DHT22 在左下角的专用卡座里；ESP32-S3 和 AT8236 放在底部的定位岛上；4040 风扇固定在顶板内侧。</li>
+                    <li><strong>通风与走线：</strong>顶板开 37.2 mm 风扇孔和四颗 M3 螺丝孔；后壁有 8 条进风槽和 USB 线过孔；屏幕和灯条后面也留了走线孔。</li>
+                </ul>
+                <div class="media-grid">
+                    <figure class="media">
+                        <img src="final/cad/enclosure_frame_0.8/WaferDryCabinet_Enclosure_Frame08_preview.png" width="1600" height="1200" loading="lazy" alt="Fusion 360 中晶圆干燥柜外框 0.8× 外壳的数字样机：白色主壳、黑色前面板、OLED、WS2812 灯条、透明侧窗和顶部风扇；电子模块仍为全尺寸。">
+                        <figcaption>外框 0.8× 版（144 × 108 × 120 mm）：白色主壳、黑色前面板、OLED、WS2812 灯条、透明侧窗和顶部风扇，电子模块仍是原尺寸。</figcaption>
+                    </figure>
+                    <figure class="media">
+                        <img src="final/cad/enclosure_frame_0.8/WaferDryCabinet_Interior_Frame08.png" width="1600" height="1200" loading="lazy" alt="移开前面板后的外框 0.8× 外壳内部：左下 DHT22 卡座、ESP32 全尺寸固定岛、AT8236 全尺寸固定岛和顶部风扇。">
+                        <figcaption>移开前面板后的内部布局：DHT22 卡座在左下，ESP32 和 AT8236 仍按原尺寸放在各自的固定岛上。</figcaption>
+                    </figure>
+                </div>
+                <p>模型文件：<a href="final/cad/enclosure_frame_0.8/WaferDryCabinet_Enclosure_Frame08.f3d">Fusion 360 模型（.f3d）</a> · 打印件：<a href="final/cad/enclosure_frame_0.8/wafer_dry_cabinet_main_shell_frame08.stl">主壳体 STL</a> / <a href="final/cad/enclosure_frame_0.8/wafer_dry_cabinet_front_panel_frame08.stl">前面板 STL</a> · <a href="final/cad/enclosure_frame_0.8/CAD_README.md">尺寸与打印说明</a>。</p>
+                <p class="note">这是按常用模块尺寸做的数字样机，尚未打印验证；透明窗是 1.6 mm 透明片，不属于打印件。外框缩到 0.8×，但 OLED、WS2812、DHT22、ESP32-S3、AT8236 和 4040 风扇及安装位都保持 1:1。等打印机恢复后，可实际打印并参照实物尺寸微调。</p>
+            </section>
+
+            <section class="block" id="final-showcase">
+                <h2>成品展示</h2>
+                <p>最终装好的实物如下。由于原计划的 3D 打印外壳没来得及制作，这版先用临时简易白色外壳完成装配和展示：OLED 固定在正面，DHT22、4040 风扇、ESP32-S3 和驱动模块装在壳内，各模块用杜邦线和红黑电源线连接。</p>
+                <div class="media-grid wide center">
+                    <figure class="media">
+                        <img src="final/images/dry-cabinet-final-inside.jpg" width="1920" height="1440" loading="lazy" alt="打开临时简易外壳后看到的内部：右侧是 4040 风扇，中间是白色 DHT22 传感器，左侧有模块和红黑连线。">
+                        <figcaption>打开简易外壳后可以看到：右侧是 4040 风扇，中间是白色 DHT22 温湿度传感器，左侧是模块和接线。</figcaption>
+                    </figure>
+                </div>
+                <div class="media-grid">
+                    <figure class="media">
+                        <img src="final/images/dry-cabinet-final-oled.jpg" width="1920" height="1440" loading="lazy" alt="白色简易外壳面板上用热熔胶固定着一块 0.96 寸 OLED 显示屏，旁边放着热熔胶枪。">
+                        <figcaption>OLED 用热熔胶固定在白色面板上，旁边是固定时用的热熔胶枪。</figcaption>
+                    </figure>
+                    <figure class="media">
+                        <img src="final/images/dry-cabinet-final-wiring.jpg" width="1920" height="1440" loading="lazy" alt="从侧面看到的简易外壳内部：ESP32-S3 主控板、各模块和多组杜邦线集中在一起。">
+                        <figcaption>从侧面看壳内：ESP32-S3 主控、各个模块和多组杜邦线集中在简易外壳里。</figcaption>
+                    </figure>
+                </div>
+                <p>由于打印机故障，这版简易外壳没有做透明观察窗，固定方式也比较简单，但整机已经装配完成。等 3D 打印机恢复后，再按上面的 Fusion 360 设计稿打印专用外壳并替换。</p>
+            </section>
+
+            <section class="block">
+                <h2>阶段成果与复盘</h2>
+                <p>最终成品已经装配完成：AT8236 电机驱动模块已经焊好，ESP32-S3、DHT22、OLED、WS2812 和驱动模块已经连接；改用充电宝供电后，风扇可以正常转动。由于原计划的 3D 打印外壳没来得及打印，实物暂时装在简单白色外壳里，OLED 用热熔胶固定在面板上。</p>
+                <p>按程序设计，湿度达到 60%RH 时风扇会自动启动，降到 50%RH 以下自动停止；OLED 显示湿度、温度和风扇状态，WS2812 用颜色提示当前状态。演示时可以让 DHT22 附近的湿度升高，观察风扇和指示灯的反应。</p>
+                <ul>
+                    <li>原理很简单的自动控制，做成实物后还要同时处理供电、接线和结构。</li>
+                    <li>回差控制和风扇软启动，都是为了提高实际运行时的稳定性。</li>
+                    <li>3D 打印外壳并不是只要把电路装进去，模块固定、通风和线束排版同样属于结构设计；这次打印机故障也提醒我们要留好备用方案。</li>
+                </ul>
+                <p class="note">下一步：等 3D 打印机恢复后，打印并验证这版 Fusion 360 外壳，替换临时简易外壳；再补充整机除湿演示和长时间运行测试。</p>
+            </section>
         </main>
 
         <footer class="page-footer" aria-label="上一条与下一条">

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>匀胶机 · 制作记录</title>
+<style>
+  :root {
+    --bg: #08131f;
+    --panel: #0f2233;
+    --line: #1f4b66;
+    --text: #e8f4ff;
+    --muted: #9bb7cc;
+    --accent: #45d6c8;
+    --accent2: #ffcf6e;
+    --orange: #ff8a3d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #17314a 0, var(--bg) 45%, #050b12 100%);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 22px 72px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 28px; }
+  .eyebrow { color: var(--orange); letter-spacing: .12em; font-size: 13px; margin: 0 0 8px; }
+  h1 { font-size: clamp(36px, 7vw, 60px); margin: 0; letter-spacing: .04em; }
+  .sub { color: var(--muted); margin: 10px 0 0; }
+  h2 { font-size: 22px; margin: 0 0 14px; color: var(--accent2); }
+  h3 { font-size: 17px; margin: 18px 0 8px; color: var(--accent); }
+  section {
+    background: linear-gradient(180deg, rgba(15,34,51,.92), rgba(10,24,38,.92));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    margin: 18px 0;
+  }
+  p { margin: 0 0 12px; }
+  ul { margin: 8px 0 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: rgba(6,18,29,.55); }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+  .tag { display: inline-block; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; margin-right: 6px; margin-bottom: 6px; }
+  .callout { border-left: 4px solid var(--orange); background: rgba(255,138,61,.08); padding: 12px 16px; border-radius: 8px; margin: 14px 0; }
+  .muted { color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
+  figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #06131f; }
+  figure img { display: block; width: 100%; height: 230px; object-fit: cover; background: #000; }
+  figcaption { padding: 10px 12px 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .wide { grid-column: span 2; }
+  @media (max-width: 680px) { .wrap { padding-top: 28px; } section { padding: 18px; } .wide { grid-column: span 1; } figure img { height: 210px; } }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">2026 秋 · 创客项目补充记录</p>
+    <h1>匀胶机</h1>
+    <p class="sub">简易半导体设备原型 · 3D 打印结构 + ESP32 联动 · 雷家乐小组</p>
+    <p class="sub">制作时间：2026-12-19 — 2026-12-20</p>
+  </header>
+
+  <section>
+    <h2>01 项目简介</h2>
+    <p>匀胶机（Spin Coater）用于在基片表面旋涂光刻胶或薄膜，是半导体工艺中的基础设备。我们这次做了一个桌面级简易原型：用 3D 打印结构件做腔体、转盘和支架，用 ESP32 控制部分实现联动，并配上直流电源模块、风扇和接线。</p>
+    <div class="callout"><strong>结果：</strong>结构件打印、焊接接线和拼装调试完成后，匀胶机样机已经制作完成并成功通电运行。</div>
+    <p class="muted"><span class="tag">3D 打印</span><span class="tag">ESP32</span><span class="tag">焊接接线</span><span class="tag">结构拼装</span><span class="tag">样机完成</span></p>
+  </section>
+
+  <section>
+    <h2>02 硬件与结构</h2>
+    <div class="grid">
+      <div class="card"><h3>3D 打印结构</h3><p>橙色 PETG 打印件：环形腔体、圆形转盘、底板与支架。用 Bambu Lab A1 mini 打印，0.4 mm 喷嘴，0.20 mm 层高。</p></div>
+      <div class="card"><h3>控制部分</h3><p>ESP32 开发板 + 面包板/杜邦线，连接电机驱动或继电器模块，完成转盘和风扇等部分的控制接线。</p></div>
+      <div class="card"><h3>供电部分</h3><p>DC-DC 降压模块 + DC 母座 + 电源适配器/直流电源；先确认输入电压和正负极，再接入控制电路。</p></div>
+      <div class="card"><h3>执行与散热</h3><p>转盘电机驱动、排风/散热风扇；结构件上的圆孔和开槽用于安装、走线和散热。</p></div>
+    </div>
+    <p class="muted">以上按现场照片和制作过程整理；具体电机型号、驱动芯片和引脚以实际接线为准。</p>
+  </section>
+
+  <section>
+    <h2>03 制作过程</h2>
+    <h3>第一步：3D 打印结构件</h3>
+    <p>先用 Bambu Lab A1 mini 打印橙色的环形件、圆形转盘和矩形底板。第一次打印时模型没有完全贴平热床，打印到一半出现严重散丝；重新摆盘、确认底层贴床后重新打印，得到了可用的结构件。</p>
+    <h3>第二步：焊接与接线</h3>
+    <p>把 DC-DC 降压模块、DC 母座、风扇、控制板和继电器/驱动模块连接起来。焊接时先给焊盘上锡，再固定导线；完成后用万用表检查通断、正负极和短路情况。</p>
+    <h3>第三步：对照模型拼装</h3>
+    <p>对着 3D 模型确认环形腔体、转盘和底板的方向，把打印件拼装起来，再整理内部走线。现场没有插排，供电先通过直流电源/电源模块解决，接线前先确认电压和极性。</p>
+    <h3>第四步：通电调试</h3>
+    <p>检查电源和地线后上电测试，确认电机/转盘、风扇和控制部分能够工作；最后和小组一起完成装配，样机成功运行。</p>
+  </section>
+
+  <section>
+    <h2>04 遇到的问题与解决</h2>
+    <div class="grid">
+      <div class="card"><h3>打印散丝</h3><p>第一次摆盘没有完全贴平，模型在打印中途移动并产生大量拉丝。处理：重新摆盘、确认第一层贴床后再打印。</p></div>
+      <div class="card"><h3>没有插排</h3><p>现场缺少交流插排，改用 DC 电源适配器/直流电源经 DC-DC 模块供电；先测输入电压与极性，避免反接。</p></div>
+      <div class="card"><h3>接线复杂</h3><p>杜邦线和模块较多，使用面包板分区、不同颜色区分电源和信号线，焊完后逐根确认通断。</p></div>
+      <div class="card"><h3>结构装配</h3><p>先对照 3D 模型确认方向，再固定转盘和环形腔体；装配后再理线，避免导线卡住运动部件。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 阶段成果与下一步</h2>
+    <ul>
+      <li><strong>已完成：</strong>3D 打印结构件、焊接接线、主体拼装和通电测试，匀胶机样机能够运行。</li>
+      <li><strong>下一步：</strong>完善转速调节和显示，增加防护罩/急停，整理成可重复使用的桌面样机。</li>
+      <li><strong>记录：</strong>保留了打印失败与重新打印、焊接、拼装、成功合影等过程照片，详见下方图集。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>06 制作图集</h2>
+    <p class="muted">按制作顺序排列；点击图片可放大查看。</p>
+    <div class="gallery">
+      <figure>
+        <img src="01_print_fail.jpg" alt="第一次打印失败，出现散丝">
+        <figcaption>第一次摆盘：模型没有完全贴平，打印中途出现严重散丝。</figcaption>
+      </figure>
+      <figure>
+        <img src="02_reprint.jpg" alt="重新打印中的橙色结构件">
+        <figcaption>重新摆盘后再次打印橙色 PETG 结构件。</figcaption>
+      </figure>
+      <figure>
+        <img src="03_plate.jpg" alt="Bambu Studio 摆盘与切片预览">
+        <figcaption>Bambu Studio 里的 A1 mini 摆盘和结构件预览。</figcaption>
+      </figure>
+      <figure>
+        <img src="04_soldering.jpg" alt="焊接接线现场">
+        <figcaption>焊接和接线现场：控制板、电源模块和杜邦线。</figcaption>
+      </figure>
+      <figure>
+        <img src="05_soldering_close.jpg" alt="焊接细节">
+        <figcaption>焊接细节：给焊盘上锡、固定导线。</figcaption>
+      </figure>
+      <figure>
+        <img src="06_tools.jpg" alt="焊接工具与模块">
+        <figcaption>焊接工具、DC-DC 模块和控制板。</figcaption>
+      </figure>
+      <figure>
+        <img src="07_power.jpg" alt="DC-DC 电源模块与 DC 母座">
+        <figcaption>供电部分：DC-DC 降压模块和 DC 母座；接线前先测电压与极性。</figcaption>
+      </figure>
+      <figure>
+        <img src="08_wiring.jpg" alt="面包板接线调试">
+        <figcaption>面包板接线调试：控制板、继电器/驱动模块和风扇。</figcaption>
+      </figure>
+      <figure>
+        <img src="09_wiring_detail.jpg" alt="接线细节">
+        <figcaption>接线细节：整理电源线和信号线。</figcaption>
+      </figure>
+      <figure>
+        <img src="10_assembly.jpg" alt="对照 3D 模型拼装">
+        <figcaption>对照 3D 模型，确认橙色结构件的拼接方向。</figcaption>
+      </figure>
+      <figure>
+        <img src="11_team.jpg" alt="小组一起观察 3D 模型">
+        <figcaption>小组一起观察 3D 模型、讨论拼接顺序。</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="12_success.jpg" alt="匀胶机完成后的合影">
+        <figcaption>匀胶机样机完成，小组成功合影。</figcaption>
+      </figure>
+      <figure>
+        <img src="13_food.jpg" alt="补充能量">
+        <figcaption>制作间隙补充能量。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>07 相关链接</h2>
+    <p>项目仓库：<a href="https://gitee.com/LEWDSDDAS/lei-jia-le" target="_blank" rel="noopener">https://gitee.com/LEWDSDDAS/lei-jia-le</a></p>
+    <p>赛博鱼缸中期日志：<a href="index.html">HTMLLog/index.html</a></p>
+    <p>入口文件：<a href="https://gitee.com/LEWDSDDAS/lei-jia-le/blob/master/HTMLLog.md" target="_blank" rel="noopener">HTMLLog.md</a></p>
+  </section>
+
+  <footer>匀胶机 · 制作记录 · 雷家乐小组 · 2026-12-19 / 20</footer>
+</div>
+</body>
+</html>

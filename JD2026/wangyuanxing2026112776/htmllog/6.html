@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6：嵌入式计算 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="模块 06：嵌入式计算——第 10 周回到教室：提前焊好 ESP32 排针、安装 Arduino IDE + ESP32 支持包，以及单片机最小系统、GPIO、串口与传感器读取实验。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="6">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 06</span></nav>
+      <p class="kicker">Module 06 · Embedded Computing</p>
+      <h1>嵌入式计算</h1>
+      <p class="lead">如果说建模和焊接是给作品“骨架”和“血管”，那单片机就是它的大脑：读引脚、算逻辑、通过串口和传感器跟外面的世界对话。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.11.xx（第 10 周）</span></b></span>
+        <span class="chip">关键词 <b>ESP32 / Arduino IDE / GPIO / 串口 / ADC</b></span>
+        <span class="chip">开发板 <b>ESP32 开发板</b></span>
+        <span class="chip">环境 <b>Arduino IDE + ESP32 支持包</b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">06</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+      <h2>本周要点</h2>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>最小系统</strong><span>单片机要跑起来，至少需要供电、时钟（多数已内置）和烧录/复位电路；外接模块时别忘了<strong>共地</strong>。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>GPIO</strong><span>数字输入/输出是最基础的接口：输出可以点灯、驱动蜂鸣器；输入可以读按键、限位开关。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>模拟输入 ADC</strong><span>压力、光敏、电位器这类连续变化的量，经分压后送给 ADC 引脚，读成 0–4095（ESP32 为 12 位）。</span></div>
+        <div class="kp"><span class="k-icon">04</span><strong>串口与总线</strong><span>UART 用来打印调试、和模块对话；I2C / SPI 用来挂屏幕、传感器；PWM 可以调速调光。</span></div>
+      </div>
+
+      <h2 id="prep">第 10 周：回到教室，先打有准备的仗</h2>
+      <p>第 10 周的课回到教室上嵌入式。群通知把课前要做的两件事说得很直接：<strong>提前焊接好 ESP32 的排针，装好 ESP32 的开发环境</strong>；通知最后一句是“<strong>下午准备好打仗！</strong>”——课上时间就那么多，课前没弄好，别人已经在写代码，你还在找驱动、焊排针。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>课前任务</th><th>要做的事</th><th>关键点</th></tr></thead>
+          <tbody>
+            <tr><td><strong>① 焊排针</strong></td><td>提前把 ESP32 开发板的排针焊好</td><td>排针是直插件，烙铁从背面焊；先焊对角两颗针把排针压正、固定住，再焊完其余引脚（手法见 <a href="5.html">模块 05：电子焊接</a>）</td></tr>
+            <tr><td><strong>② 装环境</strong></td><td>通知推荐了两个选项，我选的是 <strong>Arduino IDE + ESP32 支持包</strong>，按通知里给的参考步骤安装</td><td>先装 IDE，再装 ESP32 支持包；装完能选到开发板型号和端口才算成功</td></tr>
+            <tr><td><strong>③ 带齐</strong></td><td>焊好排针的开发板、电脑、Type-C 数据线</td><td>必须是<strong>能传数据</strong>的线，只能充电的线插上不认串口</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="callout__tag">通知原话</span>
+        <p>“下午准备好打仗！”——排针焊好、环境装好，上课才能直接动手写代码。<span class="fill">【贴一句你课前的实际准备情况：环境装了多久、卡在哪一步、排针焊得怎么样】</span></p>
+      </div>
+
+      <h2 id="env">开发环境：Arduino IDE + ESP32 支持包</h2>
+      <p>我用的是 <strong>Arduino IDE + ESP32 支持包</strong> 这条路线（通知推荐的两个选项之一），开发板是 <strong>ESP32</strong>。装好之后，在 Arduino IDE 里选好对应的板型和端口，用 Type-C 线连上电脑，就能编译上传。<span class="fill">【如果选的是另一个选项、或板子型号不同，把这里改成实际情况】</span></p>
+      <h3>安装步骤</h3>
+      <ol class="clean">
+        <li><strong>装 Arduino IDE：</strong>去官网下载对应系统的版本，按默认选项安装。</li>
+        <li><strong>装 ESP32 支持包：</strong>按通知里的参考方法，在 IDE 的“开发板管理器”里添加 ESP32 并安装；下载慢就耐心等它装完，别中途关掉。</li>
+        <li><strong>选开发板与端口：</strong>“工具 → 开发板”选 ESP32 对应型号，“工具 → 端口”选插上板子后新出现的那个串口。</li>
+        <li><strong>验证环境：</strong>先烧一个最简单的程序，打开串口监视器能看到输出，说明板子、线、驱动、环境都通了，再开始做实验。</li>
+      </ol>
+
+      <h2>实验记录</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>实验</th><th>内容</th><th>关键点</th><th>结果</th></tr></thead>
+          <tbody>
+            <tr><td><strong>点灯</strong></td><td>让板载 LED 按 1 Hz 闪烁</td><td><code>pinMode</code> / <code>digitalWrite</code></td><td>通过</td></tr>
+            <tr><td><strong>按键输入</strong></td><td>按下按键切换 LED 状态</td><td>上拉输入、软件消抖</td><td>通过</td></tr>
+            <tr><td><strong>串口输出</strong></td><td>把传感器读数打印到串口监视器</td><td>波特率 115200，发送与接收一致</td><td>通过</td></tr>
+            <tr><td><strong>模拟读取</strong></td><td>读取 FSR402 压力传感器的电压变化</td><td>分压电路 + ADC，多次采样取平均</td><td>通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>代码片段</h2>
+      <p>下面是最基础的一段“点灯 + 串口 + 读传感器”的骨架程序，后面做中期项目时也是在这个框架上继续加逻辑：</p>
+      <div class="code">
+        <div class="code__bar"><span><i></i>Arduino C++ · blink + serial + ADC</span><span>sketch.ino</span></div>
+<pre><code><span class="c">// 板载 LED 闪烁 + 串口打印 + 读取一路模拟传感器</span>
+<span class="k">const int</span> LED_PIN = <span class="n">2</span>;     <span class="c">// 按开发板实际引脚修改</span>
+<span class="k">const int</span> FSR_PIN = <span class="n">34</span>;    <span class="c">// 模拟输入引脚（仅输入）</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(LED_PIN, OUTPUT);
+  <span class="f">Serial</span>.<span class="f">begin</span>(<span class="n">115200</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="f">digitalWrite</span>(LED_PIN, HIGH);
+  <span class="k">int</span> value = <span class="f">analogRead</span>(FSR_PIN);   <span class="c">// 0 ~ 4095</span>
+  <span class="f">Serial</span>.<span class="f">print</span>(<span class="s">"FSR = "</span>);
+  <span class="f">Serial</span>.<span class="f">println</span>(value);
+  <span class="f">delay</span>(<span class="n">300</span>);
+  <span class="f">digitalWrite</span>(LED_PIN, LOW);
+  <span class="f">delay</span>(<span class="n">300</span>);
+}</code></pre>
+        <span class="code__cap">说明：示例引脚与数值仅作演示，以你板子的实际接线为准。</span>
+      </div>
+
+      <h3>终端小练习：用 echo 画字符画</h3>
+      <p>写代码之前先在终端里熟悉转义字符和换行：用 <code>echo -e</code> 配合 <code>\n</code>，一行行把符号拼成图案，顺便试了 <code>\u2665</code> 直接输出 ♥。</p>
+      <div class="gallery">
+        <figure><img src="assets/img/embed-echo-1.jpg" alt="笔记本屏幕上的终端窗口：绿色提示符下多次执行 echo -e，屏幕上用字符拼出帆船、爱心和星星，桌面有花瓶2.stl 文件" loading="lazy"><figcaption>终端练习 ①：用 echo -e 一行行拼出帆船、爱心和星星</figcaption></figure>
+        <figure><img src="assets/img/embed-echo-2.jpg" alt="笔记本屏幕上的终端窗口：echo -e 拼出的笑脸字符画、echo -e 反斜杠 u2665 输出的白色爱心符号，以及一间小房子的字符画" loading="lazy"><figcaption>终端练习 ②：继续拼出笑脸和小房子，中间试了 <code>\u2665</code>，直接打出了 ♥</figcaption></figure>
+      </div>
+
+      <h2>遇到的问题与解决</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>开发板管理器里找不到 ESP32，或者支持包装到一半就失败</strong><p>开发板管理器的地址没按参考步骤添对，或者网络不稳导致下载中断。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>回通知的参考步骤对一遍，再重装</strong><p>先核对设置里添加的 ESP32 开发板地址是否和通知给的参考方法一致；网络不好就换个时间段重新下载，装完能在开发板列表里选到 ESP32 型号才算成功。别拖到上课前十分钟才开始装。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>电脑识别不到串口，或者端口是灰色的</strong><p>数据线是“只能充电”的线，或缺少 USB 转串口驱动。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>换数据线、装驱动、按住 BOOT</strong><p>换一根能传数据的线；装好 CH340/CP2102 驱动；ESP32 上传时如果一直停在 <code>Connecting...</code>，按住 BOOT 键再点上传。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>串口监视器全是乱码</strong><p>代码里 <code>Serial.begin(115200)</code>，监视器波特率却是 9600。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>两边波特率改成一样</strong><p>把串口监视器右下角的波特率调到 115200，重新打开监视器。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>传感器读数一直在最大或最小，不随按压变化</strong><p>分压电阻没接、模拟引脚选错，或者忘了共地。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>先量电压再查代码</strong><p>用万用表量传感器输出脚对地电压，按压时应有明显变化；确认用的是 ADC1 的引脚（ADC2 与 Wi-Fi 冲突），并让开发板与传感器共地。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>一接电机，单片机就重启或屏幕闪</strong><p>电机启动瞬间电流大，把供电电压拉低了。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>强弱电分开供电</strong><p>电机用独立电源，只把地线跟单片机连在一起；驱动模块旁加一个大容量电容缓冲。中期项目里这一点特别明显。</p></div></div>
+      </div>
+
+      <h2>心得</h2>
+      <div class="quote">
+        <p>嵌入式最实用的一条调试习惯是：<strong>“先用串口把信号打出来”</strong>。代码里以为的事情，和引脚上真正发生的电压经常不是一回事；把值打印出来，问题就现形了一半。</p>
+        <p>第 10 周还学到另一件事：<strong>“下午准备好打仗”拼的是课前</strong>。排针焊好、环境装好，上课的四十五分钟才能花在写代码和调引脚上，而不是花在找线和等下载。工具先备齐，动手才不慌。</p>
+        <cite>王袁杏 · 2026 秋</cite>
+      </div>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="5.html"><span>上一条</span><strong>5：电子焊接</strong></a>
+    <a class="pager__link pager__link--next" href="7.html"><span>下一条</span><strong>7：中期创客项目</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

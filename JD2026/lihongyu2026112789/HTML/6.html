@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 C 语言入门 · 李红宇的 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <div class="brand">从代码到实物 <span>/ HTMLLog</span></div>
+  <nav><a href="index.html">目录</a><a href="9.html">中期项目</a><a href="13.html">期末项目</a></nav>
+</div></header>
+<div class="wrap"><article>
+<div class="crumb"><a href="index.html">目录</a> / 6 C 语言入门</div>
+<h1>6　C 语言入门</h1>
+<p class="lede">第一次不靠 IDE，直接命令行编译、看报错、单步调试。</p>
+
+<section class="sec"><h2>日期</h2>
+<p>第 6 周起（2026 年 10–11 月），跟 FabLab 的 C 语言工作坊同步。</p>
+</section>
+
+<section class="sec"><h2>团队介绍</h2>
+<p>个人作业。</p>
+</section>
+
+<section class="sec"><h2>项目介绍</h2>
+<p>教材是 K&amp;R《The C Programming Language》。环境没有用 IDE，而是自己搭的：<strong>Windows 11 + WSL2（Debian 13）+ gcc 14.2 + gdb + VS Code（Remote-WSL）</strong>。这样做的原因是想看清楚每一步到底发生了什么：编译命令、报错、退出码、调试器里变量的值。</p>
+</section>
+
+<section class="sec"><h2>物料清单</h2>
+<table>
+  <tr><th>项</th><th>说明</th></tr>
+  <tr><td>系统</td><td>WSL2 / Debian 13</td></tr>
+  <tr><td>编译器</td><td>gcc 14.2</td></tr>
+  <tr><td>调试器</td><td>gdb</td></tr>
+  <tr><td>编辑器</td><td>VS Code + Remote-WSL、C/C++ 扩展</td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>制作过程</h2>
+<p>K&amp;R 第 1 章的经典例子——华氏温度转摄氏温度表：</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void)
+{
+    float fahr, celsius;
+    int lower = 0, upper = 300, step = 20;
+    fahr = lower;
+    while (fahr &lt;= upper) {
+        celsius = (5.0 / 9.0) * (fahr - 32.0);
+        printf("%3.0f %6.1f\n", fahr, celsius);
+        fahr = fahr + step;
+    }
+    return 0;
+}</code></pre>
+<p>编译与运行：</p>
+<pre><code>$ gcc -Wall -Wextra -o fahr fahr.c
+$ ./fahr
+  0  -17.8
+ 20   -6.7
+ 40    4.4
+ 60   15.6
+ 80   26.7
+100   37.8
+...
+300  148.9
+$ echo $?
+0</code></pre>
+<p>调试：用 <code>gdb ./fahr</code> 打断点（<code>break main</code>）、<code>run</code>、<code>next</code> 单步，<code>print celsius</code> 看每一轮算出来的值，确认 <code>5.0/9.0</code> 用浮点除法而不是整数除法。</p>
+</section>
+
+<section class="sec"><h2>遇到的问题和解决过程</h2>
+<div class="note"><b>坑：整数除法。</b>写成 <code>5/9*(fahr-32)</code> 时结果永远是 0，因为两个整型相除得 0。K&amp;R 里专门强调过这一点，<code>-Wall</code> 也不一定报错——属于「逻辑对、结果错」的那类 bug，只能靠打印中间值发现。</div>
+<div class="note"><b>坑：格式串没写对。</b><code>%3.0f</code> 和 <code>%6.1f</code> 管的是列宽和对齐，写错不会报错，只会让输出错位，看着像算法错。</div>
+<div class="note"><b>坑：中文路径。</b>git-bash 下给原生程序传 <code>/tmp/a.c</code> 这种 MSYS 路径会找不到文件，要用 <code>C:/...</code> 形式；源文件放纯英文路径最省事。</div>
+</section>
+
+<section class="sec"><h2>成果演示</h2>
+<p>华氏-摄氏转换表与指针、结构体、文件 I/O 的练习程序，已按章节整理在工作坊目录下。这段基本功后面直接用在嵌入式里——PWM 调速、NTC 温度换算的循环和计算结构都是同一套。</p>
+</section>
+
+<section class="sec"><h2>照片</h2>
+<figure><img src="images/13.jpg" alt="编译调试截图"><figcaption>代码 / 编译调试截图</figcaption></figure>
+</section>
+<div class="pager"><a href="5.html"><span class="lab">上一节</span>← 5 电子焊接</a><a href="7.html" style="text-align:right"><span class="lab">下一节</span>7 嵌入式计算 →</a></div>
+</article></div>
+<footer class="site"><div class="wrap">
+  <div>李红宇 · 大功率半导体4班 · 集成电路科学与工程学院</div>
+  <div>西南交通大学 FabLab@SWJTU · 从代码到实物：造你所想（2026 秋）</div>
+</div></footer>
+</body></html>

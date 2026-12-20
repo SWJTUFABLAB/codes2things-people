@@ -1,12 +1,12 @@
 /*
- * 期末项目：番茄专注旗（v1）
+ * 期末项目：专注旗帜（v1）
  * 开发板：LOLIN S2 Mini (ESP32-S2)
  *
  * v1 功能：
  *   1. 网页设置专注时长（手动输入 1-600 分钟 + 25/45/60 快捷按钮）
  *   2. 开始专注：旗子立起，蓝灯常亮，网页倒计时
  *   3. 专注结束：旗子放下，红灯呼吸，休息 10 分钟（网页同步倒计时）
- *   4. 休息结束：回待机，番茄数 +1
+ *   4. 休息结束：回待机，完成次数 +1
  *   5. 网页停止 / 按键：取消当前计时
  *   6. 时长超过 60 分钟：每满 1 小时强制休息一次，之后继续剩余时间
  *   7. 光敏电阻检测环境光，过暗时网页提示
@@ -232,7 +232,7 @@ const char PAGE_HTML[] PROGMEM = R"HTML(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4efe6">
-<title>番茄专注旗</title>
+<title>专注旗帜</title>
 <style>
   :root{--paper:#f4efe6;--card:#fffdf9;--ink:#221c16;--muted:#8a7f73;--line:#e7dfd2;
         --accent:#d9491a;--accent-ink:#a8360a;--track:#ece5d8}
@@ -341,7 +341,7 @@ const char PAGE_HTML[] PROGMEM = R"HTML(
       <path d="M3.2 14.8V1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
       <path class="flag" d="M3.9 2.4h8.3l-1.8 2.9 1.8 2.9H3.9z"/>
     </svg>
-    番茄专注旗
+    专注旗帜
   </h1>
   <p class="sub">设置时长 → 开始 → 旗子立起，专注开始</p>
  
@@ -406,7 +406,7 @@ const char PAGE_HTML[] PROGMEM = R"HTML(
   <div class="notice off" id="offNotice">与设备的连接中断，正在重试…</div>
  
   <div class="stat">
-    <span>已完成 <b id="done">0</b> 个番茄</span>
+    <span>已完成 <b id="done">0</b> 次专注</span>
     <i class="sep"></i>
     <span class="light"><i id="lightDot"></i>环境光 <b id="light">—</b></span>
   </div>
@@ -550,13 +550,13 @@ el.min.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();el.start.cli
 poll();setInterval(function(){if(!busy)poll()},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
  
-// ===== 可拖拽罐子 + 罐内番茄翻滚（抓大鹅手感）=====
+// ===== 可拖拽罐子 + 罐内草莓翻滚（抓大鹅手感）=====
 (function(){
   var box=document.querySelector('.box'), j=el.harvest, toms=el.toms;
   var jx=0,jy=0,dragging=false;
   var sx=0,sy=0,ox=0,oy=0;
   var lastJx=0,lastJy=0,prevVx=0,prevVy=0;
-  // 罐内番茄圆心可活动范围（SVG 坐标）
+  // 罐内草莓圆心可活动范围（SVG 坐标）
   var MINX=24,MAXX=76,MINY=38,MAXY=112;
   var tomState=[];
  
@@ -592,7 +592,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)poll
       t.vx += -t.x*0.16;
       t.vy += -t.y*0.16;
       t.vx *= 0.84; t.vy *= 0.84;
-      // 罐子晃动注入能量；每个番茄相位不同，显得各自翻滚
+      // 罐子晃动注入能量；每个草莓相位不同，显得各自翻滚
       var ph=i*1.37;
       t.vx += shakeX*(0.55+0.5*Math.sin(ph)) + (Math.random()-0.5)*Math.abs(shakeX)*0.5;
       t.vy += shakeY*(0.55+0.5*Math.cos(ph)) + (Math.random()-0.5)*Math.abs(shakeY)*0.5;

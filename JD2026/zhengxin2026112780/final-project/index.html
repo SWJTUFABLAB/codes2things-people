@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>晶圆姿态监控与对准模拟装置 · 期末项目研发黑匣子 | HTMLLOG</title>
+  <meta name="description" content="从代码到实物：造你所想 期末项目 HTMLLog。晶圆姿态监控与对准模拟装置：MPU6050 倾角感知、互补滤波、SSD1306 OLED 双页面、EC11 编码器与蜂鸣器联动，含周日成品实拍、研发时间轴、失败记录、系统框图、核心代码与答辩速记。">
+  <meta name="theme-color" content="#f1f5f1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%23162033'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%236fe7e0' stroke-width='4'/%3E%3Cpath d='M32 12v40M12 32h40' stroke='%236fe7e0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <!-- ==================== 顶栏 ==================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="研发黑匣子，回到页面顶部">
+        <span class="logo-mark" aria-hidden="true">FP</span>
+        <span class="brand-text">
+          <strong>研发黑匣子</strong>
+          <small>TILT MONITOR · 期末项目 HTMLLOG</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a class="nav-link" href="#profile">档案</a>
+        <a class="nav-link" href="#timeline">时间轴</a>
+        <a class="nav-link" href="#principle">原理</a>
+        <a class="nav-link" href="#tech">技术栈</a>
+        <a class="nav-link" href="#simulator">模拟</a>
+        <a class="nav-link" href="#reflection">复盘</a>
+        <a class="nav-link nav-back" href="../index.html">中期日志 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ==================== 首屏 ==================== -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>期末项目 · 研发黑匣子 / FINAL PROJECT LOGBOOK</p>
+        <h1 id="hero-title">晶圆姿态监控与<span class="mark">对准模拟</span>装置</h1>
+        <p class="hero-sub">TILT MONITOR × WAFER (SIM) · 半导体载台调平教学原型</p>
+        <p class="hero-lead">
+          把一颗 MPU6050 贴在载台上，用 ESP32-S2 做互补滤波与阈值判定，再让 OLED、蜂鸣器与旋转编码器联动起来——用桌面级器件，把半导体产线里“载台调平—晶圆对准”的控制链跑一遍。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#timeline">读研发时间轴 <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#simulator"><span class="play-tri" aria-hidden="true">▶</span> 试联动模拟</a>
+          <a class="btn btn-quiet" href="../index.html">← 中期日志</a>
+        </div>
+        <div class="hero-meta" aria-label="项目速览">
+          <div class="meta-item">
+            <span>项目阶段</span>
+            <strong>原型 v0.4 · 12.20 下午</strong>
+          </div>
+          <div class="meta-item">
+            <span>我的角色</span>
+            <strong>郑鑫 · B 显示与交互</strong>
+          </div>
+          <div class="meta-item">
+            <span>记录内容</span>
+            <strong>档案 · 时间轴 · 原理 · 代码 · 复盘</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <aside class="console-card" aria-label="答辩速览">
+          <div class="console-head">
+            <div>
+              <p class="console-kicker">AT A GLANCE / 答辩速览</p>
+              <p class="console-title">TILT MONITOR</p>
+            </div>
+            <span class="console-chip">2026.12.20</span>
+          </div>
+          <div class="oled-hero" aria-hidden="true">
+            <div class="oled-hero-top"><span class="oled-thr"><em>THR</em> 5.0°</span><span class="oled-badge fail">FAIL</span></div>
+            <div class="oled-rule"></div>
+            <div class="oled-row"><span>ROLL</span><b>+8.0°</b></div>
+            <div class="oled-row"><span>PITCH</span><b>-6.0°</b></div>
+            <div class="oled-row"><span>TILT</span><b>+10.0°</b></div>
+            <p class="oled-foot">ALIGNMENT LOST · BUZZER ON</p>
+          </div>
+          <div class="console-grid">
+            <div class="c-stat"><span>默认阈值</span><strong>5.0°</strong><small>1.0–10.0° 可调</small></div>
+            <div class="c-stat"><span>互补滤波 α</span><strong>0.95</strong><small>受冲击时加速度权重 0.001</small></div>
+            <div class="c-stat"><span>OLED 刷新</span><strong>10 Hz</strong><small>双页面 4 s 轮换</small></div>
+            <div class="c-stat"><span>报警节拍</span><strong>200 / 300</strong><small>ms 响 / 停</small></div>
+          </div>
+          <p class="console-note">界面示意图按 12.20 最新固件逻辑绘制（大号阈值顶栏），不是实物拍摄。成品实拍、测试证据与验证边界见下方。</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 01 项目档案 ==================== -->
+    <section class="wrap section tone-blue" id="profile" aria-labelledby="profile-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">01 / PROJECT PROFILE</p>
+          <h2 id="profile-title">项目档案：先让评委一眼看懂</h2>
+        </div>
+        <p class="section-lead">这是我们的“研发黑匣子”：不只放最终结果，也记录想法怎么改、哪里失败、现在到底验证到哪一步。</p>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-main">
+          <div class="pov-card">
+            <p class="pov-label">一句话产品定义 / POV</p>
+            <p class="pov-text">用一块 MPU6050 把载台倾角变成看得见的对准偏差：先调零启用报警，之后超过阈值就反白告警并鸣叫，回到允许误差内就显示 PASS / ALIGNED——用低成本器件模拟半导体产线里“载台调平—晶圆对准”的关键控制链。</p>
+          </div>
+
+          <div class="profile-facts">
+            <div class="p-fact">
+              <span>项目名称</span>
+              <strong>晶圆姿态监控与对准模拟装置</strong>
+              <small>TILT MONITOR × WAFER (SIM) · 半导体载台调平演示</small>
+            </div>
+            <div class="p-fact">
+              <span>团队成员</span>
+              <strong>郑鑫、沈中源、曾若冬、汪雯卿、郭正文</strong>
+              <small>对应 A 算法 / B 显示交互 / C 3D 建模打印 / D 接线执行器 / E 文档</small>
+            </div>
+            <div class="p-fact">
+              <span>当前状态（12.20 13:10）</span>
+              <strong>原型 v0.4 · 成品外壳已装、WAFER SIM 已上屏</strong>
+              <small>红身蓝盖 3D 打印外壳已装配；还差 PASS 实拍、蜂鸣器试听、1 秒 LOCK 录像、绿灯、充电宝独立供电与整机演示视频</small>
+            </div>
+          </div>
+
+          <div class="my-contrib tone-rose">
+            <p class="mini-kicker">我的贡献 / 郑鑫 · B 显示与交互</p>
+            <ul class="bullets">
+              <li><strong>OLED 双页面：</strong>设计并实现角度仪表页（ROLL / PITCH / TILT、PASS / FAIL）与 WAFER (SIM) 晶圆对准页；12.20 又迭代出<strong>反白大号 THR / LOCK 顶栏</strong>与 <code>SET 0 / SET ZERO</code> 待命状态，两页都能一眼看到阈值。</li>
+              <li><strong>系统联动：</strong>把 A 的判定、D 的蜂鸣器与 EC11 合并进同一份固件，并加入“首次调零后才启用报警”、自动调零回 5.0° 与 1 秒防误触锁定，让 OLED、串口、蜂鸣器始终读同一个 <code>gTiltInfo</code> 与 <code>alarmArmed</code>。</li>
+              <li><strong>实机联调：</strong>负责烧录、拍照、排障与装壳验收（12.19–12.20）；角度页、WAFER SIM 页、红身蓝盖 3D 打印外壳都已经在实物上出现。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="profile-visual">
+          <figure class="media">
+            <a class="shot" href="assets/img/full/final-product-1307.jpg" target="_blank" rel="noopener"
+               data-full="assets/img/full/final-product-1307.jpg"
+               data-title="成品实拍 · 2026.12.20 13:07"
+               data-caption="红身、蓝顶的 3D 打印外壳装好了：OLED 嵌在红色前面板窗口内，右侧是 EC11 旋转编码器旋钮。通电后 OLED 显示 WAFER SIM 页——顶部 THR 5.0° + SET 0，右侧 SET ZERO、R+0.2°、P-11.6°，说明尚未调零，报警处于待命。左下角水印 2026.12.20 13:07。"
+               data-alt="红身蓝顶的 3D 打印成品外壳放在桌上，红色前面板左侧的窗口里 OLED 显示 WAFER SIM 页面：THR 5.0 度、SET 0、SET ZERO、R+0.2 度、P-11.6 度；右侧是金属旋钮的 EC11 旋转编码器，左下角有 2026.12.20 13:07 水印。">
+              <img src="assets/img/final-product-1307.jpg" width="1500" height="1125"
+                   alt="红身蓝顶的 3D 打印成品外壳，红色前面板的 OLED 正显示 WAFER SIM 页：THR 5.0 度、SET 0、SET ZERO、R+0.2 度、P-11.6 度；右侧是 EC11 旋转编码器旋钮。"
+                   loading="eager" decoding="async">
+              <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+            </a>
+            <figcaption><b>成品实拍 · 12.20 13:07</b>　红身蓝盖 3D 打印外壳已装好，OLED 正显示 WAFER SIM 页的 <code>SET 0 / SET ZERO</code> 待命状态（尚未调零，所以不是 PASS）。</figcaption>
+          </figure>
+
+          <figure class="media">
+            <a class="shot" href="assets/img/full/team.jpg" target="_blank" rel="noopener"
+               data-full="assets/img/full/team.jpg"
+               data-title="五人团队合照 · 2026.12.19 11:54"
+               data-caption="项目启动当天拍下的五人团队合照。照片中五人的姓名顺序未逐一标注。"
+               data-alt="五名同学在室外红砖建筑旁的合照，左下角带有 2026.12.19 11:54 的时间水印。">
+              <img src="assets/img/team.jpg" width="1440" height="1080"
+                   alt="五名同学在室外红砖建筑旁的合照，左下角带有 2026.12.19 11:54 的时间水印。"
+                   loading="lazy" decoding="async">
+              <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+            </a>
+            <figcaption><b>五人团队合照 · 12.19 11:54</b>　项目启动当天。照片中五人的姓名顺序未逐一标注。</figcaption>
+          </figure>
+
+          <div class="team-chip-row" aria-label="成员与岗位">
+            <span class="member-chip tone-blue"><b>A</b> 沈中源 · 传感器算法</span>
+            <span class="member-chip tone-rose"><b>B</b> 郑鑫 · 显示交互</span>
+            <span class="member-chip tone-amber"><b>C</b> 曾若冬 · 3D 建模打印</span>
+            <span class="member-chip tone-teal"><b>D</b> 汪雯卿 · 接线执行器</span>
+            <span class="member-chip tone-violet"><b>E</b> 郭正文 · 文档 HTMLLog</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="matrix-head">
+        <h3>5 人分工矩阵</h3>
+        <p>“任务（大白话）”按分工原文保留；“当前状态”如实标注到 2026.12.20 13:10，没有证据的交付不提前打勾。</p>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="5 人分工矩阵，可横向滚动">
+          <table class="role-table">
+            <caption class="visually-hidden">五名成员的任务、具体产出、对标评分点与当前状态</caption>
+            <colgroup>
+              <col style="width: 150px">
+              <col style="width: 21%">
+              <col style="width: 26%">
+              <col style="width: 15%">
+              <col style="width: 22%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">成员 / 岗位</th>
+                <th scope="col">任务（大白话）</th>
+                <th scope="col">具体产出</th>
+                <th scope="col">对标评分点</th>
+                <th scope="col">当前状态（12.20 下午）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="member-cell tone-blue">
+                  <span class="role-letter" aria-hidden="true">A</span>
+                  <span><strong>沈中源</strong><small>传感器与算法</small></span>
+                </th>
+                <td>读 MPU6050 数据，算底座倾斜角度，设定“合格 / 超差”阈值（默认 5.0°），写互补滤波稳住数据。</td>
+                <td>串口稳定输出 ROLL / PITCH / TILT 角度与 PASS / FAIL 状态；直接寄存器驱动 MPU6050，含上电陀螺零偏校准、α=0.95 互补滤波、300 ms 判定与 0.3° 回差；12.20 固件加入 <code>alarmArmed</code>：首次成功调零后才允许进入 FAIL。</td>
+                <td><span class="score-tag">ESP32 控制<br>传感器读取</span></td>
+                <td><span class="status-pill done">已运行</span> 12.20 实测画面已见大号 THR 与 FAIL；PASS 实拍待补。</td>
+              </tr>
+              <tr>
+                <th scope="row" class="member-cell tone-rose">
+                  <span class="role-letter" aria-hidden="true">B</span>
+                  <span><strong>郑鑫</strong><small>显示与交互</small></span>
+                </th>
+                <td>OLED 显示当前倾斜角度、水平状态（对齐 / 超差）、模拟的“芯片 / 晶圆对准状态”；歪了显示红 / 警告，平了显示 PASS。</td>
+                <td>SSD1306 双页面：角度仪表页 + WAFER (SIM) 芯片偏移页；反白大号 THR / LOCK 顶栏，SET 0 / SET ZERO 待命，反白 FAIL / 感叹号 / WARNING 与 PASS / 对勾 / ALIGNED；A+B+D 固件合并、烧录与 12.20 实拍。</td>
+                <td><span class="score-tag">人机交互<br>至少 2 个外设联动</span></td>
+                <td><span class="status-pill partial">核心已上屏</span> 角度页（大号 THR 8.6° + FAIL）与 WAFER SIM（SET 0 / SET ZERO）均已实拍；PASS 画面待补拍。</td>
+              </tr>
+              <tr>
+                <th scope="row" class="member-cell tone-amber">
+                  <span class="role-letter" aria-hidden="true">C</span>
+                  <span><strong>曾若冬</strong><small>3D 建模与打印</small></span>
+                </th>
+                <td>设计并打印晶圆 / 芯片载物台底座，带 MPU6050 定位槽、OLED 开孔、报警灯 / 蜂鸣器位置；不用胶带固定。</td>
+                <td>红身蓝盖的 3D 打印外壳已打印并装好：蓝色顶盖带圆形凹位，红色前面板开 OLED 窗与 EC11 旋钮孔，用螺丝固定；屏幕与旋钮已嵌入，外观无胶带（见 11:35 / 13:07 实拍）。</td>
+                <td><span class="score-tag">自己设计 3D 打印部件<br>（关键评分点）</span></td>
+                <td><span class="status-pill partial">外壳已实装</span> 外观与屏幕/旋钮装配有实拍；内部 MPU6050 定位槽、蜂鸣器位、是否完全无胶带与打印参数待补照。</td>
+              </tr>
+              <tr>
+                <th scope="row" class="member-cell tone-teal">
+                  <span class="role-letter" aria-hidden="true">D</span>
+                  <span><strong>汪雯卿</strong><small>硬件接线与执行器</small></span>
+                </th>
+                <td>接 ESP32、MPU6050、OLED，并加上 LED 灯或蜂鸣器；实现“歪了报警 / 平了亮绿灯”的执行器联动；整理走线，整机可脱离电脑用充电宝运行。</td>
+                <td>有源低电平蜂鸣器（GPIO10，超差 200 ms 响 / 300 ms 停）与 EC11 编码器（GPIO16/17）已并入固件；接线纠正后系统已上电运行（12.20 实拍）。目标还包括 PASS 绿灯、充电宝独立供电与整机走线。</td>
+                <td><span class="score-tag">传感器触发执行器联动<br>少用胶水</span></td>
+                <td><span class="status-pill partial">接线已通 · 待试听</span> 成品照显示整机已上电、OLED 与旋钮就位；蜂鸣器试听、1 秒 LOCK 流程录像、绿灯与充电宝待补。</td>
+              </tr>
+              <tr>
+                <th scope="row" class="member-cell tone-violet">
+                  <span class="role-letter" aria-hidden="true">E</span>
+                  <span><strong>郭正文</strong><small>文档与 HTMLLog</small></span>
+                </th>
+                <td>更新网页：写清“半导体光刻 / 封装载台调平原理”、系统框图、5 人分工、测试截图、演示视频；把互补滤波和 3D 打印件与工艺原理绑定。</td>
+                <td>本期末项目 HTMLLog（项目档案、设计时间轴、工艺原理、系统框图、核心代码、验证矩阵、答辩速记）；12.20 已更新成品实拍、周日实录与新版交互逻辑；答辩 PPT 与最终演示视频仍待补。</td>
+                <td><span class="score-tag">半导体工艺原理<br>（关键评分点）<br>团队合作</span></td>
+                <td><span class="status-pill partial">已更新 · 视频待补</span> 成品照、装配过程与新版逻辑已归档；完整演示视频位仍保留在时间轴。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 设计时间轴 ==================== -->
+    <section class="wrap section tone-teal" id="timeline" aria-labelledby="timeline-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">02 / DESIGN LOG</p>
+          <h2 id="timeline-title">设计时间轴：从线框盒子到载台调平</h2>
+        </div>
+        <p class="section-lead">按真实对话与文件时间戳整理。失败的照片、被放弃的草图、周日的成品实拍都在时间轴里——这才像研发黑匣子。</p>
+      </div>
+
+      <div class="tl-legend" aria-label="时间轴图例">
+        <span><i class="dot dot-done"></i> 已发生 / 有实拍</span>
+        <span><i class="dot dot-fail"></i> 失败或已舍弃</span>
+      </div>
+
+      <div class="timeline">
+        <!-- 周六上午 -->
+        <article class="tl-item tone-blue">
+          <div class="tl-rail" aria-hidden="true"><span class="tl-dot"></span></div>
+          <div class="tl-card">
+            <header class="tl-head">
+              <div>
+                <p class="tl-when">周六上午–中午 · 12.19 11:50–13:30</p>
+                <h3>先画了一个会转的线框盒子，然后把它放下</h3>
+              </div>
+              <span class="status-pill muted">探索 / 已舍弃</span>
+            </header>
+            <p class="tl-lead">
+              上午先拍下五人合照，随后按分工做原型探索。最初把 B 岗理解成“在 OLED 上画一个跟着角度转的线框立方体”，并沿用了旧例程的 GPIO33/35 与“两块板用 UART 传 CSV”的思路；13:01 重新确认任务后，这条路被主动放弃。
+            </p>
+            <ul class="bullets">
+              <li><strong>三步试验：</strong><code>B_OLED_Hello</code>（点亮屏幕 + Hello B!）→ <code>B_Cube_Static</code>（固定角度 8 顶点、12 条边）→ <code>B_Cube_Final</code>（解析 A 的 5 列 CSV，并带 DEMO 自检）。</li>
+              <li><strong>信息对齐：</strong>13:08 拿到 A 的真实 <code>MPU6050_Attitude.ino</code>，发现它输出的是 <code>t_ms, roll, pitch, yaw, zoom</code>，而 B 的交付应是“倾角 + 水平状态 + 晶圆对准模拟”，不是线框盒子。</li>
+              <li><strong>设计决定：</strong>放弃双板 UART 和线框盒子，改为单块 ESP32-S2 共用一条 I2C 总线（MPU6050 与 OLED 并联），OLED 做“角度仪表 + WAFER (SIM)”两页。旧分支保留在 <code>source/morning-branch/</code>，作为失败探索记录。</li>
+            </ul>
+            <div class="gallery cols-2">
+              <figure class="media">
+                <a class="shot" href="assets/img/morning-cube-preview.png" target="_blank" rel="noopener"
+                   data-full="assets/img/morning-cube-preview.png"
+                   data-title="被放弃的草图 · 线框立方体四步预览"
+                   data-caption="上午 B 分支的四步像素模拟预览：Hello → 静态线框盒子 → 接收 A 的 CSV → 无数据时 DEMO 自检。后来因与“晶圆对准”叙事不匹配而放弃。"
+                   data-alt="四格 OLED 线框立方体像素预览图：Hello B、静态立方体、A OK 实时数据与 DEMO 自检四个画面。">
+                  <img src="assets/img/morning-cube-preview.png" width="1280" height="960"
+                       alt="四格 OLED 线框立方体像素预览图：Hello B、静态立方体、A OK 实时数据与 DEMO 自检四个画面。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>失败的草图 ①</b>　被放弃的线框立方体四步预览（像素级软件模拟，不是实物拍摄）。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/morning-wiring.png" target="_blank" rel="noopener"
+                   data-full="assets/img/full/morning-wiring.png"
+                   data-title="被放弃的接线方案 · 双板 UART"
+                   data-caption="上午的 B 端接线速查图：A 板通过 UART0 TX(GPIO43) 把 50 Hz CSV 发给 B 板的 GPIO18，B 再驱动 OLED。后来改为单板共用 I2C，此方案被放弃。"
+                   data-alt="B 端接线速查图：A 板 TX43 接 B 板 GPIO18，B 板用 GPIO33/35 接 OLED，两块板共地。">
+                  <img src="assets/img/morning-wiring.png" width="1280" height="960"
+                       alt="B 端接线速查图：A 板 TX43 接 B 板 GPIO18，B 板用 GPIO33/35 接 OLED，两块板共地。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>失败的草图 ②</b>　被放弃的双板 UART 接线方案；实际最终方案是单块 ESP32-S2，共用 GPIO8/9。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <!-- 周六下午 -->
+        <article class="tl-item tone-teal">
+          <div class="tl-rail" aria-hidden="true"><span class="tl-dot"></span></div>
+          <div class="tl-card">
+            <header class="tl-head">
+              <div>
+                <p class="tl-when">周六下午 · 12.19 13:50–16:25</p>
+                <h3>把角度搬上 OLED，再补上晶圆模拟与报警</h3>
+              </div>
+              <span class="status-pill done">主线开发</span>
+            </header>
+            <p class="tl-lead">
+              下午进入主线：把 OLED 接到与 MPU6050 同一条 I2C 总线，做双页面显示，再把蜂鸣器与编码器合并进来。中间经历了“上传后屏幕不亮、串口找不到传感器”的排障，也第一次在实物上看到滚动的角度读数。
+            </p>
+            <ul class="bullets">
+              <li><strong>13:53–14:04 · A+B 合并：</strong>I2C 扫描只把 <code>0x68/0x69</code> 当 MPU6050 候选，<code>0x3C/0x3D</code> 单独认 OLED；<code>display.begin()</code> 传入 <code>periphBegin=false</code>，避免库重新初始化覆盖 GPIO8/9。编译通过并生成首版固件。</li>
+              <li><strong>14:10–14:49 · 第一次点亮的弯路：</strong>上传后串口反复报“未找到 MPU6050”，OLED 黑屏。排查时一度把引脚改成旧例程的 GPIO33/35，这是错误假设；14:34 确认实际接线是 <code>SDA=GPIO8、SCL=GPIO9</code> 后改回，14:35 找到传感器，14:49 OLED 第一次点亮。</li>
+              <li><strong>14:49–14:53 · 假故障：</strong>屏幕出现 <code>ROLL -163.6° / PITCH -28.6° / TILT +147.3°</code> 一类大角度，第一眼以为传感器“疯了”；核对后确认是手持模块大幅倾斜时的正常读数，放平归零即可，不是传感器损坏。</li>
+              <li><strong>14:58–15:04 · B 岗完整交付：</strong>新增 <code>WAFER (SIM)</code> 晶圆对准模拟页、4 秒自动轮换、ALIGNED / WARNING 图标与双页面排版；软件像素预览已生成，实物只验证了角度仪表页。</li>
+              <li><strong>15:43–16:25 · 并入 D 岗外设：</strong>蜂鸣器照片确认“低电平触发”，默认 GPIO10、响 200 ms / 停 300 ms；EC11 编码器升级为 0.1°/有效计数、1.0–10.0°，到限位后继续同向再转 10 个计数自动归零（这条交互规则在 12.19 晚—12.20 上午又继续迭代，见下方实录）；当时固件编译通过。</li>
+            </ul>
+
+            <div class="gallery cols-3">
+              <figure class="media">
+                <a class="shot" href="assets/img/full/fail-serial-1410.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/fail-serial-1410.jpg"
+                   data-title="失败记录 · 14:10 串口找不到 MPU6050"
+                   data-caption="14:10 上传后串口监视器反复打印“未找到 MPU6050，程序停止”，OLED 未点亮。这是当天第一张失败现场照片。"
+                   data-alt="笔记本屏幕上的 Arduino IDE 与串口监视器，反复显示错误：未找到 MPU6050，请检查接线后按 RST 重启；左下角时间水印 14:10。">
+                  <img src="assets/img/fail-serial-1410.jpg" width="1440" height="1080"
+                       alt="笔记本屏幕上的 Arduino IDE 与串口监视器，反复显示错误：未找到 MPU6050，请检查接线后按 RST 重启；左下角时间水印 14:10。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>失败照片 ① · 14:10</b>　串口反复报“未找到 MPU6050”，屏幕不亮。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/hw-oled-first-light.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/hw-oled-first-light.jpg"
+                   data-title="实拍 · 14:49 OLED 第一次点亮"
+                   data-caption="14:49 实物 OLED 第一次显示角度仪表页：THR 5.00（5.0°+角度环）、FAIL、ROLL -163.6°、PITCH -28.6°、TILT +147.3°。大角度来自手持大幅倾斜。"
+                   data-alt="手持 OLED 模块显示角度仪表页：阈值 5.0、FAIL，ROLL -163.6 度、PITCH -28.6 度、TILT +147.3 度，左下角时间水印 14:49。">
+                  <img src="assets/img/hw-oled-first-light.jpg" width="1400" height="1049"
+                       alt="手持 OLED 模块显示角度仪表页：阈值 5.0、FAIL，ROLL -163.6 度、PITCH -28.6 度、TILT +147.3 度，左下角时间水印 14:49。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>实拍 · 14:49</b>　OLED 角度仪表页第一次点亮；手持大幅倾斜，FAIL 判定正确。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/hw-oled-tilt.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/hw-oled-tilt.jpg"
+                   data-title="实拍 · 14:53 角度页随姿态刷新"
+                   data-caption="14:53 角度仪表页持续刷新：THR 5.0、FAIL、ROLL -147.5°、PITCH -51.9°、TILT +121.3°。这张照片后来被用作排版预览里的 FAIL 示例姿态。"
+                   data-alt="手持 OLED 模块显示角度仪表页：FAIL，ROLL -147.5 度、PITCH -51.9 度、TILT +121.3 度，下方连着 MPU6050 模块与杜邦线。">
+                  <img src="assets/img/hw-oled-tilt.jpg" width="1400" height="1050"
+                       alt="手持 OLED 模块显示角度仪表页：FAIL，ROLL -147.5 度、PITCH -51.9 度、TILT +121.3 度，下方连着 MPU6050 模块与杜邦线。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>实拍 · 14:53</b>　角度页随姿态刷新；当时的 FAIL 示例姿态成为后续排版预览的对照。</figcaption>
+              </figure>
+            </div>
+
+            <figure class="media media-feature">
+              <a class="shot natural" href="assets/img/oled-layout-preview.png" target="_blank" rel="noopener"
+                 data-full="assets/img/oled-layout-preview.png"
+                 data-title="12.20 更新版双页面排版预览（软件生成，非实物）"
+                 data-caption="按 12.20 最新版绘图坐标生成的像素排版预览：两页共用反白大号 THR / LOCK 顶栏，含 SET 0 / SET ZERO 待命、PASS、FAIL、WAFER SIM 的 ALIGNED / WARNING。它是软件生成的排版检查图，不是实物照片；其中 SET 0 / SET ZERO 画面已在 13:07 成品实拍中出现。"
+                 data-alt="六格 OLED 双页面像素排版预览：角度页 SET 0 待命、PASS、反白 FAIL；WAFER SIM 页 SET 0 / SET ZERO、PASS / ALIGNED、FAIL / WARNING；每格顶部都是反白大号 THR 阈值。">
+                <img src="assets/img/oled-layout-preview.png" width="1092" height="1052"
+                     alt="六格 OLED 双页面像素排版预览：角度页 SET 0 待命、PASS、反白 FAIL；WAFER SIM 页 SET 0 / SET ZERO、PASS / ALIGNED、FAIL / WARNING；每格顶部都是反白大号 THR 阈值。"
+                     loading="lazy" decoding="async">
+                <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+              </a>
+              <figcaption><b>软件排版预览 · 12.20 更新</b>　最新版双页面布局（大号 THR / LOCK 顶栏 + SET 0 / SET ZERO 待命 + PASS / FAIL）。这是按代码绘图坐标生成的像素模拟，<strong>不是实物照片</strong>；SET 0 / SET ZERO 画面已在 13:07 成品照中出现，其余状态仍以实拍补证为准。</figcaption>
+            </figure>
+
+            <div class="gallery cols-2">
+              <figure class="media">
+                <a class="shot" href="assets/img/full/hw-buzzer.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/hw-buzzer.jpg"
+                   data-title="硬件照片 · 低电平触发有源蜂鸣器模块"
+                   data-caption="15:45 拍下的蓝色蜂鸣器模块，丝印为 GND / I/O / VCC，并印有“低电平触发”。固件因此采用 GPIO10、LOW 响、HIGH 静音。"
+                   data-alt="桌面上放着一块蓝色蜂鸣器模块，带黑色蜂鸣器、三根排针，丝印为 GND、I/O、VCC 和“低电平触发”。">
+                  <img src="assets/img/hw-buzzer.jpg" width="960" height="720"
+                       alt="桌面上放着一块蓝色蜂鸣器模块，带黑色蜂鸣器、三根排针，丝印为 GND、I/O、VCC 和“低电平触发”。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>执行器 · 15:45</b>　有源蜂鸣器模块，丝印“低电平触发”；接 GPIO10，LOW 响、HIGH 静音。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/hw-encoder.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/hw-encoder.jpg"
+                   data-title="硬件照片 · EC11 旋转编码器模块"
+                   data-caption="16:16 拍下的 EC11 旋转编码器模块，最终只接四根线：VCC、GND、A→GPIO16、B→GPIO17；S 键可不接，用“超量程继续转 10 个计数”自动归零。"
+                   data-alt="手持绿色 EC11 旋转编码器模块，中央是金属旋钮，左侧丝印 GND、VCC，右侧为 A、B、S 三针，连着一根灰色杜邦线。">
+                  <img src="assets/img/hw-encoder.jpg" width="1400" height="1051"
+                       alt="手持绿色 EC11 旋转编码器模块，中央是金属旋钮，左侧丝印 GND、VCC，右侧为 A、B、S 三针，连着一根灰色杜邦线。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>交互 · 16:16</b>　EC11 编码器：每有效计数 0.1° 调阈值，1.0–10.0°；到限位后再同向转 10 个计数自动取水平零点。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <!-- 周六傍晚 Bug -->
+        <article class="tl-item tone-rose">
+          <div class="tl-rail" aria-hidden="true"><span class="tl-dot"></span></div>
+          <div class="tl-card">
+            <header class="tl-head">
+              <div>
+                <p class="tl-when">周六傍晚–夜间 · 12.19 16:30–19:25</p>
+                <h3>硬核 Bug 现场：转不动、不响，后来连传感器也找不到</h3>
+              </div>
+              <span class="status-pill danger">根因：接线错误</span>
+            </header>
+            <p class="tl-lead">
+              屏幕还在显示角度（FAIL），但编码器转不动阈值、蜂鸣器不响；随后主程序又开始报“未找到 MPU6050”。这一段几乎“越查越乱”，最后靠隔离诊断与重新核对连线收尾。
+            </p>
+            <ul class="bullets">
+              <li><strong>16:34 · 现象：</strong>OLED 仍在刷新 ROLL / PITCH / TILT（手持倾斜约 105° 时 FAIL 判定正确），但旋钮和蜂鸣器无反应；顶栏花屏是拍照刚好截到 OLED 整屏刷新，偶尔一次可忽略。</li>
+              <li><strong>16:38 · 隔离诊断：</strong>新写 <code>EC11_Buzzer_Check</code>，只测编码器与蜂鸣器，不读 MPU6050、不刷 OLED。16:45 的串口说明板子仍在跑主程序（并报“未找到 MPU6050”）；16:49 诊断程序运行后显示 <code>clicks=0、edgesA=0、edgesB=0、isr=0</code> —— GPIO16/17 一次边沿都没收到。</li>
+              <li><strong>19:22 · 结论：</strong>“是我接线接错了”（具体哪根线未记入对话）。处理原则：先停止盲改代码，把 I2C、编码器、蜂鸣器分开验证；按引脚表逐根核对 3V3、GND、A/B 与 I2C 8/9，再分别试听蜂鸣器自检、旋转看 <code>[TURN]</code>、扫描看 <code>0x68</code> 与 <code>0x3C</code>。</li>
+              <li><strong>后续 · 12.19 20:51：</strong>纠正接线后反馈“基本上都没问题了”，并继续提出体验迭代：报警改为调零一次后才启用、阈值显示更醒目、自动调零后阈值回默认并加 1 秒防误触锁定——这些改动在周六夜到周日上午完成，见下一条实录。</li>
+            </ul>
+            <div class="gallery cols-3">
+              <figure class="media">
+                <a class="shot" href="assets/img/full/hw-oled-wires-1634.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/hw-oled-wires-1634.jpg"
+                   data-title="16:34 现场 · OLED 还能显示，但外设不响应"
+                   data-caption="16:34 拍摄的 OLED：角度仍在刷新（ROLL -123.5°、PITCH -60.7°、TILT +105.7°），但顶栏刚好被整屏刷新截断；旋钮调阈值和蜂鸣器都不工作。"
+                   data-alt="手持 OLED 模块显示 ROLL -123.5 度、PITCH -60.7 度、TILT +105.7 度，顶栏因整屏刷新出现撕裂；下方一堆杜邦线插在面包板上。">
+                  <img src="assets/img/hw-oled-wires-1634.jpg" width="1080" height="810"
+                       alt="手持 OLED 模块显示 ROLL -123.5 度、PITCH -60.7 度、TILT +105.7 度，顶栏因整屏刷新出现撕裂；下方一堆杜邦线插在面包板上。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>16:34</b>　OLED 仍在刷新角度；顶栏撕裂是整屏刷新瞬间，编码器与蜂鸣器仍无响应。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/fail-serial-1645.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/fail-serial-1645.jpg"
+                   data-title="16:45 串口 · 主程序报未找到 MPU6050"
+                   data-caption="16:45 串口监视器：LOLIN S2 Mini 在 COM5 上反复输出“未找到 MPU6050，程序停止”；上方代码是主程序的固定周期循环。此时板子里运行的不是诊断程序。"
+                   data-alt="笔记本屏幕：上方是 Arduino 代码第 1180 至 1186 行，下方串口监视器连续输出“未找到 MPU6050，程序停止。请检查接线后按 RST 重启”。">
+                  <img src="assets/img/fail-serial-1645.jpg" width="1440" height="1080"
+                       alt="笔记本屏幕：上方是 Arduino 代码第 1180 至 1186 行，下方串口监视器连续输出“未找到 MPU6050，程序停止。请检查接线后按 RST 重启”。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>失败照片 ② · 16:45</b>　串口反复报“未找到 MPU6050”，说明当时运行的仍是主程序。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/fail-diag-1649.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/fail-diag-1649.jpg"
+                   data-title="16:49 诊断程序 · 编码器没有任何边沿"
+                   data-caption="16:49 诊断程序已运行：最上方“未找到 MPU6050”是主程序留在串口窗口里的旧日志；诊断程序反复打印 [IDLE] clicks=0 edgesA=0 edgesB=0 invalid=0 isr=0 A=1 B=1 SW=1，说明 GPIO16/17 没收到任何电平变化。"
+                   data-alt="笔记本串口监视器：上方残留一行未找到 MPU6050 的旧日志，下面是多行 [IDLE] clicks=0 delta=+0 edgesA=+0 edgesB=+0 invalid=0 isr=0 A=1 B=1 SW=1。">
+                  <img src="assets/img/fail-diag-1649.jpg" width="1440" height="1080"
+                       alt="笔记本串口监视器：上方残留一行未找到 MPU6050 的旧日志，下面是多行 [IDLE] clicks=0 delta=+0 edgesA=+0 edgesB=+0 invalid=0 isr=0 A=1 B=1 SW=1。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>失败照片 ③ · 16:49</b>　EC11 + 蜂鸣器诊断程序：<code>edgesA=0 / edgesB=0</code>，编码器信号完全没有到达 GPIO16/17。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <!-- 周日上午–下午实录 -->
+        <article class="tl-item tone-teal">
+          <div class="tl-rail" aria-hidden="true"><span class="tl-dot"></span></div>
+          <div class="tl-card">
+            <header class="tl-head">
+              <div>
+                <p class="tl-when">周日上午–下午 · 12.20 08:00–13:10</p>
+                <h3>成品合体：红身蓝盖外壳装好，WAFER SIM 第一次上屏</h3>
+              </div>
+              <span class="status-pill done">已实装 / 已上屏</span>
+            </header>
+            <p class="tl-lead">
+              原计划在周日上午完成的“固件迭代 + 3D 打印装配 + 实拍”真的发生了：周六夜到周日 10:31 先把交互逻辑改到顺手，周日上午把红身蓝盖的 3D 打印外壳装起来。11:35 时 OLED 还没进窗口，11:48 已亮起新版大号阈值角度页，13:07 成品照里首次拍到 <code>WAFER SIM</code> 实物页面——此前“仅软件预览”的页终于出现在硬件上。
+            </p>
+            <ul class="bullets">
+              <li><strong>12.19 20:51–12.20 10:31 · 固件第二轮迭代：</strong>报警改为“成功调零一次后才启用”——上电 / 未调零时 OLED 显示 <code>SET 0</code> 与 <code>SET ZERO</code>、蜂鸣器静音；顶部阈值升级为反白 <code>THR</code> 标签 + 2 倍字号大数字，两页共用。超量程自动调零后阈值恢复默认 <code>5.0°</code>，并<strong>临时锁定编码器旋转 1000 ms</strong>（小标签变 <code>LOCK</code>，期间脉冲直接丢弃、不累计）；解锁后无需反向，可继续同向调阈值或再次触发自动调零。</li>
+              <li><strong>11:35–13:07 · 3D 打印外壳装配：</strong>红身蓝盖方形外壳，蓝色顶盖带圆形凹位；红色前面板开 OLED 窗与 EC11 旋钮孔，用螺丝固定。11:35 屏幕窗还是空的，旋钮已装好；13:07 成品中 OLED 已嵌入并点亮。外观未见胶带，但内部 MPU6050 定位槽、蜂鸣器位、耗材与打印参数没有入镜，仍待补内部照。</li>
+              <li><strong>11:48 · 角度页新界面实拍：</strong>OLED 装进红色面板后显示大号 <code>THR 8.6°</code> 与反白 <code>FAIL</code>；由于拍摄时屏幕数字有重影，ROLL / PITCH / TILT 的具体读数无法可靠辨认，不写进结论。阈值 8.6° 高于默认 5.0°，间接说明编码器调阈值已经工作，但完整过程仍待录像。</li>
+              <li><strong>13:07 · WAFER SIM 实物实拍（成品照）：</strong>顶部 <code>THR 5.0°</code> + <code>SET 0</code>，左侧是晶圆靶圈与十字，右侧 <code>SET ZERO</code>、<code>R+0.2°</code>、<code>P-11.6°</code>——与“尚未调零、报警待命、不显示对勾 / 警告”的最新固件逻辑一致。WAFER SIM 页从“仅软件预览”变为<strong>已实物上屏</strong>；注意它此时不是 PASS，而是等待调零。</li>
+              <li><strong>还没拍到的：</strong>PASS 实拍、蜂鸣器实际鸣叫 / 静音、调零后 1 秒 <code>LOCK</code> 过程、绿灯、充电宝独立供电和整机演示视频。下一步按“SET 0 → 调零进入 PASS（看 LOCK）→ 倾斜超差 FAIL 报警 → 放平回 PASS 静音”录一段 20–30 秒视频，就能把主要演示闭环补齐。</li>
+            </ul>
+
+            <div class="gallery cols-3">
+              <figure class="media">
+                <a class="shot" href="assets/img/full/assembly-box-1135.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/assembly-box-1135.jpg"
+                   data-title="装配进行中 · 12.20 11:35"
+                   data-caption="红身蓝盖的 3D 打印外壳已放到桌上：红色前面板左侧是尚未装屏的 OLED 窗口，右侧 EC11 旋钮已固定，左侧连着黑色线缆；左下角水印 2026.12.20 11:35。"
+                   data-alt="红身蓝顶的 3D 打印外壳，红色前面板左侧的 OLED 窗口空着，右侧的 EC11 旋钮已固定，左边连着黑色线缆，左下角水印 2026.12.20 11:35。">
+                  <img src="assets/img/assembly-box-1135.jpg" width="1377" height="1032"
+                       alt="红身蓝顶的 3D 打印外壳，红色前面板左侧的 OLED 窗口空着，右侧的 EC11 旋钮已固定，左边连着黑色线缆，左下角水印 2026.12.20 11:35。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>装配中 · 11:35</b>　外壳和 EC11 旋钮已装好，OLED 窗口还是空的；接下来把屏幕装进去。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/assembly-angle-1148.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/assembly-angle-1148.jpg"
+                   data-title="装入 OLED 后 · 12.20 11:48 角度页"
+                   data-caption="OLED 已装入红色前面板并点亮，显示新版大号阈值顶栏：反白 THR 标签 + 8.6°，右侧反白 FAIL。拍摄时角度数字有重影，无法可靠读出 ROLL / PITCH / TILT 的具体数值；左下角水印 2026.12.20 11:48。"
+                   data-alt="红身外壳前面板上的 OLED 已点亮：顶部显示大号 THR 8.6 度与右侧反白 FAIL，下方是 ROLL、PITCH、TILT 标签，角度数字因拍摄重影而难以辨认；右侧是 EC11 旋钮。">
+                  <img src="assets/img/assembly-angle-1148.jpg" width="1400" height="1050"
+                       alt="红身外壳前面板上的 OLED 已点亮：顶部显示大号 THR 8.6 度与右侧反白 FAIL，下方是 ROLL、PITCH、TILT 标签，角度数字有拍摄重影；右侧是 EC11 旋钮。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>装入后 · 11:48</b>　角度页显示大号 <code>THR 8.6°</code> 与 <code>FAIL</code>；角度数字有重影，不引用具体读数。</figcaption>
+              </figure>
+
+              <figure class="media">
+                <a class="shot" href="assets/img/full/final-product-1307.jpg" target="_blank" rel="noopener"
+                   data-full="assets/img/full/final-product-1307.jpg"
+                   data-title="成品实拍 · 12.20 13:07 WAFER SIM 上屏"
+                   data-caption="成品全貌：红身、蓝顶的 3D 打印外壳，OLED 嵌在红色前面板窗口内，右侧是 EC11 旋转编码器旋钮。OLED 显示 WAFER SIM 页——顶部 THR 5.0° + SET 0，右侧 SET ZERO、R+0.2°、P-11.6°，说明尚未调零，报警处于待命。左下角水印 2026.12.20 13:07。"
+                   data-alt="红身蓝顶的 3D 打印成品外壳，红色前面板的窗口内 OLED 显示 WAFER SIM 页：THR 5.0 度、SET 0、SET ZERO、R+0.2 度、P-11.6 度；右侧是 EC11 旋钮，左下角水印 2026.12.20 13:07。">
+                  <img src="assets/img/final-product-1307.jpg" width="1500" height="1125"
+                       alt="红身蓝顶的 3D 打印成品外壳，红色前面板的窗口内 OLED 显示 WAFER SIM 页：THR 5.0 度、SET 0、SET ZERO、R+0.2 度、P-11.6 度；右侧是 EC11 旋钮。"
+                       loading="lazy" decoding="async">
+                  <span class="zoom-tag" aria-hidden="true">放大 ↗</span>
+                </a>
+                <figcaption><b>成品 · 13:07</b>　WAFER SIM 页实物上屏：<code>THR 5.0°</code> + <code>SET 0</code> + <code>SET ZERO</code>，R+0.2° / P-11.6°；尚未调零，报警待命。</figcaption>
+              </figure>
+            </div>
+
+            <div class="sunday-progress">
+              <div class="sunday-col sunday-done">
+                <p class="mini-kicker">12.20 已到手</p>
+                <h4>本轮补齐的证据</h4>
+                <ul class="check-list">
+                  <li>3D 打印外壳装配：红身蓝盖、OLED 入窗、EC11 旋钮外露、螺丝固定（外观实拍）。</li>
+                  <li>WAFER SIM 页实物上屏：THR 5.0° + SET 0 + SET ZERO + R/P 读数（13:07）。</li>
+                  <li>新版大号阈值角度页上电运行：THR 8.6° + FAIL（11:48）。</li>
+                  <li>最新固件编译通过：LOLIN S2 Mini 347,338 B（26%）/ 36,928 B（11%）；ESP32S2 Dev Module 361,258 B（27%）/ 37,316 B（11%）。</li>
+                </ul>
+              </div>
+              <div class="sunday-col sunday-todo">
+                <p class="mini-kicker">STILL PENDING / 仍需补证</p>
+                <h4>下一轮验收清单</h4>
+                <ul class="check-list">
+                  <li>内部机械基准：MPU6050 定位槽 / 固定方式、蜂鸣器位、耗材与打印参数、内部照。</li>
+                  <li>PASS 画面实拍；调零后 1 秒 <code>LOCK</code>（阈值保持 5.0°、解锁后从 5.0° 起调）的连续录像。</li>
+                  <li>蜂鸣器试听：调零启用后，超差 300 ms → FAIL → 200 ms 响 / 300 ms 停；放平立即静音。</li>
+                  <li>PASS 绿灯、充电宝独立供电及脱离电脑运行的整机照片 / 视频。</li>
+                  <li>20–30 秒整机演示视频与答辩 PPT；到位后替换本节的文字占位。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="evidence-wait" aria-label="证据状态">
+              <strong>证据状态</strong>
+              <span>已补：3D 打印外壳实拍</span>
+              <span>已补：WAFER SIM 实物照</span>
+              <span>已补：大号阈值 / FAIL 角度页</span>
+              <span>仍待补：PASS · 蜂鸣器 · LOCK 录像 · 绿灯 · 充电宝 · 演示视频</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 03 工艺原理 ==================== -->
+    <section class="wrap section tone-blue" id="principle" aria-labelledby="principle-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 / SEMICONDUCTOR PRINCIPLE</p>
+          <h2 id="principle-title">半导体载台为什么要“调平”？</h2>
+        </div>
+        <p class="section-lead">把互补滤波、OLED 对准模拟和 3D 打印底座，全部绑回半导体光刻 / 封装里的一条核心要求：载台与晶圆的姿态必须可控。</p>
+      </div>
+
+      <div class="principle-grid">
+        <div class="principle-main">
+          <div class="note-card">
+            <h3>1. 工艺现场：倾斜会带来什么</h3>
+            <ul class="bullets">
+              <li><strong>光刻（曝光）：</strong>晶圆必须落在投影物镜的焦深范围内。载台一倾斜，曝光场边缘就会离焦，线条变糊、线宽失真，套刻（overlay）偏差也会变大。</li>
+              <li><strong>封装 / 检测：</strong>贴片、键合、探针测试都要求载台与芯片共面、水平；倾斜会让贴装厚度不均、受力不均或探针接触不良。</li>
+              <li><strong>真实产线怎么闭环：</strong>调平传感器（激光、电容或光学测高）测出多点高度 → 控制器解算倾斜量 → 多轴微动执行器（压电 / 电机）把载台调回焦平面，再复测。对准则依赖标记与视觉系统。</li>
+            </ul>
+          </div>
+          <div class="note-card">
+            <h3>2. 我们模拟了哪一段</h3>
+            <p class="plain-p">真实的半导体设备精度在 nm–μm 级，我们不可能用几十元的模块复刻。本装置取的是其中的<strong>“感知 → 解算 → 判定 → 声光提示”</strong>控制链：</p>
+            <div class="loop-row" aria-label="本装置模拟的闭环">
+              <div class="loop-step tone-amber"><span>C · 机械基准</span><strong>3D 打印外壳</strong><small>红身蓝盖已实装，固定传感器 / OLED / 蜂鸣器</small></div>
+              <span class="loop-arrow" aria-hidden="true">→</span>
+              <div class="loop-step tone-blue"><span>A · 感知</span><strong>MPU6050 + 互补滤波</strong><small>加速度计 + 陀螺仪 → 倾角</small></div>
+              <span class="loop-arrow" aria-hidden="true">→</span>
+              <div class="loop-step tone-teal"><span>A/B · 判定</span><strong>调零使能 + 300 ms</strong><small>SET 0 待命 → 调零后 5.0° 阈值判 PASS / FAIL</small></div>
+              <span class="loop-arrow" aria-hidden="true">→</span>
+              <div class="loop-step tone-rose"><span>B/D · 输出</span><strong>OLED + 蜂鸣器</strong><small>对准可视化 / 间歇报警（计划加绿灯）</small></div>
+            </div>
+            <p class="plain-p small">边界说明：默认阈值 5.0°、1°≈1px 的芯片偏移、WAFER (SIM) 页面都是<strong>教学尺度的视觉映射</strong>，不代表真实光刻设备的调平或对准精度；装置也还没有驱动真实微动平台。最新固件还规定：上电未调零时只显示 <code>SET 0 / SET ZERO</code> 且不报警，成功调零一次后才启用 PASS / FAIL；超量程调零后阈值回默认 5.0° 并锁定旋转 1 秒（<code>LOCK</code>）。</p>
+          </div>
+        </div>
+
+        <aside class="mapping-card" aria-labelledby="mapping-title">
+          <p class="mini-kicker">PROCESS → PROTOTYPE</p>
+          <h3 id="mapping-title">原理 → 本装置映射</h3>
+          <dl class="mapping-list">
+            <div>
+              <dt>真实产线：晶圆载台 / 吸盘</dt>
+              <dd><strong>3D 打印外壳 + 载物台</strong><span>红身蓝盖外壳已实装；内部定位槽待补照</span></dd>
+            </div>
+            <div>
+              <dt>真实产线：调平传感器</dt>
+              <dd><strong>MPU6050（加速度计 + 陀螺仪）</strong><span>I²C：SDA GPIO8 / SCL GPIO9</span></dd>
+            </div>
+            <div>
+              <dt>真实产线：运动控制卡</dt>
+              <dd><strong>ESP32-S2 Mini</strong><span>零偏校准 + 互补滤波 + 阈值判定 + 调零门控</span></dd>
+            </div>
+            <div>
+              <dt>真实产线：微动执行器</dt>
+              <dd><strong>OLED 大号阈值顶栏 + 蜂鸣器（计划绿灯）</strong><span>WAFER SIM 已实拍；只做声光提示，不驱动平台</span></dd>
+            </div>
+            <div>
+              <dt>真实产线：视觉 / 标记对准</dt>
+              <dd><strong>WAFER SIM 视觉映射</strong><span>1°≈1px、限幅 ±8px；已上屏，但非真实对准</span></dd>
+            </div>
+            <div>
+              <dt>真实产线：nm–μm 级工艺指标</dt>
+              <dd><strong>默认阈值 5.0°（1.0–10.0° 可调）</strong><span>桌面教学尺度，非工艺精度</span></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="bind-grid">
+        <div class="bind-card tone-blue">
+          <div class="bind-head"><span class="letter" aria-hidden="true">A</span><h3>互补滤波 ↔ 调平基准</h3></div>
+          <p>加速度计像“水平基准”：静止时用重力方向给出绝对角度，不漂移，但怕敲击和振动；陀螺仪像“动态记忆”：短时间响应快，但积分会漂。固件用 <code>angle = α·(angle + 陀螺积分) + (1−α)·加速度角</code>，取 α=0.95，把两者长处拼起来。当加速度模长偏离 1g 超过 0.25g，就把加速度权重降到 0.001、只信陀螺，避免手碰、敲桌把调平判定带偏。</p>
+        </div>
+        <div class="bind-card tone-rose">
+          <div class="bind-head"><span class="letter" aria-hidden="true">B</span><h3>OLED 对准页 ↔ 套刻可视化</h3></div>
+          <p>WAFER SIM 页把工艺里“看不见的对准偏差”翻译成看得见的图形：固定靶心 = 理想对准位置，圆角方框 = 芯片 / 晶圆，roll 为正时右移、pitch 为正时上移，约 1°/px、限幅 ±8px；偏得越多，方框离靶心越远。单色 OLED 显示不了真正红光，所以用反白 FAIL + 感叹号 + WARNING 表达超差，由蜂鸣器补上听觉告警。12.20 又把阈值做成两页共用的大号顶栏，并加入 <code>SET 0 / SET ZERO</code> 待命——没调零之前不冒充 PASS，13:07 成品照已拍到这一状态。</p>
+        </div>
+        <div class="bind-card tone-amber">
+          <div class="bind-head"><span class="letter" aria-hidden="true">C</span><h3>3D 打印底座 ↔ 机械基准</h3></div>
+          <p>底座不只是“外壳”：它要把 MPU6050 的测量轴与载物台平面固定成已知关系，让 OLED 窗口正对观察者、蜂鸣器 / 绿灯可闻可见，并用定位槽替代胶带固定，避免松动和角度漂移。底座越平、越刚、传感器贴得越靠近台面，测得的角度才越像台面的真实倾角。<em>当前状态：红身蓝盖的 3D 打印外壳已打印并装好，OLED 与 EC11 已嵌入前面板（12.20 实拍）；内部 MPU6050 定位槽、蜂鸣器位与打印参数仍待补照。</em></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 技术栈与代码 ==================== -->
+    <section class="wrap section tone-blue" id="tech" aria-labelledby="tech-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 / TECH STACK &amp; CODE</p>
+          <h2 id="tech-title">技术栈：硬件、系统框图与核心代码</h2>
+        </div>
+        <p class="section-lead">全部代码与诊断程序都保存在本仓库 <code>final-project/source/</code>。下面摘录最能说明原理的六段核心逻辑（含 12.20 的调零门控与 1 秒锁定），完整实现可点文末链接。</p>
+      </div>
+
+      <!-- 硬件清单 + 引脚表 -->
+      <div class="hw-grid">
+        <div class="table-card">
+          <div class="card-head">
+            <h3>硬件清单 / BOM</h3>
+            <span class="status-pill muted">3.3 V 逻辑 · 共地</span>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="硬件清单，可横向滚动">
+            <table class="hw-table">
+              <caption class="visually-hidden">晶圆姿态监控与对准模拟装置硬件清单</caption>
+              <thead>
+                <tr>
+                  <th scope="col">部件</th>
+                  <th scope="col">规格 / 型号</th>
+                  <th scope="col">连接与作用</th>
+                  <th scope="col">状态 / 负责人</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ESP32-S2 Mini</strong></td>
+                  <td>LOLIN S2 Mini（ESP32S2 Dev Module 亦可）；Arduino IDE + esp32 core 3.3.2-cn</td>
+                  <td>主控；USB 供电与串口日志（115200）</td>
+                  <td><span class="status-pill done">已用</span> A / B / D</td>
+                </tr>
+                <tr>
+                  <td><strong>MPU6050 模块</strong></td>
+                  <td>三轴加速度计 + 三轴陀螺仪；AD0→GND 时地址 0x68（接高 0x69）；直接寄存器读写</td>
+                  <td>SDA→GPIO8，SCL→GPIO9，VCC→3V3，GND→GND</td>
+                  <td><span class="status-pill done">已用</span> A</td>
+                </tr>
+                <tr>
+                  <td><strong>SSD1306 OLED</strong></td>
+                  <td>0.96 英寸，128×64，4 针 I²C，默认 0x3C（备用 0x3D）；Adafruit GFX + SSD1306</td>
+                  <td>与 MPU6050 并联：SDA→GPIO8，SCL→GPIO9；两页显示</td>
+                  <td><span class="status-pill done">角度页 + WAFER SIM 已实拍</span> B</td>
+                </tr>
+                <tr>
+                  <td><strong>EC11 旋转编码器</strong></td>
+                  <td>带板载阻容的模块；A/B 两相四状态查表解码；按压 S 为可选项；0.1°/计数；到限位后再同向 10 个计数自动调零 → 阈值回 5.0° 并锁定 1 秒</td>
+                  <td>VCC/GND=3V3/GND；A→GPIO16，B→GPIO17，S→GPIO21（可选）</td>
+                  <td><span class="status-pill partial">已见调阈值 · 流程待录像</span> D</td>
+                </tr>
+                <tr>
+                  <td><strong>有源蜂鸣器模块</strong></td>
+                  <td>丝印“低电平触发”，带三极管驱动；GPIO10 输出 LOW 响、HIGH 静音</td>
+                  <td>I/O→GPIO10，VCC→3V3，GND→GND；调零启用后 FAIL 时间歇报警，SET 0 / PASS 静音</td>
+                  <td><span class="status-pill partial">已合并 · 待试听</span> D</td>
+                </tr>
+                <tr>
+                  <td><strong>PASS 绿灯</strong>（计划）</td>
+                  <td>绿色 LED + 限流电阻；GPIO 待选，需避开 8/9/10/16/17/21</td>
+                  <td>水平（PASS）亮绿灯，FAIL 熄灭；与蜂鸣器组成声光执行器</td>
+                  <td><span class="status-pill pending">待接入</span> D</td>
+                </tr>
+                <tr>
+                  <td><strong>3D 打印外壳</strong>（成品）</td>
+                  <td>红身前面板 + 蓝顶圆形凹位；已见 OLED 开窗、EC11 旋钮孔与螺丝固定；目标还包括 MPU6050 定位槽、蜂鸣器 / 绿灯位；不用胶带</td>
+                  <td>机械基准：固定传感器轴与台面关系，保护走线与显示；内部结构待补照</td>
+                  <td><span class="status-pill partial">外壳已实装</span> C</td>
+                </tr>
+                <tr>
+                  <td><strong>充电宝 + USB 线</strong></td>
+                  <td>5 V 输出 → 板载稳压 3.3 V</td>
+                  <td>目标：整机脱离电脑独立运行</td>
+                  <td><span class="status-pill pending">待集成测试</span> D</td>
+                </tr>
+                <tr>
+                  <td><strong>杜邦线 / 面包板</strong></td>
+                  <td>3.3 V 与共地跳线；建议不同颜色区分电源 / I²C / 编码器</td>
+                  <td>连接各模块；外壳已装上，内部走线固定与整理情况待补内部照</td>
+                  <td><span class="status-pill partial">外壳已装 · 内部待补</span> D</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="pin-card" aria-labelledby="pin-title">
+          <p class="mini-kicker">WIRING CHEAT SHEET</p>
+          <h3 id="pin-title">ESP32-S2 Mini 引脚分配</h3>
+          <div class="pin-map">
+            <div class="pin-row"><code class="pin pin-power">3V3</code><span>MPU VCC · OLED VCC · 蜂鸣器 VCC · EC11 VCC</span></div>
+            <div class="pin-row"><code class="pin pin-gnd">GND</code><span>所有模块共地（OLED / MPU / 蜂鸣器 / EC11）</span></div>
+            <div class="pin-row"><code class="pin pin-i2c">GPIO8</code><span>SDA：MPU6050 与 OLED <strong>并联</strong>在同一总线</span></div>
+            <div class="pin-row"><code class="pin pin-i2c">GPIO9</code><span>SCL：MPU6050 与 OLED 共用；400 kHz</span></div>
+            <div class="pin-row"><code class="pin pin-out">GPIO10</code><span>蜂鸣器 I/O：LOW 响，HIGH 静音</span></div>
+            <div class="pin-row"><code class="pin pin-enc">GPIO16</code><span>EC11 A 相（内部上拉 + CHANGE 中断）</span></div>
+            <div class="pin-row"><code class="pin pin-enc">GPIO17</code><span>EC11 B 相（内部上拉 + CHANGE 中断）</span></div>
+            <div class="pin-row"><code class="pin pin-opt">GPIO21</code><span>EC11 按压 S（可选：短按归零 / 长按恢复默认）</span></div>
+            <div class="pin-row"><code class="pin pin-avoid">GPIO18</code><span>避开：S2 Mini 板载 RGB 灯占用</span></div>
+          </div>
+          <p class="pin-note">接线前先看模块丝印，不要按杜邦线颜色猜。所有模块 3.3 V 供电；OLED 与 MPU6050 是各自 SDA/SCL 分别接到 GPIO8/9，不是两块模块的 SDA 对接。</p>
+        </aside>
+      </div>
+
+      <!-- 系统框图 -->
+      <div class="arch-card" aria-labelledby="arch-title">
+        <div class="arch-head">
+          <div>
+            <p class="mini-kicker">SYSTEM BLOCK DIAGRAM</p>
+            <h3 id="arch-title">系统框图：一条数据链，一个判定源</h3>
+          </div>
+          <span class="status-pill done">单板 · 共用 I²C</span>
+        </div>
+        <div class="arch-flow">
+          <div class="arch-node tone-amber">
+            <span class="arch-tag">C · 机械基准（外壳已实装）</span>
+            <h4>晶圆 / 芯片载物台<br>+ 3D 打印外壳（红身蓝盖）</h4>
+            <ul>
+              <li>外壳已装好：OLED 开窗 + EC11 旋钮孔 + 螺丝固定（12.20 实拍）</li>
+              <li>目标：MPU6050 定位槽 / 蜂鸣器与绿灯位置，待补内部照</li>
+              <li>外观未见胶带，靠结构固定</li>
+            </ul>
+          </div>
+          <div class="arch-arrow" aria-hidden="true"><span>刚性固定</span>→</div>
+          <div class="arch-node tone-blue">
+            <span class="arch-tag">A · 感知 + 解算 + 门控</span>
+            <h4>MPU6050 → ESP32-S2 Mini</h4>
+            <ul>
+              <li>I²C：SDA GPIO8 / SCL GPIO9（400 kHz）</li>
+              <li>上电静止校准 2 s + 互补滤波 α=0.95</li>
+              <li><code>gTiltInfo</code>：roll / pitch / tilt / thr / status；<code>alarmArmed</code> 调零一次才启用报警</li>
+            </ul>
+          </div>
+          <div class="arch-arrow" aria-hidden="true"><span>同一判定</span>→</div>
+          <div class="arch-node tone-rose">
+            <span class="arch-tag">B + D · 输出 + 执行</span>
+            <h4>OLED / 蜂鸣器 / 串口 / 绿灯</h4>
+            <ul>
+              <li>SSD1306：大号 THR / LOCK 顶栏；角度页 + WAFER SIM（12.20 已实拍）</li>
+              <li>蜂鸣器：启用后 FAIL 时 200 ms 响 / 300 ms 停；试听待补</li>
+              <li>串口 CSV（约 40 Hz）；计划加 PASS 绿灯</li>
+            </ul>
+          </div>
+        </div>
+        <div class="arch-bottom">
+          <div class="arch-node arch-sub tone-teal">
+            <span class="arch-tag">D · 人机交互</span>
+            <strong>EC11 旋转编码器</strong>
+            <small>A→GPIO16 / B→GPIO17；0.1°/计数；阈值 1.0–10.0°；到限位后继续同向 10 个计数自动调零 → 阈值回 5.0°、锁定 1 秒（LOCK）、脉冲丢弃不累计</small>
+          </div>
+          <div class="arch-node arch-sub tone-violet">
+            <span class="arch-tag">E · 数据与文档</span>
+            <strong>单一数据源 + 研发黑匣子</strong>
+            <small>OLED / 蜂鸣器 / 串口都只读 <code>gTiltInfo</code>；本 HTMLLog 记录时间轴、证据与答辩要点</small>
+          </div>
+          <div class="arch-node arch-sub tone-slate">
+            <span class="arch-tag">D · 供电</span>
+            <strong>USB 5 V → 板载 3.3 V</strong>
+            <small>成品照可见线缆接入；调试时由电脑 USB 供电，脱离电脑用充电宝独立运行仍待实测</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心代码 -->
+      <div class="code-head">
+        <h3>核心嵌入式代码片段</h3>
+        <p>摘自最终合并固件 <code>source/MPU6050_Tilt_OLED.ino</code>（C++ / Arduino）。点击“复制”可把当前片段拷到剪贴板。</p>
+      </div>
+      <div class="code-grid">
+        <div class="code-card">
+          <div class="code-bar">
+            <span class="code-tag">A · 互补滤波</span>
+            <span class="code-file">loop() · 第 1226–1243 行</span>
+            <button class="copy-btn" type="button" data-copy>复制</button>
+          </div>
+          <pre><code>float aNorm = sqrtf(ax * ax + ay * ay + az * az);
+float wAcc  = 1.0f - COMP_ALPHA;                 // 正常时 0.05
+if (fabsf(aNorm - ACC_NORM_G) &gt; ACC_TRUST_BAND_G) {
+  wAcc = ACC_WEIGHT_MIN;                         // 受扰动：0.001
+}
+float alphaEff = 1.0f - wAcc;
+// 陀螺积分（预测）+ 加速度角修正
+rollFused  = alphaEff * (rollFused  + gx * dt) + wAcc * rollAcc;
+pitchFused = alphaEff * (pitchFused + gy * dt) + wAcc * pitchAcc;</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span class="code-tag">A · 合成倾角 + 调零门控</span>
+            <span class="code-file">updateTiltInfo() · 第 622–655 行 · 节选</span>
+            <button class="copy-btn" type="button" data-copy>复制</button>
+          </div>
+          <pre><code>float cosTilt = cosf(rollDeg * DEG_TO_RAD_F) * cosf(pitchDeg * DEG_TO_RAD_F);
+cosTilt = constrain(cosTilt, -1.0f, 1.0f);
+gTiltInfo.tilt = acosf(cosTilt) * RAD_TO_DEG_F;
+
+if (!alarmArmed) {                       // 尚未调零：只显示 SET 0
+  gTiltInfo.status = TILT_STATUS_PASS;   // 强制 PASS，不累计超差计时
+  overTimerActive = false;
+  return;                                // 蜂鸣器也不会响
+}
+// 已启用报警：超差持续 300 ms → FAIL；回落到 thr − 0.3° 以下 → PASS</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span class="code-tag">B · 大号阈值 / LOCK 顶栏</span>
+            <span class="code-file">drawThresholdHeader() · 第 855–897 行 · 节选</span>
+            <button class="copy-btn" type="button" data-copy>复制</button>
+          </div>
+          <pre><code>display.fillRoundRect(startX, 3, labelW, 9, 2, SSD1306_WHITE);
+display.setTextColor(SSD1306_BLACK);
+display.setTextSize(1);
+if (encoderInputLocked) {
+  display.print("LOCK");                 // 自动调零后 1 秒临时锁定
+} else {
+  display.print("THR");                  // 平时：反白小标签
+}
+display.setTextColor(SSD1306_WHITE);
+display.setTextSize(2);                  // 2 倍字号：阈值数字更醒目
+display.print(valueText);                // "5.0" / "8.6" / "10.0"
+display.drawCircle(numX + numW + 3, 4, 2, SSD1306_WHITE);  // 角度圆环
+drawStatusBadge(94, 2);                  // SET 0 / PASS / FAIL</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span class="code-tag">B · WAFER SIM 映射与待命</span>
+            <span class="code-file">renderWaferScreen() · 节选</span>
+            <button class="copy-btn" type="button" data-copy>复制</button>
+          </div>
+          <pre><code>if (!alarmArmed) {
+  display.print("SET ZERO");             // 未调零：只提示先调零，不显示对勾
+} else if (isFail) { /* 实心圆感叹号 + WARNING */ }
+else               { /* 空心圆对勾 + ALIGNED */ }
+
+int16_t dx = (int16_t)roundf(roll);              // roll 正 → 右移
+int16_t dy = (int16_t)roundf(-pitch);            // pitch 正 → 上移
+dx = constrain(dx, -MAX_OFFSET, MAX_OFFSET);     // 限幅 ±8 px
+dy = constrain(dy, -MAX_OFFSET, MAX_OFFSET);
+display.drawLine(CX, CY, CX + dx, CY + dy, SSD1306_WHITE);
+display.drawRoundRect(CX + dx - 8, CY + dy - 8,
+                      17, 17, 2, SSD1306_WHITE);  // 芯片框 17×17</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span class="code-tag">D · 蜂鸣器门控与非阻塞节拍</span>
+            <span class="code-file">updateBuzzer() · 第 702–740 行 · 节选</span>
+            <button class="copy-btn" type="button" data-copy>复制</button>
+          </div>
+          <pre><code>const bool sensorFresh = (uint32_t)(nowMs - lastGoodSampleMs) &lt;= SENSOR_LOST_MS;
+const bool alarmActive = alarmArmed &amp;&amp; (gTiltInfo.status == TILT_STATUS_FAIL) &amp;&amp; sensorFresh;
+
+if (!alarmActive) {                     // 未调零 / PASS / 传感器失联
+  buzzerWriteOutput(false);             // 立即静音
+  buzzerAlarmActive = false;
+  return;
+}
+if (!buzzerAlarmActive) {               // 刚进入 FAIL：立即响
+  buzzerAlarmActive = true; buzzerIsOn = true;
+  buzzerPhaseStartMs = nowMs;
+  buzzerWriteOutput(true);
+  return;
+}
+uint32_t phaseElapsed = (uint32_t)(nowMs - buzzerPhaseStartMs);
+if (buzzerIsOn &amp;&amp; phaseElapsed &gt;= BUZZER_BEEP_ON_MS)  { /* 停，记录时刻 */ }
+if (!buzzerIsOn &amp;&amp; phaseElapsed &gt;= BUZZER_BEEP_OFF_MS) { /* 再响 */ }</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span class="code-tag">D · 自动调零 + 1 秒旋转锁定</span>
+            <span class="code-file">handleEncoderThreshold() · 节选</span>
+            <button class="copy-btn" type="button" data-copy>复制</button>
+          </div>
+          <pre><code>if (encoderInputLocked) {
+  encLastCount = clicks;              // 丢弃锁定期全部脉冲，不排队不累计
+  if ((uint32_t)(nowMs - encoderLockStartMs) &lt; AUTO_ZERO_LOCK_MS) return;
+  encoderInputLocked = false;         // 满 1000 ms 自动解锁，本帧先不处理
+  return;
+}
+// 已在限位后继续同向累计 10 个有效计数：
+if (overRangeClicks &gt;= AUTO_ZERO_EXTRA_CLICKS) {
+  zeroRoll = rollNow; zeroPitch = pitchNow;   // 当前姿态记为水平基准
+  overRangeClicks = 0;
+  gTiltInfo.thr = TILT_THR_DEFAULT;           // 阈值恢复默认 5.0°
+  alarmArmed = true;                          // 首次成功调零 → 启用报警
+  encoderInputLocked = true;                  // 锁定旋转 1 秒
+  encoderLockStartMs = nowMs;
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- 编译与验证矩阵 -->
+      <div class="verify-head">
+        <h3>编译与验证矩阵：哪些能打勾，哪些还不能</h3>
+        <p>状态截至 2026.12.20 13:10。证据来自实拍照片（12.19–12.20）、Arduino CLI 编译记录与源码；软件排版预览、网页模拟与实物实测严格分开。</p>
+      </div>
+      <div class="table-card verify-card">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="编译与验证矩阵，可横向滚动">
+          <table class="verify-table">
+            <caption class="visually-hidden">编译结果与验证状态矩阵</caption>
+            <thead>
+              <tr>
+                <th scope="col">验证项</th>
+                <th scope="col">程序大小 / 证据</th>
+                <th scope="col">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Arduino CLI 编译 · LOLIN S2 Mini</strong><small>12.20 最新版：大号 THR / LOCK 顶栏 + 调零后启用报警 + 自动调零回 5.0° + 1 秒输入锁定</small></td>
+                <td>Flash <strong>347,338 B（26%）</strong> · RAM <strong>36,928 B（11%）</strong> · 通过</td>
+                <td><span class="status-pill done">已编译</span></td>
+              </tr>
+              <tr>
+                <td><strong>ESP32S2 Dev Module（CDCOnBoot=cdc）</strong><small>同一份 12.20 最新版固件，换开发板目标</small></td>
+                <td>Flash <strong>361,258 B（27%）</strong> · RAM <strong>37,316 B（11%）</strong> · 通过</td>
+                <td><span class="status-pill done">已编译</span></td>
+              </tr>
+              <tr>
+                <td><strong>历史编译对照（12.19 首版 / 诊断）</strong><small>首版 346,506 B（26%）/ 36,920 B（11%）；I2C 诊断 310,510 B</small></td>
+                <td>保留在 Git 历史中，用于说明固件从 v0.3 到 v0.4 的增量；不当作最新版编译结果</td>
+                <td><span class="status-pill muted">历史记录</span></td>
+              </tr>
+              <tr>
+                <td><strong>OLED 角度仪表页实机（12.19 版）</strong><small>14:49 / 14:53 实拍；旧版小字 THR、ROLL / PITCH / TILT、FAIL 随姿态刷新</small></td>
+                <td>实物照片 <code>IMG_20261219_144947</code>、<code>IMG_20261219_145341</code>（见时间轴）</td>
+                <td><span class="status-pill done">已实测</span></td>
+              </tr>
+              <tr>
+                <td><strong>新版大号阈值角度页（12.20 版）</strong><small>12.20 11:48 实拍：反白 THR 标签 + 大号 8.6°，右侧反白 FAIL</small></td>
+                <td>已嵌进红色前面板的 OLED 实拍；角度数字因拍摄重影，具体 ROLL / PITCH / TILT 未引用</td>
+                <td><span class="status-pill done">已上屏</span></td>
+              </tr>
+              <tr>
+                <td><strong>WAFER SIM 页实物</strong><small>12.20 13:07 成品照：顶部 THR 5.0° + SET 0，右侧 SET ZERO、R+0.2°、P-11.6°</small></td>
+                <td>从“仅软件预览”升级为实物上屏；SET 0 / SET ZERO 表示尚未调零、报警待命，不是 PASS</td>
+                <td><span class="status-pill done">已实测</span></td>
+              </tr>
+              <tr>
+                <td><strong>3D 打印外壳装配合体</strong><small>红身蓝盖外壳；OLED 开窗、EC11 旋钮孔、螺丝固定（11:35 / 13:07）</small></td>
+                <td>外观实拍：屏幕与旋钮已嵌入、外观未见胶带；内部 MPU6050 定位槽、蜂鸣器位、耗材与打印参数待补照</td>
+                <td><span class="status-pill partial">已实装 · 内部待补</span></td>
+              </tr>
+              <tr>
+                <td><strong>PASS 状态实拍</strong><small>调零启用后、水平姿态下角度页或 WAFER SIM 的 PASS 画面</small></td>
+                <td>目前只有软件排版预览的 PASS / ALIGNED，尚无实物 PASS 照片</td>
+                <td><span class="status-pill pending">待补拍</span></td>
+              </tr>
+              <tr>
+                <td><strong>蜂鸣器超差报警实测</strong><small>调零启用后，FAIL 时 200 ms 响 / 300 ms 停，PASS 立即静音</small></td>
+                <td>模块丝印已确认“低电平触发”，状态机已更新并编译；尚无上电试听或录像证据</td>
+                <td><span class="status-pill partial">待试听</span></td>
+              </tr>
+              <tr>
+                <td><strong>调零流程 / 1 秒 LOCK / 自动调零</strong><small>0.1°/计数；到限位后同向 10 个计数自动调零 → 阈值回 5.0° + 锁定 1000 ms</small></td>
+                <td>11:48 的 THR 8.6° 间接说明调阈值已工作；SET ZERO → PASS、LOCK 标签、解锁后从 5.0° 起调仍无连续录像</td>
+                <td><span class="status-pill pending">待复测 / 录像</span></td>
+              </tr>
+              <tr>
+                <td><strong>PASS 绿灯 / 充电宝独立供电 / 演示视频</strong><small>声光执行器、脱离电脑运行与整机演示</small></td>
+                <td>截至目前没有绿灯、充电宝供电或演示视频的证据；保留为待补</td>
+                <td><span class="status-pill pending">待完成</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="source-card">
+        <div class="source-head">
+          <div>
+            <p class="mini-kicker">SOURCE &amp; TRACE</p>
+            <h3>源码与设计文档（都在本仓库）</h3>
+          </div>
+          <a class="source-repo" href="https://gitee.com/zheng-xin1900/my-projet/tree/master/final-project/source" target="_blank" rel="noopener">在 Gitee 查看目录 ↗</a>
+        </div>
+        <div class="source-links">
+          <a href="source/MPU6050_Tilt_OLED.ino"><strong>MPU6050_Tilt_OLED.ino</strong><span>最新合并固件 v0.4（A+B+D，1288 行；含调零门控、大号阈值与 1 秒 LOCK）</span></a>
+          <a href="source/MPU6050_Attitude_v2_A.ino"><strong>MPU6050_Attitude_v2_A.ino</strong><span>A 的 0.1° 编码器 / 超量程归零基线</span></a>
+          <a href="source/I2C_BusCheck_S2Mini.ino"><strong>I2C_BusCheck_S2Mini.ino</strong><span>I²C 总线诊断：GPIO8/9 与 33/35 对照</span></a>
+          <a href="source/EC11_Buzzer_Check.ino"><strong>EC11_Buzzer_Check.ino</strong><span>编码器 + 蜂鸣器联合诊断</span></a>
+          <a href="source/TECHNICAL_README.md"><strong>TECHNICAL_README.md</strong><span>12.20 使用说明：SET 0 / 大号阈值 / 1 秒 LOCK / 验证边界 / 常见问题</span></a>
+          <a href="source/B_Display_Interaction.md"><strong>B_Display_Interaction.md</strong><span>B 岗显示与交互交付说明（12.20 最新版）</span></a>
+          <a href="source/D_Buzzer_Alarm.md"><strong>D_Buzzer_Alarm.md</strong><span>D 岗蜂鸣器报警说明（含 alarmArmed 调零门控）</span></a>
+          <a href="source/morning-branch/B_MORNING_README.md"><strong>morning-branch/</strong><span>被放弃的线框立方体分支与说明</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 网页联动模拟 ==================== -->
+    <section class="wrap section tone-teal" id="simulator" aria-labelledby="sim-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">05 / INTERACTIVE DEMO</p>
+          <h2 id="sim-title">网页联动模拟：先调零，报警才上岗</h2>
+        </div>
+        <p class="section-lead">按 12.20 最新固件规则写的<strong>软件模拟</strong>（非实物）：先经历 <code>SET 0 / SET ZERO</code> 待命，点“调零并启用报警”后看大号阈值、1 秒 <code>LOCK</code>、300 ms 判定与蜂鸣器一起工作。真实硬件进度见上面的验证矩阵。</p>
+      </div>
+
+      <div class="sim-card" id="sim-app">
+        <div class="sim-head">
+          <div>
+            <span class="sim-badge">SOFTWARE SIM · 非实物 · 12.20 规则</span>
+            <h3>SET 0 待命 → 调零启用 → PASS / FAIL</h3>
+          </div>
+          <div class="sim-actions" role="group" aria-label="模拟快捷操作">
+            <button class="btn-mini btn-mini-primary" id="sim-zero" type="button">调零并启用报警</button>
+            <button class="btn-mini" id="sim-level" type="button">回到零点</button>
+            <button class="btn-mini btn-mini-warn" id="sim-fail" type="button">超差示例</button>
+            <button class="btn-mini" id="sim-reset" type="button">重置</button>
+          </div>
+        </div>
+
+        <div class="sim-body">
+          <div class="sim-controls">
+            <div class="sim-control">
+              <label for="sim-roll"><span>ROLL 横滚角</span><output id="sim-roll-val" for="sim-roll">+12.3°</output></label>
+              <input id="sim-roll" type="range" min="-30" max="30" step="0.1" value="12.3" aria-describedby="sim-rules">
+              <div class="range-ends" aria-hidden="true"><span>-30°</span><span>0°</span><span>+30°</span></div>
+            </div>
+            <div class="sim-control">
+              <label for="sim-pitch"><span>PITCH 俯仰角</span><output id="sim-pitch-val" for="sim-pitch">-8.4°</output></label>
+              <input id="sim-pitch" type="range" min="-30" max="30" step="0.1" value="-8.4">
+              <div class="range-ends" aria-hidden="true"><span>-30°</span><span>0°</span><span>+30°</span></div>
+            </div>
+            <div class="sim-control" id="sim-thr-control">
+              <label for="sim-thr"><span>THR 报警阈值</span><output id="sim-thr-val" for="sim-thr">5.0°</output></label>
+              <input id="sim-thr" type="range" min="1" max="10" step="0.1" value="5.0">
+              <div class="range-ends" aria-hidden="true"><span>1.0°</span><span>5.5°</span><span>10.0°</span></div>
+            </div>
+
+            <div class="sim-readout" aria-live="off">
+              <div class="sim-stat"><span>合成倾角 TILT</span><strong id="sim-tilt-val">+14.9°</strong></div>
+              <div class="sim-stat"><span>判定状态</span><strong id="sim-status-text" class="is-standby">SET 0 · 未启用</strong></div>
+              <div class="sim-stat"><span>蜂鸣器 GPIO10</span><strong id="sim-buzzer-text" class="is-silent">静音 · 待命</strong></div>
+            </div>
+            <p class="sim-note is-standby" id="sim-note">当前为 SET 0 待命：报警尚未启用，无论怎么倾斜都不会 FAIL，蜂鸣器保持静音。</p>
+
+            <p class="sim-hint" id="sim-rules">
+              <strong>与 12.20 固件一致的规则：</strong>上电未调零 → <code>SET 0 / SET ZERO</code>，蜂鸣器静音、不累计超差。点“调零并启用报警” → 当前姿态取为零点（滑块归 0）、阈值恢复 5.0°，顶部小标签先变 <code>LOCK</code> 1 秒：阈值滑块被禁用，期间脉冲丢弃、不累计。<code>LOCK</code> 解锁后：TILT 超过 THR 持续 300 ms → FAIL；回落到低于 THR − 0.3° → PASS。启用后 FAIL 时蜂鸣器 200 ms 响、300 ms 停，PASS 立即静音。WAFER 芯片框：roll 右移、pitch 上移，1°≈1px，限幅 ±8px。
+            </p>
+          </div>
+
+          <div class="sim-screens">
+            <div class="oled-wrap">
+              <p class="oled-label">第 1 页 · 角度仪表 <span>真实固件每 4 s 与 WAFER SIM 轮换</span></p>
+              <div class="oled-screen is-standby" id="sim-oled-tilt">
+                <div class="oled-top">
+                  <span class="oled-thr"><em id="sim-thr-tag">THR</em><b id="sim-thr-big">5.0°</b></span>
+                  <span class="oled-badge standby" id="sim-oled-badge">SET 0</span>
+                </div>
+                <div class="oled-hr"></div>
+                <div class="oled-big"><span>ROLL</span><b id="sim-oled-roll">+12.3°</b></div>
+                <div class="oled-big"><span>PITCH</span><b id="sim-oled-pitch">-8.4°</b></div>
+                <div class="oled-big"><span>TILT</span><b id="sim-oled-tilt-v">+14.9°</b></div>
+              </div>
+            </div>
+
+            <div class="oled-wrap">
+              <p class="oled-label">第 2 页 · WAFER SIM <span>视觉映射，非真实对准</span></p>
+              <div class="oled-screen is-standby" id="sim-oled-wafer">
+                <div class="oled-top">
+                  <span class="oled-thr"><em id="sim-wafer-tag">THR</em><b id="sim-wafer-big">5.0°</b></span>
+                  <span class="oled-badge standby" id="sim-wafer-badge">SET 0</span>
+                </div>
+                <div class="oled-hr"></div>
+                <p class="wafer-sim-title">WAFER SIM</p>
+                <div class="wafer-body">
+                  <svg viewBox="0 0 120 62" role="img" aria-label="晶圆对准模拟：固定靶圈与十字，芯片方框随倾角偏移">
+                    <circle cx="38" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                    <line x1="20" y1="32" x2="56" y2="32" stroke="currentColor" stroke-width="1.4"/>
+                    <line x1="38" y1="14" x2="38" y2="50" stroke="currentColor" stroke-width="1.4"/>
+                    <line id="sim-wafer-line" x1="38" y1="32" x2="38" y2="32" stroke="#ffd166" stroke-width="1.5"/>
+                    <rect id="sim-wafer-chip" x="29" y="23" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+                  </svg>
+                  <div class="wafer-info">
+                    <p class="wafer-word is-standby" id="sim-wafer-word">SET ZERO</p>
+                    <p class="wafer-rp"><span>R <b id="sim-wafer-r">+12.3°</b></span><span>P <b id="sim-wafer-p">-8.4°</b></span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="sim-foot">模拟边界：滑块直接改变姿态，300 ms 判定延时与 1000 ms <code>LOCK</code> 用真实计时模拟；调零时用“滑块归 0”表示当前姿态成为新零点。不含传感器噪声 / 温漂，也不驱动真实 GPIO。实物方面：<strong>SET 0 / SET ZERO 待命、大号阈值与 WAFER SIM 页有 12.20 实拍</strong>；PASS、蜂鸣器、LOCK 过程与演示视频仍待实测，见验证矩阵。</p>
+      </div>
+    </section>
+
+    <!-- ==================== 06 复盘与答辩 ==================== -->
+    <section class="wrap section tone-rose" id="reflection" aria-labelledby="reflection-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">06 / REFLECTIONS &amp; DEFENSE</p>
+          <h2 id="reflection-title">复盘：硬核 Bug、妥协与答辩速记</h2>
+        </div>
+        <p class="section-lead">研发黑匣子的价值，不是把失败藏起来，而是把“怎么定位、怎么取舍、现在还敢说哪些结论”讲清楚。这一节也是答辩时的直接提词器。</p>
+      </div>
+
+      <div class="bug-grid">
+        <article class="bug-card tone-blue">
+          <div class="bug-top"><span class="bug-no">BUG 01</span><span class="status-pill done">已解决</span></div>
+          <h3>屏幕不亮，串口一直报“未找到 MPU6050”</h3>
+          <dl class="bug-dl">
+            <dt>现场</dt>
+            <dd>14:10 第一次上传后，串口反复打印“未找到 MPU6050”，OLED 黑屏。排查时一度以为是 I²C 引脚该用旧例程的 GPIO33/35。</dd>
+            <dt>根因</dt>
+            <dd>实际接线是 <code>SDA=GPIO8、SCL=GPIO9</code>；真正的问题是 I²C 总线没有可靠连通（供电 / 共地 / 接线接触），不是显示代码或引脚定义。</dd>
+            <dt>怎么解决</dt>
+            <dd>14:34 按实际接线改回 GPIO8/9 并重编译；14:35 找到传感器，14:49 OLED 点亮。再配合 <code>I2C_BusCheck_S2Mini</code> 扫描总线、核对共地与 3.3 V。</dd>
+          </dl>
+        </article>
+
+        <article class="bug-card tone-teal">
+          <div class="bug-top"><span class="bug-no">BUG 02</span><span class="status-pill done">已解决 + 已取舍</span></div>
+          <h3>屏幕、传感器、蜂鸣器、编码器“抢资源”</h3>
+          <dl class="bug-dl">
+            <dt>现场</dt>
+            <dd>OLED 与 MPU6050 共用 GPIO8/9 后，初版扫描会把总线上的 0x3C（OLED）当成 MPU6050；<code>display.begin()</code> 若再调用 <code>Wire.begin()</code> 会覆盖自定义引脚；整屏刷新约 20–30 ms，采样与 CSV 频率被拖慢。</dd>
+            <dt>处理</dt>
+            <dd>扫描分流：MPU 只认 <code>0x68/0x69</code>，OLED 只认 <code>0x3C/0x3D</code>；<code>display.begin(..., false)</code> 关闭库内 I²C 重初始化；所有外设只读同一个 <code>gTiltInfo</code>；蜂鸣器用非阻塞状态机，判定计时用 <code>millis()</code>。</dd>
+            <dt>妥协</dt>
+            <dd>接受 OLED 刷新带来的采样率下降（CSV 平均约 40 Hz），用实测 <code>dt</code> 参与陀螺积分，300 ms 判定与 10 Hz 显示保留。</dd>
+          </dl>
+        </article>
+
+        <article class="bug-card tone-rose">
+          <div class="bug-top"><span class="bug-no">BUG 03</span><span class="status-pill done">根因已纠正 · 已继续迭代</span></div>
+          <h3>旋钮转不动阈值、蜂鸣器不响，后来连 MPU 也找不到</h3>
+          <dl class="bug-dl">
+            <dt>现场</dt>
+            <dd>16:34 OLED 仍在刷新角度，但 EC11 调阈值无效、蜂鸣器静音；16:45 主程序串口又报“未找到 MPU6050”；16:49 联合诊断程序显示 <code>clicks=0、edgesA=0、edgesB=0</code>，GPIO16/17 没收到任何边沿。</dd>
+            <dt>定位</dt>
+            <dd>用 <code>EC11_Buzzer_Check</code> 把编码器和蜂鸣器从 MPU6050 / OLED 中隔离出来；19:22 确认是接线接错了（对话未记录具体是哪一根线），不是算法或驱动逻辑。</dd>
+            <dt>怎么解决</dt>
+            <dd>停止盲改代码，按引脚表逐根核对 3V3、GND、EC11 A/B、I2C 8/9。纠正后 12.19 20:51 反馈“基本上都没问题了”，随后继续完成报警使能、大号阈值与自动调零锁定；12.20 实拍中 OLED、EC11 与红身蓝盖外壳已装配并上电运行。</dd>
+          </dl>
+        </article>
+      </div>
+
+      <div class="tradeoff-grid">
+        <div class="tradeoff-card tone-amber">
+          <span class="tradeoff-tag">妥协 01 · 颜色</span>
+          <h3>单色 OLED 显示不了“红灯”</h3>
+          <p>SSD1306 只有单色像素。我们把“红色警告”换成<strong>反白 FAIL + 实心感叹号 + WARNING</strong> 的高对比组合，再用蜂鸣器补听觉告警；PASS 用空心框 + 对勾 + ALIGNED。外置绿色 LED 与 3D 打印底座上的灯位还在待接入状态。</p>
+        </div>
+        <div class="tradeoff-card tone-blue">
+          <span class="tradeoff-tag">妥协 02 · 带宽</span>
+          <h3>刷新 OLED，就要让出采样率</h3>
+          <p>整屏发送约 1 KB 数据会占用 I²C 约 20–30 ms。固件把 OLED 限制在 10 Hz，其余时间照常采样，CSV 平均约 40 Hz；滤波、300 ms 判定和编码器按键用真实时间基准，不靠循环次数。</p>
+        </div>
+        <div class="tradeoff-card tone-teal">
+          <span class="tradeoff-tag">边界 03 · 执行器</span>
+          <h3>只做声光提示，不驱动真实载台</h3>
+          <p>真实光刻机的调平是压电 / 电机多轴闭环，我们只模拟“感知 → 判定 → 提示”。WAFER (SIM) 的 1°≈1px 芯片偏移、5.0° 阈值都是教学尺度的视觉映射，答辩时要主动说清，不能包装成光刻级精度。</p>
+        </div>
+        <div class="tradeoff-card tone-violet">
+          <span class="tradeoff-tag">取舍 04 · 方案</span>
+          <h3>放弃线框立方体，换成角度 + 对准</h3>
+          <p>上午做的线框盒子虽然“能动”，但和半导体载台调平的主题关系弱，还要两块板通过 UART 传 CSV。改成单板共用 I²C、角度仪表 + WAFER (SIM) 后，传感器、显示、报警和 3D 打印底座才落在同一条工艺叙事上。</p>
+        </div>
+        <div class="tradeoff-card tone-amber">
+          <span class="tradeoff-tag">体验 05 · 报警门控</span>
+          <h3>上电不报警，调零一次才“上岗”</h3>
+          <p>刚上电或手持时姿态可能很歪，如果一上电就判 FAIL，蜂鸣器会误报，评委也分不清是“没调零”还是“没放平”。固件加入 <code>alarmArmed</code>：未调零时只显示 <code>SET 0 / SET ZERO</code>，蜂鸣器静音，成功调零一次后才启用 PASS / FAIL。串口在待命阶段仍输出 PASS，表示“未启用 / 未报警”，不等于合格。</p>
+        </div>
+        <div class="tradeoff-card tone-rose">
+          <span class="tradeoff-tag">体验 06 · 可读与防误触</span>
+          <h3>阈值放大，自动调零后“锁 1 秒”</h3>
+          <p>阈值改成两页共用的反白大号顶栏，5.0° / 10.0° 一眼可见；超量程自动调零后阈值回默认 5.0°，并锁定旋转 1000 ms（标签变 <code>LOCK</code>，脉冲丢弃、不累计），避免松手惯性把阈值又带走。锁定只屏蔽旋转调阈值，角度、判定与报警照常；解锁后无需反向，可继续同向转。</p>
+        </div>
+      </div>
+
+      <div class="insight-grid">
+        <div class="insight-card tone-rose">
+          <p class="mini-kicker">个人思考 / 郑鑫 · B 显示与交互</p>
+          <h3>显示不是“画完字就结束”，它是系统的一部分</h3>
+          <p>做 B 岗之前，我以为 OLED 只是把角度印出来。真正合并后才发现：I²C 扫描会把屏幕误当传感器、显示库会覆盖引脚、整屏刷新还会拖慢 A 的采样；如果不统一数据源，很容易出现“屏幕 PASS、蜂鸣器还在响”的分裂状态。这次把 <code>gTiltInfo</code> 做成唯一判定源，是我觉得最值钱的工程习惯。</p>
+          <p>12.20 的成品照又提醒我：OLED 上的 <code>SET 0 / SET ZERO</code> 不是“失败画面”，而是系统在告诉用户“报警还没上岗”。当我把阈值放大成反白大号顶栏、把锁定状态做成 <code>LOCK</code> 小标签，这些状态就从代码里的布尔量变成了用户看得懂的语言。</p>
+          <p>另一个收获是“先隔离，再改代码”。BUG 03 里同时出现编码器无效、蜂鸣器不响、传感器失联，看起来像三个模块一起坏了，最后其实是接线问题。把诊断程序拆出来、把每个引脚量清楚，比盲目改算法有效得多。</p>
+          <p>最后，单色屏、5° 阈值和 WAFER 视觉映射都是“妥协后的演示方案”。答辩时主动说出边界，比等评委追问更好。</p>
+        </div>
+        <div class="insight-card tone-blue">
+          <p class="mini-kicker">IF WE STARTED OVER / 如果重来</p>
+          <h3>回头看，最该早做的三件事</h3>
+          <ul class="bullets">
+            <li><strong>先画状态机，再写屏幕：</strong>把 <code>SET 0</code>、<code>PASS</code>、<code>FAIL</code>、<code>LOCK</code> 的状态和触发条件画清楚，再决定每一页显示什么；否则很容易出现“屏幕 PASS、蜂鸣器还在响”或“没调零就报警”的分裂。</li>
+            <li><strong>把诊断拆小、把接口冻结：</strong>每个外设先单独自检，再进主程序；I²C 8/9、蜂鸣器 10、编码器 16/17、可选按键 21 贴成一张表，接线错误时能逐根对照。</li>
+            <li><strong>每验收一个状态就留一段证据：</strong>这次已经补上成品照、<code>SET ZERO</code> 与新版角度页，但 PASS、蜂鸣器、1 秒 LOCK 连续过程、绿灯和演示视频还没成对出现；如果每次都顺手拍 5 秒，答辩时就不用再补。</li>
+          </ul>
+          <p class="insight-note">团队协作上，A 负责算法、B 做显示交互、C 做 3D 打印外壳、D 做接线与执行器、E 做文档与答辩材料；跨岗位的接口（<code>gTiltInfo</code>、<code>alarmArmed</code>、引脚表、验证边界）需要有人持续维护，这正是本页存在的意义。</p>
+        </div>
+      </div>
+
+      <div class="defense-card">
+        <div class="defense-head">
+          <div>
+            <p class="mini-kicker">DEFENSE KIT / 答辩速记</p>
+            <h3>60 秒讲稿：从工艺痛点讲到证据与边界</h3>
+          </div>
+          <span class="status-pill done">可直接照读</span>
+        </div>
+        <ol class="script-list">
+          <li><strong>开场（约 10 s）</strong>我们做的是半导体产线晶圆姿态监控与对准模拟装置：用 MPU6050 感知载台倾角，ESP32-S2 解算，OLED 与蜂鸣器做反馈。</li>
+          <li><strong>工艺原理（约 15 s）</strong>光刻里载台不调平会离焦、套刻偏差变大；封装里会影响共面性。真实设备靠调平传感器和多轴执行器闭环，我们模拟“感知—判定—提示”这一段。</li>
+          <li><strong>算法（约 10 s）</strong>加速度计给重力基准、陀螺仪给动态响应，互补滤波取 α=0.95；受到冲击时把加速度权重降到 0.001。合成倾角超过阈值并持续 300 ms 才判 FAIL，回落到低于阈值 0.3° 才恢复 PASS。</li>
+          <li><strong>联动与交互（约 15 s）</strong>OLED 两页共用反白大号 THR 顶栏：角度页显示 ROLL / PITCH / TILT，WAFER SIM 用 1°≈1px 的芯片框偏移表达对准。未调零时显示 SET 0 / SET ZERO、不报警；调零一次后启用报警，超差持续 300 ms 才 FAIL，蜂鸣器 200 ms 响、300 ms 停。自动调零后阈值回 5.0° 并锁定旋转 1 秒，标签变 LOCK，防松手误触。</li>
+          <li><strong>证据与边界（约 10 s）</strong>12.20 的成品照里，红身蓝盖 3D 打印外壳已装好，OLED 显示 WAFER SIM 的 SET 0 待命页，新版大号阈值角度页也实拍到了；PASS、蜂鸣器试听、1 秒 LOCK 连续过程、绿灯、充电宝与整机视频还在补。单色屏用反白 FAIL + 图标 + 蜂鸣器替代红灯；WAFER SIM 是视觉映射，不代表真实光刻精度。</li>
+        </ol>
+
+        <div class="qa-list">
+          <details open>
+            <summary>为什么 α 取 0.95，不是常见的 0.98？</summary>
+            <p>调平是慢速、静置的测量场景，加速度计提供的绝对角度是长期基准，0.95 能让角度收敛更快，同时保留 0.05 的加速度权重持续修正陀螺漂移。只有在加速度模长偏离 1g 超过 0.25g（敲击、搬动）时，才临时把加速度权重降到 0.001，改成“只信陀螺”。</p>
+          </details>
+          <details>
+            <summary>阈值为什么是 5°？和真实光刻的调平 / 对准是什么关系？</summary>
+            <p>5.0° 只是桌面演示用的默认阈值，可在 1.0–10.0° 之间用编码器调整；真实光刻的调平与套刻精度在 nm–μm 级，靠多传感器和多轴执行器闭环。本装置只模拟“倾角感知 → 超差判定 → 声光提示”的控制逻辑，不能用于真实工艺设备，也不代表产线指标。</p>
+          </details>
+          <details>
+            <summary>WAFER (SIM) 页面是真实的对准检测吗？</summary>
+            <p>不是。它已经在实物 OLED 上显示（13:07 成品照拍到 <code>WAFER SIM</code> / <code>SET ZERO</code>），但它把 A 输出的 roll / pitch 线性映射为芯片框相对靶心的偏移（约 1°/px，限幅 ±8px），让评委一眼看出“偏了多少”。它既不是视觉测量，也不是光刻机的对准精度；答辩时明确称它为“视觉映射 / 教学演示”。</p>
+          </details>
+          <details>
+            <summary>3D 打印底座在系统里到底起什么作用？为什么不能用胶带？</summary>
+            <p>底座不只是外壳，而是机械基准：MPU6050 的定位槽决定传感器测量轴与载物台的相对姿态，OLED 开窗决定观察角度，蜂鸣器 / 绿灯位置决定声光是否可见；这些几何关系一旦固定，测得的角度才可重复。胶带会松动、蠕变，手持或搬运后传感器角度就变了，所以要求“不用胶带固定”。目前红身蓝盖外壳已打印并装配，OLED 开窗、EC11 旋钮孔和螺丝固定已在 12.20 实拍中看到；内部 MPU6050 定位槽、蜂鸣器位、打印参数与是否完全免胶带仍待内部照补证。</p>
+          </details>
+          <details>
+            <summary>单色 OLED 怎么表达“红 / 绿”告警？蜂鸣器为什么用低电平触发？</summary>
+            <p>单色 SSD1306 只能亮 / 灭像素，所以“红灯”用高对比的<strong>反白 FAIL + 实心感叹号 + WARNING</strong> 表达，并叠加蜂鸣器声音；“绿灯”由外置绿色 LED 承担（待接入）；未调零时只显示 <code>SET 0 / SET ZERO</code>，连警告图标也不显示，避免误读。蜂鸣器模块实物丝印是“低电平触发”，带三极管驱动，因此 GPIO10 空闲输出 HIGH、启用后 FAIL 时拉 LOW，既匹配硬件也避免 5 V 倒灌 GPIO。</p>
+          </details>
+          <details>
+            <summary>上电后倾斜很大，为什么显示 SET 0 / SET ZERO 却不报警？</summary>
+            <p>这是最新固件的待命状态。<code>alarmArmed</code> 上电为 <code>false</code>，尚未成功调零前，即使姿态超过阈值也不会进入 FAIL，OLED 显示 <code>SET 0 / SET ZERO</code> 且蜂鸣器静音；串口 CSV 的 <code>status</code> 仍输出 PASS，表示“未启用 / 未报警”，并不是已经合格。无按键时，把阈值转到上限 <code>10.0°</code> 或下限 <code>1.0°</code> 后继续同向转 10 个有效计数，当前姿态就成为水平基准并启用报警；接了可选 S 键时短按也可以。长按 1 秒会清除基准、回到待命。</p>
+          </details>
+          <details>
+            <summary>自动调零后为什么阈值变回 5.0° 并锁定 1 秒？</summary>
+            <p>自动调零发生在阈值已到 1.0° 或 10.0° 限位后继续同向转 10 个计数时；若保留限位阈值，后续判定会过松或过紧，所以触发时恢复默认 5.0°。同时松手前的惯性或误触可能继续产生脉冲，固件用 <code>encoderInputLocked</code> 锁定 1000 ms：期间持续把计数同步为最新值，相当于丢弃、不排队，OLED 顶部小标签从 <code>THR</code> 变 <code>LOCK</code>；满 1 秒自动解锁，从 5.0° 起按 0.1°/计数响应，不需要先反向。锁定只屏蔽旋转调阈值，角度、判定、翻页和蜂鸣器照常运行，长按 S 键恢复默认可提前取消锁定。</p>
+          </details>
+          <details>
+            <summary>如果把系统做成真正的闭环调平，下一步要加什么？</summary>
+            <p>需要三部分：更可靠的传感（多点多轴调平传感或更高精度 IMU）、执行器（舵机 / 步进电机 / 压电微动台）和闭环控制算法（例如 PID 驱动 Z 向调节），再用基准平板或水平仪标定。当前原型先把“感知—判定—提示”和机械基准做扎实，不夸大成完整闭环。</p>
+          </details>
+        </div>
+
+        <div class="defense-check">
+          <p><strong>答辩前 5 分钟自检：</strong>成品外壳与 OLED / 旋钮已装好并拍照 · 记住当前上电是 <code>SET 0</code> 待命，演示前先完成调零启用报警 · 手机里有 12.20 成品照（WAFER SIM / SET ZERO）与 11:48 角度页 FAIL 照的离线备份 · 能现场演示或放映“SET 0 → 调零 PASS（LOCK）→ 倾斜超差 FAIL 报警 → 放平回 PASS 静音” · 清楚哪些结论有实物证据、哪些仍待补。</p>
+          <p class="defense-motto">证据口诀：<span>实测的才说实测</span><span>模拟的标注模拟</span><span>计划的写计划</span></p>
+        </div>
+      </div>
+
+      <p class="closing-line"><span>黑匣子不是给成功贴金，而是让失败有迹可循、让结论有据可查。</span></p>
+    </section>
+
+
+  </main>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand">
+            <span class="logo-mark" aria-hidden="true">FP</span>
+            <span>研发黑匣子 · 期末项目 HTMLLOG</span>
+          </div>
+          <p class="footer-tag">晶圆姿态监控与对准模拟装置 · 成品已装壳 · 半导体载台调平教学原型</p>
+          <p class="footer-meta">团队：郑鑫（B 显示与交互）· 沈中源（A 传感算法）· 曾若冬（C 3D 建模打印）· 汪雯卿（D 接线执行器）· 郭正文（E 文档 HTMLLog）</p>
+        </div>
+        <div class="footer-links">
+          <a href="../index.html">← 返回中期项目日志</a>
+          <a href="https://gitee.com/zheng-xin1900/my-projet" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="README.md">本页说明 README</a>
+          <a href="#top">回到顶部 ↑</a>
+        </div>
+      </div>
+      <p class="footer-note">记录截至 2026-12-20 13:10。页内的软件预览、网页模拟与实物测试分开标注；12.20 已补入成品外壳、大号阈值角度页与 WAFER SIM 实物照，PASS 实拍、蜂鸣器试听、1 秒 LOCK 连续录像、绿灯、充电宝独立供电与整机演示视频仍待补。文档与 HTMLLog：郭正文（E 岗）；素材、核对与提交：郑鑫（B 岗）。</p>
+    </div>
+  </footer>
+
+  <!-- ==================== 图片放大层 ==================== -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <p id="lightbox-title">图片预览</p>
+        <button class="lb-close" id="lightbox-close" type="button" aria-label="关闭图片预览">关闭 ✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" alt="放大预览图片" width="1600" height="1200">
+      </div>
+      <p class="lightbox-cap" id="lightbox-cap"></p>
+    </div>
+  </dialog>
+
+</body>
+</html>

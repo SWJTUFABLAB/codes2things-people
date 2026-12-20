@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期末项目日志</title>
+</head>
+<body>
+    <h1>期末黑客松项目日志</h1>
+    <hr>
+
+    <h2>Project Profile</h2>
+    <p><strong>项目名称：</strong>ESP32 气泵双舵机联动演示装置</p>
+    <p><strong>团队成员：</strong>陈雪梅 王苏 郭湘棋 靳华文</p>
+    <p><strong>个人贡献：</strong>负责电源链路设计、焊接与硬件接线、电路排查，完成 OLED、继电器、舵机的硬件联调，配合完成嵌入式代码调试，记录整个开发过程。</p>
+    <p><strong>POV（一句话产品定义）：</strong>以 ESP32 为主控，通过气泵与双舵机联动，配合屏幕状态展示，完成一套可现场演示的嵌入式交互作品。</p>
+
+    <hr>
+    <h2>Design Log 时间轴</h2>
+    <h3>周六上午｜阶段一：中期展示 + 期末项目方案设计</h3>
+    <p>确定项目方案：使用 ESP32 主控，搭配锂电池供电、继电器驱动气泵、两个舵机做动作、OLED 屏幕显示状态。规划供电链路：电池+保险丝+开关+降压模块，使用接线端子分出 7.4V、5V、公共 GND 三个汇集点。画出初步接线草图。</p>
+    <img src="img/final1.JPG" alt="接线草图"> -->
+
+    <h3>周六下午｜阶段二：软硬件并行开发</h3>
+    <p>开始焊接供电回路，先后遇到很多接线疑问：开关应该接正极还是负极、接线端子多根线是放同一个孔还是分开、降压模块 IN/OUT 区分。分步搭建电源，先用万用表测电压，确认 7.4V 输入与 5V 输出稳定，再依次接入继电器、舵机、屏幕。软件侧准备 PlatformIO 代码框架。</p>
+    <img src="img/final2.JPG" alt="下午接线过程"> -->
+
+    <h3>周日早晨｜阶段三：冲刺与合体调试</h3>
+    <p>整机整合，检查所有地线统一汇总到公共 GND，再次核对每一路供电，下载完整联动代码，反复测试整套流程：屏幕提示、气泵开启、舵机摆动、气泵关闭。优化演示效果，准备摆摊路演。</p>
+    <img src="img/final3.jpg" alt="周日整机测试"> -->
+
+    <hr>
+    <h2>Tech Stack & Code</h2>
+    <p><strong>硬件清单：</strong>ESP32 开发板、7.4V 锂电池、2A 玻璃保险管、三档船型开关、DC-DC 降压模块、接线端子、继电器模块、气泵、舵机 ×2、I2C OLED（128*64）、杜邦线、焊锡。</p>
+    <p><strong>软件栈：</strong>VS Code + PlatformIO，Arduino 框架，ESP32Servo、Adafruit GFX、Adafruit SSD1306 库。</p>
+
+    <p><strong>核心代码片段：</strong></p>
+    <pre>
+#include <Wire.h>
+#include <ESP32Servo.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+#define RELAY_PIN   2
+#define SERVO_A_PIN 6
+#define SERVO_B_PIN 7
+
+Servo servoA;
+Servo servoB;
+
+void setup()
+{
+  Serial.begin(115200);
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW);
+
+  servoA.attach(SERVO_A_PIN);
+  servoB.attach(SERVO_B_PIN);
+  servoA.write(90);
+  servoB.write(90);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C))
+  {
+    Serial.println("OLED init failed!");
+    return;
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println("Final Project");
+  display.println("Ready");
+  display.display();
+}
+
+void loop()
+{
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.println("Pump ON");
+  display.display();
+  digitalWrite(RELAY_PIN, HIGH);
+  delay(700);
+
+  servoA.write(30);
+  servoB.write(150);
+  delay(500);
+  servoA.write(150);
+  servoB.write(30);
+  delay(500);
+
+  digitalWrite(RELAY_PIN, LOW);
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.println("Pump OFF");
+  display.println("Wait...");
+  display.display();
+  delay(1200);
+}
+    </pre>
+    <p>完整仓库：</p>
+
+    <hr>
+    <h2>Reflections</h2>
+    <p><strong>硬核 Bug 与解决：</strong></p>
+    <ul>
+        <li>Bug 1：一开始不确定负极是否经过开关，担心安全问题。
+            <br>解决：确认规范做法——开关串联在正极主回路，电池负极直接接入公共 GND，地线直通，避免地线上的开关带来潜在问题。
+        </li>
+        <li>Bug 2：接线端子不知道多根线怎么放，担心短路、接触不良。
+            <br>解决：同一排端子内部连通，分开不同孔压接更利于后期调试、单独断开测试，优先分开。
+        </li>
+        <li>Bug 3：分不清降压模块输入输出，害怕接反烧毁板子。
+            <br>解决：严格对照丝印 IN+、IN-、OUT+、OUT-，上电前肉眼复核，上电先用万用表测电压，不直接接外设。
+        </li>
+        <li>Bug 4：多个外设供电混乱，担心舵机抖动、供电不足。
+            <br>解决：统一用降压后的 5V 端子给舵机、继电器、屏幕供电，全部外设地线汇集到唯一公共 GND，保证共地稳定。
+        </li>
+    </ul>
+    <p><strong>个人思考：</strong>这次项目完整走完电源设计、焊接、硬件排错、代码调试全流程。硬件一定要分步测试，不能一次性全部接完再通电；电源、地线是嵌入式项目稳定的基础，规范的端子汇集、保险丝保护不仅是作业要求，也是安全规范。遇到疑问先拆分电路，用万用表验证，而不是盲目上电。</p>
+
+    <h2>补充迭代记录（新增故障与调整）</h2>
+<p>本装置基于前期设计方案持续调试，整体结构、功能目标不变，在硬件测试阶段遇到新的供电问题：</p>
+<ul>
+  <li><strong>故障现象：</strong>原先使用的7.4V锂电池，因为降压模块参数没有提前调试到位，模块烧毁，连带供电开关失效，无法通过开关随时启停设备。</li>
+  <li><strong>风险影响：</strong>整机供电失去可控开关，调试、演示的时候不能安全快速断电，存在安全隐患，也不方便控制流程的开始与结束。</li>
+  <li><strong>处理方案：</strong>更换供电链路，重新核对降压模块输入输出电压，匹配主控、舵机和气泵的额定电压；重新接入可靠的电源开关，恢复随时启停控制。同时再次检查继电器、气泵回路，避免再次出现过压烧毁器件。</li>
+</ul>
+
+ <img src="img/final4.JPG" alt="项目设计卡"> -->
+ <br>
+    <img src="img/final5.JPG" alt="修改调整">
+<h3>代码迭代说明（基于原有代码修改）</h3>
+<p>程序整体流程框架沿用前期版本，动作顺序（取料→吸附→搬运→释放→复位）不变，只在原有基础上增补、修复。</p>
+<p>修改点清单：</p>
+<ul>
+  <li>上电初始化，继电器、气泵对应IO默认低电平，解决上电误触发</li>
+  <li>保留双模式：自动连续模式 + 单步手动模式，串口指令切换，单步作为演示备用方案</li>
+  <li>OLED 屏幕实时展示当前运行状态，串口打印运行日志，方便排查供电、机械时序故障</li>
+  <li>微调舵机延时、转动角度，规避机械干涉、卡滞</li>
+  <li>增加供电异常判断预留（后期拓展），方便监测电源状态</li>
+</ul>
+<pre>
+// 核心初始化片段
+pinMode(relayPin, OUTPUT);
+digitalWrite(relayPin, LOW);   // 上电默认关闭真空泵
+
+if(mode == AUTO){
+  runAutoSequence();
+}else if(mode == STEP){
+  runSingleStep();
+}
+</pre>
+
+<h3>本次迭代总结</h3>
+<p>这次供电故障让我们意识到，硬件调试要先单独测试电源、降压模块，再接入整套负载，不能直接串联全部器件上电。结构改用激光切割亚克力、程序保留自动+单步双模式，加上本次供电链路整改，整套装置的稳定性和演示安全性得到提升。后续迭代方向依旧是增加负压检测、提升定位精度、拓展多点贴装功能。</p>
+ 
+<img src="img/final6.jpg" alt="小组展示"> -->
+    <br>
+    <a href="index.html">← 返回主页</a>
+</body>
+</html>

@@ -31,6 +31,12 @@
 | 10 | PCB 设计 |
 | 11 | 半导体制造工艺讲座和企业参观 |
 | 12 | 激光切割（待更新） |
-| 13 | 期末创新项目（待更新） |
+| 13 | 期末创新项目（晶圆干燥柜） |
 
 各页面从 [html/index.html](html/index.html) 进入，页面顶部和底部都有上一条、下一条与返回目录的导航。
+
+期末创新项目「晶圆干燥柜」的完整 ESP32 程序位于 [html/final/wafer_dry_cabinet.ino](html/final/wafer_dry_cabinet.ino)。
+
+期末项目的成品暂时使用临时简易外壳完成展示（成品照片见 [html/final/images](html/final/images)）；原计划采用的最初 180 × 135 × 150 mm 封闭式两件套外壳已用 Fusion 360 建模完成，外框 0.8× 版（144 × 108 × 120 mm，电子模块保持 1:1）位于 [html/final/cad/enclosure_frame_0.8](html/final/cad/enclosure_frame_0.8)。由于 3D 打印机故障，该外壳尚未打印，作为后续升级方案保留。
+
+原始 1:1 版本及其它设计稿仍保留在 [html/final/cad](html/final/cad)，供对照。

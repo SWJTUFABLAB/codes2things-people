@@ -16,7 +16,7 @@
   <div class="topbar-inner">
     <a class="brand" href="index.html" aria-label="返回首页">
       <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v2M12 3v2M15 3v2M9 19v2M12 19v2M15 19v2M3 9h2M3 12h2M3 15h2M19 9h2M19 12h2M19 15h2"/></svg></span>
-      <span class="brand-text"><strong>代博鑫</strong><small>HTMLLog · JD2026 · 集成班</small></span>
+      <span class="brand-text"><strong>代博鑫</strong><small>HTMLLog</small></span>
     </a>
     <nav class="topnav" aria-label="主导航">
       <a href="index.html">首页</a>
@@ -77,25 +77,47 @@
         <header>
           <span class="kicker">第 08 章</span>
           <h1>8：电机项目</h1>
-          <div class="article-meta">
-            <span class="date">2026-11-16</span>
-            <span class="meta-chip">JD2026 · 集成班</span>
-          </div>
         </header>
         <div class="callout">
           <span class="callout-label">课程要点</span>
           <p>直流电机驱动、PWM 调速、步进电机控制。</p>
         </div>
-        <p class="lead">这节课做了直流电机和步进电机的驱动实验，重点是驱动器供电、使能和相序的排查。</p>
+        <p class="lead">这节课做了直流电机和步进电机的驱动实验，步进电机部分使用 LOLIN S2 Mini + DRV8825，重点是驱动器供电、使能、细分和限流。</p>
         <dl class="fields">
-          <div class="field">
-            <dt>日期</dt>
-            <dd>2026-11-16</dd>
-          </div>
           <div class="field">
             <dt>电路与程序</dt>
             <dd><p><strong>电路：</strong>控制板与电机驱动电路共地，电机使用独立电源；驱动器的使能端由控制引脚控制，避免由 GPIO 直接承担电机电流。</p>
-<p><strong>程序：</strong>通过 GPIO 控制驱动器的使能，利用 PWM 调节直流电机转速；步进电机按相序输出脉冲控制转动。</p></dd>
+<p><strong>程序：</strong>通过 GPIO 控制驱动器的使能，利用 PWM 调节直流电机转速；步进电机由主控输出 STEP 脉冲与 DIR 方向信号，再由 DRV8825 按细分时序驱动两组线圈。</p>
+              <figure>
+                <img src="assets/ch08-motor-setup.jpg" alt="42 步进电机和 LOLIN S2 Mini 的接线实物">
+                <figcaption>电机实验接线实物：42 步进电机和 LOLIN S2 Mini。</figcaption>
+              </figure></dd>
+          </div>
+          <div class="field">
+            <dt>工作原理</dt>
+            <dd>
+              <div class="block-flow" role="group" aria-label="步进电机控制链路">
+                <span class="flow-node">LOLIN S2 Mini</span>
+                <span class="flow-arrow" aria-hidden="true">→</span>
+                <span class="flow-node">STEP / DIR</span>
+                <span class="flow-arrow" aria-hidden="true">→</span>
+                <span class="flow-node">DRV8825</span>
+                <span class="flow-arrow" aria-hidden="true">→</span>
+                <span class="flow-node">A/B 两组线圈</span>
+                <span class="flow-arrow" aria-hidden="true">→</span>
+                <span class="flow-node">42 步进电机</span>
+              </div>
+              <ul>
+                <li><strong>步进电机：</strong>42 步进电机步距角 1.8°，一圈 200 步；4 根线分成 A、B 两组线圈。</li>
+                <li><strong>驱动：</strong>ESP32 引脚只输出弱电信号，DRV8825 用 12V 电源把它转成能推动线圈的电流。</li>
+                <li><strong>STEP / DIR：</strong>STEP 每个上升沿走一步，DIR 决定正反转；脉冲间隔决定转速，太快会丢步。</li>
+                <li><strong>使能：</strong>SLP 和 RST 拉高、EN 拉低才输出；否则电机可能不转且不报故障。</li>
+                <li><strong>细分：</strong>M0/M1/M2 全低为全步；M2 拉高为 1/16 细分，一圈 3200 步。</li>
+                <li><strong>限流：</strong>用 Vref 设定线圈电流，限流约为 Vref × 2；0.5V 约 1A，过高会发热，过低会“抖而不转”。</li>
+                <li><strong>共地：</strong>ESP32 与 DRV8825 的 GND 必须相连，电机由 12V 独立电源供电。</li>
+              </ul>
+              <p>参考：<a href="https://dihuolab.github.io/weblog/workshops/drv8825-stepmotor.html" target="_blank" rel="noopener">地火创客 · 让电机转起来：ESP32 + DRV8825 步进电机入门工作坊</a>。</p>
+            </dd>
           </div>
           <div class="field">
             <dt>知识梳理</dt>
@@ -105,7 +127,7 @@
                   <thead><tr><th>电机类型</th><th>控制方式</th><th>关键点</th></tr></thead>
                   <tbody>
                     <tr><td>直流电机</td><td>驱动模块 + PWM</td><td>驱动器使能、控制板与驱动电源共地、电机独立供电；PWM 占空比调节转速。</td></tr>
-                    <tr><td>步进电机</td><td>驱动器 + 相序脉冲</td><td>确认绕组分组和电流拨码，电流不足时会出现“抖而不转”。</td></tr>
+                    <tr><td>步进电机</td><td>驱动器 + STEP/DIR</td><td>确认 A/B 绕组分组、SLP/RST/EN 电平和 Vref 限流；电流不足时会出现“抖而不转”。</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -113,13 +135,13 @@
           </div>
           <div class="field">
             <dt>遇到的问题与解决</dt>
-            <dd><p>这次主要排查了“驱动电流不足、电机不转”的问题。电机上电后不转，先检查电源与接线：确认驱动器使能端已接通、控制板与驱动电源共地，并为电机提供独立电源；步进电机再核对绕组分组和电流拨码，避免因电流不足出现“抖而不转”。</p>
+            <dd><p>这次主要排查了“驱动电流不足、电机不转”的问题。电机上电后不转，先检查电源与接线：确认驱动器使能端已接通、控制板与驱动电源共地，并为电机提供独立电源；步进电机再核对 A/B 绕组分组、SLP/RST/EN 电平和 Vref 限流，避免因电流不足出现“抖而不转”。</p>
 <p>排除供电与接线问题后，电机恢复正常运转。</p></dd>
           </div>
           <div class="field">
             <dt>心得</dt>
-            <dd><p>电机不转，先查“电”再查“码”。GPIO 只能发指令，不能扛电流；驱动器的使能、共地、独立电源这三件事缺一不可。</p>
-<p>步进电机还要确认绕组分组和电流拨码，电流不够时扭矩不足，症状是“抖而不转”。把电源、使能、相序按顺序过一遍，比反复改代码更有效。</p></dd>
+            <dd><p>电机不转时，我先把硬件过一遍：12V 供电、共地、A/B 线圈分组、SLP/RST/EN 电平，然后再看程序有没有发 STEP 脉冲。</p>
+              <p>这次还发现电流不够时电机会抖但不转：Vref 太低扭矩不足，太高又会发热。后来排查时我会按供电、使能、脉冲、限流的顺序走，比反复改代码快。</p></dd>
           </div>
         </dl>
         <nav class="article-nav" aria-label="章节导航">

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>期末创新项目 · 李福星的创客日志</title>
-<meta name="description" content="期末创新项目：创意来源、系统框图、分模块实现、测试数据与演示视频。">
+<title>期末创新项目 · 简易划片机 · 李福星的创客日志</title>
+<meta name="description" content="期末项目：简易划片机，沿 X 轴带动刀具直线进给完成切割；记录从电机调试失败、多轮方案试错到借鉴同学经验跑通的全过程。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -29,188 +29,112 @@
 <article class="page">
 
   <p class="eyebrow">Log 09 / 期末创新项目</p>
-  <h1>期末项目：把一学期的技能拼成一个作品</h1>
+  <h1>期末项目：简易划片机</h1>
   <p class="lede">
-    期末项目和中期最大的区别是：中期是「做出一个能演示的东西」，期末是「做出一个<strong>别人也愿意用</strong>的东西」。
-    结构、电路、固件、交互、外观，任何一环掉链子，整体就不成立。
+    期末我们组做的是一台<strong>简易划片机</strong>：实现最基本的切割功能——刀具沿 X 轴做直线进给，
+    对物品进行切割加工。这个项目把这一学期练过的结构、电路、接线与调试，串进了同一个作品里。
   </p>
-
-  <div class="callout amber">
-    <p><strong>说明：</strong>本页是期末项目的记录模板。项目名、指标与数据请替换成你们组的实际内容，
-    结构（创意 → 方案 → 制作 → 测试 → 演示 → 复盘）可以直接沿用。</p>
-  </div>
 
   <div class="meta-row">
-    <span><b>周期</b> 4 周</span>
-    <span><b>团队</b> 3 人</span>
-    <span><b>我的角色</b> 硬件 + 固件 + 系统联调</span>
-    <span><b>状态</b> 已完成 / 持续优化</span>
+    <span><b>项目</b> 简易划片机</span>
+    <span><b>目标</b> X 轴直线切割进给</span>
+    <span><b>执行</b> 步进电机 · 驱动模块 · 钻头</span>
+    <span><b>状态</b> 原型跑通，持续整合</span>
   </div>
 
-  <h2>01 创意从哪来</h2>
+  <h2>01 项目目标</h2>
   <p>
-    期末选题我们走了和中期完全不同的路：<strong>先找人聊，再想做什么。</strong>
-    我们访谈了 8 位同学和 2 位宿管，问的是同一句话：「你最近有没有哪件小事，觉得特别麻烦但又没办法？」
+    期末选题定为一台简易划片机，目标是先跑通最核心的一条链路：
+    <strong>电机转动 → 滑台沿导轨做 X 轴直线运动 → 刀具完成切割进给</strong>。
+    在这条链路打通之前，外观、精度这些都先往后放。
   </p>
-  <p>
-    出现频率最高的一类回答是——<strong>「出门前总要回头确认一遍」</strong>：灯关了没、插座拔了没、风扇还转着没。
-    这个困扰很小、很具体，却几乎每个人都遇到过。于是我们把问题定义成：
-  </p>
-  <div class="callout">
-    <p><strong>问题陈述：</strong>经常最后一个离开宿舍的同学，在关门的一瞬间无法确认电器是否断电，
-    只能折返检查，既浪费时间又容易焦虑。</p>
-  </div>
 
-  <h2>02 方案与指标</h2>
-  <p>围绕这个定义，我们定了三条硬指标，用来判断方案是否合格：</p>
+  <h2>02 制作过程：从电机不转到成功转动</h2>
+  <p>整个过程卡在最前面的一步——<strong>让电机转起来</strong>。</p>
+  <p>
+    课程推送的「让电机转起来」实践，第一次调试没有成功。我转而向豆包、DeepSeek 求助，
+    按 AI 给出的几套方案分别试做，结果接连受挫：
+  </p>
+
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>指标</th><th>目标值</th><th>为什么定这个值</th></tr>
+        <tr><th>尝试</th><th>遇到的问题</th><th>结果</th></tr>
       </thead>
       <tbody>
-        <tr><td>检测延迟</td><td>≤ 2 s</td><td>关门到走到楼梯口大约 3 秒，超时就来不及提醒</td></tr>
-        <tr><td>误报率</td><td>≤ 5%</td><td>误报两次以上，用户就会关掉它</td></tr>
-        <tr><td>待机功耗</td><td>≤ 0.5 W</td><td>用电池或 USB 都能长期挂机</td></tr>
-        <tr><td>安装方式</td><td>不改宿舍电路</td><td>宿舍不能动配电，必须无损安装</td></tr>
+        <tr><td>课程实践「让电机转起来」</td><td>首次调试未成功</td><td>电机未转动</td></tr>
+        <tr><td>AI 方案一</td><td>驱动模块烧坏</td><td>失败</td></tr>
+        <tr><td>AI 方案二</td><td>电源触发过流保护、直接掉电</td><td>失败</td></tr>
+        <tr><td>AI 方案三</td><td>缺少特定电容，元件不齐</td><td>失败</td></tr>
+        <tr><td>借鉴做成功的同学的经验</td><td>对照排查接线、供电与元件</td><td>电机成功转动</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h3>系统框图</h3>
-  <figure>
-    <svg viewBox="0 0 760 250" role="img" aria-label="系统框图：检测节点、主控、提示端" style="width:100%;height:auto">
-      <defs>
-        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#1b5ea8"/>
-        </marker>
-      </defs>
-      <g font-family="Consolas, monospace" font-size="12.5" fill="#151b23">
-        <rect x="24" y="46" width="180" height="76" rx="10" fill="#e8eff8" stroke="#b9cbe4"/>
-        <text x="114" y="76" text-anchor="middle" font-size="14" font-weight="600">检测节点</text>
-        <text x="114" y="98" text-anchor="middle" fill="#7d8794">电流互感器 + ESP32</text>
-
-        <rect x="290" y="46" width="180" height="76" rx="10" fill="#fffdf9" stroke="#d7d0c1"/>
-        <text x="380" y="76" text-anchor="middle" font-size="14" font-weight="600">主控 / 网关</text>
-        <text x="380" y="98" text-anchor="middle" fill="#7d8794">ESP32 · Wi-Fi · 逻辑判断</text>
-
-        <rect x="556" y="46" width="180" height="76" rx="10" fill="#fdf1e3" stroke="#e6c9a6"/>
-        <text x="646" y="76" text-anchor="middle" font-size="14" font-weight="600">提示端</text>
-        <text x="646" y="98" text-anchor="middle" fill="#7d8794">门边灯 + 蜂鸣器</text>
-
-        <rect x="290" y="166" width="180" height="62" rx="10" fill="#fffdf9" stroke="#d7d0c1"/>
-        <text x="380" y="192" text-anchor="middle" font-size="14" font-weight="600">手机页面</text>
-        <text x="380" y="212" text-anchor="middle" fill="#7d8794">状态查看 / 阈值设置</text>
-
-        <line x1="204" y1="84" x2="284" y2="84" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar2)"/>
-        <line x1="470" y1="84" x2="550" y2="84" stroke="#1b5ea8" stroke-width="1.6" marker-end="url(#ar2)"/>
-        <line x1="470" y1="197" x2="550" y2="120" stroke="#d9822b" stroke-width="1.4" marker-end="url(#ar2)"/>
-        <text x="244" y="72" text-anchor="middle" fill="#1b5ea8" font-size="11.5">数据</text>
-        <text x="510" y="72" text-anchor="middle" fill="#1b5ea8" font-size="11.5">触发</text>
-      </g>
-    </svg>
-    <figcaption>检测节点负责「感知」，主控负责「判断」，提示端负责「让人知道」，手机页面只做配置与查看。</figcaption>
-  </figure>
-
-  <h2>03 分模块制作</h2>
-
-  <h3>结构：无损夹装的检测盒</h3>
   <p>
-    因为不能在宿舍配电箱上动手，我们把检测节点做成一个「夹在插排线上」的小盒子：
-    上半部分是电流互感器的卡口，下半部分塞进电路板。外壳用 3D 打印，卡扣处留 0.3 mm 过盈量，
-    装上去不用螺丝也不会掉。
-  </p>
-  <figure>
-    <div class="shot"><span>待替换：结构爆炸图 / 装配照片（html/assets/final-01.jpg）</span></div>
-    <figcaption>结构：上下壳卡扣 + 互感器卡口，单件打印约 45 分钟。</figcaption>
-  </figure>
-
-  <h3>电路：从洞洞板到 PCB</h3>
-  <p>
-    中期项目用的是洞洞板，期末直接把电路做成了 PCB：两层板、单面布局，
-    ESP32 模组贴片座 + 电流采样前端 + 蜂鸣器驱动。打样回来先测通断、再分段上电，
-    第一版有一处铺铜把两个网络短接了，用刀片划开后正常。
-  </p>
-  <figure>
-    <div class="shot"><span>待替换：PCB 3D 预览 / 实物（html/assets/final-02.png）</span></div>
-    <figcaption>PCB：38 × 52 mm，两层，板边留 3.2 mm 安装孔。</figcaption>
-  </figure>
-
-  <h3>固件：判断逻辑比采样更重要</h3>
-  <p>
-    最难的不是「怎么采样」，而是「怎么判断人走了」。我们最终用的是三个条件的组合：
-    电流低于阈值 <strong>且</strong>持续超过 30 秒，<strong>且</strong>门磁传感器检测到门被打开过。
-    单一条件都会误报——有人只是关了个灯，电流就掉下去了。
-  </p>
-  <div class="code">
-<span class="c">// 简化后的判断逻辑</span>
-<span class="k">bool</span> shouldAlert() {
-  <span class="k">static unsigned long</span> lowSince = 0;
-  <span class="k">if</span> (current &lt; THRESHOLD_A) {
-    <span class="k">if</span> (lowSince == 0) lowSince = millis();
-  } <span class="k">else</span> {
-    lowSince = 0;
-    <span class="k">return false</span>;
-  }
-  <span class="k">bool</span> stable = (millis() - lowSince) &gt; 30000UL;   <span class="c">// 持续 30 秒</span>
-  <span class="k">return</span> stable &amp;&amp; doorWasOpened;                 <span class="c">// 且门被打开过</span>
-}
-  </div>
-
-  <h3>呈现：一个不需要看手机的手势</h3>
-  <p>
-    提示端我们做得极简：门边一颗灯，断电状态是常亮绿色，有电器还通着就变琥珀色并短促响一声。
-    设计原则来自设计思维那节课——<strong>用户关门时不会停下来读文字，只会扫一眼颜色。</strong>
+    几轮方案都没能让电机稳定转起来之后，我们去对照已经做成功的同学的经验，
+    逐项检查接线、供电和元件，最后终于把电机调通。这一步打通了划片机的 X 轴直线运动，
+    为钻头的切割进给打下了基础。
   </p>
 
-  <h2>04 测试数据</h2>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>测试场景</th><th>次数</th><th>正确提示</th><th>误报</th><th>漏报</th><th>平均延迟</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>全部断电后离开</td><td>20</td><td>20</td><td>0</td><td>0</td><td>1.2 s</td></tr>
-        <tr><td>仅关灯（风扇仍转）</td><td>20</td><td>19</td><td>1</td><td>0</td><td>1.5 s</td></tr>
-        <tr><td>仅拔充电器（灯仍开）</td><td>20</td><td>20</td><td>0</td><td>0</td><td>1.3 s</td></tr>
-        <tr><td>正常在室内活动</td><td>60 min</td><td>无提示</td><td>0</td><td>—</td><td>—</td></tr>
-        <tr><td colspan="6"><strong>结论：</strong>误报率 1.7%，满足 ≤ 5% 的目标；延迟稳定在 2 s 以内。</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2>05 成果与演示</h2>
   <figure>
-    <div class="shot"><span>待替换：成品全景照（html/assets/final-03.jpg）</span></div>
-    <figcaption>成品：左侧为夹在插排线上的检测节点，右侧为门边提示灯。</figcaption>
+    <img src="assets/final-01.jpg" alt="调试桌面：笔记本上打开豆包 / DeepSeek 对话查找方案，旁边摆着步进电机、驱动板、万用表和接线" style="border-radius:12px;border:1px solid var(--line)">
+    <figcaption>按 AI 给的方案排查：桌上是步进电机、驱动板、万用表与杜邦线，笔记本里是对话记录。</figcaption>
   </figure>
 
-  <div class="callout">
-    <p><strong>演示视频：</strong>因仓库容量限制，视频上传至 B 站，此处放链接 →
-    <a href="https://www.bilibili.com/" target="_blank" rel="noopener">（待替换为你的演示视频链接）</a></p>
-  </div>
+  <figure>
+    <img src="assets/final-02.jpg" alt="另一轮硬件排查：万用表表笔、步进电机、驱动板、电容与铝型材导轨" style="border-radius:12px;border:1px solid var(--line)">
+    <figcaption>逐项核对供电与元件：万用表、电机、驱动板、电容和 X 轴导轨。</figcaption>
+  </figure>
 
-  <h2>06 复盘与后续</h2>
-  <p>如果还有时间，我会继续改这三件事：</p>
+  <figure>
+    <img src="assets/final-03.jpg" alt="接线特写：主控板、步进电机、彩虹排线与面包板杜邦线" style="border-radius:12px;border:1px solid var(--line)">
+    <figcaption>接线特写：主控板、步进电机、排线与面包板上的杜邦线逐一接通。</figcaption>
+  </figure>
+
+  <h2>03 结构与装配</h2>
+  <p>
+    滑台由 3D 打印支架、齿条与齿轮、步进电机构成，装在铝型材导轨上：电机转动，
+    经齿轮齿条把转动换成 X 轴方向的直线进给，下端装上切割刀具（钻头）。
+    下图是正在调整齿条与齿轮啮合位置的装配现场。
+  </p>
+
+  <figure>
+    <img src="assets/final-04.jpg" alt="组装好的 X 轴滑台与切割头：绿色 3D 打印支架、橙色齿条、棕色齿轮、步进电机与钻头" style="border-radius:12px;border:1px solid var(--line)">
+    <figcaption>组装后的滑台：电机经齿轮齿条把转动换成 X 轴直线进给，下端装切割刀具（钻头）。</figcaption>
+  </figure>
+
+  <h2>04 演示</h2>
+  <p>下面是原型的演示：电机带动滑台沿 X 轴运动，切割头随之进给。</p>
+
+  <figure>
+    <video controls preload="metadata" playsinline src="assets/final-demo.mp4" style="max-width:100%;border-radius:12px;border:1px solid var(--line)"></video>
+    <figcaption>演示视频：电机驱动滑台沿 X 轴直线进给，带动切割头完成切割动作。</figcaption>
+  </figure>
+
+  <h2>05 复盘与后续</h2>
+  <p>
+    目前已经打通了「电机转起来 → X 轴运动 → 刀具进给」这条主线；
+    往后还剩整机整合与统筹方面的挑战：
+  </p>
   <ol class="steps">
-    <li><b>把采样做得更准</b>目前用互感器 + 电阻采样，小电流（&lt; 0.3 A）识别不稳，
-      下一步换成带专用计量芯片的方案。</li>
-    <li><b>加一块小电池</b>断电后仍能维持判断与提示，避免「停电导致状态丢失」。</li>
-    <li><b>把配置搬进 Web 页面</b>现在改阈值要重新烧固件，改成设备自己开一个配置页面会好用很多。</li>
+    <li><b>整机整合</b>把滑台、驱动、控制与刀具装到同一机架上，协调各模块的装配与时序。</li>
+    <li><b>进给稳定性</b>优化齿轮齿条啮合与导轨配合，让走刀更平稳、不卡顿。</li>
+    <li><b>实际切割测试</b>固定待加工件，调整刀具转速与进给速度，完成一次完整切割。</li>
   </ol>
 
   <div class="callout">
-    <p><strong>最后一句话：</strong>这门课教我的不是某台设备怎么用，而是一种「把想法拆到能动手」的能力。
-    从 Git 的第一条 commit，到最后一块板子焊完上电，中间那些失败、返工和重打，
-    现在回看都变成了这个站点里的一页页记录——这大概就是日志最有价值的地方。</p>
+    <p><strong>体会：</strong>AI 能给出方案，但替代不了排查——烧坏的驱动、保护掉电、缺掉的电容，
+    都要靠动手量、对照同学的经验一项项排除。先把最关键的一步（电机转起来）打通，再谈整机，
+    是这个项目走下来最实在的节奏。</p>
   </div>
 
   <div class="todo">
     <strong>TODO / 待补充</strong>
     <ul>
-      <li>替换项目名称、成员、指标与测试数据为真实内容</li>
-      <li>替换三张照片，补演示视频链接（B 站）</li>
-      <li>可选：把固件源码与 PCB 工程放进仓库 <code>assets/</code> 或另建子目录</li>
+      <li>补充小组成员与各自分工、实际切割测试数据</li>
+      <li>后续补整机成品全景照与更长的演示视频</li>
+      <li>可选：把固件源码与 3D 打印模型放进 <code>assets/</code> 或另建子目录</li>
     </ul>
   </div>
 

@@ -1,0 +1,99 @@
+<!-- 9 -->
+    <div id="p9" class="page">
+        <h1>“从代码到实物：DIY半导体设备”课程个人日志网站（HTMLLog）</h1>
+        <ul>
+            <li><a href="#home">返回首页</a></li>
+            <li><a href="#p8">上一条：8：电机项目</a></li>
+            <li><a href="#p10">下一条：10：PCB设计</a></li>
+        </ul>
+   <h2>9：中期创客项目</h2>
+        <ul>
+            <li>日期：2026.12.5</li>
+            <li>团队介绍：代博鑫，胡林</li>
+            <li>项目介绍：项目源于课程中期创客要求：使用 ESP32 系列开发板、锂电池供电、至少一个电机/传感器/屏幕部件，并包含 3D 打印或激光切割结构。综合考虑后，选择制作 WiFi 智能桌面时钟。
+在基础时钟功能上，扩展了桌宠、天气、倒计时、骰子抽签、电子胸牌、番茄钟、自定义文字和 IP 显示等功能。控制方式最终选择 BLE 蓝牙，相比 WiFi 网页控制功耗更低；可通过 BOOT 键或手机蓝牙控制页面切换模式与设置参数。
+功耗方面，WiFi 仅用于联网对时和获取天气；屏幕熄灭后程序会降低 CPU 频率并让 WiFi 进入休眠，以延长电池续航。</li>
+           <li>物料清单：带WiFi的ESP32-C3 Supermini开发板，3.7V 500mah的902030锂电池，0.96寸的oled液晶屏幕，杜邦线，热熔胶枪，3D打印外壳</li>
+           <li>制作过程： 1.需求分析与方案 ：课程要求使用 ESP32 系列开发板、锂电池供电、至少一个电机/传感器/屏幕部件，并包含 3D 打印或激光切割结构。经比较后，选择制作 WiFi 智能桌面时钟：采用 ESP32-C3 SuperMini、0.96 寸 I2C OLED、902030 锂电池和 3D 打印外壳，方案简单、成本低、易调试。
+2.接线 
+3.编写与烧录程序
+ 4.3d打印外壳 :通过solidworks建模，建出桌面时钟外壳，外部尺寸为：40 × 45 × 22mm，内部尺寸为：36 × 41 × 18mm，正面开 23 × 12mm 矩形孔，确保能露出屏幕，在侧面底部为type-c接口开 10 × 4mm 的缝隙，在solidwork制作完成后导出为stl文件，并拿去进行3D打印。
+5.组装与调试:屏幕、开发板、电池用双面胶/热熔胶固定进外壳。插上电池，拔掉USB，确认靠锂电池能正常显示时间。</li>
+           <li>烧录代码：#include <WiFi.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <time.h>
+
+// 
+const char* ssid     = "Xiaomi";
+const char* password = "12345678";
+
+// ===== OLED 引脚（ESP32-C3 SuperMini）=====
+#define SDA_PIN 8
+#define SCL_PIN 9
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+
+void setup() {
+  Serial.begin(115200);
+
+  // 启动屏幕
+  Wire.begin(SDA_PIN, SCL_PIN);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 20);
+  display.println("Connecting WiFi...");
+  display.display();
+
+  // 连 WiFi
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+
+  // 同步北京时间
+  configTime(8 * 3600, 0, "ntp.aliyun.com", "ntp.tencent.com");
+  delay(2000);
+}
+
+void loop() {
+  struct tm t;
+  if (!getLocalTime(&t)) {
+    return;
+  }
+
+  const char* week[] = {"SUN","MON","TUE","WED","THU","FRI","SAT"};
+
+  display.clearDisplay();
+
+  // 第一行：日期 + 星期
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.printf("%04d-%02d-%02d %s",
+                 t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, week[t.tm_wday]);
+
+  // 中间：大号时间
+  display.setTextSize(3);
+  display.setCursor(10, 20);
+  display.printf("%02d:%02d", t.tm_hour, t.tm_min);
+
+  // 底部：秒数
+  display.setTextSize(1);
+  display.setCursor(0, 52);
+  display.printf("SEC:%02d  WiFi:%d", t.tm_sec, WiFi.RSSI());
+
+  display.display();
+  delay(200);
+} </li>
+           <li>遇到的问题与解决：USB 连接反复断联：烧录时电脑多次断开连接。ESP32-C3 SuperMini 使用原生 USB，复位或 WiFi 发射时的电流峰值较大会导致掉线；更换质量较好的数据线、使用主板 USB 口，并在程序中将 WiFi 发射功率降至 8.5 dBm 后，烧录和运行明显稳定；必要时按住 BOOT 键进入下载模式再上传。
+
+加入按键切换后屏幕不亮：最初 SCL 接在 GPIO9，而 GPIO9 是板载 BOOT 键，按键操作会干扰 I2C 并导致屏幕显示异常。将 SCL 改接到 GPIO7、SDA 保持 GPIO8、BOOT 专用 GPIO9，并同步修改代码中的引脚定义后屏幕恢复正常；用 I2C 扫描确认 OLED 地址为 0x3C。
+
+电池供电时 WiFi 不稳定：接上锂电池后出现过 WiFi 连接失败。检查电池电量与接线，缩短电源线，并将 WiFi 发射功率降至 8.5 dBm 以减小瞬时电流；同时确保电池红线接 5V、黑线接 GND 并与 OLED 共地。最终方案不接 TP4056，调试时断开电池、充电时拆下电池单独充，避免 USB 5V 倒灌电池。出于功耗考虑，控制方式最终改用 BLE 蓝牙，WiFi 仅用于对时和获取天气。</li>
+           <li>成果展示：<img src="photo1.jpg" width="300" alt="期中项目成果展示照片"><img src="photo2.jpg" width="300" alt="期中项目成果展示照片"><img src="photo6.jpg" width="300" alt="期中项目成果展示照片">
+        </ul>
+    </div>

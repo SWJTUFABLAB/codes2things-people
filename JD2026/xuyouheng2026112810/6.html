@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>06 · 嵌入式计算｜徐有恒的 HTMLLog</title>
-  <meta name="description" content="ESP32 点灯、串口和固件刷写：让一行代码真正控制一个引脚。">
+  <title>06 · C语言入门｜徐有恒的 HTMLLog</title>
+  <meta name="description" content="变量、分支循环、函数与指针：在 Dev-C++ 里把第一段 C 程序编译运行起来，为后面的嵌入式计算打底。">
   <meta name="author" content="徐有恒">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
@@ -30,14 +30,14 @@
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="徐有恒的 HTMLLog 首页">
         <span class="brand-mark" aria-hidden="true">徐</span>
-        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · COM2026</small></span>
+        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · JD2026</small></span>
       </a>
       <nav class="site-nav" id="site-nav" aria-label="主导航">
         <a href="index.html#timeline">日志目录</a>
         <a href="index.html#works">作品与文件</a>
         <a href="index.html#refs">参考</a>
         <a href="index.html#about">关于</a>
-        <a class="nav-cta" href="7.html">中期项目 →</a>
+        <a class="nav-cta" href="9.html">中期项目 →</a>
       </nav>
       <div class="nav-actions">
         <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">◐</button>
@@ -53,126 +53,114 @@
           <div class="entry-title-row">
             <span class="entry-number" aria-hidden="true">06</span>
             <div>
-              <p class="eyebrow">ENTRY 06 / Embedded Computing</p>
-              <h1>嵌入式计算</h1>
-              <p class="entry-deck">ESP32 点灯、串口和固件刷写：让一行代码真正控制一个引脚。</p>
+              <p class="eyebrow">ENTRY 06 / C Language Basics</p>
+              <h1>C语言入门</h1>
+              <p class="entry-deck">变量、分支循环、函数与指针：在 Dev-C++ 里把第一段 C 程序编译运行起来，为后面的嵌入式计算打底。</p>
             </div>
           </div>
           <ul class="entry-meta">
-            <li><span class="meta-label">日期</span>2026-11-09</li>
-            <li><span class="meta-label">关键词</span>ESP32 / Arduino / GPIO</li>
+            <li><span class="meta-label">日期</span>2026 年 10 月</li>
+            <li><span class="meta-label">关键词</span>C语言 / Dev-C++ / 编程入门</li>
             <li><span class="meta-label">阅读</span>约 4 分钟</li>
           </ul>
         </div>
       </header>
       <div class="wrap entry-layout">
         <div class="entry-body">
-          <p class="lead">嵌入式计算是我觉得最接近“从代码到实物”四个字的一页：一行代码写下去，GPIO2 的电平真的会在示波器/发光二极管上变高变低。先点灯，再读串口，最后把编译好的固件刷进无人机。</p>
+          <p class="lead">C 语言入门是这门课里“写代码”这条线的起点。在上单片机、写嵌入式程序之前，我先用 Dev-C++ 和《The C Programming Language》把变量、分支、循环、函数和指针的基础过了一遍：先让一个小程序能编译、能运行，再谈怎么用它去控制硬件。</p>
 
-          <h2 id="board">开发板与工具</h2>
+          <h2 id="start">先让程序跑起来</h2>
+          <p>我用的工具是 <strong>Dev-C++</strong>，参考书是 Kernighan 和 Ritchie 的《The C Programming Language》。入门时我给自己定了一个顺序：先写一个只有 <code>main</code> 和 <code>printf</code> 的程序，确认编辑、编译、运行这一套流程没问题；再逐步加入变量、输入和循环。</p>
           <ul>
-            <li><strong>开发板</strong>：ESP32 30PIN DevKit，和中期无人机使用的是同一类主控。</li>
-            <li><strong>板载 LED</strong>：多数 ESP32 DevKit 接在 GPIO2 上；本次 Blink 使用的就是 <code>LED_PIN = 2</code>。</li>
-            <li><strong>开发环境</strong>：Arduino IDE 2.3.10，串口监视器 115200 bps。</li>
-            <li><strong>连接</strong>：USB 数据线；若电脑没有识别串口，需要在设备管理器里检查驱动。</li>
+            <li><strong>变量与类型</strong>：<code>int</code>、<code>float</code>、<code>char</code> 分别存整数、实数、字符；定义变量时要同时想清楚它的取值范围。</li>
+            <li><strong>分支</strong>：<code>if / else</code> 决定程序走哪条路，条件里的 <code>==</code> 是比较，不是赋值。</li>
+            <li><strong>循环</strong>：<code>for</code> 适合次数已知的循环，<code>while</code> 适合“满足条件就一直做”；要特别检查初始值、终止条件和步长。</li>
+            <li><strong>函数</strong>：把重复的逻辑封装起来，参数负责输入，返回值负责输出；一个函数只做一件事会更好读。</li>
+            <li><strong>数组与指针</strong>：数组是一段连续的同类型数据；指针保存的是地址。<code>scanf</code> 需要传地址，函数想修改调用者的变量也要传指针。</li>
           </ul>
 
-          <h2 id="blink">Blink：最小实验</h2>
-          <p>这个实验只做一件事：让 LED 以 500 ms 亮、500 ms 灭的节奏闪烁，同时在串口打印状态。它小到不能再小，但包含了 GPIO 初始化、主循环、电平输出和串口通信四件事。</p>
+          <h2 id="practice">练习程序</h2>
+          <p>下面是我用来串起“输入 — 循环 — 输出 — 函数”的一个小练习：输入一个正整数 n，先输出 1 到 n 的累加和，再输出其中最大的数。它很短，但输入、循环、数组和函数都用到了。</p>
           <div class="code-block">
-            <div class="code-head"><span>blink.ino</span><button class="copy-btn" type="button">复制</button></div>
-            <pre><code>// ESP32 Blink 验证示例
-// 板载 LED：多数 ESP32 DevKit 为 GPIO2
-#define LED_PIN 2
+            <div class="code-head"><span>c-basics.c</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>#include &lt;stdio.h&gt;
 
-void setup() {
-  pinMode(LED_PIN, OUTPUT);
-  Serial.begin(115200);
-  Serial.println("ESP32 blink ready");
+int sum_to(int n) {
+    int sum = 0;
+    for (int i = 1; i &lt;= n; ++i) {
+        sum += i;
+    }
+    return sum;
 }
 
-void loop() {
-  digitalWrite(LED_PIN, HIGH);
-  Serial.println("LED ON");
-  delay(500);
-  digitalWrite(LED_PIN, LOW);
-  Serial.println("LED OFF");
-  delay(500);
+int main(void) {
+    int arr[5];
+    printf("请输入 5 个整数：");
+    for (int i = 0; i &lt; 5; ++i) {
+        scanf("%d", &amp;arr[i]);       /* 数组元素也要传地址 */
+    }
+
+    int biggest = arr[0];
+    for (int i = 1; i &lt; 5; ++i) {
+        if (arr[i] &gt; biggest) biggest = arr[i];
+    }
+
+    printf("最大数：%d\n", biggest);
+    printf("1+2+...+%d = %d\n", 5, sum_to(5));
+    return 0;
 }</code></pre>
           </div>
-          <div class="led-demo" data-led-demo>
-            <span class="led" aria-hidden="true"></span>
-            <div class="led-demo-info">
-              <strong>GPIO2 · Blink 示意</strong>
-              500 ms 亮 / 500 ms 灭，周期 1 s。<br>
-              这是页面里的示意动画，不是远程控制真实开发板。
-            </div>
-            <button class="copy-btn" type="button" data-blink-toggle aria-pressed="true" aria-label="暂停或运行 LED 示意动画">暂停演示</button>
-          </div>
-
-          <h2 id="serial">串口输出</h2>
-          <p>打开串口监视器、把波特率设为 115200，应该能看到类似下面的输出：</p>
+          <p>指针的第一次练习是交换两个整数：</p>
           <div class="code-block">
-            <div class="code-head"><span>Serial Monitor · 115200 bps</span><button class="copy-btn" type="button">复制</button></div>
-            <pre><code>ESP32 blink ready
-LED ON
-LED OFF
-LED ON
-LED OFF</code></pre>
-          </div>
-          <p>串口输出看起来简单，但它把“程序在运行”变成了可观察的事实。尤其是引脚编号、波特率和接线方式不清楚的时候，先让串口说话，比盯着 LED 猜要快。</p>
+            <div class="code-head"><span>swap.c</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
 
-          <h2 id="to-flight">从点灯到无人机</h2>
-          <p>中期项目用的是作者编译好的 BIN 固件，所以烧录方式和 Arduino 的“点击上传”不同：需要按照工程给出的地址与参数，用乐鑫的 Flash Download Tool 烧写。烧录后，飞机会开出一个 WiFi 热点，手机浏览器访问 <code>192.168.4.1</code> 进入网页遥控器；固件里还带命令行调试，用来做 IMU 校准、测电机和改参数。</p>
-          <figure class="figure">
-            <img src="assets/04-上电点亮.jpg" alt="无人机主控板焊接完成后的首次上电，主控为 ESP32" width="1280" height="1706" decoding="async" class="zoomable">
-            <figcaption><strong>图 6-1</strong>　同样是 ESP32：在无人机上，点灯实验变成了电机 PWM、传感器 I2C 和无线通信。</figcaption>
-          </figure>
-          <p>这一步让我理解了“固件”是什么：它和 Blink 一样，是代码控制硬件，只不过控制的对象从一颗 LED 变成了四个电机、一个陀螺仪和一套无线协议。</p>
+/* 调用：swap(&amp;x, &amp;y); */</code></pre>
+          </div>
+          <p>这两段代码的重点不是“背语法”，而是理解三件事：变量在内存里有地址；函数参数是值传递；数组名在多数表达式里会变成指向首元素的指针。</p>
 
           <h2 id="problems">遇到的问题与解决</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>现象</th><th>排查顺序</th></tr></thead>
+              <thead><tr><th>遇到的问题</th><th>原因 / 处理</th></tr></thead>
               <tbody>
-                <tr><td>串口列表为空</td><td>先换一根确定能传数据的 USB 线，再看设备管理器是否有新串口；确认开发板驱动已安装，并关闭占用串口的其他程序。</td></tr>
-                <tr><td>上传失败</td><td>核对开发板型号与端口；必要时按住 BOOT 键再点上传；降低上传波特率排除线材/驱动问题。</td></tr>
-                <tr><td>串口乱码</td><td>先确认波特率为 115200；再检查共地、接线长度和电源是否稳定。</td></tr>
-                <tr><td>外设不工作</td><td>确认 ESP32 的引脚是 3.3 V 逻辑，核对引脚定义、方向和上拉；不要在通电状态下热插拔模块。</td></tr>
-                <tr><td>烧录的 BIN 不启动</td><td>按工程文档核对烧录地址与参数，选择正确的串口；如果是无人机，还要注意电池供电和 WiFi 热点是否正常出现。</td></tr>
+                <tr><td><code>scanf("%d", n)</code> 程序崩溃或读不进数</td><td>应该传变量的地址：<code>scanf("%d", &amp;n)</code>。数组元素写作 <code>&amp;arr[i]</code>。</td></tr>
+                <tr><td>判断相等时程序总走错分支</td><td>把 <code>if (a = 1)</code> 写成了赋值；比较应使用 <code>==</code>，并打开编译器的警告。</td></tr>
+                <tr><td>循环多一次或少一次</td><td>用 <code>i &lt; n</code> 还是 <code>i &lt;= n</code> 要结合数组下标从 0 开始来判断；先手动代入 n=1 检查边界。</td></tr>
+                <tr><td>中文分号、引号导致编译报错</td><td>代码里的标点必须用英文半角；把编译器的第一个报错位置和它上面一行一起看。</td></tr>
+                <tr><td>指针赋值后原变量没变</td><td>函数内部改的是形参；要修改调用者的变量，就传地址，在函数里用 <code>*p</code> 解引用。</td></tr>
               </tbody>
             </table>
           </div>
 
           <h2 id="takeaway">心得</h2>
-          <p>以前写程序只关心“输出对不对”，做嵌入式以后还要关心“电怎么走、线怎么接、引脚有没有被占”。每次只验证一个新东西，再把串口/日志留好，是这学期最有用的一条调试习惯。</p>
-          <div class="callout">
-            <span class="callout-title">Blink 源文件</span>
-            <p>这一页的代码在侧栏可以下载为 <code>blink.ino</code>。如果你想复现，先把 GPIO2 确定为板载 LED 引脚，再根据实际开发板调整引脚编号。</p>
-          </div>
+          <p>C 语言让我第一次认真意识到，代码并不是悬在空中的文字：一个 <code>int</code> 在内存里占几个字节、指针里存的是哪个地址、数组越界会改到谁的数据，都会直接影响程序的行为。后来写 ESP32 固件时，这种对类型、位操作和地址的理解比“会几个语法”更有用。</p>
+          <p>另外，入门阶段最有效的办法是把程序写小、把错误分开：一次只验证一个新语法，看到编译错误先看第一行。这个习惯后来也被我带到嵌入式和电机调试里。</p>
 
           <nav class="pager" aria-label="日志翻页">
             <a class="pager-prev" href="5.html"><span>上一条</span><strong>05 · 电子焊接</strong></a>
-            <a class="pager-next" href="7.html"><span>下一条</span><strong>07 · 中期创客项目</strong></a>
+            <a class="pager-next" href="7.html"><span>下一条</span><strong>07 · 嵌入式计算</strong></a>
           </nav>
         </div>
         <aside class="entry-aside" aria-label="本页辅助信息">
-          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#board">开发板与工具</a></li>
-<li><a href="#blink">Blink：最小实验</a></li>
-<li><a href="#serial">串口输出</a></li>
-<li><a href="#to-flight">从点灯到无人机</a></li>
+          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#start">先让程序跑起来</a></li>
+<li><a href="#practice">练习程序</a></li>
 <li><a href="#problems">遇到的问题与解决</a></li>
 <li><a href="#takeaway">心得</a></li></ul></div>
           <div class="aside-card">
             <h2 class="aside-title">日志信息</h2>
             <dl class="aside-meta">
-              <div><dt>日期</dt><dd>2026-11-09</dd></div>
-              <div><dt>标签</dt><dd><span class="tag">ESP32</span><span class="tag">Arduino</span><span class="tag">GPIO</span></dd></div>
-              <div><dt>课程</dt><dd>从代码到实物：造你所想</dd></div>
+              <div><dt>日期</dt><dd>2026 年 10 月</dd></div>
+              <div><dt>标签</dt><dd><span class="tag">C语言</span><span class="tag">Dev-C++</span><span class="tag">编程入门</span></dd></div>
+              <div><dt>课程</dt><dd>从代码到实物：DIY半导体设备</dd></div>
             </dl>
           </div>
-          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/blink.ino"><span>Blink 示例</span><small>INO</small></a></li><li><a href="assets/files/SOURCES.md"><span>源文件说明</span><small>MD</small></a></li></ul></div>
-          <div class="aside-card"><h2 class="aside-title">延伸阅读 / 相关链接</h2><ul class="file-list"><li><a href="7.html"><span>中期项目 · 无人机</span></a></li></ul></div>
+          
+          
         </aside>
       </div>
     </article>
@@ -188,14 +176,14 @@ LED OFF</code></pre>
           <a href="index.html#timeline">日志目录</a>
           <a href="0.html">00 · 个人简介</a>
           <a href="3.html">03 · 3D设计</a>
-          <a href="7.html">07 · 中期项目</a>
+          <a href="9.html">09 · 中期项目</a>
           <a href="index.html#works">作品与文件</a>
-          <a href="11.html">11 · 期末项目</a>
+          <a href="13.html">13 · 期末项目</a>
         </nav>
       </div>
       <div class="footer-bottom">
         <span>© 2026 徐有恒 · 学号 2026112810 · 集成电路1班</span>
-        <span><a href="https://gitee.com/xu-youheng10/mid-term-project" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-14</span>
+        <span><a href="https://gitee.com/xu-youheng10/messi-vs-ronaldo" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-19</span>
       </div>
     </div>
   </footer>

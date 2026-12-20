@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>红外循迹小车 | 学习日志</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site">
+  <h1>红外循迹小车</h1>
+  <p>STM32F103C8T6 + TCRT5000 + L298N</p>
+</header>
+
+<nav class="top">
+  <a href="index.html">首页</a>
+  <a href="about.html">个人简介</a>
+  <a href="maker.html">什么是创客</a>
+  <a href="git.html">Git</a>
+  <a href="3d-print.html">3D建模</a>
+  <a href="soldering.html">电子焊接</a>
+  <a href="embedded.html">C语言</a>
+  <a href="ir-car.html" class="active">红外循迹小车</a>
+  <a href="midterm.html">中期项目</a>
+  <a href="final-project.html">期末项目</a>
+  <a href="other.html">其它</a>
+</nav>
+
+<main>
+  <div class="hero">
+    <p><span class="badge">课程项目</span></p>
+    <p>独立完成的双探头红外循迹小车：用 STM32F103 读取 TCRT5000 传感器，通过 L298N 驱动左右电机，让小车沿黑线自动行驶。</p>
+  </div>
+
+  <h2>项目目标</h2>
+  <ul>
+    <li>理解红外反射式传感器的黑白检测原理</li>
+    <li>掌握 STM32 的 GPIO 输入、PWM 输出和电机驱动</li>
+    <li>用 C 语言把传感器、判断逻辑和电机控制串起来</li>
+    <li>独立完成接线、烧录、调试和参数调整</li>
+  </ul>
+
+  <h2>硬件组成</h2>
+  <table>
+    <tr><th>模块</th><th>作用</th><th>说明</th></tr>
+    <tr><td>STM32F103C8T6 最小系统板</td><td>主控，读取传感器并输出控制信号</td><td>用 C 语言编程</td></tr>
+    <tr><td>TCRT5000 红外传感器 × 2</td><td>检测左右两侧是否压到黑线</td><td>使用数字输出 D0</td></tr>
+    <tr><td>L298N 电机驱动</td><td>驱动左右两个直流电机</td><td>两路 PWM 调速</td></tr>
+    <tr><td>直流电机 × 2</td><td>带动左右车轮</td><td>转向反了可交换电机线</td></tr>
+    <tr><td>电池组</td><td>为电机提供动力</td><td>调试时与主控共地</td></tr>
+    <tr><td>车体与支架</td><td>固定电机、传感器和电池</td><td>以实物为准</td></tr>
+  </table>
+
+  <h2>控制思路</h2>
+  <p>小车前方左右各装一个 TCRT5000，用数字输出 D0 判断是否压到黑线。程序不断读取左右探头状态：两边都没压线时直行；一侧压线时，通过 L298N 调整左右轮差速，让车头回到黑线上。</p>
+  <p>为了让不同批次的传感器都能用，程序上电后先进行约 3 秒的校准：保持小车静止，让两个探头都压在白色地面上，程序统计多数电平作为“白地电平”，之后按相反电平判断黑线。这样不需要因为模块高有效或低有效不同而改代码。</p>
+  <p>电机速度由 STM32 的 PWM 控制，程序里还加入了速度变化限制、持续丢线停车等保护；调试时通过串口打印左右探头状态和 PWM 值，方便判断问题。</p>
+
+  <h2>制作过程</h2>
+  <ol>
+    <li>认识 STM32F103C8T6、TCRT5000 和 L298N，确认电源、共地和电机接线。</li>
+    <li>把两个红外探头装到车头，调整间距和离地高度，让黑线从两个探头中间通过。</li>
+    <li>用 C 语言编写程序：初始化时钟、GPIO、PWM 和串口，循环读取传感器并计算左右轮速度。</li>
+    <li>烧录程序，把小车放在白色起点上电，先完成自动校准，再观察循迹效果。</li>
+    <li>根据直线和弯道的表现调整速度、转向强度和探头位置，直到小车能稳定沿黑线行驶。</li>
+  </ol>
+
+  <h2>调试中的问题与处理</h2>
+  <ul>
+    <li><strong>传感器黑白极性不一致</strong>：不同批次的 TCRT5000 压黑线时输出电平可能不同，所以程序加入上电自动校准，按实际白地电平取反判断。</li>
+    <li><strong>电机转向或接线问题</strong>：调试时先确认左右轮转向和 L298N 的 ENA / ENB 跳线，转向反了就交换对应电机的两根线；STM32 与 L298N 必须共地。</li>
+    <li><strong>小车冲出黑线</strong>：程序加入丢线计时和停车保护；调试时用串口查看左右探头状态，判断是探头高度、间距还是转向强度的问题。</li>
+  </ul>
+
+  <h2>成果</h2>
+  <p>小车能够在上电校准后沿黑线自动行驶，并能通过左右轮差速完成转向；出现长时间丢线时会自动停车。整个项目由我独立完成，从接线、烧录到调试都自己走了一遍。</p>
+
+  <h2>反思</h2>
+  <p>这是我第一次独立把 C 语言、传感器、PWM 和电机驱动整合到一个实物项目里。最大的收获是学会了先看串口数据再判断问题，而不是盲改参数；也理解了硬件和程序必须一起调试。后续可以继续尝试 PID 调速、避障或蓝牙控制。</p>
+</main>
+
+<footer>© 2026 学习日志 · 创客项目记录</footer>
+</body>
+</html>

@@ -30,7 +30,7 @@
   <p class="meta"><span>日期 <time datetime="2026-11-10">2026-11-10</time></span><span>用时 <em>4</em> h</span><span>付城瑞</span></p>
 <section>
 <h2>为什么换 ESP32</h2>
-<p>中期的光控风扇用的是 Arduino Nano，跑得挺好，但有一个硬伤：<strong>没有无线</strong>。期末项目想加一个「手机上看曲线」的功能，Nano 得外挂 WiFi 模块，引脚又不够了。</p>
+<p>中期的光控风扇用的是 Arduino Nano，跑得挺好，但有一个硬伤：<strong>没有无线</strong>。期末项目想加一个「手机上看状态」的功能，Nano 得外挂 WiFi 模块，引脚又不够了。</p>
 <p>实验室正好有一批 ESP32 开发板，就拿一片来试。它比 Nano 贵不了几块钱，但无线、双核、内存都大一个量级：</p>
 <div class="tw"><table><caption>表 8-1　Nano 与 ESP32 的对比（按我关心的项排）</caption><thead><tr><th>项目</th><th>Arduino Nano（ATmega328P）</th><th>ESP32（ESP32-WROOM-32）</th><th>结论</th></tr></thead><tbody><tr><td data-label="项目">主频</td><td data-label="Arduino Nano（ATmega328P）">16 MHz 单核</td><td data-label="ESP32（ESP32-WROOM-32）">240 MHz 双核</td><td data-label="结论">ESP32 快一个量级</td></tr><tr><td data-label="项目">内存</td><td data-label="Arduino Nano（ATmega328P）">2 KB SRAM / 32 KB Flash</td><td data-label="ESP32（ESP32-WROOM-32）">520 KB SRAM / 4 MB Flash</td><td data-label="结论">跑网页够用</td></tr><tr><td data-label="项目">ADC</td><td data-label="Arduino Nano（ATmega328P）">10 bit，6 通道</td><td data-label="ESP32（ESP32-WROOM-32）">12 bit，18 通道（ADC2 与 WiFi 冲突）</td><td data-label="结论">精度更高，但要看脚</td></tr><tr><td data-label="项目">PWM</td><td data-label="Arduino Nano（ATmega328P）">默认 490 Hz / 980 Hz</td><td data-label="ESP32（ESP32-WROOM-32）">LEDC 16 通道，可设 12 bit</td><td data-label="结论">风扇调速更细</td></tr><tr><td data-label="项目">无线</td><td data-label="Arduino Nano（ATmega328P）">无</td><td data-label="ESP32（ESP32-WROOM-32）">WiFi 802.11 b/g/n + 蓝牙</td><td data-label="结论">这次就是为它换的</td></tr><tr><td data-label="项目">价格</td><td data-label="Arduino Nano（ATmega328P）">约 12 元</td><td data-label="ESP32（ESP32-WROOM-32）">约 15 元</td><td data-label="结论">差 3 块</td></tr></tbody></table></div>
 <p>选它不是为了参数好看，而是为了<strong>少接一个模块</strong>：引脚、代码、外壳的复杂度都能一起降。</p>
@@ -74,7 +74,7 @@ void setup() {
   server.begin();
 }
 void loop() { server.handleClient(); }</code></pre>
-<p>实测手机连上热点后打开页面约 2 秒，页面本身 1.5 KB；刷新一次能拿到新的照度值。ESP32 的内存占用大约 38 KB，留给后面加曲线绘制还有很大余量。</p>
+<p>实测手机连上热点后打开页面约 2 秒，页面本身 1.5 KB；刷新一次能拿到新的照度值。ESP32 的内存占用大约 38 KB，留给后面加页面和计时还有很大余量。</p>
 </section>
 <section>
 <h2>踩坑</h2>

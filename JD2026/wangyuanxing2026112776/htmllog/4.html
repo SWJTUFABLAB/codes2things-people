@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4：3D 打印 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="模块 04：3D 打印——切片流程、关键参数设置，以及翘边、拉丝、首层不粘等常见缺陷的排查与解决。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="4">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 04</span></nav>
+      <p class="kicker">Module 04 · 3D Printing</p>
+      <h1>3D 打印</h1>
+      <p class="lead">把模型丢进切片软件只是开始：层高、填充、温度、支撑，每一个参数都会写在成品表面。这一页记下我的打印参数和调参过程。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.10.xx</span></b></span>
+        <span class="chip">关键词 <b>切片 / 层高 / 填充 / 支撑</b></span>
+        <span class="chip">设备 <b>Bambu Lab A1</b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">04</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+      <h2>本周要点</h2>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>切片原理</strong><span>切片软件把三维模型“切成”一层层的二维路径，再生成喷头移动轨迹和风扇、温度等指令。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>关键参数</strong><span>层高决定表面精度与时间；填充率决定强度与耗材；壁厚（圈数）往往比填充更影响强度。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>支撑与附着</strong><span>悬空超过 45°–60° 就需要支撑；底边（Brim）和热床温度决定第一层粘不粘。</span></div>
+        <div class="kp"><span class="k-icon">04</span><strong>后处理</strong><span>剪支撑、修毛刺、打磨；尺寸偏大/偏小先检查是否开启了“内缩补偿”。</span></div>
+      </div>
+
+      <h2>我的打印参数</h2>
+      <p>以 PLA 为例，我常用的一套起步参数如下（不同机器、不同材料都需要微调）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>参数</th><th>取值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>材料</strong></td><td>PLA</td><td>最好打的新手材料，气味小、不易翘边</td></tr>
+            <tr><td><strong>喷嘴温度</strong></td><td><span class="num">205 ℃</span></td><td>200–215 ℃ 之间按颜色和品牌微调</td></tr>
+            <tr><td><strong>热床温度</strong></td><td><span class="num">60 ℃</span></td><td>首层粘不住时上调 5 ℃</td></tr>
+            <tr><td><strong>层高</strong></td><td><span class="num">0.2 mm</span></td><td>0.4 mm 喷嘴的“标准”档；要细腻改 0.16</td></tr>
+            <tr><td><strong>填充率 / 图案</strong></td><td><span class="num">15 %</span> / 网格</td><td>承力件加到 30–40%，或改用螺旋二十面体</td></tr>
+            <tr><td><strong>壁厚</strong></td><td>3 圈</td><td>比填充更影响零件强度</td></tr>
+            <tr><td><strong>支撑</strong></td><td><span class="fill">【树状 / 普通 / 不需要】</span></td><td>悬空结构才加；能拆件打印就不加</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>打印过程</h2>
+      <ul class="clean">
+        <li><strong>摆位：</strong>在切片软件里把模型平放在热床上，让受力方向沿层纹方向；能减少支撑的朝向优先。</li>
+        <li><strong>预览：</strong>用切片预览逐层拖一遍，重点看悬空、桥接和首层有没有“空着”的地方。</li>
+        <li><strong>调平：</strong>打印前确认热床干净、调平到位；首层挤出略微扁平但不断丝最好。</li>
+        <li><strong>打印后：</strong>等热床降温再取件，剪支撑、修毛刺；用卡尺量一下关键尺寸是否在公差内。</li>
+      </ul>
+      <div class="gallery">
+        <figure><img src="assets/img/print-basket.jpg" alt="3D 打印成品：手持蓝色镂空收纳篮，网格侧壁一次成型，顶部边缘留有缺口" loading="lazy"><figcaption>打印成品：蓝色镂空收纳篮，网格侧壁一次打印成型，顶部留了方便拿取的缺口</figcaption></figure>
+        <figure><img src="assets/img/print-printer.jpg" alt="教室里的 Bambu Lab A1 桌面 3D 打印机：机头与导轨、棕色纹理热床，旁边是笔记本电脑" loading="lazy"><figcaption>打印设备：教室里的 Bambu Lab A1 桌面打印机，左侧是纹理热床</figcaption></figure>
+        <figure><img src="assets/img/print-vase.jpg" alt="3D 打印成品：桌面上并排放着一白一黑两只棱纹花瓶，左边白色矮胖、右边黑色高挑，黑色表面能看到竖向层纹" loading="lazy"><figcaption>打印成品：一矮一高两只棱纹花瓶，白色矮款、黑色高挑款，表面能清楚看到竖向层纹</figcaption></figure>
+        <figure><img src="assets/img/print-model-1.jpg" alt="Tinkercad 建模截图：网格工作平面上的棱纹花瓶整体，瓶口、腰线和鼓起的腹部都有可拖动的白色控制点" loading="lazy"><figcaption>建模 ①：在 Tinkercad 里看花瓶整体——瓶口外撇、腰部内收、腹部鼓起，全是可拖动的控制点</figcaption></figure>
+        <figure><img src="assets/img/print-model-2.jpg" alt="Tinkercad 建模截图：花瓶瓶身被加上扭转，竖棱沿高度旋转成螺旋纹，中部出现蓝色选中环" loading="lazy"><figcaption>建模 ②：给瓶身加扭转，原来笔直的竖棱沿腰线旋上去，变成螺旋纹</figcaption></figure>
+        <figure><img src="assets/img/print-model-3.jpg" alt="Tinkercad 建模截图：选中花瓶中间一段圆柱，右侧尺寸框显示 1.00，单独调整这一段的比例" loading="lazy"><figcaption>建模 ③：单独选中中段调尺寸（右侧数值 1.00），把肩部撑开、腰部收细</figcaption></figure>
+        <figure><img src="assets/img/print-model-4.jpg" alt="Tinkercad 建模截图：选中瓶口上沿的控制点，出现弧形旋转箭头，继续微调口沿角度与对称" loading="lazy"><figcaption>建模 ④：拖动瓶口上沿的控制点，用弧形箭头微调口沿的角度和对称</figcaption></figure>
+        <figure><img src="assets/img/print-model-5.jpg" alt="Tinkercad 渲染预览截图：灰色背景中一个金色金属质感的圆环（戒指）模型，环面刻着内凹的曲线纹样" loading="lazy"><figcaption>建模 ⑤：切到渲染预览看光影和细节——金色圆环（戒指）侧面刻着内凹的纹样</figcaption></figure>
+      </div>
+
+      <h2>常见缺陷与对策</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>边角翘起，脱离热床</strong><p>冷却不均收缩，加上热床温度偏低或首层附着不足。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>加 Brim、关首层风扇、清洁热床</strong><p>热床调高 5–10 ℃，首层风扇关闭或只开 50%，模型加 5 mm 的 Brim；热床用酒精擦干净。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>表面拉丝，空走时拖出细丝</strong><p>喷头温度偏高，回抽设置不足。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>降温 + 调回抽</strong><p>喷嘴降温 5–10 ℃，回抽距离加到 5–6 mm、回抽速度 45 mm/s 左右；PLA 不需要开“擦拭”太狠。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>首层不粘，打成一团“面条”</strong><p>喷嘴离热床太远，或首层速度太快。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>重新调平、降首层速度</strong><p>手动/自动调平，Z-offset 往下微调约 0.05 mm；首层速度降到 20 mm/s，首层高度设 0.24 mm。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>拆支撑时把零件掰断了</strong><p>支撑和墙体连成一体，或者层纹方向正好是受力方向。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>调支撑间隙 + 改打印朝向</strong><p>支撑与模型之间的 Z 间隙设为 0.2 mm 更容易剥离；结构件尽量让“层”横跨受力方向，或改成分件打印再装配。</p></div></div>
+      </div>
+
+      <h2>心得</h2>
+      <div class="quote">
+        <p>3D 打印教会我的第一件事是<strong>“参数是有性格的”</strong>：同一段代码、同一个模型，换一卷料、换一个摆放方向，结果就完全不同。不要上来就怀疑机器坏了，先把首层、温度、支撑这三个变量一个一个改着看。</p>
+        <cite>王袁杏 · 2026 秋</cite>
+      </div>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="3.html"><span>上一条</span><strong>3：3D 设计</strong></a>
+    <a class="pager__link pager__link--next" href="5.html"><span>下一条</span><strong>5：电子焊接</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

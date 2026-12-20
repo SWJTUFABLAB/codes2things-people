@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9：激光切割 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="模块 09：激光切割——矢量图排版、切割与雕刻参数、拼装结构设计与常见问题（切不透、烧边、槽宽补偿）。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="9">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 09</span></nav>
+      <p class="kicker">Module 09 · Laser Cutting</p>
+      <h1>激光切割</h1>
+      <p class="lead">一张板子，一把“光刀”：在电脑上画好矢量图，剩下的交给功率和速度。这一页记录从排版、试切到拼装的过程。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.12.xx</span></b></span>
+        <span class="chip">关键词 <b>矢量图 / 切割 / 雕刻 / 参数</b></span>
+        <span class="chip">材料 <b><span class="fill">【3 mm 椴木板】</span></b></span>
+        <span class="chip chip--accent">状态 <b>进行中</b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">09</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+      <h2>本周要点</h2>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>矢量图与排版</strong><span>所有切割路径必须是闭合曲线；用颜色或图层区分“切割”和“雕刻”；零件之间留 2–3 mm 间距，省料又防烧边。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>切割 vs 雕刻</strong><span>切割是光刀烧穿板材，适合外形和孔；雕刻只烧掉表层，适合文字、图案、折弯辅助线。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>功率与速度</strong><span>功率越大、速度越慢，能量越高。先试切小块：能切透、切缝窄且边缘不焦最好。</span></div>
+        <div class="kp"><span class="k-icon">04</span><strong>结构与补偿</strong><span>插接结构（榫卯/指接）的槽宽要按板厚补偿：通常开槽 = 板厚 + 0.1–0.2 mm（留一点余量，太紧敲不进）。</span></div>
+      </div>
+
+      <h2>我的切割参数</h2>
+      <p>以 3 mm 椴木板为例，下面是我试切后确定的一组参数（<strong>不同机器差异很大，请以试切结果为准</strong>）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>工艺</th><th>功率</th><th>速度</th><th>遍数</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>切割（3 mm 板）</strong></td><td><span class="num">60 %</span></td><td><span class="num">20 mm/s</span></td><td><span class="num">1</span></td><td>切缝窄、能轻松取下零件</td></tr>
+            <tr><td><strong>雕刻（文字/图案）</strong></td><td><span class="num">25 %</span></td><td><span class="num">120 mm/s</span></td><td><span class="num">1</span></td><td>颜色浅、能看清即可</td></tr>
+            <tr><td><strong>切薄纸/亚克力</strong></td><td><span class="fill">【按材料调整】</span></td><td><span class="fill">【—】</span></td><td><span class="num">1</span></td><td>不同材料先试切</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>制作过程</h2>
+      <ul class="clean">
+        <li><strong>画图：</strong>用矢量软件（<span class="fill">【Illustrator / CorelDRAW / Inkscape / Fusion 360 导出 DXF】</span>）画零件，所有要切的外形和孔闭合，孔位与榫卯对齐。</li>
+        <li><strong>排版：</strong>把零件拼进板材范围，留出边距和间距；切割线用红色（0.01 pt 或独立图层），雕刻用黑色，避免机器把雕刻线也切穿。</li>
+        <li><strong>导入与设置：</strong>导入机器控制软件，设置功率、速度、遍数；选择对应材料。</li>
+        <li><strong>对焦与试切：</strong>用对焦尺调好焦距；先在边角料上试切一个小方块，确认能完整取下、边缘发黄可控。</li>
+        <li><strong>切割与拼装：</strong>开始切割，注意排烟；取下零件按编号拼装，太紧的接口用砂纸打磨，太松的用胶固定。</li>
+      </ul>
+      <div class="gallery">
+        <figure><img src="assets/img/laser-piece.svg" alt="激光切割作品占位图" loading="lazy"><figcaption>切割件 / 拼装成品（替换为实拍）</figcaption></figure>
+        <figure><img src="assets/img/placeholder.svg" alt="排版图占位图" loading="lazy"><figcaption>排版图 / 切割过程（可选）</figcaption></figure>
+      </div>
+
+      <h2>遇到的问题与解决</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>切不透，背面还连着</strong><p>焦距没对准、速度太快，或者板材实际厚度比预想的厚。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>对焦 + 降速 / 加一遍</strong><p>重新用对焦尺对焦；速度降 20% 或功率加 10%；实在不行同一路径切第二遍。别硬掰，容易把零件掰断。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>切边发黄发黑、有焦痕</strong><p>功率过高、速度太慢，或者同一处切了太多遍。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>降功率提速，必要时贴美纹纸</strong><p>在保证切透的前提下降功率、提速度；表面要求高时切之前贴一层美纹纸，切完撕掉；焦边用砂纸轻磨。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>插接槽太紧敲不进，或者太松直晃</strong><p>激光有切缝宽度，直接按板厚开槽会偏紧；不同批次的板厚也有误差。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>槽宽补偿 + 卡尺实测板厚</strong><p>先用卡尺量实际板厚（比如 2.8 mm 而不是标称 3 mm），槽宽 = 实测板厚 + 0.1~0.2 mm；大结构先切一个小接口试装。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>零件切到一半跑偏，或者边缘缺了一块</strong><p>板材没压平、排版太靠近边缘，或者零件之间间距太小。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>压平、留边距</strong><p>用磁铁/胶带固定翘起的板；零件离板边至少 5 mm、彼此间隔 2–3 mm；变形严重的板材不要用。</p></div></div>
+      </div>
+
+      <div class="callout callout--warn">
+        <span class="callout__tag">安全</span>
+        <p>激光切割时<strong>人不能离开</strong>；不要切 PVC 等含氯材料（会产生有毒气体）；机器运行时不要打开盖子；切割完等烟雾散尽再取件，边缘可能烫手。</p>
+      </div>
+
+      <h2>心得</h2>
+      <div class="quote">
+        <p>激光切割最像“降维打击”：把三维的东西拆成二维板片，切出来再拼回去。真正花时间的不是切，而是<strong>画图时的尺寸和公差</strong>——槽宽多留 0.1 mm，拼装时就能少磨十分钟。</p>
+        <cite>王袁杏 · 2026 秋</cite>
+      </div>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="8.html"><span>上一条</span><strong>8：PCB 设计</strong></a>
+    <a class="pager__link pager__link--next" href="10.html"><span>下一条</span><strong>10：设计思维</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

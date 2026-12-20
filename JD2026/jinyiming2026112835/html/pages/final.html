@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末项目：SpinLin 桌面涂层工艺线 · 从代码到实物</title>
+<meta name="description" content="SpinLin 桌面涂层工艺线：ESP32-C3 + N20 减速电机 + 光电测速 + 3D 打印与亚克力结构的小型桌面旋涂机。含团队分工、激光切割、3D 打印翘边排查与现场调试记录。">
+<meta name="author" content="靳一鸣">
+<meta property="og:title" content="期末项目：SpinLin 桌面涂层工艺线 · 从代码到实物">
+<meta property="og:description" content="SpinLin 桌面涂层工艺线：ESP32-C3 + N20 减速电机 + 光电测速 + 3D 打印与亚克力结构的小型桌面旋涂机。含团队分工、激光切割、3D 打印翘边排查与现场调试记录。">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">JYM</span>
+      <span class="brand-text">
+        <span class="brand-name">从代码到实物</span>
+        <span class="brand-sub">靳一鸣 · 创客日志 2026</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/final.html" aria-current="page">期末项目</a>
+      <a href="../pages/midterm.html">中期项目</a>
+      <a href="../pages/about.html">关于我</a>
+      <a href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="../index.html">首页</a><span class="sep">/</span><span>期末项目</span></div>
+    <h1 class="display">SpinLin 桌面涂层工艺线</h1>
+    <p class="lead">把一台旋涂机缩小到桌面：ESP32-C3 控制 N20 减速电机带动转盘，光电测速，OLED 显示，开盖即停。两天集中制作，从设计卡做到实物。</p>
+    <div class="meta-row"><span class="chip accent">期末项目 · 团队</span><span class="chip">ESP32-C3</span><span class="chip">2026.12</span><span class="chip">制作中</span></div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="article-grid">
+      <div class="prose">
+        <h2>选题：为什么做一台桌面旋涂机</h2>
+        <p>旋涂是微纳加工里很基础的一步：把胶滴在基片上，让它高速转起来，靠离心力把胶铺匀。商用旋涂机价格高、体积大、操作门槛高，课堂上很难让学生亲手试。我们的用户是<strong>微纳加工课程的师生和实验室初学者</strong>，使用场景是课堂工艺演示、实验室旋涂前处理和小批量涂胶演示。</p>
+        <p>所以我们给自己出的 HMW 问题是：<strong>用低成本、可 3D 打印或用激光切割的结构，做一台能演示、能量化转速的小型旋涂设备。</strong>项目叫 SpinLin，聚焦旋涂本身，热熔胶和 UV 作为可扩展方向。</p>
+        <p>最小可行产品（MVP）定为旋涂单工位：三档、每档 15 秒，实时显示转速，开盖立即停，断电重启不自动启动。目标够小，两天时间里才有可能跑通。</p>
+        <figure style="max-width:520px">
+          <img src="../assets/img/final/card-jf10.jpg" alt="Hackathon 项目设计卡 JF-10：小组春日部防卫队，项目 SpinLin 桌面涂层工艺线，含用户、方案、器件清单、分工与两天目标">
+          <figcaption>Hackathon 项目设计卡（JF-10）：用户、核心方案、器件清单、五人分工与两天目标都写在卡片上。</figcaption>
+        </figure>
+
+        <h2>方案概览</h2>
+        <p>整机按「控制—驱动—测速—显示—安全」拆成几块：</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模块</th><th>选型 / 方案</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td>主控</td><td>ESP32-C3 MINI + 扩展板</td><td>状态机、PWM、计时、显示刷新</td></tr>
+              <tr><td>电机</td><td>N20 30:1 减速电机 + AT8236 驱动</td><td>带动转盘旋转，软启动</td></tr>
+              <tr><td>测速</td><td>槽型光电开关 + 挡片</td><td>用光电脉冲周期计算 RPM</td></tr>
+              <tr><td>显示</td><td>0.96 英寸 OLED + 手机网页看板</td><td>状态、转速、档位、剩余秒数</td></tr>
+              <tr><td>交互</td><td>6×6 轻触按键、罩盖微动开关</td><td>短按启停、长按换档；开盖立即停机</td></tr>
+              <tr><td>提示</td><td>5V 有源蜂鸣器</td><td>操作与停机提示</td></tr>
+              <tr><td>结构</td><td>3D 打印 PLA 件 + 3 mm 透明亚克力 + 热熔胶 / 双面胶</td><td>底座、转盘、外壳与基片；不需要焊接</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>控制逻辑是一套 ESP32 状态机：按键按下后启动，先软启动 PWM，再进入 15 秒计时；用光电脉冲周期算 RPM，OLED 和网页同步刷新；开盖立即停机；断电重启后不自动启动。设计卡上的扩展方向包括 12V 加热盘、DS18B20 和继电器做 PID 控温，以及 UV 固化。</p>
+
+        <h2>结构：3D 打印 + 激光切割亚克力</h2>
+        <p>结构分两半：3D 打印 PLA 件有底座、转盘、轮毂、角柱 ×4、光电支架、脚垫 ×4，共 6 种 12 件；亚克力件用 3 mm 透明板，切成底板、4 块侧板、顶板，以及 3 片 Ø70 的基片。两部分用热熔胶和双面胶固定，全程不需要焊接。</p>
+        <figure class="paper">
+          <img src="../assets/img/final/layout.png" alt="亚克力排版图：600×300×3 mm 板材上排布 A 底板 150×150、B 顶板 120×120、C 和 D 侧板 120×90、E 和 F 侧板 114×90、G 基片 Ø70 ×3">
+          <figcaption>亚克力排版图：600 × 300 × 3 mm 简化版（无孔，热熔胶固定）。A 底板 150×150；B 顶板 120×120；C、D 侧板 120×90；E、F 侧板 114×90；G 基片 Ø70 ×3。</figcaption>
+        </figure>
+
+        <h2>我的工作</h2>
+        <p>小组里我主要负责<strong>零件组装</strong>，并配合熊凌奥完成 <strong>3D 打印</strong>；期末项目当天下午，我负责<strong>激光切割</strong>。</p>
+
+        <h3>3D 打印：两次翘边之后</h3>
+        <p>我们在期末项目之前就已经完成了建模和打印。打印过程并不简单：模型底边翘边，连续两次失败。连续两次失败后，我们没有继续换耗材或反复调参数，而是把打印现象、模型和参数逐条摆出来，在 AI 的配合下对照可能的原因，最后把问题收敛到<strong>建模本身</strong>——不是机器或耗材，而是模型在设计时没有给底边和第一层留好条件。修改模型后重新打印。</p>
+        <p>这件事让我印象很深：打印失败时如果只盯着打印机参数，很容易在错的层面反复试；先把模型检查一遍，反而更快找到根因。后面打印底座、转盘、轮毂这些件时，我们也养成了先看模型、再看首层的习惯。</p>
+        <div class="fig-row">
+          <figure style="margin:0">
+            <img src="../assets/img/final/print-1.jpg" alt="成员在 3D 打印机前查看打印状态并操作屏幕">
+            <figcaption>打印现场：调参数、看首层。</figcaption>
+          </figure>
+          <figure style="margin:0">
+            <img src="../assets/img/final/print-2.jpg" alt="桌面级 FDM 3D 打印机与 PLA 耗材">
+            <figcaption>桌面级 FDM 打印机与 PLA 耗材。</figcaption>
+          </figure>
+        </div>
+
+        <h3>激光切割：自己队的，加上另外三位同学</h3>
+        <p>期末项目当天下午，我在学长的帮助下从零学习激光切割：先看设备怎么操作、板材怎么放和定位、切割时要注意什么，再照着排版图在 600 × 300 × 3 mm 的亚克力板上切出底板、侧板、顶板和基片。学会之后，我成功切出了自己队需要的亚克力零件；当时另外三位同学也等着切件，我又帮他们切了各自的作品。</p>
+        <p>这次是典型的「现场学、马上用」：边看边问，学会就上手，切完直接拿去组装。</p>
+
+        <h3>装配与现场排查（进行中）</h3>
+        <p>打印件和亚克力件到位后，我参与把零件装到一起。装配过程中队伍遇到了一串卡点，最突出的是<strong>电机没有转起来</strong>：我们一边向 AI 请教，一边用万用表逐点量电压、查接线，从驱动芯片一直查到供电和电源模块。问题还没解决，下面把当天排查过的问题和当前状态完整记下来。</p>
+        <div class="note warn">当前状态（2026-12-19 晚）：结构打印与亚克力切割已完成，装配和联调进行中；电机暂未转动，OLED、微动开关和测速也有问题待解决。接下来依次是电机排查、测速、OLED / 网页显示与开盖停机验证，再生产品封箱、彩排和集市演示。</div>
+
+        <h2>现场联调问题汇总（2026-12-19）</h2>
+        <p>这一天真正卡住我们的，除了装配，还有一串硬件和固件问题。下面按模块整理当天的现象、定位过程与当前状态（问题记录整理：曾荻杰），<strong>没解决的保持如实记录，不写成已修复</strong>。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>问题</th><th>当前状态</th></tr></thead>
+            <tbody>
+              <tr><td>3D 打印底边翘边，连续两次失败</td><td>已定位为建模问题并修改模型</td></tr>
+              <tr><td>OLED 接入后上传进入 USB_BOOT / 串口占用</td><td>拔掉 OLED 可上传并启动；OLED 会拉低 GPIO9，未解决</td></tr>
+              <tr><td>OLED 闪屏 / 新屏扫线</td><td>换屏、改频率、改刷新间隔均未改善；未解决</td></tr>
+              <tr><td>微动开关要一直用手按住</td><td>盖子机械压合未调好；未解决</td></tr>
+              <tr><td>电机不转</td><td>AT8236 的 VREF=0V → 换 L298N，OUT1/OUT2 仅 0.064V；未解决</td></tr>
+              <tr><td>电机不转但屏幕有 RPM</td><td>疑似光电假脉冲，待拔掉光电 OUT 验证</td></tr>
+              <tr><td>三档都要大于 5V</td><td>L298N + 6V 做不到，需换 AT8236 或提高 VM；未实施</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="fig-row">
+          <figure style="margin:0">
+            <img src="../assets/img/final/parts.jpg" alt="桌面平铺的主控板、模块、按键与杜邦线">
+            <figcaption>问题清单的起点：主控板、模块、按键与杜邦线逐件清点。</figcaption>
+          </figure>
+          <figure style="margin:0">
+            <img src="../assets/img/final/wiring.jpg" alt="成员在桌面连接主控板与模块">
+            <figcaption>按接线表把按键、光电开关、电机驱动接到主控板。</figcaption>
+          </figure>
+        </div>
+
+        <h3>主控板、扩展板与上传：GPIO9 被 OLED 拉低</h3>
+        <p>领材料时老师说明不需要扩展板也能做，我们改用 <strong>ESP32-C3 双 Type-C 开发板（排针版）</strong>直接接线，不再等扩展板；OLED 仍按 <code>SDA=GPIO8、SCL=GPIO9</code> 接。编译环境是 Arduino IDE，Board 选 <code>ESP32C3 Dev Module</code>，U8g2 2.36.19；<code>SpinLab.ino</code> 编译通过，Flash 占用约 79%、RAM 约 11%。</p>
+        <ul>
+          <li><strong>进不了下载模式：</strong>串口出现 <code>Wrong boot mode detected (0x0)</code>、<code>boot:0x0 (USB_BOOT)</code>，要手动按 BOOT + RST 才能进下载。</li>
+          <li><strong>串口被占用：</strong>之后又报 <code>Could not open COM10, the port is busy or doesn't exist.</code>，关闭串口监视器等占用 COM10 的程序、重插 USB 后重试。</li>
+          <li><strong>关键定位：</strong>拔掉 OLED 后上传成功（<code>Hash of data verified</code>，随后 <code>Hard resetting via RTS pin...</code>）。拔掉 OLED 按 RST 能正常启动：<code>SPI_FAST_FLASH_BOOT</code>，串口打印 <code># SpinLab ready</code>；接上 OLED 又容易进 USB_BOOT，说明 <strong>OLED 的接线在拉低 GPIO9（BOOT/SCL）</strong>。</li>
+          <li><strong>处理：</strong>先不接 OLED 启动；检查 OLED 的 VCC 是否真正到 3.3V、SCL 是否短到 GND 或虚接；不要把 SCL 接到 GND。</li>
+        </ul>
+
+        <figure>
+          <img src="../assets/img/final/code.jpg" alt="成员在笔记本前查看代码与串口输出，桌旁放着接线好的模块">
+          <figcaption>在电脑上查代码、看串口输出；旁边是接好线的模块。</figcaption>
+        </figure>
+
+        <h3>OLED 闪屏与换屏扫线（未解决）</h3>
+        <ul>
+          <li>旧 OLED 接 GPIO8/9：画面一直闪。</li>
+          <li>曾把 I2C 改到 GPIO0/1：OLED 不亮，之后已恢复 GPIO8/9。</li>
+          <li>换 ZAVE 0.96 寸 OLED IIC（排线 NFP1315-157B）：显示一排密集点或一条线，上下扫，不是正常画面。</li>
+          <li>试过 I2C 100kHz、0x3C/0x3D 地址探测、刷新间隔从 200ms 调到 500ms，均未改善。</li>
+          <li>当前配置：旧 OLED、GPIO8/9、400kHz、刷新 500ms；闪屏和扫线仍未解决。</li>
+        </ul>
+
+        <h3>盖检测微动开关：机械压合没调好（未解决）</h3>
+        <p>现象是必须一直用手按住微动开关才显示「盖已合」，一松开就变成「盖未合」。代码里是 <code>INPUT_PULLUP</code>，<code>GPIO6=LOW</code> 才算盖已合；微动开关用的是 COM+NO，盖子合上时应该由机械结构压住开关，不能靠手一直按。现在盖子和开关之间的压合结构还没调好，需要加拨片或调整位置。</p>
+
+        <figure>
+          <img src="../assets/img/final/assembly.jpg" alt="成员在桌面进行装配操作">
+          <figcaption>装配细节：机械结构和开关、驱动模块的位置要一点点对准。</figcaption>
+        </figure>
+
+        <h3>电机、供电与驱动：从 AT8236 到 L298N（未解决）</h3>
+        <p>电机是 N20 直流减速电机（30:1、6V、3mm D 型轴，两个引脚）。软件上 <code>PIN_MOTOR=GPIO3</code>（IN1 PWM）、<code>PIN_DIR=GPIO4</code>（IN2 低），靠占空比软启动。</p>
+        <ul>
+          <li><strong>供电边界：</strong>电机不能由 ESP32 的 3.3V 供电，12V2A 也不能直接加在 N20 或驱动 VM 上。现在用 12V2A → XL1509 可调降压 → VM，调到约 6V；ESP32 仍由 USB 5V 供电，GND 共地。</li>
+          <li><strong>AT8236 的问题：</strong>模块没有 VCC，只有 VM 和 VREF。VM 接 6V；<strong>VREF 是限流基准，不是电源，必须接 3.3V</strong>。实测 VREF 对 GND 为 0V，电机无输出、不转——正确应约 3.3V。</li>
+          <li><strong>换 L298N 后的接法：</strong>12V 端子其实是电机电源 VMS，这里接 XL1509 的 6V（不是 12V）；5V 端子接 ESP32 的 5Vout 做逻辑电源；ENA 跳线从 ENB 移到 ENA；IN1→GPIO3、IN2→GPIO4，N20 接 OUT1/OUT2。ENA 必须为高。</li>
+          <li><strong>实测结果：</strong>L298N 的 12V 对 GND 为 6V，OUT1/OUT2 只有 0.064V，几乎无输出。下一步逐点量 ENA≈5V、IN1（LV3 时≈3.3V）、IN2≈0V、5V 逻辑≈5V；如果 IN1/LV3 有信号而输出仍为 0，就要怀疑模块或接线。</li>
+          <li><strong>逻辑电平和 ENA：</strong>5V 逻辑用 ESP32 的 5Vout，不是 3.3V、也不是 5Vin；ENA 接到同一个 L298N 的 5V 节点，或直接保留 ENA 跳线帽。</li>
+        </ul>
+
+        <div class="fig-row">
+          <figure style="margin:0">
+            <img src="../assets/img/final/work.jpg" alt="实验台上的笔记本、电路板、万用表与接线">
+            <figcaption>用万用表逐点量电压、查共地。</figcaption>
+          </figure>
+          <figure style="margin:0">
+            <img src="../assets/img/final/debug.jpg" alt="成员对照笔记本屏幕排查问题">
+            <figcaption>对照屏幕上的代码和串口信息排查。</figcaption>
+          </figure>
+        </div>
+
+        <h3>电机不转，屏幕却有 RPM（待验证）</h3>
+        <p>屏幕上的 RPM 是用 GPIO5 的光电脉冲算出来的，不是电机驱动的反馈。电机不转却有 RPM，多半是光电传感器或线路的假脉冲、误接。排查办法：临时拔掉光电 OUT，看 RPM 是否归零；光电传感器用 DO 输出，OUT→GPIO5、VCC→3.3V、GND→GND。另外，电机不转时先切到 LV2/LV3 再试——LV1 占空比只有约 37%。</p>
+
+        <h3>三档都要大于 5V：L298N + 6V 做不到（未实施）</h3>
+        <p>L298N 有约 2–3V 压降，100% 占空比时电机也只有约 3–4V，无法满足「三档都要大于 5V」。可选方案：换回 AT8236 + 6V，占空比设 900 / 960 / 1023（约 5.3 / 5.6 / 6.0V）；或 L298N 用约 8V 的 VM，并实测电机两端不超过约 6V。目前都还没实施。</p>
+
+        <div class="note">
+          <strong>当前结论：</strong>已确认正常的是「拔掉 OLED 后串口能启动到 <code># SpinLab ready</code>，上传曾成功（<code>Hash of data verified</code>）」。尚未解决：OLED 闪屏 / 新屏扫线；OLED 接入会拉低 GPIO9 导致 USB_BOOT；微动开关机械压合；电机不转（L298N OUT1/OUT2=0.064V）；三档都大于 5V 未实现。
+        </div>
+
+        <h2>团队与分工</h2>
+        <p>小组名称「春日部防卫队」，项目 SpinLin 桌面涂层工艺线，设计卡编号 JF-10。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>成员</th><th>分工</th></tr></thead>
+            <tbody>
+              <tr><td>曾荻杰</td><td>软件、采购、整体调试</td></tr>
+              <tr><td>熊凌奥</td><td>3D 建模与打印</td></tr>
+              <tr><td>靳一鸣</td><td>激光切割、结构组装，配合 3D 打印</td></tr>
+              <tr><td>田野</td><td>领取材料、接线</td></tr>
+              <tr><td>张子宽</td><td>全程拍照记录、HTMLLog</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure>
+          <img src="../assets/img/final/team.jpg" alt="春日部防卫队五名成员在实验室里的合影">
+          <figcaption>春日部防卫队（2026-12-19，实验室）。</figcaption>
+        </figure>
+
+        <h2>制作现场</h2>
+        <div class="grid grid-3" style="margin-top:22px">
+          <figure class="media-card reveal" style="margin:0">
+            <img src="../assets/img/final/print-1.jpg" alt="组成员在 3D 打印机前操作屏幕">
+            <figcaption class="media-body" style="margin-top:0"><h3>3D 打印</h3><p>打印前调参数、看首层，翘边后重新改模型再打。</p></figcaption>
+          </figure>
+          <figure class="media-card reveal" style="margin:0">
+            <img src="../assets/img/final/print-2.jpg" alt="桌面级 FDM 3D 打印机与耗材">
+            <figcaption class="media-body" style="margin-top:0"><h3>打印设备</h3><p>桌面级 FDM 打印机，打印 PLA 结构件。</p></figcaption>
+          </figure>
+          <figure class="media-card reveal" style="margin:0">
+            <img src="../assets/img/final/cad.jpg" alt="笔记本屏幕上核对模型与尺寸">
+            <figcaption class="media-body" style="margin-top:0"><h3>核对模型</h3><p>打印前在电脑上核对模型尺寸和孔位。</p></figcaption>
+          </figure>
+          <figure class="media-card reveal" style="margin:0">
+            <img src="../assets/img/final/wiring.jpg" alt="成员在桌面连接主控板、按键与杜邦线">
+            <figcaption class="media-body" style="margin-top:0"><h3>接线</h3><p>按键、光电开关、电机驱动接到主控板。</p></figcaption>
+          </figure>
+          <figure class="media-card reveal" style="margin:0">
+            <img src="../assets/img/final/parts.jpg" alt="桌面平铺的主控板、模块、按键与杜邦线">
+            <figcaption class="media-body" style="margin-top:0"><h3>电子器件</h3><p>主控板、模块、按键与杜邦线，按清单清点。</p></figcaption>
+          </figure>
+          <figure class="media-card reveal" style="margin:0">
+            <img src="../assets/img/final/work.jpg" alt="实验台一角：笔记本、电路板、万用表和工具">
+            <figcaption class="media-body" style="margin-top:0"><h3>实验台</h3><p>接线、测电压、查资料轮流来。</p></figcaption>
+          </figure>
+        </div>
+
+        <h2>复盘</h2>
+        <ul>
+          <li><strong>打印失败先怀疑模型。</strong>连续两次翘边之后，问题最后定在建模上；先把模型检查一遍，比反复换耗材省时间。</li>
+          <li><strong>现场学、马上用。</strong>激光切割是在学长帮助下现学的，学会之后自己队的零件和另外三位同学的也都切出来了。</li>
+          <li><strong>硬件调试要落到测量。</strong>电机不转时，我们不敢乱猜，从驱动芯片的 VREF、ENA、IN1/IN2 到电源与共地逐点量，同时向 AI 请教；GPIO9 被拉低也是从「拔掉 OLED 就能启动」反推出来的。</li>
+          <li><strong>设计卡把团队对齐。</strong>用户、方案、器件、分工、两天目标写在卡上，现场照着走，不容易漏。</li>
+          <li><strong>还没做完。</strong>电机问题仍在排查，测速、显示和演示都还没验证，结束后补上完整记录。</li>
+        </ul>
+        <p style="margin-top:26px"><a class="btn btn-ghost" href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">看仓库提交记录 ↗</a></p>
+      </div>
+
+      <aside class="side">
+        <div class="side-card">
+          <h4>项目卡片</h4>
+          <dl class="kv" style="grid-template-columns:62px 1fr">
+            <dt>时间</dt><dd>2026.12</dd>
+            <dt>形式</dt><dd>团队 5 人</dd>
+            <dt>主控</dt><dd>ESP32-C3</dd>
+            <dt>结构</dt><dd>3D 打印 + 亚克力</dd>
+            <dt>状态</dt><dd>制作中 · 电机调试</dd>
+          </dl>
+        </div>
+        <div class="side-card">
+          <h4>MVP 目标</h4>
+          <ul>
+            <li>三档 · 每档 15 秒</li>
+            <li>实时转速显示</li>
+            <li>开盖立即停机</li>
+            <li>断电重启不自启</li>
+          </ul>
+        </div>
+        <div class="side-card">
+          <h4>继续看</h4>
+          <ul>
+            <li><a href="../index.html">← 返回项目首页</a></li>
+            <li><a href="../pages/midterm.html">中期项目：桌宠</a></li>
+            <li><a href="../pages/about.html">关于我</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark">JYM</span>
+          <span class="brand-text">
+            <span class="brand-name">从代码到实物</span>
+            <span class="brand-sub">靳一鸣 · 创客日志 2026</span>
+          </span>
+        </a>
+        <p>创客实践课程：期末项目 SpinLin 桌面涂层工艺线与中期项目桌宠的制作记录。源码、接线、照片与复盘都在这里。</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>项目</h4>
+          <ul>
+            <li><a href="../index.html">项目首页</a></li>
+            <li><a href="../pages/final.html">期末项目：SpinLin</a></li>
+            <li><a href="../pages/midterm.html">中期项目：桌宠</a></li>
+            <li><a href="../../projects/deskpet/README.md">桌宠硬件与接线</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>更多</h4>
+          <ul>
+            <li><a href="../pages/about.html">关于我</a></li>
+            <li><a href="https://gitee.com/Jinark/jym1006" target="_blank" rel="noopener">Gitee 仓库</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> 靳一鸣 · 集成电路科学与工程</span>
+      <span>从代码到实物 · 非商业用途</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

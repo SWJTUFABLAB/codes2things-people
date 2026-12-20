@@ -1,0 +1,1853 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十五周，把课表放到桌面上 · 个人学习日志 | 吴亦城</title>
+<meta name="description" content="吴亦城「代码到实物」课程 1–15 周个人学习日志：从导入 WakeUp 课表，到 Android 应用与 ESP32-S2 桌面设备联调，再到样机落地。">
+<meta name="author" content="吴亦城">
+<meta property="og:type" content="article">
+<meta property="og:title" content="十五周，把课表放到桌面上 · 个人学习日志">
+<meta property="og:description" content="从 WakeUp 导出的课表，到一块在桌上按时亮起的屏。十五周的 YL DeskTime 项目记录。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23bf3f26'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' text-anchor='middle' fill='%23fff8f0'%3E吴%3C/text%3E%3C/svg%3E">
+<script>
+  /* 在样式生效前确定主题，避免闪白；与主页共用 site-theme，支持 ?theme=dark 预览 */
+  (function () {
+    var root = document.documentElement;
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var saved = localStorage.getItem('site-theme');
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = q === 'dark' || q === 'light' ? q : (saved || (sysDark ? 'dark' : 'light'));
+    } catch (e) { /* 忽略隐私模式下的存储异常 */ }
+  })();
+</script>
+<style>
+/* ============================================================
+   基础变量
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  color-scheme: light;
+  --paper: #f5efe4;
+  --paper-2: #fffaf2;
+  --ink: #221c16;
+  --ink-2: #4b4036;
+  --muted: #7c6f61;
+  --line: rgba(64, 48, 32, .14);
+  --line-strong: rgba(64, 48, 32, .26);
+  --accent: #bc3f27;
+  --accent-ink: #932f1d;
+  --accent-soft: #f1dbcc;
+  --blue: #1f4a9a;
+  --blue-soft: #dde7f8;
+  --ok: #3d7756;
+  --ok-soft: #e5efe6;
+  --header-bg: rgba(245, 239, 228, .88);
+  --shadow: 0 28px 70px -44px rgba(61, 39, 20, .42);
+  --code-bg: rgba(64, 48, 32, .06);
+  --wrap: 1180px;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
+  --sans: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14110d;
+  --paper-2: #1d1813;
+  --ink: #f5ece2;
+  --ink-2: #d3c7b9;
+  --muted: #a19385;
+  --line: rgba(245, 236, 226, .14);
+  --line-strong: rgba(245, 236, 226, .25);
+  --accent: #f07a5d;
+  --accent-ink: #ff9a80;
+  --accent-soft: #3b2018;
+  --blue: #9bbdff;
+  --blue-soft: #1b2d4e;
+  --ok: #7bcc9f;
+  --ok-soft: #1b3326;
+  --header-bg: rgba(20, 17, 13, .86);
+  --shadow: 0 30px 80px -50px rgba(0, 0, 0, .85);
+  --code-bg: rgba(245, 236, 226, .07);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 102px;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 纸张网格与大色块，作为整页背景 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 58px 58px;
+  opacity: .15;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .65), transparent 62%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .65), transparent 62%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: -28vw;
+  right: -24vw;
+  z-index: -1;
+  width: 62vw;
+  height: 62vw;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 66%);
+  opacity: .65;
+  filter: blur(24px);
+}
+
+::selection { background: var(--accent); color: #fff8ef; }
+
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+img { max-width: 100%; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: .6rem .9rem;
+  color: #fff;
+  background: var(--accent);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+
+.wrap {
+  width: min(calc(100% - 48px), var(--wrap));
+  margin-inline: auto;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ============================================================
+   阅读进度与页头
+   ============================================================ */
+.read-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 80;
+  height: 2px;
+  pointer-events: none;
+}
+.read-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width .12s linear;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 76px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: .75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: #fff8ef;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .04em;
+}
+.brand-sub {
+  margin-top: .2rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .58rem;
+  font-weight: 500;
+  letter-spacing: .18em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  margin-left: auto;
+}
+.nav a {
+  position: relative;
+  padding: .35rem 0;
+  color: var(--ink-2);
+  font-size: .88rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.nav a::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: right .25s ease;
+}
+.nav a:hover { color: var(--ink); }
+.nav a:hover::after { right: 0; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.icon-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--paper-2);
+  transform: translateY(-1px);
+}
+[data-theme="light"] .icon-sun { display: none; }
+[data-theme="dark"] .icon-moon { display: none; }
+
+/* ============================================================
+   首屏
+   ============================================================ */
+.hero {
+  padding: clamp(4rem, 8.5vw, 7.5rem) 0 clamp(2.8rem, 5vw, 4.5rem);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(300px, .72fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0 0 1.6rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(3.2rem, 8.7vw, 7rem);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.045em;
+}
+.hero h1 span { display: block; }
+.hero h1 .accent { color: var(--accent); }
+.hero .role {
+  margin: 1.8rem 0 .45rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.hero .lede {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 1.04rem;
+  line-height: 1.85;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 0;
+  margin: 2rem 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .06em;
+  line-height: 1.5;
+}
+.hero-meta span + span::before {
+  content: "/";
+  margin: 0 .75rem;
+  color: var(--line-strong);
+}
+
+/* 项目档案卡片 */
+.record {
+  position: relative;
+  padding: 1.75rem 1.65rem 1.55rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+  transform: rotate(1.1deg);
+}
+.record::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--line);
+  opacity: .55;
+  pointer-events: none;
+}
+.record::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 84px;
+  height: 23px;
+  background: rgba(188, 63, 39, .16);
+  border-right: 1px dashed rgba(188, 63, 39, .16);
+  border-left: 1px dashed rgba(188, 63, 39, .16);
+  transform: translateX(-50%) rotate(-2.4deg);
+}
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .14em;
+}
+.record-big {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+  margin: 1.2rem 0 .2rem;
+  color: var(--accent);
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1;
+}
+.record-big .number {
+  font-size: clamp(5rem, 8vw, 6.4rem);
+  letter-spacing: -.07em;
+}
+.record-big .of {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+.record-status {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 1.3rem;
+  color: var(--ok);
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .08em;
+}
+.record-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+.record-rows { margin: 0; }
+.record-rows > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: .75rem;
+  padding: .62rem 0;
+  border-top: 1px solid var(--line);
+}
+.record-rows dt {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .06em;
+  line-height: 1.8;
+}
+.record-rows dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .8rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.record-foot {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+
+.hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.hero-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  line-height: 1.6;
+}
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: .5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .66rem;
+  letter-spacing: .08em;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.scroll-cue span {
+  display: inline-block;
+  transition: transform .2s ease;
+}
+.scroll-cue:hover { color: var(--accent); }
+.scroll-cue:hover span { transform: translateY(3px); }
+
+/* ============================================================
+   通用章节
+   ============================================================ */
+.section {
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  border-top: 1px solid var(--line);
+}
+.section-head { max-width: 760px; margin-bottom: clamp(2.2rem, 4vw, 3.4rem); }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .85rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.kicker span { color: var(--accent); }
+.section-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 4.6vw, 3.7rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.section-lede {
+  max-width: 600px;
+  margin: 1rem 0 0;
+  color: var(--ink-2);
+  font-size: .98rem;
+  line-height: 1.85;
+}
+
+/* ============================================================
+   写在前面
+   ============================================================ */
+.opening {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  padding: 1rem 0 clamp(4rem, 8vw, 6.5rem);
+}
+.section-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .66rem;
+  letter-spacing: .14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.opening-copy { max-width: 760px; }
+.opening-copy p {
+  margin: 0 0 1.2rem;
+  color: var(--ink-2);
+  font-size: 1.02rem;
+  line-height: 1.9;
+}
+.opening-copy .lead {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.32rem, 2.3vw, 1.72rem);
+  line-height: 1.62;
+  letter-spacing: -.015em;
+}
+.pull-quote {
+  margin: 2rem 0;
+  padding: 1.25rem 0 1.25rem 1.55rem;
+  border-left: 2px solid var(--accent);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.18rem, 2vw, 1.45rem);
+  line-height: 1.65;
+}
+
+/* ============================================================
+   路线图
+   ============================================================ */
+.progress { margin-bottom: 2rem; }
+.progress-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .64rem;
+  letter-spacing: .08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.progress-meta strong {
+  color: var(--accent);
+  font-size: .88rem;
+  letter-spacing: .02em;
+}
+.progress-meta em {
+  margin-left: auto;
+  color: var(--ok);
+  font-style: normal;
+}
+.progress-track {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: .7rem;
+}
+.progress-track span {
+  display: block;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.roadmap-grid li {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.roadmap-grid a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 112px;
+  height: 100%;
+  padding: 1rem .95rem 1.05rem;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background .2s ease;
+}
+.roadmap-grid a:hover { background: var(--paper-2); }
+.rm-num {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .64rem;
+  letter-spacing: .1em;
+  line-height: 1;
+}
+.rm-state {
+  position: absolute;
+  top: .95rem;
+  right: .85rem;
+  color: var(--ok);
+  font-family: var(--mono);
+  font-size: .55rem;
+  letter-spacing: .02em;
+  line-height: 1;
+}
+.rm-state::before {
+  content: "✓";
+  margin-right: .18rem;
+}
+.rm-title {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  font-family: var(--serif);
+  font-size: .98rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+/* ============================================================
+   周记
+   ============================================================ */
+.weeks { display: flex; flex-direction: column; gap: 1rem; }
+.week {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.week-aside {
+  position: relative;
+  padding: .25rem 1.15rem 0 0;
+  border-right: 1px solid var(--line);
+  text-align: right;
+}
+.week-aside::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.w-kicker {
+  display: block;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .59rem;
+  letter-spacing: .1em;
+  line-height: 1.4;
+}
+.w-num {
+  display: block;
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 2.65rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+.w-date {
+  display: block;
+  margin-top: .3rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.week-card {
+  padding: 1.45rem 1.55rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper-2);
+  box-shadow: 0 22px 60px -58px rgba(61, 39, 20, .5);
+}
+[data-theme="dark"] .week-card { box-shadow: 0 22px 60px -58px rgba(0, 0, 0, .9); }
+.week-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: .95rem;
+  border-bottom: 1px solid var(--line);
+}
+.week-head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.22rem, 1.9vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -.02em;
+}
+.done-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: .28rem;
+  margin-top: .2rem;
+  padding: .35rem .55rem;
+  border: 1px solid rgba(61, 119, 86, .22);
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.done-badge::before { content: "✓"; }
+[data-theme="dark"] .done-badge { border-color: rgba(123, 204, 159, .22); }
+
+.week-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.35rem;
+}
+.week-body h4 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .45rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  line-height: 1.4;
+}
+.week-body h4::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  opacity: .65;
+}
+.week-body .done-col h4 { color: var(--accent); }
+.week-body p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .9rem;
+  line-height: 1.82;
+}
+.week-body code {
+  padding: .08em .32em;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--code-bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: .84em;
+  overflow-wrap: anywhere;
+}
+.week-takeaway {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: start;
+  gap: .6rem;
+  margin-top: 1.1rem;
+  padding: .82rem .95rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: var(--accent-soft);
+}
+.week-takeaway .label {
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: .57rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1.85;
+}
+.week-takeaway p {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: .97rem;
+  line-height: 1.72;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+  margin: .95rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: .3rem .48rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .57rem;
+  letter-spacing: .02em;
+  line-height: 1;
+}
+
+/* ============================================================
+   样机与结尾
+   ============================================================ */
+.object-section { padding-bottom: clamp(3rem, 5vw, 4.5rem); }
+.object-copy { max-width: 760px; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.object-copy .lead {
+  margin: 0 0 1rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2.25vw, 1.72rem);
+  line-height: 1.62;
+  letter-spacing: -.015em;
+}
+.object-copy p {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.9;
+}
+.object-line {
+  color: var(--accent-ink) !important;
+  font-weight: 600;
+}
+.final-figure { margin: 0; }
+.final-figure + .final-figure { margin-top: clamp(2rem, 4vw, 3rem); }
+.photo-frame {
+  position: relative;
+  display: block;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+}
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+  pointer-events: none;
+}
+.photo-hint {
+  position: absolute;
+  right: .9rem;
+  bottom: .9rem;
+  padding: .52rem .75rem;
+  border-radius: 999px;
+  background: rgba(18, 14, 10, .74);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .06em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .2s ease, transform .2s ease;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.photo-frame:hover .photo-hint,
+.photo-frame:focus-visible .photo-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+.final-figure figcaption {
+  display: flex;
+  gap: .9rem;
+  width: min(100%, 720px);
+  margin: .85rem auto 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.7;
+}
+.fig-no {
+  flex: none;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .08em;
+  line-height: 2.2;
+}
+
+.site-footer {
+  padding: 2rem 0 3rem;
+  border-top: 1px solid var(--line);
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .6rem 1.5rem;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.footer-inner p { margin: 0; }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+.footer-links a {
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.footer-links a:hover { color: var(--accent); }
+
+.to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  box-shadow: 0 12px 30px -18px rgba(40, 25, 10, .5);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, background .2s ease;
+}
+.to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.to-top:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ============================================================
+   入场与响应式
+   ============================================================ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-copy { animation: rise .8s cubic-bezier(.2, .75, .2, 1) both; }
+.record { animation: rise .8s .12s cubic-bezier(.2, .75, .2, 1) both; }
+.hero-bottom { animation: rise .8s .24s cubic-bezier(.2, .75, .2, 1) both; }
+
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; align-items: start; }
+  .record { width: min(100%, 470px); transform: rotate(0); }
+  .roadmap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .opening { grid-template-columns: 1fr; gap: 1rem; }
+}
+
+@media (max-width: 760px) {
+  html { scroll-padding-top: 132px; }
+  .wrap { width: min(calc(100% - 32px), var(--wrap)); }
+  .header-inner {
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    padding-top: .55rem;
+    min-height: 64px;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    gap: 1.25rem;
+    margin-left: 0;
+    padding: .35rem 0 .55rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .header-actions { margin-left: auto; }
+  .brand-mark { width: 34px; height: 34px; font-size: 1.12rem; }
+  .brand-sub { font-size: .53rem; }
+  .hero h1 { font-size: clamp(2.9rem, 15vw, 5rem); }
+  .hero .role { font-size: .94rem; }
+  .hero-bottom { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  .opening { padding-bottom: 3.5rem; }
+  .week { grid-template-columns: 72px minmax(0, 1fr); gap: .85rem; }
+  .week-aside { padding-right: .7rem; }
+  .week-aside::after { top: .75rem; }
+  .w-num { font-size: 1.95rem; }
+  .w-date { font-size: .53rem; }
+  .week-card { padding: 1.1rem 1rem 1rem; }
+  .week-head { gap: .65rem; }
+  .week-body { grid-template-columns: 1fr; gap: .95rem; }
+  .week-takeaway { grid-template-columns: 1fr; gap: .2rem; padding: .75rem .85rem; }
+  .week-takeaway .label { line-height: 1.4; }
+  .roadmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roadmap-grid a { min-height: 102px; padding: .9rem .8rem; }
+  .rm-title { font-size: .92rem; }
+  .photo-hint { opacity: 1; transform: none; }
+}
+
+@media (max-width: 430px) {
+  .hero-meta span + span::before { margin: 0 .45rem; }
+  .week { grid-template-columns: 1fr; gap: .35rem; }
+  .week-aside {
+    display: flex;
+    align-items: baseline;
+    gap: .55rem;
+    padding: 0 0 .3rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .week-aside::after {
+    top: auto;
+    right: auto;
+    bottom: -4px;
+    left: 0;
+  }
+  .w-num { font-size: 1.65rem; }
+  .w-date { margin-top: 0; margin-left: auto; }
+  .done-badge { font-size: .55rem; }
+  .record { padding: 1.5rem 1.25rem 1.25rem; }
+  .record::after { width: 68px; }
+  .week-head { flex-direction: column; gap: .5rem; }
+  .done-badge { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+@media print {
+  :root { color-scheme: light; --paper: #fff; --paper-2: #fff; --ink: #111; --ink-2: #333; --muted: #555; --line: #ccc; --accent: #a3321e; --accent-soft: #f3e6df; --header-bg: #fff; --shadow: none; }
+  body { background: #fff; color: #111; }
+  body::before, body::after, .site-header, .read-bar, .to-top, .scroll-cue { display: none !important; }
+  .hero { padding-top: 1.5cm; }
+  .section { padding: 1cm 0; }
+  .week, .week-card, .final-figure { break-inside: avoid; }
+  .week-card, .record, .photo-frame { box-shadow: none; }
+  .record { transform: none; }
+  a { text-decoration: none; }
+  .week-card { background: #fff; }
+  .photo-frame { width: 70%; }
+  .final-figure figcaption { width: 70%; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="read-bar" aria-hidden="true"><span id="readBar"></span></div>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="index(1).html" aria-label="返回吴亦城的个人主页">
+      <span class="brand-mark" aria-hidden="true">吴</span>
+      <span class="brand-text">
+        吴亦城
+        <span class="brand-sub">STUDY LOG</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="日志导航">
+      <a href="#roadmap">路线图</a>
+      <a href="#weeks">十五周</a>
+      <a href="#photo">样机</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 0 1 11.2 3a8.5 8.5 0 1 0 9.8 9.8Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">代码到实物 / 个人学习日志</p>
+          <h1>
+            <span>十五周，</span>
+            <span>把课表</span>
+            <span class="accent">放到桌面上。</span>
+          </h1>
+
+          <p class="role">YL DeskTime · Android 应用与 ESP32-S2 桌面课程表</p>
+          <p class="lede">
+            从 WakeUp 里导出的课表，到一块在桌上按时亮起的屏。
+            十五周，一次只往前推一步。
+          </p>
+
+          <div class="hero-meta" aria-label="项目和学期信息">
+            <span>吴亦城</span>
+            <span>西南交通大学</span>
+            <span>2026.09.07 — 12.19</span>
+          </div>
+        </div>
+
+        <aside class="record" aria-label="项目档案">
+          <div class="record-top">
+            <span>PROJECT FILE</span>
+            <span>NO. 15</span>
+          </div>
+
+          <div class="record-big">
+            <span class="number">15</span>
+            <span class="of">/ 15 周</span>
+          </div>
+          <p class="record-status">全部完成</p>
+
+          <dl class="record-rows">
+            <div><dt>项目</dt><dd>YL DeskTime</dd></div>
+            <div><dt>形态</dt><dd>Android 应用 + ESP32-S2 桌面设备</dd></div>
+            <div><dt>版本</dt><dd>应用 0.2.0 / 固件 1.1.0</dd></div>
+            <div><dt>设备</dt><dd>YL-DeskTime · 192.168.4.1</dd></div>
+          </dl>
+
+          <p class="record-foot">WakeUp .ics → 手机 → 设备热点 → 桌上的屏</p>
+        </aside>
+      </div>
+
+      <div class="hero-bottom">
+        <p class="hero-note">一个从“想做”走到“能用”的学期。</p>
+        <a class="scroll-cue" href="#opening">往下读 <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 写在前面 ============ -->
+  <section class="opening wrap" id="opening">
+    <div class="section-label">写在前面<br>PREFACE</div>
+    <div class="opening-copy">
+      <p class="lead">
+        这门课开始时，我想做的是一块“会亮的小屏”。真正开始之后才发现，难的不是让它亮，
+        而是让一份已经躺在手机里的课表，按同一种理解走到另一块屏幕上。
+      </p>
+      <p>
+        所以这十五周没有一直加功能。先把 WakeUp 导出的 <code>.ics</code> 变成手机里可用的课表，
+        再做提醒；然后把同一份数据通过设备热点发给 ESP32-S2，最后才给它一个能放在桌上的壳。
+      </p>
+
+      <blockquote class="pull-quote">
+        “设备不是一块会亮的屏，而是课表在桌面上的另一个出口。”
+      </blockquote>
+
+      <p>
+        下面的每一周，计划是当时写下的，复盘是做完之后补的。它们不总是漂亮，但足够真实。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 路线图 ============ -->
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker"><span>01</span> / ROADMAP</p>
+        <h2>十五周，一条走完的路线</h2>
+        <p class="section-lede">
+          从导入第一份课表，到样机拍下照片。每一周只把上一周的版本往前推一步。
+        </p>
+      </div>
+
+      <div class="progress">
+        <div class="progress-meta">
+          <span>学期进度</span>
+          <strong>15 / 15 周</strong>
+          <em>全部完成</em>
+        </div>
+        <div class="progress-track" role="img" aria-label="15 周进度全部完成">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <ol class="roadmap-grid">
+        <li><a href="#week-01"><span class="rm-num">W01</span><span class="rm-state">完成</span><span class="rm-title">先决定不做什么</span></a></li>
+        <li><a href="#week-02"><span class="rm-num">W02</span><span class="rm-state">完成</span><span class="rm-title">画清楚两条链路</span></a></li>
+        <li><a href="#week-03"><span class="rm-num">W03</span><span class="rm-state">完成</span><span class="rm-title">让 Android 工程跑起来</span></a></li>
+        <li><a href="#week-04"><span class="rm-num">W04</span><span class="rm-state">完成</span><span class="rm-title">把 .ics 拆开</span></a></li>
+        <li><a href="#week-05"><span class="rm-num">W05</span><span class="rm-state">完成</span><span class="rm-title">界面只回答三个问题</span></a></li>
+        <li><a href="#week-06"><span class="rm-num">W06</span><span class="rm-state">完成</span><span class="rm-title">提醒要熬过重启</span></a></li>
+        <li><a href="#week-07"><span class="rm-num">W07</span><span class="rm-state">完成</span><span class="rm-title">把字段说成同一种语言</span></a></li>
+        <li><a href="#week-08"><span class="rm-num">W08</span><span class="rm-state">完成</span><span class="rm-title">先发布 0.1.0</span></a></li>
+        <li><a href="#week-09"><span class="rm-num">W09</span><span class="rm-state">完成</span><span class="rm-title">板子到了，先让它心跳</span></a></li>
+        <li><a href="#week-10"><span class="rm-num">W10</span><span class="rm-state">完成</span><span class="rm-title">0.2.0：一键送课表</span></a></li>
+        <li><a href="#week-11"><span class="rm-num">W11</span><span class="rm-state">完成</span><span class="rm-title">让提醒能被按停</span></a></li>
+        <li><a href="#week-12"><span class="rm-num">W12</span><span class="rm-state">完成</span><span class="rm-title">中文进不了 5×7</span></a></li>
+        <li><a href="#week-13"><span class="rm-num">W13</span><span class="rm-state">完成</span><span class="rm-title">给电路板一个壳</span></a></li>
+        <li><a href="#week-14"><span class="rm-num">W14</span><span class="rm-state">完成</span><span class="rm-title">能连续跑才算完成</span></a></li>
+        <li><a href="#week-15"><span class="rm-num">W15</span><span class="rm-state">完成</span><span class="rm-title">把它放到桌上</span></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 十五周周记 ============ -->
+  <section class="section" id="weeks">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker"><span>02</span> / WEEKLY LOG</p>
+        <h2>周记，按周把问题解决掉</h2>
+        <p class="section-lede">
+          每周一段：计划什么、做到哪里、留下什么教训。
+        </p>
+      </div>
+
+      <div class="weeks">
+
+        <!-- ===== 第 1 周 ===== -->
+        <article class="week" id="week-01">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">01</span>
+            <span class="w-date">09.07 — 09.13</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>先决定不做什么</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>从“做一个桌面设备”缩到一个具体问题：不重新录入课表，把已经在手机里排好的课放到桌面上，并在课前提醒。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>选定 YL DeskTime。Android 负责导入、编辑和提醒，ESP32-S2 负责显示、走时和响铃。确定首版只导入 WakeUp 的 <code>.ics</code>，不修改 WakeUp，也不做“大而全”的课程表。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>我先删掉了“替代 WakeUp”和“支持所有导入格式”两个念头。范围越小，第一版越有可能真的做出来。</p>
+            </div>
+            <ul class="tags"><li>选题</li><li>范围</li><li>WakeUp</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 2 周 ===== -->
+        <article class="week" id="week-02">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">02</span>
+            <span class="w-date">09.14 — 09.20</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>画清楚两条链路</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>把系统拆成数据链路和硬件链路：课表怎样从手机到设备，屏幕、RTC、功放和按键又怎样分工。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>画出第一版系统图：手机连接设备热点 <code>YL-DeskTime</code>，通过 <code>192.168.4.1</code> 访问接口；设备侧固定 LOLIN S2 Mini、屏幕、DS3231 和 MAX98357A。决定不用家里的 Wi-Fi，设备自己开热点。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>桌面设备首先要“随时能用”。让它自己开热点，比让它记住家里的路由器更符合使用场景。</p>
+            </div>
+            <ul class="tags"><li>系统拆解</li><li>热点</li><li>HTTP</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 3 周 ===== -->
+        <article class="week" id="week-03">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">03</span>
+            <span class="w-date">09.21 — 09.27</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>让 Android 工程真的能跑</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>搭一个 Kotlin + Jetpack Compose 的 Android 工程，目标 API 35、最低 API 26，先把编译、运行和测试的路径跑通。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>建好 YL 工程和课程模型，把构建工具链固定在 JDK 21；写了第一版 Compose 页面骨架。期间确认 JDK 25 与 Android 构建插件存在兼容风险，不再混用。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>换 JDK 看起来和功能无关，但它决定了我能不能在晚上把代码跑起来。先把环境固定，再谈功能。</p>
+            </div>
+            <ul class="tags"><li>Kotlin</li><li>Compose</li><li>Gradle</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 4 周 ===== -->
+        <article class="week" id="week-04">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">04</span>
+            <span class="w-date">09.28 — 10.04</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>把 .ics 拆开，再把课表拼回去</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>从系统文件选择器导入 WakeUp 导出的 <code>.ics</code>；解析课程、教室、教师、节次、起止时间和提前提醒，并处理重复规则。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>解析 <code>DTSTART</code>、<code>DTEND</code>、<code>SUMMARY</code>、<code>LOCATION</code>、<code>DESCRIPTION</code>、<code>RRULE</code> 和 <code>VALARM</code>；支持每周重复、截止日期、双周间隔和 <code>BYDAY</code> 多星期。用脱敏后的真实导出文件写了两项 JUnit 测试。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>真实日历文件最麻烦的不是字段多，而是规则会互相影响：双周、截止日期、多个星期。把它们写进测试之后，每次改解析才有底气。</p>
+            </div>
+            <ul class="tags"><li>iCal</li><li>解析</li><li>单元测试</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 5 周 ===== -->
+        <article class="week" id="week-05">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">05</span>
+            <span class="w-date">10.05 — 10.11</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>界面只回答三个问题</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>做周课表、当天课程、当前课程和下一节课程；支持手动添加、停用和删除课程。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>完成周视图、日期切换和课程详情；可以手动添加课程名、教室、教师、星期、起止时间和提前提醒分钟数。界面先显示“现在上什么、下一节是什么”，完整的周课表作为第二层。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>一开始我总想塞进更多信息，后来发现打开课表的人只关心三件事：今天有什么、现在上什么、下一节是什么。</p>
+            </div>
+            <ul class="tags"><li>Compose</li><li>周课表</li><li>交互</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 6 周 ===== -->
+        <article class="week" id="week-06">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">06</span>
+            <span class="w-date">10.12 — 10.18</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>提醒要熬过重启</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>用本地存储保存课表；为未来 21 天安排课程通知，并在开机、改时、改时区和应用更新后重建提醒。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>用 <code>SharedPreferences + JSON</code> 保存课表和一次性事项；接入 <code>ReminderReceiver</code> 与 <code>BootReceiver</code>；没有精确闹钟权限时退化成非精确提醒。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>手机重启、时区变化之后，提醒还得重新排。系统不会替我记住这些，只能自己把生命周期补齐。</p>
+            </div>
+            <ul class="tags"><li>本地存储</li><li>通知</li><li>生命周期</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 7 周 ===== -->
+        <article class="week" id="week-07">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">07</span>
+            <span class="w-date">10.19 — 10.25</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>把字段说成同一种语言</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>对齐 Android 与固件的 JSON：课程怎样表示星期、起止时间和单双周；设备侧又需要哪些接口。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>固定课程结构：<code>weekday</code> 1–7、<code>startMinutes</code>/<code>endMinutes</code>、<code>firstDate</code>/<code>lastDate</code>、<code>weekInterval</code>、<code>periods</code>、<code>reminderMinutes</code> 和 <code>enabled</code>。整理出设备接口表：状态、校时、课表、事项和设置。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>接口“能连通”并不等于“能用”。字段的单位、时区、日期范围只要有一个理解不同，屏幕就会显示错课。</p>
+            </div>
+            <ul class="tags"><li>JSON</li><li>协议</li><li>时区</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 8 周 ===== -->
+        <article class="week" id="week-08">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">08</span>
+            <span class="w-date">10.26 — 11.01</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>先发布一个 0.1.0</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>把 Android 初版收束成可安装的 APK，跑单元测试、构建和 Lint，整理下载与安装说明。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>发布 <code>YL_apk0.1.0.apk</code>。它已经能导入 .ics、保存课表、显示当天/当前/下一节、安排通知，并预留了检查 <code>/api/v1/status</code> 的设备入口；硬件同步暂时等待板子到货。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>没有硬件也能先交付一个闭环。0.1.0 证明数据从导入到通知这一路是通的，剩下的只是把它送出手机。</p>
+            </div>
+            <ul class="tags"><li>APK</li><li>0.1.0</li><li>交付</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 9 周 ===== -->
+        <article class="week" id="week-09">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">09</span>
+            <span class="w-date">11.02 — 11.08</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>板子到了，先让它心跳</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>用 LOLIN S2 Mini 跑起 ESP32-S2 固件，确认烧录、串口、Wi-Fi 热点和 RTC，再接上屏幕。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>固件在 ESP32 Arduino Core 3.3.12 下编译通过，Flash 占用约 76%、RAM 约 27%；USB 烧录并校验成功。串口心跳稳定输出 <code>rtc=1 wifi=1</code>；屏幕、DS3231 和按键按最终引脚表接好。RTC 没写时间时，先用编译时间兜底。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>第一次上电，串口持续打印、板子不重启，比屏幕上出现多少字更让人安心。底层状态先稳，界面才有意义。</p>
+            </div>
+            <ul class="tags"><li>ESP32-S2</li><li>固件</li><li>屏幕</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 10 周 ===== -->
+        <article class="week" id="week-10">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">10</span>
+            <span class="w-date">11.09 — 11.15</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>0.2.0：一键把课表送过去</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>把校时、课表、事项、音量和铃声接进同一个同步流程，发布 Android 0.2.0 与固件 1.1.0。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>“一键同步”按校时、音量/铃声、课表、事项的顺序调用接口；固件新增 <code>GET/POST /api/v1/settings</code>，修复了双周课程判断。所有接口都在 <code>192.168.4.1</code> 上实测通过。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>一键同步看起来只是一个按钮，背后却是多个接口按顺序执行。任何一步失败，都得能停下来并让人看见。</p>
+            </div>
+            <ul class="tags"><li>0.2.0</li><li>联调</li><li>一键同步</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 11 周 ===== -->
+        <article class="week" id="week-11">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">11</span>
+            <span class="w-date">11.16 — 11.22</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>让提醒能被按停</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>接上 MAX98357A 功放、停止键和延后键；做三档铃声与音量控制，并让设置掉电不丢。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>设备支持清亮、急促、柔和三档铃声和 0–100 音量；停止键结束提醒，小按键把当前提醒延后 5 分钟；音量与铃声写入 NVS。绿色 LED 表示运行正常，红色闪烁表示正在提醒。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>响铃是设备最“吵”的功能，也是最需要克制的地方。能按停、能延后再响，比把声音做大更重要。</p>
+            </div>
+            <ul class="tags"><li>音频</li><li>按键</li><li>NVS</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 12 周 ===== -->
+        <article class="week" id="week-12">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">12</span>
+            <span class="w-date">11.23 — 11.29</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>中文进不了 5×7</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>处理屏幕只有 5×7 ASCII 字体的问题：是换字库，还是先换一种显示方式？</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>首版先选后者：同步时把中文课程名和教室转成英文/拼音首字母，设备显示 <code>GLLYSLTJ</code> 这样的缩写；完整中文仍留在手机里。后续改用 16×16 中文字库的想法写进了 README。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>这是资源限制，不是排版问题。首版得先让设备“能显示”，再考虑怎么显示得更好。</p>
+            </div>
+            <ul class="tags"><li>字库</li><li>ASCII</li><li>取舍</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 13 周 ===== -->
+        <article class="week" id="week-13">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">13</span>
+            <span class="w-date">11.30 — 12.06</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>给电路板一个壳</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>量屏幕和板子的尺寸，打印一个能装下它们的外壳；要让屏幕、按键和走线都有位置。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>改内腔、开屏幕窗和走线口，打印出蓝色外壳；把屏幕、主板、按键和线束装进去。外壳还没有完全收口，排线暂时露在外面。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>图纸上差 0.2 mm，装的时候就是一整圈挤压。外壳不是装饰，它决定按键能不能按、屏幕会不会晃、线会不会顶住。</p>
+            </div>
+            <ul class="tags"><li>3D 打印</li><li>结构</li><li>装配</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 14 周 ===== -->
+        <article class="week" id="week-14">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">14</span>
+            <span class="w-date">12.07 — 12.13</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>能连续跑，才算完成</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>做发布前检查：重启、断电、校时、接口联调、临时数据清理，以及 Android 的测试和 Lint。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>Android 单元测试 2 项通过、Lint 0 错误；ESP32 固件编译、烧录和 Flash 校验通过；状态、校时、设置、课表、事项、测试、停止、延后接口全部实测。设备上的临时课表和事项已清除。真机通知与厂商后台限制仍未在 REDMI Turbo 5 上最终验收。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>0.2.0 的功能已经在设备上跑通，但手机端的通知和厂商后台限制还没有在真机上验收。我把这个缺口写进 README，而不是假装它不存在。</p>
+            </div>
+            <ul class="tags"><li>测试</li><li>验收</li><li>已知限制</li></ul>
+          </div>
+        </article>
+
+        <!-- ===== 第 15 周 ===== -->
+        <article class="week" id="week-15">
+          <div class="week-aside" aria-hidden="true">
+            <span class="w-kicker">WEEK</span>
+            <span class="w-num">15</span>
+            <span class="w-date">12.14 — 12.19</span>
+          </div>
+          <div class="week-card">
+            <header class="week-head">
+              <h3>把它放到桌上</h3>
+              <span class="done-badge">已完成</span>
+            </header>
+            <div class="week-body">
+              <div>
+                <h4>计划</h4>
+                <p>完成最后一次上电检查，拍下样机，整理这一学期的记录。</p>
+              </div>
+              <div class="done-col">
+                <h4>完成</h4>
+                <p>2026 年 12 月 19 日，星期六。设备显示 <code>NO COURSES FOR TODAY</code>，下一节排到周一 <code>09:50</code>，课程名显示为 <code>GLLYSLTJ</code>；状态栏能看到 <code>RTC</code> 和 <code>YL-DeskTime 192.168.4.1</code>。蓝色的壳、外露的线、亮着的屏，一起留在了照片里。</p>
+              </div>
+            </div>
+            <div class="week-takeaway">
+              <span class="label">复盘</span>
+              <p>这门课最后留下的不是一个演示件，而是一套做东西的顺序：先让数据走通，再让外壳合上；先让功能成立，再谈收尾。下一版，我想把线全部收进壳里。</p>
+            </div>
+            <ul class="tags"><li>交付</li><li>样机</li><li>复盘</li></ul>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 样机照片（页末） ============ -->
+  <section class="section object-section" id="photo">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker"><span>03</span> / THE OBJECT</p>
+        <h2>第 15 周，它被放到桌上</h2>
+      </div>
+
+      <div class="object-copy">
+        <p class="lead">
+          2026 年 12 月 19 日，星期六。屏幕显示“今天没有课”，下一节课排到了周一 09:50。
+        </p>
+        <p>
+          照片里仍能看到调试时留下的排线，蓝色外壳也还不是最终工业设计。但在这台样机上，
+          手机里的课表已经能通过设备热点送进屏幕，时间由 RTC 接着走，提醒也能被按键按停。
+        </p>
+        <p class="object-line">先让数据走通，再让外壳合上。</p>
+      </div>
+
+      <figure class="final-figure">
+        <a class="photo-frame" href="assets/desk-clock.jpg" target="_blank" rel="noopener noreferrer" aria-label="查看 YL DeskTime 样机原图">
+          <img src="assets/desk-clock.jpg" alt="蓝色 3D 打印外壳的 YL DeskTime 桌面课表时钟：屏幕显示日期 2026-12-19、今日无课提示、下一节周一 09:50 的课程，以及 RTC 和 192.168.4.1 的设备信息；照片左侧露出彩色调试排线。" width="1440" height="1920" decoding="async">
+          <span class="photo-hint">查看原图 ↗</span>
+        </a>
+        <figcaption>
+          <span class="fig-no">FIG. 01</span>
+          <span>YL DeskTime 样机，第 15 周。蓝色 3D 打印外壳，排线仍露在外面；屏幕上是 2026-12-19 的测试状态。</span>
+        </figcaption>
+      </figure>
+
+      <figure class="final-figure">
+        <a class="photo-frame" href="assets/desk-clock-classroom.jpg" target="_blank" rel="noopener noreferrer" aria-label="查看教室里的 YL DeskTime 样机原图">
+          <img src="assets/desk-clock-classroom.jpg" alt="教室里，一名戴眼镜的学生坐在课桌前，双手拿着蓝色 3D 打印外壳的 YL DeskTime 样机，屏幕上亮着界面；桌上放着笔记本电脑，周围同学在自习。照片左下角水印显示 2026.12.19 星期六 10:33。" width="4080" height="2296" loading="lazy" decoding="async">
+          <span class="photo-hint">查看原图 ↗</span>
+        </a>
+        <figcaption>
+          <span class="fig-no">FIG. 02</span>
+          <span>YL DeskTime 样机在教室里，2026-12-19 10:33。蓝色外壳、亮着的屏幕，和桌面上摊开的电脑一起入镜。</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>© 2026 吴亦城 · 十五周个人学习日志</p>
+    <p class="footer-links">
+      <a href="index(1).html">返回个人主页</a>
+      <a href="https://github.com/19LRY" target="_blank" rel="noopener noreferrer">GitHub @19LRY ↗</a>
+    </p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById('themeToggle');
+
+    function syncThemeLabel() {
+      var dark = root.dataset.theme === 'dark';
+      var label = dark ? '切换浅色模式' : '切换深色模式';
+      if (toggle) {
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+      }
+    }
+
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('site-theme', next); } catch (e) { /* ignore */ }
+        syncThemeLabel();
+      });
+    }
+    syncThemeLabel();
+
+    var bar = document.getElementById('readBar');
+    var topBtn = document.getElementById('toTop');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function onScroll() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var ratio = max > 0 ? Math.min(Math.max(doc.scrollTop / max, 0), 1) : 0;
+      if (bar) bar.style.width = (ratio * 100).toFixed(2) + '%';
+      if (topBtn) topBtn.classList.toggle('show', window.scrollY > 720);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+
+    if (topBtn) {
+      topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

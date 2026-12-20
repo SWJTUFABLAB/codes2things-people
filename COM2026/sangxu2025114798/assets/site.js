@@ -14,6 +14,8 @@
     { key: "soldering", idx: "05", label: "电子焊接", href: "soldering.html" },
     { key: "embedded", idx: "06", label: "嵌入式计算", href: "embedded.html" },
     { key: "project", idx: "07", label: "中期项目", href: "project.html" },
+    { key: "log1220", idx: "12.20", label: "12.20 日志", href: "log-1220.html" },
+    { key: "log1219", idx: "12.19", label: "12.19 日志", href: "log-1219.html" },
   ];
 
   const railHost = document.querySelector("[data-rail]");
@@ -64,6 +66,8 @@
                 <li><a href="profile.html">00 · 个人简介</a></li>
                 <li><a href="index.html#course">01—06 课程记录</a></li>
                 <li><a href="project.html">07 · 中期创客项目</a></li>
+                <li><a href="log-1220.html">12.20 · 单日项目日志</a></li>
+                <li><a href="log-1219.html">12.19 · 单日项目日志</a></li>
               </ul>
             </div>
             <div>
@@ -77,7 +81,7 @@
           </div>
           <div class="foot__bottom">
             <span>© <span data-year></span> 桑旭 · HTML LOG</span>
-            <span>LAST UPDATE · 2026.12.09</span>
+            <span>LAST UPDATE · 2026.12.20</span>
           </div>
         </div>
       </footer>`;

@@ -12,16 +12,111 @@
   <li><a href="10.html">上一条：10：设计思维</a></li>
   <li><a href="0.html">下一条：0：个人简介</a></li>
 </ul>
-<h2>11：期末创新项目</h2>
+<h2>11：期末创新项目（ChipSort · 桌面芯片分选机）</h2>
 <ul>
-  <li>日期：</li>
-  <li>团队介绍和我在团队中的分工：（请填写）</li>
-  <li>项目创意过程和创意介绍：（请填写）</li>
-  <li>物料清单：（请填写）</li>
-  <li>制作的过程：（请填写）</li>
-  <li>遇到的问题和解决过程：（请填写）</li>
-  <li>成果演示：（请填写）</li>
-  <li>对项目和学习的思考：（请填写）</li>
+  <li>日期：2026-12-19（提交前持续更新）</li>
+  <li>记录人：罗浩（2026112721 · 半导体一班）</li>
+  <li>团队介绍和我在团队中的分工：
+    <ul>
+      <li>团队：高哲、沈裕洲、唐小涛、罗浩（B2712 半导体 2026）</li>
+      <li>项目：ChipSort · 桌面芯片分选机</li>
+      <li>1 号 高哲：机械结构与工位搭建——组装调试机械臂本体、加固底座、改造夹爪（防滑垫/转接件）、搭建来料 Tray 区、模拟测试座、良品区、不良品区与定位治具。</li>
+      <li>2 号 沈裕洲：电控与接口集成——多舵机独立 5V/6V 稳压供电与共地、控制器/驱动板接线、限位与光电传感器、急停/复位按键、PASS/FAIL 模拟测试信号接口。</li>
+      <li>3 号 唐小涛：运动控制与分拣流程编程——标定各工位点位、轨迹平滑与夹爪开合时序、检测→夹取→测试→取回→分选→计数闭环、节拍与重试保护。</li>
+      <li>4 号 罗浩（我）：工艺原理还原、联调统筹——对应真实后道环节、原理讲解、协调机械—电控—程序联调。</li>
+      <li>我具体做的：梳理芯片封装后道的测试与分选流程，把它对应到桌面机械臂的动作；参与机械、电控、程序的联调测试；整理项目模型、固件与上位机代码解说文档。</li>
+      <li>团队合照（高哲、沈裕洲、唐小涛、罗浩）：<br>
+        <img src="images/team_final_photo.jpg" alt="期末项目团队合照" width="480"></li>
+    </ul>
+  </li>
+  <li>项目创意过程和创意介绍：
+    <ul>
+      <li>创意来源：在课程参观封装线、听封装讲座后，了解到芯片封装完要经过测试，再由分选机（Handler）按测试结果把好品、坏品分到不同料盘（bin）。</li>
+      <li>想法：把真实的“测试—分选”后道工位缩小到一张课桌上——一台 ARM5 五自由度机械臂，加上自己建模打印的底座和夹爪，用 ESP32 固件和上位机轨迹控制，模拟取料、搬运、测试、分选的动作。</li>
+      <li>一句话产品定义（POV）：把封装产线后道的分选工位缩到一张课桌上。</li>
+      <li>当前完成：机械臂主体、底座、夹爪的 3D 打印与组装；五路 MG995 舵机控制；串口、WiFi 网页和 Python 上位机三种控制方式；轨迹帧的捕捉、保存与回放。</li>
+    </ul>
+  </li>
+  <li>物料清单：
+    <ul>
+      <li>主控：ESP32-DevKitC-32E（ESP32-WROOM-32E，4 MB Flash，CH340C）+ 30P 扩展板 ×1</li>
+      <li>执行器：MG995 金属齿舵机 ×5 —— S0 底座 D21、S1 大臂 D19、S2 小臂 D18、S3 腕部 D5、S4 夹爪 D17</li>
+      <li>供电：9V 2A 电源适配器 + DC 转接口；舵机电源与 ESP32 共地</li>
+      <li>结构件：3D 打印 PLA 件——机械臂主体 1–4、爪子/夹爪、底座 + 4 条插脚</li>
+      <li>紧固/连线：M3 螺丝与螺母、舵盘、杜邦线若干</li>
+      <li>电脑端：Chrome / Edge（Web Serial）或 Python 3 + pyserial</li>
+      <li>技术栈：Fusion 360/参数化脚本建模、Bambu Studio 切片、Arduino IDE + esp32 核心、LEDC 硬件 PWM、WiFi AP + WebServer、Tkinter + pyserial 上位机</li>
+    </ul>
+  </li>
+  <li>制作的过程：
+    <ol>
+      <li>读固件和上位机：先看 377 行的固件和 1195 行的上位机代码解说，把一条指令从输入到舵机动作拆成 8 个环节：接收→解析→限位→插值→S2 反转→角度转脉宽→脉宽转占空比→PWM 输出。</li>
+      <li>看模型与切片：在 Bambu Studio 里检查机械臂主体 1–4、爪子、底座的 STL/3MF。主体 1 是爪指、齿轮、连杆、销钉的打印盘，主体 2 是大臂连杆，主体 3 是大圆盘，主体 4（3MF）是筒、辐条盘、圆环和方座；薄齿轮、桁架指等悬空处需要加支撑，再按编号拆件打印。<br>
+        <img src="images/arm5-plate.png" alt="分选机主体打印盘" width="320">
+        <img src="images/arm5-3mf-preview.png" alt="机械臂主体4.3mf 预览" width="260">
+        <img src="images/arm5-base-dim.png" alt="机械臂底座与插脚尺寸图" width="300">
+        <img src="images/arm5-gripper.png" alt="夹爪模型" width="280"><br>
+        图：打印盘、主体 4 的 3MF 预览、底座尺寸图和夹爪模型。</li>
+      <li>组装：四脚底座 + 机械臂主体 + 夹爪，把舵机和舵盘装进关节；ESP32-DevKitC-32E 通过 30P 扩展板接线，用 9V 2A 适配器从 DC 口供电，并与开发板共地。<br>
+        <img src="images/arm5-build.jpg" alt="装好的 ARM5 机械臂与 ESP32 扩展板" width="300"></li>
+      <li>控制联调：先用串口 9600 8N1 发 h/s、单值、两值和五值指令；再开 ESP32 热点 ESP32-Arm，用网页 192.168.4.1 控制；最后用 Python 上位机（Tkinter + pyserial）拖拽关节、捕捉轨迹帧、回放。<br>
+        <img src="images/arm5-webui-panel.jpg" alt="ARM5 机械臂 WiFi 控制面板" width="480"></li>
+      <li>分选动作：把“取料→搬运→测试→取回→分选”拆成轨迹帧，标定各工位点位，再逐帧录制和回放。目前机械臂本体、控制链路和轨迹回放已打通，完整的料盘工位和分选闭环还在继续调试。</li>
+    </ol>
+  </li>
+  <li>遇到的问题和解决过程：
+    <ul>
+      <li>舵机一收到指令就“弹”到目标，机械臂会甩 → 固件用 targets[] / angles[] 双数组和 20ms 节拍，每拍最多走 1°，动作平滑；速度不再由指令发送频率决定。</li>
+      <li>夹爪机械行程只有 90°，指令超了会顶坏爪片 → 在 setTargetAngle() 里统一 constrain，夹爪 MAX_ANGLE_GRAB = 90，所有指令入口都绕不过限位。</li>
+      <li>S2 小臂装配方向和其他舵机相反 → 在输出层 getRealAngle() 做 180° 镜像；上位机和网页里看到的仍是统一方向的逻辑角度。</li>
+      <li>USB 供电带不动 5 个 MG995，出现板子重启、舵机抽搐、WiFi 掉线 → 改用 9V 2A 适配器给扩展板 DC 口供电，并与 ESP32 共地；开热点时也要避免舵机和射频电流叠加。</li>
+      <li>串口监视器乱码或没反应 → 确认波特率是 9600（不是 115200），确认选对 CH340 的 COM 口；打开监视器后发一个字符可触发帮助信息。</li>
+      <li>手机连上 ESP32-Arm 热点却打不开 192.168.4.1 → 关闭手机自动切换移动数据，确认 IP 网段，刷新页面；串口正常而网页不通时先排查网络层。</li>
+      <li>3D 打印盘里薄齿轮、桁架指多且悬空 → 按编号拆件，打印时加支撑、调整摆放方向，先试打再批量。</li>
+      <li>上位机拖拽时鼠标移出画布会卡住、回放过快会甩 → 拖拽事件绑根窗口、角度 clamp 限位、发送按 50ms 合并、回放用 root.after 定时器，可调速度。</li>
+      <li>联调时连接失当导致动作失败：图片是失败现场，机械臂动作不对；重新检查接线并正确连接后再次测试，动作恢复正常（成功视频见“成果演示”）。<br>
+        <img src="images/arm5-fail-connection.jpg" alt="连接失当导致机械臂动作失败" width="360"></li>
+    </ul>
+  </li>
+  <li>成果演示：
+    <ul>
+      <li>整机：四脚底座 + 五自由度机械臂 + 夹爪，ESP32-DevKitC-32E + 30P 扩展板，9V 2A 供电。<br>
+        <img src="images/arm5-build.jpg" alt="装好的 ARM5 机械臂" width="300"></li>
+      <li>控制：串口、ESP32 热点网页、Web Serial / Python 上位机都能控制五路舵机；网页面板可以拖拽关节、查看角度、捕捉和回放轨迹。<br>
+        <img src="images/arm5-webui-panel.jpg" alt="机械臂 WiFi 控制面板" width="480"></li>
+      <li>成功演示视频：连接修正后，机械臂按指令动作成功。<br>
+        <video src="files/arm5-success-demo.mp4" controls preload="metadata" width="480"></video><br>
+        <a href="files/arm5-success-demo.mp4" download>下载演示视频</a></li>
+      <li>夹爪实物与验收：桁架夹指通过连杆和齿轮开合，M3 螺丝做铰点；卡尺复测爪指长 108.5mm、根部宽 40.6mm、厚 5.4mm，与建模尺寸基本一致。<br>
+        <img src="images/arm5-claw-photo.jpg" alt="夹爪实物特写" width="260">
+        <img src="images/arm5-measure-108.jpg" alt="卡尺复测爪指长度 108.5mm" width="260">
+        <img src="images/arm5-measure-406.jpg" alt="卡尺复测爪指根部宽 40.6mm" width="260">
+        <img src="images/arm5-measure-54.jpg" alt="卡尺复测爪指厚度 5.4mm" width="260"></li>
+    </ul>
+  </li>
+  <li>对项目和学习的思考：
+    <ul>
+      <li>分选机在封装线里是后道工位：前面有减薄、划片、装片、键合、塑封、切筋等，后面是测试和分选。这次把“测试完的芯片按结果分进不同 bin”桌面化，虽然没有真芯片，但用机械臂轨迹把流程演了一遍。</li>
+      <li>技术上：双数组 + 20ms 节拍解决了舵机平滑；限位统一在写目标前，防顶坏；S2 方向只在输出层修正，保证固件、网页、上位机用同一套角度；上位机用线程读串口、用 after 做回放，界面不卡。</li>
+      <li>团队上：机械、电控、程序、工艺四条线要共用一套接口（引脚、波特率、角度范围、指令格式）；联调时按供电→接线→通信→参数→程序的顺序排查。</li>
+      <li>下一步：加光电/颜色传感器，让分选由读数触发；补全料盘工位和“取料—测试—分选”完整轨迹，记录节拍与错误处理。</li>
+    </ul>
+  </li>
+  <li>项目文件：
+    <ul>
+      <li><a href="files/ARM5固件代码解说.docx" download>ARM5 固件代码解说.docx</a>（377 行固件逐段讲解）</li>
+      <li><a href="files/ARM5上位机代码解说.docx" download>ARM5 上位机代码解说.docx</a>（1195 行上位机讲解）</li>
+      <li><a href="files/arm5-success-demo.mp4" download>arm5-success-demo.mp4</a>（成功演示视频）</li>
+      <li>3D 模型：
+        <a href="files/底座.stl" download>底座.stl</a>、
+        <a href="files/机械臂主体.stl" download>机械臂主体.stl</a>、
+        <a href="files/机械臂主体2.stl" download>机械臂主体2.stl</a>、
+        <a href="files/机械臂主体3.stl" download>机械臂主体3.stl</a>、
+        <a href="files/机械臂主体4.3mf" download>机械臂主体4.3mf</a>
+      </li>
+      <li>部分照片来自团队项目记录。</li>
+    </ul>
+  </li>
 </ul>
 </body>
 </html>

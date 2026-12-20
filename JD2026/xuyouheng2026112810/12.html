@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12 · 激光切割｜徐有恒的 HTMLLog</title>
+  <meta name="description" content="一块 90 × 90 mm 安装板：DXF 的单位、图层、闭合轮廓和几何校验。">
+  <meta name="author" content="徐有恒">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1411" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>
+    try {
+      var queryTheme = new URLSearchParams(window.location.search).get("theme");
+      var savedTheme = (queryTheme === "light" || queryTheme === "dark")
+        ? queryTheme
+        : localStorage.getItem("xyh-htmllog-theme");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body class="page-entry">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="徐有恒的 HTMLLog 首页">
+        <span class="brand-mark" aria-hidden="true">徐</span>
+        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · JD2026</small></span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="index.html#timeline">日志目录</a>
+        <a href="index.html#works">作品与文件</a>
+        <a href="index.html#refs">参考</a>
+        <a href="index.html#about">关于</a>
+        <a class="nav-cta" href="9.html">中期项目 →</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">◐</button>
+        <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="打开导航">☰</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <article class="entry">
+      <header class="entry-hero">
+        <div class="wrap">
+          <a class="back-link" href="index.html">← 返回日志目录</a>
+          <div class="entry-title-row">
+            <span class="entry-number" aria-hidden="true">12</span>
+            <div>
+              <p class="eyebrow">ENTRY 12 / Laser Cutting</p>
+              <h1>激光切割</h1>
+              <p class="entry-deck">一块 90 × 90 mm 安装板：DXF 的单位、图层、闭合轮廓和几何校验。</p>
+            </div>
+          </div>
+          <ul class="entry-meta">
+            <li><span class="meta-label">日期</span>2026-11-19</li>
+            <li><span class="meta-label">关键词</span>DXF / 激光切割 / 校验</li>
+            <li><span class="meta-label">阅读</span>约 4 分钟</li>
+          </ul>
+        </div>
+      </header>
+      <div class="wrap entry-layout">
+        <div class="entry-body">
+          <p class="lead">激光切割这一页的对象是一块 90 × 90 mm 的安装板。它不复杂，但正好能把二维制图里最容易出错的几件事放在一起：单位、闭合轮廓、图层、孔位和最终尺寸。</p>
+
+          <h2 id="spec">图纸参数</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>项目</th><th>要求 / 结果</th></tr></thead>
+              <tbody>
+                <tr><td>外形尺寸</td><td>90 × 90 mm，四角 R10 圆角；满足课程“≤ 100 × 100 mm”的要求。</td></tr>
+                <tr><td>中心孔</td><td>Ø30 mm。</td></tr>
+                <tr><td>安装孔</td><td>4 × Ø6.5 mm，孔距 60 × 60 mm。</td></tr>
+                <tr><td>绘图单位</td><td>毫米：<code>$INSUNITS = 4</code>，<code>$MEASUREMENT = 1</code>。</td></tr>
+                <tr><td>图层 / 线宽</td><td><code>CUT</code> 图层，0.25 mm，颜色 7。</td></tr>
+                <tr><td>实体</td><td>1 条闭合 <code>LWPOLYLINE</code>（外轮廓）+ 5 个 <code>CIRCLE</code>（中心孔 + 4 个安装孔）。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="figure">
+            <img src="assets/img/plate-drawing.webp" alt="90×90 mm 安装板带尺寸的平面图预览" width="1500" height="1181" decoding="async" class="zoomable">
+            <figcaption><strong>图 9-1</strong>　90 × 90 mm 安装板平面图：R10 圆角、Ø30 中心孔和 4 × Ø6.5 安装孔。</figcaption>
+          </figure>
+
+          <h2 id="how">我是怎么画出来的</h2>
+          <p>最终交付的 DXF 由参数化几何脚本生成（<code>make_plate.py</code>），再用独立解析器做校验（<code>validate_dxf.py</code>）。选择这个路线的原因是：所有尺寸都能在脚本里找到，修改参数后重新生成，再用同样的规则检查闭合性与尺寸。</p>
+          <p>本机 SolidWorks 2023 的 COM 自动化接口在启动时返回 <code>0x8002802B</code> / <code>0x80080005</code>，无法稳定驱动其草图环境，因此没有用脚本直接去“画 SolidWorks 草图”；改为按上述尺寸生成 DXF R2013，并用独立解析器完成检查。生成的文件可以在 SolidWorks 中打开和继续编辑。</p>
+
+          <h2 id="verify">校验结果</h2>
+          <ul class="checklist">
+            <li>DXF 审计：0 errors / 0 fixes。</li>
+            <li>图形范围：(-45, -45) ～ (45, 45)，实际 90.000 × 90.000 mm。</li>
+            <li>外轮廓面积约 8014 mm²；扣除孔后净面积约 7174 mm²。</li>
+            <li>总切割长度约 518.7 mm（外轮廓 + 5 个孔）。</li>
+            <li>所有轮廓闭合；中心线与尺寸标注仅用于预览，不写入最终 DXF 的切割层。</li>
+          </ul>
+          <p>这些检查对应激光切割/数控加工前最值得确认的事情：尺寸对不对、轮廓是否闭合、是否有重复线、图层是否混入无关实体。</p>
+
+          <h2 id="problems">遇到的问题与解决</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>问题</th><th>处理</th></tr></thead>
+              <tbody>
+                <tr><td>SolidWorks COM 接口不稳定</td><td>改用参数化脚本生成 DXF，再用独立解析器校验，文件仍可在 SolidWorks 中打开。</td></tr>
+                <tr><td>担心单位/比例不对</td><td>明确写入 <code>$INSUNITS=4</code>、<code>$MEASUREMENT=1</code>，并用图形范围核对 90 mm。</td></tr>
+                <tr><td>轮廓可能不闭合</td><td>外轮廓用一条闭合多段线；用 DXF 审计和独立解析器检查实体与闭合性。</td></tr>
+                <tr><td>图层混入尺寸标注</td><td>把加工轮廓放在 <code>CUT</code> 层；中心线与标注仅作预览，不写入最终切割文件。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="fabrication">加工文件</h2>
+          <p>交付文件包括 DXF、带尺寸的 PDF 图纸、预览图和生成/校验脚本。外轮廓与 5 个孔均在 <code>CUT</code> 层，可直接用于激光切割、水刀或 CNC；实际切割时需要根据材料、厚度和设备调整功率、速度与焦距。</p>
+          <div class="callout warn">
+            <span class="callout-title">记录范围</span>
+            <p>这一页目前记录的是<strong>DXF 设计与校验</strong>；实际上机的材料、功率/速度参数和切割后的实物照片还没有补进来。等完成后，我会把参数和照片放回这里。</p>
+          </div>
+
+          <h2 id="takeaway">心得</h2>
+          <p>二维图纸看起来比三维模型简单，但“能不能切出来”完全取决于这些细节。特别是单位、闭合和图层——在屏幕上都不显眼，一旦错了，加工出来就是尺寸不对或者切不断。把校验写成脚本，是我这次觉得最值得保留的习惯。</p>
+
+          <nav class="pager" aria-label="日志翻页">
+            <a class="pager-prev" href="11.html"><span>上一条</span><strong>11 · 半导体制造工艺讲座和企业参观</strong></a>
+            <a class="pager-next" href="13.html"><span>下一条</span><strong>13 · 期末创新项目</strong></a>
+          </nav>
+        </div>
+        <aside class="entry-aside" aria-label="本页辅助信息">
+          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#spec">图纸参数</a></li>
+<li><a href="#how">我是怎么画出来的</a></li>
+<li><a href="#verify">校验结果</a></li>
+<li><a href="#problems">遇到的问题与解决</a></li>
+<li><a href="#fabrication">加工文件</a></li>
+<li><a href="#takeaway">心得</a></li></ul></div>
+          <div class="aside-card">
+            <h2 class="aside-title">日志信息</h2>
+            <dl class="aside-meta">
+              <div><dt>日期</dt><dd>2026-11-19</dd></div>
+              <div><dt>标签</dt><dd><span class="tag">DXF</span><span class="tag">激光切割</span><span class="tag">校验</span></dd></div>
+              <div><dt>课程</dt><dd>从代码到实物：DIY半导体设备</dd></div>
+            </dl>
+          </div>
+          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/mounting-plate-90x90.dxf"><span>安装板 DXF</span><small>DXF</small></a></li><li><a href="assets/files/mounting-plate-90x90-drawing.pdf"><span>带尺寸图纸</span><small>PDF</small></a></li><li><a href="assets/files/src/make_plate.py"><span>参数化生成脚本</span><small>PY</small></a></li><li><a href="assets/files/src/validate_dxf.py"><span>DXF 校验脚本</span><small>PY</small></a></li></ul></div>
+          
+        </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-title">从代码到实物。</p>
+          <p class="footer-lede">课程个人日志 · 2026 年秋季学期<br>模型、焊点、代码和文件，都是这条路上的留痕。</p>
+        </div>
+        <nav class="footer-links" aria-label="页脚导航">
+          <a href="index.html#timeline">日志目录</a>
+          <a href="0.html">00 · 个人简介</a>
+          <a href="3.html">03 · 3D设计</a>
+          <a href="9.html">09 · 中期项目</a>
+          <a href="index.html#works">作品与文件</a>
+          <a href="13.html">13 · 期末项目</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 徐有恒 · 学号 2026112810 · 集成电路1班</span>
+        <span><a href="https://gitee.com/xu-youheng10/messi-vs-ronaldo" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-19</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

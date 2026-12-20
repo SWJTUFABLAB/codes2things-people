@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 · 嵌入式计算（上） · 课程日志</title>
+  <meta name="description" content="第 6 课 · 嵌入式计算（上）：从 Arduino 与 ESP32-IDF 环境配置开始，完成串口输出、按键、呼吸灯与光敏电阻实验。">
+  <meta name="theme-color" content="#f7f5fc">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("c2t-theme");if(t==="dark"){d.dataset.theme="dark";}}catch(e){}})();</script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar"><div class="topbar__in"><a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true">C2T</span><span class="brand__text">从代码到实物<small>HTMLLOG · 2026 秋季学期</small></span></a><nav class="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../course/index.html" aria-current="page">课程日志</a><a href="../sections/index.html">专题板块</a><a href="../sections/project.html">中期项目</a><button class="theme-btn" type="button" data-theme-toggle aria-label="切换为深色" title="切换为深色" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></nav></div></header>
+<main id="main"><div class="wrap"><div class="layout">
+<aside class="side" aria-label="课程日志目录"><p class="side__label">课程日志 · 9 课</p><ol><li><a href="01.html"><span>01</span>创客与 Git 项目管理</a></li><li><a href="02.html"><span>02</span>3D 设计（建模）</a></li><li><a href="03.html"><span>03</span>3D 打印</a></li><li><a href="04.html"><span>04</span>C 语言工作坊</a></li><li><a href="05.html"><span>05</span>电子焊接</a></li><li><a href="06.html" aria-current="page"><span>06</span>嵌入式计算（上）</a></li><li><a href="07.html"><span>07</span>嵌入式计算（下）</a></li><li><a href="08.html"><span>08</span>PCB 设计</a></li><li><a href="09.html"><span>09</span>中期项目 · 自主制作</a></li></ol><div class="side__foot"><a href="index.html">全部课程 →</a><a href="../sections/project.html">中期项目档案 →</a></div></aside>
+<article class="article">
+<header class="article__head">
+<div class="ghost" aria-hidden="true">06</div>
+<p class="kicker">COURSE DAY 06 / 09</p>
+<h1>第 6 课 · 嵌入式计算（上）</h1>
+<p class="lede">从 Arduino 与 ESP32-IDF 环境配置开始，完成串口输出、按键、呼吸灯与光敏电阻实验。</p>
+<ul class="chips" aria-label="课程信息"><li>2026.11.11</li><li class="chip--done">已完成</li><li>嵌入式</li><li>Arduino</li><li>ESP32-IDF</li><li>GPIO</li><li>PWM</li><li>ADC</li></ul>
+</header>
+<div class="prose"><h2 id="overview"><span class="sn">01</span>本节速览</h2><p>嵌入式设计上篇：安装配置 Arduino 与 ESP32-IDF 开发环境，用 Hello World 验证串口，再完成数字输出闪灯、数字输入按键、模拟输出呼吸灯和模拟输入光敏电阻实验。</p><h2 id="notes"><span class="sn">02</span>课堂记录</h2><p>第六课是嵌入式设计的上篇，对应二维码索引的 <strong>E0–E5</strong>：先让电脑认识开发板、能把程序下载进去，再从数字输出、数字输入、模拟输出和模拟输入，认识微控制器与外部世界打交道的基本接口。</p><div class="info-grid"><article class="info-tile"><span class="info-tile__k">E0 / 开发环境</span><h3>先让电脑认识开发板</h3><p>安装 Arduino IDE 与 ESP32-IDF 工具链，连接开发板并选择正确端口。只有能稳定编译、下载，后面的实验才有落脚点。</p></article><article class="info-tile"><span class="info-tile__k">E1 / HELLO WORLD</span><h3>用串口发出第一句话</h3><p>串口把板子里的输出送到电脑。看到第一行文字，说明工具链、USB 连接、端口和串口监视器整条链路已经打通。</p></article><article class="info-tile"><span class="info-tile__k">E2–E3 / 数字输入输出</span><h3>只有 HIGH 与 LOW 的世界</h3><p>数字输出点亮或熄灭 LED；数字输入读取按键电平。按键输入要配合上拉或下拉电阻，避免引脚悬空时读到随机值。</p></article><article class="info-tile"><span class="info-tile__k">E4–E5 / 模拟与 PWM</span><h3>亮度与光照变成数值</h3><p>PWM 用占空比让 LED 看起来渐亮渐暗；ADC 把光敏分压电路的电压转换成数值，反映光照强弱。</p></article></div><p>六个实验的递进关系可以记成下面这条线：</p><ul class="chain"><li>E0 配置环境</li><li>E1 串口输出</li><li>E2 数字输出</li><li>E3 数字输入</li><li>E4 PWM 输出</li><li>E5 ADC 输入</li></ul><div class="tablewrap"><table><thead><tr><th>编号</th><th>实验</th><th>核心概念</th><th>实验目标</th></tr></thead><tbody><tr><td>E0</td><td>Arduino + ESP32-IDF 安装配置</td><td>开发环境、串口驱动、开发板与端口选择</td><td>能编译、下载程序，IDE 能识别并连接开发板</td></tr><tr><td>E1</td><td>Hello world</td><td>串口初始化与输出</td><td>在串口监视器看到程序打印的第一行文字</td></tr><tr><td>E2</td><td>数字输出，闪灯</td><td>GPIO 输出 HIGH / LOW、延时</td><td>LED 按设定周期循环亮灭</td></tr><tr><td>E3</td><td>数字输入，按键</td><td>GPIO 输入、上拉 / 下拉、按键消抖</td><td>读取按键状态并让程序作出响应</td></tr><tr><td>E4</td><td>模拟输出，呼吸灯</td><td>PWM 与占空比</td><td>LED 亮度平滑地由暗到亮、再由亮到暗</td></tr><tr><td>E5</td><td>模拟输入，光敏电阻感受光</td><td>ADC 采样、分压电路</td><td>串口读数随光照强弱发生变化</td></tr></tbody></table></div><p>三个容易混淆的点：第一，<strong>PWM 不是真正的模拟电压</strong>，它通过快速开关改变平均功率，让人眼把 LED 看成不同亮度；第二，<strong>ADC 输出的是离散数值</strong>，不同开发板的位数和量程不同，Arduino 常见为 10 位（0–1023），ESP32 常见为 12 位（0–4095），应以实际板卡为准；第三，<strong>按键不是理想的开关</strong>，机械触点会抖动，需要硬件上拉/下拉并在软件里消抖。</p><h2 id="work"><span class="sn">03</span>实作与产出</h2><p>这一课的资料入口是一张嵌入式设计二维码索引：左列 E0–E2 是开发环境、Hello world 和数字输出，中列 E3–E5 是按键、呼吸灯与光敏电阻，右列 E6–E8 留给第 7 课的 WiFi 与舵机。右下角另有一个“找不到串口?”排错入口。</p><figure class="repo-shot"><a href="../assets/img/course/lesson06-embedded-qr.jpg" target="_blank" rel="noopener noreferrer" title="查看嵌入式设计二维码索引原图"><img src="../assets/img/course/lesson06-embedded-qr.jpg" alt="嵌入式设计课堂二维码索引：E0 Arduino+ESP32-IDF 安装配置、E1 Hellworld、E2 数字输出闪灯、E3 数字输入按键、E4 模拟输出呼吸灯、E5 模拟输入光敏电阻感受光、E6 WIFI、E7 控制舵机、E8 WIFI 舵机，以及找不到串口排错入口。" loading="lazy"><span class="repo-shot__zoom">查看原图 ↗</span></a><figcaption><span class="repo-shot__k">QR INDEX</span><span>嵌入式设计课堂二维码索引 · E0–E8 与“找不到串口?”（由朱宏骏提供）</span></figcaption></figure><div class="fact-row"><div class="fact"><span>本课实验</span><b>E0–E5</b></div><div class="fact"><span>开发工具</span><b>Arduino / ESP-IDF</b></div><div class="fact"><span>核心接口</span><b>GPIO · PWM · ADC</b></div><div class="fact"><span>排错入口</span><b>找不到串口?</b></div></div><ol class="lab-steps"><li><h3>E0 · 安装配置 Arduino 与 ESP32-IDF <span class="step-time">先跑通工具链</span></h3><p>按二维码索引中的 E0 资料安装 Arduino IDE 与 ESP32-IDF 工具链。用 USB 线把开发板接到电脑，安装/确认串口驱动，在 IDE 里选对开发板型号和端口，先编译并下载一个最小程序。</p><p>Arduino 适合快速完成基础 I/O 实验，ESP-IDF 是 ESP32 的官方开发框架；两套环境的安装包、版本与具体操作步骤以扫码打开的课堂资料为准。如果 IDE 里找不到端口，先不要反复重装，按“找不到串口?”入口逐项排查。</p></li><li><h3>E1 · Hello world <span class="step-time">串口输出</span></h3><div class="code-block"><div class="code-block__bar"><span>c++ · Arduino 风格示意</span><span>串口打印</span></div><pre><code>void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println(&quot;Hello, world!&quot;);
+  delay(1000);
+}</code></pre></div><p>下载程序后打开串口监视器，把波特率设为与 <code>Serial.begin</code> 一致（示例为 115200）。预期每秒输出一次 <code>Hello, world!</code>；若没有输出或出现乱码，优先检查端口、波特率和是否打开了对应的串口。</p></li><li><h3>E2 · 数字输出：闪灯 <span class="step-time">GPIO 输出</span></h3><div class="code-block"><div class="code-block__bar"><span>c++ · Arduino 风格示意</span><span>LED 闪烁</span></div><pre><code>void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(500);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
+}</code></pre></div><p><code>pinMode</code> 把引脚设为输出，<code>digitalWrite</code> 让引脚在高、低电平之间切换。示例每 500 ms 翻转一次，LED 每秒闪烁一次；<code>LED_BUILTIN</code> 对应的板载 LED 因开发板而异，外接 LED 时还需要串联限流电阻并确认极性。</p></li><li><h3>E3 · 数字输入：按键 <span class="step-time">GPIO 输入</span></h3><div class="code-block"><div class="code-block__bar"><span>c++ · Arduino 风格示意</span><span>读取按键</span></div><pre><code>const int BUTTON_PIN = 4;  // 示例引脚，以实际接线为准
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+}
+
+void loop() {
+  int pressed = (digitalRead(BUTTON_PIN) == LOW);
+  Serial.println(pressed ? &quot;pressed&quot; : &quot;released&quot;);
+  delay(50);  // 简单放慢采样，正式使用还需消抖
+}</code></pre></div><p>示例把按键引脚设为 <code>INPUT_PULLUP</code>，按键另一端接 GND：松开时读到 HIGH，按下时读到 LOW。实际按键会有机械抖动，教学示例里的短延时只是放慢采样；正式使用时可以等待稳定 20–50 ms 再确认状态。</p></li><li><h3>E4 · 模拟输出：呼吸灯 <span class="step-time">PWM 调光</span></h3><div class="code-block"><div class="code-block__bar"><span>c++ · Arduino 风格示意</span><span>PWM 呼吸灯</span></div><pre><code>const int LED_PIN = 9;  // 示例引脚，需选择支持 PWM 的引脚
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  for (int duty = 0; duty &lt;= 255; duty++) {
+    analogWrite(LED_PIN, duty);
+    delay(8);
+  }
+  for (int duty = 255; duty &gt;= 0; duty--) {
+    analogWrite(LED_PIN, duty);
+    delay(8);
+  }
+}</code></pre></div><p><code>analogWrite</code> 以占空比控制 LED 的平均亮度；示例让占空比在 0–255 之间循环，并尽量让渐亮、渐暗的步进速度一致。不同 Arduino 核心与 ESP32 的 PWM 范围、通道配置可能不同，需按实际板卡和库说明调整。</p></li><li><h3>E5 · 模拟输入：光敏电阻感受光 <span class="step-time">ADC 采样</span></h3><div class="code-block"><div class="code-block__bar"><span>c++ · Arduino 风格示意</span><span>读取光敏电阻</span></div><pre><code>const int LIGHT_PIN = A0;  // Arduino 风格示例；ESP32 请选实际 ADC 引脚
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int raw = analogRead(LIGHT_PIN);
+  Serial.println(raw);
+  delay(200);
+}</code></pre></div><p>光敏电阻的阻值随光照变化。与固定电阻组成分压电路后，光照改变会使分压点电压变化，ADC 把它转换成整数。用手遮挡与用灯照射时，串口读数应出现明显方向性变化；如果读数不动，先查分压接线、是否接到 ADC 引脚以及传感器供电与共地。</p></li></ol><h3>实验现象与自检</h3><div class="tablewrap"><table><thead><tr><th>实验</th><th>预期现象</th><th>没有出现时先查</th></tr></thead><tbody><tr><td>E0 环境</td><td>程序能编译并下载，串口监视器可打开</td><td>USB 是否支持数据、串口驱动、开发板与端口、是否被其他软件占用</td></tr><tr><td>E1 Hello world</td><td>串口监视器持续输出 Hello, world!</td><td>波特率是否一致、打开的端口是否正确、程序是否已下载</td></tr><tr><td>E2 闪灯</td><td>LED 按约 1 秒周期亮灭</td><td>引脚是否接对、LED 极性与限流电阻、板载 LED 引脚定义</td></tr><tr><td>E3 按键</td><td>串口读数随按下/松开变化</td><td>上拉/下拉设置、按键接线是否到 GND、是否抖动</td></tr><tr><td>E4 呼吸灯</td><td>亮度循环渐亮与渐暗</td><td>引脚是否支持 PWM、占空比范围、共地</td></tr><tr><td>E5 光敏电阻</td><td>遮光与照射时读数明显变化</td><td>分压电路、ADC 引脚选择、供电与共地</td></tr></tbody></table></div><p class="muted">上面的 Arduino 代码是帮助理解接口的示意，不是课堂原代码；引脚、库、开发板型号与最终接线以扫码资料和实际器材为准。本次没有提供个人串口截图或实验视频，因此表中写的是实验的预期现象与排查思路。</p><h2 id="reflection"><span class="sn">04</span>问题与思考</h2><p>这一课把“写程序”连接到了真实世界的电平、亮度和光照。六个实验不难，真正的门槛是工具链、接线和现象之间能不能对应起来。</p><ul><li><strong>先跑通工具链，再改代码。</strong>E0、E1 看似只是准备和 Hello world，但它们一次性验证了开发板、USB、驱动、端口、编译器和串口监视器；任何一环没通，后面的闪灯和按键都会被误判成代码错误。</li><li><strong>数字与模拟是两种观察方式。</strong>数字输入输出只回答“高还是低”，适合 LED 与按键；PWM 用时间比例近似连续亮度；ADC 把连续电压切成数值，适合光敏电阻这样的传感器。</li><li><strong>信号必须稳定，读数才可信。</strong>按键悬空会乱跳，机械触点会抖动；光敏分压如果没有共地，读数也不会变化。接线上的一根线，往往比代码里的一行更容易出错。</li><li><strong>“例程能跑”不等于“已经理解”。</strong>把延时常数、PWM 占空比、ADC 读数和实际现象逐一对应起来，才算真正完成实验；不同开发板的引脚、ADC 位数和 PWM 能力不同，换板后要重新核对。</li><li><strong>串口是嵌入式最基础的调试工具。</strong>先让程序“说出”状态（是否连上、读到了什么、卡在哪里），再排查硬件与网络，比盲猜更快。</li></ul><h3>实验常见问题</h3><details class="fold"><summary>电脑找不到串口，怎么办？</summary><div class="fold__body"><p>先确认 USB 线支持数据传输、开发板已上电；检查并安装对应串口驱动；重新插拔后在 IDE 中重选开发板和端口；关闭可能占用该端口的其他串口监视器或软件。仍无法识别时，扫描索引中的“找不到串口?”二维码。</p></div></details><details class="fold"><summary>程序下载成功，但串口没有输出或显示乱码，怎么办？</summary><div class="fold__body"><p>让串口监视器的波特率与程序中的 <code>Serial.begin</code> 一致（示例为 115200）；确认打开的是程序实际使用的串口；必要时复位开发板或重新下载后再打开监视器。</p></div></details><details class="fold"><summary>按键读数偶尔连续跳变，怎么办？</summary><div class="fold__body"><p>先确认输入脚没有悬空：按键接 GND 时使用上拉输入；再在软件中等待 20–50 ms 消抖，或检测稳定电平后才改变状态。</p></div></details><details class="fold"><summary>呼吸灯不亮、亮度不变或无法调光，怎么办？</summary><div class="fold__body"><p>确认所用引脚支持 PWM，并检查 <code>analogWrite</code> 的取值范围和对应开发板核心的 PWM 配置；检查 LED 极性、限流电阻和共地。</p></div></details><details class="fold"><summary>光敏电阻的读数几乎不变，怎么办？</summary><div class="fold__body"><p>确认光敏电阻与固定电阻组成分压电路、AO 输出接到正确的 ADC 引脚，模块与开发板共地；分别遮挡和照射，观察原始 ADC 数值而不是只看阈值开关量。</p></div></details><p>本课内容按你提供的嵌入式设计二维码索引 E0–E5 展开；二维码里的具体资料与个人实测记录尚未在本次文字中提供，所以示例代码只作思路示意，实际引脚、开发板型号、工具链版本与实验参数请以扫码资料和手中器材为准。</p></div>
+<nav class="pn" aria-label="课程翻页"><a href="05.html"><span>← 上一课</span><b>05 · 电子焊接</b></a><a class="pn__next" href="07.html"><span>下一课 →</span><b>07 · 嵌入式计算（下）</b></a></nav>
+</article>
+</div></div></main>
+<footer class="foot"><div class="foot__in"><div><p class="foot__mark">从代码到实物：造你所想 · 2026 秋季学期</p><p>朱宏骏 的课程日志。记录按“课程日志 / 专题板块”两部分组织，内容持续补充中。</p></div><div><div class="foot__links"><a href="../index.html">首页</a><a href="../course/index.html">课程日志</a><a href="../sections/index.html">专题板块</a><a href="../sections/project.html">中期项目</a><a href="../sections/resources.html">资源</a></div><p class="foot__mark" style="margin-top:10px">HTML LOG · 本地静态页面 · 无外部依赖</p></div></div></footer>
+<button class="totop" type="button" aria-label="回到顶部" title="回到顶部" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

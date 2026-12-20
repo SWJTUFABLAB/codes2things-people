@@ -266,21 +266,234 @@ window.ENTRIES = [
     body: `
 
 
-## 我想解决什么问题
-……
+## 队名
+就是干
 
-## 我的方案
-……
+## 队员
+李熙喆，黎和金，胡林，王梓睿
 
-## 现在做到哪一步
-- 结构：✅ 完成
-- 电路：🟡 焊了一半
-- 代码：⬜ 还没开始
-- 外壳：⬜ 还没开始
+## 项目名称
+迷你真空干燥除湿机
 
-## 下一步
-……
+## 个人贡献
+- 统筹项目
+- 完成任务分配
+- 完成接线
+- 完成零件建模
+
+## 产品定义
+VacDry（迷你真空除湿干燥机）是一台用于教学演示的小型半导体工艺原理样机。它以"芯片封装前必须除湿"这一真实工序为背景，把待干燥对象抽象为一块
+湿海绵、把工业烘箱抽象为玻璃真空腔：真空泵将腔内空气与水汽一同抽出，DHT22 温湿度传感器实时读取腔内湿度，当湿度降至设定值（默认 35%）时，继
+电器自动切断真空泵；湿度回潮时又自动补抽——构成"传感 → 判断 → 执行"的完整闭环控制。整机以 ESP32-S2 Mini 为控制核心，OLED 屏实时显示温湿度、
+下降曲线与进度，串口同步输出数据，可在一台设备上同时讲清"真空除湿""低压加速蒸发""闭环控制"三个原理。
+
+## 周六上午
+起初我们比较迷茫，不知道做什么，后来我们看着耗材表，再结合AI的帮助敲定了我们的第一版计划——迷你真空镀膜机。
+
+## 周六下午
+当我们准备大展拳脚时，被告知大部分我们需要的材料已经没有了。当时，我们对这次考核还是有一点生气🤯，也有一点慌张，不知道接下来该做什么。于是，我们紧急修改我们的
+方案，在现有材料的基础上转而去做一款迷你真空除湿干燥机。后来，项目稳步进行，我们各司其职，将样机做了出来。我们很幸运，第一次进行功能验证时就成功了。
+
+## 周日上午
+我们对我们的作品进行了一定美化——将杂乱的线分清楚，将所有元件有序安装在一块木板上。
+
+## 硬件清单
+- 12v电源适配器
+- LM2596降压模块
+- 面包板
+- 木板
+- 蜂鸣器
+- 船型开关
+- esp32 s2 mini
+- OLED屏
+- 继电器
+- 真空泵
+- 塑胶软管
+- 玻璃瓶
+- 温湿度传感器
+- 3D打印件
+
+## 核心代码
+
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <DHT.h>
+ 
+/* ---------- 引脚（ESP32-S2 Mini，改成你板上丝印的编号！） ---------- */
+#define PIN_SDA     8    // OLED SDA（I2C 数据）
+#define PIN_SCL     9    // OLED SCL（I2C 时钟）
+#define PIN_RELAY   5    // 继电器 IN（控制真空泵）
+#define PIN_BUZZER  6    // 有源蜂鸣器 +
+#define PIN_BTN_A   7    // 按键 A：开始 / 停止
+#define PIN_DHT     10   // DHT22 数据线（模块一般自带 10kΩ 上拉）
+ 
+#define RELAY_ON    HIGH     // 继电器若是“低电平触发”，把 HIGH 改成 LOW
+#define DHTTYPE     DHT22    // 用 DHT11 就把 DHT22 改成 DHT11
+ 
+DHT dht(PIN_DHT, DHTTYPE);
+ 
+/* ---------- 目标值（按你的机器调） ---------- */
+#define RH_TARGET     35.0f   // 目标湿度 %：降到 35% 认为“已干燥”（可改 20~45）
+#define RH_HYST       5.0f    // 回差：湿度回升超过 5% 就补抽
+#define PUMP_TIMEOUT  120000UL// 抽 2 分钟还没达标就停（先检查密封）
+ 
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+ 
+enum { ST_IDLE, ST_PUMP, ST_HOLD };
+int  state = ST_IDLE;
+bool pumpOn = false;
+float t = -999.0f, rh = -999.0f;
+uint32_t tStart = 0, tRead = 0;
+ 
+/* 蜂鸣器（非阻塞） */
+int  beepsLeft = 0; bool beepOn = false; uint32_t tBeep = 0;
+ 
+void setPump(bool on) { pumpOn = on; digitalWrite(PIN_RELAY, on ? RELAY_ON : !RELAY_ON); }
+void beep(int n) { beepsLeft = n; }
+ 
+void beepUpdate() {
+  uint32_t now = millis();
+  if (!beepsLeft) { digitalWrite(PIN_BUZZER, LOW); beepOn = false; return; }
+  if (beepOn) {
+    if (now - tBeep >= 120) { digitalWrite(PIN_BUZZER, LOW); beepOn = false; tBeep = now; beepsLeft--; }
+  } else {
+    if (now - tBeep >= 100) { digitalWrite(PIN_BUZZER, HIGH); beepOn = true; tBeep = now; }
+  }
+}
+ 
+void readSensor() {
+  float h = dht.readHumidity();
+  float tmp = dht.readTemperature();
+  if (!isnan(h))   rh = h;      // 读失败就保留上一次的值
+  if (!isnan(tmp)) t = tmp;
+}
+ 
+void render(uint32_t now) {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.print("VacDry");
+  display.setCursor(66, 0);
+  display.print("T:"); display.print(t, 1); display.print("C");
+  display.setCursor(0, 16);
+  display.print("RH: "); display.print(rh, 1); display.print("% -> ");
+  display.print((int)RH_TARGET); display.print("%");
+  display.setCursor(0, 32);
+  display.print("STATE: ");
+  if (state == ST_IDLE)       display.print("READY");
+  else if (state == ST_PUMP)  display.print("PUMPING");
+  else                        display.print("DRY OK");
+  display.setCursor(0, 48);
+  display.print(pumpOn ? "PUMP: ON" : "PUMP: OFF");
+  if (state == ST_PUMP) {
+    long remain = (PUMP_TIMEOUT - (now - tStart)) / 1000;
+    if (remain < 0) remain = 0;
+    display.setCursor(66, 48);
+    display.print(remain); display.print("s");
+  }
+  display.display();
+}
+ 
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_RELAY, OUTPUT); setPump(false);
+  pinMode(PIN_BUZZER, OUTPUT); digitalWrite(PIN_BUZZER, LOW);
+  pinMode(PIN_BTN_A, INPUT_PULLUP);
+  dht.begin();
+  Wire.begin(PIN_SDA, PIN_SCL);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    // 屏没接好：连续短响报警
+    while (1) { digitalWrite(PIN_BUZZER, HIGH); delay(100); digitalWrite(PIN_BUZZER, LOW); delay(200); }
+  }
+  display.setTextColor(SSD1306_WHITE);
+  beep(1);
+  Serial.println("VacDry ready");
+}
+ 
+void loop() {
+  uint32_t now = millis();
+ 
+  /* 每 2 秒读一次 DHT22 + 跑闭环 */
+  if (now - tRead >= 2000) {
+    tRead = now;
+    readSensor();
+    if (state == ST_PUMP) {
+      if (rh >= 0 && rh <= RH_TARGET) {          // 达标 → 停泵保干
+        setPump(false); state = ST_HOLD; beep(3);
+        Serial.println("dry ok");
+      } else if (now - tStart > PUMP_TIMEOUT) {  // 超时保护
+        setPump(false); state = ST_HOLD; beep(5);
+        Serial.println("timeout, check sealing");
+      }
+    } else if (state == ST_HOLD) {
+      if (rh >= 0 && rh > RH_TARGET + RH_HYST) { // 漏气回潮 → 补抽
+        setPump(true); tStart = now; state = ST_PUMP; beep(1);
+      }
+    }
+  }
+ 
+  /* 按键 A：开始 / 停止 */
+  static bool lastBtn = HIGH;
+  bool btn = digitalRead(PIN_BTN_A);
+  if (lastBtn == HIGH && btn == LOW) {
+    delay(20);
+    if (digitalRead(PIN_BTN_A) == LOW) {
+      if (state == ST_IDLE || state == ST_HOLD) {
+        setPump(true); tStart = now; state = ST_PUMP; beep(1);
+      } else {
+        setPump(false); state = ST_IDLE; beep(2);
+      }
+    }
+  }
+  lastBtn = btn;
+ 
+  render(now);
+  beepUpdate();
+  delay(50);
+}
+
+## 遇到的问题
+- 很多3D打印件都用不了
+- 海绵太湿了，传感器监测到的湿度一直下不来
+
+
+## 个人思考
+- 1. 设计的起点不是"想做什么"，而是"手里有什么"
+
+一开始我们拿到的是"真空镀膜腔"的手册，思路很完整——真空泵、气压计、温湿度、OLED、继电器，闭环加检漏。可清点材料才发现，方案里最核心的两个传感器（BMP280 气压计、DS18B20 水温计）都不在。那一刻才明白：一份漂亮的设计，离开了它依赖的关键器件，就只是一页纸。
+
+第一版"最简化"砍掉了所有传感器，改成"定时抽气"——机器能转，但它是开环的：泵只知道"抽 90 秒"，不知道"抽到位没有"。这让我真正理解了"闭环"的分量：没有传感器当眼睛，就没有闭环当判断，控制器再聪明也是盲人摸象。
+
+- 2. 与其硬凑，不如推翻重做
+
+硬做一个没有传感器的泵，只能展示"会抽气"，讲不出"半导体工艺"的门道。所以我们推翻了整个方案，重新问一句：手里真正能用的，是真空泵和 DHT22 温湿度传感器——这两个能做什么？
+
+答案是：把"真空沸腾（镀膜）"换成"真空除湿（封装干燥）"。真空泵抽水汽，DHT22 看湿度；一个传感器测出温度 + 湿度两个量，正好顶上"传感器/执行器联动"的要求，还做出了真闭环——湿度降到 35% 自动停泵、回潮自动补抽。换一个思路，缺失的材料不再是短板，反而逼出了更合适的选题。
+
+- 3. 设计是在一次次"细节修正"里磨出来的
+
+后半程几乎每一轮都在改细节：板子是 ESP32-S2 Mini 不是 C3；没有扩展板；没有按键、改用两个船型开关；没有 5V 充电器、改用 12V + LM2596 降压；瓶口是 47/52mm 不是 51mm……这些看似琐碎，其实每条都直接决定"能不能装上、会不会烧"。真正卡住你的从来不是大方向，而是一个引脚号、一个供电电压、一个 0.5mm 的尺寸公差。
+
+- 4. 工程不止"能用"，还要"能看"
+
+功能跑通之后，我们又花力气在"逼格"上：OLED 画湿度下降曲线、进度条、干燥完成报告、串口导出数据、一体化外壳和面板。回头看这不是锦上添花——答辩时评委看到的是"一台像成品、有数据、有曲线的仪器"，而不是一摊裸露的线。呈现本身，就是工程能力的一部分。
 `,
-    images: []
+    images: [
+      "images/10.1.jpg|小组合照",
+      "images/10.2.jpg|功能试验品",
+      "images/10.3.jpg|打印机出错",
+      "images/10.4.jpg|代码错误",
+      "images/10.5.jpg",
+      "images/10.6.jpg|最终作品"
+    ],
+    // ↓ 视频：把 mp4 放进 videos 文件夹后，按下面格式写（可以放好几个）
+    // videos: ["videos/final-1.mp4 | 期末项目演示", "videos/final-2.mp4 | 上电测试"]
+    videos: [
+      "videos/4.mp4|钻孔",
+      "videos/1.mp4",
+      "videos/2.mp4",
+      "videos/3.mp4|最终成品"
+    ]
   }
 ];

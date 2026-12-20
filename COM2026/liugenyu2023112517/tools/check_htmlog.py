@@ -44,6 +44,10 @@ REQUIRED = [
     "assets/img/final/assembly_steps.png",
     "assets/img/final/top.png",
     "assets/img/midterm/team-photo-placeholder.svg",
+    "assets/img/midterm/hero.png",
+    "assets/img/midterm/exploded.png",
+    "assets/img/midterm/circuit.png",
+    "assets/img/midterm/circuit.svg",
 ]
 
 

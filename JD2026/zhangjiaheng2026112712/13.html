@@ -62,10 +62,134 @@
   <a href="0.html">下一条：0：个人简介</a>
 </nav>
 <div class="card">
-<h2 class="page-title">13：期末创新项目</h2>
-<div class="placeholder">期末创新项目的选题、完整方案、制作过程、代码与最终成果将在此补充，栏目组织参考中期项目（团队介绍、项目介绍、物料清单、制作过程、核心代码、问题与解决、成果演示）。</div>
-<h3>项目概览</h3>
-<p>结合本学期学到的 3D 设计、焊接、嵌入式编程、PCB 与激光切割等技能，完成一个完整的创新作品。项目选题、设计方案、实现过程与演示视频将在后续持续更新到本页。</p>
+<h2 class="page-title">13：期末创新项目 · ESP32 天气预报时钟</h2>
+<p class="meta">小组：扎啤队　|　项目：基于 ESP-01S（ESP8266）的联网桌面电子时钟 · 天气预报显示</p>
+
+<h3>团队介绍</h3>
+<p>本项目由五人小组协作完成，按焊接、电路检查、固件配网、数据对接、外壳组装与测试分工，五人各负一岗：</p>
+<ul>
+  <li><strong>张嘉恒</strong>：主控程序与固件烧录、WiFi 与 NTP 对时对接、设备调试。</li>
+  <li><strong>唐楠</strong>：电路检查与焊接质量复核，参与 PCB 基础焊接与供电回路排查。</li>
+  <li><strong>熊柯旭</strong>：物料清点与结构装配，负责亚克力外壳、铜柱螺丝的组装与固定。</li>
+  <li><strong>杨云帆</strong>：天气数据对接与显示逻辑调试，核对 OLED 界面与天气信息解析。</li>
+  <li><strong>杜焱操</strong>：整机联调与功能测试，记录运行状态与问题反馈。</li>
+</ul>
+
+<h3>项目介绍</h3>
+<p>普通电子时钟不联网，只能显示时间，没有日期、星期与天气信息；手机查看又要点亮屏幕。本项目面向需要在宿舍、书桌、办公桌等桌面常驻查看时间、日期、温湿度与天气的用户，设计了一台<strong>联网桌面天气预报时钟</strong>：以 <strong>ESP-01S（ESP8266）WiFi 模块</strong>为主控，联网后通过 NTP 协议同步网络时间，并向天气 API 请求天气与温湿度数据，解析后驱动 OLED 屏显示日期、星期、时间、温度、湿度与天气图标；整机由 USB 5V 供电，经 AMS1117 稳压到 3.3V 给主控与屏幕供电，最终装入亚克力外壳稳定摆放。</p>
+<p>最小可行产品（MVP）：焊接完成并可通电运行的桌面时钟，装入亚克力外壳后稳定显示时间与天气信息。</p>
+
+<h3>工作原理</h3>
+<p>整机按「输入 → 处理 → 输出」的链路工作：</p>
+<ol>
+  <li><strong>供电与稳压（输入）</strong>：USB 5V 输入，经 AMS1117-3.3 稳压芯片转换为 3.3V，为 ESP-01S 模块与 OLED 屏供电；板上电解电容用于滤波与稳定电压，按键 / 开关用于功能切换与开关机。</li>
+  <li><strong>联网（输入 / 处理）</strong>：ESP8266 启动后调用 WiFi 模块连接指定路由器，获取本地 IP；联网失败时进入重试，离线状态下用本地时钟保底显示时间与本地天气图标。</li>
+  <li><strong>NTP 对时（处理）</strong>：连接 NTP 时间服务器，请求当前标准时间并校准本地时钟，换算出日期、星期与时分秒，避免断电后时间走偏。</li>
+  <li><strong>天气数据获取（处理）</strong>：按城市代码向天气 API（心知天气 seniverse）发起 HTTP 请求，返回 JSON 数据后解析出城市、天气状况、温度、湿度等字段。</li>
+  <li><strong>显示输出（输出）</strong>：OLED（I2C 接口）按界面分区刷新：上区显示日期与星期，中区显示时间，下区显示温度、天气图标与湿度；天气数据按周期更新，时间每秒刷新。</li>
+</ol>
+<div class="placeholder">备用方案：离线时用 RTC / 本地时钟保底显示时间；天气数据不可用时，屏幕先显示预置时间与本地图标；配网可改用热点或手动配置 WiFi。</div>
+
+<h3>物料清单</h3>
+<ul>
+  <li>主控：ESP-01S（ESP8266）WiFi 模块</li>
+  <li>主板：HU-061 weather clock PCB 电路板</li>
+  <li>显示：0.96 寸 OLED 显示屏（I2C）</li>
+  <li>供电：AMS1117-3.3 稳压芯片、电解电容、Micro-USB 接口、按键 / 开关</li>
+  <li>连接：排针、排母、铜柱、螺丝螺母</li>
+  <li>结构：亚克力板外壳（激光切割件）、固定螺栓</li>
+</ul>
+
+<h3>制作过程</h3>
+
+<p><strong>（1）物料清点与核对</strong></p>
+<p>先按物料清单清点 PCB 主板、ESP-01S 模块、OLED 屏、稳压芯片、电容、按键开关、USB 接口、排针排母、铜柱螺丝与亚克力板，核对型号与数量后再开工。</p>
+<div class="img-grid">
+  <figure><img src="images/final1-materials.jpg" alt="期末项目物料平铺"><figcaption>物料清点：PCB、ESP-01S、OLED、稳压芯片、电容、按键与螺丝</figcaption></figure>
+  <figure><img src="images/final2-pcb.jpg" alt="PCB 空板"><figcaption>HU-061 weather clock PCB 主板空板</figcaption></figure>
+</div>
+
+<p><strong>（2）焊接与电路装配</strong></p>
+<p>在 PCB 上先焊贴片稳压芯片与电容，再焊接排针排母、按键、开关与 USB 接口；随后把 OLED 屏、ESP-01S 模块通过排针插接固定。焊接时注意元件方向与焊点质量，焊完背面检查有无虚焊、连锡与短路。</p>
+<div class="img-grid">
+  <figure><img src="images/final3-pcb-wire.jpg" alt="PCB 与线材"><figcaption>PCB 主板与准备焊接的线材</figcaption></figure>
+  <figure><img src="images/final4-solder-back.jpg" alt="焊接背面焊点"><figcaption>PCB 背面焊点：电容、排针、USB 与开关焊接完成</figcaption></figure>
+  <figure><img src="images/final5-oled-solder.jpg" alt="焊接 OLED 屏"><figcaption>手持 OLED 屏配合烙铁焊接排针</figcaption></figure>
+</div>
+
+<p><strong>（3）固件编写与联网调试</strong></p>
+<p>开发环境为 Arduino IDE 2.3.4，程序按功能拆分为 wifi、ntp、oled、weather、serial 等模块。setup() 中依次初始化串口、OLED、WiFi、NTP 与天气模块；联网后先同步网络时间，再请求天气数据并刷新显示。</p>
+<div class="img-grid">
+  <figure><img src="images/final6-code-weather.jpg" alt="天气模块代码"><figcaption>weather.h：天气 API 配置与天气信息结构体</figcaption></figure>
+  <figure><img src="images/final7-code-ntp.jpg" alt="NTP 与 setup 代码"><figcaption>ntp 对时、天气更新与 setup() 初始化流程</figcaption></figure>
+</div>
+
+<p><strong>（4）外壳组装与联调</strong></p>
+<p>电路板固定到亚克力外壳上，用铜柱与螺丝支撑、留出屏幕观察窗；通电后检查 3.3V 供电正常、无短路，联网配置成功后 OLED 正常显示时间、日期、星期与天气信息。项目设计卡记录了用户、场景、方案、分工与后续迭代方向。</p>
+<div class="img-grid">
+  <figure><img src="images/final8-design-card.jpg" alt="Hackthon 项目设计卡"><figcaption>项目设计卡：用户场景、核心方案、分工与迭代方向</figcaption></figure>
+</div>
+
+<h3>核心代码（模块结构说明）</h3>
+<div class="placeholder">下方为程序模块化结构与关键流程示意，实际使用时把 WiFi 名称、密码、城市代码与天气 API 密钥替换为自己的配置；引脚按实际接线修改。</div>
+<pre><code>// 程序按模块拆分：wifi / ntp / oled / weather / serial
+
+void setup() {
+  serialInit();          // 串口初始化，用于调试输出
+  oledInit();            // OLED 屏初始化
+  oledShow(0, 16, "系统启动中...");
+  oledShow(0, 32, "正在初始化WiFi...");
+  wifiInit();            // 连接 WiFi
+
+  // 初始化并同步 NTP 网络时间
+  oledClear();
+  oledShow(0, 16, "正在同步网络时间...");
+  if (!ntpSync()) {
+    serialPrint("NTP同步失败, 请检查网络连接");
+  }
+  delay(1000);
+
+  // 初始化天气模块
+  oledClear();
+  oledShow(0, 16, "正在获取天气信息...");
+  if (!weatherUpdate()) {
+    serialPrint("天气信息获取失败");
+  }
+  delay(1000);
+}
+
+void loop() {
+  // 每秒刷新时间，按周期更新天气数据
+  oledShowDateTime();
+  weatherUpdate();
+  delay(1000);
+}</code></pre>
+
+<h3>遇到的问题和解决过程</h3>
+<ol>
+  <li><strong>问题：ESP-01S 联网失败，一直连接不上路由器。</strong><br>
+  排查：先确认路由器为 2.4G 频段（ESP8266 不支持 5G）；核对程序中 WiFi 名称与密码大小写、空格是否正确；串口日志查看 WiFi 连接返回的状态码。<br>
+  解决：修正 WiFi 配置后重新上传；信号弱时把设备靠近路由器；若现场网络不可用，启用本地时钟保底方案，先保证时间显示正常。</li>
+  <li><strong>问题：NTP 对时失败，屏幕时间停留在默认值或走时不准。</strong><br>
+  排查：NTP 依赖网络连通，先确认 WiFi 已获取 IP；检查 NTP 服务器地址与时区配置；串口查看对时返回结果。<br>
+  解决：网络正常后重新调用 ntpSync() 同步时间；时区按东八区（UTC+8）校正；离线时用本地时钟维持时间显示。</li>
+  <li><strong>问题：天气数据获取失败，OLED 不显示温度与天气。</strong><br>
+  排查：核对天气 API 密钥、城市代码与请求 URL 是否完整；检查返回的 JSON 字段名与解析代码是否一致；观察串口报错信息判断是网络请求失败还是解析失败。<br>
+  解决：重新复制 API 配置并核对城市代码；按返回报文调整解析字段；天气请求失败时界面保留时间与本地图标，不影响时钟基本功能。</li>
+  <li><strong>问题：OLED 屏不亮或显示乱码、缺字。</strong><br>
+  排查：检查屏的 I2C 接线（VCC/GND/SCL/SDA）与地址是否正确；确认供电为 3.3V；核对屏幕驱动型号与初始化库是否匹配。<br>
+  解决：重新整理排针焊接、排除虚焊；按屏幕型号选择对应 OLED 库与 I2C 地址；显示正常后再对齐界面分区排版。</li>
+  <li><strong>问题：焊接后上电出现供电异常或短路。</strong><br>
+  排查：先不通电目视检查焊点，用万用表测 3.3V 与 GND 之间是否短路；核对稳压芯片方向、电容极性与 USB 接线。<br>
+  解决：清理连锡、补焊虚焊；确认无短路后再通电，测量稳压输出 3.3V 正常后再接入主控与屏幕。</li>
+</ol>
+
+<h3>成果展示</h3>
+<p>整机装配完成并通电运行后，OLED 屏显示日期、星期、时间，下方显示温度、天气图标与湿度信息，装入亚克力外壳作为桌面常驻时钟使用。成品运行效果如下：</p>
+<div class="img-grid">
+  <figure><img src="images/final9-demo.jpg" alt="天气预报时钟成品运行"><figcaption>成品展示：OLED 显示 2026-12-18 Fri、时间与天气信息</figcaption></figure>
+</div>
+<p><strong>后续迭代方向</strong>：增加室内温湿度传感器（DHT11 / BME280），支持多城市天气切换；增加闹钟提醒、屏幕亮度自动调节、外壳定制雕刻与低功耗待机模式。</p>
 </div>
 <footer>张嘉恒 · 集成电路科学与工程学院 半导体1班 · 2026 秋</footer>
 </div>

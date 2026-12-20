@@ -1,36 +1,115 @@
-10-motor.html（电机项目）
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我的创客日志 - 电机项目</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f7f6; color: #333; line-height: 1.7; }
-        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 800px; margin: auto; }
-        h1 { color: #2c3e50; }
-        h2 { color: #2c3e50; font-size: 20px; margin-top: 25px; border-left: 4px solid #3498db; padding-left: 10px; }
-        a.back { display: inline-block; margin-bottom: 20px; color: #3498db; text-decoration: none; font-weight: bold; }
-        a.back:hover { color: #e74c3c; }
-        .tip { background: #eef7fa; padding: 10px 15px; border-radius: 6px; color: #555; font-size: 14px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(#cfcfcf 16%, transparent 17%),
+                radial-gradient(#cfcfcf 16%, transparent 17%);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            min-height: 100vh;
+            padding: 40px 18px;
+            color: #555;
+            line-height: 1.8;
+        }
+        .box {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 22px;
+            padding: 36px 32px;
+            border: 1px solid #e6e6e6;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06);
+        }
+        .back {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #777;
+            text-decoration: none;
+            font-size: 14px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 2px;
+        }
+        .back:hover { color: #333; border-color: #999; }
+        h1 {
+            font-size: 26px;
+            color: #3d3d3d;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        h2 {
+            font-size: 18px;
+            color: #444;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #bbb;
+        }
+        h3 {
+            font-size: 15px;
+            color: #555;
+            margin: 14px 0 8px;
+        }
+        p { font-size: 15px; color: #666; margin-bottom: 10px; }
+        ul { margin: 8px 0 14px 20px; color: #666; font-size: 15px; }
+        li { margin-bottom: 6px; }
+        .highlight-box {
+            background: #fafafa;
+            border: 1px solid #ececec;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin: 14px 0 18px;
+            color: #555;
+            font-size: 14.5px;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="box">
         <a class="back" href="../html/index.html">← 返回日志首页</a>
         <h1>10. 电机项目</h1>
 
-        <h2>项目目标</h2>
-        <p>通过单片机控制电机实现正反转及转速调节，掌握电机驱动原理、PWM 调速及基础电路连接方法。</p>
+        <h2>项目概述</h2>
+        <div class="highlight-box">
+            <strong>让电机转起来</strong> —— ESP32-S2 + DRV8825 步进电机入门工作坊。通过亲手接线、测电压、调电流与编写程序，让真实的步进电机按指令正转一圈、反转一圈，搭建 3D 打印机、雕刻机、贴标机等设备背后的最小运动控制原型。
+        </div>
 
-        <h2>制作与调试过程</h2>
+        <h2>工作坊目标与流程</h2>
+        <p>本项目不是单纯看演示，而是需要自己完成接线、量电压、调电流和烧录程序，最终实现步进电机按程序正转、反转并保证芯片温度正常、接线稳定可靠。</p>
         <ul>
-            <li>认识直流电机及其驱动模块的引脚功能；</li>
-            <li>完成控制电路连线并编写电机控制程序；</li>
-            <li>调试 PWM 信号，观察不同占空比下的转速变化。</li>
+            <li>认出套件中每个部件的作用，并正确连接主控板、驱动器与步进电机；</li>
+            <li>使用万用表找出步进电机的两组线圈，确认线序不再靠猜；</li>
+            <li>理解并亲手设定 DRV8825 驱动器的限流（Vref），明白不能随意乱拧；</li>
+            <li>烧录控制程序，让电机按照指令实现正转一圈、反转一圈。</li>
         </ul>
-       
-        <h2>项目总结</h2>
-        <p>通过电机项目把 C 语言控制逻辑与实际硬件结合起来，提升了对嵌入式控制和硬件调试的理解。</p>
+
+        <h2>硬件组成与接线要点</h2>
+        <ul>
+            <li><strong>主控板：</strong>ESP32-S2，负责输出脉冲信号控制步进节奏与方向；</li>
+            <li><strong>驱动器：</strong>DRV8825 步进电机驱动模块，将控制脉冲放大为线圈驱动电流；</li>
+            <li><strong>执行器：</strong>步进电机，通过两组线圈按序通电产生步进旋转；</li>
+            <li><strong>调试要点：</strong>万用表确认线圈分组、共地连接、测量并设定驱动限流值，防止芯片过热。</li>
+        </ul>
+
+        <h2>实践过程与成果标准</h2>
+        <p>采用动手实操 + 排错挑战的形式完成整个流程：从部件识别、连线、测量与限流设置，到程序烧录和电机运转测试。</p>
+        <ul>
+            <li>成果标准：电机能按程序实现正转、反转；</li>
+            <li>运行过程中芯片温度正常，无异常发烫；</li>
+            <li>接线清楚可靠，可以经得起复盘与检查。</li>
+        </ul>
+
+        <h2>心得体会</h2>
+        <p>通过本次步进电机工作坊，理解了“主控输出脉冲 + 驱动器放大 + 电机执行”的基本运动控制架构，也认识到限流设置、线圈线序与共地连接在实际硬件调试中的重要性。</p>
     </div>
 </body>
 </html>

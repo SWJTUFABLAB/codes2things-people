@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13 期末创新项目 · 叶荣添的 HTMLLog</title>
-<meta name="description" content="期末项目计划：让桌宠会听、会看、会说——俯仰轴、麦克风阵列、联网与可拆结构。">
+<title>13 期末创新项目 · 晶圆真空吸附在位演示台 · 叶荣添的 HTMLLog</title>
+<meta name="description" content="期末项目：晶圆真空吸附在位演示台。从 120mm 晶圆吸盘总成收敛到小型真空吸盘：光电在位检测、继电器+真空泵、3D 打印固定座与 240×180 激光切割底板。">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -24,117 +24,480 @@
 <main class="page">
   <div class="page-head">
     <p class="kicker">Chapter 13 · Final Project</p>
-    <h1>期末创新项目</h1>
-    <p class="lede">中期那台只会转头。期末我想让它会听、会看、会说——并且能拆开。</p>
+    <h1>晶圆真空吸附<br>在位演示台</h1>
+    <p class="lede">薄晶圆不能硬夹。让光电开关先“看见”它，再让真空把它吸住——把“在位”和“吸住”变成两个可验证的状态。</p>
     <dl class="meta">
-      <div><dt>日期</dt><dd>2026-12-15 起（进行中）</dd></div>
-      <div><dt>周期</dt><dd>6 周</dd></div>
-      <div><dt>代号</dt><dd>PET-C v2</dd></div>
+      <div><dt>日期</dt><dd>2026-12-15 — 12-20</dd></div>
+      <div><dt>团队</dt><dd>叶荣添（组长）、李子东、代博鑫、曾子聪、易鹏</dd></div>
+      <div><dt>关键词</dt><dd>ESP32-C3 · 真空吸附 · 光电检测 · 3D 打印</dd></div>
+      <div><dt>状态</dt><dd>已完成 · 2026-12-20</dd></div>
     </dl>
   </div>
 
   <article class="prose">
-    <h2>从哪来</h2>
+    <h2>从“不能硬夹”开始</h2>
     <p>
-      中期项目交上去之后，我把它放在桌上用了两周。用得越久，越清楚它缺什么：
+      立项纸上的使用场景写的是：<strong>实验室桌面工位，在晶圆检测、探针台时固定晶圆，也用于课堂展示</strong>。
+      具体问题写得更直接：<strong>薄晶圆易碎、怕划伤污染；用胶带或夹子夹持力不均匀，还无法确认是否吸牢、释放是否干净。</strong>
     </p>
-    <ul>
-      <li><strong>只有水平一个轴</strong>：它转向我，但不会抬头看我。少了一个自由度，亲切感差了很远。</li>
-      <li><strong>只对“摸”有反应</strong>：叫它名字没有用。真正的陪伴感应该来自“被叫到”。</li>
-      <li><strong>不能拆</strong>：全部胶接，换屏幕就得换头壳。这不是产品，是模型。</li>
-      <li><strong>屏幕只在待机时好看</strong>：它没有“事情可做”，时间久了就是个会转的钟。</li>
-    </ul>
-    <p>所以 v2 的四个目标正好对应这四条缺点。</p>
-
-    <h2>目标与做法</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>目标</th><th>做法</th><th>难点</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>加俯仰轴（会点头）</td>
-            <td>头壳从 82 mm 换到 96 mm，用 U 形架 + 623ZZ 轴承；两颗 SG90 分别管水平与俯仰</td>
-            <td>96 mm 头壳重约 130 g，重心前移，舵机扭矩吃紧，需要配重</td>
-          </tr>
-          <tr>
-            <td>会听（声源方向）</td>
-            <td>INMP441（I²S 数字麦克风）× 2，左右各一，通过到达时间差估算方向</td>
-            <td>I²S 引脚与 SPI 抢资源；两个麦克风的时钟必须同步</td>
-          </tr>
-          <tr>
-            <td>会说（联网）</td>
-            <td>WiFi + NTP 对时，屏幕显示时间/天气/番茄钟；语音只做“短提示音”不做 TTS</td>
-            <td>联网会拉高功耗与发热；断网时必须优雅降级</td>
-          </tr>
-          <tr>
-            <td>可拆</td>
-            <td>头壳与转盘改用 2 颗 M3 螺丝 + 定位销；屏幕用可拆压框</td>
-            <td>螺丝柱吃掉内腔，需要重新排布屏幕与走线</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p>
+      这学期封装工艺讲座和产线参观里反复出现薄片搬运、固定、释放的环节：晶圆和薄芯片不能硬夹，真空吸盘、真空 wand、多孔陶瓷 chuck 是更合适的方案。
+      我想做的不是一台完整的封装设备，而是把其中一个最小的单元——<strong>在位检测 + 真空吸住 + 状态反馈</strong>——做成能讲清楚原理、能重复演示的桌面样机。
+    </p>
+    <figure>
+      <img src="assets/img/final-worksheet.jpg" alt="期末项目立项纸，手写使用场景和具体问题" loading="lazy">
+      <figcaption><b>图 13-1</b> 立项纸。先把“薄晶圆不能硬夹”这个问题固定下来，再谈做什么。</figcaption>
+    </figure>
 
     <div class="note">
-      <p><strong>关于“会说”</strong>：不做语音合成。这台机器的表达方式是眼睛和动作，加一个喇叭会把它变成“会说话的音箱”，
-      反而削弱了“像活的”这一点。声音只保留三种短提示音：被叫到、低电、计时结束。</p>
+      <p><strong>一句话 POV：</strong>做一台检测晶圆在位、并自动真空吸附的桌面演示台。把“不能硬夹”的工艺约束，变成一个能看见的状态机。</p>
     </div>
 
-    <h2>里程碑</h2>
+    <h2>最终方案：一个小吸盘，两个状态</h2>
+    <p>
+      最终采用的是一条很短的闭环：
+    </p>
+    <pre><code>浅色薄片（晶圆替代） → 光电开关 → ESP32-C3 → 继电器 → 5–6V 微型真空泵 → 吸盘 → 薄片
+                                                                        ↑
+                                                                   释放按钮 / 泄压</code></pre>
+    <p>
+      薄片放到吸盘上，光电开关检测到位，ESP32-C3 判断后让继电器吸合，微型真空泵抽气，吸盘吸住薄片；
+      薄片移走（或按下释放按钮）后继电器断开，吸盘释放。当前代码还保留了串口急停和串口状态查询，方便在没有实体按钮时先做测试。
+    </p>
+    <p>
+      这一版只保留了 <strong>1 个主控 + 1 个传感器 + 1 个执行器 + 继电器 + 吸盘气路 + 自制结构</strong>。
+      OLED、蜂鸣器、WS2812、INA219、VL53L0X 都没有加进来；一天的时间，先把核心闭环做可靠。
+    </p>
+
+    <h3>系统与引脚</h3>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th class="num">周</th><th>时间</th><th>任务</th><th>验收</th></tr>
-        </thead>
+        <thead><tr><th>部分</th><th>器件</th><th>ESP32-C3 引脚</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td class="num">W1</td><td>12-15 — 12-21</td><td>v2 结构建模与试打印（96 mm 头壳 + U 形架）</td><td>屏幕、舵机、轴承都能装进去</td></tr>
-          <tr><td class="num">W2</td><td>12-22 — 12-28</td><td>俯仰轴机械与固件，双轴联动</td><td>点头不撞壳，回中误差 &lt; 3°</td></tr>
-          <tr><td class="num">W3</td><td>12-29 — 01-04</td><td>I²S 双麦采集、声源方向估计</td><td>正面 ±60° 内，判断方向误差 &lt; 20°</td></tr>
-          <tr><td class="num">W4</td><td>01-05 — 01-11</td><td>WiFi、NTP、天气与番茄钟界面</td><td>断网 30 秒内自动降级为本地时钟</td></tr>
-          <tr><td class="num">W5</td><td>01-12 — 01-18</td><td>整机联调、功耗测试、结构收尾</td><td>连续运行 2 小时不死机，续航 ≥ 4 h</td></tr>
-          <tr><td class="num">W6</td><td>01-19 — 01-25</td><td>答辩材料、演示脚本、日志补全</td><td>5 分钟演示一遍过</td></tr>
+          <tr><td>主控</td><td>ESP32-C3 开发板</td><td>—</td><td>Arduino IDE 选择 ESP32C3 Dev Module</td></tr>
+          <tr><td>传感器</td><td>光电开关</td><td>GPIO 3</td><td>代码默认低电平触发，实际按模块极性调整</td></tr>
+          <tr><td>执行器</td><td>5V 继电器模块 → 微型真空泵</td><td>GPIO 4</td><td>低电平触发；泵独立 5V 供电，共地</td></tr>
+          <tr><td>状态</td><td>可选 LED</td><td>GPIO 5</td><td>代码已预留；不接也能运行</td></tr>
+          <tr><td>释放</td><td>实体按钮 / 泄压口</td><td>待加</td><td>当前可用串口 x 急停；下一步补实体按钮</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2>风险</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>风险</th><th>可能性</th><th>对策</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>96 mm 头壳太重，SG90 抬不动</td><td>高</td><td>换 MG90S 金属齿；或把电池移到头壳后方做配重；实在不行退回单轴</td></tr>
-          <tr><td>I²S 与 SPI 抢引脚</td><td>中</td><td>提前画引脚表，屏幕用 SPI2，麦克风用 I²S0</td></tr>
-          <tr><td>联网导致功耗上升、发热</td><td>中</td><td>WiFi 只在需要时开启，用完关闭；实测电流再定电池容量</td></tr>
-          <tr><td>时间不够</td><td>中</td><td>四个目标按“俯仰 → 可拆 → 会听 → 会说”排序，先砍最后的</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <h3>代码与烧录</h3>
+    <p>
+      控件的核心是三个时间参数：<code>80 ms</code> 光电去抖、<code>250 ms</code> 离开延时停泵、<code>500/600 ms</code> 最短开/关时间，避免继电器和泵频繁启停。
+      另外保留了串口命令：<code>?</code> 查询状态、<code>x</code> 急停、<code>r</code> 复位。
+    </p>
+    <pre><code>#define PIN_SENSOR             3
+#define PIN_RELAY              4
+#define PIN_LED                5
+#define SENSOR_ACTIVE_LEVEL    LOW
+#define RELAY_ACTIVE_LEVEL     LOW
+#define SENSOR_DEBOUNCE_MS     80UL
+#define RELEASE_DEBOUNCE_MS    250UL
+#define PUMP_MIN_ON_MS         500UL
+#define PUMP_MIN_OFF_MS        600UL</code></pre>
+    <p>
+      完整代码（209 行）在 <a href="assets/files/final_code.cpp">assets/files/final_code.cpp</a>。
+      截图里能看到 Arduino IDE 2.3.10、开发板选择 <code>ESP32C3 Dev Module</code>，以及上传后的
+      “Hash of data verified / Hard resetting via RTS pin...” 输出。
+    </p>
+    <figure>
+      <img src="assets/img/final-arduino.png" alt="Arduino IDE 编译并上传 ESP32C3 代码成功的截图" loading="lazy">
+      <figcaption><b>图 13-2</b> 代码编译并烧录成功。箭头背后是不断试错误的夜晚。</figcaption>
+    </figure>
 
-    <h2>当前状态</h2>
+    <h2>方案 A 到方案 B：把大吸盘砍小</h2>
+    <p>
+      最早的想法更“像真实设备”：做一套 <strong>Ø120 mm 的多孔吸附面板 + 底座腔体 + 气管接头 + Ø100 mm 晶圆</strong>的真空吸盘总成。
+      四个零件都用 SolidWorks 建了模，也导出了 STEP 装配。它确实更接近产线上的晶圆吸盘，但问题也很现实：
+    </p>
     <ul>
-      <li>结构：96 mm 头壳的第一版模型已出，正在做内腔排布（屏幕 + 麦克风 + 走线）。</li>
-      <li>固件：双轴云台的缓动与限位已完成，正在把 v1 的状态机迁移过来。</li>
-      <li>元件：INMP441 已下单，MG90S 备件已备。</li>
-      <li>日志：本章会随进度更新，每次更新在页脚记录日期。</li>
+      <li>面板和底座都是 120 mm 级，100% 填充的打印量和时间对一天的时间来说太重；</li>
+      <li>多孔面板的沟槽、平面度、密封比单吸盘难调；</li>
+      <li>5–6V 小泵对 100 mm 晶圆够不够吸，需要重新实测；</li>
+      <li>加上光电支架、继电器、ESP32 固定位，底板和装配都会更复杂。</li>
+    </ul>
+    <p>
+      所以最后收敛到 <strong>小型弹簧真空吸盘 + 4mm 气管 + 吸盘变径接头</strong>，把大吸盘总成留作方案 A 的参考模型。
+      这不是“放弃”，而是把一天的时间优先给可演示的闭环；如果以后还有时间，再把 120 mm 版本做完整。
+    </p>
+    <p>
+      方案 A 的装配 STEP 仍保留在仓库：<a href="assets/files/01_120mm_assembly.step">01_120mm_assembly.step</a>，作为设计迭代的记录。
+    </p>
+
+    <h2>结构：激光切割底板 + 三件 3D 打印</h2>
+    <p>
+      最终底板是 <strong>240×180×5 mm 亚克力</strong>，四角 R8。孔位按图纸留了：
+      吸盘固定座 4 个 M3 孔（48×48 方阵）、一个 Ø30 走管让位孔、光电固定座 2 个 M3 孔（间距 20），
+      以及可选的 2020 底脚、继电器和 ESP32 安装孔。底板从早期 200×150×3 的版本调整到 240×180×5，
+      主要是给吸盘座、走管孔和光电座留出空间。
+    </p>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-base-drawing.png" alt="240×180×5 亚克力底板孔位尺寸图" loading="lazy">
+        <figcaption><b>图 13-3</b> 底板尺寸图：240×180×5，R8；孔层与轮廓层分开。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-base-sketch.png" alt="SolidWorks 中 240×180 底板草图" loading="lazy">
+        <figcaption><b>图 13-4</b> SolidWorks 草图：把吸盘座、走管孔、光电座和可选项一次布好。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-seat.png" alt="02 吸盘固定座的 SolidWorks 模型" loading="lazy">
+        <figcaption><b>图 13-5</b> 02 吸盘固定座：让吸盘和气管从底板上方稳定工作。</figcaption>
+      </figure>
+    </div>
+
+    <p>
+      3D 打印件保留在仓库：<strong>02 吸盘固定座</strong>、<strong>03 吸盘变径接头</strong>、<strong>04 光电开关固定座</strong>，
+      以及可选的 <strong>05 示意晶圆</strong>。变径接头需要 100% 填充和较低层高来保证气密；
+      固定座和支架用常规填充即可。底板是激光切割，3D 打印件和底板一起构成“自己设计、自己加工”的结构件。
+    </p>
+    <p>
+      第一版橙色接头打印出来后带着一圈支撑和拉丝，看起来不太体面，但也是真实记录：
+      悬空处需要支撑，接头内部要通、外部要密，后处理比建模更花时间。后面按 100% 填充、降低层高重新处理。
+    </p>
+    <figure>
+      <img src="assets/img/final-print.jpg" alt="第一次打印的橙色变径接头，带支撑和拉丝" loading="lazy">
+      <figcaption><b>图 13-6</b> 第一次打印的变径接头（带支撑/拉丝）。先别急着嫌弃它，先把气路打通、把漏气查完。</figcaption>
+    </figure>
+
+    <h2>器件：桌上这一堆</h2>
+    <p>
+      这次用的器件很少，反而更需要把每个模块单独测清楚：泵的吸气/排气方向、继电器的触发电平、光电开关的供电和 NPN/PNP、
+      以及 ESP32-C3 的引脚。照片里是最终用到的几个关键件。
+    </p>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-pump.jpg" alt="5-6V 微型真空泵，白色泵头，两个接口" loading="lazy">
+        <figcaption><b>图 13-7</b> 5–6V 微型真空泵。两个白色口，先试出吸气口再接管。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-cup.jpg" alt="带弹簧的真空吸盘/吸嘴总成" loading="lazy">
+        <figcaption><b>图 13-8</b> 带弹簧的真空吸盘/吸嘴总成：左端气管倒刺，右端吸盘座。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-sensor.jpg" alt="三线制 M18 漫反射光电开关" loading="lazy">
+        <figcaption><b>图 13-9</b> 三线制 M18 漫反射光电开关（棕/蓝/黑）。电压和 NPN/PNP 要看背面标签。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-relay.jpg" alt="5V 单路继电器模块，带高/低电平触发跳线" loading="lazy">
+        <figcaption><b>图 13-10</b> 5V 单路继电器模块，JQC3F-05VDC-C；用 COM/NO 触点控制泵。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-esp32.jpg" alt="ESP32-C3 开发板" loading="lazy">
+        <figcaption><b>图 13-11</b> ESP32-C3 开发板。Arduino 里选对开发板，代码里的 3/4/5 引脚就能直接用。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-switch.jpg" alt="KCD1 船型开关" loading="lazy">
+        <figcaption><b>图 13-12</b> 船型开关，串在总电源上。它不是释放按钮。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-tubes.jpg" alt="4mm 硅胶管和微型真空泵" loading="lazy">
+        <figcaption><b>图 13-13</b> 4mm 硅胶管和泵。管径和倒刺尺寸要实测，别硬套。</figcaption>
+      </figure>
+    </div>
+
+    <h2>BOM：领用与补购</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类别</th><th>物料</th><th>规格/数量</th><th>来源 / 备注</th></tr></thead>
+        <tbody>
+          <tr><td>主控</td><td>ESP32-C3 开发板</td><td>1 块</td><td>学校清单；Arduino 选 ESP32C3 Dev Module</td></tr>
+          <tr><td>传感器</td><td>光电开关</td><td>1 个</td><td>学校“光电 ENDSTOP”或照片里的 M18 三线；型号/电平待确认</td></tr>
+          <tr><td>执行器</td><td>5V 继电器模块</td><td>1 个</td><td>JQC3F-05VDC-C，带 High/Low 跳线</td></tr>
+          <tr><td>执行器</td><td>微型真空泵</td><td>5–6V，1 个</td><td>学校清单；4mm 接口</td></tr>
+          <tr><td>气路</td><td>弹簧真空吸盘</td><td>1 个</td><td>左端气管倒刺，右端吸盘座</td></tr>
+          <tr><td>气路</td><td>4mm 硅胶管</td><td>约 0.5–1 m</td><td>学校清单</td></tr>
+          <tr><td>气路</td><td>生料带、扎带</td><td>少量</td><td>封接口；不要用于结构固定</td></tr>
+          <tr><td>结构</td><td>亚克力底板</td><td>240×180×5 mm，1 块</td><td>激光切割；孔位见图 13-3</td></tr>
+          <tr><td>结构</td><td>PLA 3D 打印件</td><td>02/03/04 各 1 件</td><td>吸盘固定座、变径接头、光电固定座</td></tr>
+          <tr><td>结构</td><td>2020 型材/角码、M3 螺丝</td><td>按需</td><td>可选；不用胶水/胶带固定结构</td></tr>
+          <tr><td>电源</td><td>5V 2A 电源、船型开关</td><td>1 套</td><td>泵/继电器；ESP32 用 USB 5V</td></tr>
+          <tr><td>保护</td><td>1N4007/1N5819、470µF、1A 保险丝</td><td>各 1</td><td>泵续流、滤波、过流保护</td></tr>
+          <tr><td>释放</td><td>实体释放按钮、手动泄压口</td><td>1 套</td><td><strong>待补</strong>：当前先用串口 x 急停</td></tr>
+          <tr><td>传感器供电</td><td>12V 电源 + 电平转换</td><td>按 M18 实物</td><td>只有当光电开关是 10–30V 型时才需要</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>制作过程</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">日期</th><th>事情</th><th>留下了什么</th></tr></thead>
+        <tbody>
+          <tr><td class="num">12-15</td><td>立项：把“薄晶圆不能硬夹”写成使用场景和问题；决定做在位检测 + 真空吸附。</td><td>立项纸照片</td></tr>
+          <tr><td class="num">12-16</td><td>方案 A：做 120mm 晶圆吸盘总成，底座腔体/吸附面板/气管接头/晶圆四个 SolidWorks 零件。</td><td>装配 STEP</td></tr>
+          <tr><td class="num">12-17</td><td>砍到方案 B：小型吸盘 + 4mm 管 + 光电支架；重新计算底板孔位。</td><td>240×180×5 底板图</td></tr>
+          <tr><td class="num">12-18</td><td>3D 打印吸盘固定座、变径接头、光电固定座；激光切割底板；准备泵、继电器、ESP32-C3。</td><td>打印件照片 / 底板图</td></tr>
+          <tr><td class="num">12-19</td><td>接线、烧录 ESP32-C3，串口联调出“[SENSOR] wafer present → [PUMP] ON”；整理测试和 HTML 日志。</td><td>装配照 / 串口截图 / 代码</td></tr>
+          <tr><td class="num">12-20</td><td>继续装配与联调：装电池盒、试传感器位置、录现场视频；焊接时手指被烫伤；11:27 整机完工。</td><td>现场照片 / 视频 / 伤情照</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>装配顺序</h3>
+    <ol>
+      <li>先量吸盘尾管、4mm 硅胶管、泵接口的尺寸，再确认 02 固定座和 03 变径接头的配合；</li>
+      <li>底板激光切割后，先装吸盘固定座、光电固定座和可选 2020 底脚，M3 螺丝固定，不用胶；</li>
+      <li>吸盘 → 变径接头 → 4mm 管 → 泵吸气口；螺纹/接口用生料带 + 扎带，先堵住吸盘口试泵；</li>
+      <li>继电器 COM/NO 串在泵的 5V 供电回路上；泵与 ESP32 共地；泵两端并续流二极管，电源附近并 470µF；</li>
+      <li>光电开关按实际供电和输出类型接线，输出进 ESP32-C3 GPIO3；继电器 IN 接 GPIO4；</li>
+      <li>烧录后先用串口 <code>?</code> 看状态，再放薄片测试吸附；串口 <code>x</code> 可急停，<code>r</code> 复位。</li>
+    </ol>
+
+    <div class="warn">
+      <p><strong>光电开关这一项还没彻底定：</strong>照片里的传感器是 M18 漫反射三线制（棕/蓝/黑），常见供电 10–30V、NPN 或 PNP。
+      如果是这种传感器，ESP32-C3 的 GPIO 不能直连，需要先确认背面型号/电压/NPN-PNP，再加分压或光耦。
+      学校清单里“光电 ENDSTOP”只写了规格栏，没有具体型号；如果是另一种 3.3/5V 的槽型或反射小模块，接线会简单很多。
+      当前代码按 <code>SENSOR_ACTIVE_LEVEL LOW</code> 配置，接线前一定要实测。</p>
+    </div>
+
+    <h2>12/19 晚：装配、烧录与联调</h2>
+    <p>
+      结构件和底板到位后，当天晚上开始接线。桌面上的顺序是：先把 2020 立柱、底板、吸盘座固定好（18:06），
+      再接继电器与船型开关（18:57），然后拿万用表逐段确认通断和电压（19:18）。
+      这一晚要验证的不是“能不能装起来”，而是“能不能按设计动作”。
+    </p>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-assembled.jpg" alt="12 月 19 日 18:06 的桌面：3D 打印橙色固定座、微型真空泵、继电器、ESP32 与气管装在 240×180 底板上" loading="lazy">
+        <figcaption><b>图 13-14</b> 18:06 装配中的整机：固定座、泵、继电器、开发板和气管都已经上板。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-wiring.jpg" alt="继电器和船型开关的接线特写，多根杜邦线与端子" loading="lazy">
+        <figcaption><b>图 13-15</b> 18:57 继电器与船型开关接线：DC+/DC- 和 COM/NO 是两套回路。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-multimeter.jpg" alt="用万用表逐段测量电路通断与电压" loading="lazy">
+        <figcaption><b>图 13-16</b> 19:18 万用表逐段测量：先量通断，再通电。</figcaption>
+      </figure>
+    </div>
+
+    <h3>烧录与串口：从报错到两行字</h3>
+    <p>
+      烧录不是一个绿色对勾就结束了。19:31 的串口反复打印
+      <code>flash_parts: partition 0 invalid magic number 0xccee</code>，板子一直重启。
+      在确认开发板选择、上传口和 USB CDC 设置之后，用最小示例逐级验证：19:45 的
+      <code>HELLO ESP32C3</code>、19:58 的引脚 HIGH/LOW 翻转先后出现。
+      这几张截图按时间排在一起，比“成功了”三个字更能说明问题。
+    </p>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-serial-error.jpg" alt="Arduino 串口监视器反复出现 partition table error 的截图" loading="lazy">
+        <figcaption><b>图 13-17</b> 19:31 串口报 partition table 错误，板子在循环重启。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-arduino-code.jpg" alt="Arduino IDE 中的完整固件 setup/loop 末尾：上电先确保继电器释放，再初始化串口" loading="lazy">
+        <figcaption><b>图 13-18</b> 19:40 全量固件的 <code>setup()</code>/<code>loop()</code>：上电先让继电器保持释放，再 <code>Serial.begin(115200)</code>。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-hello.jpg" alt="Arduino IDE 中的最小示例代码 HELLO ESP32C3" loading="lazy">
+        <figcaption><b>图 13-19</b> 19:45 最小示例：先让一句 <code>HELLO ESP32C3</code> 出来。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-pin-test.jpg" alt="Arduino 串口输出 HIGH 与 LOW 交替，验证引脚翻转" loading="lazy">
+        <figcaption><b>图 13-20</b> 19:58 引脚翻转测试：HIGH / LOW 按秒交替，应用已经跑起来。</figcaption>
+      </figure>
+    </div>
+
+    <figure>
+      <img src="assets/img/final-success.jpg" alt="20:00 串口输出 [SENSOR] wafer present、[PUMP] ON 以及每秒一次的状态行" loading="lazy">
+      <figcaption><b>图 13-21</b> 20:00 第一次跑通：<code>[SENSOR] wafer present</code> → <code>[PUMP] ON</code>；
+      之后每 5 秒的状态行都是 <code>sensorRaw=1, sensorStable=1, pumpOn=1</code>，连续保持超过 100 秒。</figcaption>
+    </figure>
+
+    <p>
+      这两行字就是整个项目的最小证明：光电开关检测到晶圆在位，代码判断稳定，继电器吸合，泵通电。
+      吸附能吸多牢、放片后多久要停泵、急停能不能可靠释放，这些还在下面的测试记录里一项项补。
+    </p>
+
+    <div class="note">
+      <p><strong>调试插曲</strong>：串口里一度只有 ROM 启动日志，看不到应用的输出。
+      排查时翻到的一条线索是 <code>USB CDC On Boot</code>：它决定 <code>Serial</code> 走芯片原生 USB 还是 UART0，
+      这块板走哪一种，要对着板子丝印和上传口确认，不能照抄设置。</p>
+    </div>
+    <figure>
+      <img src="assets/img/final-cdc-chat.png" alt="排查 USB CDC On Boot 与串口输出路径的聊天记录截图" loading="lazy">
+      <figcaption><b>图 13-22</b> 排查时留下的截图：USB CDC On Boot、Serial 与 Serial0 的取舍。</figcaption>
+    </figure>
+
+    <h3>图纸与模型补充</h3>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-solidworks-plate.jpg" alt="SolidWorks 中的 240×180 底板模型，中央大孔与四角安装孔" loading="lazy">
+        <figcaption><b>图 13-23</b> SolidWorks 里的底板模型：中央让位孔 + 四角 M3 孔。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-solidworks-bracket.png" alt="SolidWorks 中的光电开关固定座模型，带圆孔与底座" loading="lazy">
+        <figcaption><b>图 13-24</b> 光电开关固定座模型：竖板开传感器孔，底板与底板槽位配合。</figcaption>
+      </figure>
+    </div>
+
+    <h2>12/20：第二天，接着装</h2>
+    <p>
+      第二天早上又回到工位。这一天的活更碎：把电池盒接上（给泵一路独立供电），
+      把光电传感器和吸盘的位置一点点试到位，再录几段视频留证。
+      橙色打印件、亚克力底板、继电器、泵和开发板，已经凑成一台完整样机的样子（图 13-25 — 13-27）。
+    </p>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-20261220-desk.jpg" alt="12 月 20 日 09:13 的桌面：底板上装着继电器，旁边摆着泵、开发板与船型开关" loading="lazy">
+        <figcaption><b>图 13-25</b> 09:13 桌面：继电器已上板，泵、开发板、船型开关摆开继续接线。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-20261220-battery.jpg" alt="12 月 20 日 09:45 给电池盒装电池并接线的照片" loading="lazy">
+        <figcaption><b>图 13-26</b> 09:45 装电池盒：给泵接一路独立供电。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-20261220-bench.jpg" alt="12 月 20 日 10:15 工位上的整机与电脑" loading="lazy">
+        <figcaption><b>图 13-27</b> 10:15 打印件、底板、气路和电脑凑成一套正在调试的样机。</figcaption>
+      </figure>
+    </div>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-20261220-solder.jpg" alt="焊接与接线工位，背景是 3D 打印机和焊台" loading="lazy">
+        <figcaption><b>图 13-28</b> 焊接、接线和 3D 打印机在同一张桌上。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-20261220-team.jpg" alt="两位组员在工位上一起接线、查看气路" loading="lazy">
+        <figcaption><b>图 13-29</b> 两个人一起查线：一个看屏幕，一个动线。</figcaption>
+      </figure>
+    </div>
+
+    <figure>
+      <img src="assets/img/final-20261220-video2.jpg" alt="12 月 20 日另一段视频的封面：手拿光电传感器在板上比对位置" loading="lazy">
+      <figcaption><b>图 13-30</b> 另一段视频的封面：手拿光电传感器在板上比对位置。</figcaption>
+    </figure>
+
+    <figure>
+      <video controls preload="metadata" playsinline poster="assets/img/final-20261220-video1.jpg" src="assets/files/final-20261220-video1.mp4"></video>
+      <figcaption><b>视频 13-1</b> 在板上比划光电传感器（12/20，约 2 MB）。</figcaption>
+    </figure>
+
+    <figure>
+      <video controls preload="metadata" playsinline poster="assets/img/final-20261220-video2-poster.jpg" src="assets/files/final-20261220-video2.mp4"></video>
+      <figcaption><b>视频 13-2</b> 把示意晶圆放到吸盘上，试吸附（12/20，约 1.5 MB）。</figcaption>
+    </figure>
+
+    <div class="warn">
+      <p><strong>一次烫伤：</strong>焊接、接线时我的手指被烫到了（图 13-31）。
+      烙铁和焊点都在 300℃ 以上，手靠近焊点时要比看屏幕时更专注。
+      这一条不是“心得”，是一个该记住的失误。</p>
+    </div>
+    <figure class="narrow">
+      <img src="assets/img/final-20261220-burn.jpg" alt="手指被烫伤的照片" loading="lazy">
+      <figcaption><b>图 13-31</b> 被烫到的手指。</figcaption>
+    </figure>
+
+    <h2>遇到的问题和解决过程</h2>
+    <ul>
+      <li><strong>120mm 大吸盘太重、太耗时间。</strong> 改成小型单吸盘，把 120mm 总成留作方案 A 参考；这是这次最重要的取舍。</li>
+      <li><strong>第一版接头打印带支撑/拉丝。</strong> 记录下第一次失败的样子；后续用 100% 填充、降低层高、后处理内孔，接头要“内通外密”。</li>
+      <li><strong>继电器和光电开关的触发极性未知。</strong> 代码里把 <code>SENSOR_ACTIVE_LEVEL</code> / <code>RELAY_ACTIVE_LEVEL</code> 单独定义；先单独测模块，再改电平，不能靠猜。</li>
+      <li><strong>ESP32-C3 烧录。</strong> 选 <code>ESP32C3 Dev Module</code>；<code>USB CDC On Boot</code> 决定 <code>Serial</code> 走原生 USB 还是 UART0，这块板要按实物确认，设置错了会出现“上传成功但串口没有应用输出”。19:31 还遇到 <code>partition table error</code> 的循环重启，最后用最小示例逐项确认板卡选择、端口和串口，19:45 之后输出正常。</li>
+      <li><strong>释放逻辑：</strong>泵吸住薄片时，薄片也在传感器视野里；靠“拿走薄片”停泵会变成死锁。当前代码先留了串口 <code>x</code> 急停，
+        但实体释放按钮和泄压口还没接；这是下一步必须补的。</li>
+      <li><strong>供电与保护：</strong>泵启动会让 5V 抖动；泵独立 5V、共地，加续流二极管和 470µF；否则 ESP32 可能重启。</li>
     </ul>
 
-    <div class="ph">
-      <b>实拍 / 渲染：v2 结构</b>
-      <span>96 mm 头壳剖面、U 形架、双麦开孔位置</span>
+    <h2>这一天的真实心情</h2>
+    <p>
+      从 120mm 的多孔吸盘砍到一个小吸盘，说不心疼是假的。那四个 SolidWorks 零件、那张总装 STEP，都是认真建的；
+      但一天的时间，如果真的把 100mm 面板和底座腔体都打完，最后大概率只能拿一个“装不起来的大东西”去答辩。
+      所以我还是把它留在仓库里当方案 A，把方案 B 的闭环先跑通。
+    </p>
+    <p>
+      第一次看到橙色打印件带着支撑和拉丝的时候有点崩；继电器和光电开关的触发电平也让人紧张，因为接错一根线就可能把 ESP32 的 IO 送走。
+      但代码上传成功、串口开始返回状态的那一刻，还是觉得值。现在最想补的不是更多功能，而是<strong>实体释放按钮、可靠的电平转换和吸附/释放的实测数据</strong>。
+    </p>
+
+    <h2>测试记录</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>测试项</th><th>当前状态</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>ESP32-C3 编译 / 烧录</td><td>成功</td><td>Arduino IDE 2.3.10，ESP32C3 Dev Module，截图已存</td></tr>
+          <tr><td>串口输出</td><td>成功</td><td>最小示例、引脚翻转、完整程序状态行都正常打印（19:45—20:00 截图）</td></tr>
+          <tr><td>光电开关在位检测</td><td>已见检测</td><td>串口 <code>[SENSOR] wafer present</code>，<code>sensorRaw=1 / sensorStable=1</code>；型号与电平仍以实物为准</td></tr>
+          <tr><td>继电器与泵联动</td><td>已跑通</td><td>串口 <code>[PUMP] ON</code>，状态行 <code>pumpOn=1</code> 连续保持 &gt; 100 s</td></tr>
+          <tr><td>吸附保持时长</td><td>已演示，时间待量</td><td>视频 13-3 里已吸住；保持多久不掉的数字还要测</td></tr>
+          <tr><td>移走 / 急停 → 释放</td><td>已演示</td><td>视频 13-3 演示了释放；可用的急停仍是串口 <code>x</code>，实体释放按钮 + 泄压口还没接</td></tr>
+          <tr><td>连续 5 次取放</td><td>待实测</td><td>记录失败次数和漏气情况</td></tr>
+          <tr><td>整机演示视频</td><td>已有</td><td>12/20 三段现场视频；视频 13-3 即完整的吸附与释放演示</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <video controls preload="metadata" playsinline poster="assets/img/final-20261220-video3-poster.jpg" src="assets/files/final-20261220-video3.mp4"></video>
+      <figcaption><b>视频 13-3</b> 整机吸附与释放演示：放片 → 吸住 → 释放（12/20，约 3.2 MB）。</figcaption>
+    </figure>
+
+    <h2>如果还有时间</h2>
+    <p>
+      整机的核心闭环已经在 12/20 完成。下面这些不是交作业的必需项，是如果时间允许可以继续做的方向。
+    </p>
+    <ol>
+      <li><strong>实体释放按钮 + 泄压口：</strong>按钮让泵停，手动泄压后取片；不能再依赖串口急停。</li>
+      <li><strong>确定光电开关：</strong>查背面型号、供电和 NPN/PNP；如果使用 12V 的 M18，补 12V 电源和电平转换。</li>
+      <li><strong>补保护：</strong>泵两端 1N4007/1N5819、470µF、保险丝；实测泵启动时 ESP32 是否重启。</li>
+      <li><strong>补测试：</strong>吸附/保持/释放时间、连续 5 次、漏气检查。</li>
+      <li><strong>以后：</strong>如果时间够，回到 120mm 多孔吸盘总成；加真空开关/压力检测、电磁泄压阀、ESD 和更完整的洁净设计。</li>
+    </ol>
+
+    <h2>项目文件</h2>
+    <ul>
+      <li><a href="assets/files/final_code.cpp">完整代码（final_code.cpp）</a></li>
+      <li><a href="assets/files/base_plate_240x180x5.dxf">底板 DXF（240×180×5）</a></li>
+      <li><a href="assets/files/02_suction_seat.step">02 吸盘固定座</a> · <a href="assets/files/03_suction_adapter.step">03 吸盘变径接头</a> · <a href="assets/files/04_sensor_bracket.step">04 光电开关固定座</a> · <a href="assets/files/05_wafer_dummy.step">05 示意晶圆</a></li>
+      <li><a href="assets/files/01_120mm_assembly.step">方案 A：120mm 晶圆吸盘总成（参考 / 未采用）</a></li>
+    </ul>
+
+    <h2>团队分工</h2>
+    <p>
+      本项目是五人团队共同完成的。谁在哪个环节上出力，写在下面：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>成员</th><th>分工</th></tr></thead>
+        <tbody>
+          <tr><td><strong>叶荣添</strong>（2026112807）<br>组长</td><td>统筹规划 · 3D 打印</td></tr>
+          <tr><td><strong>李子东</strong></td><td>代码</td></tr>
+          <tr><td><strong>代博鑫</strong></td><td>烧录与焊接</td></tr>
+          <tr><td><strong>曾子聪</strong></td><td>建模、激光切割</td></tr>
+          <tr><td><strong>易鹏</strong></td><td>日志</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      五个人一起完成结构、接线、固件联调、拍照和答辩准备；页面里的照片和视频是大家当天在现场留下的。
+    </p>
+
+    <h3>两天的小组合照</h3>
+    <div class="fig-grid">
+      <figure>
+        <img src="assets/img/final-20261219-group.jpg" alt="12 月 19 日晚上 21:20 教室里的五人合照，其中一人举着装好器件的底板" loading="lazy">
+        <figcaption><b>图 13-32</b> 12/19 21:20，教室：五个人和装上器件的底板——那天晚上刚把串口跑通。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/final-20261220-group.jpg" alt="12 月 20 日 11:43 户外的五人合照，中间一人拿着整机" loading="lazy">
+        <figcaption><b>图 13-33</b> 12/20 11:43，户外：中间的人举着这台样机。</figcaption>
+      </figure>
     </div>
 
-    <h2>想清楚的一件事</h2>
+    <h2>12/20 11:27：完工</h2>
     <p>
-      中期项目让我学会“砍功能”。期末我想学会另一半：<strong>在砍之前，先把最重要的那个做到足够好</strong>。
-      对这台机器来说，最重要的从来不是它会不会说话，而是——你叫它一声，它会不会转过来看你。
+      最后看一眼这台机器：左边是吸盘座，气管从上方接下来的吸盘；中间是光电固定座，对着吸盘上的晶圆位置；
+      右边是继电器和线束。底板、打印件、气路、电路全部就位，整机装配完成。
     </p>
-    <p>
-      如果六周后只能完成一件事，我希望是这一件。
-    </p>
+    <figure>
+      <img src="assets/img/final-20261220-done.jpg" alt="12 月 20 日 11:27 完工状态：橙色吸盘座与吸盘气管、橙色光电固定座与传感器、继电器都装在底板上" loading="lazy">
+      <figcaption><b>图 13-34</b> 12/20 11:27，完工状态：吸盘座、光电固定座、继电器和线束都在位。</figcaption>
+    </figure>
+    <div class="note">
+      <p><strong>项目已完成（2026-12-20）。</strong>从立项纸上的“薄晶圆不能硬夹”，到能演示“在位检测 + 真空吸附 + 释放”的整机：
+      结构、电路、固件和现场测试在这两天里走完了一轮。剩下的实测数据与可选改进写在上面的“如果还有时间”一节。</p>
+    </div>
   </article>
 
   <nav class="pager">
@@ -145,7 +508,7 @@
 
 <footer class="sitefoot">
   <span>© 2026 叶荣添 · 从代码到实物：DIY半导体设备（JD2026）</span>
-  <span><a href="index.html">返回目录</a></span>
+  <span><a href="index.html">返回目录</a> · 最后更新 2026-12-20</span>
 </footer>
 
 <script src="assets/site.js"></script>

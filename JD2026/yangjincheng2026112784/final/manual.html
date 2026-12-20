@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>半自动固晶工作站 · 产品说明书 v1.0</title>
+<style>
+  :root{
+    --ink:#1a1c1f; --ink-2:#3d4248; --muted:#7a8189; --line:#e6e4e0;
+    --bg:#fbfaf8; --card:#ffffff; --accent:#c2410c; --accent-soft:#fdf1ea;
+    --tag:#eef1f4; --radius:14px; --maxw:820px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(194,65,12,.3)}
+  a:hover{border-bottom-color:var(--accent)}
+  .wrap{display:flex;gap:56px;max-width:1180px;margin:0 auto;padding:0 28px}
+  aside{position:sticky;top:0;align-self:flex-start;width:212px;flex:0 0 212px;padding:44px 0;height:100vh;overflow-y:auto}
+  main{flex:1 1 auto;min-width:0;max-width:var(--maxw);padding:44px 0 96px}
+  .brand{font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+  .brand-name{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:22px}
+  nav ul{list-style:none;padding:0;margin:0}
+  nav a{display:block;padding:6px 0 6px 12px;font-size:13.5px;color:var(--ink-2);border-left:2px solid var(--line);border-bottom:none;transition:.18s}
+  nav a:hover{color:var(--accent);border-left-color:rgba(194,65,12,.4)}
+  nav a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .repo-mini{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}
+  header.hero{padding-bottom:34px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .kicker{font-size:12.5px;letter-spacing:.12em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:32px;line-height:1.25;margin:12px 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);font-size:15.5px;margin:0 0 22px;max-width:62ch}
+  .meta{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink-2)}
+  .chip b{font-weight:600;color:var(--ink)}
+  section{padding-top:48px;scroll-margin-top:20px}
+  h2{font-size:19px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+  h2 .num{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px;letter-spacing:.04em}
+  .sec-desc{color:var(--muted);font-size:14px;margin:0 0 20px}
+  h3{font-size:15px;margin:26px 0 10px}
+  p{margin:0 0 13px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 20px;background:var(--card)}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;letter-spacing:.04em;color:var(--muted);font-weight:600;background:#faf9f7}
+  td:first-child{white-space:nowrap;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0 0 18px}
+  .warn{background:#fff8f1;border:1px solid #f0d5bd;border-radius:var(--radius);padding:16px 18px;margin:0 0 18px;font-size:14.5px}
+  .warn b{color:#9a3412}
+  .todo{background:var(--accent-soft);color:#9a3412;border:1px dashed #e9b79c;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:600}
+  ol,ul{margin:0 0 16px;padding-left:22px}
+  li{margin-bottom:6px}
+  ol.steps{counter-reset:step;list-style:none;padding-left:0}
+  ol.steps>li{counter-increment:step;position:relative;padding-left:34px;margin-bottom:12px}
+  ol.steps>li::before{
+    content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;
+    border-radius:50%;background:var(--accent-soft);color:var(--accent);
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;font-size:13px;color:var(--muted);line-height:1.9}
+  @media (max-width:900px){
+    .wrap{display:block;padding:0 20px}
+    aside{position:static;width:auto;height:auto;padding:24px 0 18px;overflow:visible;border-bottom:1px solid var(--line);margin-bottom:8px}
+    nav ul{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    nav ul::-webkit-scrollbar{display:none}
+    nav a{border-left:none;border-bottom:2px solid var(--line);padding:6px 10px;white-space:nowrap}
+    nav a.on{border-left:none;border-bottom-color:var(--accent)}
+    main{padding-top:28px}
+    h1{font-size:25px}
+  }
+  @media print{
+    aside,nav{display:none}
+    .wrap{display:block;padding:0}
+    main{max-width:none;padding:0}
+    body{background:#fff;font-size:11.5pt}
+    section{padding-top:22px;page-break-inside:avoid}
+    h2{page-break-after:avoid}
+    table{page-break-inside:avoid;font-size:10.5pt}
+    header.hero{border-bottom:2px solid #333}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <aside>
+    <div class="brand">Manual · v1.0</div>
+    <div class="brand-name">半自动固晶工作站<br>产品说明书</div>
+    <nav>
+      <ul>
+        <li><a href="#s0">0 / 文档信息</a></li>
+        <li><a href="#s1">1 / 产品概述</a></li>
+        <li><a href="#s2">2 / 技术参数</a></li>
+        <li><a href="#s3">3 / 系统组成</a></li>
+        <li><a href="#s4">4 / 安装与首次开机</a></li>
+        <li><a href="#s5">5 / 操作流程</a></li>
+        <li><a href="#s6">6 / 参数设置与标定</a></li>
+        <li><a href="#s7">7 / 典型工艺配方</a></li>
+        <li><a href="#s8">8 / 维护与保养</a></li>
+        <li><a href="#s9">9 / 故障排除</a></li>
+        <li><a href="#s10">10 / 安全须知</a></li>
+        <li><a href="#s11">11 / 附录</a></li>
+      </ul>
+    </nav>
+    <div class="repo-mini">
+      <a href="./index.html">← 期末项目日志</a><br>
+      <a href="../index.html">← 中期项目日志</a>
+    </div>
+  </aside>
+
+  <main>
+
+    <header class="hero">
+      <div class="kicker">锦舟遇晨潮 · BF-8</div>
+      <h1>半自动固晶工作站 · 产品说明书</h1>
+      <p class="sub">
+        适用机型：BF-8 半自动固晶工作站（P0 配置）。本文档面向未参与本机开发的使用者与维护者，
+        覆盖安装、操作、标定、维护与故障处置。操作前请先读完第 4 章与第 10 章。
+      </p>
+      <div class="meta">
+        <span class="chip">文档版本 <b>v1.0</b></span>
+        <span class="chip">机型版本 <b>方案 v2.3</b></span>
+        <span class="chip">编制 <b>杨锦程（产品经理）</b></span>
+        <span class="chip">日期 <b>2026.12.20</b></span>
+      </div>
+    </header>
+
+    <!-- ============ 0 ============ -->
+    <section id="s0">
+      <h2><span class="num">0</span>文档信息</h2>
+      <p class="sec-desc">适用对象、修订记录与阅读顺序。</p>
+
+      <table>
+        <thead><tr><th>项目</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>产品名称</td><td>半自动固晶工作站（Die Attach 演示设备）</td></tr>
+          <tr><td>机型编号</td><td>BF-8-P0（P0 基础配置，不含 X 轴电动微调）</td></tr>
+          <tr><td>适用对象</td><td>操作者（第 5 章）、维护者（第 8、9 章）、复现者（第 11 章）</td></tr>
+          <tr><td>编制 / 审核</td><td>杨锦程 / 周易</td></tr>
+          <tr><td>修订记录</td><td>v1.0 · 2026.12.20 · 首版，对应方案 v2.3（丝杆导程按实物 2mm 修正）</td></tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <b>阅读顺序建议：</b>第一次使用按 4 → 5 章顺序读；日常操作只查 5、7 章；
+        出现异常查 9 章；更换耗材或换批次后查 6 章重新标定。
+      </div>
+    </section>
+
+    <!-- ============ 1 ============ -->
+    <section id="s1">
+      <h2><span class="num">1</span>产品概述</h2>
+      <p class="sec-desc">这台机器做什么、不做什么。</p>
+
+      <p>
+        本机把封装工艺中的 <b>die attach</b> 工序做成桌面设备：画胶、取片、对位、贴装、破真空、固化、PBI 检测，
+        六道动作按固定顺序执行，每个动作的状态显示在 OLED 上。机械上仅 Z 轴由电机驱动，
+        XY 对位由操作者双手推动，与商用实验室固晶机（手动 XY + 自动 Z + 力控 + 热台）的形态一致。
+      </p>
+
+      <h3>用途</h3>
+      <ul>
+        <li>演示 die attach 六道工序及其顺序依赖</li>
+        <li>演示 bond force / bond time / bond temperature 三个参数对结果的影响</li>
+        <li>演示取片侧 ejector 与负压阈值的作用</li>
+        <li>演示贴装后的 PBI 在位检测与整机联锁停机</li>
+      </ul>
+
+      <h3>本机不做什么</h3>
+      <ul>
+        <li>不做视觉对位，对位精度取决于操作者</li>
+        <li>不做 XY 电动（P1 可选加装 X 轴单轴点动）</li>
+        <li>不做多芯片批量，一次一片</li>
+        <li>不做真实半导体工艺所需的洁净度与温度均匀性</li>
+      </ul>
+
+      <h3>对标设备</h3>
+      <p>ASMPT 贴片机（封装工艺讲座）；FINEPLACER pico 2、Tresky T-4909-AE（手动 XY + 自动 Z + 力控 + 热台形态）。</p>
+    </section>
+
+    <!-- ============ 2 ============ -->
+    <section id="s2">
+      <h2><span class="num">2</span>技术参数</h2>
+      <p class="sec-desc">带 <span class="todo">实测</span> 标记的数值必须现场测量后填写，不得沿用目标值。</p>
+
+      <h3>2.1 工艺参数</h3>
+      <table>
+        <thead><tr><th>参数</th><th>设定范围</th><th>默认值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>bond time</td><td>0.5 – 5.0 s</td><td>2.0 s</td><td>Z 触底后停留时间，OLED 可设</td></tr>
+          <tr><td>bond temperature</td><td>室温 – 130°C</td><td>120°C</td><td>热台目标温度，回差控制</td></tr>
+          <tr><td>温度回差</td><td>—</td><td>115 通 / 125 断</td><td>低于 Tg（约 145°C），安全优先</td></tr>
+          <tr><td>负压判定阈值</td><td>—</td><td>≥25 kPa 判吸住</td><td>低于 15 kPa 判未吸住</td></tr>
+          <tr><td>bond force</td><td>—</td><td><span class="todo">实测</span></td><td>由弹簧压缩量决定，见 6.2</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.2 机械参数</h3>
+      <table>
+        <thead><tr><th>项目</th><th>数值</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>Z 轴行程</td><td>40 mm</td><td>硬限位可调</td></tr>
+          <tr><td>丝杆导程</td><td>2 mm（T8）</td><td>以实物为准，断电自锁</td></tr>
+          <tr><td>Z 轴分辨率</td><td>800 步/mm</td><td>200 步/转 × 8 微步 ÷ 2 mm</td></tr>
+          <tr><td>Z 轴速度</td><td>8 mm/s</td><td>全程约 5 s</td></tr>
+          <tr><td>载具尺寸</td><td>80 × 80 × 3 mm</td><td>亚克力激光切割</td></tr>
+          <tr><td>基板尺寸</td><td>50 × 50 mm</td><td>四角 M3 定位销 + 卡扣</td></tr>
+          <tr><td>热台铝板</td><td>100 × 100 × 3 mm</td><td>四角 M3，架空 10 mm 气隙</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.3 电气参数</h3>
+      <table>
+        <thead><tr><th>项目</th><th>数值</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>主控</td><td>ESP32-C3 开发板</td><td>原定 S3，芯片受损后替换</td></tr>
+          <tr><td>输入电源</td><td>12 V / 5 A</td><td>DC 5.5×2.5</td></tr>
+          <tr><td>电压轨</td><td>12 V / 5 V / 3.3 V</td><td>三路必须共地</td></tr>
+          <tr><td>加热功率</td><td>PTC 12 V，标称 30 W</td><td>经继电器 + 130°C 保险丝</td></tr>
+          <tr><td>传感器</td><td>5 路</td><td>BMP280、光电 ×2、机械限位、NTC</td></tr>
+          <tr><td>执行器</td><td>4 路</td><td>步进、真空泵、电磁阀、PTC</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.4 环境与安全限值</h3>
+      <table>
+        <thead><tr><th>项目</th><th>数值</th><th>动作</th></tr></thead>
+        <tbody>
+          <tr><td>热台工作温度</td><td>120°C</td><td>正常保温</td></tr>
+          <tr><td>软件超温上限</td><td>130°C</td><td>断加热 + 蜂鸣 + FAULT</td></tr>
+          <tr><td>硬件温度保险丝</td><td>130°C 常闭</td><td>熔断后永久断开，需更换</td></tr>
+          <tr><td>环境温度</td><td>10 – 35°C</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 3 ============ -->
+    <section id="s3">
+      <h2><span class="num">3</span>系统组成</h2>
+      <p class="sec-desc">按功能层列出部件，编号与附录 D 的 BOM 对应。</p>
+
+      <table>
+        <thead><tr><th>层</th><th>部件</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>机械 · 不带电</td><td>MGN9 双导轨 X/Y 台</td><td>人工对位，机械硬限位</td></tr>
+          <tr><td>机械 · 带电</td><td>T8 丝杆 + 铜螺母 + MGN9 竖导轨</td><td>Z 轴升降，自锁</td></tr>
+          <tr><td>机械</td><td>弹簧缓冲吸嘴座</td><td>控力 + 吸嘴导向</td></tr>
+          <tr><td>机械</td><td>亚克力载具 + 定位销 + 卡扣</td><td>基板定位与快速换片</td></tr>
+          <tr><td>机械</td><td>热台（PTC + 铝板 + 尼龙柱 + 铝箔）</td><td>固化加热，架空隔热</td></tr>
+          <tr><td>机械</td><td>手动顶针滑块</td><td>演示 ejector 顶起</td></tr>
+          <tr><td>传感</td><td>BMP280</td><td>真空压力</td></tr>
+          <tr><td>传感</td><td>光电 ×2（有片 / PBI）</td><td>在位检测</td></tr>
+          <tr><td>传感</td><td>机械限位</td><td>Z 触底</td></tr>
+          <tr><td>传感</td><td>NTC 100K 3950</td><td>热台温度</td></tr>
+          <tr><td>执行</td><td>42 步进 + TMC2208</td><td>Z 轴驱动</td></tr>
+          <tr><td>执行</td><td>微型真空泵 + 吸盘</td><td>取片吸附</td></tr>
+          <tr><td>执行</td><td>电磁阀 2V025-08</td><td>破真空</td></tr>
+          <tr><td>执行</td><td>PTC 加热片 + 继电器</td><td>热台加热</td></tr>
+          <tr><td>人机</td><td>OLED 0.96" + 蜂鸣器 + 按键 ×2</td><td>状态显示、报警、启动/中止</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.1 自制结构件（7 件）</h3>
+      <table>
+        <thead><tr><th>件</th><th>材料</th><th>关键约束</th></tr></thead>
+        <tbody>
+          <tr><td>X/Y 导轨转接板 ×2</td><td>PLA 4 壁 25%</td><td>承力件，层纹垂直受力方向</td></tr>
+          <tr><td>Z 滑座 + 铜螺母压板</td><td>PLA</td><td>不打印螺纹，螺钉夹紧或热熔植入</td></tr>
+          <tr><td>吸嘴座</td><td>PLA + 弹簧</td><td>弹簧外径按实物配</td></tr>
+          <tr><td>基板载具</td><td>亚克力 3 mm</td><td>定位销孔 3.4 mm</td></tr>
+          <tr><td>手动顶针滑块</td><td>PLA</td><td>限位螺丝调顶起高度</td></tr>
+          <tr><td>热台外圈支架</td><td>PETG</td><td>距铝板 10 mm，加铝箔反射</td></tr>
+          <tr><td>机架角件 / 线夹 / PBI 支架</td><td>PLA</td><td>2020 角码 + T 型螺母，不打胶</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 4 ============ -->
+    <section id="s4">
+      <h2><span class="num">4</span>安装与首次开机</h2>
+      <p class="sec-desc">按顺序执行，每一步完成后再进入下一步。</p>
+
+      <h3>4.1 开箱清单</h3>
+      <p>对照附录 D 的 BOM 逐项勾选。缺件时不得跳过对应步骤，尤其是导轨套数（需 3 套：XY 两根、Z 一根）。</p>
+
+      <h3>4.2 装配顺序</h3>
+      <ol class="steps">
+        <li>机架：2020 型材 + 角码，四角调平，底面贴防滑垫。</li>
+        <li>X/Y 台：MGN9 双导轨装到转接板，手推全程无卡滞后再固定到底板。</li>
+        <li>Z 轴：竖导轨 + T8 丝杆 + 铜螺母，手动旋转确认自锁且无旷动。</li>
+        <li>吸嘴座：装入弹簧，吸嘴垂直度以落点偏差 &lt;1 mm 为准。</li>
+        <li>热台：尼龙柱架空 10 mm，铝箔反射层在下，PTC 贴铝板背面。</li>
+        <li>载具：定位销压入，卡扣回弹正常，徒手可换片。</li>
+        <li>理线：线夹固定，运动部件周围留 20 mm 以上余量。</li>
+      </ol>
+
+      <h3>4.3 接线检查（上电前逐项确认）</h3>
+      <ol class="steps">
+        <li>共地：12 V 地、5 V 地、ESP32 GND 在一点汇接，用万用表通断档确认。</li>
+        <li>12 V 轨：空载测 12 ± 0.5 V。</li>
+        <li>5 V 轨：降压模块输出 5.0 ± 0.2 V。</li>
+        <li>3.3 V 轨：开发板 3V3 脚对 GND 测 3.3 ± 0.1 V。</li>
+        <li>光电电平：若为 5 V 输出，必须在信号线上串 1 kΩ + 2 kΩ 分压后再接 GPIO。</li>
+      </ol>
+
+      <h3>4.4 首次上电自检</h3>
+      <table>
+        <thead><tr><th>顺序</th><th>操作</th><th>预期现象</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>只接开发板，不接负载</td><td>OLED 点亮，串口有启动日志</td></tr>
+          <tr><td>2</td><td>读五路传感器</td><td>NTC 显示接近室温；光电遮挡时状态翻转；限位按下时状态翻转</td></tr>
+          <tr><td>3</td><td>点动 Z 轴</td><td>方向正确，触底限位立即停</td></tr>
+          <tr><td>4</td><td>点动真空泵 / 电磁阀 / 加热</td><td>逐路吸合，无同时误动作</td></tr>
+          <tr><td>5</td><td>热台升温到 120°C</td><td>升温曲线正常，不冲过 130°C</td></tr>
+        </tbody>
+      </table>
+
+      <div class="warn">
+        <b>禁止事项：</b>温度保险丝未接入时不得给 PTC 通电；不得用 5 V 光电直接接 GPIO；
+        热台上不得放置打印件；上电顺序不得跳过「先测电压再接负载」。
+      </div>
+    </section>
+
+    <!-- ============ 5 ============ -->
+    <section id="s5">
+      <h2><span class="num">5</span>操作流程</h2>
+      <p class="sec-desc">每一步按「动作 → 屏幕 → 成功判据 / 不满足怎么办」执行。</p>
+
+      <h3>5.1 开机</h3>
+      <p>上电后 OLED 依次显示自检信息，最终停在 <code>READY</code>。若显示 <code>FAULT</code>，按第 9 章排查后按中止键复位。</p>
+
+      <h3>5.2 六步流程</h3>
+
+      <table>
+        <thead><tr><th>步骤</th><th>操作动作</th><th>屏幕</th><th>成功判据 / 不满足时</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>S1 取片</td>
+            <td>按启动键，吸嘴下行至晶圆上方；需要时手动推顶针</td>
+            <td><code>PICK</code></td>
+            <td>负压 ≥25 kPa 且光电检测到有片。<br>负压不足：检查管箍、吸嘴是否堵、硅胶片是否贴合</td>
+          </tr>
+          <tr>
+            <td>S2 对位</td>
+            <td>双手推动 XY 台，把 die 送到焊盘正上方</td>
+            <td><code>ALIGN</code></td>
+            <td>肉眼确认居中后按启动键。<br>推不动：检查导轨有无异物、硬限位是否顶死</td>
+          </tr>
+          <tr>
+            <td>S3 贴装</td>
+            <td>按贴装键，Z 匀速下降至触底</td>
+            <td><code>BOND</code></td>
+            <td>触底限位触发后开始计时 bond time。<br>不触底：检查限位接线与 Z 行程</td>
+          </tr>
+          <tr>
+            <td>S4 破真空</td>
+            <td>自动执行：电磁阀开 1 秒</td>
+            <td><code>RELEASE</code></td>
+            <td>阀开后负压回落，Z 回上位。<br>不回落：检查电磁阀供电与气管方向</td>
+          </tr>
+          <tr>
+            <td>S5 固化</td>
+            <td>热台自动升温至 120°C 并保温</td>
+            <td><code>CURE</code></td>
+            <td>温度到达设定值并稳定。<br>不升温：检查保险丝是否熔断、继电器是否吸合</td>
+          </tr>
+          <tr>
+            <td>S6 PBI 检测</td>
+            <td>自动执行：光电检测 die 在位</td>
+            <td><code>PBI PASS</code></td>
+            <td>检测到位且未偏移。<br>误判：改人工目视并记录原始信号</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>5.3 联锁与复位</h3>
+      <p>四路联锁任一触发，机器立即断加热、断泵、蜂鸣，屏幕显示 <code>FAULT</code>：</p>
+      <ul>
+        <li>Z 轴触底限位异常（该触发时未触发）</li>
+        <li>负压低于 15 kPa（判未吸住）</li>
+        <li>热台温度超过 130°C</li>
+        <li>中止键被按下（任何状态都有效）</li>
+      </ul>
+      <p>排除原因后按中止键复位，机器回到 <code>READY</code>。复位不代表原因已消除，必须先确认故障源。</p>
+    </section>
+
+    <!-- ============ 6 ============ -->
+    <section id="s6">
+      <h2><span class="num">6</span>参数设置与标定</h2>
+      <p class="sec-desc">换耗材、换批次、换场地后都要重新标定。</p>
+
+      <h3>6.1 参数一览</h3>
+      <table>
+        <thead><tr><th>参数</th><th>范围</th><th>默认</th><th>在哪调</th></tr></thead>
+        <tbody>
+          <tr><td>bond time</td><td>0.5 – 5.0 s</td><td>2.0 s</td><td>OLED 界面</td></tr>
+          <tr><td>目标温度</td><td>室温 – 130°C</td><td>120°C</td><td>固件常量</td></tr>
+          <tr><td>温度回差</td><td>—</td><td>115 / 125°C</td><td>固件常量</td></tr>
+          <tr><td>负压阈值</td><td>—</td><td>25 / 15 kPa</td><td>固件常量</td></tr>
+          <tr><td>Z 速度</td><td>1 – 10 mm/s</td><td>8 mm/s</td><td>固件常量（加减速曲线不可去）</td></tr>
+        </tbody>
+      </table>
+
+      <h3>6.2 bond force 标定（弹簧压缩量）</h3>
+      <ol class="steps">
+        <li>松开限位螺丝，让吸嘴自然落到基板面。</li>
+        <li>在吸嘴座与滑座之间画对齐线，作为零点。</li>
+        <li>逐步下压限位螺丝，每 0.2 mm 记录一次弹簧压缩量。</li>
+        <li>用弹簧刚度换算压力，记录实际值：<span class="todo">实测</span> N。</li>
+        <li>标定后锁紧限位螺丝，复测三次确认一致。</li>
+      </ol>
+
+      <h3>6.3 热台温度标定</h3>
+      <ol class="steps">
+        <li>NTC 探头压板贴在铝板中心，涂少量导热硅脂。</li>
+        <li>用外接温度计比对室温读数，偏差超过 2°C 时修正 Beta 参数或分压电阻。</li>
+        <li>加热到 120°C，记录升温时间：<span class="todo">实测</span> s。</li>
+        <li>观察回差区间是否为 115 通 / 125 断，超出则调回差常量。</li>
+      </ol>
+
+      <h3>6.4 负压标定</h3>
+      <ol class="steps">
+        <li>空载启动真空泵，读稳定值：<span class="todo">实测</span> kPa。</li>
+        <li>吸住标准片，读保压 3 秒后的值：<span class="todo">实测</span> kPa。</li>
+        <li>把判吸住阈值设在实测值下方 5 kPa，写入固件。</li>
+        <li>记录到 9 章故障表的参考列，供后续比对。</li>
+      </ol>
+    </section>
+
+    <!-- ============ 7 ============ -->
+    <section id="s7">
+      <h2><span class="num">7</span>典型工艺配方</h2>
+      <p class="sec-desc">一条可直接复现的配方，改动前先看「改了会怎样」。</p>
+
+      <table>
+        <thead><tr><th>参数</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>胶量</td><td>一滴（5 ml 针筒，针头磨平）</td></tr>
+          <tr><td>bond force</td><td><span class="todo">实测</span>（弹簧压缩量对应值）</td></tr>
+          <tr><td>bond time</td><td>2.0 s</td></tr>
+          <tr><td>bond temperature</td><td>120°C，保温 60 s</td></tr>
+          <tr><td>负压阈值</td><td>≥25 kPa</td></tr>
+        </tbody>
+      </table>
+
+      <h3>改了会怎样</h3>
+      <ul>
+        <li><b>bond time 加长</b>：胶被挤开更充分，但超过 3 s 容易溢胶到焊盘外。</li>
+        <li><b>bond force 加大</b>：接触更实，但超过约 2 N 有压裂薄片风险。</li>
+        <li><b>温度提高</b>：固化更快，但超过 Tg（约 145°C）后界面性质改变，且打印件受热变形。</li>
+        <li><b>负压阈值调低</b>：更易通过判定，但漏气时会出现"显示吸住其实没吸住"的误判。</li>
+      </ul>
+    </section>
+
+    <!-- ============ 8 ============ -->
+    <section id="s8">
+      <h2><span class="num">8</span>维护与保养</h2>
+      <p class="sec-desc">按每班、每周、长期停用三档执行。</p>
+
+      <table>
+        <thead><tr><th>周期</th><th>项目</th><th>做法</th></tr></thead>
+        <tbody>
+          <tr><td>每班</td><td>吸嘴</td><td>取下清胶，检查是否堵塞或变形</td></tr>
+          <tr><td>每班</td><td>热台表面</td><td>断电冷却后用无水乙醇擦拭</td></tr>
+          <tr><td>每班</td><td>气管与管箍</td><td>轻拉检查是否松脱</td></tr>
+          <tr><td>每周</td><td>丝杆与导轨</td><td>擦净后少量润滑脂，手动走全程</td></tr>
+          <tr><td>每周</td><td>打印件</td><td>检查热区支架有无软化、变形</td></tr>
+          <tr><td>长期停用</td><td>整机</td><td>断电、清胶、热台冷却后罩防尘布</td></tr>
+        </tbody>
+      </table>
+
+      <h3>易损件</h3>
+      <table>
+        <thead><tr><th>件</th><th>更换信号</th></tr></thead>
+        <tbody>
+          <tr><td>缓冲弹簧</td><td>压缩量明显变化、压力不稳</td></tr>
+          <tr><td>吸嘴</td><td>吸不住或边缘破损</td></tr>
+          <tr><td>硅胶管</td><td>发硬、开裂、负压上不去</td></tr>
+          <tr><td>温度保险丝</td><td>熔断后必须更换，不可短接</td></tr>
+          <tr><td>PTC 加热片</td><td>升温变慢或局部过热</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 9 ============ -->
+    <section id="s9">
+      <h2><span class="num">9</span>故障排除</h2>
+      <p class="sec-desc">按「症状 → 可能原因 → 排查顺序 → 处置」查表；先电压，再共地，后信号。</p>
+
+      <table>
+        <thead><tr><th>症状</th><th>可能原因</th><th>排查顺序</th><th>处置</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>上电无显示</td>
+            <td>供电、共地、板子损坏</td>
+            <td>12 V → 5 V → 3.3 V → 共地 → 换板</td>
+            <td>电压异常先修电源；电压正常仍无显示则换主控板</td>
+          </tr>
+          <tr>
+            <td>负压上不去</td>
+            <td>管路漏气、吸嘴堵、泵无力</td>
+            <td>管箍 → 气管 → 吸嘴 → 泵</td>
+            <td>紧固或更换硅胶管；堵塞用细针疏通</td>
+          </tr>
+          <tr>
+            <td>负压够但吸不住片</td>
+            <td>吸嘴贴合不良、片子翘曲</td>
+            <td>吸嘴垂直度 → 片平整度</td>
+            <td>调吸嘴座；换平整基板</td>
+          </tr>
+          <tr>
+            <td>Z 不动或抖动</td>
+            <td>驱动电流、限位误触发、机械卡滞</td>
+            <td>限位状态 → 丝杆手转 → 驱动电流</td>
+            <td>限位常闭接法断线即触发，优先查线</td>
+          </tr>
+          <tr>
+            <td>热台不升温</td>
+            <td>保险丝熔断、继电器未吸合、PTC 损坏</td>
+            <td>保险丝 → 继电器 → PTC 电阻</td>
+            <td>保险丝熔断必须查清过温原因后再更换</td>
+          </tr>
+          <tr>
+            <td>温度显示跳变</td>
+            <td>NTC 接触不良、分压电阻虚焊</td>
+            <td>探头压板 → 焊点 → ADC 读数</td>
+            <td>重压探头、补焊；读数恒为 0 或满量程即断线</td>
+          </tr>
+          <tr>
+            <td>PBI 误判</td>
+            <td>光电位置偏移、环境光干扰</td>
+            <td>支架位置 → 遮挡测试 → 原始信号</td>
+            <td>调支架；必要时关自动判定改人工目视</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>降级运行表</h3>
+      <p>任一项失效时按此表降级，保证演示可继续：</p>
+      <table>
+        <thead><tr><th>失效项</th><th>降级做法</th><th>演示还能讲到哪一步</th></tr></thead>
+        <tbody>
+          <tr><td>真空系统</td><td>换机械夹爪（舵机驱动）</td><td>取片改为夹取，后续五步不变</td></tr>
+          <tr><td>丝杆卡滞</td><td>拆电机接手轮，Z 全手动</td><td>贴装压力仍由弹簧决定，联锁保留</td></tr>
+          <tr><td>热台失效</td><td>热风枪外部加热</td><td>固化环节改为演示温区与保温时间</td></tr>
+          <tr><td>PBI 失效</td><td>人工目视 + 屏幕显示原始信号</td><td>检测工位仍在，判定由人完成</td></tr>
+          <tr><td>主控失效</td><td>全手动演示</td><td>六个工位逐一讲解 + 录好的视频</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 10 ============ -->
+    <section id="s10">
+      <h2><span class="num">10</span>安全须知</h2>
+      <p class="sec-desc">违反以下任何一条都可能造成人身伤害或设备损坏。</p>
+
+      <div class="warn">
+        <b>高温：</b>热台工作温度 120°C，断电后仍有余温。接触前必须等待冷却，或在屏幕显示低于 40°C 后操作。
+        热台上不得放置塑料件、纸张、线缆。
+      </div>
+      <div class="warn">
+        <b>电气：</b>光电若为 5 V 输出，必须经 1 kΩ + 2 kΩ 分压再进 GPIO，否则烧毁引脚。
+        三路电源必须共地，不共地会导致继电器误动作。禁止使用 GPIO0 / 3 / 45 / 46 与 GPIO19 / 20。
+      </div>
+      <div class="warn">
+        <b>机械：</b>Z 轴下行时手不得进入吸嘴与载具之间。丝杆自锁但不可作为安全支撑，检修时须断电。
+      </div>
+      <div class="warn">
+        <b>真空与化学：</b>银胶避免接触皮肤与眼睛；操作后洗手。真空管路不得接错到液体回路。
+      </div>
+      <div class="warn">
+        <b>超温保护：</b>130°C 温度保险丝属于硬件兜底，熔断后必须查明原因并更换同规格件，严禁短接。
+      </div>
+    </section>
+
+    <!-- ============ 11 ============ -->
+    <section id="s11">
+      <h2><span class="num">11</span>附录</h2>
+      <p class="sec-desc">引脚、状态机文案、机械接口、BOM 与术语。</p>
+
+      <h3>附录 A · 引脚分配</h3>
+      <table>
+        <thead><tr><th>功能</th><th>GPIO</th><th>电气要求</th></tr></thead>
+        <tbody>
+          <tr><td>步进 STEP / DIR / EN</td><td>4 / 5 / 6</td><td>TMC2208，EN 低电平使能</td></tr>
+          <tr><td>Z 轴机械限位</td><td>7</td><td>INPUT_PULLUP，触发接 GND，常闭</td></tr>
+          <tr><td>I2C SDA / SCL</td><td>8 / 9</td><td>OLED 与 BMP280 共用</td></tr>
+          <tr><td>蜂鸣器</td><td>10</td><td>有源，高电平响</td></tr>
+          <tr><td>启动 / 中止键</td><td>11 / 12</td><td>INPUT_PULLUP，按下接 GND</td></tr>
+          <tr><td>光电 1（有片）</td><td>15 → <span class="todo">C3 改脚</span></td><td>5 V 输出须 1k + 2k 分压</td></tr>
+          <tr><td>光电 2（PBI）</td><td>16 → <span class="todo">C3 改脚</span></td><td>同上</td></tr>
+          <tr><td>NTC 热台</td><td>1（C3 为 ADC1_CH1）</td><td>3.3 V → 100k → GPIO1 → NTC → GND</td></tr>
+          <tr><td>继电器 真空泵</td><td>18</td><td>高电平吸合，常开</td></tr>
+          <tr><td>继电器 电磁阀</td><td>21</td><td>高电平吸合</td></tr>
+          <tr><td>继电器 PTC</td><td>13</td><td>高电平吸合，常开</td></tr>
+        </tbody>
+      </table>
+
+      <h3>附录 B · 状态机与屏幕文案</h3>
+      <table>
+        <thead><tr><th>状态</th><th>OLED</th><th>进入</th><th>退出</th></tr></thead>
+        <tbody>
+          <tr><td>待机</td><td><code>READY</code></td><td>上电自检通过</td><td>按启动键</td></tr>
+          <tr><td>S1 取片</td><td><code>PICK</code></td><td>按启动键</td><td>负压 ≥25 kPa 且有片</td></tr>
+          <tr><td>S2 对位</td><td><code>ALIGN</code></td><td>取片成功</td><td>按启动键</td></tr>
+          <tr><td>S3 贴装</td><td><code>BOND</code></td><td>对位确认</td><td>触底 + bond time 结束</td></tr>
+          <tr><td>S4 破真空</td><td><code>RELEASE</code></td><td>停留结束</td><td>阀开 1 s，Z 回位</td></tr>
+          <tr><td>S5 固化</td><td><code>CURE</code></td><td>Z 回位</td><td>到 120°C 并保温</td></tr>
+          <tr><td>S6 PBI</td><td><code>PBI PASS</code></td><td>固化完成</td><td>光电确认在位</td></tr>
+          <tr><td>异常</td><td><code>FAULT</code></td><td>任一联锁</td><td>按中止键复位</td></tr>
+        </tbody>
+      </table>
+
+      <h3>附录 C · 机械接口</h3>
+      <table>
+        <thead><tr><th>项目</th><th>数值</th></tr></thead>
+        <tbody>
+          <tr><td>Z 轴行程</td><td>40 mm（±0.5 mm）</td></tr>
+          <tr><td>丝杆导程</td><td>2 mm</td></tr>
+          <tr><td>联轴器孔径</td><td>5 mm（电机）/ 8 mm（丝杆）</td></tr>
+          <tr><td>载具外形</td><td>80 × 80 mm（±0.2 mm）</td></tr>
+          <tr><td>定位销间距</td><td>40 × 40 mm，M3 过孔 3.4 mm</td></tr>
+          <tr><td>热台铝板</td><td>100 × 100 × 3 mm，四角 M3</td></tr>
+          <tr><td>热台架空高度</td><td>10 mm 气隙 + 铝箔</td></tr>
+          <tr><td>MGN9 滑块孔距</td><td><span class="todo">实物卡尺测量</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>附录 D · BOM 摘要</h3>
+      <p>教学耗材现场领用（ESP32、步进、驱动、MGN9×3、真空泵、吸嘴、BMP280、光电 ×2、限位、OLED、蜂鸣器、继电器 ×2、降压、型材、亚克力、PLA、螺丝、硅胶管）；
+        必购件约 220 元（丝杆套装、PTC、铝板、电磁阀、电源、NTC、保险丝、导热硅脂、硅胶板、尼龙柱、弹簧、针筒、管箍、铝箔）。
+        完整清单见项目日志与仓库。</p>
+
+      <h3>附录 E · 设计文件</h3>
+      <p>7 个打印件的 stl / step、亚克力载具切割图、接线图，随项目仓库一同提供。</p>
+
+      <h3>附录 F · 术语</h3>
+      <table>
+        <thead><tr><th>术语</th><th>含义</th><th>在本机的对应</th></tr></thead>
+        <tbody>
+          <tr><td>die attach</td><td>把裸芯片固定到基板或引线框架</td><td>整机工序</td></tr>
+          <tr><td>ejector</td><td>顶针，从晶圆侧顶起 die</td><td>手动顶针滑块 + 限位螺丝</td></tr>
+          <tr><td>bond force</td><td>贴装压力</td><td>弹簧压缩量 + 硬限位</td></tr>
+          <tr><td>bond time</td><td>贴装停留时间</td><td>屏幕参数 0.5–5 s</td></tr>
+          <tr><td>bond temperature</td><td>贴装 / 固化温度</td><td>热台闭环 120°C</td></tr>
+          <tr><td>PBI</td><td>贴装后检测工位</td><td>第二路光电 + 屏幕判定</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      锦舟遇晨潮 · BF-8 · 半自动固晶工作站 产品说明书 v1.0<br>
+      编制 杨锦程 · 审核 周易 · 2026.12.20<br>
+      从代码到实物：造你所想 · 2026 秋 期末 Hackathon
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  const links = [...document.querySelectorAll('nav a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  sections.forEach(s => io.observe(s));
+</script>
+</body>
+</html>

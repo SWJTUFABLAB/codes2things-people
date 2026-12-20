@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9：中期创客项目 | 尹文哲 · 课程个人日志</title>
+<meta name="description" content="ArduinoCrane：ESP32-S2 双舵机起重机">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<canvas id="bg-mosaic" aria-hidden="true"></canvas>
+<div class="container">
+<nav class="navbar" aria-label="主导航">
+  <div class="navbar-brand"><a href="index.html">尹文哲 <span class="brand-sub">YIN WENZHE · JD2026</span></a></div>
+  <ul class="nav-links"><li><a href="index.html">INDEX</a></li><li><a href="0.html">PROFILE</a></li><li><a href="9.html" class="active">MIDTERM</a></li><li><a href="13.html">FINAL</a></li><li><a href="appendix.html">APPENDIX</a></li><li><a href="https://gitee.com/yinwenzhe/shenle" class="external" target="_blank" rel="noopener">GITEE</a></li></ul>
+</nav>
+<div class="course-pager" role="navigation" aria-label="课程页面导航">
+  <a href="index.html">← 返回首页</a><span class="sep">/</span><a href="8.html">上一条：8：电机项目</a><span class="sep">/</span><a href="10.html">下一条：10：PCB设计</a>
+</div>
+<main>
+<section class="hero">
+  <div class="kicker">09 / MIDTERM PROJECT</div>
+  <h1>9：中期创客项目</h1>
+  <p class="subtitle">ArduinoCrane：ESP32-S2 双舵机起重机</p>
+  <div class="tag-row"><span class="tag project">中期项目</span><span class="tag ok">个人完成</span></div>
+</section>
+<section class="card">
+<h2>Midterm Record / 中期项目记录</h2>
+<ul class="field-list">
+<li><span class="label">日期：</span><div class="value">2026-12-19</div></li>
+<li><span class="label">团队介绍：</span><div class="value">个人完成；没有其他团队成员。</div></li>
+<li><span class="label">项目介绍：</span><div class="value">ArduinoCrane：把 Arduino UNO 的双轴摇杆起重机改造为 ESP32-S2 Mini 的 WiFi 网页遥控版。保留双 SG90 的速度斜坡和中位吸附，把输入从摇杆模拟量替换为手机网页目标角度，并增加断线冻结与页面隐藏停止。</div></li>
+<li><span class="label">物料清单：</span><div class="value"><ul><li>LOLIN ESP32-S2 Mini 开发板 ×1</li><li>SG90 微型舵机 ×2（底座回转、吊臂俯仰）</li><li>5V 充电宝 ×1（实测使用；建议 2A 以上）</li><li>面包板、杜邦线/跳线、公共地线</li><li>LED ×1 + 330 Ω 限流电阻</li><li>FTDI USB 转串口（烧录与串口日志；独立运行时可不接）</li><li>1000 µF 电解电容（建议加在舵机电源附近；是否已装未确认）</li><li>手机浏览器（控制端）；不用摇杆模块</li></ul></div></li>
+<li><span class="label">制作过程：</span><div class="value"><ol><li>读原始 UNO 程序：确认 40 ms 周期、底座 1°/步、吊臂 2°/步和 90° 中位吸附。</li><li>移植到 ESP32-S2：改 PWM 库、引脚和 ADC 逻辑，编译通过。</li><li>加入 WiFi AP + HTTP 页面：滑杆、状态、回中、停止；加入 200 ms 轮询与 600 ms 看门狗。</li><li>接线、烧录与实测：处理 BOOT/GPIO0 下载模式、COM 口变化和舵机供电。</li><li>按反馈迭代：软件限位扩到 0°–180°，底座信号改到 GPIO16；当前版本待改线、烧录与复测。</li></ol></div></li>
+<li><span class="label">遇到的问题和解决过程：</span><div class="value"><ul><li>电源：排除 CR2032、四节五号直供和 L298N，最终使用 5V 充电宝。</li><li>下载：GPIO0/BOOT 被拉低时停在下载模式；调整接线解决；正常运行时串口从 COM3 变为 COM4。</li><li>控制安全：网络断开或页面切后台时自动冻结目标；加页面隐藏/关闭停止。</li><li>机械限位：原 50°–135° 行程不足，扩到 0°–180° 后待复测；底座信号从 GPIO17 改到 GPIO16 后同样待复测。</li></ul></div></li>
+<li><span class="label">成果演示：</span><div class="value"><p><strong>已实测（旧限位 50°–135°、GPIO17）：</strong>手机能发现热点 <code>ArduinoCrane-S2</code>，访问 <code>http://192.168.4.1</code> 正常；底座与吊臂舵机均能转动、方向正确；最终用 5V 充电宝供电。</p><p><strong>当前状态：</strong>0°–180° 与 GPIO16 版本已编译，需先改线、重新烧录并检查两端机械极限。没有把这一步写成已完成。</p></div></li>
+</ul>
+</section>
+<section class="card">
+<h2>Demo / 界面与文件</h2>
+<div class="media-gallery single">
+<figure class="media-item"><img class="zoomable" src="assets/img/arduino_preview.webp" alt="ArduinoCrane 手机网页控制端预览" width="500" height="655" loading="lazy"><figcaption>网页控制端预览：两个滑杆、角度显示、回中与立即停止。实际硬件测试记录以文字为准。</figcaption></figure>
+</div><p class="small">详细固件、接线、踩坑与复测项：<a href="ArduinoCrane/开发日志.html">ArduinoCrane 开发日志</a> · <a href="ArduinoCrane/项目简介.md">项目简介</a> · <a href="ArduinoCrane/README.md">接线与使用说明</a>。</p>
+</section>
+</main>
+<div class="page-actions">
+  <a class="btn ghost" href="index.html">← HOME / 返回首页</a>
+  <a class="btn ghost" href="8.html">← 上一条：8：电机项目</a>
+  <a class="btn" href="10.html">下一条：10：PCB设计 →</a>
+</div>
+</div>
+<footer class="footer">
+  <p>尹文哲 · 2026 秋 · “从代码到实物：DIY 半导体设备”课程个人日志</p>
+  <p><a href="index.html">INDEX</a> · <a href="appendix.html">APPENDIX</a> · <a href="https://gitee.com/yinwenzhe/shenle" target="_blank" rel="noopener">GITEE</a></p>
+  <p>Last update: 2026-12-20</p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

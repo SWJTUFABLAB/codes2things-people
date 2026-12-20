@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | **HTMLLog 课程日志** | [index.html](./index.html) | 个人主页与全部作品导航入口 |
 | **中期创客项目** | [midterm.html](./midterm.html) / [pan_tilt_esp32s2/](./pan_tilt_esp32s2/) | ESP32-S2 双轴智能云台代码与日志 |
-| **期末黑客松项目** | [final.html](./final.html) / [sunflower_esp32s2/](./sunflower_esp32s2/) | 智能追光向日葵代码与制作日志 |
+| **期末黑客松项目** | [final.html](./final.html) / [sunflower_esp32s2/](./sunflower_esp32s2/) / [speaker_web/](./speaker_web/) / [hack/](./hack/) | TF-4 环境感知云台摆件（追光向日葵 + 网页音箱 + OLED 颜文字）源码、照片与视频 |
 | **平时实践汇总** | [works.html](./works.html) | 平时课程作业统一展示页 |
 | **3D 建模** | [Sliding_Box/](./Sliding_Box/)、[零件5.SLDPRT](./零件5.SLDPRT) | SolidWorks 滑盖盒及零件源文件 |
 | **3D 打印** | [B币.jpg](./B币.jpg) | 3D 打印 B 币成品照片 |
@@ -42,6 +42,6 @@
 
 ---
 
-## 三、期末黑客松项目：智能追光向日葵
+## 三、期末黑客松项目：TF-4 环境感知云台摆件（智能追光向日葵）
 
-在双轴云台基础上结合毛线向日葵结构（利用花心突起作为天然遮光板），通过 4 路光敏电阻（1kΩ 独立分压，接 `GPIO 1~4`）实现自动追光转向；当环境亮度过低时点亮提醒 LED（`GPIO 12`）并在手机网页端提示补光，同时支持自动追光与手动遥控切换。详见 [final.html](./final.html) 与源码 [sunflower_esp32s2.ino](./sunflower_esp32s2/sunflower_esp32s2.ino)。
+小组 **TF-4（康神开播了）** 在双轴云台基础上结合毛线向日葵结构，通过 4 路光敏电阻（1kΩ 独立分压，接 `GPIO 1~4`）实现自动追光转向与暗光 LED 提醒（`GPIO 12`），并扩展了 MAX98357A 功放喇叭与 0.96 寸 SSD1306 OLED 屏，实现手机网页语音/音乐播放与颜文字表情交互。项目设计卡、现场照片与实测视频见 [final.html](./final.html) 与 [hack/](./hack/)，源码见 [sunflower_esp32s2.ino](./sunflower_esp32s2/sunflower_esp32s2.ino) 和 [speaker_web.ino](./speaker_web/speaker_web.ino)。

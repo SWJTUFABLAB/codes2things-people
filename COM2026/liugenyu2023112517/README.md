@@ -23,13 +23,23 @@
 ### 当前提交状态（2026-12-18）
 
 - 本地站点、Orbit-5 项目、检查脚本和官方仓库历史合并均已完成；官方表填写的仓库是 **`https://gitee.com/genyu77/genyu`**（公开可访问）。
-- 已保留 `genyu` 原有的 `girdemo01` C# 项目，并把 HTMLLog 合并进去（本地合并提交 `4da95c5`）。
-- 当前环境仍没有 Gitee 令牌/SSH 密钥，**push 尚未完成**；请普通推送，不要 force push。
-- 学号 `2023112517`、班级 `软件班` 已写入站点；中期组名/成员/过程/团队照片、1–10 周真实课堂记录仍需本人补齐。
+- 已保留 `genyu` 原有的 `girdemo01` C# 项目，并把 HTMLLog 合并进去（合并提交 `4da95c5`）。
+- 已使用 Gitee 用户名 + 私人令牌完成普通 push：`62ed64a..32244b6  master -> master`，**没有 force push**。
+- 学号 `2023112517`、班级 `软件班` 已写入站点；小夜灯方案/STL/原理图已完成，实体制作与照片、中期组名/成员/团队合影、1–10 周真实课堂记录仍需本人补齐。
 - 课程公开页 <https://swjtufablab.github.io/codes2things-people/> 暂未出现“刘根雨”。
 - 飞书“软件班”表需新增第 29 行：`29 / 2023112517 / 刘根雨 / 软件班 / https://gitee.com/genyu77/genyu / 五行星齿轮解压玩具`；中期组名也要今天确认。
 
 详细操作、命令与“不要覆盖已有内容”的提醒见 [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md)。
+
+## 期中项目 · 小星球小夜灯
+
+![小星球小夜灯渲染](projects/midterm-little-planet-light/renders/hero.png)
+
+- 一个刻意做简单的“电路 + 3D 打印”作品：**2 个打印件 + 4 个电子元件 + 0 行代码**。
+- 3×AAA（4.5 V）→ 滑动开关 → 150 Ω → 5 mm 暖白 LED；电流约 10 mA。
+- 底座 Ø76 × 20 mm（电池仓、开关侧窗、LED 立柱）；灯罩 Ø76 × 50 mm（16 个圆窗）。
+- 方案、STL、原理图和 12 项数字检查已完成；中期展示按数字设计讲解，**实物进度如实标注“待打印 / 待焊接”**。工作组名：**小星球组**（今天在飞书表确认）。
+- 项目入口：[`projects/midterm-little-planet-light/`](projects/midterm-little-planet-light/) · HTMLLog：[中期项目页](COM2026/liugenyu2023112517/midterm.html)
 
 ## Orbit-5 · 五行星齿轮解压玩具
 
@@ -51,7 +61,8 @@
 │  ├─ index.html, 0.html … 11.html
 │  ├─ final.html, midterm.html, course.html, summary.html
 │  └─ assets/                      CSS、项目图片、头像、占位图
-├─ projects/orbit5-planetary-fidget/ Orbit-5 源码、STL/3MF、渲染、文档
+├─ projects/midterm-little-planet-light/ 期中：小夜灯 STL、原理图、源码
+├─ projects/orbit5-planetary-fidget/ 期末：Orbit-5 源码、STL/3MF、渲染、文档
 ├─ girdemo01/                       仓库原有 C# 练习项目（已保留）
 ├─ tools/check_htmlog.py            HTMLLog 本地检查器
 └─ SUBMISSION_CHECKLIST.md          2026-12-18 提交检查清单

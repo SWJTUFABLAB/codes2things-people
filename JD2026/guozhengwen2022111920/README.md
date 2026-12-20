@@ -13,6 +13,7 @@
 - [电子焊接](html/pages/soldering.html)
 - [嵌入式练习](html/pages/embedded.html)
 - [中期项目](html/pages/midterm.html)
+- [期末项目](html/pages/final-project.html)
 - [PCB 设计](html/pages/pcb.html)
 - [设计思维](html/pages/designthinking.html)
 - [开发过程日志](html/pages/log.html)

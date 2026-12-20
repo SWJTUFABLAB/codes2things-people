@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b19">
+  <meta name="description" content="中期创客项目舵机体感云台完整记录：ESP32-S2 Mini、MPU6050、双舵机物料清单，结构搭建、电路接线、程序编写、整体联调、问题解决、成果与代码影像档案。">
+  <title>09 · 舵机体感云台 · 造物手记</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/modules.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body class="detail-page phase-project detail-09">
+  
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    
+    <a class="brand" href="index.html" aria-label="造物手记 · 返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" role="presentation">
+          <rect width="44" height="44" rx="13" fill="currentColor"></rect>
+          <circle cx="22" cy="22" r="11.2" fill="none" stroke="var(--brand-ink)" stroke-width="1.8" opacity=".92"></circle>
+          <circle cx="22" cy="22" r="6.4" fill="none" stroke="var(--brand-ink)" stroke-width="1.2" opacity=".45"></circle>
+          <circle cx="22" cy="22" r="2.9" fill="var(--brand-hot)"></circle>
+          <path d="M22 6.8v5.2M22 32v5.2M6.8 22H12M32 22h5.2" stroke="var(--brand-ink)" stroke-width="1.8" stroke-linecap="round" opacity=".8"></path>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-cn">造物手记</span>
+        <span class="brand-en">FROM CODE TO MATTER</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#modules">课程日志</a>
+      <a href="index.html#journey">学习路径</a>
+      <a href="00.html">关于我</a>
+    </nav>
+    <div class="header-side">
+      <span class="term-pill"><span class="term-dot"></span>2026 · AUTUMN</span>
+      <button class="menu-toggle" type="button" aria-label="打开导航菜单" aria-controls="mobile-menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" />
+  <line x1="4" x2="20" y1="6" y2="6" />
+  <line x1="4" x2="20" y1="18" y2="18" /></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav aria-label="移动端导航">
+    <a href="index.html"><span>01</span>首页</a>
+    <a href="index.html#modules"><span>02</span>课程日志</a>
+    <a href="index.html#journey"><span>03</span>学习路径</a>
+    <a href="00.html"><span>04</span>关于我</a>
+  </nav>
+  <div class="mobile-menu-foot">
+    <span>造物手记 · 课程个人日志</span>
+    <span>朱祉豪 / 25 级半导体 1 班</span>
+  </div>
+</div>
+  
+<main id="main">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  
+<section class="detail-hero phase-project" data-num="09">
+  <div class="detail-hero-grid" aria-hidden="true"></div>
+  <div class="detail-hero-noise" aria-hidden="true"></div>
+  <div class="container detail-hero-inner">
+    <div class="detail-copy">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="index.html">首页</a><i>/</i><a href="index.html#modules">课程日志</a><i>/</i><span>模块 09</span>
+      </nav>
+      <div class="detail-tags">
+        <span class="detail-phase"><i></i>集成 · 产业</span>
+        <span class="detail-en">MIDTERM PROJECT</span>
+      </div>
+      <h1>舵机体感云台</h1>
+      <p class="detail-lead">用 MPU6050 感知俯仰与偏摆，把姿态实时映射给两颗舵机。这是由我一个人独立完成的中期创客项目——一个会跟着手转动的二轴体感云台。</p>
+      <div class="detail-meta">
+        <div><small>RECORDED / 记录日期</small><strong>12.08</strong></div>
+        <div><small>MODULE / 模块序号</small><strong>09 <span>/ 14</span></strong></div>
+        <div><small>FIELD / 所属阶段</small><strong>项目产业</strong></div>
+      </div>
+    </div>
+    <div class="hero-ticket-wrap" aria-hidden="true">
+      <span class="ticket-orbit orbit-t1"></span>
+      <span class="ticket-orbit orbit-t2"></span>
+      <div class="hero-ticket ticket--project">
+        <div class="ticket-head"><span>FIELD NOTE</span><span>№ 09</span></div>
+        <div class="ticket-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" />
+  <path d="M10.4 21.9a10 10 0 0 0 9.941-15.416" />
+  <path d="M13.5 2.1a10 10 0 0 0-9.841 15.416" /></svg></div>
+        <div class="ticket-number">09</div>
+        <div class="ticket-foot"><span>INTEGRATION & INDUSTRY</span><span>12.08</span></div>
+        <div class="ticket-seal">造物手记<span>MAKER'S LOGBOOK</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+  <div class="detail-body container">
+    
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-inner">
+      <span class="toc-eyebrow">ON THIS PAGE</span>
+      <nav class="toc-list"><a href="#overview"><span>01</span>项目概览</a><a href="#principle"><span>02</span>工作原理</a><a href="#bom"><span>03</span>物料清单</a><a href="#process"><span>04</span>制作过程</a><a href="#issues"><span>05</span>问题与解决</a><a href="#results"><span>06</span>成果演示</a><a href="#archive"><span>07</span>影像档案</a></nav>
+      <a class="toc-back" href="index.html#modules"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></svg><span>返回日志目录</span></a>
+    </div>
+  </aside>
+    <article class="article-flow">
+    <details class="mobile-toc">
+      <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" /></svg><span>本页导读</span><small>07 个模块</small><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+      <nav class="mobile-toc-links"><a href="#overview"><span>01</span>项目概览</a><a href="#principle"><span>02</span>工作原理</a><a href="#bom"><span>03</span>物料清单</a><a href="#process"><span>04</span>制作过程</a><a href="#issues"><span>05</span>问题与解决</a><a href="#results"><span>06</span>成果演示</a><a href="#archive"><span>07</span>影像档案</a></nav>
+    </details>
+<section class="module module--default module--overview reveal" id="overview">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="6" />
+  <circle cx="12" cy="12" r="2" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">PROJECT OVERVIEW / 独立完成</span><h2>一个人，完成一个会跟随的云台。</h2></div>
+  </header>
+  <div class="module-body">
+    <div class="project-overview">
+      <div class="solo-card">
+        <span class="solo-small">TEAM SIZE</span>
+        <strong>01</strong>
+        <span class="solo-label">一人独立完成</span>
+        <div class="solo-orbit" aria-hidden="true"></div>
+      </div>
+      <div class="overview-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span><span>SOLO BUILD</span><i></i><span>从 0 到 1</span></span>
+        <p>本项目由我一人独立完成，从方案选型、结构建模、电路接线到程序编写与联调均由自己负责。过程中参考课程资料和开源例程，遇到问题通过查阅资料、反复调试逐步解决。</p>
+        <div class="role-chips"><span>方案选型</span><span>结构建模</span><span>电路接线</span><span>程序编写</span><span>整体联调</span></div>
+      </div>
+    </div></div>
+</section>
+<section class="module module--default module--principle reveal" id="principle">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" />
+  <path d="M10.4 21.9a10 10 0 0 0 9.941-15.416" />
+  <path d="M13.5 2.1a10 10 0 0 0-9.841 15.416" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">HOW IT WORKS / 随动原理</span><h2>手转方向，云台跟随。</h2></div>
+  </header>
+  <div class="module-body">
+    <div class="signal-flow">
+      <div class="flow-node">
+        <span class="flow-no">01</span><div class="flow-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" />
+  <path d="M10.4 21.9a10 10 0 0 0 9.941-15.416" />
+  <path d="M13.5 2.1a10 10 0 0 0-9.841 15.416" /></svg></div>
+        <small>SENSE · 姿态采集</small><strong>MPU6050</strong><p>六轴陀螺仪<br>检测俯仰、偏摆角度</p>
+      </div>
+      <div class="flow-link"><i></i><span>I²C</span></div>
+      <div class="flow-node">
+        <span class="flow-no">02</span><div class="flow-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="14" width="4" height="6" rx="2" />
+  <rect x="6" y="4" width="4" height="6" rx="2" />
+  <path d="M6 20h4" />
+  <path d="M14 10h4" />
+  <path d="M6 14h2v6" />
+  <path d="M14 4h2v6" /></svg></div>
+        <small>COMPUTE · 角度解算</small><strong>滤波 + 映射</strong><p>简单滤波与范围限制<br>映射到 0°～180°</p>
+      </div>
+      <div class="flow-link"><i></i><span>PWM</span></div>
+      <div class="flow-node">
+        <span class="flow-no">03</span><div class="flow-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2" />
+  <rect width="6" height="6" x="9" y="9" rx="1" />
+  <path d="M15 2v2" />
+  <path d="M15 20v2" />
+  <path d="M2 15h2" />
+  <path d="M2 9h2" />
+  <path d="M20 15h2" />
+  <path d="M20 9h2" />
+  <path d="M9 2v2" />
+  <path d="M9 20v2" /></svg></div>
+        <small>CONTROL · 周期更新</small><strong>ESP32-S2 Mini</strong><p>主循环周期读取<br>实时更新舵机角度</p>
+      </div>
+      <div class="flow-link"><i></i><span>×2</span></div>
+      <div class="flow-node flow-node--accent">
+        <span class="flow-no">04</span><div class="flow-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z" />
+  <path d="M12 12v.01" /></svg></div>
+        <small>ACTUATE · 双轴随动</small><strong>2 × 舵机</strong><p>水平方向左右转动<br>俯仰方向上下摆动</p>
+      </div>
+    </div>
+    <div class="loop-closure"><span class="closure-dot"></span><span>姿态变化</span><i>→</i><span>实时跟随</span><i>→</i><span>机械限位保护</span><i>→</i><span>稳定随动闭环</span></div><div class="prose"><p>本项目是一个<strong>二轴舵机体感云台</strong>，核心思路是：用陀螺仪（MPU6050）检测人体或手持装置的姿态倾角，把俯仰、偏摆角度实时映射到两个分别控制 x、y 轴移动的舵机上，云台随体感动作同步转动，实现 <strong>“手转方向、云台跟随”</strong> 的效果。两个舵机分别控制水平方向（左右）和俯仰方向（上下），可作为摄像头、传感器的随动支架，也可扩展用于视频跟随、姿态演示等场景。</p></div></div>
+</section>
+<section class="module module--default module--bom reveal" id="bom">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">BILL OF MATERIALS / 物料清单</span><h2>一颗主控、一颗陀螺仪、两颗舵机。</h2></div>
+  </header>
+  <div class="module-body"><div class="bom-summary"><span><strong>01</strong>颗主控</span><i></i><span><strong>01</strong>颗六轴陀螺仪</span><i></i><span><strong>02</strong>颗舵机</span><i></i><span><strong>3D</strong>打印结构件</span></div><div class="bom-list"><div class="bom-row"><span class="bom-no">01</span><span class="bom-cat"><small>MAIN CONTROL</small><strong>主控板</strong></span><span class="bom-item">ESP32-S2 Mini 开发板</span><span class="bom-qty">× 1</span></div><div class="bom-row"><span class="bom-no">02</span><span class="bom-cat"><small>ACTUATOR</small><strong>执行器</strong></span><span class="bom-item">舵机</span><span class="bom-qty">× 2 · 水平、俯仰各一个</span></div><div class="bom-row"><span class="bom-no">03</span><span class="bom-cat"><small>SENSOR</small><strong>传感器</strong></span><span class="bom-item">MPU6050 六轴陀螺仪</span><span class="bom-qty">× 1 · I2C 接口</span></div><div class="bom-row"><span class="bom-no">04</span><span class="bom-cat"><small>STRUCTURE</small><strong>结构件</strong></span><span class="bom-item">3D 打印云台支架、舵机固定件、螺丝螺母</span><span class="bom-qty">3D PRINTED PARTS</span></div><div class="bom-row"><span class="bom-no">05</span><span class="bom-cat"><small>POWER & WIRING</small><strong>连接与供电</strong></span><span class="bom-item">杜邦线若干、面包板 / 洞洞板、外部 5V 电源（或开发板供电）</span><span class="bom-qty">WIRING</span></div><div class="bom-row"><span class="bom-no">06</span><span class="bom-cat"><small>OTHERS</small><strong>其他</strong></span><span class="bom-item">导线、固定胶带等</span><span class="bom-qty">MISC.</span></div></div></div>
+</section>
+<section class="module module--default module--build reveal" id="process">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">BUILD PROCESS / 从零件到整机</span><h2>四步，把零件变成会动的装置。</h2></div>
+  </header>
+  <div class="module-body"><div class="build-grid"><article class="build-card"><div class="build-top"><span class="build-no">01</span><span class="build-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg></span></div><span class="build-en">STRUCTURE</span><h3>结构搭建</h3><p>先用 3D 打印件把两个舵机固定成上下两级云台，水平舵机带动整体左右旋转，俯仰舵机带动负载上下摆动，保证转轴同心、转动不卡滞。</p></article><article class="build-card"><div class="build-top"><span class="build-no">02</span><span class="build-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M11 9h4a2 2 0 0 0 2-2V3" />
+  <circle cx="9" cy="9" r="2" />
+  <path d="M7 21v-4a2 2 0 0 1 2-2h4" />
+  <circle cx="15" cy="15" r="2" /></svg></span></div><span class="build-en">WIRING</span><h3>电路接线</h3><p>ESP32-S2 Mini 的 I2C 引脚接 MPU6050（SCL、SDA），两个舵机信号线分别接到主控 PWM 引脚，电源与地线共地，舵机供电单独接电源，避免直接由 IO 口供电。</p></article><article class="build-card"><div class="build-top"><span class="build-no">03</span><span class="build-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" /></svg></span></div><span class="build-en">FIRMWARE</span><h3>程序编写</h3><p>在 ESP32-S2 Mini 上初始化陀螺仪与舵机，读取俯仰、横滚角度，经过简单滤波和角度范围限制后，映射到舵机 0°～180° 区间；主循环里周期读取传感器、更新舵机角度，实现实时跟随。</p></article><article class="build-card"><div class="build-top"><span class="build-no">04</span><span class="build-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></svg></span></div><span class="build-en">INTEGRATION</span><h3>整体联调</h3><p>先单独验证两个舵机能否转动，再接传感器测试跟随方向与角度，最后调整机械限位和参数，使云台动作平稳、无明显抖动。</p></article></div></div>
+</section>
+<section class="module module--default  reveal" id="issues">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">TROUBLESHOOTING / 联调中的四个问题</span><h2>抖动、反向、撞限位与读不到数据。</h2></div>
+  </header>
+  <div class="module-body"><div class="issue-list">
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">MOTION · 抖动</span><h3>舵机剧烈抖动、转动不平滑。</h3></header>
+      <div class="issue-body has-cause"><div class="issue-cause"><span class="issue-label issue-label--cause"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" /></svg>原因 / CAUSE</span><p>原因是传感器原始数据波动大、角度变化过快，且舵机供电电流不足。</p></div><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>对陀螺仪数据做滑动平均 / 滤波，限制每次角度变化步长；舵机改用外部电源供电，保证电流稳定。</p></div></div>
+    </article>
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">DIRECTION · 反向</span><h3>云台跟随方向和体感动作相反。</h3></header>
+      <div class="issue-body has-cause"><div class="issue-cause"><span class="issue-label issue-label--cause"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" /></svg>原因 / CAUSE</span><p>原因是坐标轴映射方向取反。</p></div><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>在程序中对对应角度取反，或交换舵机接线，直到左右、上下方向一致。</p></div></div>
+    </article>
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">LIMIT · 限位</span><h3>舵机转到极限位置卡住或发出异响。</h3></header>
+      <div class="issue-body has-cause"><div class="issue-cause"><span class="issue-label issue-label--cause"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" /></svg>原因 / CAUSE</span><p>原因是角度超出机械限位。</p></div><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>在程序里对角度做上下限裁剪，只保留云台实际可转动的范围，避免舵机硬顶结构。</p></div></div>
+    </article>
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">I²C · 通信</span><h3>MPU6050 读不到数据。</h3></header>
+      <div class="issue-body"><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>排查 I2C 接线、上拉和设备地址，确认 SCL、SDA 没有接反，库初始化参数正确后正常读出姿态。</p></div></div>
+    </article></div></div>
+</section>
+<section class="module module--reflection result module--result reveal" id="results">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+  <path d="m9 12 2 2 4-4" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">OUTCOME / 成果演示</span><h2>从姿态采集，到随动闭环。</h2></div>
+  </header>
+  <div class="module-body">
+    <div class="result-banner">
+      <span class="result-quote-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />
+  <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /></svg></span>
+      <div><small>THE CLOSED LOOP</small><p>手转方向，<br>云台跟随。</p></div>
+      <span class="result-stamp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+  <path d="m9 12 2 2 4-4" /></svg><span>FROM SENSE<br>TO MOTION</span></span>
+    </div>
+    <div class="prose prose--dark"><p>云台能够跟随手持陀螺仪的姿态同步转动，左右、上下两个方向均可实时跟随，动作连续、无明显卡顿；结构固定牢固，转动过程中无明显干涉。项目实现了从体感采集、角度解算到舵机随动的完整闭环。</p></div>
+    <div class="result-metrics">
+      <div><strong>2<small>轴</small></strong><span>实时随动<em>水平 / 俯仰</em></span></div>
+      <div><strong>0°–180°</strong><span>舵机映射区间<em>角度范围限制</em></span></div>
+      <div><strong>01<small>人</small></strong><span>独立完成<em>从建模到联调</em></span></div>
+    </div></div>
+</section>
+<section class="module module--default module--archive reveal" id="archive">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6" />
+  <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18" />
+  <circle cx="12" cy="8" r="2" />
+  <rect width="16" height="16" x="6" y="2" rx="2" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">EVIDENCE / 作品与代码</span><h2>从散落的杜邦线，到稳定跟随的云台。</h2></div>
+  </header>
+  <div class="module-body"><div class="gallery gallery--showcase" role="list">
+      <figure class="gallery-figure g-span-6">
+        <button type="button" class="gallery-item" data-full="assets/img/gimbal-top.webp" data-caption="云台成品与面包板、控制板的接线实拍。" data-alt="二轴舵机云台固定在黑色支架上，连接面包板、杜邦线和主控板" aria-label="查看大图：云台成品与面包板、控制板的接线实拍。">
+          <img src="assets/img/gimbal-top.webp" alt="二轴舵机云台固定在黑色支架上，连接面包板、杜邦线和主控板" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>01</span>云台成品与面包板、控制板的接线实拍。</figcaption>
+      </figure>
+      <figure class="gallery-figure g-span-3">
+        <button type="button" class="gallery-item" data-full="assets/img/gimbal-wires.webp" data-caption="俯视接线：舵机、陀螺仪与主控板。" data-alt="俯视拍摄的云台、面包板、彩色杜邦线和紫色主控板" aria-label="查看大图：俯视接线：舵机、陀螺仪与主控板。">
+          <img src="assets/img/gimbal-wires.webp" alt="俯视拍摄的云台、面包板、彩色杜邦线和紫色主控板" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>02</span>俯视接线：舵机、陀螺仪与主控板。</figcaption>
+      </figure>
+      <figure class="gallery-figure g-span-3">
+        <button type="button" class="gallery-item" data-full="assets/img/servo-wiring.webp" data-caption="舵机排针与杜邦线的连接细节。" data-alt="舵机排针、杜邦线及连接端子的近景" aria-label="查看大图：舵机排针与杜邦线的连接细节。">
+          <img src="assets/img/servo-wiring.webp" alt="舵机排针、杜邦线及连接端子的近景" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>03</span>舵机排针与杜邦线的连接细节。</figcaption>
+      </figure>
+      <figure class="gallery-figure g-span-6">
+        <button type="button" class="gallery-item" data-full="assets/img/code-gimbal-1.webp" data-caption="GimbalController.ino：MPU6050 初始化、加速度俯仰角计算与校准代码。" data-alt="Arduino IDE 截图，GimbalController.ino 中显示 initMpu、accelPitch、calibrateMpu 等函数" aria-label="查看大图：GimbalController.ino：MPU6050 初始化、加速度俯仰角计算与校准代码。">
+          <img src="assets/img/code-gimbal-1.webp" alt="Arduino IDE 截图，GimbalController.ino 中显示 initMpu、accelPitch、calibrateMpu 等函数" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>04</span>GimbalController.ino：MPU6050 初始化、加速度俯仰角计算与校准代码。</figcaption>
+      </figure>
+      <figure class="gallery-figure g-span-6">
+        <button type="button" class="gallery-item" data-full="assets/img/code-gimbal-2.webp" data-caption="updateAttitude：角速度解算与重力方向修正代码。" data-alt="Arduino 代码截图，updateAttitude 函数将角速度转换为横滚、俯仰和偏航变化率" aria-label="查看大图：updateAttitude：角速度解算与重力方向修正代码。">
+          <img src="assets/img/code-gimbal-2.webp" alt="Arduino 代码截图，updateAttitude 函数将角速度转换为横滚、俯仰和偏航变化率" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>05</span>updateAttitude：角速度解算与重力方向修正代码。</figcaption>
+      </figure>
+    </div></div>
+</section><nav class="chapter-pager" aria-label="章节翻页">
+      <a class="pager-link pager-link--prev" href="08.html">
+        <span class="pager-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></svg></span>
+        <span class="pager-copy"><small>PREVIOUS / 上一篇</small><strong>电机项目</strong></span>
+        <span class="pager-num">08</span>
+      </a>
+      <a class="pager-link pager-link--next" href="10.html">
+        <span class="pager-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></span>
+        <span class="pager-copy"><small>NEXT / 下一篇</small><strong>PCB 设计</strong></span>
+        <span class="pager-num">10</span>
+      </a></nav>
+    </article>
+  </div>
+</main>
+  
+<footer class="site-footer" id="site-footer">
+  <div class="container">
+    <div class="footer-main">
+      <div class="footer-intro">
+        
+    <a class="brand brand--light" href="index.html" aria-label="造物手记 · 返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" role="presentation">
+          <rect width="44" height="44" rx="13" fill="currentColor"></rect>
+          <circle cx="22" cy="22" r="11.2" fill="none" stroke="var(--brand-ink)" stroke-width="1.8" opacity=".92"></circle>
+          <circle cx="22" cy="22" r="6.4" fill="none" stroke="var(--brand-ink)" stroke-width="1.2" opacity=".45"></circle>
+          <circle cx="22" cy="22" r="2.9" fill="var(--brand-hot)"></circle>
+          <path d="M22 6.8v5.2M22 32v5.2M6.8 22H12M32 22h5.2" stroke="var(--brand-ink)" stroke-width="1.8" stroke-linecap="round" opacity=".8"></path>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-cn">造物手记</span>
+        <span class="brand-en">FROM CODE TO MATTER</span>
+      </span>
+    </a>
+        <p>一份写在课堂与工作台之间的造物档案。<br>从一行代码开始，把想法做成看得见、摸得着的实物。</p>
+        <div class="footer-stamp">
+          <span>记录者</span>
+          <strong>朱祉豪</strong>
+          <em>25 级半导体 1 班</em>
+        </div>
+      </div>
+      <div class="footer-quote">
+        <span class="footer-eyebrow">A NOTE TO KEEP / 写在最后</span>
+        <blockquote>“遇到想要的东西，第一反应从<mark>「哪里能买到」</mark>变成<mark>「我能不能自己做一个」</mark>。”</blockquote>
+        <p>—— 摘自《什么是创客》个人心得</p>
+      </div>
+    </div>
+    <div class="footer-index">
+      <div class="footer-index-head">
+        <span>LOGBOOK INDEX</span>
+        <span>课程日志索引 · 13 篇已成稿</span>
+      </div>
+      <div class="footer-links"><a href="00.html"><span>00</span>个人简介</a><a href="01.html"><span>01</span>什么是创客</a><a href="02.html"><span>02</span>Git 项目管理</a><a href="03.html"><span>03</span>3D 设计</a><a href="04.html"><span>04</span>3D 打印</a><a href="05.html"><span>05</span>电子焊接</a><a href="06.html"><span>06</span>C 语言入门</a><a href="07.html"><span>07</span>嵌入式计算</a><a href="08.html"><span>08</span>电机项目</a><a href="09.html"><span>09</span>舵机体感云台</a><a href="10.html"><span>10</span>PCB 设计</a><a href="11.html"><span>11</span>半导体制造工艺讲座和企业参观</a><a href="13.html"><span>13</span>期末创新项目</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 朱祉豪 · 课程个人日志</span>
+      <span class="footer-course">《从代码到实物：DIY 半导体设备》</span>
+      <button type="button" class="footer-top" data-to-top>回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></button>
+    </div>
+  </div>
+  <div class="footer-watermark" aria-hidden="true">MAKE<span>·</span>LOG</div>
+</footer>
+  
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片查看器" hidden>
+  <button type="button" class="lb-btn lb-close" aria-label="关闭图片查看器"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></svg></button>
+  <button type="button" class="lb-btn lb-prev" aria-label="上一张图片"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+  <figure class="lb-figure">
+    <div class="lb-img-wrap"><img alt="" id="lightbox-image"></div>
+    <figcaption><span id="lightbox-caption"></span><span class="lb-counter" id="lightbox-counter"></span><a class="lb-original" id="lightbox-original" href="#" target="_blank" rel="noopener">打开原图<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" aria-label="下一张图片"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+</div>
+  <button type="button" class="to-top" aria-label="回到页面顶部" data-to-top><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></button>
+</body>
+</html>

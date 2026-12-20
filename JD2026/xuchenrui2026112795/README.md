@@ -1,5 +1,9 @@
 # From Code to Thing · 徐晨瑞的制作日志
 
+| 我们的 DIY 风扇 | 从打印到转动 |
+| :--- | :--- |
+| [<img src="fan-team.jpg" width="300" alt="我和队友拿着完成的风扇">](fan-team.jpg) | 我和队友一起做了这台风扇。紫色外壳里装着橙色扇叶，我负责电控和代码。<br><br>**[▶ 观看风扇演示](https://gitee.com/xcr-grey/from_code_to_thing/raw/master/fan-demo.mp4)** |
+
 ## 我的自我介绍
 
 我是徐晨瑞，学的是大功率半导体。我从小就喜欢程序和硬件。在浙江读高中时，我选了物理、化学和技术。技术课分为信息技术和通用技术，我尤其喜欢通用技术，因为课堂上学到的东西可以亲手做出来。这份兴趣也影响了我后来选专业。
@@ -73,7 +77,7 @@
 
 ### 风扇展示视频
 
-视频待添加。
+[观看风扇演示 · MP4](https://gitee.com/xcr-grey/from_code_to_thing/raw/master/fan-demo.mp4)
 
 ## 期末项目
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>13 期末创新项目 · 范宇和的课程 HTMLLog</title>
-<meta name="description" content="课程 HTMLLog 第 13 主题：期末创新项目。范宇和的学习过程与成果记录。">
+<meta name="description" content="课程 HTMLLog 第 13 主题：期末创新项目——芯片料盘方向智能防错检测台。范宇和的学习过程与成果记录。">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -31,7 +31,7 @@
     <div class="container">
       <div class="page-head__no">Section 13 / 13</div>
       <h1>🚀 期末创新项目</h1>
-      <p>期末项目：从想法到原型，成果展示与团队分工</p>
+      <p>芯片料盘方向智能防错检测台 · 从想法到原型</p>
       <div class="page-nav">
         <a href="12.html">← 上一篇：激光切割</a>
         <a href="index.html">返回目录</a>
@@ -44,11 +44,252 @@
     <div class="container">
 
       <h2>本主题目标</h2>
-      <p class="slot">待填写：这个主题要学什么、要做出什么（建议 2—3 句）。</p>
+      <p>结合本学期半导体封装工艺讲座、半导体产线参观以及《代码到实物》课程所学知识，设计并制作一台基于 ESP32-S2 的芯片料盘方向智能防错检测台实物原型。</p>
+      <p>本项目模拟半导体封装生产线中芯片料盘上料前的方向检测环节，通过电感式接近开关和机械微动开关分别检测料盘方向及到位情况，由 LOLIN S2 Mini 进行逻辑判断，并通过 OLED 显示屏和 LED 指示灯反馈检测结果。</p>
+      <p>项目综合运用三维建模、3D 打印、传感器应用、电路连接、电子焊接、嵌入式编程及人工智能辅助设计等知识，培养团队成员解决实际工程问题的能力。</p>
 
       <h2>学习过程</h2>
-      <p class="slot">待填写：按时间顺序记录你怎么做的——用了什么工具、遇到什么问题、怎么解决。</p>
-      <p class="slot">待填写：如果有关键步骤或参数，可以继续在这里补充。</p>
+
+      <h3>① 了解半导体封装工艺及实际生产需求</h3>
+      <p>通过回顾本学期半导体封装工艺讲座和产线参观所学内容，我们了解到，芯片在完成封装后，还需要经历测试、分选、装盘及运输等环节。</p>
+      <p>在自动化生产过程中，芯片通常按照一定的方向和排列方式放置在专用料盘中。自动化设备需要根据预设的坐标和方向完成芯片的拾取及后续操作。如果料盘方向放反，可能导致芯片方向与设备预设方向不一致，进而造成测试异常、设备停机甚至器件损坏。</p>
+      <p>因此，我们决定从半导体生产中的防错需求出发，设计一台能够自动判断芯片料盘方向及到位状态的检测设备。</p>
+
+      <h3>② 确定项目选题及技术方案</h3>
+      <p>考虑到团队成员均为大一新生，专业知识和实际工程经验有限，同时项目制作时间只有两天，我们对多个项目方案进行了讨论和可行性分析。</p>
+      <p>在选题过程中，我们综合考虑了以下因素：</p>
+      <ul>
+        <li>与半导体封装工艺的相关程度。</li>
+        <li>项目的创新性及实际应用价值。</li>
+        <li>现有物料是否能够满足制作需求。</li>
+        <li>3D 打印及机械结构的制作难度。</li>
+        <li>程序编写和硬件调试的复杂程度。</li>
+        <li>团队在规定时间内完成项目的可能性。</li>
+      </ul>
+      <p>最终，我们确定制作"芯片料盘方向智能防错检测台"，采用人工插入料盘、传感器自动检测、微控制器判断、显示屏实时反馈的技术方案。</p>
+
+      <h3>③ 学习传感器原理及完成硬件选型</h3>
+      <p>在项目初期，我们曾考虑使用槽型光电开关进行方向检测。但在领取实际元件后，通过观察传感器外形、型号及铭牌参数，发现实际领取的是电感式接近开关。经过进一步学习，我们了解到不同传感器的工作原理和适用场景存在明显差异，因此对原有设计进行了调整。</p>
+      <p>最终确定的主要硬件如下：</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>硬件名称</th><th>型号或规格</th><th>主要作用</th></tr></thead>
+      <tbody>
+      <tr><td>微控制器</td><td>LOLIN S2 Mini</td><td>数据采集及逻辑判断</td></tr>
+      <tr><td>电感式接近开关</td><td>LJ8A3-2-Z/BX-5V</td><td>检测料盘方向</td></tr>
+      <tr><td>机械微动开关</td><td>三脚金属拨杆式</td><td>检测料盘是否到位</td></tr>
+      <tr><td>继电器模块</td><td>HW-803，5V</td><td>传递传感器开关信号</td></tr>
+      <tr><td>OLED 显示屏</td><td>0.96 英寸，128×64</td><td>显示检测结果</td></tr>
+      <tr><td>板载 LED</td><td>GPIO15</td><td>提供状态提示</td></tr>
+      <tr><td>M4 钢制螺丝</td><td>8mm 或 10mm</td><td>作为方向识别金属标记</td></tr>
+      <tr><td>PLA 打印材料</td><td>1.75mm</td><td>制作机械结构件</td></tr>
+      <tr><td>杜邦线及导线</td><td>若干</td><td>完成电路连接</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>通过这一过程，我们认识到实际工程设计需要根据现场领取的元件及时调整方案，不能仅依赖物料表中的名称。</p>
+
+      <h3>④ 学习电感式接近开关的工作原理</h3>
+      <p>电感式接近开关利用电磁感应原理实现对金属物体的非接触式检测。</p>
+      <p>传感器内部振荡电路会在检测端附近产生交变磁场。当金属物体靠近检测端时，金属内部会产生涡流，改变振荡电路的工作状态。传感器内部电路检测到这种变化后，便会输出相应的开关信号。</p>
+      <p>由于我们使用的 PLA 打印材料无法直接作为有效的金属检测目标，因此我们在模拟芯片料盘的特定位置安装一颗钢制螺丝，作为方向识别标记。</p>
+      <p>当料盘方向正确时，金属标记位于电感式接近开关的检测范围内；当料盘旋转 180° 后，金属标记移动到另一侧，电感式接近开关无法检测到该标记。通过这种方式，我们实现了料盘方向识别的设计。</p>
+
+      <h3>⑤ 设计机械结构及完成三维建模</h3>
+      <p>根据传感器的实际尺寸、安装方式及检测需求，我们利用人工智能辅助工具进行三维建模，并结合实际工程要求不断修改模型。</p>
+      <p>在设计过程中，我们使用直尺测量微动开关的长度、宽度及高度，同时考虑电感式接近开关的螺纹直径、检测距离及固定方式。</p>
+      <p>为了降低装配难度，我们采用一体式底座设计，将料盘导向结构、电感式接近开关支架和机械微动开关支座集成在同一个底座上。</p>
+      <p>主要结构参数如下：</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>结构件</th><th>设计参数</th></tr></thead>
+      <tbody>
+      <tr><td>一体式检测台底座</td><td>124 × 78 × 73.2 mm</td></tr>
+      <tr><td>模拟芯片料盘</td><td>90 × 60 × 4.8 mm</td></tr>
+      <tr><td>料盘基板厚度</td><td>2.4 mm</td></tr>
+      <tr><td>模拟芯片数量</td><td>6 个</td></tr>
+      <tr><td>模拟芯片尺寸</td><td>14 × 14 × 2.4 mm</td></tr>
+      <tr><td>料盘导向槽宽度</td><td>3.2 mm</td></tr>
+      <tr><td>电感开关安装槽宽度</td><td>9 mm</td></tr>
+      <tr><td>微动开关安装槽宽度</td><td>8 mm</td></tr>
+      <tr><td>调节垫片厚度</td><td>0.4、0.6、0.8、1.2、2.0 mm</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>料盘采用六芯片矩阵排列，并设计了方向切角、模拟芯片一号引脚标记及金属检测目标安装孔，使模型能够体现半导体封装料盘的部分结构特征。</p>
+
+      <h3>⑥ 学习 3D 打印参数及机械公差设计</h3>
+      <p>本项目使用拓竹 A1 mini 3D 打印机及 PLA 耗材进行结构件制作。</p>
+      <p>在设计过程中，我们发现打印机喷嘴直径、打印精度和机械装配间隙之间存在密切关系。由于打印机采用 0.4mm 喷嘴，我们进一步学习了喷嘴直径、打印线宽、层高、尺寸误差及装配公差等概念。</p>
+      <p>我们了解到，喷嘴直径并不直接等于打印机的定位精度，但实际打印尺寸仍会受到材料收缩、挤出量及首层状态等因素影响。</p>
+      <p>为减少重复打印造成的时间浪费，我们采用了一体式结构和可调节垫片设计，并将全部九个打印实体排列在同一个打印平台内。</p>
+      <p>主要打印参数如下：</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>参数</th><th>设置</th></tr></thead>
+      <tbody>
+      <tr><td>打印机</td><td>Bambu Lab A1 mini</td></tr>
+      <tr><td>喷嘴直径</td><td>0.4 mm</td></tr>
+      <tr><td>打印材料</td><td>PLA</td></tr>
+      <tr><td>层高</td><td>0.2 mm</td></tr>
+      <tr><td>墙层数</td><td>3 层</td></tr>
+      <tr><td>顶层及底层</td><td>各 4 层</td></tr>
+      <tr><td>填充率</td><td>15%</td></tr>
+      <tr><td>填充方式</td><td>Gyroid</td></tr>
+      <tr><td>支撑</td><td>关闭</td></tr>
+      <tr><td>缩放比例</td><td>100%</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>通过这一过程，我们学习了如何将数字模型转化为具备实际装配功能的机械结构。</p>
+
+      <h3>⑦ 学习 ESP32 开发板及嵌入式编程</h3>
+      <p>本项目使用 LOLIN S2 Mini 作为主控制器，其核心芯片为 ESP32-S2。我们通过 Arduino IDE 进行程序编写，学习了开发板配置、GPIO 引脚设置、数字信号读取、条件判断、串口通信、I²C 通信及程序烧录等知识。</p>
+      <p>主要引脚分配如下：</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>ESP32 引脚</th><th>连接元件</th><th>功能</th></tr></thead>
+      <tbody>
+      <tr><td>GPIO5</td><td>微动开关 NO</td><td>检测料盘是否到位</td></tr>
+      <tr><td>GPIO7</td><td>继电器 NO</td><td>读取金属检测信号</td></tr>
+      <tr><td>GPIO33</td><td>OLED SDA</td><td>I²C 数据传输</td></tr>
+      <tr><td>GPIO35</td><td>OLED SCL</td><td>I²C 时钟信号</td></tr>
+      <tr><td>GPIO15</td><td>板载 LED</td><td>状态指示</td></tr>
+      <tr><td>VBUS</td><td>传感器及继电器</td><td>提供 5V 电源</td></tr>
+      <tr><td>3V3</td><td>OLED 显示屏</td><td>提供 3.3V 电源</td></tr>
+      <tr><td>GND</td><td>各模块公共地</td><td>建立电路参考电位</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>在程序设计中，我们采用内部上拉输入模式，并加入软件消抖、状态稳定判断和开机清空检测功能，以减少机械触点抖动及料盘插入过程中产生的误判。</p>
+
+      <h3>⑧ 学习继电器工作原理及电压匹配</h3>
+      <p>在电路设计过程中，我们发现电感式接近开关采用 5V 供电，而 ESP32-S2 采用 3.3V 工作电压，直接连接未经确认的传感器输出存在损坏开发板的风险。</p>
+      <p>因此，我们选择使用 HW-803 继电器模块作为信号转换接口，通过继电器的独立机械触点向 ESP32 传递开关状态。</p>
+      <p>在实际操作中，我们进一步学习了继电器各个端子的含义。</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>继电器端子</th><th>功能</th></tr></thead>
+      <tbody>
+      <tr><td>DC+</td><td>电源正极</td></tr>
+      <tr><td>DC-</td><td>电源负极</td></tr>
+      <tr><td>IN</td><td>控制信号输入端</td></tr>
+      <tr><td>COM</td><td>公共触点</td></tr>
+      <tr><td>NO</td><td>常开触点</td></tr>
+      <tr><td>NC</td><td>常闭触点</td></tr>
+      <tr><td>H</td><td>高电平触发</td></tr>
+      <tr><td>L</td><td>低电平触发</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>结合电感式接近开关的 NPN 常开输出特点，我们采用低电平触发模式，并通过继电器常开触点向 ESP32 输入信号。</p>
+      <p>通过这一过程，我们认识到硬件连接需要同时考虑供电电压、信号电平、输出类型及接口兼容性。</p>
+
+      <h3>⑨ 学习万用表使用及电子焊接技术</h3>
+      <p>由于领取的机械微动开关具有三个金属引脚，且引脚标识难以直接辨认，我们学习了使用万用表蜂鸣通断档确定引脚功能的方法。</p>
+      <p>具体操作如下：</p>
+      <ol>
+        <li>将微动开关与电路断开。</li>
+        <li>使用万用表分别测量三个引脚之间的通断情况。</li>
+        <li>记录未按压拨杆时导通的两个引脚。</li>
+        <li>按下拨杆，再次记录导通的两个引脚。</li>
+        <li>两次测量中共同出现的引脚为 COM。</li>
+        <li>只有按下时才与 COM 导通的引脚为 NO。</li>
+        <li>剩余引脚为 NC。</li>
+      </ol>
+      <p>同时，由于微动开关的焊接引脚尺寸较小，无法直接稳定连接杜邦线母头，OLED 显示屏也需要自行焊接排针，因此我们进一步学习了剥线、预上锡、排针焊接、导线焊接及绝缘保护等操作。</p>
+      <p>在电源分配方面，我们还研究了如何利用面包板的公共电源轨实现多路供电，解决开发板电源引脚数量不足的问题。</p>
+
+      <h3>⑩ 设计双传感器联动控制逻辑</h3>
+      <p>为了提高检测的可靠性，我们设计了双传感器联合判断机制。机械微动开关负责判断料盘是否到位，电感式接近开关负责判断料盘方向是否正确。ESP32 根据两个传感器的输入状态进行综合判断。</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>微动开关</th><th>电感开关</th><th>OLED 显示</th><th>含义</th></tr></thead>
+      <tbody>
+      <tr><td>未触发</td><td>未触发</td><td>WAIT</td><td>等待料盘放入</td></tr>
+      <tr><td>未触发</td><td>已触发</td><td>METAL</td><td>检测到金属，料盘未到位</td></tr>
+      <tr><td>已触发</td><td>未触发</td><td>STOP</td><td>料盘方向错误或缺少标记</td></tr>
+      <tr><td>已触发</td><td>已触发</td><td>PASS</td><td>料盘到位且方向正确</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>程序中还设计了以下辅助功能：</p>
+      <ul>
+        <li>40ms 软件消抖。</li>
+        <li>350ms 稳定状态确认。</li>
+        <li>300ms 开机清空检测。</li>
+        <li>正确状态 LED 常亮。</li>
+        <li>错误状态 LED 闪烁。</li>
+        <li>OLED 实时显示传感器状态。</li>
+        <li>串口监视器输出调试信息。</li>
+      </ul>
+      <p>通过这一设计，我们学习了如何将多个传感器的独立输入转化为具有实际工程意义的联动控制系统。</p>
+
+      <h3>⑪ 硬件装配与系统调试</h3>
+      <p>硬件装配阶段主要围绕机械结构、电路连接及程序运行三个方面展开。</p>
+      <p>首先，将电感式接近开关安装在底座左侧支架上，利用自带螺母调节检测距离。随后，将机械微动开关安装在右侧支座中，通过不同厚度的垫片调节触发高度。</p>
+      <p>在系统调试阶段，我们计划采用由局部到整体的测试方法。</p>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>测试项目</th><th>测试方法</th><th>预期结果</th></tr></thead>
+      <tbody>
+      <tr><td>开发板测试</td><td>连接 USB 并上传程序</td><td>程序正常运行</td></tr>
+      <tr><td>OLED 测试</td><td>检查 I²C 通信</td><td>正常显示文字</td></tr>
+      <tr><td>微动开关测试</td><td>手动按压金属拨杆</td><td>SEAT 状态发生变化</td></tr>
+      <tr><td>电感开关测试</td><td>使用钢制螺丝靠近探头</td><td>METAL 状态发生变化</td></tr>
+      <tr><td>继电器测试</td><td>改变金属目标位置</td><td>继电器吸合及释放</td></tr>
+      <tr><td>正向料盘测试</td><td>正确插入料盘</td><td>显示 PASS</td></tr>
+      <tr><td>反向料盘测试</td><td>将料盘旋转 180° 插入</td><td>显示 STOP</td></tr>
+      <tr><td>复位测试</td><td>取出料盘</td><td>恢复 WAIT</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>在完成各模块独立测试后，再进行整机联调，并通过多次重复插拔验证设备的稳定性。</p>
+
+      <h3>⑫ 项目制作过程中遇到的问题及解决方案</h3>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>遇到的问题</th><th>解决方案</th></tr></thead>
+      <tbody>
+      <tr><td>原计划的槽型光电开关与实际领取元件不一致</td><td>改用电感式接近开关，增加钢制方向标记</td></tr>
+      <tr><td>只有 LOLIN S2 Mini 开发板</td><td>重新规划 GPIO 引脚及程序配置</td></tr>
+      <tr><td>制作时间有限，无法反复打印</td><td>采用一体式底座及多规格调节垫片</td></tr>
+      <tr><td>3D 打印尺寸存在误差</td><td>预留合理间隙并采用可调节安装结构</td></tr>
+      <tr><td>微动开关实际尺寸不明确</td><td>使用直尺测量并根据实物调整模型</td></tr>
+      <tr><td>微动开关引脚功能不明确</td><td>使用万用表通断档进行判断</td></tr>
+      <tr><td>微动开关无法直接插入杜邦线母头</td><td>采用导线焊接方式</td></tr>
+      <tr><td>OLED 显示屏未安装排针</td><td>自行焊接四针排针</td></tr>
+      <tr><td>电感开关与 ESP32 电压存在差异</td><td>使用继电器独立触点传递检测信号</td></tr>
+      <tr><td>开发板电源引脚数量不足</td><td>采用分支导线或面包板公共电源轨</td></tr>
+      <tr><td>底座没有预留面包板安装空间</td><td>采用外置电路布局，可增加亚克力总底板</td></tr>
+      <tr><td>缺少专业知识及工程经验</td><td>通过查阅资料、AI 辅助设计及团队协作解决</td></tr>
+      </tbody>
+      </table>
+      </div>
+
+      <h2>项目创新点</h2>
+      <ol>
+        <li><strong>双传感器协同检测：</strong>结合接触式机械检测与非接触式电感检测，同时判断料盘的到位状态和方向状态，降低单一传感器造成误判的可能性。</li>
+        <li><strong>非对称金属方向编码：</strong>通过在 3D 打印料盘的特定位置安装钢制螺丝，将料盘方向转换为电感式接近开关能够识别的物理特征，以较低成本实现方向识别。</li>
+        <li><strong>可调节式机械结构：</strong>利用电感开关自带螺纹结构及多规格微动开关垫片，实现检测距离和触发高度的调整，提高设备对打印误差及元件尺寸差异的适应能力。</li>
+        <li><strong>低成本半导体产线工艺模拟：</strong>使用课程提供的常见电子元件及 PLA 打印材料，将半导体封装生产线中的上料方向防错需求转化为能够直观展示的桌面级设备原型。</li>
+        <li><strong>人工智能辅助工程设计：</strong>利用人工智能工具辅助完成项目选题、技术方案分析、机械结构设计、三维模型生成、程序编写、电路设计及故障分析，并结合实际元件进行多次方案修正。</li>
+      </ol>
+
+      <h2>项目成果</h2>
+      <p>本项目围绕半导体封装生产中的料盘方向防错需求，形成了一套集机械结构、传感器检测、嵌入式控制及人机交互于一体的智能检测台设计。</p>
+      <p>目前已形成的成果包括：</p>
+      <ul>
+        <li>芯片料盘方向智能防错检测台整体设计方案。</li>
+        <li>一体式检测台底座及模拟芯片料盘三维模型。</li>
+        <li>STL 及 3MF 格式的 3D 打印工程文件。</li>
+        <li>微动开关高度调节结构。</li>
+        <li>双传感器联动控制程序。</li>
+        <li>OLED 显示及 LED 状态反馈程序。</li>
+        <li>完整电路接线方案。</li>
+        <li>硬件装配、系统调试及验收方案。</li>
+      </ul>
+      <p>最终实物的检测效果及准确率以实际装配和测试结果为准。</p>
 
       <div class="note">
         <p><strong>提示：</strong>下面的图片位里写着期望的文件名。把照片按这个名字放进 <code>assets/images/</code>，虚线占位框会自动被照片盖住，不用改代码。</p>
@@ -60,45 +301,67 @@
   <div class="media media--4x3">
     <div class="ph">
       <span class="ph__icon">📷</span>
-      <span class="ph__title">成果照片 1</span>
+      <span class="ph__title">团队合影</span>
       <span class="ph__hint">assets/images/13-01.jpg</span>
     </div>
-    <img src="assets/images/13-01.jpg" alt="成果照片 1" onerror="this.remove()">
+    <img src="assets/images/13-01.jpg" alt="团队合影" onerror="this.remove()">
   </div>
-  <figcaption>待填写：图 1 拍的是什么</figcaption>
+  <figcaption>期末项目团队合影（2026.12.19，西南交通大学犀浦校区）</figcaption>
 </figure>
 <figure>
   <div class="media media--4x3">
     <div class="ph">
       <span class="ph__icon">📷</span>
-      <span class="ph__title">成果照片 2</span>
+      <span class="ph__title">团队讨论与制作</span>
       <span class="ph__hint">assets/images/13-02.jpg</span>
     </div>
-    <img src="assets/images/13-02.jpg" alt="成果照片 2" onerror="this.remove()">
+    <img src="assets/images/13-02.jpg" alt="团队讨论与制作" onerror="this.remove()">
   </div>
-  <figcaption>待填写：图 2 拍的是什么</figcaption>
+  <figcaption>团队围坐讨论方案与接线（2026.12.19）</figcaption>
 </figure>
 <figure>
   <div class="media media--4x3">
     <div class="ph">
       <span class="ph__icon">📷</span>
-      <span class="ph__title">成果照片 3</span>
+      <span class="ph__title">3D 打印结构件</span>
       <span class="ph__hint">assets/images/13-03.jpg</span>
     </div>
-    <img src="assets/images/13-03.jpg" alt="成果照片 3" onerror="this.remove()">
+    <img src="assets/images/13-03.jpg" alt="3D 打印结构件" onerror="this.remove()">
   </div>
-  <figcaption>待填写：图 3 拍的是什么</figcaption>
+  <figcaption>蓝色 PLA 打印件：一体式底座、模拟料盘、U 形调节垫片与压块</figcaption>
 </figure>
 <figure>
   <div class="media media--4x3">
     <div class="ph">
       <span class="ph__icon">📷</span>
-      <span class="ph__title">成果照片 4</span>
+      <span class="ph__title">桌面接线全貌</span>
       <span class="ph__hint">assets/images/13-04.jpg</span>
     </div>
-    <img src="assets/images/13-04.jpg" alt="成果照片 4" onerror="this.remove()">
+    <img src="assets/images/13-04.jpg" alt="桌面接线全貌" onerror="this.remove()">
   </div>
-  <figcaption>待填写：图 4 拍的是什么</figcaption>
+  <figcaption>桌面联调接线：HW-803 继电器、面包板分线与各传感器线束</figcaption>
+</figure>
+<figure>
+  <div class="media media--4x3">
+    <div class="ph">
+      <span class="ph__icon">📷</span>
+      <span class="ph__title">整机联调 PASS</span>
+      <span class="ph__hint">assets/images/13-05.jpg</span>
+    </div>
+    <img src="assets/images/13-05.jpg" alt="整机联调 PASS" onerror="this.remove()">
+  </div>
+  <figcaption>整机联调：料盘到位且方向正确时，OLED 显示 PASS（SEAT 1 / METAL 1）</figcaption>
+</figure>
+<figure>
+  <div class="media media--4x3">
+    <div class="ph">
+      <span class="ph__icon">📷</span>
+      <span class="ph__title">团队合影</span>
+      <span class="ph__hint">assets/images/13-06.jpg</span>
+    </div>
+    <img src="assets/images/13-06.jpg" alt="团队合影" onerror="this.remove()">
+  </div>
+  <figcaption>团队合影（2026.12.20，西南交通大学犀浦校区 9 号教学楼）</figcaption>
 </figure>
       </div>
 
@@ -121,33 +384,158 @@
 
       <h2>团队介绍</h2>
       <div class="grid grid--3">
-        <div class="card"><h3 class="todo">待填写：成员姓名</h3><p class="todo">待填写：职务与分工</p></div>
-        <div class="card"><h3 class="todo">待填写：成员姓名</h3><p class="todo">待填写：职务与分工</p></div>
-        <div class="card"><h3 class="todo">待填写：成员姓名</h3><p class="todo">待填写：职务与分工</p></div>
+        <div class="card"><h3>范宇和</h3><p>制定项目方向和流程企划。</p></div>
+        <div class="card"><h3>陈治宇</h3><p>负责接线、拼装。</p></div>
+        <div class="card"><h3>张鸿宇</h3><p>负责 3D 打印。</p></div>
+        <div class="card"><h3>胡善柯</h3><p>负责接线、拼装。</p></div>
+        <div class="card"><h3>王悦牟</h3><p>负责设计报告、实验过程及数据的记录。</p></div>
+        <div class="card"><h3>王袁杏</h3><p>负责焊接。</p></div>
       </div>
-      <h3>分工与贡献</h3>
+      <h3>团队分工</h3>
       <div class="table-wrap">
       <table>
-      <thead><tr><th>成员</th><th>负责内容</th><th>贡献比例</th></tr></thead>
+      <thead><tr><th>成员</th><th>负责内容</th></tr></thead>
       <tbody>
-      <tr><td class="todo">待填写</td><td class="todo">待填写</td><td class="todo">待填写</td></tr>
-      <tr><td class="todo">待填写</td><td class="todo">待填写</td><td class="todo">待填写</td></tr>
-      <tr><td class="todo">待填写</td><td class="todo">待填写</td><td class="todo">待填写</td></tr>
+      <tr><td>范宇和</td><td>制定项目方向和流程企划</td></tr>
+      <tr><td>陈治宇</td><td>接线、拼装</td></tr>
+      <tr><td>张鸿宇</td><td>3D 打印</td></tr>
+      <tr><td>胡善柯</td><td>接线、拼装</td></tr>
+      <tr><td>王悦牟</td><td>设计报告、实验过程及数据的记录</td></tr>
+      <tr><td>王袁杏</td><td>焊接</td></tr>
       </tbody>
       </table>
       </div>
 
       <h2>文件与源码</h2>
-      <p class="todo">待填写：源码仓库链接、设计文件、BOM 表等。</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>文件</th><th>说明</th><th>下载 / 链接</th></tr></thead>
-<tbody>
-<tr><td class="todo">待填写：文件名</td><td class="todo">待填写：这是什么</td><td class="todo">待填写：链接</td></tr>
-<tr><td class="todo">待填写：文件名</td><td class="todo">待填写：这是什么</td><td class="todo">待填写：链接</td></tr>
-</tbody>
-</table>
-</div>
+      <p>小组最终工程包为 <code>IC-Tray-V4-Final.zip</code>，含企划、PDF、接线图、Arduino 原始程序、判定测试脚本与打印包。下面是可直接查看的完整控制程序原件（V4.1），以及工程包内的资料索引。</p>
+
+      <h3>完整控制程序 TrayV4.ino（V4.1）</h3>
+      <p>该程序只用 <code>Arduino</code> 与 <code>Wire</code> 两个库，不依赖第三方 OLED 库，直接驱动 SSD1306。源码来自项目报告附录 A1 + A2，两段相接后为完整文件。可点下方链接下载原始 <code>.ino</code>。</p>
+      <p><a class="btn btn--ghost" href="assets/files/TrayV4.ino" download>⬇ 下载 TrayV4.ino</a></p>
+<pre class="code-block"><code>// V4.1 | LOLIN S2 Mini. DRY CONTACTS ONLY. No 5V signal on a GPIO.
+// GPIO5 -&gt; right switch NO. GPIO7 -&gt; relay NO. Both COM -&gt; GND.
+// Optional SSD1306 I2C (128 x 64) SDA 33, SCL 35. No external library.
+// 来源：小组期末项目报告 TrayReport.docx 附录 A1 + A2（V4.1 原件）
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#define OLED_ON 1
+constexpr int SEAT=5, METAL=7, LEDPIN=15;
+uint8_t addr=0;
+int sample=-1, lastShown=-1, drawn=-1;
+uint32_t changed=0,lastLog=0,lastDraw=0;
+bool ready=false;
+const char* label[]={"RESET","WAIT","METAL ONLY","CHECK","STOP","PASS"};
+
+// A-Z then 0 and 1, column data.
+const uint8_t glyph[][5]={
+{126,9,9,9,126},{127,73,73,73,54},{62,65,65,65,34},{127,65,65,34,28},
+{127,73,73,73,65},{127,9,9,9,1},{62,65,73,73,122},{127,8,8,8,127},
+{0,65,127,65,0},{32,64,65,63,1},{127,8,20,34,65},{127,64,64,64,64},
+{127,2,4,2,127},{127,4,8,16,127},{62,65,65,65,62},{127,9,9,9,6},
+{62,65,81,33,94},{127,9,25,41,70},{38,73,73,73,50},{1,1,127,1,1},
+{63,64,64,64,63},{31,32,64,32,31},{63,64,56,64,63},{99,20,8,20,99},
+{7,8,112,8,7},{97,81,73,69,67},{62,81,73,69,62},{0,66,127,64,0}};
+
+bool cmd(const uint8_t *d,size_t n){
+ Wire.beginTransmission(addr); Wire.write((uint8_t)0);Wire.write(d,n);
+ return Wire.endTransmission()==0;
+}
+
+void initScreen(){
+#if OLED_ON
+ Wire.begin(33,35,100000);Wire.setTimeOut(30);
+ for(int a=60;a&lt;=61;++a){Wire.beginTransmission(a);if(Wire.endTransmission()==0){addr=a;break;}}
+ if(!addr)return;
+ const uint8_t init[]={0xae,0xd5,0x80,0xa8,63,0xd3,0,0x40,0x8d,0x14,0x20,0,0xa1,0xc8,0xda,0x12,0x81,0x7f,0xd9,0xf1,0xdb,0x40,0xa4,0xa6,0xaf};
+ if(!cmd(init,sizeof(init)))addr=0;
+#endif
+}
+
+uint8_t frame[1024];
+
+void words(int x,int y,const char* p,int scale){
+ while(*p){
+ char ch=*p++;int k=ch&gt;='A'&amp;&amp;ch&lt;='Z'?ch-'A':(ch=='0'||ch=='1'?26+ch-'0':-1);
+ if(k&gt;=0)for(int i=0;i&lt;5*scale;i++)for(int j=0;j&lt;7*scale;j++)
+ if(x+i&lt;128&amp;&amp;y+j&lt;64&amp;&amp;(glyph[k][i/scale]&amp;(1&lt;&lt;(j/scale))))
+   frame[(y+j)/8*128+x+i]|=1&lt;&lt;((y+j)%8);
+ x+=6*scale;
+ }
+}
+
+void showScreen(int s,int bits){
+ if(!addr)return;
+ memset(frame,0,sizeof(frame));
+ words(1,1,"TRAY GUARD",1);words(1,17,label[s],2);
+ words(1,43,bits&amp;1?"SEAT  1":"SEAT  0",1);
+ words(1,55,bits&amp;2?"METAL 1":"METAL 0",1);
+ const uint8_t window[]={0x21,0,127,0x22,0,7};
+ if(!cmd(window,6)){addr=0;return;}
+ for(int i=0;i&lt;1024;i+=16){Wire.beginTransmission(addr);Wire.write((uint8_t)0x40);
+ Wire.write(frame+i,16);if(Wire.endTransmission()!=0){addr=0;return;}}
+}
+
+int decide(int b,uint32_t age){
+ if(b==0&amp;&amp;age&gt;=300)ready=true;
+ if(!ready)return 0;
+ if(age&lt;40)return 3;
+ if(!(b&amp;1))return b==0?1:2;
+ if(age&lt;350)return 3;
+ return b==3?5:4;
+}
+
+void setup(){
+ pinMode(SEAT,INPUT_PULLUP);pinMode(METAL,INPUT_PULLUP);
+ pinMode(LEDPIN,OUTPUT); digitalWrite(LEDPIN,LOW);
+ Serial.begin(115200);delay(150);initScreen();
+}
+
+void loop(){
+ uint32_t now=millis();
+ int b=(digitalRead(SEAT)==LOW?1:0)|(digitalRead(METAL)==LOW?2:0);
+ if(b!=sample){sample=b;changed=now;}
+ int s=decide(b,now-changed);
+ digitalWrite(LEDPIN,(s==5 || (s==4 &amp;&amp; ((now/250)%2)==1)) ? HIGH : LOW);
+ if(s!=lastShown||now-lastLog&gt;=600){
+ Serial.printf("SEAT=%d METAL=%d %s OLED=0x%02X\n",b&amp;1,(b&gt;&gt;1)&amp;1,label[s],addr);lastLog=now;
+ }
+ if(addr&amp;&amp;((s*4+b!=drawn&amp;&amp;now-changed&gt;=40)||now-lastDraw&gt;=800)){
+ showScreen(s,b);drawn=s*4+b;lastDraw=now;
+ }
+ lastShown=s;delay(5);
+}
+</code></pre>
+
+      <h3>工程包资料索引</h3>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>文件 / 文件夹</th><th>内容</th></tr></thead>
+      <tbody>
+      <tr><td>01_Final / IC-Tray-V4-Final.zip</td><td>V4 企划、PDF、接线图、原始 Arduino 程序、判定测试脚本和打印包</td></tr>
+      <tr><td>01_Final / V4-Print.zip</td><td>整盘 STL、3MF、九件独立 STL、排版图、装配图、网格报告、工单及 Source/v4.cjs</td></tr>
+      <tr><td>01_Final / TrayV4</td><td>原始 .ino 工程，可直接用 Arduino IDE 打开</td></tr>
+      <tr><td>02_Guides / IC-Tray-V4.docx</td><td>原版全流程企划、材料、开工安排与调试方法</td></tr>
+      <tr><td>IC-Tray-Wiring-V4.docx</td><td>逐线接线表、供电分支和联动测试</td></tr>
+      <tr><td>Relay-Microswitch-V4.docx</td><td>继电器端子、跳帽及微动开关的通断判别</td></tr>
+      <tr><td>IC-Tray-V4-Assembly.docx</td><td>现场照片、九件清点、方向、标记安装与标定</td></tr>
+      <tr><td>03_History</td><td>选题对比、领料清单、初版手册、Kit、Start 和 V3 打印包（仅用于追溯方案）</td></tr>
+      <tr><td>04_Images</td><td>实拍底座、料盘、垫片、联调线束及工程示意图</td></tr>
+      </tbody>
+      </table>
+      </div>
+      <p>复现时只选一个版本：优先用 <code>01_Final</code> 中的 <code>V4-Print.zip</code>。早期遮光片、双微动、DIR ERROR 等内容只代表当时的方案。</p>
+
+      <h3>程序复核</h3>
+      <p>工程自带的 <code>check.cjs</code> 复核脚本已重新运行：16 次状态转换、4000 组输入与时间组合均通过。脚本只验证判定逻辑，不涵盖整机编译、屏幕通信或机械动作。</p>
+
+      <h2>学习收获与心得体会</h2>
+      <p>通过本次期末创新项目，我们对半导体封装工艺及自动化生产设备有了更加深入的认识，也体会到了从理论知识到实物制作过程中存在的各种工程问题。</p>
+      <p>作为刚刚进入大学的半导体专业学生，我们在项目开始时，对传感器原理、微控制器编程、机械结构设计和电子焊接都缺乏系统的认识。面对实际元件与原设计不一致、开发板引脚数量不足、元件连接困难以及 3D 打印误差等问题，我们需要在实践中不断学习新的知识，并根据实际情况调整设计方案。</p>
+      <p>在这一过程中，我们逐渐掌握了 ESP32 开发板的基本使用方法、数字信号采集、I²C 通信、传感器选型、万用表测量、电子元件焊接及 3D 打印结构设计等技能。</p>
+      <p>同时，我们也认识到人工智能能够提高工程设计和资料整理的效率，但 AI 生成的方案仍然需要通过实物测量、电路检查及实际测试进行验证。工程设计中，一个很小的尺寸误差、引脚连接错误或电压不匹配，都可能影响整个系统的正常运行。</p>
+      <p>本次项目使我们进一步理解了半导体生产过程中设备可靠性、工艺一致性及防错设计的重要性，同时锻炼了团队协作能力、自主学习能力和解决实际问题的能力，为今后学习半导体制造、封装测试及智能装备相关专业课程奠定了实践基础。</p>
+      <p class="todo">说明：以上内容根据我们从项目选题、物料确认、三维建模、程序设计到实际接线过程中所有的交流整理而成，采用适合大一学生课程学习记录的第一人称团队视角。尚未获得实际测试结果的部分保留为预期效果，避免虚构实验数据。</p>
+
     </div>
   </article>
 </main>

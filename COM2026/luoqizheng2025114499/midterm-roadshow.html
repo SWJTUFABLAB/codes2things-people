@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="2026 年 12 月 19 日，骆骑铮在 9350 教室 T-15 展位展示中期项目 ESP-32 WiFi Screen 的路演照片。">
+    <title>中期路演展示 · ESP-32 WiFi Screen</title>
+    <style>
+        :root {
+            --ink: #07111f;
+            --paper: #f2f4ef;
+            --cyan: #70e8ff;
+            --muted: #65727f;
+            --line: rgba(7, 17, 31, .13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 92% 5%, rgba(49, 204, 233, .12), transparent 25%),
+                var(--paper);
+            font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 66px;
+            padding: 0 max(22px, calc((100vw - 1040px) / 2));
+            color: #eaf6fc;
+            background: rgba(7, 17, 31, .92);
+            border-bottom: 1px solid rgba(255, 255, 255, .09);
+            backdrop-filter: blur(16px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 24px;
+            height: 24px;
+            background:
+                linear-gradient(90deg, transparent 45%, var(--cyan) 45% 55%, transparent 55%),
+                linear-gradient(transparent 45%, var(--cyan) 45% 55%, transparent 55%),
+                rgba(112, 232, 255, .16);
+            border: 1px solid rgba(112, 232, 255, .55);
+            border-radius: 5px;
+        }
+
+        .brand strong,
+        .brand small {
+            display: block;
+            line-height: 1.25;
+        }
+
+        .brand strong {
+            font: 700 12px/1.25 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .08em;
+        }
+
+        .brand small {
+            color: #8fa7b8;
+            font-size: 10px;
+        }
+
+        .back-link {
+            color: #b7ccd9;
+            font-size: 12px;
+        }
+
+        .back-link:hover,
+        .back-link:focus-visible {
+            color: #fff;
+        }
+
+        main {
+            width: min(1040px, calc(100% - 42px));
+            margin: 0 auto;
+            padding: 58px 0 70px;
+        }
+
+        .intro {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 28px;
+            align-items: end;
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #087f9b;
+            font: 700 11px/1.4 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .12em;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(38px, 6vw, 68px);
+            letter-spacing: -.055em;
+            line-height: 1.05;
+        }
+
+        .lead {
+            max-width: 680px;
+            margin: 15px 0 0;
+            color: #536570;
+            font-size: 14px;
+            line-height: 1.85;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(105px, 1fr));
+            gap: 11px 22px;
+            min-width: 250px;
+            margin: 0;
+            padding: 0 0 4px 22px;
+            border-left: 1px solid var(--line);
+        }
+
+        .meta dt {
+            color: #7c8993;
+            font: 700 8px/1.3 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .meta dd {
+            margin: 2px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .roadshow-panel {
+            position: relative;
+            padding: clamp(18px, 3.2vw, 32px);
+            color: #eef9ff;
+            background:
+                radial-gradient(circle at 94% 2%, rgba(112, 232, 255, .16), transparent 28%),
+                #07111f;
+            border-radius: 24px;
+            box-shadow: 0 28px 64px rgba(7, 17, 31, .18);
+        }
+
+        .featured {
+            position: relative;
+            margin: 0 0 13px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            background: #0c1a27;
+            border: 1px solid rgba(255, 255, 255, .11);
+            border-radius: 16px;
+            cursor: zoom-in;
+        }
+
+        .featured::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(to bottom, rgba(4, 11, 18, .28), transparent 34%);
+        }
+
+        .featured img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 44%;
+        }
+
+        .featured figcaption {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1;
+            padding: 9px 12px 10px;
+            background: rgba(4, 11, 18, .64);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+        }
+
+        .featured figcaption span,
+        .featured figcaption strong {
+            display: block;
+        }
+
+        .featured figcaption span {
+            color: var(--cyan);
+            font: 700 9px/1.3 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .08em;
+        }
+
+        .featured figcaption strong {
+            margin-top: 3px;
+            font-size: 13px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: 1.25fr .95fr .8fr;
+            gap: 13px;
+        }
+
+        .photo-card {
+            position: relative;
+            height: 360px;
+            margin: 0;
+            overflow: hidden;
+            background: #102131;
+            border: 1px solid rgba(255, 255, 255, .11);
+            border-radius: 15px;
+            cursor: zoom-in;
+        }
+
+        .photo-card::after {
+            content: "";
+            position: absolute;
+            inset: 42% 0 0;
+            pointer-events: none;
+            background: linear-gradient(to bottom, transparent, rgba(4, 11, 18, .9));
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 450ms ease;
+        }
+
+        .photo-card:hover img,
+        .featured:hover img {
+            transform: scale(1.035);
+        }
+
+        .photo-card figcaption {
+            position: absolute;
+            right: 16px;
+            bottom: 15px;
+            left: 16px;
+            z-index: 1;
+        }
+
+        .photo-card span,
+        .photo-card strong,
+        .photo-card small {
+            display: block;
+        }
+
+        .photo-card span {
+            margin-bottom: 4px;
+            color: var(--cyan);
+            font: 700 9px/1.3 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .08em;
+        }
+
+        .photo-card strong {
+            font-size: 14px;
+        }
+
+        .photo-card small {
+            margin-top: 3px;
+            color: #a8bbc7;
+            font-size: 10px;
+            line-height: 1.55;
+        }
+
+        .panel-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 14px 24px;
+            margin-top: 23px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+            color: #a9c0cf;
+            font-size: 11px;
+        }
+
+        .panel-footer a {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        dialog {
+            width: min(1050px, calc(100vw - 30px));
+            max-width: none;
+            max-height: calc(100svh - 30px);
+            padding: 13px;
+            color: #eef6fb;
+            background: rgba(5, 13, 22, .97);
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 16px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, .6);
+        }
+
+        dialog::backdrop {
+            background: rgba(2, 8, 14, .86);
+            backdrop-filter: blur(8px);
+        }
+
+        dialog img {
+            width: auto;
+            max-width: 100%;
+            max-height: calc(100svh - 128px);
+            margin: 0 auto;
+            border-radius: 9px;
+        }
+
+        dialog p {
+            margin: 10px 5px 0;
+            color: #9eb1bd;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .dialog-close {
+            position: absolute;
+            top: 7px;
+            right: 8px;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            color: #fff;
+            background: rgba(7, 17, 31, .84);
+            border: 1px solid rgba(255, 255, 255, .17);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 23px;
+        }
+
+        body.dialog-open {
+            overflow: hidden;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 760px) {
+            main {
+                width: min(100% - 28px, 1040px);
+                padding-top: 36px;
+            }
+
+            .intro {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .meta {
+                padding: 17px 0 0;
+                border-top: 1px solid var(--line);
+                border-left: 0;
+            }
+
+            .roadshow-panel {
+                padding: 14px;
+                border-radius: 18px;
+            }
+
+            .featured {
+                aspect-ratio: 16 / 9;
+            }
+
+            .featured figcaption {
+                top: 9px;
+                left: 9px;
+                padding: 7px 9px;
+            }
+
+            .featured figcaption strong {
+                font-size: 11px;
+            }
+
+            .photo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-card {
+                height: auto;
+                aspect-ratio: 4 / 3;
+            }
+
+            .photo-card:last-child {
+                aspect-ratio: 3 / 4;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <a class="brand" href="./index.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span><strong>2025114499</strong><small>骆骑铮 · HTMLLog</small></span>
+        </a>
+        <a class="back-link" href="./index.html">← 返回个人日志</a>
+    </header>
+
+    <main>
+        <div class="intro">
+            <div>
+                <p class="eyebrow">MIDTERM ROADSHOW · 2026.12.19</p>
+                <h1>中期路演展示</h1>
+                <p class="lead">
+                    2026 年 12 月 19 日，我在 9350 教室 T-15 展位展示中期项目
+                    “ESP-32 WiFi Screen”。项目由我一人独立完成。
+                </p>
+            </div>
+            <dl class="meta" aria-label="中期项目路演信息">
+                <div><dt>项目</dt><dd>ESP-32 WiFi Screen</dd></div>
+                <div><dt>团队</dt><dd>个人独立完成</dd></div>
+                <div><dt>日期</dt><dd>2026.12.19</dd></div>
+                <div><dt>地点</dt><dd>9350 · T-15 展位</dd></div>
+            </dl>
+        </div>
+
+        <section class="roadshow-panel" aria-label="中期路演照片">
+            <figure class="featured zoomable" tabindex="0" role="button" data-caption="2026.12.19 10:38 · 星期六 · 课堂路演现场">
+                <img src="./assets/roadshow/midterm-roadshow-classroom.jpg" alt="骆骑铮在2026年12月19日10:38的课堂路演现场，手持正在显示机器人表情的 ESP32 桌面副屏" width="1600" height="900">
+                <figcaption>
+                    <span>01 · 路演现场</span>
+                    <strong>课堂路演 · 2026.12.19 10:38 · 单人独立完成</strong>
+                </figcaption>
+            </figure>
+
+            <div class="photo-grid">
+                <figure class="photo-card zoomable" tabindex="0" role="button" data-caption="2026.12.19 10:39 · 9350 教室 T-15 展位 · 中期项目卡片与实物">
+                    <img src="./assets/roadshow/midterm-roadshow-card.jpg" alt="中期项目卡片、T-15 展位贴纸和正在显示像素时钟的 ESP32 桌面副屏" width="1600" height="1200">
+                    <figcaption>
+                        <span>02 · 展位记录</span>
+                        <strong>项目卡片与实物展示</strong>
+                        <small>2026.12.19 10:39 · 9350 教室 · T-15</small>
+                    </figcaption>
+                </figure>
+                <figure class="photo-card zoomable" tabindex="0" role="button" data-caption="中期项目路演个人合照 · 单人独立完成">
+                    <img src="./assets/roadshow/midterm-roadshow-portrait.jpg" alt="骆骑铮在中期项目路演现场举着自己制作的 ESP32 桌面副屏合照" width="1600" height="1200">
+                    <figcaption>
+                        <span>03 · 个人合照</span>
+                        <strong>独自完成一次完整制作</strong>
+                        <small>项目设计、制作、调试与现场展示均由我独立完成</small>
+                    </figcaption>
+                </figure>
+                <figure class="photo-card zoomable" tabindex="0" role="button" data-caption="设备待机界面：等待连接 WiFi 中">
+                    <img src="./assets/roadshow/midterm-roadshow-standby.jpg" alt="浅色 3D 打印外壳中的 ESP32 屏幕，显示等待连接 WiFi 中的待机画面" width="507" height="900">
+                    <figcaption>
+                        <span>04 · 设备状态</span>
+                        <strong>待机界面记录</strong>
+                        <small>屏幕显示“等待连接 WiFi 中”</small>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="panel-footer">
+                <span>单人独立完成 · 中期创客项目 · 共 4 张路演照片</span>
+                <a href="./midterm-project/index.html">查看中期项目完整记录 →</a>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="photo-dialog" aria-label="路演照片大图预览">
+        <button class="dialog-close" type="button" aria-label="关闭大图">×</button>
+        <img alt="">
+        <p></p>
+    </dialog>
+
+    <script>
+        (() => {
+            const dialog = document.querySelector("#photo-dialog");
+            const dialogImage = dialog.querySelector("img");
+            const dialogCaption = dialog.querySelector("p");
+            const closeButton = dialog.querySelector(".dialog-close");
+
+            document.querySelectorAll(".zoomable").forEach((figure) => {
+                const image = figure.querySelector("img");
+                const open = () => {
+                    dialogImage.src = image.currentSrc || image.src;
+                    dialogImage.alt = image.alt;
+                    dialogCaption.textContent = figure.dataset.caption || image.alt;
+                    document.body.classList.add("dialog-open");
+                    dialog.showModal();
+                };
+
+                figure.addEventListener("click", open);
+                figure.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        open();
+                    }
+                });
+            });
+
+            closeButton.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", (event) => {
+                if (event.target === dialog) dialog.close();
+            });
+            dialog.addEventListener("close", () => {
+                document.body.classList.remove("dialog-open");
+                dialogImage.removeAttribute("src");
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末创客项目 · OLED 天气时钟 · HTMLLog</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #ffffff; --text: #1f2329; --muted: #646a73;
+      --line: #e5e6eb; --accent: #2b6cb0; --accent-soft: #ebf3fb; --warn: #c05621;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 30px; margin-bottom: 20px; }
+    .card h1 { font-size: 24px; margin-bottom: 6px; color: var(--accent); }
+    .card .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .card h2 { font-size: 18px; margin: 22px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
+    .card h3 { font-size: 15px; margin: 16px 0 8px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+    .field .value { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; }
+    p.txt { margin-bottom: 12px; }
+    ul.pts { margin: 0 0 12px 20px; }
+    ul.pts li { margin-bottom: 6px; }
+    table.bom { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.bom th, table.bom td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; }
+    table.bom th { background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 12px 0 4px; }
+    .gallery figure { border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: #fbfbfc; }
+    .gallery img { width: 100%; display: block; border-radius: 8px; margin-bottom: 6px; }
+    .gallery figcaption { font-size: 13px; color: var(--muted); text-align: center; }
+    .single { margin: 12px 0; }
+    .single figure { border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: #fbfbfc; max-width: 520px; }
+    .single img { width: 100%; display: block; border-radius: 8px; }
+    .single figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; }
+    .note { background: #fff8ef; border-left: 4px solid var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+    .step { border-top: 1px dashed var(--line); padding-top: 16px; margin-top: 18px; }
+    .step:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 8px; font-size: 12px; padding: 1px 8px; margin-right: 8px; }
+    code { background: #f2f3f5; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>期末创客项目：OLED 天气时钟</h1>
+      <div class="sub">熊柯旭 / 学号 2026112713 / 大功率半导体1班</div>
+
+      <div class="field">
+        <label>项目日期</label>
+        <div class="value">20261219</div>
+      </div>
+
+      <h2>项目介绍</h2>
+      <p class="txt">本项目制作一台桌面 OLED 天气时钟：主控通过 WiFi 联网，经 NTP 同步网络时间，并调用心知天气 API 获取当地天气与温度信息，最终在 0.96 寸 OLED 屏上显示日期、星期、时间与天气信息。硬件上完成底板焊接、OLED 装配与整机组装，软件上完成联网对时、天气请求与屏幕显示逻辑。</p>
+
+      <h2>物料清单（BOM）</h2>
+      <table class="bom">
+        <thead>
+          <tr><th>序号</th><th>物料 / 器件</th><th>型号 / 参数</th><th>数量</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>通信 / 主控模块</td><td>ESP-01S（ESP8266）</td><td>1</td><td>负责 WiFi 联网与请求天气接口</td></tr>
+          <tr><td>2</td><td>OLED 显示屏</td><td>0.96 寸 SSD1306，128×64，I2C</td><td>1</td><td>显示日期、时间与天气信息</td></tr>
+          <tr><td>3</td><td>电源底板</td><td>HU-061（含 AMS1117-3.3 稳压）</td><td>1</td><td>供电与稳压</td></tr>
+          <tr><td>4</td><td>电解电容</td><td>10µF</td><td>2</td><td>电源滤波</td></tr>
+          <tr><td>5</td><td>排针 / 拨动开关 / USB 母座</td><td>排针、电源开关、USB 供电接口</td><td>若干</td><td>连接与供电</td></tr>
+          <tr><td>6</td><td>螺丝 / 铜柱 / 螺母配件包</td><td>铜柱、螺丝、螺母</td><td>1 包</td><td>整机固定与支撑</td></tr>
+          <tr><td>7</td><td>USB 数据线</td><td>供电 + 烧录</td><td>1</td><td>连接电脑供电</td></tr>
+        </tbody>
+      </table>
+      <div class="gallery">
+        <figure><img src="images/9/parts-1.jpg" alt="元器件与配件散件"><figcaption>元器件、螺丝铜柱等配件散件</figcaption></figure>
+        <figure><img src="images/9/parts-2.jpg" alt="配件与 OLED 显示屏"><figcaption>配件清单与 OLED 显示屏</figcaption></figure>
+        <figure><img src="images/9/board-front.jpg" alt="底板正面"><figcaption>底板正面（已焊稳压芯片）</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>制作的过程</h2>
+
+      <div class="step">
+        <h3><span class="tag">步骤 1</span>清点物料，焊接底板</h3>
+        <p class="txt">先对照 BOM 清点主控模块、OLED、底板、电容、排针、开关、USB 母座与螺丝配件；随后在 HU-061 底板上焊接稳压芯片、电容、排针与接口，完成电源与连接部分。</p>
+        <div class="gallery">
+          <figure><img src="images/9/board-back.jpg" alt="底板背面焊点"><figcaption>底板背面焊点焊接情况</figcaption></figure>
+          <figure><img src="images/9/oled-hand.jpg" alt="手持 OLED 显示屏装配"><figcaption>OLED 屏模块装配与焊接</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3><span class="tag">步骤 2</span>编写联网与显示代码</h3>
+        <p class="txt">代码分为主程序与天气模块：主程序负责初始化串口、OLED、WiFi 与 NTP 对时；天气模块（<code>weather.h</code>）封装天气 API 地址、城市代码与天气信息结构体，用于请求并解析温度、天气等数据。</p>
+        <div class="gallery">
+          <figure><img src="images/9/code-ide.jpg" alt="主程序代码截图"><figcaption>主程序（NTP 同步与天气信息获取）</figcaption></figure>
+          <figure><img src="images/9/code-weather-h.jpg" alt="weather.h 头文件截图"><figcaption>weather.h：天气 API 配置与信息结构体</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3><span class="tag">步骤 3</span>联网对时与天气显示</h3>
+        <p class="txt">设备上电后连接 WiFi，同步 NTP 网络时间，再请求天气接口并把日期、星期、时间与天气信息刷新到 OLED 屏上。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>遇到的问题和解决过程</h2>
+      <ul class="pts">
+        <li><b>通电后黑屏、无法开机：</b>通电隔一会儿就会黑屏，并且无法开机，只能重新供电才能开机；检查后判断为接触不良，经重新插拔、轻磕复位后恢复正常。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>成果演示</h2>
+      <p class="txt">整机焊接装配完成，OLED 屏可正常显示日期、星期、时间与天气信息，联网对时与天气获取功能正常。</p>
+      <div class="single">
+        <figure>
+          <img src="images/9/oled-display.jpg" alt="OLED 屏显示日期时间">
+          <figcaption>OLED 屏显示日期、时间与天气信息</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

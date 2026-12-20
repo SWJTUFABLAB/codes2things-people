@@ -5,24 +5,777 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>13：期末创新项目</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --navy: #003366;
+    --blue: #006699;
+    --line: #dbe5ef;
+    --soft: #f5f9fc;
+    --ink: #333333;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    line-height: 1.85;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  h1 {
+    font-size: clamp(1.45rem, 2.7vw, 2rem);
+    line-height: 1.4;
+    margin-top: 0;
+    color: var(--navy);
+  }
+
+  h2 {
+    color: var(--blue);
+    margin-top: 1.2rem;
+  }
+
+  h3 {
+    color: var(--navy);
+    font-size: 1.32rem;
+    line-height: 1.4;
+    margin: 2.2rem 0 .8rem;
+    padding-left: .6rem;
+    border-left: 4px solid var(--blue);
+  }
+
+  h4 {
+    color: var(--blue);
+    font-size: 1.06rem;
+    margin: 1.4rem 0 .55rem;
+  }
+
+  h5 {
+    color: #005b8f;
+    font-size: 1rem;
+    margin: 1.25rem 0 .45rem;
+  }
+
+  p { margin: .65rem 0; }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f2f5f8;
+    padding: .1em .35em;
+    border-radius: 4px;
+    font-size: .93em;
+  }
+
+  .top-nav {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    padding: 0 0 12px;
+    margin: 0 0 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .top-nav li { margin: 0; }
+  .top-nav a { text-decoration: none; }
+  .top-nav a:hover { text-decoration: underline; }
+
+  .subtitle {
+    color: #5b6b7a;
+    margin-top: -.2rem;
+    font-size: 1.02rem;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .meta-grid > div {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .meta-label {
+    display: block;
+    color: var(--navy);
+    font-size: .83rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    margin-bottom: 2px;
+  }
+
+  .process-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    color: #004d7a;
+    font-weight: 600;
+  }
+
+  .process-chain .arrow {
+    color: #7fa6c2;
+    font-weight: 400;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #eaf3fa;
+    color: #005b8f;
+    font-size: .8rem;
+    line-height: 1.65;
+    vertical-align: .08em;
+    white-space: nowrap;
+  }
+
+  .tag.todo { background: #fff3df; color: #985a00; }
+  .tag.ok { background: #e7f5ec; color: #1b7a43; }
+
+  .muted {
+    color: #5b6b7a;
+    font-size: .95rem;
+  }
+
+  .callout {
+    background: var(--soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 14px 0;
+  }
+
+  .callout p:first-child { margin-top: 0; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .warning {
+    background: #fff8ec;
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
+    color: #704200;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+
+  .warning strong { color: #704200; }
+
+  .timeline {
+    border-left: 2px solid #cfe0ed;
+    padding-left: 20px;
+    margin: 14px 0 6px;
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 20px;
+  }
+
+  .timeline-item:last-child { margin-bottom: 0; }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -25px;
+    top: .45em;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 2px #cfe0ed;
+  }
+
+  .timeline-date {
+    display: inline-block;
+    background: #eaf3fa;
+    color: #005b8f;
+    font-size: .86rem;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 8px;
+    margin-bottom: 2px;
+  }
+
+  .timeline-item h4 { margin: .5rem 0 .3rem; }
+
+  .assembly-step {
+    background: #fcfdff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px 8px;
+    margin: 12px 0;
+  }
+
+  .assembly-step h5 {
+    font-size: 1rem;
+    margin: 14px 0 2px;
+    color: var(--blue);
+  }
+
+  .assembly-step ol { margin-top: 0; }
+
+  ul, ol { padding-left: 1.6em; }
+  li { margin: .28rem 0; }
+
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+
+  .progress-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 16px 10px;
+  }
+
+  .progress-card h4 { margin: 12px 0 .4rem; }
+  .progress-card.done { border-top: 4px solid #1b7a43; }
+  .progress-card.next { border-top: 4px solid #d97706; }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .93rem;
+    line-height: 1.65;
+  }
+
+  th, td {
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--soft);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  tbody tr:nth-child(even) { background: #fbfdff; }
+
+  .code-block {
+    background: #0f1b2d;
+    color: #e6edf5;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+
+  .bug-card {
+    background: #fffaf7;
+    border: 1px solid #f0d6c9;
+    border-left: 4px solid #c9652a;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+
+  .bug-card h4 {
+    margin: 0 0 .35rem;
+    color: #9a4c1a;
+  }
+
+  .bug-card p { margin: 0; }
+
+  .reflection {
+    background: #f7f4ff;
+    border-left: 4px solid #7c5cbf;
+    border-radius: 6px;
+    color: #3f3560;
+    padding: 12px 16px;
+    margin: 14px 0;
+  }
+
+  .reflection p { margin: 0; }
+
+  .page-footer {
+    margin-top: 36px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: #7a8a99;
+    font-size: .88rem;
+  }
+
+  .page-footer p { margin: 0; }
+
+  strong { color: var(--navy); }
+
+  @media (max-width: 640px) {
+    body { padding: 18px 14px 44px; line-height: 1.8; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .process-chain { gap: 4px 6px; font-size: .95rem; }
+    .progress-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { max-width: none; padding: 0; }
+    .top-nav { display: none; }
+    h3 { break-after: avoid; }
+    .progress-card, .bug-card, .callout, .timeline-item { break-inside: avoid; }
+    .table-wrap { overflow: visible; }
+  }
+</style>
 </head>
 <body>
+
+<!--
+  页面维护说明（不会显示在页面上）：
+  1. 本页内容依据《晶圆划片机_简化XY版制作与调试手册.md》整理，前期历史来自《期末项目.txt》。
+  2. 后续更新时直接替换各 <section> 中的文字、表格和列表即可。
+  3. 新增一条历程记录：复制一个 <div class="timeline-item"> 块。
+  4. 接线、物料或故障表：直接复制/修改 <tr> 行。
+  5. 页面样式集中在顶部 <style> 中，修改内容时一般不用动它。
+  6. 更新后修改页面底部的“最后更新”日期。
+-->
+
 <h1>“从代码到实物：DIY半导体设备” 课程个人日志网站</h1>
-<ul>
+
+<ul class="top-nav">
   <li><a href="index.html">返回首页</a></li>
   <li><a href="12.html">上一条：12：激光切割</a></li>
   <li><a href="0.html">下一条：0：个人简介</a></li>
 </ul>
+
 <h2>13：期末创新项目</h2>
-<ul>
-  <li>日期：</li>
-  <li>项目名称：</li>
-  <li>项目背景：</li>
-  <li>系统方案：</li>
-  <li>硬件清单：</li>
-  <li>软件流程：</li>
-  <li>调试记录：</li>
-  <li>成果与改进方向：</li>
-</ul>
+<p class="subtitle">晶圆划片机 · 简化 XY 版制作与调试手册</p>
+
+<section id="overview">
+  <h3>项目概况</h3>
+
+  <div class="meta-grid">
+    <div>
+      <span class="meta-label">记录日期</span>
+      2026年12月19日（周六）
+    </div>
+    <div>
+      <span class="meta-label">项目名称</span>
+      晶圆划片机（简化 XY 版）
+    </div>
+    <div>
+      <span class="meta-label">项目小组成员</span>
+      侯京运、邓子业、沈紫尧、罗浩宇
+    </div>
+    <div>
+      <span class="meta-label">主控</span>
+      S2 Mini（ESP32-S2FNR2）
+    </div>
+    <div>
+      <span class="meta-label">当前阶段</span>
+      X 轴单轴测试完成，Y 轴待加装
+    </div>
+    <div>
+      <span class="meta-label">页面更新</span>
+      2026-12-19
+    </div>
+  </div>
+
+  <p><strong>项目目标：</strong>晶圆划片机用于将完成电路制造的整片晶圆，沿预设切割道精确分割为独立芯片单元。本次期末项目尝试制作其原理样机，现阶段先完成 X/Y 两轴运动演示。</p>
+
+  <div class="callout">
+    <p><strong>当前最终范围：</strong>只做 X、Y 两轴运动；Z 固定，手动上料，不送往左侧切舱，不做 θ 转盘，不烘干。水泵可作为独立水流演示保留。主控用一块 S2 Mini，另外三块 S2 Mini、所有 STM32 及所有 Z/θ 相关件先收起来。</p>
+  </div>
+
+  <div class="warning">
+    <p><strong>能力边界：</strong>42 步进只负责带动 X/Y 平台，不能当高速切割主轴；B3040M 是 12 V、约 1–20 W、3 mm 轴的泵用小无刷电机，也不能装 1.5 mm 切割片切料。</p>
+    <p>这一版能可靠演示的是 <strong>XY 两轴轨迹运动</strong>——最推荐在固定高度夹一支记号笔，在纸上画直线或方框。若接水泵，只是水流展示。本页不将当前样机描述为“能切晶圆”或具备“划片精度”。</p>
+  </div>
+
+  <p class="muted"><strong>早期设想（当前未实现）：</strong>自动上料 / 待料 → 自动测高 → 湿切 → 自动转运 → 清洗 / 漂洗 / 干燥 → 自动卸料。随着制作推进，项目做了必要且合理的简化，当前先聚焦 XY 两轴运动演示。</p>
+</section>
+
+<section id="progress">
+  <h3>当前进度与下一步</h3>
+
+  <div class="progress-grid">
+    <div class="progress-card done">
+      <h4>已完成 <span class="tag ok">X 轴空跑成功</span></h4>
+      <ul>
+        <li>S2 Mini（COM8，ESP32-S2FNR2）已经烧录 X 轴单轴测试固件 <code>firmware/x_axis_test/x_axis_test.ino</code>。</li>
+        <li>串口验证输出 <code>X forward 1 turn</code>。</li>
+        <li>已确认 X 轴电机空跑成功。</li>
+      </ul>
+    </div>
+
+    <div class="progress-card next">
+      <h4>还差 / 下一步 <span class="tag todo">待完成</span></h4>
+      <ul>
+        <li>加 Y 轴的第二块 DRV8825 和 Y 步进。</li>
+        <li>烧录 XY 两轴方框程序。</li>
+        <li>装 X/Y 机械，固定笔架。</li>
+        <li>可选：装限位和水泵。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <h3>项目历程</h3>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <span class="timeline-date">周六上午</span>
+      <p>在中期项目验收之后，经过小组讨论与网上查询，初步敲定设计晶圆切割机（划片机）的实物原型，并开始构思模型实物结构，需要用到的物料或耗材，以及需要使用的技术，如 3D 打印、控制原理等。</p>
+    </div>
+
+    <div class="timeline-item">
+      <span class="timeline-date">周六下午</span>
+      <p>方案基本制定完成，确定了需要用到的物料并取得，于三点钟开始制作。</p>
+    </div>
+
+    <div class="timeline-item">
+      <span class="timeline-date">当前版本</span>
+      <p>根据当前物料和调试进度，项目收敛为“简化 XY 版”：只保留 X、Y 两轴运动，Z 固定、手动上料；不做送左侧切舱、θ 转盘和烘干，水泵仅作为可选水流演示。其他 Z/θ、真空搬运、烘干相关件先收起来。</p>
+    </div>
+
+    <div class="timeline-item">
+      <span class="timeline-date">Step 1</span>
+      <h4>X 轴单轴测试</h4>
+      <p>使用 S2 Mini（COM8，ESP32-S2FNR2）和 DRV8825 完成 X 轴单轴测试：烧录 <code>firmware/x_axis_test/x_axis_test.ino</code>，串口输出 <code>X forward 1 turn</code>，X 轴电机空跑成功。</p>
+    </div>
+  </div>
+</section>
+
+<section id="materials">
+  <h3>材料清单</h3>
+
+  <h4>当前 XY 版用到的</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>物料</th>
+          <th>用量</th>
+          <th>用途</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>S2 Mini</td><td>1 块</td><td>主控，电脑 USB-C 供电</td></tr>
+        <tr><td>42 步进电机</td><td>2 个</td><td>X、Y</td></tr>
+        <tr><td>DRV8825</td><td>2 块</td><td>X、Y 各一块</td></tr>
+        <tr><td>MGN9 200 mm 滑轨 + 滑块</td><td>2 套</td><td>X 横梁、Y 滑轨</td></tr>
+        <tr><td>GT2 主动轮 / 惰轮</td><td>各 2 个</td><td>X、Y 各一套</td></tr>
+        <tr><td>GT2-6 mm 同步带</td><td>约 0.8–0.9 m</td><td>X、Y 各一段，量好再剪</td></tr>
+        <tr><td>12 V 2 A 适配器（A2）</td><td>1 个</td><td>给 X、Y 两块 DRV8825 的 VMOT 供电</td></tr>
+        <tr><td>回零限位开关</td><td>2 个</td><td>X 回零、Y 回零</td></tr>
+        <tr><td>3.3 V / GND 公共排</td><td>端子排或面包板轨</td><td>两块 DRV 及逻辑共地、RST/SLP 上高</td></tr>
+        <tr><td>木板 / 亚克力 / PLA / 螺丝</td><td>若干</td><td>底座、横梁支架、滑车、笔夹</td></tr>
+        <tr><td>A4 适配器 + 12 V 365 水泵 + 7 mm 硅胶管 + 继电器</td><td>可选 1 套</td><td>只做水流演示；不做也可以不接</td></tr>
+        <tr><td>TFT + 摇杆</td><td>可选</td><td>以后做本地界面；现在可以先不接</td></tr>
+        <tr><td>记号笔 + 纸 / 卡纸</td><td>—</td><td>最直观的 XY 轨迹验收物</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>现在可以先收起来的</h4>
+  <ul>
+    <li>另外 <strong>2 个 42 步进、2 块 DRV8825、2 套滑轨滑块、1 套主动/惰轮和剩余的带</strong>（原 Z、θ 用）。</li>
+    <li><strong>所有 Z、θ 专用件</strong>：Z 滑轨/电机/驱动/限位；θ 转盘、齿轮、步进/限位。</li>
+    <li><strong>12 个多余限位开关</strong>：14 个里只用 X、Y 回零各一个。</li>
+    <li><strong>真空泵、4 个吸嘴、4 mm 真空管</strong>：手动上料，不做真空搬运。</li>
+    <li><strong>4040 风扇</strong>：不烘干。</li>
+    <li><strong>XL1509</strong>：不接 5 V 真空泵/风扇，不用。</li>
+    <li><strong>B3040M + 霍尔驱动板</strong>：不属于 XY 两轴；除非想单独空转演示，否则不接，<strong>绝不能装切割片</strong>。</li>
+    <li><strong>A1、A3 两个适配器</strong>：A1 仅 B3040M 空转可选；A3 备用。</li>
+    <li><strong>TFT 屏、摇杆</strong>：可选，不是当前必需。</li>
+    <li><strong>3 块备用 S2 Mini、所有 STM32、A4988</strong>：备用或不用。</li>
+    <li><strong>船型开关</strong>：可选，只在给水泵 / B3040M 做手动断电时用。</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>水泵和继电器：</strong>如果最后保留水泵，A4 适配器、7 mm 管、继电器就留着；如果连水流演示也不做，它们也可以不用。</p>
+  </div>
+</section>
+
+<section id="wiring">
+  <h3>控制与接线</h3>
+
+  <h4>S2 Mini 引脚（XY 简化版）</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>功能</th>
+          <th>S2 Mini GPIO</th>
+          <th>接到</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>X STEP / DIR</td><td><code>1 / 8</code></td><td>X 的 DRV8825</td></tr>
+        <tr><td>Y STEP / DIR</td><td><code>2 / 10</code></td><td>Y 的 DRV8825</td></tr>
+        <tr><td>两块 DRV8825 的 EN</td><td><code>21</code></td><td>两块 EN 并在一起，低电平使能</td></tr>
+        <tr><td>X 回零</td><td><code>16</code></td><td>开关另一端接 GND，程序 <code>INPUT_PULLUP</code></td></tr>
+        <tr><td>Y 回零</td><td><code>17</code></td><td>开关另一端接 GND，程序 <code>INPUT_PULLUP</code></td></tr>
+        <tr><td>水泵继电器 IN（可选）</td><td><code>39</code></td><td>只在做水泵演示时用</td></tr>
+        <tr><td>TFT：CS / SCK / MOSI / DC</td><td><code>34 / 36 / 35 / 38</code></td><td>可选，RST 接 3.3 V</td></tr>
+        <tr><td>摇杆 X / Y / 按键</td><td><code>3 / 5 / 7</code></td><td>可选，VCC 接 3.3 V</td></tr>
+        <tr><td>板载 LED</td><td><code>15</code></td><td>可做状态灯</td></tr>
+        <tr><td>B3040M 的 PWM / DIR（可选空转）</td><td><code>9 / 11</code></td><td><strong>不装切割片</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">原来的 Z、θ 引脚不再接：GPIO4、13、18（原 Z），GPIO6、14、33（原 θ）。</p>
+
+  <h4>公共线</h4>
+
+  <p><strong>GND 公共排：</strong></p>
+  <ul>
+    <li>S2 Mini 的两个 GND；</li>
+    <li>X、Y 两块 DRV8825 的所有 GND；</li>
+    <li>A2 适配器负极；A4 适配器负极（如果接水泵）；</li>
+    <li>X、Y 回零开关的回线端；</li>
+    <li>水泵继电器 GND、TFT / 摇杆 GND（如果接）。</li>
+  </ul>
+
+  <p><strong>3.3 V 公共排：</strong></p>
+  <ul>
+    <li>S2 Mini 的 <code>3V3</code> → 两块 DRV8825 的 <code>RST</code>、<code>SLP</code>；</li>
+    <li>两块 DRV8825 的 MS3（紫色板上丝印为 M2，如果用 1/16 细分）；</li>
+    <li>可选的 TFT VCC/RST、摇杆 VCC。</li>
+  </ul>
+
+  <div class="warning">
+    <p><strong>不能接到 3.3 V 或 GND 排的：</strong>VMOT 的 +12 V；各适配器正极不能互连。</p>
+    <p>电机电流路径是：<strong>A2 +12 V → DRV VMOT → 线圈 → DRV GND → A2 负极</strong>。S2 Mini 的 GND 只做逻辑参考，不能承担电机回流。</p>
+  </div>
+
+  <h4>X、Y 两块 DRV8825 接线</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>轴</th>
+          <th>STEP</th>
+          <th>DIR</th>
+          <th>EN</th>
+          <th>VMOT</th>
+          <th>整步时</th>
+          <th>1/16 细分时</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>X</td>
+          <td><code>GPIO1</code></td>
+          <td><code>GPIO8</code></td>
+          <td><code>GPIO21</code></td>
+          <td>A2 +12 V</td>
+          <td>M0、M1、M2 低</td>
+          <td>M0、M1 低，M2 接 3.3 V</td>
+        </tr>
+        <tr>
+          <td>Y</td>
+          <td><code>GPIO2</code></td>
+          <td><code>GPIO10</code></td>
+          <td><code>GPIO21</code></td>
+          <td>A2 +12 V</td>
+          <td>M0、M1、M2 低</td>
+          <td>M0、M1 低，M2 接 3.3 V</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>每块 DRV8825 还要：</p>
+  <ul>
+    <li>两个 <strong>GND</strong> 接到 A2 负极 / 公共 GND 排；</li>
+    <li><strong>RST、SLP</strong> 接 3.3 V；</li>
+    <li><strong>EN</strong> 接 GPIO21；</li>
+    <li>电机第一组线圈 → 1A、1B；第二组 → 2A、2B（按紫色板上的实际丝印）；</li>
+    <li><code>FLT</code> 不接。</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>注意板上的丝印：</strong>紫色板没有 MS3，只有 M0、M1、M2；M2 就是前面说的 MS3：整步时全低（不接或 GND），1/16 时只把 M2 接 3.3 V。你板上的 <code>STP</code> 就是 STEP。</p>
+  </div>
+
+  <div class="assembly-step">
+    <h5>Y 轴现在怎么加（下一步）</h5>
+    <ol>
+      <li><strong>先拔掉 A2 的 12 V 适配器</strong>，X 的接线一律不动。</li>
+      <li>接上第二块 DRV8825 和 Y 电机：Y STEP→GPIO2，DIR→GPIO10，EN→GPIO21；VMOT→A2 +12 V；两个 GND→A2 负极/公共 GND；RST、SLP→3.3 V；M0、M1、M2 跟 X 一样先全低（整步）。</li>
+      <li>Y 电机一组线圈接 1A、1B，另一组接 2A、2B。</li>
+      <li>先别接 Y 的限位开关；Y 先只做空载转动。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="firmware">
+  <h3>固件与运动验证</h3>
+
+  <h4>X 轴单轴测试</h4>
+  <p>S2 Mini（COM8，ESP32-S2FNR2）已经烧录 <code>firmware/x_axis_test/x_axis_test.ino</code>，串口输出 <code>X forward 1 turn</code>，X 轴电机空跑成功。</p>
+
+  <h4>XY 方框测试</h4>
+  <p>接好 Y 以后，可以用 Arduino IDE 烧录，或者把板子插着电脑继续用 Arduino CLI 上传。已经准备好的程序是 <code>firmware/xy_square_test/xy_square_test.ino</code>（编译通过）。</p>
+
+  <p>它的动作是：</p>
+  <div class="process-chain" aria-label="XY 方框测试动作">
+    <span>X 前进 20 mm</span>
+    <span class="arrow">→</span>
+    <span>Y 前进 20 mm</span>
+    <span class="arrow">→</span>
+    <span>X 后退 20 mm</span>
+    <span class="arrow">→</span>
+    <span>Y 后退 20 mm</span>
+    <span class="arrow">→</span>
+    <span>停 3 秒</span>
+    <span class="arrow">→</span>
+    <span>重复</span>
+  </div>
+
+  <p>每边 100 步（整步、20T GT2 轮：5 步/mm），笔尖会画一个约 20×20 mm 的方框。第一次接 Y 先不装笔，只看电机方向。</p>
+
+  <pre class="code-block">// 关键常量（在 xy_square_test.ino 里）
+const int X_STEP = 1, X_DIR = 8;
+const int Y_STEP = 2, Y_DIR = 10;
+const int EN_ALL = 21;
+const int MICROSTEPS = 1;                     // 整步；若 M2 接 3.3V 就改 16
+const float STEPS_PER_MM = 5.0 * MICROSTEPS; // 整步 5 步/mm；1/16 是 80 步/mm</pre>
+
+  <div class="warning">
+    <p>程序只做往返方框，<strong>不读取限位</strong>；第一次务必确认 X、Y 行程前后都留至少 30 mm 余量，限位/挡块装好，没有人手或线挡在滑车路上。</p>
+  </div>
+
+  <ul>
+    <li>如果 X 只能往一个方向、Y 也不动：先断电查 STEP/DIR/EN、VMOT、GND，以及两块的 M2 是否一个误接高。</li>
+    <li>要做斜线/其他图案，就把 <code>moveAxis()</code> 按需要调用；所有运动都只是“给对应轴发脉冲”。</li>
+  </ul>
+
+  <h4>细分切换</h4>
+  <ul>
+    <li>现在先用<strong>整步</strong>：M0、M1、M2 都不接或接 GND；程序 <code>MICROSTEPS=1</code>，20T GT2 轮走 1 mm = 5 步，电机一圈 = 200 步。</li>
+    <li>方框测试成功后想更平顺，再断电把 <strong>X、Y 两块板的 M2 都接 3.3 V</strong>，程序改 <code>MICROSTEPS=16</code>，步数变 80 步/mm（200 步变成 3200 步/圈）。两个板的细分必须和程序一致。</li>
+  </ul>
+</section>
+
+<section id="homing">
+  <h3>限位与回零</h3>
+  <ul>
+    <li>X、Y 各接一个二线机械开关：一端 GPIO16 / GPIO17，另一端 GND。程序设 <code>INPUT_PULLUP</code>；压到读 LOW。</li>
+    <li>回零时朝原点方向发慢脉冲，读到 LOW 就停，反向退几毫米；把当前位置记为 0。</li>
+    <li>回零顺序：<strong>先 X 后 Y</strong>（本版没有 Z、θ）。回零后先低速找好方框起点，再开始画。</li>
+    <li>四个轴限位全不用接；每条轴只接一个回零就够了。机械硬挡块放在两端，软件软限位限制行程，防止滑车撞到带轮。</li>
+  </ul>
+</section>
+
+<section id="mechanics">
+  <h3>机械结构：只做 X、Y、笔架</h3>
+
+  <h4>Y 滑轨（工件台）</h4>
+  <ul>
+    <li>底板 320×300 mm 左右，木板/亚克力加木条或打印加强筋。</li>
+    <li>Y 导轨固定在底板中间，滑块上装滑车托板；托板上面平放一张纸或一块代工件，用双面胶/胶带四点固定。</li>
+    <li>42 步进 + 20T 主动轮在导轨一端，另一端 20T 惰轮；GT2 带绕过两轮，两端夹在滑车托板上。</li>
+    <li>电机座/惰轮座用 3D 打印，螺丝孔开长槽可调皮带松紧。</li>
+    <li>导轨两端用 3D 打印挡块，作为机械硬限位。</li>
+  </ul>
+
+  <h4>X 横梁和笔架</h4>
+  <ul>
+    <li>在 Y 滑轨上方架一个门形木架/3D 打印架，上面固定 X 导轨（200 mm）和 42 步进 + 20T 带轮 + 惰轮。</li>
+    <li>X 滑车下面装一个<strong>固定高度笔夹</strong>：3D 打印一个夹口 + M3 螺丝，把记号笔竖直夹紧；笔尖贴到纸面即可。</li>
+    <li>Z 不用电机：先松开螺丝调笔夹/笔尖高度，让笔尖轻轻接触纸面（纸能抽动但有痕迹），再锁紧。可以用垫片/长圆孔调一次；以后不用自动抬笔。</li>
+    <li>因为笔一直接触纸，程序只能画连续线；画方框正好是一笔连成。停 3 秒后再画，会在同一处重复描线。</li>
+  </ul>
+
+  <h4>可选水泵</h4>
+  <ul>
+    <li>水泵放清水瓶，7 mm 管接到接液盒上方的喷嘴；A4 适配器 12 V 接继电器 COM/NO 串在水泵正极回路，继电器 IN 接 GPIO39。</li>
+    <li>这只是水展示；水不能接近 S2 Mini、DRV8825 和适配器。<strong>没有切割装置，也不要把 B3040M 装上切割片。</strong></li>
+    <li>不做水流演示时，A4、水泵、管、继电器全部可以收起来。</li>
+  </ul>
+</section>
+
+<section id="acceptance">
+  <h3>验收与常见问题</h3>
+
+  <div class="callout">
+    <p><strong>验收：</strong>先不装笔让 X、Y 空载各走 20 mm；正常后夹笔，在一张纸上画出完整闭合的约 20×20 mm 方框；抬起纸能看到四条连续线，才说明两轴方向和步数都对。</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>现象</th>
+          <th>先检查</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>只有一个轴动</td><td>Y 的 STEP/DIR/EN 接线、Y 的 VMOT/GND、Y 驱动 M0/M1/M2、程序是否真的烧了新版本</td></tr>
+        <tr><td>电机只抖不转</td><td>两相线圈接错；Vref 太小；RST/SLP 是否 3.3 V；EN 是否低；细分是否和程序一致</td></tr>
+        <tr><td>只动一下或步数不对</td><td>程序 <code>MICROSTEPS</code> 与实际 M2/M0/M1 是否一致；20T 轮一圈 40 mm，整步 5 步/mm、1/16 是 80 步/mm</td></tr>
+        <tr><td>方向反</td><td>程序里对应轴的 DIR 高低取反，或断电交换同一相两根线</td></tr>
+        <tr><td>画出来不是方框</td><td>某轴 DIR 方向设反（会画到另一象限但仍是闭合图形）；步数不对会使两边不等长；检查 <code>moveAxis</code> 参数</td></tr>
+        <tr><td>带打滑 / 丢步</td><td>带太松；速度太快；Vref 太低；机械卡滞</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warning">
+    <p><strong>安全：</strong>任何接线、改 M0/M1/M2、换电机线都在断电后进行；适配器正极不互连；电机 GND 回自己的适配器负极再汇到公共地排；<strong>B3040M 和 1.5 mm 切割片不装到今天这台 XY 样机上</strong>。</p>
+  </div>
+</section>
+
+<section id="printing">
+  <h3>3D 打印与建模</h3>
+  <p>3D 打印使用的模型主要由侯京运同学进行 3D 建模，具体尺寸使用游标卡尺测量相关元件后确定，模型文件在仓库中。</p>
+  <p class="muted">当前 XY 版涉及电机座、惰轮座、限位挡块、皮带夹/张紧块、笔夹等打印件；Z/θ 相关的旧件先收起来。</p>
+</section>
+
+<section id="debug">
+  <h3>调试记录（前期）</h3>
+
+  <div class="bug-card">
+    <h4>bug1：电机只抖不转 <span class="tag ok">已解决</span></h4>
+    <p>Step 1 调试中出现电机只抖不转的情况，经过相关检查后修复，可以按照测试程序进行转动。</p>
+  </div>
+
+  <div class="bug-card">
+    <h4>bug2：开发板损坏导致电机不转 <span class="tag ok">已定位并更换</span></h4>
+    <p>连接时使用面包板搭载电路时电机不转，经过几次检查连接，难以发现问题，直到晚上换了板子重新连接，才发现先前使用的开发板损坏导致板子不转。板子损坏的原因为上面的一颗贴片电阻因未知原因脱落（真的很神奇）。</p>
+  </div>
+</section>
+
+<section id="reflection">
+  <h3>阶段感想（早期记录）</h3>
+  <blockquote class="reflection">
+    <p>刚开始感觉也很迷茫吧，因为要制作半导体设备的原型机确实是一个很大的挑战，而且我们一开始的计划也不合理，要做的东西太多。等到拿到物料和耗材开始动手时就好了很多。就像一个经典问题：怎么把大象塞进冰箱？开始一步步做了之后就有头绪了。而且我们同时也对项目进行了必要且合理的简化，例如删除了除切割以外的一些其他模块等，以确保其能够完成。</p>
+  </blockquote>
+  <p class="muted">这是前期记录；后续方案进一步收敛为简化 XY 版，当前以“X/Y 两轴轨迹演示 + 记号笔验收”为准。</p>
+</section>
+
+<footer class="page-footer">
+  <p>内容来源：《晶圆划片机_简化XY版制作与调试手册.md》及前期《期末项目.txt》｜最后更新：2026-12-19</p>
+</footer>
+
 </body>
 </html>

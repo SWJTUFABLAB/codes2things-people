@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0910">
 <title>Azathothex · HtmlLog | 从代码到实物</title>
-<meta name="description" content="西南交通大学 2026 秋「从代码到实物」个人开发日志：ESP32 机械臂中期项目 → 半导体晶圆传输机械臂期末项目">
+<meta name="description" content="西南交通大学 2026 秋「从代码到实物」个人开发日志：ESP32 双舵机 + LCD 显示云台中期项目 → 半导体晶圆传输机械臂期末项目">
 <link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -13,63 +15,172 @@
   <nav class="top">
     <div class="brand">Azathothex <span>/ HtmlLog</span></div>
     <div class="links">
+      <a href="#score">成绩构成</a>
+      <a href="#maker">创客精神</a>
       <a href="#midterm">中期项目</a>
       <a href="#final">期末项目</a>
       <a href="midterm.html">中期日志</a>
       <a href="final.html">期末日志</a>
+      <a href="#scene">制作现场</a>
       <a href="#about">关于我</a>
+      <a href="https://guokun-dev.eu.cc/" target="_blank" rel="noopener">主站 guokun-dev ↗</a>
     </div>
   </nav>
 
   <header class="hero">
     <h1>从代码到实物：<br>一台会“搬晶圆”的机械臂</h1>
     <div class="sub">西南交通大学 · 2026 秋 · 半导体 DIY 课程设计 · 个人 HTML Log</div>
+    <div class="statusbar">
+      <span class="pill violet"><i></i>v2 几何 · 12-19 深夜</span>
+      <span class="pill"><i></i>四盘 31 件 3MF 已出</span>
+      <span class="pill"><i></i>STEP 195 MB → 39 MB（无损）</span>
+      <span class="pill violet"><i></i>3D 升级动画同步 v2</span>
+    </div>
     <p class="lead">
-      这是我本学期两段连续的制作记录：中期用 ESP32 和 3D 打印做一台舵机机械臂，
-      期末把它升级成半导体设备原型——晶圆传输机械臂，并加入 AI 视觉检测。
+      这是我本学期两段连续的制作记录：中期用 ESP32、四只舵机和全套 3D 打印结构件做一台四轴机械臂，
+      期末把它升级成半导体设备原型——晶圆传输机械臂，加入超声波检测、LCD 状态显示、WiFi 网页控制与视觉检测。
       页面里保留了完整的设计迭代、失败尝试和踩坑记录。
+      当前最终版为 <b>12-19 深夜 v2 几何</b>：M2 打印件 1.8 自攻 / 底板 2.2 过孔、Ø50×3 打印晶圆 + 50 mm 叉爪、晶圆座吊篮托轨、驱动塔前移到距 T 座 37 mm（传动比 2:1）。
     </p>
   </header>
 
   <div class="grid">
     <div class="card"><b>姓名 / 学号</b><div class="v">Azathothex</div></div>
     <div class="card"><b>课程</b><div class="v">从代码到实物（B2712 半导体）</div></div>
-    <div class="card"><b>中期项目</b><div class="v">ESP32 三轴舵机机械臂</div></div>
-    <div class="card"><b>期末项目</b><div class="v">晶圆传输机械臂 + AI 检测</div></div>
+    <div class="card"><b>中期项目</b><div class="v">ESP32 四轴舵机机械臂（3D 打印结构）</div></div>
+    <div class="card"><b>期末项目</b><div class="v">晶圆传输机械臂 + 视觉检测</div></div>
   </div>
 
-  <h2 id="midterm">中期项目 · ESP32 桌面机械臂</h2>
+  <h2 id="score">成绩构成与我的对应</h2>
+  <p>课程成绩由三部分构成，我把每一部分对应的实物与记录都放在这个站点里，方便按项核对。</p>
+  <table class="score">
+    <tr><th style="width:90px">权重</th><th style="width:150px">产出物</th><th>我的实现</th><th style="width:120px">在哪看</th></tr>
+    <tr>
+      <td><b>20%</b></td>
+      <td>中期创客项目<br>实物演示</td>
+      <td>ESP32-S2 Mini 四轴舵机机械臂：底座 / 大臂 / 小臂 / 夹爪各一只 SG90，结构件为自定义 3D 打印件，
+          带软限位、限速平滑插值、串口与网页双通道控制</td>
+      <td><a href="midterm.html">中期日志</a></td>
+    </tr>
+    <tr>
+      <td><b>30%</b></td>
+      <td>期末黑客松<br>实物演示</td>
+      <td>在同一台臂上升级为晶圆传输演示：超声波近物检测 + Grove LCD 状态显示 + WiFi 网页控制，
+          上电自动完成「取片—传输—旋转—放片—检测」全流程（约 9 秒）</td>
+      <td><a href="final.html">期末日志</a></td>
+    </tr>
+    <tr class="key">
+      <td><b>50%</b></td>
+      <td>个人 HTML Log<br>线上日志<span class="kp">关键</span></td>
+      <td>本站：Project Profile、Design Log 时间轴（含失败草图与返工）、Tech Stack &amp; Code、Reflections（硬核 Bug 与妥协）</td>
+      <td>全站</td>
+    </tr>
+  </table>
+
+  <h2 id="maker">创客精神：我怎么理解并做出来的<span class="kp">关键评分点</span></h2>
   <p>
-    用一块 ESP32-S2 Mini、3 只 9g 舵机、12V 锂电池和 3D 打印结构，
-    做一台能通过手机网页控制的桌面机械臂，完成“夹起—移动—放下”。
+    课程要求创客理念要体现在<b>学习过程、中期项目、期末黑客松、路演展示、日志记录</b>全部环节。
+    对我来说创客精神不是一句口号，而是下面四件具体的事，每一条后面都能在日志里找到对应的失败与修正记录。
+  </p>
+  <div class="maker">
+    <div class="m">
+      <h4>① 先做出来，再做好</h4>
+      <p>模型损坏、时间只剩一天时，我没有停下来等新件，而是用手上已打印成功的零件搭出可演示的最小版本，先保证「能跑」，再迭代。</p>
+      <div class="q">对应记录：中期「机械臂模型损坏 → 换方案」</div>
+    </div>
+    <div class="m">
+      <h4>② 失败要留痕</h4>
+      <p>PLA 被 255℃ 打成糖稀、件被喷头撞飞、切片报空层、舵机不共地乱转发烫——全部写进日志并附上原因分析，不只写成功结果。</p>
+      <div class="q">对应记录：中期 Design Log 第 3、5、6 条</div>
+    </div>
+    <div class="m">
+      <h4>③ 亲手验证，不靠猜</h4>
+      <p>「模型没问题、参数也没问题、但东西就是不动」时，我固定按 电源 → 地线 → 信号 → 协议 → 机械 → 固件 逐层用万用表和串口数据确认。</p>
+      <div class="q">对应记录：中期「没共地」根因、期末「288 开放边」根因</div>
+    </div>
+    <div class="m">
+      <h4>④ 自己的东西自己造</h4>
+      <p>结构件全部自定义 3D 打印与参数化脚本生成，尽量少用胶水胶带，靠螺丝与卡槽装配；固件从零写，不依赖第三方舵机库。</p>
+      <div class="q">对应记录：期末四盘 31 件打印包、v2 参数化脚本与扫掠校核</div>
+    </div>
+  </div>
+  <div class="evidence">
+    <b>可核验的证据链</b>（不是口头描述，文件都在仓库里）：
+    <div class="path">esp32-arm/firmware/arm_final/arm_final.ino　— 四轴 + 超声波 + LCD + 网页统一固件</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2/　— 4 盘 31 件打印包（v2 当前最终版：1.8 自攻 / 2.2 过孔 / Ø50 晶圆 / 50 mm 叉爪 / 吊篮托轨；3MF + STL + 俯视图 + manifest）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP/　— 4 盘 STEP + 31 单件（完整 195 MB）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP_slim/　— 精简 STEP：4 盘 39.0 MB（压缩包 8 MB，合并共面、无损，回读全部有效）</div>
+    <div class="path">esp32-arm/mechanical/test_fit_20261219/test_pack_v2/　— 先打这个：1 盘 8 件快速验证包（M2 1.8/2.2 手感 + Ø50 晶圆 + 叉爪）</div>
+    <div class="path">esp32-arm/mechanical/wipe_20261219/　— v1 旧几何（三盘 30 件 / 2.6 槽 / Ø100 晶圆）仅作历史留存，已作废</div>
+    <div class="path">codes2things/　— 本站点（HTML Log）</div>
+  </div>
+
+  <h2 id="midterm">中期项目 · ESP32 四轴舵机机械臂</h2>
+  <p>
+    用一块 ESP32-S2 Mini、4 只 SG90 舵机（底座 / 大臂 / 小臂 / 夹爪）和全套自定义 3D 打印结构件，
+    做一台四自由度桌面机械臂：GPIO 直接输出 50Hz PWM，带软限位、限速平滑插值，
+    串口与 WiFi 网页双通道控制。上电可自动演示，也能随时手动接管。
   </p>
 
   <table>
     <tr><th>维度</th><th>内容</th></tr>
-    <tr><td>主控</td><td>ESP32-S2 Mini（WiFi AP + Web 服务器）</td></tr>
-    <tr><td>执行器</td><td>3 × 9g 舵机：底座旋转、肩关节、夹爪</td></tr>
-    <tr><td>结构</td><td>20 件 3D 打印件（PLA），源自开源模型 SG90 Robot Arm</td></tr>
-    <tr><td>供电</td><td>12V 3S 锂电池 → 固定 5V 降压 → 舵机与主控</td></tr>
-    <tr><td>交互</td><td>手机连 <code>ArmBot</code>，浏览器打开 192.168.4.1 控制</td></tr>
-    <tr><td>状态</td><td><span class="ok">机械与电路已通</span>，装配与联调进行中</td></tr>
+    <tr><td>主控</td><td>ESP32-S2 Mini（ESP32-S2FNR2）</td></tr>
+    <tr><td>执行器</td><td>4 × SG90 舵机：底座 GPIO1 / 大臂 GPIO7 / 小臂 GPIO2 / 夹爪 GPIO4（LEDC 50Hz/14bit）</td></tr>
+    <tr><td>结构</td><td>自定义 3D 打印结构件（HomeGenie 四轴臂），螺丝 + 卡槽装配，少胶水</td></tr>
+    <tr><td>供电</td><td>外部 5V 降压模块供舵机，主控 USB 供电，<b>全部共地</b></td></tr>
+    <tr><td>交互</td><td>串口命令（<code>b/a/f/g</code>）+ WiFi 网页四滑杆；上电自检后自动演示</td></tr>
+    <tr><td>状态</td><td><span class="ok">固件已烧录并实测通过</span>：四轴全行程扫描正常、夹爪开合到位、串口回执完整</td></tr>
   </table>
 
-  <p><a href="midterm.html">→ 查看中期完整开发日志（方案对比、打印翻车、接线排查、固件迭代）</a></p>
+  <p><a href="midterm.html">→ 查看中期完整开发日志（方案对比、打印翻车、接线排查、固件迭代）</a> ·
+     <a href="assembly.html">打开中期 3D 装配演示（7 步，可旋转 · 自动播放）</a></p>
 
   <h2 id="final">期末项目 · 半导体晶圆传输机械臂</h2>
   <p>
-    把中期机械臂的底座、关节和控制框架复用，末端换成晶圆叉爪，
-    增加光电传感器与 AI 视觉检测，做成一台能讲清“晶圆怎么在产线里被搬运和检测”的半导体设备原型。
+    把中期这台四轴臂重新定义成半导体设备原型：末端去取「晶圆」，加超声波做近物检测、
+    Grove LCD 做状态显示、WiFi 网页做人机交互，上电自动跑完
+    「取片—传输—旋转对准—放片—检测」，并用浏览器端视觉算法做外观检测。
   </p>
 
   <div class="grid">
     <div class="card"><b>工艺对应</b><div class="v">晶圆传输 / 洁净度 / 对准</div></div>
-    <div class="card"><b>传感器</b><div class="v">红外对射 + 限位 + 视觉</div></div>
-    <div class="card"><b>执行器</b><div class="v">3 舵机 + 1 步进转盘</div></div>
-    <div class="card"><b>双赛道</b><div class="v">课程 Hackathon + TRAE AI 硬件</div></div>
+    <div class="card"><b>传感器</b><div class="v">HC-SR04 超声波 + 视觉检测</div></div>
+    <div class="card"><b>执行器</b><div class="v">4 × SG90 舵机（四轴）</div></div>
+    <div class="card"><b>人机交互</b><div class="v">WiFi 网页 + LCD + 串口命令</div></div>
   </div>
 
-  <p><a href="final.html">→ 查看期末项目设计卡与开发日志</a></p>
+  <p>
+    <a href="final.html">→ 查看期末项目设计卡与开发日志</a> ·
+    <a href="vision.html">打开晶圆外观检测页（AOI Lite）</a>
+  </p>
+
+  <div class="cta">
+    <div><b>中期四轴臂 → 期末晶圆传输设备，怎么一步步拼？</b><span>12 步 3D 傻瓜装配动画（已是 v2 几何：Ø50 晶圆 / 吊篮托轨 / 驱动塔 37 mm）：认件 → 定位环 → 晶圆座 → 晶圆 → 驱动塔 → 叉爪 → 超声波 → LCD → 共地上电 → 自动演示 → 验收</span></div>
+    <a class="go" href="upgrade.html">▶ 打开 3D 升级装配动画</a>
+  </div>
+
+  <h2 id="scene">制作现场实拍</h2>
+  <p>
+    从桌面搭建、四轴接线到联调测试的现场记录（2026-12-17，实验室）。
+  </p>
+  <div class="shots">
+    <figure>
+      <img src="assets/photo_build_desk.jpg" alt="桌面搭建现场：四轴机械臂、面包板、降压模块与万用表">
+      <figcaption>桌面搭建：四轴机械臂立在底座上，面包板、5V 降压、万用表和锂电摆满一桌，逐路核对供电与信号。</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/photo_arm_servo.jpg" alt="四轴机械臂近景：舵机与 3D 打印结构件">
+      <figcaption>四轴臂近景：蓝色 SG90 舵机嵌进白色 3D 打印结构件，走线从关节一侧引出。</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/photo_wiring_arm.jpg" alt="接线调试：把舵机线和超声波线束整理到主控一侧">
+      <figcaption>穿线接线：把舵机与传感器线束整理到主控一侧，边接边用万用表查通断。</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/photo_team_laptop.jpg" alt="联调现场：对着笔记本查看串口数据">
+      <figcaption>联调现场：对着笔记本看串口输出，确认四轴角度、超声波读数与网页控制是否一致。</figcaption>
+    </figure>
+  </div>
 
   <h2 id="about">关于我</h2>
   <p>
@@ -83,7 +194,7 @@
 
   <footer>
     <div>© 2026 Azathothex · 从代码到实物 HtmlLog</div>
-    <div>Last update: 2026-12-15</div>
+    <div>Last update: 2026-12-19 深夜（v2 几何 · 四盘 31 件 3MF + 精简 STEP 39 MB）</div>
   </footer>
 
 </div>

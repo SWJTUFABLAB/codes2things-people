@@ -1,37 +1,42 @@
-# 66666
+# 66666 · JD2026 课程个人日志
 
-#### 介绍
-无
+「从代码到实物：DIY 半导体设备」课程个人日志网站。
 
-#### 软件架构
-软件架构说明
+## 站点入口
 
+[JD2026/daizichen2026112749/index.html](JD2026/daizichen2026112749/index.html)
 
-#### 安装教程
+## 记录人
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+戴梓晨 · 2026112749 · 大功率半导体
 
-#### 使用说明
+## 内容
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+单页日志，含 00 个人简介与 01–13 讲：
 
-#### 参与贡献
+| 讲次 | 内容 |
+| --- | --- |
+| 01 | 什么是创客 |
+| 02 | Git 项目管理 |
+| 03 | 3D 设计（SolidWorks 收纳盒、刻字圆环） |
+| 04 | 3D 打印 |
+| 05 | 电子焊接 |
+| 06 | C 语言入门 |
+| 07 | 嵌入式计算 |
+| 08 | 电机项目 |
+| 09 | 中期创客项目：ESP32 + SG90 齿轮连杆夹爪 |
+| 10 | PCB 设计：LED 徽章 |
+| 11 | 半导体制造工艺讲座和企业参观 |
+| 12 | 激光切割 |
+| 13 | 期末创新项目：迷你旋涂机（Spin Coater） |
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+## 目录结构
 
+```
+JD2026/daizichen2026112749/
+├── index.html          日志主页面（单页）
+├── assets/             样式、脚本与实物照片
+└── _shared/            ECharts 与字体等本地依赖
+```
 
-#### 特技
-
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+页面为纯静态单页，直接双击 `index.html` 即可在浏览器查看；所有资源走相对路径，无外部依赖。

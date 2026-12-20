@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 期末创新项目 · 李红宇的 HTMLLog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <div class="brand">从代码到实物 <span>/ HTMLLog</span></div>
+  <nav>
+    <a href="index.html">目录</a>
+    <a href="9.html">中期项目</a>
+    <a href="13.html">期末项目</a>
+  </nav>
+</div></header>
+<div class="wrap"><article>
+<div class="crumb"><a href="index.html">目录</a> / 13 期末创新项目</div>
+<h1>13　期末创新项目</h1>
+<p class="lede">硅片热氧化（管式炉）：在高温氧气环境下，于硅片表面生长 SiO₂ 氧化层的半导体设备原型。</p>
+
+<section class="sec"><h2>日期</h2>
+<p>12.12 - 12.20（12/19–20 Hackathon）。</p>
+</section>
+
+<section class="sec"><h2>Project Profile</h2>
+<p><b>项目名称：</b>硅片热氧化（管式炉）。</p>
+<p><b>团队成员及个人贡献：</b></p>
+<ul>
+  <li>李红宇 —— 加热及通气模块的硬件</li>
+  <li>李圣尧 —— 辅助电源设计</li>
+  <li>李俊霆 —— 传感器装配与调试</li>
+  <li>黄睿竣 —— 主控面板及整合数据</li>
+  <li>闫泽涵 —— 3D 建模并打印</li>
+</ul>
+<p><b>一句话产品定义（POV）：</b>在高温氧气环境下，硅衬底表面发生化学反应生成 SiO₂ 氧化层，遵循 Deal-Grove 生长模型：氧化层厚度随时间非线性增长，生长速度逐渐放缓。样机用单片机实时计算氧化层厚度，OLED 展示厚度-时间曲线；配套仿真管式炉内温度、氧气浓度分布。属于增材薄膜生长工艺。</p>
+</section>
+
+<section class="sec"><h2>Design Log（时间轴）</h2>
+<h3>周六上午 · 想法和方案的确定</h3>
+<p>最初想做一个简易管式炉，先画了加热丝缠绕和通气结构的第一版草图；发现加热丝固定和炉膛保温很难同时兼顾，第一版方案行不通。</p>
+<h3>周六下午 · 调整与迭代</h3>
+<p>可行性的验证与基础框架的验证。</p>
+<h3>周日早晨 · 定稿方案</h3>
+<p>最终定稿为「分段加热 + 铝管炉膛」：用铝管做炉膛，外绕镍铬合金电阻丝，NTC 测温，ESP32 控制，OLED 显示厚度-时间曲线。</p>
+</section>
+
+<section class="sec"><h2>硬件清单（BOM）</h2>
+<table>
+  <tr><th>物料</th><th>型号/规格</th><th>数量</th><th>用途/备注</th></tr>
+  <tr><td>主控板</td><td>ESP32 S3</td><td>1</td><td>绝大部分的硬件数据处理及输出</td></tr>
+  <tr><td>镍铬合金电阻丝</td><td>0.8mm 直径</td><td>5m</td><td>作为发热器件</td></tr>
+  <tr><td>铝管</td><td>15cm 长，3cm 直径</td><td>16</td><td>提供稳定环境</td></tr>
+  <tr><td>温度传感器模块</td><td>NTC 10KΩ</td><td>1</td><td>测试温度</td></tr>
+  <tr><td>电机驱动模块</td><td>TB6612</td><td>1</td><td>驱动通风模块运行</td></tr>
+  <tr><td>副控制板</td><td>ESP32 S2 mini</td><td>2</td><td>辅助采集与驱动通风模块</td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>核心嵌入式代码</h2>
+<pre><code>// 示例：NTC 温度采集 + 氧化层厚度估算（Deal-Grove 简化），ESP32
+#include &lt;Arduino.h&gt;
+
+const int NTC_PIN = 34;      // NTC 分压采样引脚
+const float R0 = 10000.0;    // NTC 25℃ 阻值 10K
+const float B  = 3950.0;     // NTC B 值
+const float R_REF = 10000.0; // 分压电阻 10K
+
+float readTempC() {
+  int adc = analogRead(NTC_PIN);
+  float v = adc / 4095.0 * 3.3;              // ESP32 ADC 3.3V / 12bit
+  float r = R_REF * v / (3.3 - v);           // NTC 当前阻值
+  float t = 1.0 / (1.0 / 298.15 + log(r / R0) / B) - 273.15;
+  return t;
+}
+
+// Deal-Grove 简化：氧化层厚度随时间增长（参数需按文献标定）
+float oxideThickness(float tC, float tSec) {
+  // TODO: 替换为实际生长模型计算（含 B/A 与 B 系数）
+  return 0.0;
+}
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  float temp = readTempC();
+  Serial.printf("温度: %.2f ℃\n", temp);
+  delay(1000);
+}</code></pre>
+</section>
+
+<section class="sec"><h2>遇到的问题和解决过程</h2>
+<p><b>硬核 Bug：</b>加热温度控制不稳：电阻丝升温惯性大，PID 参数不好调，温度容易过冲；NTC 读数一开始也有漂移。</p>
+<p><b>妥协 / 解决：</b>最后没用纯 PID 闭环，改成「分段加热 + 缓慢逼近」的妥协方案，温度接近目标后减小占空比，牺牲一点精度换稳定性；NTC 通过多次采样取平均来减小漂移。</p>
+<p><b>个人思考：</b>从代码到实物最大的感受是：软件写得再对，到了真实硬件上都会冒出接线、供电、热惯量这些「现实问题」。要先动手做出能跑的原型，再逐步优化。</p>
+</section>
+
+<section class="sec"><h2>照片</h2>
+<h3>周六上午 · 想法和方案的确定</h3>
+<figure><img src="images/15.jpg" alt="3D 设计"><figcaption>3D 设计 / 切片</figcaption></figure>
+<figure><img src="images/16.jpg" alt="零件备料"><figcaption>零件与外壳备料</figcaption></figure>
+<figure><img src="images/17.jpg" alt="软件开发"><figcaption>软件开发 / 调试</figcaption></figure>
+<h3>周六下午 · 调整与迭代</h3>
+<figure><img src="images/18.jpg" alt="面包板原型"><figcaption>面包板原型</figcaption></figure>
+<figure><img src="images/19.jpg" alt="上电测试"><figcaption>上电测试</figcaption></figure>
+<figure><img src="images/20.jpg" alt="元件插接"><figcaption>元件插接 / 准备</figcaption></figure>
+<figure><img src="images/24.jpg" alt="协作接线"><figcaption>协作接线调试</figcaption></figure>
+<figure><img src="images/25.jpg" alt="软件监控"><figcaption>软件监控 / 调试</figcaption></figure>
+<figure><img src="images/26.jpg" alt="电路调试"><figcaption>电路模块调试</figcaption></figure>
+<h3>周日上午 · 定稿方案</h3>
+<figure><img src="images/21.jpg" alt="管式炉组装"><figcaption>管式炉组装调试</figcaption></figure>
+<figure><img src="images/22.jpg" alt="团队联调"><figcaption>团队联调</figcaption></figure>
+<figure><img src="images/23.jpg" alt="加热模块测试"><figcaption>加热模块测试</figcaption></figure>
+<figure><img src="images/27.jpg" alt="管式炉结构"><figcaption>管式炉结构组装</figcaption></figure>
+<figure><img src="images/28.jpg" alt="送风执行器"><figcaption>送风执行器调试</figcaption></figure>
+<figure><img src="images/29.jpg" alt="通电调试"><figcaption>通电调试（OLED 显示）</figcaption></figure>
+<h3>周日最终产品成品</h3>
+<figure><img src="images/30.png" alt="团队与成品"><figcaption>团队与最终成品合影</figcaption></figure>
+</section>
+<div class="pager"><a href="12.html"><span class="lab">上一节</span>← 12 激光切割</a><span></span></div>
+</article></div>
+<footer class="site"><div class="wrap">
+  <div>李红宇 · 大功率半导体4班 · 集成电路科学与工程学院</div>
+  <div>西南交通大学 FabLab@SWJTU · 从代码到实物：造你所想（2026 秋）</div>
+</div></footer>
+</body></html>

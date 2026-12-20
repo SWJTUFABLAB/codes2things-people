@@ -16,7 +16,7 @@ JD2026/zhangshuobo2026112806/index.html
 ```
 
 - 共 14 个页面：[0 个人简介](JD2026/zhangshuobo2026112806/0.html) · [1 什么是创客](JD2026/zhangshuobo2026112806/1.html) · [2 Git项目管理](JD2026/zhangshuobo2026112806/2.html) · [3 3D设计](JD2026/zhangshuobo2026112806/3.html) · [4 3D打印](JD2026/zhangshuobo2026112806/4.html) · [5 电子焊接](JD2026/zhangshuobo2026112806/5.html) · [6 C语言入门](JD2026/zhangshuobo2026112806/6.html) · [7 嵌入式计算](JD2026/zhangshuobo2026112806/7.html) · [8 电机项目](JD2026/zhangshuobo2026112806/8.html) · [9 中期创客项目](JD2026/zhangshuobo2026112806/9.html) · [10 PCB设计](JD2026/zhangshuobo2026112806/10.html) · [11 半导体制造工艺讲座和企业参观](JD2026/zhangshuobo2026112806/11.html) · [12 激光切割](JD2026/zhangshuobo2026112806/12.html) · [13 期末创新项目](JD2026/zhangshuobo2026112806/13.html)
-- 当前已完成 **[9：中期创客项目](JD2026/zhangshuobo2026112806/9.html)**（桌面伴侣），其余待补充
+- **全部 14 个页面均已完成**：[9：中期创客项目](JD2026/zhangshuobo2026112806/9.html)（ESP32-S2 桌面伴侣）、[13：期末创新项目](JD2026/zhangshuobo2026112806/13.html)（微型真空贴片机）
 - 样式：`style.css`，图片：`img/` 都在同一目录下
 
 为兼容课程要求，`/html/index.html` 保留为跳转入口，会自动跳到上面的页面。

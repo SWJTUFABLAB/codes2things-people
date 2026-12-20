@@ -19,30 +19,715 @@
 <a href="final.html" class=active>期末创新项目</a>
 <a href="other.html">其它与建议</a>
 </nav><main>
-<div class="page-head"><h1>期末创新项目</h1><div class="meta">期末创新项目 · 规划与过程记录</div></div>
-<section class="block"><h2>期末创新项目</h2><div class="hint"><span class="hint-tag">待补充</span>期末创新项目通常在课程后期完成。本页先提供完整记录框架；在选题、制作和演示完成前，请勿把未完成的成果写成已完成。</div>
-<h3>一、团队与选题</h3>
-<div class="hint"><span class="hint-tag">说明</span>以下分工为建议草稿，请按期末团队实际安排修改。</div>
-<table><tr><th>成员</th><th>分工（建议，可按实际调整）</th></tr><tr><td>孙浩玮</td><td>嵌入式软件 / 主控</td></tr><tr><td>李福星</td><td>硬件与焊接</td></tr><tr><td>周智豪</td><td>结构设计与 3D 打印</td></tr><tr><td>周宇翰</td><td>PCB 设计</td></tr><tr><td>赵辉</td><td>文档、演示与视频</td></tr></table>
-<p>项目名称：________；要解决的问题与应用场景：________；创意来源：________。</p>
-<h3>二、方案与设计</h3>
-<p>系统组成、关键器件、功能模块、结构与电路设计：________。</p>
-<!-- 配图位：系统框图 / 设计图；建议 images/final-design.png。需要时替换为：<figure class="fig"><img src="images/final-design.png" alt="系统框图 / 设计图"><figcaption>系统框图 / 设计图</figcaption></figure> -->
-<h3>三、制作过程</h3>
+<div class="page-head"><h1>期末创新项目</h1><div class="meta">期末创新项目 · 简易芯片切割机（虚无吞炎 JF-11）</div></div>
+<section class="block"><h2>期末创新项目</h2><div class="hint"><span class="hint-tag">说明</span>本项目为 <b>简易芯片切割机（DIY 桌面划片机）</b>，小组：<b>虚无吞炎</b>，编号：<b>JF-11</b>。方案、分工、物料与结构件依据《分工与执行计划》《物料清单（实验室版 v2）》整理；尚未完成的实物调试与成果演示以“待补充”标注，请勿把未完成的成果写成已完成。</div>
+<h3>一、项目简介</h3>
+<p>项目目标：在课堂桌面环境下制作一台简易划片机，夹持玻璃片 / 演示片等样品，由 X、Z 两轴进给带动金刚石刀片完成直线切割，并由水冷喷嘴对准刀片降温冲洗。整机采用主控 + 从机双板架构，主控只负责流程与界面，从机负责各执行器动作与回执。</p>
+<table><tr><th>项目信息</th><th>内容</th></tr><tr><td>项目名称</td><td>简易芯片切割机（DIY 桌面划片机）</td></tr><tr><td>小组名称</td><td>虚无吞炎</td></tr><tr><td>小组编号</td><td>JF-11</td></tr><tr><td>团队成员</td><td>孙浩玮、李福星、周智豪、周宇翰、赵辉</td></tr><tr><td>主控</td><td>ESP32C3 MINI+扩展板（置于面包板），外接 0.96 寸 OLED 与 1 个启动按钮</td></tr><tr><td>从机</td><td>ESP32S3，控制 X/Z 两台 42 步进（TMC2208）、775 主轴（AT8236）、12V 水泵（继电器）</td></tr><tr><td>传动</td><td>42 步进 + 3D 打印小齿轮 / 齿条 + MGN9 导轨，X 轴、Z 轴各一套</td></tr><tr><td>水路</td><td>12V 365 水泵，7 mm / 4 mm 硅胶管，喷嘴对准刀片</td></tr><tr><td>控制方式</td><td>主控经 UART1 发命令，从机执行并回 ACK / DONE / ERROR；无蜂鸣器、无急停、无停止按钮，断电用船型开关</td></tr><tr><td>当前进度</td><td>X/Z 轴移动与水泵接线已通，外壳待补（2026-12-20 第二天）</td></tr></table>
+<h3>二、整体方案</h3>
+<p>系统采用 <b>主控 + 从机双板</b> 架构。主控板（ESP32C3 MINI+扩展板）放在面包板上，接 OLED 和一个启动按钮，负责状态机流程与界面显示；主控通过 UART1 向从机（ESP32S3）发送命令，只发命令、不写从机执行程序。从机连接并控制 X/Z 两台 42 步进（TMC2208 驱动）、775 主轴（AT8236 驱动）和 12V 水泵（继电器通断），执行动作后回 ACK / DONE / ERROR。传动由 42 步进带动 3D 打印小齿轮 / 齿条，沿 MGN9 导轨完成 X 左右、Z 上下进给。</p>
+<ul><li>主控只发命令，从机负责动作与回执，两板职责分离；</li><li>传动不使用同步带 / 同步轮 / 联轴器，统一改为 42 步进 + 3D 打印齿轮齿条；</li><li>简化约束：不装蜂鸣器、急停按钮 / 急停回路、停止按钮，只保留一个启动按钮，总电源用船型开关。</li></ul>
+<!-- 配图位：系统框图 / 结构设计草图；建议 images/final-design.png。需要时替换为：<figure class="fig"><img src="images/final-design.png" alt="系统框图 / 结构设计草图"><figcaption>系统框图 / 结构设计草图</figcaption></figure> -->
+<h3>三、接口约定</h3>
+<p>两板通过 <b>UART1</b> 通信：主控 TX → 从机 RX，从机 TX → 主控 RX，GND 共地；电平 3.3V TTL，波特率 115200。主控只发命令，从机执行并回执。</p>
+<table><tr><th>主控 → 从机命令</th><th>从机动作</th><th>回执</th></tr><tr><td>MOVE_RIGHT</td><td>X 轴向右，到右限位</td><td>ACK → DONE</td></tr><tr><td>MOVE_LEFT</td><td>X 轴向左，到切割位</td><td>ACK → DONE</td></tr><tr><td>MOVE_CENTER</td><td>X 轴回中</td><td>ACK → DONE</td></tr><tr><td>PUMP_ON 3</td><td>水泵开 3 秒后自动关</td><td>ACK → DONE</td></tr><tr><td>CUT_START</td><td>Z 轴下压 → 775 启动 → 切割延时 / 到位 → 停主轴 → 抬 Z</td><td>ACK → DONE</td></tr><tr><td>HOME</td><td>上电后 X 回中（可选，开机自检用）</td><td>ACK → DONE</td></tr></table>
+<p>OLED 状态机：<code>Idle / Right / Watering / Left / Cutting / End / Error</code>。异常时 OLED 显示 Error 并停止动作；没有蜂鸣器，断电用船型开关。</p>
+<p>齿轮接口：P5 / P9 小齿轮 20 齿、模数 1、5 mm 孔；P6 / P10 齿条模数 1；P3 / P7 电机座留长槽调齿轮啮合。装好后先手转齿轮，确认不卡再上电。</p>
+<h3>四、物料清单</h3>
+<h3>4.1 从实验室申请</h3>
+<table><tr><th>类别</th><th>物料</th><th>规格</th><th>数量</th><th>用途 / 备注</th></tr><tr><td>主控</td><td>ESP32C3 MINI+扩展板</td><td>ESP32-C3 开发板</td><td>1</td><td>主控板（面包板）</td></tr><tr><td>主控</td><td>ESP32S3</td><td>ESP32-S3 开发板</td><td>1</td><td>执行板，接传动 / 切割 / 水泵</td></tr><tr><td>显示</td><td>OLED 显示屏 0.96 寸</td><td>I2C，128×64</td><td>1</td><td>显示工作进程</td></tr><tr><td>检测</td><td>限位机械开关</td><td>机械 ENDSTOP</td><td>3</td><td>左 / 中 / 右</td></tr><tr><td>传动</td><td>42 步进电机</td><td>40 mm 高，光轴，轴径 5 mm</td><td>2</td><td>X 轴、Z 轴各 1</td></tr><tr><td>传动</td><td>步进驱动模块</td><td>TMC2208 / A4988 类</td><td>2</td><td>对应 42 步进</td></tr><tr><td>传动</td><td>直线导轨 + 滑块</td><td>MGN9C 标准滑块 + 200 mm MGN9 导轨</td><td>2 套</td><td>X 轴、Z 轴各 1</td></tr><tr><td>驱动</td><td>直流电机驱动模块</td><td>AT8236</td><td>1</td><td>775 主轴；先确认电流</td></tr><tr><td>驱动</td><td>继电器模块</td><td>5V，1/2 路，光耦隔离</td><td>1</td><td>12V 水泵通断</td></tr><tr><td>水路</td><td>小型水泵</td><td>12V 365 水泵，7 mm 接口</td><td>1</td><td>右侧预湿 / 清洗</td></tr><tr><td>水路</td><td>硅胶水管</td><td>7 mm</td><td>1 m</td><td>水泵出口</td></tr><tr><td>水路</td><td>硅胶水管</td><td>4 mm</td><td>1 m</td><td>喷嘴</td></tr><tr><td>结构</td><td>铝型材 2020</td><td>2020 型材</td><td>约 1 m</td><td>底架 / 立柱</td></tr><tr><td>结构</td><td>2020 角码</td><td>2020 角码</td><td>8 个</td><td>型材连接</td></tr><tr><td>结构</td><td>铝型材连接件包</td><td>T 螺母 / M4 螺栓</td><td>1 套</td><td>固定角码、导轨</td></tr><tr><td>结构</td><td>M3 / M4 螺丝</td><td>内六角，5–30 mm</td><td>1 套</td><td>固定电机、板卡、支架</td></tr><tr><td>结构</td><td>亚克力板</td><td>A4，3 mm，透明 / 黑色</td><td>1 张</td><td>刀片护罩面板</td></tr><tr><td>结构</td><td>木板</td><td>600×300，3 mm</td><td>1 张</td><td>底座</td></tr><tr><td>结构</td><td>亚克力板</td><td>600×300，3 mm</td><td>1 张</td><td>载物台 / 接水盘</td></tr><tr><td>材料</td><td>3D 打印耗材 PLA</td><td>1 kg，1.75 mm</td><td>1 卷</td><td>齿轮 / 齿条 / 盒子 / 夹具</td></tr><tr><td>材料</td><td>紧固与绝缘基础包</td><td>扎带 / 热缩管 / 双面胶 / 绝缘胶带</td><td>1 包</td><td>理线、绝缘</td></tr><tr><td>材料</td><td>生料带</td><td>卷</td><td>1</td><td>水泵螺纹密封</td></tr><tr><td>电源</td><td>可调降压模块</td><td>XL1509</td><td>1–2</td><td>12V→5V，给主控 / 执行板</td></tr><tr><td>电源</td><td>降压模块</td><td>1117-5.0 / 1117-3.3</td><td>各 1</td><td>备用</td></tr><tr><td>电源</td><td>杜邦线</td><td>杜邦线</td><td>1 组</td><td>UART、信号</td></tr><tr><td>电源</td><td>电线</td><td>AWG22</td><td>1 卷</td><td>电源 / 信号</td></tr><tr><td>电源</td><td>DC 接线端子</td><td>DC 接线端子</td><td>1–2</td><td>12V 分配</td></tr><tr><td>电源</td><td>船型开关</td><td>船型开关</td><td>1</td><td>总电源（不是急停）</td></tr><tr><td>工具</td><td>手电钻 / 螺丝刀 / 锉刀 / 砂纸</td><td>实验室工具</td><td>借用</td><td>加工、装配</td></tr><tr><td>备选</td><td>直流减速电机</td><td>N20</td><td>1</td><td>只有 1 套 42 / 导轨时，Z 轴备选</td></tr></table>
+<h3>4.2 需要购买 / 先确认</h3>
+<table><tr><th>物料</th><th>规格</th><th>数量</th><th>用途</th><th>备注</th></tr><tr><td>775 直流电机</td><td>12V，轴径 5 mm</td><td>1</td><td>主轴</td><td>实验室无</td></tr><tr><td>金刚石划片刀</td><td>Φ22–30 mm，厚 0.2–0.3 mm</td><td>1</td><td>切割</td><td>实验室无</td></tr><tr><td>刀片夹头 / 变径套</td><td>5 mm 转 3.17 mm，含法兰、螺母</td><td>1</td><td>装刀片</td><td>按刀片孔径选；优先 5 mm 孔刀片</td></tr><tr><td>启动按钮</td><td>6×6 或 12 mm 自复位</td><td>1</td><td>启动开关</td><td>只装 1 个；无停止按钮</td></tr><tr><td>12V 电源</td><td>12V 10A 或实验室可调电源</td><td>1</td><td>总电源</td><td>先确认实验室有没有；没有才买</td></tr><tr><td>保险丝 + 电解电容</td><td>10A 保险丝 + 1000 µF/25V 电容</td><td>1 套</td><td>12V 入口保护 / 滤波</td><td>建议加；实验室若无</td></tr><tr><td>MOSFET 模块</td><td>IRLZ44N 或大电流模块</td><td>1</td><td>主轴驱动备选</td><td>仅当 AT8236 电流不够时买</td></tr><tr><td>玻璃片 / 演示片</td><td>1 mm 载玻片</td><td>1 盒</td><td>试切</td><td>先问实验室有无废玻璃</td></tr><tr><td>蒸馏水</td><td>500 ml</td><td>1 瓶</td><td>切割冷却 / 清洗</td><td>也可用纯水</td></tr></table>
+<h3>五、3D 打印结构件</h3>
+<p>打印材料 PLA；建议 <code>0.2 mm 层高，4 圈壁，25–30% 填充</code>；齿轮 / 齿条用 4 圈壁、30–40% 填充，平放打印。透明护罩面板用实验室亚克力。</p>
+<table><tr><th>编号</th><th>零件</th><th>数量</th><th>作用</th><th>建议尺寸 / 参数</th></tr><tr><td>P1</td><td>主控盒</td><td>1</td><td>装 ESP32C3 MINI+扩展板、OLED、启动按钮</td><td>110×80×40 mm，前面板开 OLED / 按钮孔</td></tr><tr><td>P2</td><td>执行板盒</td><td>1</td><td>装 ESP32S3、2×TMC2208、AT8236、继电器</td><td>150×100×55 mm，留散热孔</td></tr><tr><td>P3</td><td>X 轴电机座</td><td>1</td><td>固定 X 轴 42 步进，长槽调齿轮啮合</td><td>55×55×20 mm，4 个 M3 孔，长槽</td></tr><tr><td>P4</td><td>X 轴 MGN9C 滑块座</td><td>2</td><td>连接 MGN9C 滑块与载物台</td><td>60×30×8 mm，左右各 1</td></tr><tr><td>P5</td><td>X 轴小齿轮</td><td>1</td><td>20T，模数 1，装在 42 电机 5 mm 轴</td><td>Φ20–25 mm，5 mm 孔，顶丝 / 胶固定</td></tr><tr><td>P6</td><td>X 轴齿条</td><td>1</td><td>模数 1，固定在载物台 / 滑块上</td><td>长 150 mm，与 P5 啮合</td></tr><tr><td>P7</td><td>Z 轴电机座</td><td>1</td><td>固定 Z 轴 42 步进，长槽调啮合</td><td>55×55×20 mm，与 P9 齿轮啮合</td></tr><tr><td>P8</td><td>Z 轴 MGN9C 滑块座</td><td>1</td><td>连接 Z 轴滑块与刀架</td><td>50×30×8 mm，MGN9C</td></tr><tr><td>P9</td><td>Z 轴小齿轮</td><td>1</td><td>20T，模数 1，装在 Z 轴电机 5 mm 轴</td><td>Φ20–25 mm，5 mm 孔</td></tr><tr><td>P10</td><td>Z 轴齿条</td><td>1</td><td>模数 1，固定在 Z 轴滑块 / 刀架上</td><td>长 100–150 mm，与 P9 啮合</td></tr><tr><td>P11</td><td>775 主轴夹座</td><td>1</td><td>夹住 775 电机，内径约 42.5 mm</td><td>55×50×20 mm，PLA + 金属抱箍，有 PETG 更好</td></tr><tr><td>P12</td><td>刀片护罩框</td><td>1</td><td>固定 2 mm 亚克力护罩，留观察口</td><td>70×50×8 mm，面板用亚克力</td></tr><tr><td>P13</td><td>喷嘴支架</td><td>2</td><td>固定 4 mm 水管，对准刀片两侧</td><td>20×15×10 mm，可用扎带微调</td></tr><tr><td>P14</td><td>样品夹具</td><td>2</td><td>压住玻璃片 / 演示片</td><td>40×20×10 mm，贴橡胶垫</td></tr><tr><td>P15</td><td>限位开关座</td><td>3</td><td>装左 / 中 / 右机械限位</td><td>20×15×8 mm，按实验室开关孔位</td></tr><tr><td>P16</td><td>水泵管路夹 + 7→4 变径</td><td>2</td><td>固定 7 mm 管，转 4 mm 喷嘴</td><td>20×15×10 mm，水泵 7 mm 接口</td></tr><tr><td>P17</td><td>线缆固定夹</td><td>若干</td><td>理线</td><td>10×10×5 mm，可选</td></tr></table>
+<h3>六、制作过程</h3>
 <ul class="timeline">
-<li><div class="t-date">阶段 1 · 需求与方案</div><div>________</div></li>
-<li><div class="t-date">阶段 2 · 设计与采购</div><div>________</div></li>
-<li><div class="t-date">阶段 3 · 加工与焊接</div><div>________</div></li>
-<li><div class="t-date">阶段 4 · 联调与迭代</div><div>________</div></li>
+<li><div class="t-date">阶段 1 · 需求与方案</div><div><p>确定切割对象与流程，选定双板架构、步进 + 齿轮齿条 + MGN9 传动、水冷方案；明确无蜂鸣器 / 急停 / 停止按钮的简化约束。</p></div></li>
+<li><div class="t-date">阶段 2 · 库存确认与采购</div><div><p>先核对实验室库存：ESP32C3、ESP32S3、2 套 42 步进 + TMC2208、2 套 MGN9、AT8236、12V 水泵、PLA、12V 电源、工具；量尺寸后购买 775、金刚石刀片、夹头、按钮等，齿轮 / 齿条 / 电机座等安排 3D 打印。</p></div></li>
+<li><div class="t-date">阶段 3 · 加工与装配</div><div><p>按打印顺序制作结构件，装配机架、导轨、夹具、主轴与切割器、水路；接线前手动调齿轮啮合，确认不卡、刀片不碰台面。</p></div></li>
+<li><div class="t-date">阶段 4 · 联调与验收</div><div><p>各执行器单独动作测试 → UART 命令联调 → 废料 / 玻璃片试切，按第九节验收标准检查状态流程与切口。</p></div></li>
 </ul>
-<!-- 配图位：制作过程照片 1；建议 images/final-process-1.jpg。需要时替换为：<figure class="fig"><img src="images/final-process-1.jpg" alt="制作过程照片 1"><figcaption>制作过程照片 1</figcaption></figure> -->
-<!-- 配图位：制作过程照片 2；建议 images/final-process-2.jpg。需要时替换为：<figure class="fig"><img src="images/final-process-2.jpg" alt="制作过程照片 2"><figcaption>制作过程照片 2</figcaption></figure> -->
-<h3>四、最终成果与演示</h3>
-<!-- 配图位：最终效果大图；建议 images/final-result.jpg。需要时替换为：<figure class="fig"><img src="images/final-result.jpg" alt="最终效果大图"><figcaption>最终效果大图</figcaption></figure> -->
-<div class="video-card"><div class="vt">期末项目演示视频（B 站链接）</div><p>视频上传 B 站后把链接贴在这里，例如 <code>https://www.bilibili.com/video/BVxxxxxxxx</code>；需要内嵌播放时用 B 站的“嵌入代码”替换本卡片。</p></div>
-<p>答辩/展示 PPT 链接：________。</p>
-<h3>五、总结与展望</h3>
-<p>完成度、收获、不足与后续改进：________。</p></section><div class="pager">
+<div class="hint"><span class="hint-tag">说明</span>采购 / 打印顺序：先确认库存，再量尺寸（775 轴径 / 轴长、刀片孔径、MGN9C 滑块孔位、2020 长度），刀片优先 5 mm 孔。若只有一套 42 步进 / MGN9，X 轴仍用步进 + 齿轮齿条，Z 轴改用 N20 + AT8236 + 3D 打印凸轮 / 杠杆。打印顺序：P3 / P7 电机座 → P5 / P6 / P9 / P10 齿轮齿条 → P4 / P8 滑块座 → P11 主轴夹座 → P12 护罩框 → P1 / P2 盒子。</div>
+<figure class="fig"><img src="images/final-process-1.jpg" alt="第一天打印出的 3D 结构件散件"><figcaption>第一天打印出的 3D 结构件散件：齿轮、齿条、电机座、夹头与盒子面板等</figcaption></figure>
+<figure class="fig"><img src="images/final-process-2.png" alt="第二天整机调试现场"><figcaption>第二天整机调试现场：霍尔电机 + 步进电机驱动 X/Z 轴，水泵接线经 AI 协助完成，外壳暂未完整打印</figcaption></figure>
+<figure class="fig"><img src="images/final-process-3.jpg" alt="整机联调现场"><figcaption>整机联调现场：导轨、电机与驱动板、水泵管路连接，配合笔记本进行程序调试</figcaption></figure>
+<h3>七、控制与代码</h3>
+<div class="hint"><span class="hint-tag">说明</span>下面是<b>水泵台架测试程序</b>（PumpTest.ino），仅用于验证继电器、水泵和 3 秒定时；正式从机固件另行编写，不要把这版当作最终代码。</div>
+<p>测试平台：S2 Mini + 5V 继电器模块（H 档高电平触发）+ 12V 365 水泵。GPIO15 接继电器 IN；串口 115200，发 <code>1</code> 或 <code>p</code> 泵开 3 秒后自动关，发 <code>0</code> 立即关泵，发 <code>s</code> 显示当前状态；上电 / 复位默认关泵。</p>
+<table><tr><th>连接点</th><th>接线</th><th>说明</th></tr><tr><td>S2 Mini VBUS (5V)</td><td>继电器 DC+</td><td>继电器供电</td></tr><tr><td>S2 Mini GND</td><td>继电器 DC-</td><td>共地</td></tr><tr><td>S2 Mini GPIO15</td><td>继电器 IN</td><td>控制信号</td></tr><tr><td>12V+</td><td>1A 延时保险丝 → KCD1 开关 → 继电器 COM</td><td>水泵供电回路</td></tr><tr><td>继电器 NO</td><td>泵+（红线）</td><td>输出到水泵</td></tr><tr><td>泵-（黑线）</td><td>12V-</td><td>供电回路</td></tr><tr><td>泵两端</td><td>反并 1N4007（阴极接泵+，阳极接泵-）</td><td>续流保护</td></tr></table>
+<pre><code>/*
+  S2 Mini + 5V 继电器模块（H 档高电平触发）+ 12V 365 泵
+  台架测试程序：仅用于验证继电器、水泵和 3 s 定时。
+  正式从机固件由第 2 部分编写，不要直接把这版当最终代码。
+
+  接线（H 档）：
+    S2 Mini VBUS (5V)  -&gt; 继电器 DC+
+    S2 Mini GND        -&gt; 继电器 DC-
+    S2 Mini GPIO15     -&gt; 继电器 IN
+    12V+ -&gt; 1A延时保险丝 -&gt; KCD1 A
+    KCD1 A1 -&gt; 继电器 COM
+    继电器 NO -&gt; 泵+（红线）
+    泵-（黑线） -&gt; 12V-
+    泵两端反并 1N4007：阴极接泵+，阳极接泵-
+
+  串口 115200：
+    发 1 或 p：泵开 3 s 后自动关
+    发 0：立即关泵
+    发 s：显示当前状态
+  上电/复位默认关泵。
+*/
+
+const int PUMP_PIN = 15;          // 按实际接线修改；不要用 EN、USB、启动配置脚
+const bool ACTIVE_HIGH = true;    // H 档：true。只有改成 L 档时才改 false
+const unsigned long PUMP_ON_MS = 3000;
+
+bool pumpOn = false;
+unsigned long pumpStartedAt = 0;
+
+void startPump() {
+  digitalWrite(PUMP_PIN, ACTIVE_HIGH ? HIGH : LOW);
+  pumpStartedAt = millis();
+  pumpOn = true;
+  Serial.println("ACK");
+}
+
+void stopPump() {
+  digitalWrite(PUMP_PIN, ACTIVE_HIGH ? LOW : HIGH);
+  pumpOn = false;
+  Serial.println("DONE");
+}
+
+void setup() {
+  // 先写关闭电平，再设置为输出，尽量降低上电瞬间的毛刺
+  digitalWrite(PUMP_PIN, ACTIVE_HIGH ? LOW : HIGH);
+  pinMode(PUMP_PIN, OUTPUT);
+  pumpOn = false;
+
+  Serial.begin(115200);
+  delay(300);                     // 等 USB CDC 稳定；仅台架测试用
+  Serial.println();
+  Serial.println("PUMP TEST READY");
+  Serial.println("send 1 or p: on 3s | 0: off | s: status");
+}
+
+void loop() {
+  if (Serial.available()) {
+    char c = Serial.read();
+
+    if (c == '1' || c == 'p' || c == 'P') {
+      if (!pumpOn) startPump();   // 运行中重复触发不会重新计时
+    } else if (c == '0') {
+      if (pumpOn) stopPump();
+    } else if (c == 's' || c == 'S') {
+      Serial.println(pumpOn ? "STATE=ON" : "STATE=OFF");
+    }
+  }
+
+  if (pumpOn &amp;&amp; (millis() - pumpStartedAt &gt;= PUMP_ON_MS)) {
+    stopPump();
+  }
+}</code></pre>
+<h3>VL53L0X 激光测距 + OLED 显示程序</h3>
+<p>基于 ESP32-S2 Mini，读取 VL53L0X 激光测距模块，在 SSD1306 OLED 上显示“距离 xxx 厘米”，右上角为弹跳、眨眼、微笑的小球动画。程序自行实现 VL53L0X 驱动、SSD1306 驱动和中文字库，只使用 Arduino 核心自带的 Wire，不依赖 U8g2 / Adafruit 库；约 100 ms 读一次距离，50 ms 刷新一次屏幕。</p>
+<table><tr><th>连接点</th><th>接线</th><th>说明</th></tr><tr><td>VL53L0X VIN</td><td>3V3</td><td>传感器供电</td></tr><tr><td>VL53L0X GND</td><td>GND</td><td>共地</td></tr><tr><td>VL53L0X SCL</td><td>GPIO9</td><td>I2C 时钟</td></tr><tr><td>VL53L0X SDA</td><td>GPIO8</td><td>I2C 数据</td></tr><tr><td>VL53L0X XSHUT</td><td>3V3</td><td>使能</td></tr><tr><td>OLED VCC / GND</td><td>3V3 / GND</td><td>屏幕供电与地</td></tr><tr><td>OLED SDA / SCL</td><td>GPIO8 / GPIO9</td><td>与测距模块共用 I2C</td></tr></table>
+<pre><code>/*
+ * VL53L0X 激光测距 + OLED 显示（ESP32-S2 Mini）
+ * 自己实现 VL53L0X 驱动、SSD1306 驱动和中文字库，不依赖 U8g2 / Adafruit 库。
+ * 只使用 Arduino 核心自带的 Wire。
+ *
+ * 接线（不变）：
+ *   VL53L0X VIN   -&gt; 3V3
+ *   VL53L0X GND   -&gt; GND
+ *   VL53L0X SCL   -&gt; GPIO9
+ *   VL53L0X SDA   -&gt; GPIO8
+ *   VL53L0X XSHUT -&gt; 3V3
+ *   VL53L0X GPIO1 -&gt; 不接
+ *
+ *   OLED VCC -&gt; 3V3
+ *   OLED GND -&gt; GND
+ *   OLED SDA -&gt; GPIO8
+ *   OLED SCL -&gt; GPIO9
+ *
+ * 屏幕：
+ *   中间：距离 123 厘米
+ *   右上角：弹跳、眨眼、微笑的小球动画
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+// ---------------- I2C 地址/引脚 ----------------
+#define OLED_SDA 8
+#define OLED_SCL 9
+#define OLED_ADDR 0x3C
+#define VL_ADDR   0x29
+
+// ---------------- 运行状态 ----------------
+bool sensorOk = false;
+int distanceCm = -1;
+unsigned long lastRead = 0;
+unsigned long lastDraw = 0;
+
+// ---------------- 自绘字库 ----------------
+// 16x16 中文点阵：距、离、厘、米
+const uint16_t FONT_JU[16] = {
+  0x0000, 0x7DFE, 0x4500, 0x4500,
+  0x4500, 0x7DFC, 0x1104, 0x1104,
+  0x5D04, 0x5104, 0x51FC, 0x5100,
+  0x5D00, 0xE100, 0x01FE, 0x0000
+};
+const uint16_t FONT_LI[16] = {
+  0x0200, 0x0100, 0xFFFE, 0x0000,
+  0x1450, 0x1390, 0x1450, 0x1FF0,
+  0x0100, 0x7FFC, 0x4204, 0x4444,
+  0x4FE4, 0x4424, 0x4014, 0x4008
+};
+const uint16_t FONT_LI2[16] = {
+  0x0000, 0x3FFE, 0x2000, 0x27FC,
+  0x2444, 0x2444, 0x27FC, 0x2444,
+  0x2444, 0x27FC, 0x2040, 0x2040,
+  0x27FC, 0x4040, 0x4040, 0x8FFE
+};
+const uint16_t FONT_MI[16] = {
+  0x0100, 0x2108, 0x1108, 0x0910,
+  0x0920, 0x0100, 0x7FFC, 0x0380,
+  0x0540, 0x0540, 0x0920, 0x1110,
+  0x2108, 0xC106, 0x0100, 0x0100
+};
+
+// 8x16 数字和短横线
+const uint8_t DIGITS[10][16] = {
+  { 0x00, 0x00, 0x00, 0x18, 0x24, 0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x24, 0x18, 0x00, 0x00 }, // 0
+  { 0x00, 0x00, 0x00, 0x08, 0x38, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x3E, 0x00, 0x00 }, // 1
+  { 0x00, 0x00, 0x00, 0x3C, 0x42, 0x42, 0x42, 0x02, 0x04, 0x08, 0x10, 0x20, 0x42, 0x7E, 0x00, 0x00 }, // 2
+  { 0x00, 0x00, 0x00, 0x3C, 0x42, 0x42, 0x02, 0x04, 0x18, 0x04, 0x02, 0x42, 0x42, 0x3C, 0x00, 0x00 }, // 3
+  { 0x00, 0x00, 0x00, 0x04, 0x0C, 0x0C, 0x14, 0x24, 0x24, 0x44, 0x7F, 0x04, 0x04, 0x1F, 0x00, 0x00 }, // 4
+  { 0x00, 0x00, 0x00, 0x7E, 0x40, 0x40, 0x40, 0x78, 0x44, 0x02, 0x02, 0x42, 0x44, 0x38, 0x00, 0x00 }, // 5
+  { 0x00, 0x00, 0x00, 0x18, 0x24, 0x40, 0x40, 0x5C, 0x62, 0x42, 0x42, 0x42, 0x22, 0x1C, 0x00, 0x00 }, // 6
+  { 0x00, 0x00, 0x00, 0x7E, 0x42, 0x04, 0x04, 0x08, 0x08, 0x10, 0x10, 0x10, 0x10, 0x10, 0x00, 0x00 }, // 7
+  { 0x00, 0x00, 0x00, 0x3C, 0x42, 0x42, 0x42, 0x24, 0x18, 0x24, 0x42, 0x42, 0x42, 0x3C, 0x00, 0x00 }, // 8
+  { 0x00, 0x00, 0x00, 0x38, 0x44, 0x42, 0x42, 0x42, 0x46, 0x3A, 0x02, 0x02, 0x24, 0x18, 0x00, 0x00 }, // 9
+};
+const uint8_t DIGIT_MINUS[16] = {
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+  0x7E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+
+// ---------------- SSD1306 自绘 ----------------
+uint8_t oledBuffer[8][128];
+void oledFlush();
+
+void oledCommand(uint8_t cmd) {
+  Wire.beginTransmission(OLED_ADDR);
+  Wire.write(0x00);
+  Wire.write(cmd);
+  Wire.endTransmission();
+}
+
+void oledInit() {
+  delay(100);
+  oledCommand(0xAE); // display off
+  oledCommand(0xD5); oledCommand(0x80); // clock divide
+  oledCommand(0xA8); oledCommand(0x3F); // multiplex 1/64
+  oledCommand(0xD3); oledCommand(0x00); // display offset
+  oledCommand(0x40);                    // start line
+  oledCommand(0x8D); oledCommand(0x14); // charge pump
+  oledCommand(0x20); oledCommand(0x02); // page addressing mode
+  oledCommand(0xA1);                    // segment remap
+  oledCommand(0xC8);                    // COM scan direction
+  oledCommand(0xDA); oledCommand(0x12); // COM pins
+  oledCommand(0x81); oledCommand(0xCF); // contrast
+  oledCommand(0xD9); oledCommand(0xF1); // pre-charge
+  oledCommand(0xDB); oledCommand(0x40); // VCOMH
+  oledCommand(0xA4);                    // resume RAM display
+  oledCommand(0xA6);                    // normal display
+  oledCommand(0x2E);                    // deactivate scroll
+  oledCommand(0xAF);                    // display on
+  memset(oledBuffer, 0, sizeof(oledBuffer));
+  oledFlush();
+}
+
+void oledClear() {
+  memset(oledBuffer, 0, sizeof(oledBuffer));
+}
+
+void oledPixel(int x, int y, bool on) {
+  if (x &lt; 0 || x &gt;= 128 || y &lt; 0 || y &gt;= 64) return;
+  uint8_t mask = (uint8_t)(1 &lt;&lt; (y &amp; 7));
+  if (on) oledBuffer[y / 8][x] |= mask;
+  else    oledBuffer[y / 8][x] &amp;= (uint8_t)~mask;
+}
+
+void oledFlush() {
+  for (uint8_t page = 0; page &lt; 8; page++) {
+    oledCommand((uint8_t)(0xB0 + page));
+    oledCommand(0x00);
+    oledCommand(0x10);
+
+    for (uint8_t x = 0; x &lt; 128; x += 16) {
+      Wire.beginTransmission(OLED_ADDR);
+      Wire.write(0x40);
+      for (uint8_t i = 0; i &lt; 16; i++) {
+        Wire.write(oledBuffer[page][x + i]);
+      }
+      Wire.endTransmission();
+    }
+  }
+}
+
+// ---------------- 基础图形 ----------------
+void drawLine(int x0, int y0, int x1, int y1, bool on) {
+  int dx = abs(x1 - x0);
+  int sx = (x0 &lt; x1) ? 1 : -1;
+  int dy = -abs(y1 - y0);
+  int sy = (y0 &lt; y1) ? 1 : -1;
+  int err = dx + dy;
+
+  while (true) {
+    oledPixel(x0, y0, on);
+    if (x0 == x1 &amp;&amp; y0 == y1) break;
+    int e2 = 2 * err;
+    if (e2 &gt;= dy) { err += dy; x0 += sx; }
+    if (e2 &lt;= dx) { err += dx; y0 += sy; }
+  }
+}
+
+void fillCircle(int cx, int cy, int r, bool on) {
+  for (int y = -r; y &lt;= r; y++) {
+    int dx = (int)sqrt((double)(r * r - y * y));
+    for (int x = -dx; x &lt;= dx; x++) {
+      oledPixel(cx + x, cy + y, on);
+    }
+  }
+}
+
+void drawGlyph16(int x, int y, const uint16_t *glyph) {
+  for (int row = 0; row &lt; 16; row++) {
+    uint16_t bits = glyph[row];
+    for (int col = 0; col &lt; 16; col++) {
+      if (bits &amp; (1 &lt;&lt; (15 - col))) {
+        oledPixel(x + col, y + row, true);
+      }
+    }
+  }
+}
+
+void drawGlyph8(int x, int y, const uint8_t *glyph) {
+  for (int row = 0; row &lt; 16; row++) {
+    uint8_t bits = glyph[row];
+    for (int col = 0; col &lt; 8; col++) {
+      if (bits &amp; (1 &lt;&lt; (7 - col))) {
+        oledPixel(x + col, y + row, true);
+      }
+    }
+  }
+}
+
+const uint8_t *glyphForAscii(char c) {
+  if (c &gt;= '0' &amp;&amp; c &lt;= '9') return DIGITS[c - '0'];
+  return DIGIT_MINUS;
+}
+
+// ---------------- 右上角小球动画 ----------------
+void drawBallAnimation(unsigned long now) {
+  float t = now / 1000.0;
+  int ballX = 100 + (int)(10.0 * (1.0 - cos(t * 3.0)));
+  int ballY = 10 + (int)(4.0 * sin(t * 4.0));
+
+  drawLine(94, 20, 126, 20, true); // 小球地面
+  fillCircle(ballX, ballY, 5, true);
+
+  bool blink = ((now / 250) % 8 == 0);
+  if (blink) {
+    drawLine(ballX - 3, ballY - 1, ballX - 1, ballY - 1, false);
+    drawLine(ballX + 1, ballY - 1, ballX + 3, ballY - 1, false);
+  } else {
+    oledPixel(ballX - 2, ballY - 1, false);
+    oledPixel(ballX + 2, ballY - 1, false);
+  }
+
+  // 微笑嘴巴
+  oledPixel(ballX - 1, ballY + 2, false);
+  oledPixel(ballX,     ballY + 3, false);
+  oledPixel(ballX + 1, ballY + 2, false);
+}
+
+// ---------------- 距离文字 ----------------
+void drawDistanceLine(int cm) {
+  bool invalid = (cm &lt; 0);
+  char num[4];
+
+  if (invalid) strcpy(num, "---");
+  else snprintf(num, sizeof(num), "%d", cm);
+
+  int n = (int)strlen(num);
+  // 4 个中文字（64）+ 两个空格（8）+ n 个数字（8*n）
+  int totalWidth = 64 + 8 + 8 * n;
+  int x = (128 - totalWidth) / 2;
+  int y = 24;
+
+  drawGlyph16(x, y, FONT_JU);  x += 16;
+  drawGlyph16(x, y, FONT_LI);  x += 16;
+  x += 4;
+
+  for (int i = 0; i &lt; n; i++) {
+    drawGlyph8(x, y, glyphForAscii(num[i]));
+    x += 8;
+  }
+
+  x += 4;
+  drawGlyph16(x, y, FONT_LI2); x += 16;
+  drawGlyph16(x, y, FONT_MI);
+}
+
+void drawScreen() {
+  oledClear();
+  drawBallAnimation(millis());
+  drawDistanceLine(sensorOk ? distanceCm : -1);
+  oledFlush();
+}
+
+// ---------------- VL53L0X 自写驱动 ----------------
+uint8_t stopVariable = 0;
+
+void vl53WriteReg(uint8_t reg, uint8_t value) {
+  Wire.beginTransmission(VL_ADDR);
+  Wire.write(reg);
+  Wire.write(value);
+  Wire.endTransmission();
+}
+
+void vl53WriteReg16(uint8_t reg, uint16_t value) {
+  Wire.beginTransmission(VL_ADDR);
+  Wire.write(reg);
+  Wire.write((uint8_t)(value &gt;&gt; 8));
+  Wire.write((uint8_t)value);
+  Wire.endTransmission();
+}
+
+uint8_t vl53ReadReg(uint8_t reg) {
+  Wire.beginTransmission(VL_ADDR);
+  Wire.write(reg);
+  Wire.endTransmission();
+  Wire.requestFrom((uint8_t)VL_ADDR, (uint8_t)1);
+  if (!Wire.available()) return 0xFF;
+  return Wire.read();
+}
+
+uint16_t vl53ReadReg16(uint8_t reg) {
+  Wire.beginTransmission(VL_ADDR);
+  Wire.write(reg);
+  Wire.endTransmission();
+  Wire.requestFrom((uint8_t)VL_ADDR, (uint8_t)2);
+  if (Wire.available() &lt; 2) return 0xFFFF;
+  uint16_t v = (uint16_t)Wire.read() &lt;&lt; 8;
+  v |= Wire.read();
+  return v;
+}
+
+void vl53ReadMulti(uint8_t reg, uint8_t *dst, uint8_t count) {
+  Wire.beginTransmission(VL_ADDR);
+  Wire.write(reg);
+  Wire.endTransmission();
+  Wire.requestFrom((uint8_t)VL_ADDR, count);
+  for (uint8_t i = 0; i &lt; count; i++) {
+    dst[i] = Wire.available() ? Wire.read() : 0xFF;
+  }
+}
+
+void vl53WriteMulti(uint8_t reg, const uint8_t *src, uint8_t count) {
+  Wire.beginTransmission(VL_ADDR);
+  Wire.write(reg);
+  for (uint8_t i = 0; i &lt; count; i++) Wire.write(src[i]);
+  Wire.endTransmission();
+}
+
+bool vl53GetSpadInfo(uint8_t *count, bool *aperture) {
+  vl53WriteReg(0x80, 0x01);
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x00, 0x00);
+  vl53WriteReg(0xFF, 0x06);
+  vl53WriteReg(0x83, vl53ReadReg(0x83) | 0x04);
+  vl53WriteReg(0xFF, 0x07);
+  vl53WriteReg(0x81, 0x01);
+  vl53WriteReg(0x80, 0x01);
+  vl53WriteReg(0x94, 0x6B);
+  vl53WriteReg(0x83, 0x00);
+
+  unsigned long t0 = millis();
+  while (vl53ReadReg(0x83) == 0x00) {
+    if (millis() - t0 &gt; 1000) return false;
+  }
+
+  vl53WriteReg(0x83, 0x01);
+  uint8_t tmp = vl53ReadReg(0x92);
+  *count = tmp &amp; 0x7F;
+  *aperture = (tmp &gt;&gt; 7) &amp; 0x01;
+
+  vl53WriteReg(0x81, 0x00);
+  vl53WriteReg(0xFF, 0x06);
+  vl53WriteReg(0x83, vl53ReadReg(0x83) &amp; (uint8_t)~0x04);
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x00, 0x01);
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x80, 0x00);
+  return true;
+}
+
+bool vl53Calibrate(uint8_t vhvInitByte) {
+  vl53WriteReg(0x00, 0x01 | vhvInitByte);
+  unsigned long t0 = millis();
+  while ((vl53ReadReg(0x13) &amp; 0x07) == 0) {
+    if (millis() - t0 &gt; 1000) return false;
+  }
+  vl53WriteReg(0x0B, 0x01);
+  vl53WriteReg(0x00, 0x00);
+  return true;
+}
+
+bool vl53Init() {
+  // 先确认芯片存在，型号 ID 应为 0xEE
+  if (vl53ReadReg(0xC0) != 0xEE) return false;
+
+  // 2.8V 模式
+  vl53WriteReg(0x89, vl53ReadReg(0x89) | 0x01);
+
+  // I2C 标准模式
+  vl53WriteReg(0x88, 0x00);
+  vl53WriteReg(0x80, 0x01);
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x00, 0x00);
+  stopVariable = vl53ReadReg(0x91);
+  vl53WriteReg(0x00, 0x01);
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x80, 0x00);
+
+  // 关闭信号速率限制
+  vl53WriteReg(0x60, vl53ReadReg(0x60) | 0x12);
+  vl53WriteReg16(0x44, 32); // 0.25 MCPS
+  vl53WriteReg(0x01, 0xFF);
+
+  // 参考 SPAD
+  uint8_t spadCount;
+  bool isAperture;
+  if (!vl53GetSpadInfo(&amp;spadCount, &amp;isAperture)) return false;
+
+  uint8_t refSpadMap[6];
+  vl53ReadMulti(0xB0, refSpadMap, 6);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x4F, 0x00);
+  vl53WriteReg(0x4E, 0x2C);
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0xB6, 0xB4);
+
+  uint8_t firstSpad = isAperture ? 12 : 0;
+  uint8_t spadsEnabled = 0;
+  for (uint8_t i = 0; i &lt; 48; i++) {
+    if (i &lt; firstSpad || spadsEnabled &gt;= spadCount) {
+      refSpadMap[i / 8] &amp;= (uint8_t)~(1 &lt;&lt; (i % 8));
+    } else if ((refSpadMap[i / 8] &gt;&gt; (i % 8)) &amp; 0x01) {
+      spadsEnabled++;
+    }
+  }
+  vl53WriteMulti(0xB0, refSpadMap, 6);
+
+  // 官方默认调参
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x00, 0x00);
+
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x09, 0x00);
+  vl53WriteReg(0x10, 0x00);
+  vl53WriteReg(0x11, 0x00);
+
+  vl53WriteReg(0x24, 0x01);
+  vl53WriteReg(0x25, 0xFF);
+  vl53WriteReg(0x75, 0x00);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x4E, 0x2C);
+  vl53WriteReg(0x48, 0x00);
+  vl53WriteReg(0x30, 0x20);
+
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x30, 0x09);
+  vl53WriteReg(0x54, 0x00);
+  vl53WriteReg(0x31, 0x04);
+  vl53WriteReg(0x32, 0x03);
+  vl53WriteReg(0x40, 0x83);
+  vl53WriteReg(0x46, 0x25);
+  vl53WriteReg(0x60, 0x00);
+  vl53WriteReg(0x27, 0x00);
+  vl53WriteReg(0x50, 0x06);
+  vl53WriteReg(0x51, 0x00);
+  vl53WriteReg(0x52, 0x96);
+  vl53WriteReg(0x56, 0x08);
+  vl53WriteReg(0x57, 0x30);
+  vl53WriteReg(0x61, 0x00);
+  vl53WriteReg(0x62, 0x00);
+  vl53WriteReg(0x64, 0x00);
+  vl53WriteReg(0x65, 0x00);
+  vl53WriteReg(0x66, 0xA0);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x22, 0x32);
+  vl53WriteReg(0x47, 0x14);
+  vl53WriteReg(0x49, 0xFF);
+  vl53WriteReg(0x4A, 0x00);
+
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x7A, 0x0A);
+  vl53WriteReg(0x7B, 0x00);
+  vl53WriteReg(0x78, 0x21);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x23, 0x34);
+  vl53WriteReg(0x42, 0x00);
+  vl53WriteReg(0x44, 0xFF);
+  vl53WriteReg(0x45, 0x26);
+  vl53WriteReg(0x46, 0x05);
+  vl53WriteReg(0x40, 0x40);
+  vl53WriteReg(0x0E, 0x06);
+  vl53WriteReg(0x20, 0x1A);
+  vl53WriteReg(0x43, 0x40);
+
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x34, 0x03);
+  vl53WriteReg(0x35, 0x44);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x31, 0x04);
+  vl53WriteReg(0x4B, 0x09);
+  vl53WriteReg(0x4C, 0x05);
+  vl53WriteReg(0x4D, 0x04);
+
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x44, 0x00);
+  vl53WriteReg(0x45, 0x20);
+  vl53WriteReg(0x47, 0x08);
+  vl53WriteReg(0x48, 0x28);
+  vl53WriteReg(0x67, 0x00);
+  vl53WriteReg(0x70, 0x04);
+  vl53WriteReg(0x71, 0x01);
+  vl53WriteReg(0x72, 0xFE);
+  vl53WriteReg(0x76, 0x00);
+  vl53WriteReg(0x77, 0x00);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x0D, 0x01);
+
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x80, 0x01);
+  vl53WriteReg(0x01, 0xF8);
+
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x8E, 0x01);
+  vl53WriteReg(0x00, 0x01);
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x80, 0x00);
+
+  // 中断配置
+  vl53WriteReg(0x0A, 0x04);
+  vl53WriteReg(0x84, vl53ReadReg(0x84) &amp; (uint8_t)~0x10);
+  vl53WriteReg(0x0B, 0x01);
+
+  // 校准
+  vl53WriteReg(0x01, 0xE8);
+  vl53WriteReg(0x01, 0x01);
+  if (!vl53Calibrate(0x40)) return false;
+  vl53WriteReg(0x01, 0x02);
+  if (!vl53Calibrate(0x00)) return false;
+  vl53WriteReg(0x01, 0xE8);
+
+  return true;
+}
+
+uint16_t vl53ReadRangeContinuous() {
+  unsigned long t0 = millis();
+  while ((vl53ReadReg(0x13) &amp; 0x07) == 0) {
+    if (millis() - t0 &gt; 1000) return 65535;
+  }
+
+  uint16_t range = vl53ReadReg16(0x14 + 10);
+  vl53WriteReg(0x0B, 0x01);
+  return range;
+}
+
+uint16_t vl53ReadRangeSingle() {
+  vl53WriteReg(0x80, 0x01);
+  vl53WriteReg(0xFF, 0x01);
+  vl53WriteReg(0x00, 0x00);
+  vl53WriteReg(0x91, stopVariable);
+  vl53WriteReg(0x00, 0x01);
+  vl53WriteReg(0xFF, 0x00);
+  vl53WriteReg(0x80, 0x00);
+
+  vl53WriteReg(0x00, 0x01);
+
+  unsigned long t0 = millis();
+  while (vl53ReadReg(0x00) &amp; 0x01) {
+    if (millis() - t0 &gt; 1000) return 65535;
+  }
+
+  return vl53ReadRangeContinuous();
+}
+
+// ---------------- 初始化 ----------------
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(OLED_SDA, OLED_SCL);
+  Wire.setClock(400000);
+
+  oledInit();
+
+  sensorOk = vl53Init();
+  if (sensorOk) {
+    Serial.println("VL53L0X ready");
+  } else {
+    Serial.println("VL53L0X not found");
+  }
+
+  lastRead = millis();
+  lastDraw = millis();
+}
+
+// ---------------- 主循环 ----------------
+void loop() {
+  if (sensorOk &amp;&amp; millis() - lastRead &gt;= 100) {
+    uint16_t mm = vl53ReadRangeSingle();
+    if (mm &gt; 0 &amp;&amp; mm &lt;= 2000) {
+      distanceCm = (mm + 5) / 10;
+    } else {
+      distanceCm = -1;
+    }
+    lastRead = millis();
+  }
+
+  if (millis() - lastDraw &gt;= 50) {
+    drawScreen();
+    lastDraw = millis();
+  }
+}</code></pre>
+<h3>八、安全注意</h3>
+<ul><li>刀片与主轴区域加装护罩，操作时佩戴护目镜，不徒手触碰旋转部件与切口；</li><li>样品必须夹紧后再启动，切割过程中不伸手进入切割区域；</li><li>水路布置避免水进入电控区域，接水盘 / 废液瓶到位，喷嘴对准刀片；</li><li>课堂环境使用小功率、低速方案，通电前检查接线与机械是否干涉；</li><li>出现异响、松动或过热时立即用船型开关断电检查；本方案不设急停，操作人需保持注意力。</li></ul>
+<h3>九、成果与演示</h3>
+<p>整机验收标准：</p>
+<ul><li>按下启动按钮一次，OLED 依次显示 Right → Watering → Left → Cutting → End，最后回 Idle；</li><li>X 轴能到右工位、左切割位、回中；Z 轴能下压、抬起；775 能启停；水泵能定时出水；</li><li>主控只发 UART 命令，从机执行并回 ACK / DONE；异常时 OLED 显示 Error；</li><li>用玻璃片切出一条线并拍照；无蜂鸣器、无急停、无停止按钮，断电用船型开关。</li></ul>
+<!-- 配图位：最终成品大图；建议 images/final-result.jpg。需要时替换为：<figure class="fig"><img src="images/final-result.jpg" alt="最终成品大图"><figcaption>最终成品大图</figcaption></figure> -->
+<div class="video-card"><div class="vt">期末项目演示视频（B 站）</div><p>演示链接：<a href="https://www.bilibili.com/video/BV1o2UHzcEWg/" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1o2UHzcEWg/</a></p><iframe src="//player.bilibili.com/player.html?bvid=BV1o2UHzcEWg&page=1&high_quality=1&autoplay=0" width="100%" height="500" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+<p>答辩 / 展示 PPT 链接：________。</p>
+<h3>十、团队分工与复盘</h3>
+<figure class="fig"><img src="images/final-team.jpg" alt="虚无吞炎 JF-11 期末团队合影"><figcaption>期末团队合影：孙浩玮、李福星、周智豪、周宇翰、赵辉（2026-12-20，犀浦校区 9 号教学楼）</figcaption></figure>
+<table><tr><th>负责人</th><th>角色</th><th>具体任务</th><th>完成标准</th></tr><tr><td>周智豪</td><td>主控</td><td>编写主控程序：状态机、OLED 显示进程、启动按钮、UART1 主控端；只向从机发送信号，不写从机执行程序；主控放面包板，OLED、按钮外接。</td><td>上电显示 Idle；按启动后按 FSM 发命令；OLED 随从机回执更新；无蜂鸣器 / 急停 / 停止按钮</td></tr><tr><td>李福星</td><td>从机</td><td>编写从机程序：接收主控命令，控制 X/Z 42 步进（TMC2208）、775 主轴（AT8236）、12V 水泵（继电器）；回 ACK / DONE / ERROR；连接传动装置、切割器、水泵。</td><td>各执行器能单独动作；UART 命令有回执；状态与主控一致</td></tr><tr><td>周宇翰</td><td>水泵</td><td>物理搭建水泵 / 水路：实验室 12V 365 泵、7 mm 管、4 mm 管、7→4 变径、喷嘴、接水盘、废液瓶；确认泵的供电 / 继电器接口并试水。</td><td>泵通电出水；4 mm 喷嘴对准刀片；水不进入电控区域</td></tr><tr><td>赵辉</td><td>切割器 + 传动</td><td>物理搭建 X/Z 传动与切割器：42 步进 + 3D 打印小齿轮 / 齿条 + MGN9；固定 775、刀片、夹头、护罩、夹具、限位；先手动调齿轮啮合，再联机测试。</td><td>X 左右、Z 上下顺畅；齿轮不卡；刀片不碰台面；可切演示片</td></tr><tr><td>孙浩玮</td><td>统筹 / Connect</td><td>统筹物料：按物料清单申请实验室材料、下单购买、安排 / 协助 3D 打印；对接主控 / 从机 / 水泵 / 切割器；维护接口、进度和文档，主动帮助其他组员。</td><td>物料齐、打印件齐、接口一致、集成按计划完成、无漏项</td></tr></table>
+<p><b>第一天（2026-12-19）进展</b>：结构件打印完成，切割机初具模型；联调中暴露出烧板、电机不转、水泵接线等问题。</p>
+<p><b>第二天（2026-12-20）进展</b>：使用霍尔电机与步进电机分别驱动，完成切割机 X 轴、Z 轴的移动；借助 AI 协助完成水泵接线。因时间紧张，未 3D 打印完整外壳，机身以纸箱 / 临时结构搭建，结果如图。</p>
+<table><tr><th>遇到的问题</th><th>原因分析</th><th>解决 / 改进</th></tr><tr><td>ESP32 开发板被烧毁（待办）</td><td>供电缺少电源保护，浪涌 / 反接 / 过压直接打到主控</td><td>更换烧毁开发板；入口加 10A 保险丝 + 1000 µF/25V 滤波电容，上电前测电源地阻抗、分模块供电</td></tr><tr><td>电机转不起来（已解决）</td><td>驱动 / 接线经排查后恢复</td><td>改用霍尔电机与步进电机驱动，X 轴、Z 轴已能完成移动</td></tr><tr><td>水泵接线有问题（已解决）</td><td>接线经 AI 协助梳理后恢复</td><td>借助 AI 协助完成水泵接线，核对继电器触发与水泵正负极</td></tr><tr><td>外壳未完整打印（待办）</td><td>时间紧张，未来得及打印完整外壳 / 护罩</td><td>后续补打 P1 / P2 外壳与 P12 护罩，整理走线并固定机身</td></tr></table>
+<p>总结与展望：完成度、主要收获、不足与后续改进（待补充）。</p></section><div class="pager">
 <a class="prev" href="design-thinking.html">← 设计思维</a>
 <a class="next" href="other.html">其它与建议 →</a>
 </div>

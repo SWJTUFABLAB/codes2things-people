@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>11 · 期末创新项目｜从代码到实物 · 张长瑞的课程日志</title>
-<meta name="description" content="期末项目是我们组在课上讨论、课后微信群讨论之后投票定下来的。这一页先记选题过程和当时读到的硬件清单。">
+<meta name="description" content="期末项目：微型真空贴片机（Die Bonder / 固晶机）原型。选题、头脑风暴、团队分工、组员工作记录、3D 建模、原理、硬件清单、核心代码与失败记录。">
 <meta name="author" content="张长瑞">
 <meta name="theme-color" content="#0f1216">
 <meta property="og:type" content="website">
 <meta property="og:title" content="11 · 期末创新项目｜从代码到实物 · 张长瑞的课程日志">
-<meta property="og:description" content="期末项目是我们组在课上讨论、课后微信群讨论之后投票定下来的。这一页先记选题过程和当时读到的硬件清单。">
+<meta property="og:description" content="期末项目：微型真空贴片机（Die Bonder / 固晶机）原型。选题、头脑风暴、团队分工、组员工作记录、3D 建模、原理、硬件清单、核心代码与失败记录。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141619'/%3E%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%23f7f4ee' stroke-width='2.4'/%3E%3Cpath d='M12 23h8' stroke='%23c2451d' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.add('js');</script>
@@ -39,17 +39,17 @@
 
   <header class="chapter-head">
     <span class="num" aria-hidden="true">11</span>
-    <h1>期末项目：<br>从讨论到投票</h1>
-    <p class="dek">期末项目是我们组在课上讨论、课后微信群讨论之后投票定下来的。这一页先记选题过程和当时读到的硬件清单。</p>
+    <h1>期末项目：<br>微型真空贴片机原型</h1>
+    <p class="dek">期末项目：微型真空贴片机（Die Bonder / 固晶机）原型。选题、头脑风暴、团队分工、组员工作记录、3D 建模、原理、硬件清单、核心代码与失败记录。</p>
     <div class="chapter-meta">
-      <span>2026 秋 · 期末 · 5 人团队 · 状态：选题完成，制作中 · HTMLLog</span>
+      <span>2026 秋 · 期末 Hackathon · 12/19–12/20 · 5 人团队 · HTMLLog</span>
     </div>
   </header>
 
   <article class="article">
 
 <section>
-  <p class="lead">题目是组里自己定的：课上先讨论，课后拉微信群接着聊，最后投票，票数最高的方案就是期末项目。这一页先记选题；制作过程、实物和演示等做完再补。</p>
+  <p class="lead">这是 ESP32-S3 上的微型真空贴片机主程序——用 TMC2208 驱动单轴步进完成「回零 → 取片 → 测高确认吸住 → 贴装」的全流程，靠 VL53L0X 判断吸盘上到底有没有裸片，OLED / 灯带 / 蜂鸣器做状态反馈，整套逻辑是非阻塞状态机，任意运动状态下按 OK 键都能中止并重新回零。</p>
 </section>
 
 <section>
@@ -59,49 +59,441 @@
 </section>
 
 <section>
-  <h2><span class="h-no">02</span>团队</h2>
-  <p>期末项目五个人：<b>张长瑞、张兆卿、张硕博、周海波、曹冲</b>。张长瑞和张兆卿是中期「寻光小花」的搭档，张硕博、周海波、曹冲是这次新加入的队友。</p>
-  <p>从课上讨论、微信群细化方案到最后的投票，五个人都参与了。</p>
-</section>
-
-<section>
-  <h2><span class="h-no">03</span>初步方案（从采购清单读到的）</h2>
-  <p>截图分辨率很低，只能认出这些；先按读到的记，具体以实际采购为准。</p>
+  <h2><span class="h-no">02</span>头脑风暴：从封装工艺里找题目</h2>
+  <p>题目有两个硬框框：必须是一台半导体设备的实物原型；ESP32 微控制器 + 至少 2 个传感器/执行器联动；结构件要自己 3D 打印或激光切割。围着这两个框框，课上大家先各自抛想法，课后又拉微信群继续拆。</p>
+  <p>争到最后，真正摆上桌面的有三个方向：</p>
   <div class="table-wrap">
     <table>
-      <caption>硬件清单</caption>
+      <caption>头脑风暴里的候选方向</caption>
       <thead>
-        <tr><th scope="col">类别</th><th scope="col">器件</th><th scope="col">备注</th></tr>
+        <tr><th scope="col">方向</th><th scope="col">想法</th><th scope="col">为什么没选 / 结论</th></tr>
       </thead>
       <tbody>
-        <tr><td>主控</td><td>ESP32-S3 开发板</td><td>主控</td></tr>
-        <tr><td>视觉</td><td>ESP32-S3 CAM</td><td>视觉识别（备用）</td></tr>
-        <tr><td>驱动</td><td>TMC2208 步进驱动</td><td>驱动 42 步进电机</td></tr>
-        <tr><td>电机</td><td>42 步进电机</td><td>运动轴</td></tr>
-        <tr><td>传动</td><td>直线导轨 + 滑块、同步带、同步轮（20 齿）、联轴器</td><td>滑台传动</td></tr>
-        <tr><td>抓取</td><td>微型真空泵、真空吸盘、硅胶水管 4mm</td><td>真空吸附</td></tr>
-        <tr><td>传感</td><td>限位机械开关 ×2、VL53L0X 激光测距</td><td>回零 / 安全 / 测高</td></tr>
-        <tr><td>显示</td><td>OLED 0.96、WS2812 RGB 灯、有源蜂鸣器 5V</td><td>状态显示与提示</td></tr>
-        <tr><td>电源</td><td>12V 电源、XL1509 可调降压、继电器模块 5V、翘板开关</td><td>12V → 5V，继电器控制真空泵</td></tr>
-        <tr><td>结构</td><td>亚克力板 3mm、3D 打印 PLA、M3/M4 螺丝、杜邦线、AWG22 电缆</td><td>支架与走线</td></tr>
+        <tr><td>迷你光刻机</td><td>故事完整，演示有“光刻”的仪式感</td><td>UV 光源、感光材料要自购，两天做不完</td></tr>
+        <tr><td>甩胶机</td><td>结构简单，容易搭出来</td><td>传感器联动偏少，可看的机电动作不多</td></tr>
+        <tr><td>微型贴片机（固晶机）</td><td>真空吸嘴吸起裸片，沿导轨移动，再放到引线框架上</td><td><b>选出：</b>对应封装工艺的「贴片 / 固晶」这一步</td></tr>
       </tbody>
     </table>
   </div>
-  <p>清单里的接线图画了两张：图 1 是电源（12V / 5V / GND），图 2 是信号（ESP32 GPIO → 外设）。</p>
+  <p>为什么最后是贴片机：</p>
+  <ul>
+    <li>跟课最紧：直接对应本学期的封装工艺讲座和产线参观；</li>
+    <li>物料清单里的「直线导轨 + 步进 + 真空泵 + 吸盘 + 激光测距 + CAM」几乎就是为它准备的，申领即可；</li>
+    <li>机械动作直观，路演好看；</li>
+    <li>团队有 3D 建模、ESP32 编程和焊接的基础，两天工期能落地。</li>
+  </ul>
+  <p>对应到封装工艺主线：划片 → <b>贴片 / 固晶（我们做的）</b> → 打线 → 塑封 · 测试。演示流程也定了：上电回零 → 装载（真空吸起裸片）→ 检测（VL53L0X 测高）→ 贴装（放到引线框架）→ 声光反馈。</p>
+  <p>头脑风暴里也划了“先不做”的：CAM 视觉对位、HX711 贴装压力列为加分项，先把核心流程跑通。</p>
 </section>
 
 <section>
-  <h2><span class="h-no">04</span>接下来</h2>
-  <div class="media-todo">
-    <div>
-      <span class="label">待补 · 制作过程</span>
-      <p>采购、装滑台、接线和第一次上电的照片与关键代码。</p>
-    </div>
-    <div>
-      <span class="label">待补 · 成果演示</span>
-      <p>实物照片 2–3 张 + 一段演示视频。</p>
-    </div>
+  <h2><span class="h-no">03</span>团队：5 个人，4 项分工</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>团队成员定位</caption>
+      <thead>
+        <tr><th scope="col">分工</th><th scope="col">成员</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>文档手 · Documentation</td><td>张长瑞</td></tr>
+        <tr><td>硬件 · Hardware</td><td>张硕博</td></tr>
+        <tr><td>3D 建模 · 3D Modeling</td><td>张兆卿、曹冲</td></tr>
+        <tr><td>软件调试 · Software Debug</td><td>周海波</td></tr>
+      </tbody>
+    </table>
   </div>
+  <p>原表写作「张兆卿，曹冲：3D建模」，这里照录。逐人的贡献明细原文档未写，见第 16 节「待补」。</p>
+  <figure class="fig">
+    <img src="assets/img/final-team.jpg" alt="期末项目小组合照：五名成员在教室里的合影" loading="lazy">
+    <figcaption><span class="n">图 01</span>期末项目小组合照 · 时间：2026 年 12 月 19 日 17:36 · 地点：成都。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="h-no">04</span>设计日志 · 时间轴</h2>
+  <p>原文档按「周六下午」「晚上」两段记录，条目照录：</p>
+  <div class="table-wrap">
+    <table>
+      <caption>设计日志（原文档）</caption>
+      <thead><tr><th scope="col">时间</th><th scope="col">条目</th></tr></thead>
+      <tbody>
+        <tr><td>周六下午</td><td>软件硬件并行推进 · 排队领取耗材 · 张长瑞 负责记录 · 大家一起接线 · 调试基本功能</td></tr>
+        <tr><td>晚上</td><td>整理记录 · 准备路演的 HTML Log</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>「周六上午」「周日早晨」两段原文档没写（待补）。下面这版是按附件文件名、照片水印的时刻和赛前方案文档整理的补充时间轴，只作参考：</p>
+  <div class="table-wrap">
+    <table>
+      <caption>2026-12-16 → 2026-12-20（整理）</caption>
+      <thead><tr><th scope="col">时间</th><th scope="col">发生了什么</th></tr></thead>
+      <tbody>
+        <tr><td>12/16</td><td>第三轮方案审阅：夹具外壁实测 9 mm → Z 轴列为必需；固件修正引脚、I2C 显式初始化，加「NO MIN LIMIT」保护、RELEASE 300 ms。</td></tr>
+        <tr><td>12/16–12/18</td><td>赛前：打印结构件、接线、部署 HTML Log。</td></tr>
+        <tr><td>12/19 10:50</td><td>张长瑞在创建飞书共享文档（记录 01）。</td></tr>
+        <tr><td>12/19 11:06</td><td>曹冲在 3D 建模（记录 02）。</td></tr>
+        <tr><td>12/19 11:07</td><td>张兆卿在 3D 建模（记录 03）。</td></tr>
+        <tr><td>12/19 11:08</td><td>打印失败（失败记录 03 的照片水印）。</td></tr>
+        <tr><td>12/19 15:38</td><td>周海波在调试软件（记录 06）。</td></tr>
+        <tr><td>12/19 17:36</td><td>期末小组合照（成都，见图 01）。</td></tr>
+        <tr><td>12/19 晚</td><td>引脚排查：「出现了不存在的引脚」→ 继电器 25 → GPIO10，I2C SDA / SCL → GPIO8 / GPIO9。</td></tr>
+        <tr><td>12/20 早晨</td><td>第二天早晨早到学习（记录 09 · 视频 5.9 s）。</td></tr>
+        <tr><td>12/20 11:05</td><td>组装模型（记录 11 · 照片水印：西南交通大学犀浦校区 9 号教学楼）。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>其余工作记录（填写项目卡、硬件接线、焊接、架构）没有可读的时间戳，见下一节。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">05</span>组员工作记录</h2>
+  <p>来源：飞书文档内嵌多维表格「组员工作记录」11 条，文字说明照录，照片与视频为对应记录附件。</p>
+  <div class="photo-grid">
+    <figure class="fig"><img src="assets/img/final/work-01.jpg" alt="张长瑞在创建飞书共享文档" loading="lazy"><figcaption><span class="n">记录 01</span>张长瑞在创建飞书共享文档 · 附件 IMG_20261219_105010</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-02.jpg" alt="曹冲在3D建模" loading="lazy"><figcaption><span class="n">记录 02</span>曹冲在 3D 建模 · 附件 IMG_20261219_110641</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-03.jpg" alt="张兆卿在3D建模" loading="lazy"><figcaption><span class="n">记录 03</span>张兆卿在 3D 建模 · 附件 IMG_20261219_110717_1</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-04.jpg" alt="张硕博在填写 hackathon 项目卡" loading="lazy"><figcaption><span class="n">记录 04</span>张硕博在填写 hacktion 项目卡 · 原文照录</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-05.jpg" alt="张硕博在完成硬件接线" loading="lazy"><figcaption><span class="n">记录 05</span>张硕博在完成硬件接线</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-06.jpg" alt="周海波在调试软件" loading="lazy"><figcaption><span class="n">记录 06</span>周海波在调试软件 · 附件 IMG_20261219_153858</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-07.jpg" alt="张硕博在焊接" loading="lazy"><figcaption><span class="n">记录 07</span>张硕博在焊接</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-08.jpg" alt="曹冲在进行架构" loading="lazy"><figcaption><span class="n">记录 08</span>曹冲在进行架构 · 原文照录</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-09.jpg" alt="第二天早晨早到学习" loading="lazy"><figcaption><span class="n">记录 09</span>第二天早晨早到学习 · 组员工作记录 · 视频 5.9 s + 照片</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-10.jpg" alt="再次推倒重来" loading="lazy"><figcaption><span class="n">记录 10</span>再次推倒重来 · 组员工作记录</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/work-11.jpg" alt="组装模型" loading="lazy"><figcaption><span class="n">记录 11</span>组装模型 · 组员工作记录 · 照片水印：2026.12.20 11:05 星期日 · 西南交通大学（犀浦校区）9 号教学楼</figcaption></figure>
+  </div>
+  <figure class="video">
+    <video controls preload="metadata" playsinline poster="assets/img/final/work-09.jpg">
+      <source src="assets/video/final-morning.mp4" type="video/mp4">
+      你的浏览器不支持视频标签。
+    </video>
+    <figcaption><span class="n">视频 01</span>第二天早晨早到学习 · 组员工作记录（5.9 s）</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="h-no">06</span>3D 建模与结构件</h2>
+  <p>来源：内嵌多维表格 3 条记录，文件名照录，未改名。</p>
+  <figure class="fig">
+    <img src="assets/img/final/stl-overview.png" alt="3D 建模预览图总览：滑台底板、吸嘴夹座、芯片 10×10×3、引线框架夹具、供料托盘" loading="lazy">
+    <figcaption><span class="n">图 02</span>3D 建模预览图 _overview.png · 总览图内已含下列 5 个零件。</figcaption>
+  </figure>
+  <div class="photo-grid three">
+    <figure class="fig"><img src="assets/img/final/stl-1-carriage-plate.png" alt="滑台底板 3D 建模预览" loading="lazy"><figcaption><span class="n">零件 01</span>滑台底板 · 1_carriage_plate.png</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/stl-2-nozzle-clamp.png" alt="吸嘴夹座 3D 建模预览" loading="lazy"><figcaption><span class="n">零件 02</span>吸嘴夹座 · 2_nozzle_clamp.png</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/stl-3-die.png" alt="芯片 10×10×3 3D 建模预览" loading="lazy"><figcaption><span class="n">零件 03</span>芯片 10×10×3 · 3_die_10x10x3.png</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/stl-4-leadframe-fixture.png" alt="引线框架夹具 3D 建模预览" loading="lazy"><figcaption><span class="n">零件 04</span>引线框架夹具 · 4_leadframe_fixture.png</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/stl-5-feeder-tray.png" alt="供料托盘 3D 建模预览" loading="lazy"><figcaption><span class="n">零件 05</span>供料托盘 · 5_feeder_tray.png</figcaption></figure>
+  </div>
+  <div class="photo-grid">
+    <figure class="fig"><img src="assets/img/final/model-01.jpg" alt="3D 建模实物：打印出来的橙色、紫色、绿色结构件" loading="lazy"><figcaption><span class="n">实物 01</span>3D 建模实物 · 记录 02 · 打印件实物照片</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/model-02.jpg" alt="激光切割的底板" loading="lazy"><figcaption><span class="n">实物 02</span>激光切割的底板 · 记录 03</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">07</span>完整实物照片</h2>
+  <p>路演大表「完整实物照片」列新增 3 张；「雏形机照片」列仍为空（待补）。原表未附图注，这里只按列名标注。</p>
+  <div class="photo-grid three">
+    <figure class="fig"><img src="assets/img/final/real-01.jpg" alt="完整实物照片 1" loading="lazy"><figcaption>完整实物照片 · 照片 1/3</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/real-02.jpg" alt="完整实物照片 2" loading="lazy"><figcaption>完整实物照片 · 照片 2/3</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/real-03.jpg" alt="完整实物照片 3" loading="lazy"><figcaption>完整实物照片 · 照片 3/3</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">08</span>原理：微型真空贴片机（固晶机）</h2>
+  <p>本项目的“微型真空贴片机”本质是桌面级固晶机原型：用真空吸嘴拾取裸片，XY/Z 搬运，对位后轻压贴装。它和 SMT 贴片机的区别是：SMT 贴片机把封装好的电阻/电容/IC 贴到 PCB 锡膏上；固晶机把裸芯片贴到引线框架/基板上。</p>
+  <h3>一、原理：吸—搬—贴—放</h3>
+  <ol>
+    <li><b>吸附：</b>真空泵在吸嘴内形成负压，吸力 F = Δp × A。10×10×3 mm 硅片约 0.7 g；5 mm 吸嘴在 -60 kPa 下约 120 gf，静载余量约 170 倍，所以“吸得住”不是瓶颈。</li>
+    <li><b>取料：</b>华夫盒/料盘没有胶膜，可直接吸；蓝膜上的芯片有粘附力（1×1 mm 约 0.045 N），需要顶针从下方顶起配合 UV 膜，单靠真空可能吸不下来。</li>
+    <li><b>搬运与对位：</b>XY 龙门 + Z 轴 + θ 校正；工业固晶机用上视/下视相机，精度 ±3–25 µm；开环步进 + 3D 打印结构约 ±0.1–0.3 mm。</li>
+    <li><b>贴装：</b>点银浆/环氧后轻压，力从 10 g 到几 kg；环氧常见 150–170°C 固化几分钟。压力过大会压碎芯片，过小会虚贴。</li>
+    <li><b>释放：</b>三通阀通大气或微吹气破真空；泵常开、阀控制吸/放，比继电器启停泵更快。</li>
+  </ol>
+  <h3>二、关键计算</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">项目</th><th scope="col">数值</th><th scope="col">说明</th></tr></thead>
+      <tbody>
+        <tr><td>芯片重量</td><td>0.7 g / 6.9 mN</td><td>10×10×3 mm 硅片（按 2.33 g/cm³）</td></tr>
+        <tr><td>5 mm 吸嘴 @ -60 kPa</td><td>1.18 N ≈ 120 gf</td><td>静载安全系数约 170</td></tr>
+        <tr><td>2 mm 吸嘴 @ -30 kPa</td><td>0.094 N ≈ 9.6 gf</td><td>约为芯片重量的 14 倍</td></tr>
+        <tr><td>吸附响应</td><td>0.08–0.23 s</td><td>6.3 mL 死体积 + 5 L/min 泵</td></tr>
+        <tr><td>开环定位</td><td>±0.1–0.3 mm</td><td>GT2 同步带 + 3D 打印框架</td></tr>
+        <tr><td>工业固晶</td><td>±3–25 µm</td><td>视觉 + 闭环力控</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>三、可行性结论</h3>
+  <ul>
+    <li><b>课程原型可行：</b>泵 + 阀 + 吸嘴 + 压力传感器 + XY/Z 机构，能完成“吸→检测→搬运→放置→释放”的完整闭环。</li>
+    <li><b>工业级不可行：</b>没有视觉、闭环力控、顶针、共晶/固化，做不到 ±10 µm 与 10 g 级力控。</li>
+    <li><b>真正的瓶颈排序：</b>取料剥离 &gt; 对位 &gt; 力控 &gt; 真空吸力。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="h-no">09</span>硬件清单</h2>
+  <p>括号内为原文档标注的物料编号（#），逐行照录，未作增删。</p>
+  <div class="table-wrap">
+    <table>
+      <caption>物料清单 / BOM</caption>
+      <thead><tr><th scope="col">序号</th><th scope="col">类别</th><th scope="col">物料</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>主控</td><td>ESP32 S3 #3 + ESP32S3 CAM #4（仅加分项）</td></tr>
+        <tr><td>02</td><td>运动</td><td>42 步进 #35 + TMC2208 驱动 #29 + 导轨滑块 #30 + 同步带与轮 #31 / #32 / #33 + 联轴器 #34</td></tr>
+        <tr><td>03</td><td>真空</td><td>微型真空泵 #44 + 真空吸盘 #57 + 4mm 硅胶管 #46 + 生料带 #62</td></tr>
+        <tr><td>04</td><td>传感</td><td>VL53L0X #13 + 限位开关 #10 ×2 + HX711 #16（可选）</td></tr>
+        <tr><td>05</td><td>交互</td><td>OLED #19 + WS2812 灯板 #26 + 蜂鸣器 #21 + 继电器 #48</td></tr>
+        <tr><td>06</td><td>结构</td><td>PLA 1kg #54 + M3/M4 螺丝 #53，亚克力 A4 3mm #49 ×2（备用）</td></tr>
+        <tr><td>07</td><td>电源</td><td>12V 3A 适配器（自购）+ 降压模块 #63 / #64 + 杜邦线 #65 + 电线 #66 + 船型开关 #68</td></tr>
+        <tr><td>08</td><td>可选 Z 轴</td><td>SG90 / MG90S 舵机（自购 / 借用）+ 3D 打印支架</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>物料照片</h3>
+  <p>原文档「硬件清单」单元格内附图 11 张。</p>
+  <div class="photo-grid three">
+    <figure class="fig"><img src="assets/img/final/bom-01.jpg" alt="物料照片 01" loading="lazy"><figcaption>物料照片 01</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-02.jpg" alt="物料照片 02" loading="lazy"><figcaption>物料照片 02</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-03.jpg" alt="物料照片 03" loading="lazy"><figcaption>物料照片 03</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-04.jpg" alt="物料照片 04" loading="lazy"><figcaption>物料照片 04</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-05.jpg" alt="物料照片 05" loading="lazy"><figcaption>物料照片 05</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-06.jpg" alt="物料照片 06" loading="lazy"><figcaption>物料照片 06</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-07.jpg" alt="物料照片 07" loading="lazy"><figcaption>物料照片 07</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-08.jpg" alt="物料照片 08" loading="lazy"><figcaption>物料照片 08</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-09.jpg" alt="物料照片 09" loading="lazy"><figcaption>物料照片 09</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-10.jpg" alt="物料照片 10" loading="lazy"><figcaption>物料照片 10</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/bom-11.jpg" alt="物料照片 11" loading="lazy"><figcaption>物料照片 11</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">10</span>核心嵌入式代码</h2>
+  <p>「核心代码」单元格原文照录：<code>beginHoming()</code> / <code>updateHoming()</code>。</p>
+  <pre><code>void beginHoming() {
+  homePhase = 0;
+  homePhaseStart = millis();
+  stepper.setMaxSpeed(HOME_FAST_SPEED);
+  stepper.setAcceleration(ACCEL);
+  // 用相对当前位置的目标：无论从哪个位置开始回零，都有足够行程
+  stepper.moveTo(stepper.currentPosition() - mmToSteps(HOME_TRAVEL_MM));
+}
+void updateHoming() {
+  switch (homePhase) {
+    case 0: // 快速找 MIN
+      if (limitMinDebounced()) {
+        stepper.stop();
+        homePhase = 1;
+        homePhaseStart = millis();
+      } else if (millis() - homePhaseStart &gt; HOME_TIMEOUT_MS) {
+        fault("HOME TIMEOUT");
+      }
+      break;
+    case 1: // 等减速停稳
+      if (stepper.distanceToGo() == 0) {
+        stepper.moveTo(stepper.currentPosition() + mmToSteps(HOME_BACKOFF_MM));
+        homePhase = 2;
+        homePhaseStart = millis();
+      } else if (millis() - homePhaseStart &gt; HOME_STOP_TIMEOUT_MS) {
+        fault("HOME STOP");
+      }
+      break;
+    case 2: // 回退完成，换成慢速再碰一次
+      if (stepper.distanceToGo() == 0) {
+        stepper.setCurrentPosition(mmToSteps(HOME_BACKOFF_MM));
+        stepper.setMaxSpeed(HOME_SLOW_SPEED);
+        stepper.moveTo(0);
+        homePhase = 3;
+        homePhaseStart = millis();
+      }
+      break;
+    case 3: // 慢速精找 MIN
+      if (limitMinDebounced()) {
+        stepper.stop();
+        homePhase = 4;
+        homePhaseStart = millis();
+      } else if (stepper.distanceToGo() == 0) {
+        // 第三轮：回退 4mm 再慢速找一遍仍没碰到 MIN → 限位没接好/坏了，
+        // 立即报错（否则要空等 20s 超时，现场排障慢）。
+        fault("NO MIN LIMIT");
+      } else if (millis() - homePhaseStart &gt; HOME_TIMEOUT_MS) {
+        fault("HOME TIMEOUT");
+      }
+      break;
+    case 4: // 停稳，坐标清零
+      if (stepper.distanceToGo() == 0) {
+        stepper.setCurrentPosition(0);
+        stepper.moveTo(0);
+        stepper.setMaxSpeed(MAX_SPEED);
+        stepper.setAcceleration(ACCEL);
+        homePhase = 0;
+        setState(ST_READY);
+      } else if (millis() - homePhaseStart &gt; HOME_STOP_TIMEOUT_MS) {
+        fault("HOME STOP");
+      }
+      break;
+  }
+}</code></pre>
+  <div class="note is-teal">
+    <span class="label">引脚更正 · 12/19</span>
+    <p>ESP32-S3 的 GPIO 只有 0–21 和 26–48，<b>没有 22–25</b>。原方案里的继电器 GPIO25、I2C SCL GPIO22 并不存在 → 继电器改 <b>GPIO10</b>，I2C 改 <b>SDA = GPIO8 / SCL = GPIO9</b>，固件和接线图同步改。</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">11</span>回零状态机怎么跑</h2>
+  <p>依据 <code>updateHoming()</code> 中 case 0–4 与各分支条件整理。</p>
+  <div class="table-wrap">
+    <table>
+      <caption>beginHoming() → setState(ST_READY)</caption>
+      <thead><tr><th scope="col">阶段</th><th scope="col">推进条件 / 动作</th><th scope="col">异常</th></tr></thead>
+      <tbody>
+        <tr><td>IN · beginHoming()</td><td>homePhase = 0；记录 homePhaseStart；设 HOME_FAST_SPEED；以相对当前位置的目标走 HOME_TRAVEL_MM</td><td>—</td></tr>
+        <tr><td>0 · 快速找 MIN</td><td>limitMinDebounced() → stepper.stop()、homePhase = 1</td><td>HOME_TIMEOUT_MS → fault("HOME TIMEOUT")</td></tr>
+        <tr><td>1 · 等减速停稳</td><td>distanceToGo() == 0 → 回退 HOME_BACKOFF_MM、homePhase = 2</td><td>HOME_STOP_TIMEOUT_MS → fault("HOME STOP")</td></tr>
+        <tr><td>2 · 回退完成，换慢速再碰一次</td><td>distanceToGo() == 0 → setCurrentPosition(mmToSteps(HOME_BACKOFF_MM))、换 HOME_SLOW_SPEED、moveTo(0)、homePhase = 3</td><td>原代码此阶段无超时分支</td></tr>
+        <tr><td>3 · 慢速精找 MIN</td><td>limitMinDebounced() → stepper.stop()、homePhase = 4</td><td>distanceToGo() == 0 → fault("NO MIN LIMIT")；HOME_TIMEOUT_MS → fault("HOME TIMEOUT")</td></tr>
+        <tr><td>4 · 停稳，坐标清零</td><td>distanceToGo() == 0 → setCurrentPosition(0)、恢复 MAX_SPEED 与 ACCEL、homePhase = 0、setState(ST_READY)</td><td>HOME_STOP_TIMEOUT_MS → fault("HOME STOP")</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">12</span>路演 · html 设置展示大表</h2>
+  <p>原表 8 列：标签 + 7 个内容列；表格下方另有 7 行 × 8 列空白。</p>
+  <div class="table-wrap">
+    <table>
+      <caption>html 设置展示</caption>
+      <thead><tr><th scope="col">列</th><th scope="col">内容（原文照录）</th></tr></thead>
+      <tbody>
+        <tr><td>列 1</td><td>html 设置展示（表头标签）</td></tr>
+        <tr><td>列 2 · 展示要求</td><td>硬件清单，核心嵌入式代码，各个队员在团队中的定位与功能，对产品的一句话概括</td></tr>
+        <tr><td>列 3 · 硬件清单</td><td>见第 09 节；该单元格另附 11 张物料照片</td></tr>
+        <tr><td>列 4 · 核心代码</td><td>void beginHoming() 与 void updateHoming() 两个函数全文 —— 见第 10 节</td></tr>
+        <tr><td>列 5 · 团队成员定位</td><td>张长瑞 文档手；张硕博 硬件；张兆卿，曹冲 3D建模；周海波 软件调试</td></tr>
+        <tr><td>列 6 · 产品概括一句话</td><td>同本页开头的 POV</td></tr>
+        <tr><td>列 7 · 雏形机照片</td><td>待补 —— 原文仅标题「雏形机照片：」，无图片</td></tr>
+        <tr><td>列 8 · 完整实物照片</td><td>见第 07 节（3 张）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>原表在此行以下还有 7 行 × 8 列，全部为空，未作填写。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">13</span>考核现场 · 验收视频</h2>
+  <p>2026-12-20 14:15，期末考核现场。五个人和这台用自己建模、自己打印的零件装起来的机器，在犀浦校区拍了一张合照。</p>
+  <figure class="fig">
+    <img src="assets/img/final/onsite-1220.jpg" alt="2026-12-20 14:15 期末考核现场：五名成员与微型真空贴片机原型合照" loading="lazy">
+    <figcaption><span class="n">图 03</span>考核现场 · 2026 年 12 月 20 日 14:15 · 西南交通大学（犀浦校区）</figcaption>
+  </figure>
+  <figure class="video">
+    <video controls preload="metadata" playsinline poster="assets/img/final/acceptance-poster.jpg">
+      <source src="assets/video/acceptance-1220.mp4" type="video/mp4">
+      你的浏览器不支持视频标签。
+    </video>
+    <figcaption><span class="n">视频 02</span>验收视频 · 6.1 s · 滑台沿直线导轨移动的实拍</figcaption>
+  </figure>
+  <p>验收视频是竖屏实拍：滑台带着吸嘴沿导轨走，同步带和线束跟着一起动；桌上的橙色夹具和紫色支架也都在画面里。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">14</span>失败图片记录</h2>
+  <p>来源：内嵌多维表格 5 条记录，文字照录，含原表情符号。</p>
+  <div class="photo-grid">
+    <figure class="fig"><img src="assets/img/final/fail-01.jpg" alt="无丝印的 TMC2208 模块，照片一" loading="lazy"><figcaption><span class="n">记录 01</span>无丝印的模块 🤮 · 附件 1/2</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/fail-02.jpg" alt="无丝印的 TMC2208 模块，照片二" loading="lazy"><figcaption><span class="n">记录 01</span>无丝印的模块 🤮 · 附件 2/2</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/fail-03.jpg" alt="螺丝不适配" loading="lazy"><figcaption><span class="n">记录 02</span>螺丝不适配，，讨论中 · 原文照录</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/fail-04.jpg" alt="3D 打印失败" loading="lazy"><figcaption><span class="n">记录 03</span>打印失败图片 · 照片水印：2026 年 12 月 19 日 11:08 · 四川省，成都市</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/fail-05.jpg" alt="代码的错误" loading="lazy"><figcaption><span class="n">记录 04</span>代码的错误</figcaption></figure>
+    <figure class="fig"><img src="assets/img/final/fail-06.jpg" alt="遇到几处硬件困难，进度停滞不前，团队成员情绪低落" loading="lazy"><figcaption><span class="n">记录 05</span>遇到几处硬件困难，进度停滞不前，团队成员情绪低落</figcaption></figure>
+  </div>
+  <p class="note">待补：清单要求「记录心情地点」，该多维表格只有「文本 / 标签 / 备注 / 附件」四个字段，没有地点字段，地点信息为空。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">15</span>心情和经历</h2>
+  <p>来源：内嵌多维表格「心情与经历」14 条记录；心情为空处按其空缺保留。原表无「地点」「时间」列。</p>
+  <div class="table-wrap">
+    <table>
+      <caption>你的心情和经历</caption>
+      <thead><tr><th scope="col">心情</th><th scope="col">经历</th><th scope="col">解决办法</th></tr></thead>
+      <tbody>
+        <tr><td>崩溃😩</td><td>去领耗材板子被领完了</td><td>换自己的板子了</td></tr>
+        <tr><td>待补</td><td>激光测距也没了</td><td>只能自己加个检测了</td></tr>
+        <tr><td>无语😶</td><td>tmc2208 没有丝印</td><td>在淘宝找了同款拿到丝印了</td></tr>
+        <tr><td>已经毫无波澜</td><td>3d 打印的板子螺丝不能插进去，需要换螺丝</td><td>去找了好久的适配螺丝</td></tr>
+        <tr><td>无语</td><td>红外传感用杜邦线插不进去，发现是少拿了一根线</td><td>找到了袋子里的适配的线</td></tr>
+        <tr><td>待补</td><td>打印失败</td><td>重新搞</td></tr>
+        <tr><td>待补</td><td>打印的支架太矮了，电机的型号不对应，要来了对应的电机还是太高</td><td>把底板挖个洞让电机降低一点高度</td></tr>
+        <tr><td>麻了</td><td>代码写了很多错误，出现了不存在的引脚</td><td>让 ai 重新排查</td></tr>
+        <tr><td>😢</td><td>不同的人问 ai 得到的结果不同，每个人的 ai 进度不统一</td><td>交给一个人问</td></tr>
+        <tr><td>已经麻木了</td><td>某块板子无法烧录了</td><td>换了一个方案，改为按钮操纵</td></tr>
+        <tr><td>待补</td><td>无法控制泵和电机</td><td>再次简化项目</td></tr>
+        <tr><td>悔恨😖</td><td>牺牲了两块esp32，分析后应该是供电冲突</td><td>下次一定注意一边供电</td></tr>
+        <tr><td>绝望</td><td>张兆卿同学的电脑牺牲了，屏幕被螺母袭击漏液了</td><td>一定不要乱扔小零件啊</td></tr>
+        <tr><td>待补</td><td>在最后关头张兆卿的手被烫伤了</td><td>待补</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>说明：14 条记录中有 5 条未填「心情」、1 条未填「解决办法」，此处标注待补，未代为填写；原表无「地点」「时间」列。</p>
+</section>
+
+<section>
+  <h2><span class="h-no">16</span>待补与对照</h2>
+  <p>原文档留空的项目保持空白并标注「待补」。另外补了：团队合照（图 01）、设计日志（第 04 节）、完整实物照片（第 07 节）、以及下面两段补充文字（个人贡献、个人反思）。</p>
+  <div class="table-wrap">
+    <table>
+      <caption>待补项</caption>
+      <thead><tr><th scope="col">编号</th><th scope="col">项目</th><th scope="col">状态</th></tr></thead>
+      <tbody>
+        <tr><td>A1</td><td>雏形机照片</td><td>待补 · 原表第 7 列只有标题</td></tr>
+        <tr><td>A2</td><td>团队合作照片 / 成员合照</td><td><b>已补</b> · 12/19 17:36 成都合照（图 01）</td></tr>
+        <tr><td>A3</td><td>个人在项目中的贡献</td><td>原文档仅角色分工 → 下方按分工表补充</td></tr>
+        <tr><td>A4</td><td>设计日志「周六上午」「周日早晨」两段</td><td>待补 · 原文只有周六下午与晚上</td></tr>
+        <tr><td>A5</td><td>失败记录的「地点」</td><td>待补 · 原表无此字段</td></tr>
+        <tr><td>A6</td><td>大表第 1 行以下的 7 × 8 空白单元格</td><td>原表留白</td></tr>
+        <tr><td>A7</td><td>成段的个人反思文字</td><td>原表只有踩坑记录 → 下方补充</td></tr>
+        <tr><td>A8</td><td>5 条心情、1 条解决办法未填</td><td>原表为空，未代为填写</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note is-teal">
+    <span class="label">补充 · 个人在项目中的贡献</span>
+    <p>张长瑞 · 文档手：负责设计卡、方案文档、HTML Log 与说明书的整理更新，以及过程拍照；参与选题讨论、头脑风暴和投票。更细的贡献明细原文档未写，此条据分工表整理。</p>
+  </div>
+  <div class="note is-teal">
+    <span class="label">个人反思 · 最后一次 push</span>
+    <p>期末 Hackathon 这两天，像一场没完没了的救火。耗材板子被领完了，激光测距也没了；TMC2208 模块没有丝印，只好在淘宝翻同款；3D 打印的板子螺丝插不进去，支架太矮、电机太高，最后把底板挖了个洞才把电机塞进去。代码里还冒出来不存在的引脚——查了数据手册才知道，ESP32-S3 根本没有 GPIO22、25。</p>
+    <p>最惨的是 12 月 19 日晚上。我写完第 11 页的日志，点了 push：html 和 master 两个分支都显示成功，提交 c7fc629。几乎是同一个瞬间，电脑屏幕黑了。按电源键没反应，风扇不转，送去修，说是主板烧了。它撑了一整天，偏偏在最后一次 push 之后倒下，像把最后一点力气都渡给了我。</p>
+    <p>回头看，遗憾很多，但留下的也都是真的：一份能编译的固件，五个自己建模的打印件，一篇把失败也写进去的日志。电脑牺牲了，字和代码都推上去了。下次的检查表里，我要加上两条：先备份，先散热。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>通知要求（HTML Log 期末部分）对照</caption>
+      <thead><tr><th scope="col">要求</th><th scope="col">状态</th><th scope="col">本页位置</th></tr></thead>
+      <tbody>
+        <tr><td>Project Profile（项目名称 / 成员 / POV）</td><td>已有</td><td>01 / 03</td></tr>
+        <tr><td>Design Log（时间轴）</td><td>已按记录补</td><td>04</td></tr>
+        <tr><td>Tech Stack &amp; Code</td><td>已有</td><td>08 / 09 / 10 / 11</td></tr>
+        <tr><td>Reflections</td><td>踩坑与解决已有；成段思考见上方补充</td><td>14 / 15 / 16</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="h-no">17</span>来源与照录说明</h2>
+  <ul>
+    <li>飞书文档《期末》：<a href="https://kcng0dmcxcrh.feishu.cn/docx/T8yYdYuDOoYxxJx3TadcdzFFn1d">kcng0dmcxcrh.feishu.cn/docx/T8yYdYuDOoYxxJx3TadcdzFFn1d</a></li>
+    <li>结构要求参考：《从代码到实物：造你所想 2026 秋期末 Hackathon 活动以及 HtmlLog 的通知》：<a href="https://ycnogjm9sjsf.feishu.cn/wiki/MEogw87p2i2NpDkgSp2cowrTn9g">ycnogjm9sjsf.feishu.cn/wiki/MEogw87p2i2NpDkgSp2cowrTn9g</a></li>
+    <li>内嵌多维表格（同一文档）：组员工作记录 11 条 · 3D 建模 3 条 · 失败图片 5 条 · 心情与经历 14 条；另有「html 设置展示」大表 1 张。</li>
+  </ul>
+  <p>照录说明：页面文字、编号、错别字与表情符号均照录原文档与多维表格，未扩写、未补写、未改写事实。原文档留空的项目保持空白并标注「待补」。第 04 节时间轴、第 07 节实物照片与第 16 节两段「补充」是按已有记录整理的，原始文档没有。</p>
+  <p class="note">页面与图片的整理：2026-12-19 / 20 · 期末 Hackathon · 微型真空贴片机。</p>
 </section>
 
   </article>

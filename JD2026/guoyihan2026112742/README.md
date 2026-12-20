@@ -1,137 +1,59 @@
-<div align="center">
+# 从代码到实物：DIY半导体设备 —— 个人日志（HTMLLog）
 
-# YIHAN GUO
+郭奕涵 · 大功率半导体科学与工程 · 2026 FALL
 
-**郭奕涵**
+**期中项目组：这我可做不了组**
 
-`从代码到实物 · 个人日志`
+**期末项目组：西南交吴彦祖**
 
-`大功率半导体科学与工程`　·　`2026 FALL`
+## 👉 在线浏览（看这个）
 
-[打开网页版 →](index.html)
+### [点击这里打开在线网站 →](https://shinyu-0920.github.io/my-log/)
 
-</div>
+**[https://shinyu-0920.github.io/my-log/](https://shinyu-0920.github.io/my-log/)**
 
----
+> 这个仓库里的 `.html` 是源码，在 Gitee / GitHub 的网页上点开只会显示代码文本，不会渲染成网页。
+> Gitee 本身不能运行 HTML 页面；想看真正的样子（排版、照片、视频），请点击上面的蓝色链接，**不要点文件列表里的 `.html`**。
 
-`LOG_ENTRIES 11`　`PERIOD 10.06 — 12.10`　`STATUS IN PROGRESS`
+## 说明
 
-## [PROJECT.ARCHIVE]
+源码在 Gitee 和 GitHub 各存一份，每次更新同时推送到两边。网页由 GitHub Pages 发布，推送后约 1 分钟自动重建。
 
-*WEEKLY LOG UPDATES*
+Gitee 仓库本身不提供网页托管（Pages 服务已下线），线上访问请用上面的地址。
 
-### [01] 仓库初始化
+- Gitee 仓库：<https://gitee.com/guoyihan2026/git_homework>
+- GitHub 仓库：<https://github.com/SHINYU-0920/my-log>
 
-`INITIAL COMMIT` · `10.06` · `COMPLETED`
+## 目录
 
-初始化 Git 课程仓库，完成第一次提交
+- [0：个人简介](https://shinyu-0920.github.io/my-log/0.html)
+- [1：什么是创客](https://shinyu-0920.github.io/my-log/1.html)
+- [2：Git项目管理](https://shinyu-0920.github.io/my-log/2.html)
+- [3：3D设计](https://shinyu-0920.github.io/my-log/3.html)
+- [4：3D打印](https://shinyu-0920.github.io/my-log/4.html)
+- [5：电子焊接](https://shinyu-0920.github.io/my-log/5.html)
+- [6：C语言入门](https://shinyu-0920.github.io/my-log/6.html)
+- [7：嵌入式计算](https://shinyu-0920.github.io/my-log/7.html)
+- [8：电机项目](https://shinyu-0920.github.io/my-log/8.html)
+- [9：中期创客项目](https://shinyu-0920.github.io/my-log/9.html)
+- [10：PCB设计](https://shinyu-0920.github.io/my-log/10.html)
+- [11：半导体制造工艺讲座和企业参观](https://shinyu-0920.github.io/my-log/11.html)
+- [12：激光切割](https://shinyu-0920.github.io/my-log/12.html)
+- [13：期末创新项目](https://shinyu-0920.github.io/my-log/13.html)
 
-[VIEW LOG →](logs/01-initial-commit.md)
+第 13 节是期末黑客松项目，当前仍处于最后调试中；12.19—12.20 的机械、电路与联调记录已更新。
 
----
+## 本地查看
 
-### [02] 个人信息与踩坑记录
+下载仓库后双击 `index.html` 即可，无需服务器；请不要直接点 Gitee / GitHub 网页里的 `.html`，那里只会显示源码。
 
-`ABOUT & PITFALLS` · `10.06` · `COMPLETED`
+如果是在 Gitee 首页看 README，请直接点最上面的“点击这里打开在线网站”蓝色链接；Gitee 上的 `.html` 文件无法变成可浏览的网页。
 
-补上姓名、专业、选课原因、学期目标和一次 Git 配置踩坑
+## 文件说明
 
-[VIEW LOG →](logs/02-about-and-pitfalls.md)
-
----
-
-### [03] 3D 设计
-
-`3D DESIGN` · `10.14` · `COMPLETED`
-
-用 Fusion 360 建模了一枚刻有 GYH 的戒指
-
-[VIEW LOG →](logs/03-3d-design.md)
-
----
-
-### [04] 3D 打印
-
-`3D PRINTING` · `10.14 - 11.12` · `COMPLETED`
-
-为老师制作的创意笔筒
-
-[VIEW LOG →](logs/04-3d-printing.md)
-
----
-
-### [05] 电子焊接
-
-`ELECTRONICS SOLDERING` · `10.19` · `COMPLETED`
-
-从洞洞板到贴片 LED，这轮焊接练习把常见问题碰了个遍
-
-[VIEW LOG →](logs/05-electronics-soldering.md)
-
----
-
-### [06] C语言入门
-
-`C LANGUAGE` · `10.28` · `COMPLETED`
-
-安装 Debian 先卡一轮，C 的语法又得重新适应；逻辑相通，写法要重练
-
-[VIEW LOG →](logs/06-c-language.md)
-
----
-
-### [07] 嵌入式计算
-
-`EMBEDDED COMPUTING` · `11.17 - 11.19` · `COMPLETED`
-
-用一块 ESP32-S2 点亮 LED，再做到用手机遥控舵机
-
-[VIEW LOG →](logs/07-embedded-computing.md)
-
----
-
-### [08] 电机项目
-
-`MOTOR PROJECT` · `11.19` · `COMPLETED`
-
-步进电机只抖不转，追到最后才发现问题出在接线
-
-[VIEW LOG →](logs/08-motor-project.md)
-
----
-
-### [09] 中期创客项目
-
-`MIDTERM MAKER PROJECT` · `12.02 - 12.10` · `COMPLETED`
-
-复刻了一只 Mikuru 电子宠物，最磨人的是那块迟迟不亮的屏幕
-
-[VIEW LOG →](logs/09-midterm-maker-project.md)
-
----
-
-### [10] PCB 设计
-
-`PCB DESIGN` · `11.25` · `COMPLETED`
-
-把插画轮廓设计成 PCB 板框，做成头像电子徽章
-
-[VIEW LOG →](logs/10-pcb-design.md)
-
----
-
-### [11] 讲座与企业参观
-
-`LECTURE & COMPANY VISIT` · `11.26` · `COMPLETED`
-
-讲座加企业参观，第一次看清一枚芯片的来龙去脉，也第一次踏进洁净车间
-
-[VIEW LOG →](logs/11-lectures-and-company-visit.md)
-
----
-
-<div align="center">
-
-`YIHAN GUO` · `2026 FALL`
-
-</div>
+- `index.html`：首页（HTMLLog 0–13 入口）
+- `0.html` ～ `13.html`：每节日志一个页面
+- `style.css`：全站样式
+- `assets/`：图片、视频与站点图标
+- `logs/`：Markdown 日志原文
+- `.nojekyll`：GitHub Pages 静态发布标记

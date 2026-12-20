@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>演示模式 · 孙浩玮的 HTMLLog</title>
+<style>
+:root{
+  --blue:#14467a; --blue-dark:#0d2f54; --accent:#d97706; --ink:#1f2937; --muted:#6b7280;
+  --line:#e3e8ef; --bg:#f5f7fa; --card:#fff; --code-bg:#0f1b2d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+
+/* 顶部栏 */
+.deck-top{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--blue-dark);color:#fff;
+  display:flex;align-items:center;gap:16px;padding:12px 22px}
+.deck-top .brand{font-weight:700;font-size:15px}
+.deck-top .course{font-size:12.5px;color:#bcd0e6}
+.deck-top .spacer{flex:1}
+.deck-top .counter{font-size:13px;color:#cdddf0;min-width:64px;text-align:right}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:31;width:0;transition:width .35s}
+
+/* 轨道 */
+.deck{display:flex;height:100vh;transition:transform .45s cubic-bezier(.22,.61,.36)}
+.slide{min-width:100vw;height:100vh;overflow-y:auto;padding:72px 6vw 84px;display:flex;align-items:center;justify-content:center}
+.slide-inner{width:100%;max-width:1020px}
+
+h1{font-size:40px;color:var(--blue-dark);margin-bottom:14px;line-height:1.25}
+h2{font-size:28px;color:var(--blue-dark);margin-bottom:18px;border-left:5px solid var(--accent);padding-left:13px}
+h3{font-size:16px;color:var(--blue-dark);margin:10px 0 6px}
+p{margin:8px 0;line-height:1.75}
+.lead{font-size:18px;color:var(--muted);line-height:1.8}
+ul,ol{padding-left:22px}li{margin:7px 0;line-height:1.7}
+strong{color:var(--blue-dark)}
+code{font-family:Consolas,"Courier New",monospace}
+a{color:var(--blue)}
+
+/* 卡片网格 */
+.grid{display:grid;gap:16px;margin-top:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h3{margin-top:0}
+.card p,.card li{font-size:14.5px;color:var(--ink)}
+.tag{display:inline-block;background:#eef3f9;color:var(--blue-dark);border-radius:999px;padding:3px 13px;font-size:13px;margin:2px 6px 2px 0}
+
+/* 信息表 / 数据表 */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#eef3f9;color:var(--blue-dark)}
+
+/* 代码块 */
+pre{background:var(--code-bg);color:#dbe7f5;padding:16px 18px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.7;margin:12px 0;white-space:pre}
+
+/* 图片 */
+figure.fig{margin:14px 0;text-align:center}
+figure.fig img{width:100%;max-height:330px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#eef1f5}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.img-row{display:flex;gap:16px;flex-wrap:wrap}
+.img-row figure{flex:1 1 280px;margin:0}
+
+/* 封面 */
+.cover{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;border-radius:22px;padding:52px 46px}
+.cover h1{color:#fff}
+.cover .lead{color:#cdddf0}
+.cover .meta{margin-top:22px;font-size:15px;color:#cdddf0;line-height:2}
+.cover .meta b{color:#fff}
+.cover .hint{margin-top:26px;font-size:13px;color:#9fb9d6}
+
+/* 导航按钮 */
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:30;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--line);background:#fff;color:var(--blue-dark);font-size:26px;line-height:1;cursor:pointer;
+  box-shadow:0 4px 14px rgba(13,47,84,.18);display:flex;align-items:center;justify-content:center}
+.nav:hover{background:var(--blue);color:#fff}
+.nav.prev{left:18px}.nav.next{right:18px}
+.nav.disabled{opacity:.3;pointer-events:none}
+
+/* 圆点 */
+.dots{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:9px}
+.dots button{width:10px;height:10px;border-radius:50%;border:none;background:#c7d2de;cursor:pointer;padding:0}
+.dots button.active{background:var(--accent);transform:scale(1.25)}
+
+/* 视频 */
+.video-card{border:1px dashed var(--blue);border-radius:12px;padding:16px 18px;background:#f4f8fd;margin-top:12px}
+.video-card iframe{width:100%;height:340px;border:0;border-radius:8px;margin-top:10px}
+@media(max-width:880px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  h1{font-size:30px}h2{font-size:23px}
+  .nav{width:38px;height:38px}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="deck-top">
+  <span class="brand">孙浩玮的 HTMLLog</span>
+  <span class="course">2026 秋 · 从代码到实物 / 造你所想</span>
+  <span class="spacer"></span>
+  <span class="counter" id="counter">1 / 16</span>
+</header>
+
+<div class="deck" id="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="cover">
+        <h1>从代码到实物 · 课程学习日志</h1>
+        <p class="lead">把一个想法，按“设计—制作—调试—迭代”逐步做成可运行的实物。</p>
+        <div class="meta">
+          <b>孙浩玮</b>　西南交通大学 · 集成电路科学与工程专业 · 2026 级<br>
+          学号 <b>2026112841</b>　集成电路 2 班　邮箱 3574539993@qq.com<br>
+          Gitee 仓库：https://gitee.com/sun-hao-wei/my-first-code
+        </div>
+        <div class="hint">翻页方式：← → 方向键 · 空格 / PageUp · PageDown · 点击左右箭头 · 底部圆点 · 手机左右滑动</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 课程主线 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>课程主线</h2>
+      <p class="lead">本课程按四类实践展开，并用 Git 持续记录每次提交。</p>
+      <div class="grid g2">
+        <div class="card"><h3>软件与协作</h3><p>Git / Gitee 版本管理、团队分支协作与代码托管。</p></div>
+        <div class="card"><h3>数字制造</h3><p>三维建模、3D 打印、电子焊接、PCB 设计与打样。</p></div>
+        <div class="card"><h3>嵌入式与系统</h3><p>ESP32 等主控的接线、编程、烧录与串口调试。</p></div>
+        <div class="card"><h3>项目实践</h3><p>中期 ESP32 联网温湿度时钟；期末简易芯片切割机。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 关于我 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>关于我</h2>
+      <div class="grid g2">
+        <table>
+          <tr><th>项目</th><th>内容</th></tr>
+          <tr><td>姓名</td><td>孙浩玮</td></tr>
+          <tr><td>学校 / 专业</td><td>西南交通大学 · 集成电路科学与工程</td></tr>
+          <tr><td>年级</td><td>2026 级</td></tr>
+          <tr><td>学号 / 班级</td><td>2026112841 / 集成电路 2 班</td></tr>
+          <tr><td>兴趣方向</td><td>集成电路、半导体设备、嵌入式硬件、Python 与开源工具</td></tr>
+        </table>
+        <div class="card">
+          <h3>学习目标</h3>
+          <ul>
+            <li>独立完成嵌入式小作品的接线、编程与调试；</li>
+            <li>掌握 3D 打印、焊接、PCB 设计等基础制造技能；</li>
+            <li>用 Git 规范记录过程并与团队协作；</li>
+            <li>在中期、期末项目中完成可演示的实物成果。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 什么是创客 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>什么是创客</h2>
+      <p class="lead">创客（Maker）把想法通过动手实践变成真实产品，强调<b>动手制作、开源共享、快速迭代</b>。</p>
+      <div class="grid g4">
+        <div class="card"><h3>动手</h3><p>在做的过程中学习，不停留在图纸与概念。</p></div>
+        <div class="card"><h3>开源分享</h3><p>公开设计、代码与踩坑经验，供他人复用改进。</p></div>
+        <div class="card"><h3>快速迭代</h3><p>先做出最小可用版本，再按反馈不断修改。</p></div>
+        <div class="card"><h3>跨学科协作</h3><p>结构、电路、软件、工艺与设计思维结合。</p></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>从想法到实物的流程</h3>
+        <p>需求与定义 → 方案设计 → 制作与加工 → 测试与调试 → 展示与迭代</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Git -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>Git 版本控制</h2>
+      <div class="grid g2">
+        <div class="card">
+          <h3>核心概念</h3>
+          <ul>
+            <li><b>工作区 / 暂存区 / 仓库</b>：编辑文件、<code>git add</code> 待提交、历史数据库；</li>
+            <li><b>commit</b>：固化一个带说明的历史快照；</li>
+            <li><b>branch</b>：独立开发线，完成后合并；</li>
+            <li><b>remote / push / pull</b>：远端仓库、推送、拉取合并。</li>
+          </ul>
+        </div>
+        <div>
+          <pre><code>git init            # 初始化仓库
+git clone &lt;地址&gt;     # 克隆远端仓库
+git status          # 查看改动
+git add .           # 加入暂存区
+git commit -m "说明" # 提交到本地历史
+git push            # 推送到远端
+git pull            # 拉取并合并
+git log --oneline   # 查看提交历史</code></pre>
+          <p style="font-size:14px;color:var(--muted)">多人协作：在独立分支开发，完成后在 Gitee 发起 Pull Request 合并。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 3D 打印 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>3D 设计与打印</h2>
+      <p class="lead">链路：三维建模 → 导出 STL/3MF → 切片生成 G-code → 打印 → 后处理。</p>
+      <div class="grid g2">
+        <table>
+          <tr><th>参数</th><th>常见取值（以实际为准）</th></tr>
+          <tr><td>层高</td><td>0.15–0.3 mm，越小越精细、越慢</td></tr>
+          <tr><td>填充率</td><td>15%–40%，受力件提高</td></tr>
+          <tr><td>壁厚</td><td>≥ 2–3 层，保证强度与封闭</td></tr>
+          <tr><td>支撑</td><td>超过约 45° 悬空通常需要支撑</td></tr>
+        </table>
+        <div class="card">
+          <h3>常见缺陷与处理</h3>
+          <ul>
+            <li><b>翘边</b>：调平、清洁平台、加裙边 / brim；</li>
+            <li><b>拉丝</b>：调整回抽距离与打印温度；</li>
+            <li><b>层错位</b>：检查皮带张力、降低速度；</li>
+            <li><b>支撑难拆</b>：调整支撑密度与接触深度。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 焊接 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>电子焊接</h2>
+      <p class="lead">良好焊点光亮、饱满、呈圆锥状，焊锡均匀覆盖焊盘与引脚，无虚焊、连锡、冷焊。</p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>焊接五步法</h3>
+          <ol>
+            <li><b>准备</b>：清洁烙铁头并搪锡；</li>
+            <li><b>同时加热</b>：烙铁接触焊盘与引脚；</li>
+            <li><b>送锡</b>：从另一侧送入适量焊锡浸润；</li>
+            <li><b>撤锡</b>：先移开焊锡丝；</li>
+            <li><b>撤烙铁</b>：再移开烙铁，静置冷却。</li>
+          </ol>
+        </div>
+        <table>
+          <tr><th>缺陷</th><th>处理方向</th></tr>
+          <tr><td>虚焊</td><td>重新加热补锡，清理旧焊锡</td></tr>
+          <tr><td>连锡（桥接）</td><td>吸锡器 / 吸锡带清除多余焊锡</td></tr>
+          <tr><td>冷焊</td><td>重新充分加热，使用助焊剂</td></tr>
+          <tr><td>焊盘脱落</td><td>减少加热时间，必要时飞线连接</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 嵌入式 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>嵌入式计算</h2>
+      <div class="grid g2">
+        <div class="card">
+          <h3>ESP32 与开发环境</h3>
+          <ul>
+            <li>ESP32：带 Wi-Fi / 蓝牙的双核 32 位 MCU，USB 供电烧录；</li>
+            <li>环境：Arduino IDE 或 PlatformIO，安装 ESP32 板级支持包；</li>
+            <li>调试：串口监视器看 print 输出，用 LED / 屏幕观察状态。</li>
+          </ul>
+          <h3>常见排查</h3>
+          <ul>
+            <li>找不到串口：装 CH340/CP2102 驱动，确认数据线与端口；</li>
+            <li>串口乱码：核对波特率（常见 115200）；</li>
+            <li>外设无反应：核对引脚、共地与供电电压。</li>
+          </ul>
+        </div>
+        <pre><code>// 板载 LED 闪烁示例
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(500);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 PCB -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>PCB 设计</h2>
+      <p class="lead">流程：原理图 → 元件封装与网络表 → 布局 → 布线 → 设计规则检查（DRC）→ 导出 Gerber 打样 → 焊接调试（使用嘉立创 EDA）。</p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>设计要点</h3>
+          <ul>
+            <li>原理图：器件选型、电源地、去耦电容、保护电路完整；</li>
+            <li>布局：按信号流向排列，接插件靠边，大电流路径短而宽；</li>
+            <li>布线：电源 / 地线加宽，必要时铺铜，注意线宽间距过孔；</li>
+            <li>检查：完成后跑 ERC / DRC，确认无未连接、短路与违规间距。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>打样、焊接与调试</h3>
+          <ol>
+            <li><b>导出下单</b>：导出 Gerber / 钻孔，核对层数、板厚、数量；</li>
+            <li><b>回板检查</b>：检查焊盘、丝印、孔位与尺寸；</li>
+            <li><b>焊接测试</b>：先焊电源与主控，测无短路再焊其余元件，分步调试。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 中期项目 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>中期项目 · ESP32 联网温湿度时钟</h2>
+      <p><span class="tag">不研而愈组</span><span class="tag">ESP32 + DHT11 + SSD1306 OLED</span></p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>项目要点</h3>
+          <ul>
+            <li>WiFi 连接 NTP 服务器，获取 UTC+8 北京时间；</li>
+            <li>DHT11 读取温度、湿度，OLED 每秒刷新；</li>
+            <li>屏幕分三行显示 Time / Temp / Humi，读失败显示 “--”；</li>
+            <li>接线：OLED SDA=GPIO8、SCL=GPIO9；DHT11 DATA=GPIO10。</li>
+          </ul>
+        </div>
+        <div class="img-row">
+          <figure class="fig"><img src="images/midterm-setup.png" alt="中期实物接线"><figcaption>ESP32 + DHT11 + OLED 实物接线与运行画面</figcaption></figure>
+          <figure class="fig"><img src="images/midterm-team.jpg" alt="中期团队合影"><figcaption>不研而愈组：孙浩玮、李福星</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 设计思维 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>设计思维</h2>
+      <p class="lead">以用户为中心的问题解决方法：先理解真实需求，再快速做出可测试的原型。</p>
+      <table>
+        <tr><th>阶段</th><th>要回答的问题</th><th>常用产出</th></tr>
+        <tr><td>共情 Empathize</td><td>用户是谁？遇到什么问题？</td><td>访谈记录、观察笔记、用户画像</td></tr>
+        <tr><td>定义 Define</td><td>真正要解决的核心问题是什么？</td><td>问题陈述、设计挑战</td></tr>
+        <tr><td>构思 Ideate</td><td>有哪些可能的方案？</td><td>头脑风暴、方案草图、筛选标准</td></tr>
+        <tr><td>原型 Prototype</td><td>如何低成本做出可体验的版本？</td><td>草图、结构模型、可运行 Demo</td></tr>
+        <tr><td>测试 Test</td><td>用户用起来是否符合预期？</td><td>测试反馈、迭代清单</td></tr>
+      </table>
+      <p style="font-size:14.5px;color:var(--muted)">测试反馈会让方案回到构思或原型阶段，形成持续迭代。</p>
+    </div>
+  </section>
+
+  <!-- 12 期末概述 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>期末项目 · 简易芯片切割机</h2>
+      <p><span class="tag">虚无吞炎</span><span class="tag">编号 JF-11</span><span class="tag">孙浩玮 · 李福星 · 周智豪 · 周宇翰 · 赵辉</span></p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>双板架构</h3>
+          <ul>
+            <li><b>主控 ESP32C3</b>：面包板 + OLED + 启动按钮，负责状态机流程与界面，只发命令；</li>
+            <li><b>从机 ESP32S3</b>：控制 X/Z 步进、775 主轴、水泵，执行并回 ACK / DONE / ERROR；</li>
+            <li>传动：42 步进 + 3D 打印齿轮齿条 + MGN9 导轨；水路：12V 365 水泵；</li>
+            <li>两板经 UART1 通信，3.3V TTL，波特率 115200，共地。</li>
+          </ul>
+        </div>
+        <table>
+          <tr><th>主控 → 从机命令</th><th>从机动作</th></tr>
+          <tr><td>MOVE_RIGHT / LEFT / CENTER</td><td>X 轴右 / 左 / 回中</td></tr>
+          <tr><td>PUMP_ON 3</td><td>水泵开 3 秒后自动关</td></tr>
+          <tr><td>CUT_START</td><td>Z 下压 → 主轴启动 → 切割 → 抬 Z</td></tr>
+          <tr><td>HOME</td><td>上电回中（自检）</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 期末制作过程 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>期末项目 · 制作过程</h2>
+      <div class="img-row">
+        <figure class="fig"><img src="images/final-process-1.jpg" alt="第一天结构件散件"><figcaption>第一天：3D 打印结构件散件（齿轮 / 齿条 / 电机座 / 夹头 / 面板）</figcaption></figure>
+        <figure class="fig"><img src="images/final-process-2.png" alt="第二天整机调试"><figcaption>第二天：霍尔电机 + 步进电机驱动 X/Z 轴，水泵接线经 AI 协助完成</figcaption></figure>
+        <figure class="fig"><img src="images/final-process-3.jpg" alt="整机联调现场"><figcaption>整机联调：导轨、电机、驱动板与水泵管路连接，配合笔记本调试</figcaption></figure>
+      </div>
+      <p style="margin-top:14px;font-size:14.5px;color:var(--muted)">阶段：需求与方案 → 库存确认与采购 → 结构件打印装配 → 各执行器与 UART 命令联调 → 试切验收。</p>
+    </div>
+  </section>
+
+  <!-- 14 期末团队分工 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>期末项目 · 团队分工</h2>
+      <div class="grid g2">
+        <figure class="fig"><img src="images/final-team.jpg" alt="期末团队合影"><figcaption>虚无吞炎 JF-11 团队（2026-12-20，犀浦校区 9 号教学楼）</figcaption></figure>
+        <table>
+          <tr><th>成员</th><th>角色与任务</th></tr>
+          <tr><td>周智豪</td><td>主控：状态机、OLED、启动按钮、UART1 主控端</td></tr>
+          <tr><td>李福星</td><td>从机：步进 / 775 主轴 / 水泵控制与回执</td></tr>
+          <tr><td>周宇翰</td><td>水泵与水路搭建、试水</td></tr>
+          <tr><td>赵辉</td><td>切割器与 X/Z 传动搭建、装配</td></tr>
+          <tr><td>孙浩玮</td><td>统筹物料、对接各模块、进度与文档</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 期末复盘与演示 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>期末项目 · 复盘与演示</h2>
+      <div class="grid g2">
+        <table>
+          <tr><th>问题</th><th>状态 / 改进</th></tr>
+          <tr><td>ESP32 开发板被烧毁</td><td>待办：入口加保险丝 + 滤波电容，上电前测地阻抗、分模块供电</td></tr>
+          <tr><td>电机转不起来</td><td>已解决：改用霍尔电机与步进电机，X/Z 可移动</td></tr>
+          <tr><td>水泵接线问题</td><td>已解决：AI 协助梳理接线，核对继电器触发与正负极</td></tr>
+          <tr><td>外壳未完整打印</td><td>待办：补打外壳与护罩，整理走线并固定机身</td></tr>
+        </table>
+        <div class="video-card">
+          <h3>期末演示视频（B 站）</h3>
+          <p style="font-size:14px"><a href="https://www.bilibili.com/video/BV1o2UHzcEWg/" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1o2UHzcEWg/</a></p>
+          <iframe src="//player.bilibili.com/player.html?bvid=BV1o2UHzcEWg&page=1&high_quality=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+        </div>
+      </div>
+      <p style="font-size:14px;color:var(--muted)">验收流程：按启动后 OLED 依次 Right → Watering → Left → Cutting → End，最后回 Idle；异常显示 Error。</p>
+    </div>
+  </section>
+
+  <!-- 16 结尾 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>踩坑经验与学习资源</h2>
+      <div class="grid g2">
+        <div class="card">
+          <h3>踩坑与经验</h3>
+          <ul>
+            <li>Gitee Pages 首次使用需实名认证，免费版每次 push 后需手动“更新”；</li>
+            <li>网站放在 <code>html/</code> 子目录，Pages 部署目录也要选 <code>html</code>；</li>
+            <li>用相对路径引用 CSS / 图片，避免子目录部署时资源 404；</li>
+            <li>推送被拒时先 <code>git pull</code> 合并远端更新，不要强行覆盖。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>常用学习资源</h3>
+          <ul>
+            <li>HTML / CSS 入门（MDN）</li>
+            <li>Git 官方文档：git-scm.com/doc</li>
+            <li>课程基础框架：swjtufablab.github.io</li>
+            <li>ESP32 与 Arduino 文档：docs.espressif.com</li>
+          </ul>
+          <h3 style="margin-top:16px">谢谢观看</h3>
+          <p style="font-size:14px;color:var(--muted)">完整图文记录见仓库各页面，本演示为滑动版导览。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<button class="nav prev disabled" id="prev" aria-label="上一页">‹</button>
+<button class="nav next" id="next" aria-label="下一页">›</button>
+<div class="dots" id="dots"></div>
+
+<script>
+(function(){
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var dotsBox = document.getElementById('dots');
+  var total = slides.length;
+  var idx = 0;
+
+  // 圆点
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.addEventListener('click', function(){ go(i); });
+    dotsBox.appendChild(b);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+
+  function render(){
+    deck.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    counter.textContent = (idx + 1) + ' / ' + total;
+    progress.style.width = ((idx + 1) / total * 100) + '%';
+    prev.classList.toggle('disabled', idx === 0);
+    next.classList.toggle('disabled', idx === total - 1);
+    dots.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+  }
+  function go(n){
+    idx = Math.max(0, Math.min(total - 1, n));
+    render();
+    if (history.replaceState) history.replaceState(null, '', '#/' + idx);
+  }
+
+  prev.addEventListener('click', function(){ go(idx - 1); });
+  next.addEventListener('click', function(){ go(idx + 1); });
+
+  document.addEventListener('keydown', function(e){
+    if (['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key) >= 0) { e.preventDefault(); go(idx + 1); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); go(idx - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+  });
+
+  // 触摸滑动
+  var tx = null, ty = null;
+  deck.addEventListener('touchstart', function(e){
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, {passive:true});
+  deck.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) go(idx + 1); else go(idx - 1);
+    }
+    tx = ty = null;
+  }, {passive:true});
+
+  // 滚轮节流翻页
+  var wheelLock = false;
+  window.addEventListener('wheel', function(e){
+    if (wheelLock) return;
+    var dir = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(dir) < 24) return;
+    wheelLock = true;
+    if (dir > 0) go(idx + 1); else go(idx - 1);
+    setTimeout(function(){ wheelLock = false; }, 500);
+  }, {passive:true});
+
+  // hash 初始化
+  var m = location.hash.match(/#\/(\d+)/);
+  if (m) go(parseInt(m[1], 10)); else render();
+})();
+</script>
+</body>
+</html>

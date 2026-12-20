@@ -16,7 +16,7 @@
   <div class="topbar-inner">
     <a class="brand" href="index.html" aria-label="返回首页">
       <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v2M12 3v2M15 3v2M9 19v2M12 19v2M15 19v2M3 9h2M3 12h2M3 15h2M19 9h2M19 12h2M19 15h2"/></svg></span>
-      <span class="brand-text"><strong>代博鑫</strong><small>HTMLLog · JD2026 · 集成班</small></span>
+      <span class="brand-text"><strong>代博鑫</strong><small>HTMLLog</small></span>
     </a>
     <nav class="topnav" aria-label="主导航">
       <a href="index.html">首页</a>
@@ -77,10 +77,6 @@
         <header>
           <span class="kicker">第 06 章</span>
           <h1>6：C语言入门</h1>
-          <div class="article-meta">
-            <span class="date">2026-11-02</span>
-            <span class="meta-chip">JD2026 · 集成班</span>
-          </div>
         </header>
         <div class="callout">
           <span class="callout-label">课程要点</span>
@@ -88,10 +84,6 @@
         </div>
         <p class="lead">这节课写了一个电机转速控制的小练习，把变量、循环、函数和指针串了起来。</p>
         <dl class="fields">
-          <div class="field">
-            <dt>日期</dt>
-            <dd>2026-11-02</dd>
-          </div>
           <div class="field">
             <dt>练习程序</dt>
             <dd><p>这次练习写了一个电机转速控制程序，主要内容包括：</p>
@@ -101,6 +93,61 @@
   <li>用函数封装档位计算；</li>
   <li>用指针在函数中回传实际占空比。</li>
 </ul></dd>
+          </div>
+          <div class="field">
+            <dt>入门代码</dt>
+            <dd>
+              <p>下面几段是最基础的 C 语言练习，对应 Hello World、if-else 判断、for 循环模拟 PWM，以及用函数和指针回传占空比。</p>
+              <p><strong>1. Hello World</strong></p>
+              <pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("Hello, World!\n");
+    return 0;
+}</code></pre>
+              <p><strong>2. 变量与 if-else</strong></p>
+              <pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int level = 2;   // 1：低速，2：中速，3：高速
+    if (level == 1) {
+        printf("低速\n");
+    } else if (level == 2) {
+        printf("中速\n");
+    } else {
+        printf("高速\n");
+    }
+    return 0;
+}</code></pre>
+              <p><strong>3. for 循环模拟 PWM</strong></p>
+              <pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int duty = 60;   // 占空比 60%
+    for (int i = 0; i &lt; 10; i++) {
+        if (i &lt; duty / 10) {
+            printf("#");
+        } else {
+            printf(".");
+        }
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+              <p><strong>4. 函数与指针</strong></p>
+              <pre><code>#include &lt;stdio.h&gt;
+
+void setDuty(int level, int *duty) {
+    *duty = level * 25;
+}
+
+int main(void) {
+    int duty = 0;
+    setDuty(2, &amp;duty);
+    printf("目标占空比：%d%%\n", duty);
+    return 0;
+}</code></pre>
+            </dd>
           </div>
           <div class="field">
             <dt>知识梳理</dt>
@@ -126,8 +173,8 @@
           </div>
           <div class="field">
             <dt>心得</dt>
-            <dd><p>C 语言基础不在语法多，而在“数据怎么存、流程怎么走、函数怎么传”。指针一开始最难，但想清楚“传的是地址、改的是原值”后就通了。</p>
-<p>写小练习比看教程有效；边界和未初始化这类错误，编译器警告和手动推演都能提前拦住。</p></dd>
+            <dd><p>这次电机转速练习里，语法本身没怎么卡住，卡住的是指针。函数里改了 <code>*duty</code>，调用处却还是 0，后来才反应过来要传地址。</p>
+              <p>我用 <code>printf</code> 把地址和值打出来对照，才把“传地址、改原值”弄清楚。以后写 <code>if-else</code> 和 <code>for</code> 时，我会先把变量含义、边界和初值列一遍，再让编译器帮我检查。</p></dd>
           </div>
         </dl>
         <nav class="article-nav" aria-label="章节导航">

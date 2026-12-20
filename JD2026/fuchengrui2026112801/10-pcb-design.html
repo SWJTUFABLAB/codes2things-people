@@ -35,8 +35,8 @@
 </section>
 <section>
 <h2>电路分块</h2>
-<p>板子把中期光控风扇的驱动和期末曲线仪的前端做在了一起（分区域，可只贴一部分）：</p>
-<div class="tw"><table><caption>表 8-1　板子上的七个分区</caption><thead><tr><th>模块</th><th>核心器件</th><th>作用</th></tr></thead><tbody><tr><td data-label="模块">电源</td><td data-label="核心器件">5 V 输入 + SS14 防反接 + 0.5 A 自恢复保险丝</td><td data-label="作用">给 MCU 与风扇供电</td></tr><tr><td data-label="模块">MCU 座</td><td data-label="核心器件">ATmega328P（Nano 座）</td><td data-label="作用">可插拔，烧了直接换</td></tr><tr><td data-label="模块">光敏前端</td><td data-label="核心器件">GL5528 + 10 k 分压 + 100 nF</td><td data-label="作用">测照度</td></tr><tr><td data-label="模块">风扇驱动</td><td data-label="核心器件">AO3400 + SS14 续流 + 100 µF</td><td data-label="作用">PWM 调速，堵转 300 mA</td></tr><tr><td data-label="模块">DAC</td><td data-label="核心器件">MCP4725（I²C）</td><td data-label="作用">0–4.096 V 扫描电压</td></tr><tr><td data-label="模块">电流检测</td><td data-label="核心器件">LM358 + 10 Ω 采样</td><td data-label="作用">跨阻放大到 ADC 量程</td></tr><tr><td data-label="模块">显示</td><td data-label="核心器件">I²C 排针</td><td data-label="作用">OLED</td></tr></tbody></table></div>
+<p>板子把中期光控风扇的驱动和期末要用的继电器、电池检测接口做在了一起（分区域，可只贴一部分）：</p>
+<div class="tw"><table><caption>表 8-1　板子上的七个分区</caption><thead><tr><th>模块</th><th>核心器件</th><th>作用</th></tr></thead><tbody><tr><td data-label="模块">电源</td><td data-label="核心器件">5 V 输入 + SS14 防反接 + 0.5 A 自恢复保险丝</td><td data-label="作用">给 MCU 与风扇供电</td></tr><tr><td data-label="模块">MCU 座</td><td data-label="核心器件">ATmega328P（Nano 座）</td><td data-label="作用">可插拔，烧了直接换</td></tr><tr><td data-label="模块">光敏前端</td><td data-label="核心器件">GL5528 + 10 k 分压 + 100 nF</td><td data-label="作用">测照度</td></tr><tr><td data-label="模块">风扇驱动</td><td data-label="核心器件">AO3400 + SS14 续流 + 100 µF</td><td data-label="作用">PWM 调速，堵转 300 mA</td></tr><tr><td data-label="模块">继电器驱动</td><td data-label="核心器件">S8050 + PC817</td><td data-label="作用">隔离驱动继电器，IO 不直连</td></tr><tr><td data-label="模块">电池检测</td><td data-label="核心器件">1/2 分压 + 100 nF</td><td data-label="作用">监测 18650 电压</td></tr><tr><td data-label="模块">显示</td><td data-label="核心器件">I²C 排针</td><td data-label="作用">OLED</td></tr></tbody></table></div>
 </section>
 <section>
 <h2>叠层与设计规则</h2>
@@ -45,8 +45,8 @@
 </section>
 <section>
 <h2>布局顺序</h2>
-<ol><li>先放<strong>连接器</strong>：电源、USB、排针的位置由外壳决定，不能后改。</li><li>再放<strong>大件</strong>：电解电容、MOSFET、风扇接口。</li><li>按<strong>信号流</strong>从输入到输出摆：光敏 → 分压 → ADC → MCU → DAC → 输出。</li><li>最后放<strong>去耦电容</strong>：每个电源引脚旁边 100 nF，越近越好。</li></ol>
-<p>布局占了整个设计 60 % 的时间。我第一版把 DAC 放在了板子边缘、离运放 4 cm，结果输出有 20 mV 的纹波；第二版挪到运放旁边 8 mm，纹波降到 3 mV。</p>
+<ol><li>先放<strong>连接器</strong>：电源、USB、排针的位置由外壳决定，不能后改。</li><li>再放<strong>大件</strong>：电解电容、MOSFET、风扇接口。</li><li>按<strong>信号流</strong>从输入到输出摆：光敏 → 分压 → ADC → MCU → 继电器 → 输出。</li><li>最后放<strong>去耦电容</strong>：每个电源引脚旁边 100 nF，越近越好。</li></ol>
+<p>布局占了整个设计 60 % 的时间。我第一版把继电器驱动放在了板子边缘、离电源入口 4 cm，结果继电器一切换，地线上就有 20 mV 的毛刺；第二版挪到电源入口旁边 8 mm 并加了 100 nF，毛刺降到 3 mV。</p>
 </section>
 <section>
 <h2>DRC 与打样</h2>
@@ -55,9 +55,9 @@
 </section>
 <section>
 <h2>上电调试</h2>
-<ol><li>不上芯片，只上 5 V，量 3.3 V/5 V 轨的电压和纹波。</li><li>量电源与地之间的电阻，确认不是 0 Ω。</li><li>限流 50 mA 上电，摸一遍板子有没有发热点。</li><li>插上 Nano，烧 blink，确认能下载。</li><li>逐块验证：先 I²C 扫描地址，再测光敏分压，最后测 DAC 输出。</li></ol>
-<div class="tw"><table><caption>表 8-4　三次上电失败</caption><thead><tr><th>问题</th><th>现象</th><th>原因</th><th>处理</th></tr></thead><tbody><tr><td data-label="问题">封装引脚顺序错</td><td data-label="现象">运放一上电就发烫</td><td data-label="原因">SOT-23-5 的 1 脚位置搞反</td><td data-label="处理">飞线改接，下一版重画</td></tr><tr><td data-label="问题">丝印镜像</td><td data-label="现象">位号是反的</td><td data-label="原因">导出时勾了镜像</td><td data-label="处理">重新导出 Bottom 丝印</td></tr><tr><td data-label="问题">地没连上</td><td data-label="现象">整板不工作</td><td data-label="原因">铺铜没重新灌，孤岛没连</td><td data-label="处理">重新铺铜 + DRC</td></tr></tbody></table></div>
-<p>第一次上电发烫那次，如果没限流，运放和 Nano 会一起报废。<strong>限流电源是新手最该先买的设备</strong>，比示波器还靠前。</p>
+<ol><li>不上芯片，只上 5 V，量 3.3 V/5 V 轨的电压和纹波。</li><li>量电源与地之间的电阻，确认不是 0 Ω。</li><li>限流 50 mA 上电，摸一遍板子有没有发热点。</li><li>插上 Nano，烧 blink，确认能下载。</li><li>逐块验证：先 I²C 扫描地址，再测光敏分压，最后测继电器吸合。</li></ol>
+<div class="tw"><table><caption>表 8-4　三次上电失败</caption><thead><tr><th>问题</th><th>现象</th><th>原因</th><th>处理</th></tr></thead><tbody><tr><td data-label="问题">封装引脚顺序错</td><td data-label="现象">驱动管一上电就发烫</td><td data-label="原因">SOT-23 的 1 脚位置搞反</td><td data-label="处理">飞线改接，下一版重画</td></tr><tr><td data-label="问题">丝印镜像</td><td data-label="现象">位号是反的</td><td data-label="原因">导出时勾了镜像</td><td data-label="处理">重新导出 Bottom 丝印</td></tr><tr><td data-label="问题">地没连上</td><td data-label="现象">整板不工作</td><td data-label="原因">铺铜没重新灌，孤岛没连</td><td data-label="处理">重新铺铜 + DRC</td></tr></tbody></table></div>
+<p>第一次上电发烫那次，如果没限流，驱动管和 Nano 会一起报废。<strong>限流电源是新手最该先买的设备</strong>，比示波器还靠前。</p>
 </section>
   <nav class="sheet-foot" aria-label="翻页">
     <a rel="prev" href="09-learn-embedded.html">← 09 · 学习嵌入式</a><a rel="next" href="11-design-thinking.html">11 · 设计思维 →</a>

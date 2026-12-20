@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末项目｜晶圆姿态监控与对准模拟装置 · 个人研发黑匣子</title>
+<link rel="stylesheet" href="../styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+#fp{
+  --ink:#edf5ff;--muted:#9db1c8;--line:rgba(112,166,220,.2);--panel:rgba(13,28,49,.82);
+  --cyan:#54d6ff;--teal:#42d9bd;--blue:#7f9dff;--amber:#ffbf69;--pink:#ff7eb6;
+  max-width:1180px;margin:0 auto;padding:0 24px 70px;color:var(--ink);text-align:left;
+  font:16px/1.82 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+#fp *{box-sizing:border-box}
+#fp a{color:var(--cyan);text-decoration:none}
+#fp a:hover{color:#a6efff}
+#fp .hero{
+  position:relative;margin:82px 0 20px;padding:54px 50px 48px;border:1px solid rgba(84,214,255,.26);
+  border-radius:30px;overflow:hidden;
+  background:
+    radial-gradient(circle at 88% 8%,rgba(84,214,255,.18),transparent 30%),
+    radial-gradient(circle at 8% 100%,rgba(255,126,182,.1),transparent 27%),
+    linear-gradient(145deg,rgba(15,37,64,.96),rgba(6,17,33,.97));
+  box-shadow:0 30px 90px rgba(0,0,0,.34);
+}
+#fp .hero::after{
+  content:"";position:absolute;right:-95px;top:-95px;width:360px;height:360px;border-radius:50%;
+  border:1px dashed rgba(84,214,255,.24);box-shadow:0 0 0 48px rgba(84,214,255,.03),0 0 0 96px rgba(84,214,255,.02);
+}
+#fp .eyebrow{font:600 13px/1.4 "Consolas",monospace;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+#fp .hero h1{
+  position:relative;z-index:1;text-align:left;margin:20px 0 15px;max-width:880px;
+  font-size:clamp(36px,5vw,62px);line-height:1.18;font-weight:600;letter-spacing:-.03em;color:#fff;
+}
+#fp .hero h1 span{background:linear-gradient(90deg,var(--cyan),#a1b8ff 56%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+#fp .hero-lead{position:relative;z-index:1;max-width:830px;margin:0;color:#bfd0e4;font-size:18px}
+#fp .hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
+#fp .hero-tags span{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(11,27,48,.62);font:13px/1.4 "Consolas","Microsoft YaHei",monospace;color:#cbe5f4}
+#fp .hero-tags .hot{color:#76efc4;border-color:rgba(66,217,189,.4)}
+#fp .hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px;position:relative;z-index:1}
+#fp .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border-radius:12px;font-weight:700;border:1px solid var(--line);transition:.2s}
+#fp .btn.primary{color:#04111e;background:linear-gradient(135deg,var(--cyan),#8db8ff);border-color:transparent}
+#fp .btn.primary:hover{color:#04111e;transform:translateY(-2px)}
+#fp .btn.ghost{color:#edf6ff;background:rgba(11,28,49,.55)}
+#fp .btn.ghost:hover{border-color:var(--cyan);color:#fff}
+
+#fp .media-pair{display:grid;grid-template-columns:.76fr 1.24fr;gap:16px;align-items:stretch}
+#fp .real-photo{position:relative;margin:0;min-height:390px;border:1px solid var(--line);border-radius:23px;overflow:hidden;background:#071321}
+#fp .real-photo img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:.4s}
+#fp .real-photo:first-child img{object-position:center 20%}
+#fp .real-photo:hover img{transform:scale(1.025)}
+#fp .real-photo figcaption{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;padding:55px 22px 18px;color:#e7f2fc;font-size:15px;
+  background:linear-gradient(transparent,rgba(2,9,19,.96));display:flex;justify-content:space-between;gap:12px;align-items:end;
+}
+#fp .real-photo figcaption b{display:block;color:#fff;font-size:17px}
+#fp .real-photo figcaption span{font:12px/1.4 "Consolas",monospace;color:#b8d2e7;white-space:nowrap}
+#fp .photo-badge{position:absolute;z-index:2;left:16px;top:16px;padding:5px 10px;border-radius:999px;background:rgba(4,15,29,.84);backdrop-filter:blur(8px);border:1px solid rgba(84,214,255,.34);color:#8deaff;font:700 12px/1.4 "Microsoft YaHei",sans-serif}
+#fp .photo-badge.done{color:#70efc4;border-color:rgba(66,217,189,.36)}
+
+#fp section{margin-top:40px}
+#fp .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:30px;align-items:end;margin:0 0 21px}
+#fp .section-no{font:700 12px/1.4 "Consolas",monospace;letter-spacing:.18em;color:var(--cyan)}
+#fp h2{font-size:clamp(28px,3.6vw,43px);line-height:1.25;font-weight:600;letter-spacing:-.02em;color:#fff;margin:7px 0 0;border:0;padding:0}
+#fp .section-head p{color:var(--muted);margin:0;font-size:16px}
+#fp .card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(150deg,rgba(16,36,63,.88),rgba(8,21,39,.84));padding:24px}
+#fp .card h3,#fp .event h3,#fp .reflect h3{margin:0 0 8px;color:#f4f9ff;font-size:21px;line-height:1.42}
+#fp .card p:last-child{margin-bottom:0}
+#fp .pov{
+  position:relative;margin:0 0 16px;padding:24px 27px;border:1px solid rgba(84,214,255,.34);border-radius:19px;
+  background:linear-gradient(120deg,rgba(84,214,255,.11),rgba(19,42,72,.78) 52%,rgba(255,126,182,.07));font-size:18px;color:#dbeaf7;
+}
+#fp .pov b{display:block;margin-bottom:5px;color:var(--cyan);font:700 12px/1.4 "Consolas",monospace;letter-spacing:.14em}
+#fp .pov strong{color:#fff}
+#fp .profile-grid{display:grid;grid-template-columns:.74fr 1.26fr;gap:16px;align-items:start}
+#fp .team-list{display:grid;gap:8px;margin-top:15px}
+#fp .team-row{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,22,41,.55)}
+#fp .team-row b{color:#d6e8f8;font-size:14px}
+#fp .team-row span{color:#9eb4ca;font-size:14px}
+#fp .team-row.me{border-color:rgba(127,157,255,.48);background:rgba(81,103,196,.12)}
+#fp .team-row.me b{color:#cdd7ff}
+#fp .contrib{display:grid;gap:10px}
+#fp .contrib .work{display:grid;grid-template-columns:38px 1fr;column-gap:12px;padding:17px 19px;border:1px solid var(--line);border-radius:15px;background:rgba(9,24,44,.74)}
+#fp .contrib .work i{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(84,214,255,.1);border:1px solid rgba(84,214,255,.24);font:700 13px/1 "Consolas",monospace;color:var(--cyan);font-style:normal}
+#fp .contrib .work b{font-size:17px;color:#fff;margin-bottom:3px}
+#fp .contrib .work span{color:#a9bdd2;font-size:15px}
+
+#fp .repo-banner{
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-top:16px;padding:24px 26px;border-radius:20px;
+  border:1px solid rgba(66,217,189,.38);background:radial-gradient(circle at 90% 10%,rgba(66,217,189,.15),transparent 31%),linear-gradient(135deg,rgba(13,45,57,.86),rgba(8,23,41,.9));
+}
+#fp .repo-banner small{display:block;font:700 12px/1.4 "Consolas",monospace;letter-spacing:.14em;color:#62ebc7;margin-bottom:5px}
+#fp .repo-banner h3{font-size:25px;margin:0 0 5px;color:#fff}
+#fp .repo-banner p{margin:0;color:#a9c5ce;font-size:15px}
+#fp .repo-banner code{display:inline-block;margin-top:11px;background:rgba(2,14,24,.58);color:#8eefff;font:14px/1.5 "Consolas",monospace;padding:6px 10px;border-radius:8px}
+
+#fp .timeline{position:relative;display:grid;gap:15px}
+#fp .timeline::before{content:"";position:absolute;left:136px;top:18px;bottom:18px;width:2px;background:linear-gradient(var(--cyan),var(--blue),var(--amber),var(--pink),var(--teal))}
+#fp .event{display:grid;grid-template-columns:116px 42px 1fr;gap:0;align-items:start}
+#fp .when{padding-top:17px;text-align:right;color:#b4c7da;font:13px/1.55 "Consolas","Microsoft YaHei",monospace}
+#fp .when b{display:block;color:var(--cyan);font-size:13px}
+#fp .dot{width:12px;height:12px;margin:22px auto 0;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 6px rgba(84,214,255,.1);position:relative;z-index:2}
+#fp .event.fail .dot{background:var(--pink);box-shadow:0 0 0 6px rgba(255,126,182,.1)}
+#fp .event.fail .when b{color:var(--pink)}
+#fp .event.today .dot{background:var(--teal);box-shadow:0 0 0 6px rgba(66,217,189,.12),0 0 18px rgba(66,217,189,.45)}
+#fp .event.today .when b{color:#67efc9}
+#fp .event-card{padding:19px 22px;border:1px solid var(--line);border-radius:17px;background:rgba(11,28,50,.76)}
+#fp .event.today .event-card{border-color:rgba(66,217,189,.35);background:linear-gradient(145deg,rgba(12,45,56,.75),rgba(9,24,43,.84))}
+#fp .event-card p{margin:0;color:#aebfd2;font-size:15.5px}
+#fp .event-card strong{color:#fff}
+#fp .event-tag{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 11px/1.5 "Microsoft YaHei",sans-serif;color:var(--amber);vertical-align:middle}
+#fp .event.today .event-tag{color:#6cebc7}
+#fp .event.fail .event-tag{color:var(--pink)}
+#fp .sketch{display:grid;grid-template-columns:190px 1fr;gap:15px;align-items:center;margin-top:13px;padding:11px;border:1px solid rgba(255,126,182,.22);border-radius:13px;background:rgba(42,21,47,.32)}
+#fp .sketch img{display:block;width:100%;border-radius:9px}
+#fp .sketch span{display:block;color:#ffb4d4;font-size:14px;line-height:1.75}
+#fp .sketch b{display:block;color:#ffd8e8;margin-bottom:2px}
+
+#fp .stack-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:16px;align-items:start}
+#fp table{width:100%;border-collapse:collapse;margin:0;font-size:14.5px}
+#fp th,#fp td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#fp th{color:#7fe7f6;font:700 12px/1.5 "Consolas","Microsoft YaHei",monospace;letter-spacing:.06em;background:rgba(84,214,255,.055)}
+#fp td:first-child{color:#fff;white-space:nowrap}
+#fp td{color:#adc0d4}
+#fp .tech-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#fp .tech-tags span{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(10,27,48,.66);color:#c4d9eb;font:13px/1.4 "Consolas","Microsoft YaHei",monospace}
+#fp .code-card{border:1px solid rgba(84,214,255,.28);border-radius:19px;overflow:hidden;background:#050e1a;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+#fp .code-top{display:flex;align-items:center;gap:8px;padding:13px 17px;border-bottom:1px solid var(--line);background:#091729}
+#fp .code-top i{width:9px;height:9px;border-radius:50%;background:#ff6b7a}.code-top i:nth-child(2){background:#ffbf69}.code-top i:nth-child(3){background:#42d9bd}
+#fp .code-top b{margin-left:5px;color:#d6e6f5;font:600 13px/1.4 "Consolas",monospace}
+#fp .code-top span{margin-left:auto;color:#6ee8c6;font:12px/1.4 "Consolas",monospace}
+#fp pre{margin:0;padding:19px 20px 22px;overflow:auto;color:#c9e5f7;font:13.5px/1.72 "Consolas",monospace;tab-size:2}
+#fp .cm{color:#718ca5}
+#fp .code-note{padding:15px 18px 17px;border-top:1px solid var(--line);color:#9db3c9;font-size:14.5px;background:rgba(10,24,43,.74)}
+#fp .code-note strong{color:#74eaca}
+
+#fp .reflect-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#fp .reflect{padding:24px 22px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(155deg,rgba(16,36,63,.86),rgba(8,21,39,.82))}
+#fp .reflect .num{display:inline-grid;place-items:center;width:35px;height:35px;margin-bottom:11px;border-radius:11px;background:rgba(84,214,255,.1);border:1px solid rgba(84,214,255,.24);color:var(--cyan);font:700 13px/1 "Consolas",monospace}
+#fp .reflect:nth-child(2) .num{color:var(--amber);background:rgba(255,191,105,.09);border-color:rgba(255,191,105,.24)}
+#fp .reflect:nth-child(3) .num{color:#75edca;background:rgba(66,217,189,.09);border-color:rgba(66,217,189,.24)}
+#fp .reflect p{margin:0;color:#aebfd2;font-size:15.5px}
+#fp .closing{margin-top:17px;padding:24px 27px;border-radius:20px;border:1px solid rgba(127,157,255,.32);background:linear-gradient(135deg,rgba(127,157,255,.1),rgba(13,35,59,.82) 55%,rgba(66,217,189,.08));color:#d1e0ed;font-size:17px}
+#fp .closing strong{color:#fff}
+#fp .end{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:#738ba1;font:13px/1.6 "Consolas","Microsoft YaHei",monospace;margin-top:30px;padding-top:19px;border-top:1px solid var(--line)}
+@media(max-width:880px){
+  #fp .media-pair,#fp .profile-grid,#fp .stack-grid{grid-template-columns:1fr}
+  #fp .media-pair{min-height:520px}
+  #fp .real-photo{min-height:360px}
+  #fp .section-head{grid-template-columns:1fr}
+  #fp .repo-banner{grid-template-columns:1fr}
+  #fp .timeline::before{left:16px}
+  #fp .event{grid-template-columns:32px 1fr;gap:0}
+  #fp .when{grid-column:2;text-align:left;padding:0 0 6px 14px;position:relative;z-index:2}
+  #fp .dot{grid-column:1;grid-row:1/3}
+  #fp .event-card{grid-column:2}
+  #fp .reflect-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  #fp{padding:0 14px 55px}
+  #fp .hero{margin-top:70px;padding:37px 23px 33px;border-radius:23px}
+  #fp .hero-lead{font-size:16px}
+  #fp .real-photo figcaption{display:block}
+  #fp .real-photo figcaption span{display:block;margin-top:4px;white-space:normal}
+  #fp .sketch{grid-template-columns:1fr}
+  #fp .repo-banner{padding:21px 18px}
+  #fp .repo-banner code{font-size:12px;word-break:break-all}
+  #fp .event-card{padding:17px 16px}
+}
+</style>
+</head>
+<body>
+<nav class="home-nav"><a href="../index.html">← home</a></nav>
+
+<main id="fp">
+  <header class="hero">
+    <div class="eyebrow">FINAL PROJECT · GZW / E · PERSONAL R&amp;D BLACK BOX</div>
+    <h1>晶圆姿态监控与<br><span>对准模拟装置</span></h1>
+    <p class="hero-lead">把半导体载台“看不见的倾斜”，转化为可读的角度、可判定的状态和看得见的对准偏差——一台面向工艺教学的桌面调平原型。</p>
+    <div class="hero-tags">
+      <span class="hot">● 最终版 · 2026.12.20</span><span>ESP32-S2 Mini</span><span>MPU6050</span><span>SSD1306 OLED</span>
+      <span>EC11 编码器</span><span>有源蜂鸣器</span><span>3D 打印工装</span><span>1288 行最终固件</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn primary" href="https://gitee.com/gzwwjw/final-project" target="_blank" rel="noopener">期末项目仓库 ↗</a>
+      <a class="btn ghost" href="#profile">Project Profile</a>
+      <a class="btn ghost" href="#design-log">Design Log</a>
+      <a class="btn ghost" href="#code">Tech Stack &amp; Code</a>
+      <a class="btn ghost" href="#reflections">Reflections</a>
+    </div>
+  </header>
+
+  <section class="media-pair" aria-label="期末项目实拍">
+    <figure class="real-photo">
+      <span class="photo-badge done">成品展示 · 12.20 11:35</span>
+      <img src="../assets/final-project-finished.jpg" alt="期末项目成品：蓝色顶盖、红色底盒、OLED 窗口与 EC11 旋转编码器">
+      <figcaption><div><b>从代码到实物</b>蓝顶红盒 · OLED 窗口 · EC11 旋钮</div><span>2026.12.20 11:35</span></figcaption>
+    </figure>
+    <figure class="real-photo">
+      <span class="photo-badge">团队协作 · 12.19 20:17</span>
+      <img src="../assets/final-project-team.jpg" alt="神也要组队五人于2026年12月19日晚上在实验室协作调试期末项目">
+      <figcaption><div><b>神也要组队 · 五人现场</b>接线、显示、结构与文档同场推进</div><span>2026.12.19 20:17</span></figcaption>
+    </figure>
+  </section>
+
+  <section id="profile">
+    <div class="section-head">
+      <div><div class="section-no">01 / PROJECT PROFILE</div><h2>项目档案：我是谁，我交付了什么</h2></div>
+      <p>项目名称、五名成员、个人贡献与一句话产品定义，都放在同一张可追溯的档案里。</p>
+    </div>
+    <div class="pov"><b>POV · 一句话产品定义</b>让载台倾斜被<strong>读得到、判得准、看得见、听得出</strong>：先调零建立基准，倾角持续超过阈值 300 ms 判为 FAIL 并触发蜂鸣提示；回落到阈值以下 0.3° 才恢复 PASS。</div>
+    <div class="profile-grid">
+      <article class="card">
+        <h3>神也要组队 · 五人分工</h3>
+        <p>从传感器算法到机械工装、从接线到文档可视化，五条工作线共用同一份 <code>gTiltInfo</code> 状态与同一套实物证据。</p>
+        <div class="team-list">
+          <div class="team-row"><b>A 沈中源</b><span>传感器与算法 · MPU6050、互补滤波、阈值判定</span></div>
+          <div class="team-row"><b>B 郑鑫</b><span>显示与交互 · OLED 双页面、系统合并与联调</span></div>
+          <div class="team-row"><b>C 曾若冬</b><span>3D 建模与打印 · 底盒、顶盖、定位槽与四角卡扣</span></div>
+          <div class="team-row"><b>D 汪雯卿</b><span>硬件接线与执行器 · 总线、蜂鸣器、EC11 与供电</span></div>
+          <div class="team-row me"><b>E 郭正文</b><span>文档与可视化制作 · 项目 HTML、演示 PPT、产品说明书、资料整合</span></div>
+        </div>
+      </article>
+      <div class="contrib">
+        <div class="work"><i>01</i><b>期末答辩 HTML · 研发黑匣子</b><span>搭建项目档案、工艺原理、系统架构、滤波算法、交互模拟、制作过程、结构迭代、实拍记录、团队分工与源码交付页面。</span></div>
+        <div class="work"><i>02</i><b>市场正式版产品说明书</b><span>按正式产品文档编制产品介绍、产品特点、产品规格、使用方法、安全、维护、故障排查与售后支持，并独立绘制 4 幅说明书技术插图。</span></div>
+        <div class="work"><i>03</i><b>演示 PPT 与资料归档</b><span>制作完整答辩演示稿，统一团队叙事、图表与视觉风格；整理源码、照片、文档和版本信息，让每项结论都有依据。</span></div>
+        <div class="work"><i>04</i><b>最终项目仓库与版本同步</b><span>将 1288 行最终固件、HTML、产品说明书与 PPT 统一归档至独立 Gitee 仓库；把今天的防误触锁定更新同步到网页预览、制作日志、README 和说明书。</span></div>
+      </div>
+    </div>
+    <div class="repo-banner">
+      <div>
+        <small>MY DELIVERABLE · 工作成果</small>
+        <h3>期末项目独立仓库 · 最终交付版</h3>
+        <p>源码、答辩 HTML、产品说明书、演示 PPT 与 README 已集中归档，可在仓库中逐项查看。</p>
+        <code>https://gitee.com/gzwwjw/final-project</code>
+      </div>
+      <a class="btn primary" href="https://gitee.com/gzwwjw/final-project" target="_blank" rel="noopener">查看我的工作成果 ↗</a>
+    </div>
+  </section>
+
+  <section id="design-log">
+    <div class="section-head">
+      <div><div class="section-no">02 / DESIGN LOG</div><h2>设计日志：两天，从想法到成品</h2></div>
+      <p>周六上午、周六下午、周日早晨——保留取舍、失败草图、排障现场与最终更新，而不只记录成功结果。</p>
+    </div>
+    <div class="timeline">
+      <article class="event fail">
+        <div class="when"><b>周六上午</b>12.19 · 11:54 起</div><div class="dot"></div>
+        <div class="event-card">
+          <h3>项目启动：先放弃一个方向 <span class="event-tag">方案取舍</span></h3>
+          <p><strong>11:54</strong> 五人合照并确认 A 算法、B 显示、C 结构、D 接线、E 文档。最初探索过 <strong>OLED 三维线框立方体 + 双板 UART</strong>；重新对齐任务后确认核心应是“倾角 + 水平状态 + 晶圆对准模拟”，改为单板共用 I²C。我把这次被放弃的分支保留进研发黑匣子，让它成为设计迭代的证据。</p>
+          <div class="sketch">
+            <img src="../assets/final-project-failed-cube.png" alt="上午被放弃的三维线框立方体四步预览">
+            <span><b>失败的草图 / 早期预览</b>方向很酷，但不能直接回答“载台是否水平、晶圆是否对准”。放弃不等于白做：它帮助我们确认了真正的产品问题。</span>
+          </div>
+        </div>
+      </article>
+      <article class="event">
+        <div class="when"><b>周六下午</b>12.19 · 13:53–16:25</div><div class="dot"></div>
+        <div class="event-card">
+          <h3>主线跑通：OLED 首次点亮，外设并入最终固件 <span class="event-tag">硬件联调</span></h3>
+          <p><strong>13:53–14:35</strong> A+B 合并后排查 I²C，确认 SDA=GPIO8、SCL=GPIO9 并找到 0x68；<strong>14:49</strong> OLED 角度仪表页首次点亮，<strong>14:53</strong> ROLL / PITCH / TILT 与 FAIL 随姿态刷新。<strong>15:43–16:25</strong> 蜂鸣器与 EC11 并入：0.1°/计数、1.0–10.0° 阈值、响 200 ms / 停 300 ms。我同步整理引脚表、算法参数、照片与状态边界。</p>
+        </div>
+      </article>
+      <article class="event fail">
+        <div class="when"><b>周六傍晚</b>12.19 · 16:34–20:17</div><div class="dot"></div>
+        <div class="event-card">
+          <h3>把“不响、不转、失联”留进证据链 <span class="event-tag">硬核排障</span></h3>
+          <p>编码器无响应、蜂鸣器不响、传感器失联。独立诊断显示 <code>edgesA=0 / edgesB=0</code>，最终定位为接线错误。<strong>20:17</strong> 的五人现场照片记录下大家围在桌前逐根查线、核对显示与结构的时刻。我没有把“编译通过”写成“全部实测”，而是把现场、失败和待复测项分别标注。</p>
+        </div>
+      </article>
+      <article class="event today">
+        <div class="when"><b>周日上午</b>12.20 · 整机收尾</div><div class="dot"></div>
+        <div class="event-card">
+          <h3>结构定稿，成品落成 <span class="event-tag">从代码到实物</span></h3>
+          <p>C 完成底盒、顶盖、定位槽与四角卡扣的整体结构定稿；网格裂缝从 5000+ 修至 0，三轮孔位按实物返工，最终整体放大并锁定配合尺寸。<strong>11:35</strong> 的成品照片里，蓝色顶盖、红色底盒、OLED 窗口与 EC11 旋钮已经装成一体；全组各环节收尾，整机可脱离电脑由充电宝独立运行。我把页面口径从“后续完成”更新为最终成品状态。</p>
+        </div>
+      </article>
+      <article class="event today">
+        <div class="when"><b>周日上午</b>12.20 · 固件更新</div><div class="dot"></div>
+        <div class="event-card">
+          <h3>1000 ms 防误触锁定，让自动调零更稳 <span class="event-tag">今日更新</span></h3>
+          <p>团队更新最终固件：到限位后继续同向旋转 10 个计数触发自动调零；调零完成后 <strong>EC11 旋转输入临时锁定 1000 ms</strong>，防止松手前的残余转动把 5.0° 又改走。锁定期 OLED 顶栏小标签由 <strong>THR 显示为 LOCK</strong>，脉冲直接丢弃且不累计；1000 ms 后自动恢复，长按复位可立即解除。我随后把这条变化同步到 HTML 内置完整源码、制作时间线、功能卡片、README 与产品说明书关于操作、显示、故障排查和技术参数的全部对应段落。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="section-head">
+      <div><div class="section-no">03 / TECH STACK &amp; CODE</div><h2>技术栈与核心代码：每条说明都能回到源码</h2></div>
+      <p>硬件清单、关键嵌入式代码与最终仓库链接并列呈现；说明书里的每个新状态，都能对应到一段真实逻辑。</p>
+    </div>
+    <div class="stack-grid">
+      <article class="card">
+        <h3>硬件清单</h3>
+        <table>
+          <tbody>
+            <tr><td>主控</td><td>LOLIN S2 Mini（ESP32-S2）</td></tr>
+            <tr><td>姿态传感</td><td>MPU6050 六轴加速度 / 陀螺仪，I²C 0x68</td></tr>
+            <tr><td>显示</td><td>SSD1306 128×64 OLED，地址 0x3C / 0x3D</td></tr>
+            <tr><td>人机输入</td><td>EC11 旋转编码器：A=GPIO16、B=GPIO17、S=GPIO21</td></tr>
+            <tr><td>提示执行器</td><td>3.3 V 低电平触发有源蜂鸣器，GPIO10</td></tr>
+            <tr><td>总线与串口</td><td>I²C 400 kHz；USB 串口 115200 baud</td></tr>
+            <tr><td>机械结构</td><td>自主设计 3D 打印底盒、顶盖、定位槽与四角卡扣</td></tr>
+          </tbody>
+        </table>
+        <div class="tech-tags"><span>Arduino C++</span><span>Wire / 直接寄存器读取</span><span>Adafruit GFX</span><span>Adafruit SSD1306</span><span>HTML / CSS / JS</span><span>DOCX / PPTX</span><span>Git / Gitee</span></div>
+      </article>
+      <article class="code-card">
+        <div class="code-top"><i></i><i></i><i></i><b>MPU6050_Tilt_OLED.ino</b><span>C++ · 1288 LINES · FINAL</span></div>
+<pre><code><span class="cm">// 自动调零完成后：临时忽略旋转 1000 ms</span>
+if (encoderInputLocked) {
+  encLastCount = clicks;   <span class="cm">// 丢弃锁定期间脉冲</span>
+  if ((uint32_t)(nowMs - encoderLockStartMs)
+      &lt; AUTO_ZERO_LOCK_MS) {
+    return;                <span class="cm">// 阈值保持 5.0°</span>
+  }
+  encoderInputLocked = false;
+  return;
+}
+
+<span class="cm">// 超量程自动调零成功的那一刻</span>
+encoderInputLocked = true;
+encoderLockStartMs = nowMs;</code></pre>
+        <div class="code-note"><strong>为什么这段重要：</strong>自动调零会同时把阈值恢复为 5.0°，但用户松手前编码器可能还有残余转动。锁定并丢弃脉冲，既避免阈值被误改，也避免解锁瞬间结算成一笔大跳变。</div>
+      </article>
+    </div>
+    <div class="repo-banner">
+      <div>
+        <small>REPOSITORY · 可运行、可下载、可追溯</small>
+        <h3>查看最终项目仓库与完整源码</h3>
+        <p>仓库包含 1288 行最终合并固件、答辩 HTML、市场正式版说明书、演示 PPT 与完整项目记录。</p>
+        <code>https://gitee.com/gzwwjw/final-project.git</code>
+      </div>
+      <a class="btn primary" href="https://gitee.com/gzwwjw/final-project" target="_blank" rel="noopener">打开 Gitee 仓库 ↗</a>
+    </div>
+  </section>
+
+  <section id="reflections">
+    <div class="section-head">
+      <div><div class="section-no">04 / REFLECTIONS</div><h2>反思：Bug、取舍与个人思考</h2></div>
+      <p>真正困难的往往不是把成功写漂亮，而是让代码、实物、说明书和网页在同一版本上说同一种话。</p>
+    </div>
+    <div class="reflect-grid">
+      <article class="reflect"><span class="num">BUG</span><h3>最硬核的 Bug：调零后的“手尾”</h3><p>阈值到 10.0° 或 1.0° 后继续同向转 10 个计数会自动调零并恢复 5.0°，但松手前的残余转动仍可能继续产生脉冲，把刚恢复的阈值再次改走。团队的解决不是简单关掉编码器，而是加入 <strong>1000 ms 的输入锁</strong>：期间同步刷新计数值、丢弃脉冲不累计，OLED 用 LOCK 明示状态，结束后自动恢复。我做的，是把这个时序准确翻译成用户能读懂的操作说明和故障解释。</p></article>
+      <article class="reflect"><span class="num">02</span><h3>取舍：说明书不是网页截图的搬运</h3><p>网页是答辩黑匣子，可以保留失败与情绪；面向市场的产品说明书必须简洁、正式、按使用场景组织。我没有把 HTML 图片直接贴进文档，而是重新绘制系统组成、OLED 双页、结构组成和报警时序四张技术图，并把正文收束为产品介绍、产品特点、产品规格、使用方法等章节。失败草图留在个人日志，正式文档只保留对用户有价值的信息。</p></article>
+      <article class="reflect"><span class="num">03</span><h3>个人思考：文档也是工程的一部分</h3><p>我的工作不是最后“排版”，而是在维护一份多版本系统的<strong>事实源</strong>。固件从 1258 行更新到 1288 行，我必须判断哪些参数未变、哪些行为变了，再同步源码、行数、LOCK 状态、操作流程和日志。每删掉一句“负责答辩”、每重画一张图、每核对一次嵌入源码是否与下载文件一致，都是在减少团队交付物之间的偏差。失败被保留，成果才可信；口径一致，作品才算真正完成。</p></article>
+    </div>
+    <div class="closing"><strong>从 12 月 19 日到 20 日：</strong>我们从被放弃的线框立方体出发，把倾斜变成可见读数、把报警变成声音节拍、把裂缝网格变成蓝顶红盒的实物，也让一套 1288 行的代码拥有了一份正式产品文档。我的成果，是把这段复杂的工程过程整理成别人愿意读、读得懂、还能验证的作品。</div>
+    <div class="end"><span>© 2026 郭正文 · 创客学习日志 · 期末项目个人研发黑匣子</span><span>FINAL PROJECT · TILT MONITOR × WAFER SIM · V1.0</span></div>
+  </section>
+</main>
+</body>
+</html>

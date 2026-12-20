@@ -21,7 +21,7 @@
 | 8 | [PCB 设计](8_pcb_design/README.md) | 第 9 周 | 嘉立创 EDA 原理图与 PCB 布线 |
 | 9 | [激光切割](9_laser_cutting/README.md) | 第 10 周 | 参数调试与安全操作规范 |
 | 10 | [设计思维](10_design_thinking/README.md) | 第 11 周 | 五步法与期末方案构思 |
-| 11 | [期末创新项目](11_final_project/) | 第 12—13 周 | 内容待补充 |
+| 11 | [期末创新项目](11_final_project/) | 第 12—13 周 | 时间天气、课表与同步歌词显示屏 |
 
 ## 目录约定
 

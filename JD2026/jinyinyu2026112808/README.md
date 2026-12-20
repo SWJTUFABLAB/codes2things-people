@@ -1,39 +1,40 @@
-# ICmaker-log
+# 从代码到实物 · 创客学习日志
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+金银玉　学号 2026112808
 
-#### 软件架构
-软件架构说明
+《从代码到实物》课程的学习日志，单页 HTML，按课程模块记录。
 
+## 入口
 
-#### 安装教程
+- 页面文件：`JD2026/jinyinyu2026112808/html/index.html`
+- 在线查看：[index.html](https://gitee.com/appiphilia/emanon/blob/master/JD2026/jinyinyu2026112808/html/index.html)
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 记录的模块
 
-#### 使用说明
+01. 个人简介
+02. 什么是创客
+03. Git
+04. 3D 设计、3D 打印
+05. 电子焊接
+06. 嵌入式计算
+07. 中期创客项目（组名：闻基乞五）
+08. PCB 设计
+09. 设计思维
+10. 期末创新项目（组名：嘎嘎嘚辣虾）
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 目录结构
 
-#### 参与贡献
+```
+JD2026/jinyinyu2026112808/
+└── html/
+    ├── index.html
+    └── images/
+```
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+## 说明
 
+纯静态页面，没有外部依赖，也不需要构建，浏览器直接打开 `index.html` 即可。
 
-#### 特技
+图片统一放在 `html/images/`，命名格式为 `日期-板块-序号`，例如 `2026-12-19-3d-skeleton-01.jpg`，页面内用相对路径引用。
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+日志随课程进度更新。

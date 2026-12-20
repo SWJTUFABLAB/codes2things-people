@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>期末创新项目</title>
+<title>期末创新项目 · 简易芯片切割机</title>
 <style>
   body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:820px;margin:0 auto;
        padding:28px 18px;line-height:1.8;color:#222;background:#fafafa;}
+
   h1{font-size:25px;border-bottom:2px solid #3f6fa8;padding-bottom:8px;}
   h2{font-size:19px;margin-top:28px;color:#3f6fa8;}
+  h3{font-size:16px;margin-top:22px;color:#3f6fa8;}
   p{margin:10px 0;}
   ul,ol{margin:10px 0;padding-left:24px;}
   li{margin:5px 0;}
@@ -16,6 +18,8 @@
   th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;font-size:15px;}
   th{background:#eef3f9;}
   code{background:#eef2f7;padding:2px 6px;border-radius:4px;font-size:14px;}
+  pre{background:#f4f6f8;padding:12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6;}
+  pre code{background:transparent;padding:0;}
   .sub{color:#888;font-size:14px;margin-bottom:24px;}
   .topnav{font-size:14px;margin-bottom:18px;}
   .topnav a{color:#3f6fa8;text-decoration:none;margin-right:16px;}
@@ -28,24 +32,172 @@
   figure{margin:18px 0 22px;}
   figure img{width:100%;display:block;border-radius:10px;border:1px solid #e3e3e3;background:#fff;}
   figcaption{font-size:13px;color:#888;margin-top:6px;text-align:center;}
+  .page-head{margin-bottom:12px;}
+  .page-head .meta{color:#888;font-size:14px;margin-top:4px;}
+  .block{margin-top:22px;}
+  .hint{background:#eef3f9;border-left:4px solid #3f6fa8;padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14px;}
+  .hint-tag{display:inline-block;background:#3f6fa8;color:#fff;font-size:12px;padding:1px 7px;border-radius:4px;margin-right:6px;}
+  .timeline{list-style:none;padding-left:0;}
+  .timeline li{display:flex;gap:14px;margin:12px 0;}
+  .t-date{flex:0 0 130px;color:#3f6fa8;font-weight:bold;}
+  .video-card{background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:14px;margin:18px 0;}
+  .video-card .vt{font-weight:bold;margin-bottom:8px;}
+  .video-card iframe{border:0;border-radius:8px;max-width:100%;}
+  @media (max-width:600px){.timeline li{display:block;}.t-date{display:block;margin-bottom:4px;}}
+
 </style>
 </head>
 <body>
 <div class="topnav"><a href="index.html">返回首页</a><a href="09-design-thinking.html">上一条：设计思维</a></div>
-<h1>期末创新项目</h1>
 <p class="sub">《从代码到实物：造你所想》（2026 秋） · 周智豪</p>
+<div class="page-head"><h1>期末创新项目</h1><div class="meta">期末创新项目 · 简易芯片切割机（虚无吞炎 JF-11）</div></div>
+<section class="block"><h2>期末创新项目</h2><div class="hint"><span class="hint-tag">说明</span>本项目为 <b>简易芯片切割机（DIY 桌面划片机）</b>，小组：<b>虚无吞炎</b>，编号：<b>JF-11</b>。方案、分工、物料与结构件依据《分工与执行计划》《物料清单（实验室版 v2）》整理；尚未完成的实物调试与成果演示以“待补充”标注，请勿把未完成的成果写成已完成。</div>
+<h3>一、项目简介</h3>
+<p>项目目标：在课堂桌面环境下制作一台简易划片机，夹持玻璃片 / 演示片等样品，由 X、Z 两轴进给带动金刚石刀片完成直线切割，并由水冷喷嘴对准刀片降温冲洗。整机采用主控 + 从机双板架构，主控只负责流程与界面，从机负责各执行器动作与回执。</p>
+<table><tr><th>项目信息</th><th>内容</th></tr><tr><td>项目名称</td><td>简易芯片切割机（DIY 桌面划片机）</td></tr><tr><td>小组名称</td><td>虚无吞炎</td></tr><tr><td>小组编号</td><td>JF-11</td></tr><tr><td>团队成员</td><td>孙浩玮、李福星、周智豪、周宇翰、赵辉</td></tr><tr><td>主控</td><td>ESP32C3 MINI+扩展板（置于面包板），外接 0.96 寸 OLED 与 1 个启动按钮</td></tr><tr><td>从机</td><td>ESP32S3，控制 X/Z 两台 42 步进（TMC2208）、775 主轴（AT8236）、12V 水泵（继电器）</td></tr><tr><td>传动</td><td>42 步进 + 3D 打印小齿轮 / 齿条 + MGN9 导轨，X 轴、Z 轴各一套</td></tr><tr><td>水路</td><td>12V 365 水泵，7 mm / 4 mm 硅胶管，喷嘴对准刀片</td></tr><tr><td>控制方式</td><td>主控经 UART1 发命令，从机执行并回 ACK / DONE / ERROR；无蜂鸣器、无急停、无停止按钮，断电用船型开关</td></tr><tr><td>当前进度</td><td>X/Z 轴移动与水泵接线已通，外壳待补（2026-12-20 第二天）</td></tr></table>
+<h3>二、整体方案</h3>
+<p>系统采用 <b>主控 + 从机双板</b> 架构。主控板（ESP32C3 MINI+扩展板）放在面包板上，接 OLED 和一个启动按钮，负责状态机流程与界面显示；主控通过 UART1 向从机（ESP32S3）发送命令，只发命令、不写从机执行程序。从机连接并控制 X/Z 两台 42 步进（TMC2208 驱动）、775 主轴（AT8236 驱动）和 12V 水泵（继电器通断），执行动作后回 ACK / DONE / ERROR。传动由 42 步进带动 3D 打印小齿轮 / 齿条，沿 MGN9 导轨完成 X 左右、Z 上下进给。</p>
+<ul><li>主控只发命令，从机负责动作与回执，两板职责分离；</li><li>传动不使用同步带 / 同步轮 / 联轴器，统一改为 42 步进 + 3D 打印齿轮齿条；</li><li>简化约束：不装蜂鸣器、急停按钮 / 急停回路、停止按钮，只保留一个启动按钮，总电源用船型开关。</li></ul>
+<!-- 配图位：系统框图 / 结构设计草图；建议 images/final-design.png。需要时替换为：<figure class="fig"><img src="images/final-design.png" alt="系统框图 / 结构设计草图"><figcaption>系统框图 / 结构设计草图</figcaption></figure> -->
+<h3>三、接口约定</h3>
+<p>两板通过 <b>UART1</b> 通信：主控 TX → 从机 RX，从机 TX → 主控 RX，GND 共地；电平 3.3V TTL，波特率 115200。主控只发命令，从机执行并回执。</p>
+<table><tr><th>主控 → 从机命令</th><th>从机动作</th><th>回执</th></tr><tr><td>MOVE_RIGHT</td><td>X 轴向右，到右限位</td><td>ACK → DONE</td></tr><tr><td>MOVE_LEFT</td><td>X 轴向左，到切割位</td><td>ACK → DONE</td></tr><tr><td>MOVE_CENTER</td><td>X 轴回中</td><td>ACK → DONE</td></tr><tr><td>PUMP_ON 3</td><td>水泵开 3 秒后自动关</td><td>ACK → DONE</td></tr><tr><td>CUT_START</td><td>Z 轴下压 → 775 启动 → 切割延时 / 到位 → 停主轴 → 抬 Z</td><td>ACK → DONE</td></tr><tr><td>HOME</td><td>上电后 X 回中（可选，开机自检用）</td><td>ACK → DONE</td></tr></table>
+<p>OLED 状态机：<code>Idle / Right / Watering / Left / Cutting / End / Error</code>。异常时 OLED 显示 Error 并停止动作；没有蜂鸣器，断电用船型开关。</p>
+<p>齿轮接口：P5 / P9 小齿轮 20 齿、模数 1、5 mm 孔；P6 / P10 齿条模数 1；P3 / P7 电机座留长槽调齿轮啮合。装好后先手转齿轮，确认不卡再上电。</p>
+<h3>四、物料清单</h3>
+<h3>4.1 从实验室申请</h3>
+<table><tr><th>类别</th><th>物料</th><th>规格</th><th>数量</th><th>用途 / 备注</th></tr><tr><td>主控</td><td>ESP32C3 MINI+扩展板</td><td>ESP32-C3 开发板</td><td>1</td><td>主控板（面包板）</td></tr><tr><td>主控</td><td>ESP32S3</td><td>ESP32-S3 开发板</td><td>1</td><td>执行板，接传动 / 切割 / 水泵</td></tr><tr><td>显示</td><td>OLED 显示屏 0.96 寸</td><td>I2C，128×64</td><td>1</td><td>显示工作进程</td></tr><tr><td>检测</td><td>限位机械开关</td><td>机械 ENDSTOP</td><td>3</td><td>左 / 中 / 右</td></tr><tr><td>传动</td><td>42 步进电机</td><td>40 mm 高，光轴，轴径 5 mm</td><td>2</td><td>X 轴、Z 轴各 1</td></tr><tr><td>传动</td><td>步进驱动模块</td><td>TMC2208 / A4988 类</td><td>2</td><td>对应 42 步进</td></tr><tr><td>传动</td><td>直线导轨 + 滑块</td><td>MGN9C 标准滑块 + 200 mm MGN9 导轨</td><td>2 套</td><td>X 轴、Z 轴各 1</td></tr><tr><td>驱动</td><td>直流电机驱动模块</td><td>AT8236</td><td>1</td><td>775 主轴；先确认电流</td></tr><tr><td>驱动</td><td>继电器模块</td><td>5V，1/2 路，光耦隔离</td><td>1</td><td>12V 水泵通断</td></tr><tr><td>水路</td><td>小型水泵</td><td>12V 365 水泵，7 mm 接口</td><td>1</td><td>右侧预湿 / 清洗</td></tr><tr><td>水路</td><td>硅胶水管</td><td>7 mm</td><td>1 m</td><td>水泵出口</td></tr><tr><td>水路</td><td>硅胶水管</td><td>4 mm</td><td>1 m</td><td>喷嘴</td></tr><tr><td>结构</td><td>铝型材 2020</td><td>2020 型材</td><td>约 1 m</td><td>底架 / 立柱</td></tr><tr><td>结构</td><td>2020 角码</td><td>2020 角码</td><td>8 个</td><td>型材连接</td></tr><tr><td>结构</td><td>铝型材连接件包</td><td>T 螺母 / M4 螺栓</td><td>1 套</td><td>固定角码、导轨</td></tr><tr><td>结构</td><td>M3 / M4 螺丝</td><td>内六角，5–30 mm</td><td>1 套</td><td>固定电机、板卡、支架</td></tr><tr><td>结构</td><td>亚克力板</td><td>A4，3 mm，透明 / 黑色</td><td>1 张</td><td>刀片护罩面板</td></tr><tr><td>结构</td><td>木板</td><td>600×300，3 mm</td><td>1 张</td><td>底座</td></tr><tr><td>结构</td><td>亚克力板</td><td>600×300，3 mm</td><td>1 张</td><td>载物台 / 接水盘</td></tr><tr><td>材料</td><td>3D 打印耗材 PLA</td><td>1 kg，1.75 mm</td><td>1 卷</td><td>齿轮 / 齿条 / 盒子 / 夹具</td></tr><tr><td>材料</td><td>紧固与绝缘基础包</td><td>扎带 / 热缩管 / 双面胶 / 绝缘胶带</td><td>1 包</td><td>理线、绝缘</td></tr><tr><td>材料</td><td>生料带</td><td>卷</td><td>1</td><td>水泵螺纹密封</td></tr><tr><td>电源</td><td>可调降压模块</td><td>XL1509</td><td>1–2</td><td>12V→5V，给主控 / 执行板</td></tr><tr><td>电源</td><td>降压模块</td><td>1117-5.0 / 1117-3.3</td><td>各 1</td><td>备用</td></tr><tr><td>电源</td><td>杜邦线</td><td>杜邦线</td><td>1 组</td><td>UART、信号</td></tr><tr><td>电源</td><td>电线</td><td>AWG22</td><td>1 卷</td><td>电源 / 信号</td></tr><tr><td>电源</td><td>DC 接线端子</td><td>DC 接线端子</td><td>1–2</td><td>12V 分配</td></tr><tr><td>电源</td><td>船型开关</td><td>船型开关</td><td>1</td><td>总电源（不是急停）</td></tr><tr><td>工具</td><td>手电钻 / 螺丝刀 / 锉刀 / 砂纸</td><td>实验室工具</td><td>借用</td><td>加工、装配</td></tr><tr><td>备选</td><td>直流减速电机</td><td>N20</td><td>1</td><td>只有 1 套 42 / 导轨时，Z 轴备选</td></tr></table>
+<h3>4.2 需要购买 / 先确认</h3>
+<table><tr><th>物料</th><th>规格</th><th>数量</th><th>用途</th><th>备注</th></tr><tr><td>775 直流电机</td><td>12V，轴径 5 mm</td><td>1</td><td>主轴</td><td>实验室无</td></tr><tr><td>金刚石划片刀</td><td>Φ22–30 mm，厚 0.2–0.3 mm</td><td>1</td><td>切割</td><td>实验室无</td></tr><tr><td>刀片夹头 / 变径套</td><td>5 mm 转 3.17 mm，含法兰、螺母</td><td>1</td><td>装刀片</td><td>按刀片孔径选；优先 5 mm 孔刀片</td></tr><tr><td>启动按钮</td><td>6×6 或 12 mm 自复位</td><td>1</td><td>启动开关</td><td>只装 1 个；无停止按钮</td></tr><tr><td>12V 电源</td><td>12V 10A 或实验室可调电源</td><td>1</td><td>总电源</td><td>先确认实验室有没有；没有才买</td></tr><tr><td>保险丝 + 电解电容</td><td>10A 保险丝 + 1000 µF/25V 电容</td><td>1 套</td><td>12V 入口保护 / 滤波</td><td>建议加；实验室若无</td></tr><tr><td>MOSFET 模块</td><td>IRLZ44N 或大电流模块</td><td>1</td><td>主轴驱动备选</td><td>仅当 AT8236 电流不够时买</td></tr><tr><td>玻璃片 / 演示片</td><td>1 mm 载玻片</td><td>1 盒</td><td>试切</td><td>先问实验室有无废玻璃</td></tr><tr><td>蒸馏水</td><td>500 ml</td><td>1 瓶</td><td>切割冷却 / 清洗</td><td>也可用纯水</td></tr></table>
+<h3>五、3D 打印结构件</h3>
+<p>打印材料 PLA；建议 <code>0.2 mm 层高，4 圈壁，25–30% 填充</code>；齿轮 / 齿条用 4 圈壁、30–40% 填充，平放打印。透明护罩面板用实验室亚克力。</p>
+<table><tr><th>编号</th><th>零件</th><th>数量</th><th>作用</th><th>建议尺寸 / 参数</th></tr><tr><td>P1</td><td>主控盒</td><td>1</td><td>装 ESP32C3 MINI+扩展板、OLED、启动按钮</td><td>110×80×40 mm，前面板开 OLED / 按钮孔</td></tr><tr><td>P2</td><td>执行板盒</td><td>1</td><td>装 ESP32S3、2×TMC2208、AT8236、继电器</td><td>150×100×55 mm，留散热孔</td></tr><tr><td>P3</td><td>X 轴电机座</td><td>1</td><td>固定 X 轴 42 步进，长槽调齿轮啮合</td><td>55×55×20 mm，4 个 M3 孔，长槽</td></tr><tr><td>P4</td><td>X 轴 MGN9C 滑块座</td><td>2</td><td>连接 MGN9C 滑块与载物台</td><td>60×30×8 mm，左右各 1</td></tr><tr><td>P5</td><td>X 轴小齿轮</td><td>1</td><td>20T，模数 1，装在 42 电机 5 mm 轴</td><td>Φ20–25 mm，5 mm 孔，顶丝 / 胶固定</td></tr><tr><td>P6</td><td>X 轴齿条</td><td>1</td><td>模数 1，固定在载物台 / 滑块上</td><td>长 150 mm，与 P5 啮合</td></tr><tr><td>P7</td><td>Z 轴电机座</td><td>1</td><td>固定 Z 轴 42 步进，长槽调啮合</td><td>55×55×20 mm，与 P9 齿轮啮合</td></tr><tr><td>P8</td><td>Z 轴 MGN9C 滑块座</td><td>1</td><td>连接 Z 轴滑块与刀架</td><td>50×30×8 mm，MGN9C</td></tr><tr><td>P9</td><td>Z 轴小齿轮</td><td>1</td><td>20T，模数 1，装在 Z 轴电机 5 mm 轴</td><td>Φ20–25 mm，5 mm 孔</td></tr><tr><td>P10</td><td>Z 轴齿条</td><td>1</td><td>模数 1，固定在 Z 轴滑块 / 刀架上</td><td>长 100–150 mm，与 P9 啮合</td></tr><tr><td>P11</td><td>775 主轴夹座</td><td>1</td><td>夹住 775 电机，内径约 42.5 mm</td><td>55×50×20 mm，PLA + 金属抱箍，有 PETG 更好</td></tr><tr><td>P12</td><td>刀片护罩框</td><td>1</td><td>固定 2 mm 亚克力护罩，留观察口</td><td>70×50×8 mm，面板用亚克力</td></tr><tr><td>P13</td><td>喷嘴支架</td><td>2</td><td>固定 4 mm 水管，对准刀片两侧</td><td>20×15×10 mm，可用扎带微调</td></tr><tr><td>P14</td><td>样品夹具</td><td>2</td><td>压住玻璃片 / 演示片</td><td>40×20×10 mm，贴橡胶垫</td></tr><tr><td>P15</td><td>限位开关座</td><td>3</td><td>装左 / 中 / 右机械限位</td><td>20×15×8 mm，按实验室开关孔位</td></tr><tr><td>P16</td><td>水泵管路夹 + 7→4 变径</td><td>2</td><td>固定 7 mm 管，转 4 mm 喷嘴</td><td>20×15×10 mm，水泵 7 mm 接口</td></tr><tr><td>P17</td><td>线缆固定夹</td><td>若干</td><td>理线</td><td>10×10×5 mm，可选</td></tr></table>
+<h3>六、制作过程</h3>
+<ul class="timeline">
+<li><div class="t-date">阶段 1 · 需求与方案</div><div><p>确定切割对象与流程，选定双板架构、步进 + 齿轮齿条 + MGN9 传动、水冷方案；明确无蜂鸣器 / 急停 / 停止按钮的简化约束。</p></div></li>
+<li><div class="t-date">阶段 2 · 库存确认与采购</div><div><p>先核对实验室库存：ESP32C3、ESP32S3、2 套 42 步进 + TMC2208、2 套 MGN9、AT8236、12V 水泵、PLA、12V 电源、工具；量尺寸后购买 775、金刚石刀片、夹头、按钮等，齿轮 / 齿条 / 电机座等安排 3D 打印。</p></div></li>
+<li><div class="t-date">阶段 3 · 加工与装配</div><div><p>按打印顺序制作结构件，装配机架、导轨、夹具、主轴与切割器、水路；接线前手动调齿轮啮合，确认不卡、刀片不碰台面。</p></div></li>
+<li><div class="t-date">阶段 4 · 联调与验收</div><div><p>各执行器单独动作测试 → UART 命令联调 → 废料 / 玻璃片试切，按第九节验收标准检查状态流程与切口。</p></div></li>
+</ul>
+<div class="hint"><span class="hint-tag">说明</span>采购 / 打印顺序：先确认库存，再量尺寸（775 轴径 / 轴长、刀片孔径、MGN9C 滑块孔位、2020 长度），刀片优先 5 mm 孔。若只有一套 42 步进 / MGN9，X 轴仍用步进 + 齿轮齿条，Z 轴改用 N20 + AT8236 + 3D 打印凸轮 / 杠杆。打印顺序：P3 / P7 电机座 → P5 / P6 / P9 / P10 齿轮齿条 → P4 / P8 滑块座 → P11 主轴夹座 → P12 护罩框 → P1 / P2 盒子。</div>
+<figure class="fig"><img src="images/final-process-1.jpg" alt="第一天打印出的 3D 结构件散件"><figcaption>第一天打印出的 3D 结构件散件：齿轮、齿条、电机座、夹头与盒子面板等</figcaption></figure>
+<figure class="fig"><img src="images/final-process-2.png" alt="第二天整机调试现场"><figcaption>第二天整机调试现场：霍尔电机 + 步进电机驱动 X/Z 轴，水泵接线经 AI 协助完成，外壳暂未完整打印</figcaption></figure>
+<h3>七、控制与代码</h3>
+<div class="hint"><span class="hint-tag">说明</span>下面是<b>水泵台架测试程序</b>（PumpTest.ino），仅用于验证继电器、水泵和 3 秒定时；正式从机固件另行编写，不要把这版当作最终代码。</div>
+<p>测试平台：S2 Mini + 5V 继电器模块（H 档高电平触发）+ 12V 365 水泵。GPIO15 接继电器 IN；串口 115200，发 <code>1</code> 或 <code>p</code> 泵开 3 秒后自动关，发 <code>0</code> 立即关泵，发 <code>s</code> 显示当前状态；上电 / 复位默认关泵。</p>
+<table><tr><th>连接点</th><th>接线</th><th>说明</th></tr><tr><td>S2 Mini VBUS (5V)</td><td>继电器 DC+</td><td>继电器供电</td></tr><tr><td>S2 Mini GND</td><td>继电器 DC-</td><td>共地</td></tr><tr><td>S2 Mini GPIO15</td><td>继电器 IN</td><td>控制信号</td></tr><tr><td>12V+</td><td>1A 延时保险丝 → KCD1 开关 → 继电器 COM</td><td>水泵供电回路</td></tr><tr><td>继电器 NO</td><td>泵+（红线）</td><td>输出到水泵</td></tr><tr><td>泵-（黑线）</td><td>12V-</td><td>供电回路</td></tr><tr><td>泵两端</td><td>反并 1N4007（阴极接泵+，阳极接泵-）</td><td>续流保护</td></tr></table>
+<pre><code>/*
+  S2 Mini + 5V 继电器模块（H 档高电平触发）+ 12V 365 泵
+  台架测试程序：仅用于验证继电器、水泵和 3 s 定时。
+  正式从机固件由第 2 部分编写，不要直接把这版当最终代码。
 
-<figure class="figure">
-  <img src="assets/final.svg" alt="示意图：期末项目规划" loading="lazy">
-  <figcaption>示意图：期末项目规划</figcaption>
-</figure>
+  接线（H 档）：
+    S2 Mini VBUS (5V)  -&gt; 继电器 DC+
+    S2 Mini GND        -&gt; 继电器 DC-
+    S2 Mini GPIO15     -&gt; 继电器 IN
+    12V+ -&gt; 1A延时保险丝 -&gt; KCD1 A
+    KCD1 A1 -&gt; 继电器 COM
+    继电器 NO -&gt; 泵+（红线）
+    泵-（黑线） -&gt; 12V-
+    泵两端反并 1N4007：阴极接泵+，阳极接泵-
 
-<h2>项目状态</h2>
-<p>期末项目目前还在计划和选题阶段，方案还没定，等确定之后再补充具体内容。</p>
+  串口 115200：
+    发 1 或 p：泵开 3 s 后自动关
+    发 0：立即关泵
+    发 s：显示当前状态
+  上电/复位默认关泵。
+*/
 
-<h2>打算</h2>
-<p>计划还是两人一组，做一个能演示的小作品，把前面学的单片机、3D 打印和 PCB 用上。
-时间安排在最后几周，先保证能做出实物，再考虑外观。</p>
+const int PUMP_PIN = 15;          // 按实际接线修改；不要用 EN、USB、启动配置脚
+const bool ACTIVE_HIGH = true;    // H 档：true。只有改成 L 档时才改 false
+const unsigned long PUMP_ON_MS = 3000;
+
+bool pumpOn = false;
+unsigned long pumpStartedAt = 0;
+
+void startPump() {
+  digitalWrite(PUMP_PIN, ACTIVE_HIGH ? HIGH : LOW);
+  pumpStartedAt = millis();
+  pumpOn = true;
+  Serial.println("ACK");
+}
+
+void stopPump() {
+  digitalWrite(PUMP_PIN, ACTIVE_HIGH ? LOW : HIGH);
+  pumpOn = false;
+  Serial.println("DONE");
+}
+
+void setup() {
+  // 先写关闭电平，再设置为输出，尽量降低上电瞬间的毛刺
+  digitalWrite(PUMP_PIN, ACTIVE_HIGH ? LOW : HIGH);
+  pinMode(PUMP_PIN, OUTPUT);
+  pumpOn = false;
+
+  Serial.begin(115200);
+  delay(300);                     // 等 USB CDC 稳定；仅台架测试用
+  Serial.println();
+  Serial.println("PUMP TEST READY");
+  Serial.println("send 1 or p: on 3s | 0: off | s: status");
+}
+
+void loop() {
+  if (Serial.available()) {
+    char c = Serial.read();
+
+    if (c == '1' || c == 'p' || c == 'P') {
+      if (!pumpOn) startPump();   // 运行中重复触发不会重新计时
+    } else if (c == '0') {
+      if (pumpOn) stopPump();
+    } else if (c == 's' || c == 'S') {
+      Serial.println(pumpOn ? "STATE=ON" : "STATE=OFF");
+    }
+  }
+
+  if (pumpOn &amp;&amp; (millis() - pumpStartedAt &gt;= PUMP_ON_MS)) {
+    stopPump();
+  }
+}</code></pre>
+<h3>八、安全注意</h3>
+<ul><li>刀片与主轴区域加装护罩，操作时佩戴护目镜，不徒手触碰旋转部件与切口；</li><li>样品必须夹紧后再启动，切割过程中不伸手进入切割区域；</li><li>水路布置避免水进入电控区域，接水盘 / 废液瓶到位，喷嘴对准刀片；</li><li>课堂环境使用小功率、低速方案，通电前检查接线与机械是否干涉；</li><li>出现异响、松动或过热时立即用船型开关断电检查；本方案不设急停，操作人需保持注意力。</li></ul>
+<h3>九、成果与演示</h3>
+<p>整机验收标准：</p>
+<ul><li>按下启动按钮一次，OLED 依次显示 Right → Watering → Left → Cutting → End，最后回 Idle；</li><li>X 轴能到右工位、左切割位、回中；Z 轴能下压、抬起；775 能启停；水泵能定时出水；</li><li>主控只发 UART 命令，从机执行并回 ACK / DONE；异常时 OLED 显示 Error；</li><li>用玻璃片切出一条线并拍照；无蜂鸣器、无急停、无停止按钮，断电用船型开关。</li></ul>
+<!-- 配图位：最终成品大图；建议 images/final-result.jpg。需要时替换为：<figure class="fig"><img src="images/final-result.jpg" alt="最终成品大图"><figcaption>最终成品大图</figcaption></figure> -->
+<div class="video-card"><div class="vt">期末项目演示视频（B 站）</div><p>演示链接：<a href="https://www.bilibili.com/video/BV1o2UHzcEWg/" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1o2UHzcEWg/</a></p><iframe src="//player.bilibili.com/player.html?bvid=BV1o2UHzcEWg&page=1&high_quality=1&autoplay=0" width="100%" height="500" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+<p>答辩 / 展示 PPT 链接：________。</p>
+<h3>十、团队分工与复盘</h3>
+<table><tr><th>负责人</th><th>角色</th><th>具体任务</th><th>完成标准</th></tr><tr><td>周智豪</td><td>主控</td><td>编写主控程序：状态机、OLED 显示进程、启动按钮、UART1 主控端；只向从机发送信号，不写从机执行程序；主控放面包板，OLED、按钮外接。</td><td>上电显示 Idle；按启动后按 FSM 发命令；OLED 随从机回执更新；无蜂鸣器 / 急停 / 停止按钮</td></tr><tr><td>李福星</td><td>从机</td><td>编写从机程序：接收主控命令，控制 X/Z 42 步进（TMC2208）、775 主轴（AT8236）、12V 水泵（继电器）；回 ACK / DONE / ERROR；连接传动装置、切割器、水泵。</td><td>各执行器能单独动作；UART 命令有回执；状态与主控一致</td></tr><tr><td>周宇翰</td><td>水泵</td><td>物理搭建水泵 / 水路：实验室 12V 365 泵、7 mm 管、4 mm 管、7→4 变径、喷嘴、接水盘、废液瓶；确认泵的供电 / 继电器接口并试水。</td><td>泵通电出水；4 mm 喷嘴对准刀片；水不进入电控区域</td></tr><tr><td>赵辉</td><td>切割器 + 传动</td><td>物理搭建 X/Z 传动与切割器：42 步进 + 3D 打印小齿轮 / 齿条 + MGN9；固定 775、刀片、夹头、护罩、夹具、限位；先手动调齿轮啮合，再联机测试。</td><td>X 左右、Z 上下顺畅；齿轮不卡；刀片不碰台面；可切演示片</td></tr><tr><td>孙浩玮</td><td>统筹 / Connect</td><td>统筹物料：按物料清单申请实验室材料、下单购买、安排 / 协助 3D 打印；对接主控 / 从机 / 水泵 / 切割器；维护接口、进度和文档，主动帮助其他组员。</td><td>物料齐、打印件齐、接口一致、集成按计划完成、无漏项</td></tr></table>
+<p><b>第一天（2026-12-19）进展</b>：结构件打印完成，切割机初具模型；联调中暴露出烧板、电机不转、水泵接线等问题。</p>
+<p><b>第二天（2026-12-20）进展</b>：使用霍尔电机与步进电机分别驱动，完成切割机 X 轴、Z 轴的移动；借助 AI 协助完成水泵接线。因时间紧张，未 3D 打印完整外壳，机身以纸箱 / 临时结构搭建，结果如图。</p>
+<table><tr><th>遇到的问题</th><th>原因分析</th><th>解决 / 改进</th></tr><tr><td>ESP32 开发板被烧毁（待办）</td><td>供电缺少电源保护，浪涌 / 反接 / 过压直接打到主控</td><td>更换烧毁开发板；入口加 10A 保险丝 + 1000 µF/25V 滤波电容，上电前测电源地阻抗、分模块供电</td></tr><tr><td>电机转不起来（已解决）</td><td>驱动 / 接线经排查后恢复</td><td>改用霍尔电机与步进电机驱动，X 轴、Z 轴已能完成移动</td></tr><tr><td>水泵接线有问题（已解决）</td><td>接线经 AI 协助梳理后恢复</td><td>借助 AI 协助完成水泵接线，核对继电器触发与水泵正负极</td></tr><tr><td>外壳未完整打印（待办）</td><td>时间紧张，未来得及打印完整外壳 / 护罩</td><td>后续补打 P1 / P2 外壳与 P12 护罩，整理走线并固定机身</td></tr></table>
+<p>总结与展望：完成度、主要收获、不足与后续改进（待补充）。</p></section>
+
+<section class="block">
+<h2>十一、调试心得</h2>
+<div class="hint"><span class="hint-tag">说明</span>以下是我（周智豪，主控）在本次期末项目中的个人调试记录，作为小组最终记录的补充。上面是小组整理的项目内容；这里主要记录我在驱动和联调中遇到的失败、局限和未完成部分。</div>
+
+<h3>1. 调试 42 驱动电机失败</h3>
+<p>我一开始想用 TB6612FNG 双 H 桥直接驱动 42 步进电机，按两相励磁全步进顺序写程序，让 A/B 两组线圈交替。接线、线圈分组、STBY、VCC/VM、共地都反复检查过，但电机多次只抖动不转；把步间延时从 1ms 调慢，PWM 从 30 调到 40，空载可以转一点，但一加负载就带不动。最后试到 PWM 50、6ms/步 时，驱动器完全不输出，怀疑触发了过热或过流保护。</p>
+<p>这条 TB6612 驱动 42 步进的路线最后没有调成，问题不只是代码参数：TB6612FNG 是双 H 桥直流电机驱动，不是恒流步进驱动器；单路连续电流约 1.2A，而电机标签是 1.3A，且没有 A4988/TMC2208 那样的恒流斩波，速度和力矩很难同时兼顾。后来组里改用霍尔电机/其他方案完成了 X/Z 轴移动，我这边保留的是失败调试记录。</p>
+
+<h3>2. 调好的驱动动力太弱，无法带动转轴</h3>
+<p>在能转的 PWM 40 / 8ms 档，电机空载能转，但装到齿轮齿条和转轴上以后，动力太弱，无法带动转轴，稍微有机械阻力就失步。TB6612 的电流能力只有约 1.2A，低于电机标称 1.3A；提高 PWM 后驱动器发热，继续加又会保护，不能真正解决。这个教训是：步进电机不能只看“空载能转”，必须按额定电流、力矩和负载选驱动；42 步进应优先使用 A4988/TMC2208，并先设置 Vref 限流。</p>
+
+<h3>3. 时间不够，水泵无法完善加入整套系统</h3>
+<p>水泵只完成了台架接线、继电器触发和 3 秒定时测试，没有足够时间把它可靠地并入主控状态机、整机水路、喷嘴和接水盘；最后整机演示里无法稳定包含水泵。上面的小组记录写“水泵接线已通”，指的是台架/接线层面；我这里说的是整机集成还没有完成。如果重来，我会把水泵和水路单独作为一个里程碑，先留一天试水，再接入主控流程。</p>
+
+<h3>4. 其他调试体会</h3>
+<ul>
+<li><b>先单轴、再联机：</b>主控状态机、OLED、UART 双板通信、限位/回零和从机动作要分开验证，不能最后一天才把主控、从机、电机和水泵全部接上。</li>
+<li><b>供电和共地要优先：</b>12V、5V、3.3V 要分清，各模块共地，电机电源加保险丝/限流；接线前先量电压，避免烧板。</li>
+<li><b>机械也要算时间：</b>3D 打印齿轮啮合、齿条阻力、导轨滑动和电机座位置都会影响电机能不能带动；空载测试通过不代表装机后能工作。</li>
+<li><b>驱动选型比调参数重要：</b>TB6612 这类双 H 桥适合直流电机；42 步进要用带恒流的 A4988/TMC2208。选错驱动后，再调 PWM 和速度也只能在“能转、没力、过热”之间反复。</li>
+<li><b>留出集成时间：</b>这次主要时间花在 42 驱动和接线排查上，导致水泵整机集成和外壳没来得及做；以后应先完成最小可演示闭环，再逐项加功能。</li>
+</ul>
+
+<p>总结：这次最大的问题是把执行器驱动想得太简单，低估了 42 步进的电流、力矩和驱动选型。后续如果继续做，会先把 X/Z 两轴换成可限流的步进驱动，单独调好电机、限位和齿轮啮合，再把水泵完整接入主控状态机，最后做整机联调和演示。</p>
+</section>
 
 <div class="pager"><a href="09-design-thinking.html"><span class="label">上一页</span>设计思维</a></div>
 </body>

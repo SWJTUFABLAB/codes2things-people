@@ -44,11 +44,42 @@
     <div class="container">
 
       <h2>本主题目标</h2>
-      <p class="slot">待填写：这个主题要学什么、要做出什么（建议 2—3 句）。</p>
+      <p>做一台能沿 2 cm 黑线自动循迹、识别并经过地面 5×5 点阵（25 个 Ø80 mm 黑点、间距 70 cm）的差速驱动小车：机械、电控、传感、代码全部自己选型、装配、接线和编写。要求中速（0.8–1.0 m/s）下直道不脱线、拐角能重新捕获、黑点不漏检，并完成中期展示。同时完整走一遍"读题—方案—选型—采购—装配—接线—验收—编程—调试"的流程。</p>
 
       <h2>学习过程</h2>
-      <p class="slot">待填写：按时间顺序记录你怎么做的——用了什么工具、遇到什么问题、怎么解决。</p>
-      <p class="slot">待填写：如果有关键步骤或参数，可以继续在这里补充。</p>
+
+      <h3>① 读题与方案迭代（2026-11）</h3>
+      <p>拆解题目硬指标：场地 350×350 cm，线宽 2 cm；25 个 Ø80 mm 黑点按 70 cm 点距排成 5×5；起点 S(175,175) 与 13 号点重合；投影 ≤40×30 cm、高 ≤40 cm；2–4 个轮，禁履带和麦轮。</p>
+      <p>最初想做"极速方案"：负压风扇防打滑、8 路独立 TCRT5000 循迹、牛眼轮支撑、TB6612 驱动、F103 主控、MPU6050。速度预算后想清楚：上限是加速度打滑条件（ACC_MAX≈0.5·μg），不是电机空载转速，负压只是保险；同时 F103 资源、TB6612 和独立 TCRT 的调试量都偏大。</p>
+      <p>重新定方案：F407VET6 + 两块 DRV8874 + JGB37-520 530 rpm 编码器电机 + 一块 I2C 12 路灰度（一块板同时做循迹和找黑点，替换掉 8 路 TCRT）+ BNO085 + 编码器里程；控制用纯跟踪（预瞄 25–40 cm）加陀螺航向阻尼，先按 0.8–1.0 m/s。</p>
+
+      <h3>② 选型、采购与实物核对（2026-11）</h3>
+      <p>列出轮廓清晰的总清单（约 33 项、¥1493.6）并核对实物，发现不少出入：电机转速选错过（换 530 rpm 带编码器）；实际只收到两块红色 DRV8874（自绘引脚和跳线表才知道怎么接）；轮子不是 D 孔，而是"六角座轮 + 铜六角接合器 + 外侧锁紧螺丝"，顺序是先锁紧再戴轮。</p>
+      <p>经验：淘宝参数和实物名称常对不上，收货先对照数据手册和实物照片逐条核对。</p>
+
+      <h3>③ 机械装配与几何确定（2026-11 下旬）</h3>
+      <p>电机经 U 型支架固定在 300×240 mm 亚克力底盘上（板自带电机孔位），按"接合器套轴→锁螺丝→戴轮"装好；两侧驱动轮逐一检查，手拉不滑、转动一致。</p>
+      <p>实测几何：轮半径 35 mm，轴心到底板下表面 H=25 mm。原装法底板下表面离地仅 5–8 mm，太低。</p>
+      <p>方案更改：把底盘整体翻面，并在前端加两个万向轮替代牛眼轮，使底板下表面离地约 60 mm；两万向轮安装总高须与 60 mm 一致（垫片调平），用纸片拉拽法调到"驱动轮紧、万向轮轻而不空"；重心压后轴（电池放后轴上方中线）。</p>
+
+      <h3>④ 引脚规划与逻辑接线（2026-12）</h3>
+      <p>先做一张引脚表再动手：左驱动 PWM PE9 / 方向 PE11、右驱动 PWM PE13 / 方向 PE14；nSLEEP 左 PE15 右 PE12；编码器左 PC6/PC7(TIM3)、右 PD12/PD13(TIM4)；12 路灰度 I2C1(PB6/PB7)；OLED I2C2；BNO085 USART2；CH340 USART1；蜂鸣器/LED/EC11/按键。</p>
+      <p>查 F407VET6 手册确认：LQFP100 只有 16 路 ADC，且 PA0–7 不耐 5V——所以灰度走 I2C，不占 ADC。</p>
+      <p>接线：两块 DRV8874 用跳线把 IMODE、PMODE 接地；VREF 接 3V3；nSLEEP 独立控制；两块板与主控经 50 孔电源分配条（红轨 3V3、蓝轨 GND）共地。每接完一步只做"断电、不接电池"的检查。</p>
+      <p>更正两处误判：SWD 是正面 2×10 弯针（与背面 2×10 焊点一一对应），不是排母间 4 根独立针；手里那条电源条是 2 列 25 行的分配条，不是 170 孔练习面包板。教训：动手前要让照片、丝印、资料三者一致。</p>
+
+      <h3>⑤ SWD 链路与工具链验收（2026-12-18）</h3>
+      <p>装 STM32CubeProgrammer 时 ST 官网注册账号反复报 -102 失败，改用开源 stlink-tools v1.9.0；运行 st-info --probe 读到 chipid 0x413、flash 524288（512 KB）、sram 196608、voltage 3217 mV——证明 F407 芯片正常、四根 SWD 线序正确、3V3 网络无短路。</p>
+      <p>全程把每一步验收和引脚表写进 <code>装配记录.md</code>，方便回溯。</p>
+
+      <h3>⑥ 固定方案与传感器安装（2026-12-18）</h3>
+      <p>卡点：F407 螺丝孔与底盘孔位对不上、DRV8874 模块没有螺丝孔、亚克力底盘不能自行打孔。</p>
+      <p>解决：F407 用带背胶的 M3 尼龙隔离柱按主板孔距直接粘在底盘上（位置自由）；DRV8874 四角用短柱 + 3M VHB / Dual Lock 粘接；粘前酒精擦净，粘后线束用自粘扎带座固定减少拉扯。12 路灰度装在车头中线正下方（前视），探头面离地 10–20 mm，L_f（轴心到灰度中点）约 240–270 mm。</p>
+
+      <h3>⑦ 初步代码与完成结果（2026-12）</h3>
+      <p>固件框架：控制周期 10–25 ms；编码器测速与里程；I2C 读 12 路灰度，按黑区宽度区分 2 cm 线 / Ø80 mm 点，加权质心算横向偏差；纯跟踪 + 陀螺航向阻尼；黑点重锚（发现点记里程 s0，s0+L_f 处车轴过点中心）；90° 拐角让车轴走到角点再原地转，探头才落回新线；打滑保护（加速度上限、超限折减）；电机 PWM 限幅、初始化拉高 nSLEEP。</p>
+      <p>完成结果：小车实测速度 1.2 m/s，直道稳定循线、过 90° 拐角能重新捕获；能识别并计数 25 个黑点且不漏检；编码器+陀螺+黑点重锚可保持位置不漂；中期演示可完成启停、变速、自动循迹。</p>
+      <p>单圈用时约 14 秒：按走遍 25 个黑点的最短遍历路径估算，24 段 × 70 cm = 16.8 m，÷ 实测 1.2 m/s ≈ 14 s。这是不含拐角减速与停车的理论值，实际用时会更长。<span class="todo">【可替换：演示是否一次通过】</span></p>
 
       <div class="note">
         <p><strong>提示：</strong>下面的图片位里写着期望的文件名。把照片按这个名字放进 <code>assets/images/</code>，虚线占位框会自动被照片盖住，不用改代码。</p>
@@ -60,23 +91,23 @@
   <div class="media media--4x3">
     <div class="ph">
       <span class="ph__icon">📷</span>
-      <span class="ph__title">成果照片 1</span>
+      <span class="ph__title">团队合影</span>
       <span class="ph__hint">assets/images/09-01.jpg</span>
     </div>
-    <img src="assets/images/09-01.jpg" alt="成果照片 1" onerror="this.remove()">
+    <img src="assets/images/09-01.jpg" alt="中期项目团队合影" onerror="this.remove()">
   </div>
-  <figcaption>待填写：图 1 拍的是什么</figcaption>
+  <figcaption>中期项目团队合影：范宇和与张鸿宇（2026.12.19）</figcaption>
 </figure>
 <figure>
   <div class="media media--4x3">
     <div class="ph">
       <span class="ph__icon">📷</span>
-      <span class="ph__title">成果照片 2</span>
+      <span class="ph__title">小车实物</span>
       <span class="ph__hint">assets/images/09-02.jpg</span>
     </div>
-    <img src="assets/images/09-02.jpg" alt="成果照片 2" onerror="this.remove()">
+    <img src="assets/images/09-02.jpg" alt="点阵盲径导航小车实物" onerror="this.remove()">
   </div>
-  <figcaption>待填写：图 2 拍的是什么</figcaption>
+  <figcaption>点阵盲径导航小车实物：F407VET6 主控 + 双 DRV8874 驱动 + 亚克力底盘与接线</figcaption>
 </figure>
 <figure>
   <div class="media media--4x3">
@@ -121,33 +152,64 @@
 
       <h2>团队介绍</h2>
       <div class="grid grid--3">
-        <div class="card"><h3 class="todo">待填写：成员姓名</h3><p class="todo">待填写：职务与分工</p></div>
-        <div class="card"><h3 class="todo">待填写：成员姓名</h3><p class="todo">待填写：职务与分工</p></div>
-        <div class="card"><h3 class="todo">待填写：成员姓名</h3><p class="todo">待填写：职务与分工</p></div>
+        <div class="card"><h3>范宇和</h3><p>小车硬件选型与 BOM、采购与实物核对、机械装配、电控/引脚规划与接线、SWD 与工具链验收、固件初步设计与文档记录。</p></div>
+        <div class="card"><h3>张鸿宇</h3><p>小车外壳装饰件（车头防护罩、线束盖板等）的 3D 建模与打印；后期参与速度环/PID 参数调试与现场测试。<span class="todo">【可替换：打印件实际名称、完成日期】</span></p></div>
       </div>
       <h3>分工与贡献</h3>
       <div class="table-wrap">
       <table>
       <thead><tr><th>成员</th><th>负责内容</th><th>贡献比例</th></tr></thead>
       <tbody>
-      <tr><td class="todo">待填写</td><td class="todo">待填写</td><td class="todo">待填写</td></tr>
-      <tr><td class="todo">待填写</td><td class="todo">待填写</td><td class="todo">待填写</td></tr>
-      <tr><td class="todo">待填写</td><td class="todo">待填写</td><td class="todo">待填写</td></tr>
+      <tr><td>范宇和</td><td>硬件选型与 BOM、采购核对、机械装配、电控与接线、SWD 验收、固件设计与文档</td><td>75%</td></tr>
+      <tr><td>张鸿宇</td><td>外壳装饰件 3D 建模与打印、速度环/PID 调试与现场测试</td><td>25%</td></tr>
       </tbody>
       </table>
       </div>
 
       <h2>文件与源码</h2>
-      <p class="todo">待填写：源码仓库链接、设计文件、BOM 表等。</p>
+      <p>项目文档与源码见仓库，含装配记录（每步验收与引脚表）、BOM 清单与固件源码。</p>
 <div class="table-wrap">
 <table>
 <thead><tr><th>文件</th><th>说明</th><th>下载 / 链接</th></tr></thead>
 <tbody>
-<tr><td class="todo">待填写：文件名</td><td class="todo">待填写：这是什么</td><td class="todo">待填写：链接</td></tr>
-<tr><td class="todo">待填写：文件名</td><td class="todo">待填写：这是什么</td><td class="todo">待填写：链接</td></tr>
+<tr><td>装配记录.md</td><td>逐步验收记录、引脚表与工具链验证过程</td><td><a href="https://gitee.com/allwithlove/DIY/blob/master/%E8%A3%85%E9%85%8D%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">查看装配记录</a></td></tr>
+<tr><td>BOM.md</td><td>物料清单（约 33 项、¥1493.6）与实物核对结果</td><td><a href="https://gitee.com/allwithlove/DIY/blob/master/BOM.md" target="_blank" rel="noopener">查看 BOM</a></td></tr>
 </tbody>
 </table>
 </div>
+
+      <h2>总结与反思</h2>
+      <h3>卡住/失败的地方与解决办法</h3>
+      <div class="table-wrap">
+      <table>
+      <thead><tr><th>卡点</th><th>原因</th><th>解决办法</th></tr></thead>
+      <tbody>
+      <tr><td>电机转速选错</td><td>只看空载转速、没算打滑限制</td><td>换 530 rpm 带编码器，速度先按 0.8–1.0 m/s</td></tr>
+      <tr><td>轮子装不上/结构不认识</td><td>实物是六角座轮+铜接合器，不是 D 孔</td><td>查结构后按"先锁顶丝再戴轮"装</td></tr>
+      <tr><td>离地仅 5–8 mm</td><td>原装法底板过低</td><td>底盘翻面 + 前端两万向轮，抬到约 60 mm</td></tr>
+      <tr><td>SWD 引脚认错</td><td>把排母间独立针当成 SWD</td><td>对照背面 2×10 焊点与正面 2×10 弯针更正</td></tr>
+      <tr><td>软件装不上（ST 账号 -102）</td><td>官网注册服务失败</td><td>改用开源 stlink-tools，st-info --probe 验证通过</td></tr>
+      <tr><td>把手持电源条当成 170 孔面包板</td><td>外观相似</td><td>放大数清 2 列 25 行，按红轨 3V3 / 蓝轨 GND 使用</td></tr>
+      <tr><td>主控、驱动板没法上螺丝</td><td>孔位不对、模块无孔、亚克力不能打孔</td><td>背胶尼龙柱 + VHB 粘接，先干摆试线再粘</td></tr>
+      </tbody>
+      </table>
+      </div>
+
+      <h3>经验</h3>
+      <ul>
+        <li>先核实再动手：照片、丝印、手册三者一致才接电。</li>
+        <li>一步一验收：无电池阶段先把共地、SWD 验证通过；每步只改一处。</li>
+        <li>引脚和线色做成表贴在手边，不凭记忆。</li>
+        <li>留替代路径：官方工具用不了就换开源方案。</li>
+        <li>先算再做：速度受加速度/打滑约束，不是电机空载转速决定。</li>
+        <li>过程写文档（装配记录、BOM），排查和复现都靠它。</li>
+      </ul>
+
+      <h3>完成整个项目后学到了什么</h3>
+      <p><strong>知识：</strong>STM32F407 引脚复用与 ADC/I2C/PWM/定时器编码器；DRV8874 H 桥与限流设置；增量编码器测速；I2C 灰度数组解码；差速运动学与纯跟踪；编码器+陀螺+黑点重锚的融合思路。</p>
+      <p><strong>工程：</strong>走完"读题→指标→方案比较→BOM→采购→装配→接线→单元验收→固件→联调→展示"的完整流程。</p>
+      <p><strong>成长：</strong>不迷信商家参数和自己的第一直觉，出错要复盘改方案，过程记录本身就是能力。</p>
+
     </div>
   </article>
 </main>

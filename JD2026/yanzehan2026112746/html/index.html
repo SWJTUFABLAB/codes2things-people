@@ -1,2481 +1,1336 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light">
-<title>实验日志 · Lab Notes</title>
-<style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="一隅，支持任意文件上传的个人日志网站">
+  <title>一隅 · 个人日志</title>
+  <style>
     :root {
-        --bg: #f4f5f8;
-        --panel: #ffffff;
-        --line: #e5e7ef;
-        --ink: #161a23;
-        --muted: #6b7280;
-        --faint: #9ca3af;
-        --accent: #4f46e5;
-        --accent-hover: #4338ca;
-        --accent-soft: #eef0ff;
-        --danger: #dc2626;
-        --ok: #059669;
-        --warn: #b45309;
-        --shadow: 0 12px 30px -14px rgba(22, 26, 35, .22);
-        --radius: 16px;
+      --bg: #f5f4ef; --card: #fffefb; --soft: #efeee8; --text: #30362f;
+      --muted: #8b9189; --line: #e5e4dc; --green: #536d5b; --green-dark: #3d5546;
+      --green-soft: #e6ece4; --orange: #d28a61; --shadow: 0 14px 40px rgba(47, 54, 47, .06);
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-        background: var(--bg);
-        color: var(--ink);
-        font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-        -webkit-font-smoothing: antialiased;
+    [data-theme="dark"] {
+      --bg: #1e2420; --card: #282e29; --soft: #333a34; --text: #edf0e9;
+      --muted: #98a198; --line: #3b433c; --green: #8da790; --green-dark: #adc0af;
+      --green-soft: #36453a; --shadow: 0 14px 40px rgba(0, 0, 0, .15);
     }
-    button, input, textarea { font-family: inherit; }
-    ::selection { background: #dcd9ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--text); background: var(--bg);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    input, textarea, select { color: var(--text); }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
 
-    /* ===== 顶栏 ===== */
-    .topbar {
-        position: sticky; top: 0; z-index: 50;
-        background: rgba(255, 255, 255, .86);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--line);
-    }
-    .topbar-inner {
-        max-width: 1180px; margin: 0 auto; padding: 12px 20px;
-        display: flex; align-items: center; gap: 18px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
-    .brand .mark {
-        width: 30px; height: 30px; border-radius: 9px;
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        display: grid; place-items: center; color: #fff; font-size: 15px;
-        box-shadow: 0 4px 12px -4px rgba(99, 102, 241, .6);
-    }
-    .brand small { display: block; font-size: .68rem; font-weight: 500; color: var(--faint); letter-spacing: .08em; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 230px;
+      padding: 28px 20px 20px; display: flex; flex-direction: column;
+      background: var(--card); border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+    .brand-mark { width: 43px; height: 43px; display: grid; place-items: center;
+      color: white; background: var(--green); border-radius: 14px 14px 14px 5px;
+      font: 600 22px serif; }
+    .brand strong { display: block; font: 700 25px serif; letter-spacing: 5px; }
+    .brand small { color: var(--muted); font-size: 8px; letter-spacing: 1.5px; }
 
-    .search { position: relative; flex: 1; max-width: 400px; margin-left: 8px; }
-    .search input {
-        width: 100%; padding: 9px 12px 9px 34px;
-        border: 1px solid var(--line); border-radius: 10px;
-        background: #fff; font-size: .88rem; color: var(--ink); outline: none;
-        transition: border-color .15s, box-shadow .15s;
-    }
-    .search input::placeholder { color: var(--faint); }
-    .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
-    .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+    .write-button, .primary { padding: 12px 17px; color: white;
+      background: var(--green); border: 0; border-radius: 10px; }
+    .write-button { width: 100%; margin: 30px 0 24px; text-align: left; }
+    .write-button span { float: right; }
+    .write-button:hover, .primary:hover { background: var(--green-dark); }
 
-    .storage { margin-left: auto; min-width: 168px; display: flex; flex-direction: column; gap: 5px; }
-    .storage-text { font-size: .72rem; color: var(--muted); text-align: right; }
-    .storage-track { height: 5px; border-radius: 4px; background: var(--line); overflow: hidden; }
-    .storage-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .3s, background .3s; }
-    .storage-fill.warn { background: #d97706; }
-    .storage-fill.danger { background: var(--danger); }
+    nav { display: flex; flex-direction: column; gap: 5px; }
+    .nav-label { margin: 0 12px 8px; color: var(--muted); font-size: 10px; letter-spacing: 1.5px; }
+    .nav-label.second { margin-top: 20px; }
+    .nav-item { padding: 12px 14px; display: flex; justify-content: space-between;
+      color: var(--muted); background: transparent; border: 0; border-radius: 10px; text-align: left; }
+    .nav-item:hover { color: var(--text); background: var(--soft); }
+    .nav-item.active { color: var(--green-dark); background: var(--green-soft); font-weight: 600; }
+    .nav-item b { font-size: 10px; font-weight: 400; }
 
-    /* ===== 布局 ===== */
-    .layout {
-        max-width: 1180px; margin: 0 auto;
-        padding: 26px 20px 90px;
-        display: grid; grid-template-columns: 258px minmax(0, 1fr); gap: 28px;
-        align-items: start;
-    }
-    .sidebar { position: sticky; top: 82px; display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-footer { margin-top: auto; }
+    .sidebar-quote { margin-bottom: 18px; padding: 16px; color: var(--muted);
+      background: var(--green-soft); border-radius: 12px; font: 12px/1.9 serif; }
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 auto;
+      color: var(--green-dark); background: var(--green-soft); border-radius: 50%;
+      font: 600 16px serif; }
+    .profile strong, .profile small { display: block; }
+    .profile small { margin-top: 4px; color: var(--muted); font-size: 10px; }
 
-    .btn-new {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
-        background: linear-gradient(135deg, #6366f1, #7c3aed);
-        color: #fff; font-size: .92rem; font-weight: 600; cursor: pointer;
-        box-shadow: 0 10px 22px -10px rgba(99, 102, 241, .8);
-        transition: transform .15s, box-shadow .15s;
-    }
-    .btn-new:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -10px rgba(99, 102, 241, .9); }
-    .btn-new:active { transform: scale(.99); }
+    .app { min-height: 100vh; margin-left: 230px; }
+    .topbar { position: sticky; top: 0; z-index: 10; height: 74px; padding: 0 34px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--text); font-weight: 500; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .search { width: 270px; height: 38px; padding: 0 13px; background: var(--card);
+      border: 1px solid var(--line); border-radius: 10px; }
+    .menu-button { display: none; }
+    .icon-button, .ghost { padding: 10px 13px; color: var(--text);
+      background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+    .danger { color: #b34e48; background: transparent; border: 1px solid #b34e48; }
 
-    .btn-quick {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        width: 100%; padding: 10px 14px; cursor: pointer;
-        border: 1.5px dashed #cdd1e0; border-radius: 11px; background: #fff;
-        color: var(--muted); font-size: .82rem; font-weight: 500;
-        transition: .15s;
-    }
-    .btn-quick:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .sidebar-hint { font-size: .72rem; color: var(--faint); line-height: 1.5; padding: 0 2px; }
+    main { max-width: 1450px; margin: auto; padding: 28px 34px 50px; }
 
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-    .panel-title { font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+    .hero { min-height: 230px; display: grid; grid-template-columns: 1.15fr .85fr;
+      overflow: hidden; background: var(--green-soft); border-radius: 22px; }
+    .hero-copy { padding: 32px 36px; }
+    .eyebrow { color: var(--green); font-size: 10px; letter-spacing: 1.5px; }
+    .hero h1 { margin: 14px 0 10px; font: 600 32px/1.5 serif; }
+    .hero h1 span { color: var(--green-dark); }
+    .hero p { color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .hero-actions { margin-top: 22px; display: flex; align-items: center; gap: 18px; }
+    .hero-photo { position: relative; }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover;
+      border-radius: 110px 0 0 110px; filter: saturate(.75); }
+    .note { position: absolute; left: -20px; bottom: 22px; padding: 13px 17px;
+      background: var(--card); border-radius: 10px; box-shadow: var(--shadow);
+      font: 12px/1.7 serif; transform: rotate(-2deg); }
 
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat { background: #fafbff; border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; }
-    .stat b { display: block; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.02em; }
-    .stat span { font-size: .72rem; color: var(--muted); }
+    .stats { margin: 18px 0 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 15px; }
+    .stat { padding: 20px; }
+    .stat strong { font: 600 25px serif; }
+    .stat small { margin-left: 4px; color: var(--muted); }
+    .stat p { margin: 7px 0 0; color: var(--muted); font-size: 10px; }
 
-    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag-chip {
-        border: 1px solid var(--line); background: #fff; color: var(--muted);
-        font-size: .76rem; padding: 4px 11px; border-radius: 999px; cursor: pointer;
-        transition: .15s;
-    }
-    .tag-chip:hover { border-color: #c9ccdd; color: var(--ink); }
-    .tag-chip.active { background: var(--accent-soft); border-color: #c7c9ff; color: var(--accent); font-weight: 600; }
-    .tag-chip .n { opacity: .55; margin-left: 3px; }
+    .dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; }
+    .panel { overflow: hidden; }
+    .panel-header { padding: 19px 21px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .panel-header h2 { margin: 0; font: 600 17px serif; }
+    .panel-header button { color: var(--muted); background: none; border: 0; }
+    .entry-list { padding: 0 21px; }
+    .entry { position: relative; padding: 21px 0; display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 100px; gap: 16px;
+      border-bottom: 1px solid var(--line); cursor: pointer; }
+    .entry:last-child { border-bottom: 0; }
+    .entry:hover h3 { color: var(--green); }
+    .entry-date { text-align: center; }
+    .entry-date strong { display: block; font: 500 26px serif; }
+    .entry-date small { color: var(--muted); font-size: 9px; }
+    .entry h3 { margin: 7px 0; font: 600 16px/1.5 serif; }
+    .entry p { margin: 0; display: -webkit-box; overflow: hidden; color: var(--muted);
+      font-size: 11px; line-height: 1.8; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .entry-cover { width: 100px; height: 86px; object-fit: cover; border-radius: 10px; }
+    .entry-cover.video { background: #000; object-fit: contain; }
+    .audio-cover { display: grid; place-items: center; color: white;
+      background: linear-gradient(135deg, #536d5b, #d28a61); font-size: 11px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 9px; }
+    .tag { padding: 3px 7px; color: var(--green); background: var(--green-soft); border-radius: 5px; }
+    .entry-footer { margin-top: 9px; color: var(--muted); font-size: 9px; }
 
-    .sidebar-foot { display: flex; flex-direction: column; gap: 6px; }
-    .text-btn {
-        background: none; border: none; color: var(--faint); font-size: .78rem;
-        text-align: left; cursor: pointer; padding: 6px 2px; border-radius: 6px;
-    }
-    .text-btn:hover { color: var(--danger); }
+    .side-stack { display: flex; flex-direction: column; gap: 18px; }
+    .calendar-mini, .mood-panel, .quote { padding: 19px; }
+    .calendar-mini h3, .mood-panel h3 { margin: 0 0 15px; font: 600 15px serif; }
+    .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .mini-grid span, .mini-grid button { height: 27px; display: grid; place-items: center;
+      color: var(--muted); background: transparent; border: 0; border-radius: 50%; font-size: 9px; }
+    .mini-grid button.has-entry { color: var(--green-dark); background: var(--green-soft); }
+    .mini-grid button.today { color: white; background: var(--green); }
+    .moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .moods button { padding: 9px 2px; color: var(--muted); background: var(--soft); border: 0; border-radius: 8px; }
+    .moods button.active { color: var(--green-dark); background: var(--green-soft); }
+    .quote { margin: 0; font: 13px/2 serif; }
+    .quote small { color: var(--orange); font: 9px sans-serif; }
 
-    /* ===== 内容区 ===== */
-    .content-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-    .content-head h2 { font-size: 1.12rem; letter-spacing: -.01em; }
-    .content-head .count { font-size: .78rem; color: var(--muted); }
+    .page-heading { margin-bottom: 24px; display: flex; align-items: flex-end;
+      justify-content: space-between; gap: 20px; }
+    .page-heading h1 { margin: 7px 0; font: 600 29px serif; }
+    .page-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+    .filters { margin-bottom: 18px; display: flex; justify-content: space-between; gap: 12px; }
+    .filter-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-buttons button { padding: 8px 13px; color: var(--muted);
+      background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+    .filter-buttons button.active { color: var(--green-dark); background: var(--green-soft); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
+    .full-calendar { padding: 22px; }
+    .calendar-toolbar { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .calendar-toolbar h2 { margin: 0; font: 600 22px serif; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .weekday { padding: 12px; color: var(--muted); border-bottom: 1px solid var(--line); text-align: center; font-size: 10px; }
+    .day { min-height: 95px; padding: 9px; background: transparent; border: 0;
+      border-bottom: 1px solid var(--line); text-align: left; }
+    .day:hover { background: var(--green-soft); }
+    .day.muted { opacity: .35; }
+    .day.today > span { padding: 5px 8px; color: white; background: var(--green); border-radius: 50%; }
+    .day-entry { display: block; margin-top: 8px; padding: 4px; overflow: hidden;
+      color: var(--green-dark); background: var(--green-soft); border-radius: 4px;
+      font-size: 8px; white-space: nowrap; text-overflow: ellipsis; }
 
-    .card {
-        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-        overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
-        transition: transform .18s, box-shadow .18s, border-color .18s;
-    }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d7dae5; }
+    .gallery { columns: 3; column-gap: 17px; }
+    .photo { width: 100%; margin: 0 0 17px; padding: 0; display: inline-block;
+      overflow: hidden; background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; break-inside: avoid; text-align: left; }
+    .photo img, .photo video { width: 100%; min-height: 170px; object-fit: cover; }
+    .photo video { background: #000; }
+    .photo div { padding: 13px 15px; }
+    .photo strong { display: block; font: 500 13px serif; }
+    .photo small { display: block; margin-top: 5px; color: var(--muted); }
+    .video-badge { font-size: 8px; color: var(--orange); }
 
-    .card-cover { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #eef0f7, #e3e6f0); overflow: hidden; }
-    .card-cover img, .card-cover video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cover-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.9rem; opacity: .5; }
-    .cover-play {
-        position: absolute; inset: 0; display: grid; place-items: center;
-        color: #fff; font-size: 1.2rem; background: rgba(0, 0, 0, .18);
-        text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
-    }
-    .cover-count {
-        position: absolute; right: 9px; bottom: 9px;
-        background: rgba(0, 0, 0, .62); color: #fff; font-size: .7rem;
-        padding: 2px 8px; border-radius: 999px; backdrop-filter: blur(4px);
-    }
-    .cover-file {
-        position: absolute; inset: 0;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-    }
-    .cover-file .icon { font-size: 1.7rem; }
-    .cover-file .ext {
-        font-size: .66rem; font-weight: 700; letter-spacing: .06em;
-        color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px;
-    }
+    .chart { padding: 24px; }
+    .bars { height: 240px; display: flex; align-items: flex-end;
+      justify-content: space-around; gap: 15px; border-bottom: 1px solid var(--line); }
+    .bar-column { height: 100%; flex: 1; display: flex; flex-direction: column;
+      justify-content: flex-end; align-items: center; gap: 8px; }
+    .bar { width: min(34px, 65%); min-height: 5px; background: var(--green); border-radius: 6px 6px 0 0; }
+    .bar-column small { color: var(--muted); }
+    .heatmap { margin-top: 24px; display: grid; grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column; grid-auto-columns: 13px; gap: 5px; overflow-x: auto; }
+    .heat { background: var(--soft); border-radius: 3px; }
+    .heat.on { background: var(--green); }
 
-    .card-body { padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-    .card-title {
-        font-size: .98rem; font-weight: 650; line-height: 1.35; letter-spacing: -.005em;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        word-break: break-word;
-    }
-    .card-desc {
-        font-size: .84rem; color: var(--muted); line-height: 1.55;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        word-break: break-word;
-    }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag { font-size: .69rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-    .card-foot {
-        display: flex; align-items: center; justify-content: space-between;
-        margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line);
-    }
-    .card-date { font-size: .74rem; color: var(--faint); }
-    .card-actions { display: flex; gap: 2px; }
-    .icon-btn {
-        border: none; background: transparent; cursor: pointer;
-        width: 28px; height: 28px; border-radius: 8px;
-        display: grid; place-items: center; font-size: .9rem; color: var(--faint);
-        transition: .15s;
-    }
-    .icon-btn:hover { background: #f1f2f7; color: var(--ink); }
-    .icon-btn.danger:hover { background: #fdecec; color: var(--danger); }
+    .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .settings .panel { padding: 24px; }
+    .settings .full { grid-column: 1 / -1; }
+    .settings h2 { margin-top: 0; font: 600 17px serif; }
+    .field { display: block; margin: 14px 0; }
+    .field span { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 11px 12px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+    .backup-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .empty { padding: 65px 20px; color: var(--muted); text-align: center; }
+    .empty h3 { color: var(--text); font: 600 18px serif; }
 
-    .empty { grid-column: 1 / -1; text-align: center; padding: 64px 24px; color: var(--muted); }
-    .empty .icon { font-size: 2.2rem; margin-bottom: 12px; opacity: .6; }
-    .empty h3 { font-size: .98rem; color: var(--ink); margin-bottom: 6px; }
-    .empty p { font-size: .84rem; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; padding: 25px;
+      display: grid; place-items: center; overflow-y: auto;
+      background: rgba(20, 27, 22, .55); backdrop-filter: blur(7px); }
+    .modal-backdrop[hidden] { display: none; }
+    .modal { position: relative; width: min(780px, 100%); max-height: calc(100vh - 50px);
+      overflow-y: auto; background: var(--card); border-radius: 20px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .25); }
+    .close { position: absolute; right: 17px; top: 17px; z-index: 3; width: 35px; height: 35px;
+      color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 50%;
+      font-size: 18px; }
+    .detail-image { width: 100%; height: 290px; object-fit: cover; border-radius: 20px 20px 0 0; }
+    .detail-image.video { object-fit: contain; background: #000; }
+    .detail-body, .editor { padding: 32px 40px; }
+    .detail-body h1, .editor h2 { margin: 12px 0; font: 600 28px/1.5 serif; }
+    .detail-text { margin: 25px 0; font: 14px/2.1 serif; white-space: pre-wrap; }
+    .detail-media { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
+    .detail-media img, .detail-media video { width: 100%; max-height: 320px;
+      object-fit: cover; border-radius: 10px; cursor: zoom-in; }
+    .detail-media video { background: #000; object-fit: contain; }
+    .detail-media audio { width: 100%; grid-column: 1 / -1; }
+    .detail-actions { margin-top: 25px; display: flex; justify-content: space-between; gap: 10px; }
 
-    /* ===== 弹窗通用 ===== */
-    .overlay {
-        position: fixed; inset: 0; z-index: 100;
-        background: rgba(17, 19, 26, .45);
-        backdrop-filter: blur(3px);
-        display: none; align-items: center; justify-content: center; padding: 20px;
-    }
-    .overlay.open { display: flex; }
+    .editor-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .editor-form .wide { grid-column: 1 / -1; }
+    .editor-form textarea { min-height: 180px; resize: vertical; line-height: 1.9; }
+    .media-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .media-row .ghost { padding: 9px 14px; font-size: 12px; }
+    .media-preview { display: flex; flex-wrap: wrap; gap: 8px; }
+    .media-preview-item { position: relative; width: 72px; height: 72px;
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+    .media-preview-item img, .media-preview-item video {
+      width: 100%; height: 100%; object-fit: cover; background: #000; }
+    .media-preview-item button { position: absolute; right: 2px; top: 2px; width: 20px; height: 20px;
+      padding: 0; color: white; background: rgba(0,0,0,.5); border: 0; border-radius: 50%;
+      font-size: 12px; line-height: 1; }
+    .media-preview-item.video::after { content: "视频"; position: absolute; left: 4px; bottom: 4px;
+      padding: 1px 4px; color: white; background: rgba(0,0,0,.55); border-radius: 3px; font-size: 8px; }
+    .media-preview-item.audio::after { content: "音频"; position: absolute; left: 4px; bottom: 4px;
+      padding: 1px 4px; color: white; background: rgba(0,0,0,.55); border-radius: 3px; font-size: 8px; }
+    .media-preview-item.file::after { content: "附件"; position: absolute; left: 4px; bottom: 4px;
+      padding: 1px 4px; color: white; background: rgba(0,0,0,.55); border-radius: 3px; font-size: 8px; }
+    .audio-thumb { width: 100%; height: 100%; display: grid; place-items: center;
+      font-size: 26px; background: linear-gradient(135deg, #536d5b, #d28a61); }
+    .file-attachment { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; padding: 12px 16px; color: var(--text); background: var(--soft);
+      border: 1px solid var(--line); border-radius: 10px; text-align: left; font-size: 12px;
+      word-break: break-all; }
+    .file-attachment:hover { border-color: var(--green); }
+    .file-attachment span { flex: 0 0 auto; color: var(--green); font-size: 10px; }
+    .detail-media .file-attachment { grid-column: 1 / -1; cursor: pointer; }
+    .detail-image.audio-detail { height: auto; padding: 28px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #536d5b, #d28a61); border-radius: 20px 20px 0 0; }
+    .detail-image.audio-detail audio { width: 100%; max-width: 460px; }
+    .upload-hint { color: var(--muted); font-size: 10px; }
+    .editor-footer { margin-top: 20px; display: flex; align-items: center;
+      justify-content: space-between; gap: 15px; }
+    .editor-footer small { color: var(--muted); }
 
-    .dialog {
-        background: #fff; border-radius: 18px; width: 100%; max-width: 720px;
-        max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
-        box-shadow: 0 28px 70px -18px rgba(10, 12, 20, .45);
-        animation: pop .18s ease;
-    }
-    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+    .lightbox-img { max-width: 90vw; max-height: 82vh; object-fit: contain; border-radius: 10px; }
+    .lightbox-video { max-width: 90vw; max-height: 82vh; background: #000; border-radius: 10px; }
+    .toast { position: fixed; left: 50%; bottom: 28px; z-index: 200; padding: 12px 20px;
+      color: white; background: #35433a; border-radius: 10px; opacity: 0; pointer-events: none;
+      transform: translate(-50%, 15px); transition: .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .dialog-head {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 17px 22px; border-bottom: 1px solid var(--line); flex: none;
+    @media (max-width: 1000px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .side-stack { display: grid; grid-template-columns: 1fr 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .gallery { columns: 2; }
     }
-    .dialog-head h3 { font-size: 1.02rem; letter-spacing: -.01em; }
-    .close-btn {
-        border: none; background: #f4f5f9; color: var(--muted); cursor: pointer;
-        width: 30px; height: 30px; border-radius: 9px; font-size: 1rem; line-height: 1;
-        display: grid; place-items: center;
+    @media (max-width: 760px) {
+      .sidebar { transform: translateX(-100%); transition: .25s; }
+      body.menu-open .sidebar { transform: translateX(0); }
+      .app { margin-left: 0; }
+      .menu-button { display: inline-block; }
+      .topbar { height: 65px; padding: 0 16px; }
+      .search { width: 150px; }
+      main { padding: 20px 16px 40px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 26px; }
+      .hero h1 { font-size: 26px; }
+      .hero-photo { display: none; }
+      .entry { grid-template-columns: 40px minmax(0, 1fr); }
+      .entry-cover { display: none; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .settings { grid-template-columns: 1fr; }
+      .settings .full { grid-column: auto; }
+      .modal-backdrop { padding: 12px; }
+      .detail-body, .editor { padding: 27px 23px; }
+      .editor-form { grid-template-columns: 1fr; }
+      .editor-form .wide { grid-column: auto; }
+      .day { min-height: 65px; padding: 5px; }
+      .day-entry { height: 5px; padding: 0; font-size: 0; }
+      .detail-media { grid-template-columns: 1fr; }
     }
-    .close-btn:hover { background: #e9ebf2; color: var(--ink); }
-
-    .dialog-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-    .field label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    .field input, .field textarea {
-        width: 100%; border: 1px solid var(--line); border-radius: 10px;
-        padding: 10px 12px; font-size: .9rem; color: var(--ink); background: #fff;
-        outline: none; transition: border-color .15s, box-shadow .15s;
+    @media (max-width: 460px) {
+      .search { width: 110px; }
+      .top-actions .ghost { display: none; }
+      .stats { gap: 10px; }
+      .stat { padding: 15px; }
+      .side-stack { grid-template-columns: 1fr; }
+      .gallery { column-gap: 10px; }
+      .detail-actions { flex-direction: column; }
     }
-    .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
-    .field textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
-    .row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
-
-    .dialog-foot {
-        display: flex; justify-content: flex-end; gap: 10px;
-        padding: 15px 22px; border-top: 1px solid var(--line);
-        background: #fff; border-radius: 0 0 18px 18px; flex: none;
-    }
-    .btn {
-        border: none; border-radius: 10px; padding: 9px 18px;
-        font-size: .87rem; font-weight: 600; cursor: pointer; transition: .15s;
-    }
-    .btn.primary { background: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); }
-    .btn.primary:disabled { opacity: .55; cursor: not-allowed; }
-    .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-    .btn.ghost:hover { background: #f7f8fb; }
-
-    /* ===== 媒体上传 ===== */
-    .dropzone {
-        border: 1.5px dashed #cdd1e0; border-radius: 12px; padding: 18px;
-        text-align: center; font-size: .84rem; color: var(--muted);
-        cursor: pointer; background: #fafbff; transition: .15s;
-    }
-    .dropzone:hover { border-color: #b9bede; }
-    .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-    .dropzone input { display: none; }
-    .dropzone b { color: var(--ink); font-weight: 600; }
-    .dropzone.drag b { color: var(--accent); }
-    .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .thumb { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
-    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb .x {
-        position: absolute; top: 3px; right: 3px; width: 19px; height: 19px;
-        border-radius: 50%; background: rgba(0, 0, 0, .66); color: #fff;
-        display: grid; place-items: center; font-size: 11px; cursor: pointer; line-height: 1;
-    }
-    .thumb .x:hover { background: var(--danger); }
-    .thumb .kind {
-        position: absolute; left: 4px; bottom: 4px; font-size: .6rem;
-        background: rgba(0, 0, 0, .6); color: #fff; padding: 1px 5px; border-radius: 4px;
-    }
-    .thumb.file { background: #f7f8fc; border-style: dashed; border-color: #d3d7e4; display: grid; place-items: center; }
-    .thumb.file .ext {
-        font-size: .74rem; font-weight: 700; letter-spacing: .04em; color: var(--accent);
-    }
-    .thumb.file .kind { background: rgba(79, 70, 229, .12); color: var(--accent); }
-
-    /* ===== 查看器 ===== */
-    .viewer-dialog { max-width: 980px; background: #111318; color: #fff; }
-    .viewer-dialog .dialog-head { border-bottom-color: #262a36; }
-    .viewer-dialog .dialog-head h3 { color: #fff; }
-    .viewer-dialog .close-btn { background: #23262f; color: #b9bfcc; }
-    .viewer-dialog .close-btn:hover { background: #2f333f; color: #fff; }
-    .viewer-body { display: grid; place-items: center; padding: 14px; min-height: 220px; }
-    .viewer-body img, .viewer-body video { max-width: 100%; max-height: 70vh; border-radius: 10px; display: block; }
-    .viewer-text { color: #e5e7eb; max-width: 660px; padding: 18px 22px; line-height: 1.75; font-size: .9rem; max-height: 62vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
-    .viewer-text .vt-title { font-size: 1.05rem; font-weight: 650; margin-bottom: 10px; color: #fff; }
-    .viewer-text .vt-tags { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .viewer-text .vt-tag { font-size: .7rem; padding: 2px 9px; border-radius: 999px; background: #23262f; color: #a5b4fc; }
-    .viewer-file {
-        display: flex; flex-direction: column; align-items: center; gap: 10px;
-        padding: 40px 24px; color: #e5e7eb; text-align: center;
-    }
-    .viewer-file .vf-icon { font-size: 2.4rem; }
-    .viewer-file .vf-name { font-size: .95rem; font-weight: 600; max-width: 560px; word-break: break-all; }
-    .viewer-file .vf-meta { font-size: .78rem; color: #9aa3b2; }
-    .dl-btn {
-        display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
-        padding: 9px 18px; border-radius: 10px; background: #4f46e5; color: #fff;
-        font-size: .84rem; font-weight: 600; text-decoration: none; transition: .15s;
-    }
-    .dl-btn:hover { background: #4338ca; }
-    .viewer-foot {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 12px 20px 17px; border-top: 1px solid #262a36;
-    }
-    .viewer-cap { font-size: .78rem; color: #9aa3b2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .viewer-nav { display: flex; gap: 8px; flex: none; }
-    .nav-btn {
-        border: 1px solid #333844; background: #1b1e27; color: #d5d9e2;
-        border-radius: 9px; padding: 6px 12px; font-size: .8rem; cursor: pointer;
-    }
-    .nav-btn:hover:not(:disabled) { background: #262a36; }
-    .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
-
-    /* ===== Toast ===== */
-    .toasts { position: fixed; right: 18px; top: 18px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
-    .toast {
-        background: #15181f; color: #fff; padding: 10px 15px; border-radius: 10px;
-        font-size: .83rem; box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .5);
-        animation: slideIn .2s ease; max-width: 300px;
-    }
-    .toast.ok { background: #046c56; }
-    .toast.warn { background: #9a3412; }
-    @keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-
-    /* ===== 响应式 ===== */
-    @media (max-width: 920px) {
-        .layout { grid-template-columns: 1fr; gap: 20px; }
-        .sidebar { position: static; }
-        .stats { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 640px) {
-        .topbar-inner { flex-wrap: wrap; gap: 10px; }
-        .search { order: 3; max-width: none; width: 100%; margin: 0; }
-        .storage { min-width: 130px; }
-        .row { grid-template-columns: 1fr; }
-        .brand small { display: none; }
-        .dialog-body { padding: 16px; }
-        .dialog-head, .dialog-foot { padding-left: 16px; padding-right: 16px; }
-    }
-</style>
+  </style>
 </head>
 <body>
-
-<header class="topbar">
-    <div class="topbar-inner">
-        <div class="brand">
-            <span class="mark">🧪</span>
-            <span>实验日志<small>LAB NOTES</small></span>
-        </div>
-
-        <div class="search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-3.2-3.2"></path>
-            </svg>
-            <input type="search" id="searchInput" placeholder="搜索标题、内容或标签…">
-        </div>
-
-        <div class="storage">
-            <div class="storage-text" id="storageText">正在计算存储空间…</div>
-            <div class="storage-track"><div class="storage-fill" id="storageFill"></div></div>
-        </div>
+  <aside class="sidebar">
+    <a class="brand" href="#home" data-view="home">
+      <span class="brand-mark">一</span>
+      <span><strong>一隅</strong><small>MY LITTLE CORNER</small></span>
+    </a>
+    <button class="write-button" data-action="new">写下此刻 <span>＋</span></button>
+    <nav>
+      <p class="nav-label">我的空间</p>
+      <button class="nav-item active" data-view="home">今日首页</button>
+      <button class="nav-item" data-view="journals">全部日志 <b id="entryCount">0</b></button>
+      <button class="nav-item" data-view="calendar">日历回顾</button>
+      <button class="nav-item" data-view="gallery">时光相册</button>
+      <p class="nav-label second">珍藏与发现</p>
+      <button class="nav-item" data-view="favorites">我的收藏</button>
+      <button class="nav-item" data-view="stats">记录统计</button>
+      <button class="nav-item" data-view="settings">个人设置</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-quote">不必每天都精彩，<br>但每天都值得被记住。</div>
+      <div class="profile">
+        <span class="avatar" id="avatar">禾</span>
+        <div><strong id="profileName">阿禾</strong><small>平凡生活收藏家</small></div>
+      </div>
     </div>
-</header>
+  </aside>
 
-<div class="layout">
-    <aside class="sidebar">
-        <button class="btn-new" id="newBtn">＋ 新建实验记录</button>
-        <button class="btn-quick" id="quickMediaBtn">📎 添加图片 / 视频 / 文件</button>
-        <div class="sidebar-hint">图片自动压缩；视频 ≤ 50MB、其他文件 ≤ 100MB，均直接存原文件。</div>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <button class="ghost menu-button" id="menuButton">菜单</button>
+        <span class="breadcrumb">个人空间 / <strong id="pageName">今日首页</strong></span>
+      </div>
+      <div class="top-actions">
+        <input class="search" id="search" type="search" placeholder="搜索日志、标签或地点">
+        <button class="ghost" data-action="random">随机回忆</button>
+        <button class="primary" data-action="new">＋ 写日志</button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
 
-        <div class="panel">
-            <div class="panel-title">概览</div>
-            <div class="stats">
-                <div class="stat"><b id="statRecords">0</b><span>记录总数</span></div>
-                <div class="stat"><b id="statMedia">0</b><span>媒体文件</span></div>
-            </div>
-        </div>
+  <div class="modal-backdrop" id="modal" hidden>
+    <section class="modal">
+      <button class="close" data-action="close">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
 
-        <div class="panel">
-            <div class="panel-title">标签筛选</div>
-            <div class="tag-list" id="tagList"></div>
-        </div>
+  <input type="file" id="importFile" accept="application/json" hidden>
+  <input type="file" id="mediaUploader" multiple hidden>
+  <div class="toast" id="toast"></div>
 
-        <div class="sidebar-foot">
-            <button class="text-btn" id="clearAllBtn">🗑 清空全部记录</button>
-        </div>
-    </aside>
+  <script>
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+    const pad = number => String(number).padStart(2, "0");
+    const dateKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const parseDate = key => {
+      const [year, month, day] = key.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    };
+    const daysAgo = amount => {
+      const date = new Date();
+      date.setDate(date.getDate() - amount);
+      return dateKey(date);
+    };
+    const today = () => dateKey(new Date());
+    const formatDate = key => {
+      const date = parseDate(key);
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    };
+    const words = text => String(text || "").replace(/\s/g, "").length;
+    const image = (id, width = 900) =>
+      `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 
-    <main class="content">
-        <div class="content-head">
-            <h2>实验记录</h2>
-            <span class="count" id="countLabel"></span>
-        </div>
-        <div class="grid" id="recordGrid"></div>
-    </main>
-</div>
-
-<!-- 编辑弹窗 -->
-<div class="overlay" id="editorOverlay">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
-        <div class="dialog-head">
-            <h3 id="editorTitle">新建实验记录</h3>
-            <button class="close-btn" data-close-editor aria-label="关闭">✕</button>
-        </div>
-
-        <div class="dialog-body">
-            <div class="field">
-                <label for="titleInput">实验标题</label>
-                <input type="text" id="titleInput" placeholder="例如：催化剂浓度对反应速率的影响">
-            </div>
-
-            <div class="row">
-                <div class="field">
-                    <label for="dateInput">实验日期</label>
-                    <input type="date" id="dateInput">
-                </div>
-                <div class="field">
-                    <label for="tagsInput">标签</label>
-                    <input type="text" id="tagsInput" placeholder="用逗号分隔，如：催化, 温度, 失败">
-                </div>
-            </div>
-
-            <div class="field">
-                <label for="descInput">实验记录</label>
-                <textarea id="descInput" placeholder="记录实验步骤、现象、数据与结论…"></textarea>
-            </div>
-
-            <div class="field">
-                <label>图片、视频与文件</label>
-                <label class="dropzone" id="dropzone">
-                    <input type="file" id="fileInput" multiple>
-                    <div>拖拽文件到此处，或 <b>点击选择</b></div>
-                    <div style="margin-top:4px;font-size:.75rem;color:var(--faint)">图片自动压缩 · 视频 ≤ 50MB · 其他文件 ≤ 100MB</div>
-                </label>
-                <div class="thumbs" id="draftThumbs"></div>
-            </div>
-        </div>
-
-        <div class="dialog-foot">
-            <button class="btn ghost" data-close-editor>取消</button>
-            <button class="btn primary" id="saveBtn">保存记录</button>
-        </div>
-    </div>
-</div>
-
-<!-- 查看弹窗 -->
-<div class="overlay" id="viewerOverlay">
-    <div class="dialog viewer-dialog" role="dialog" aria-modal="true">
-        <div class="dialog-head">
-            <h3 id="viewerTitle">记录详情</h3>
-            <button class="close-btn" data-close-viewer aria-label="关闭">✕</button>
-        </div>
-        <div class="viewer-body" id="viewerBody"></div>
-        <div class="viewer-foot">
-            <span class="viewer-cap" id="viewerCap"></span>
-            <div class="viewer-nav">
-                <button class="nav-btn" id="prevBtn">← 上一张</button>
-                <button class="nav-btn" id="nextBtn">下一张 →</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="toasts" id="toasts"></div>
-
-<script>
-    /* ============================================================
-       配置与状态
-       ============================================================ */
-    const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-    const MAX_FILE_BYTES = 100 * 1024 * 1024;
-    const MAX_IMAGE_WIDTH = 1200;
-    const IMAGE_QUALITY = 0.82;
-
-    /* IndexedDB 轻量封装：无第三方依赖，页面可完全离线运行 */
-    const DB_NAME = 'LabNotesV2';
-    const STORE_NAME = 'records';
-    let dbPromise = null;
-
-    function openDatabase() {
-        if (!dbPromise) {
-            dbPromise = new Promise((resolve, reject) => {
-                const request = indexedDB.open(DB_NAME, 1);
-                request.onupgradeneeded = () => {
-                    const db = request.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-                    }
-                };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-            });
-        }
-        return dbPromise;
+    // ===== IndexedDB 存储视频/音频/普通文件 Blob =====
+    const DB_NAME = "yiyu-media";
+    const DB_VERSION = 2;
+    let dbPromise;
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("media")) db.createObjectStore("media");
+          if (db.objectStoreNames.contains("videos")) {
+            const oldTx = req.transaction;
+            const oldStore = oldTx.objectStore("videos");
+            const newStore = oldTx.objectStore("media");
+            oldStore.openCursor().onsuccess = e => {
+              const cursor = e.target.result;
+              if (cursor) { newStore.put(cursor.value, cursor.key); cursor.continue(); }
+            };
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+    async function putMedia(key, blob) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readwrite");
+        tx.objectStore("media").put(blob, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function getMediaUrl(key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readonly");
+        const req = tx.objectStore("media").get(key);
+        req.onsuccess = () => resolve(req.result ? URL.createObjectURL(req.result) : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function deleteMedia(key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readwrite");
+        tx.objectStore("media").delete(key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
-    function runTransaction(mode, action) {
-        return openDatabase().then(db => new Promise((resolve, reject) => {
-            const transaction = db.transaction(STORE_NAME, mode);
-            const store = transaction.objectStore(STORE_NAME);
-            let result;
-            const request = action(store);
-            if (request) {
-                request.onsuccess = () => { result = request.result; };
-                request.onerror = () => reject(request.error);
-            }
-            transaction.oncomplete = () => resolve(result);
-            transaction.onerror = () => reject(transaction.error);
-            transaction.onabort = () => reject(transaction.error);
-        }));
+    // 从 IndexedDB 取出普通文件并触发浏览器下载
+    async function downloadStoredFile(src) {
+      const key = storeKey(src);
+      if (!key) return;
+      const db = await openDB();
+      const blob = await new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readonly");
+        const req = tx.objectStore("media").get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (!blob) { toast("文件不存在或已被清理"); return; }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName(src);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    const dbGetAll = async () => (await runTransaction('readonly', store => store.getAll())) || [];
-    const dbPut = record => runTransaction('readwrite', store => store.put(record));
-    const dbDelete = id => runTransaction('readwrite', store => store.delete(id));
-    const dbClear = () => runTransaction('readwrite', store => store.clear());
-
-    const state = {
-        records: [],
-        query: '',
-        activeTag: null,
-        editingId: null,
-        viewer: null,
-        draft: { images: [], videos: [], files: [] },
-        pending: 0
+    // 媒体标记：data: 图片 base64；video:/audio:/file: IndexedDB 引用；否则外链
+    const isVideo = src => String(src).startsWith("video:");
+    const isAudio = src => String(src).startsWith("audio:");
+    const isFile = src => String(src).startsWith("file:");
+    const isLocalImage = src => String(src).startsWith("data:");
+    const isStored = src => isVideo(src) || isAudio(src) || isFile(src);
+    const storeKey = src => isStored(src) ? String(src).slice(String(src).indexOf(":") + 1) : null;
+    const mediaType = src => isVideo(src) ? "video" : isAudio(src) ? "audio" : isFile(src) ? "file" : "image";
+    // 普通文件的 key 里编码了原始文件名：file-{ts}-{rand}-{encodeURIComponent(name)}
+    const fileName = src => {
+      const key = storeKey(src) || "";
+      const parts = key.split("-");
+      return parts.length > 3 ? decodeURIComponent(parts.slice(3).join("-")) : "附件";
     };
 
-    const els = {
-        searchInput: document.getElementById('searchInput'),
-        storageText: document.getElementById('storageText'),
-        storageFill: document.getElementById('storageFill'),
-        newBtn: document.getElementById('newBtn'),
-        quickMediaBtn: document.getElementById('quickMediaBtn'),
-        clearAllBtn: document.getElementById('clearAllBtn'),
-        statRecords: document.getElementById('statRecords'),
-        statMedia: document.getElementById('statMedia'),
-        tagList: document.getElementById('tagList'),
-        countLabel: document.getElementById('countLabel'),
-        recordGrid: document.getElementById('recordGrid'),
+    // 图片压缩：超过阈值时按最长边等比缩放，转 jpeg
+    function compressImage(file, maxSize = 1200, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (file.size < 300 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            const scale = Math.min(1, maxSize / Math.max(width, height));
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-        editorOverlay: document.getElementById('editorOverlay'),
-        editorTitle: document.getElementById('editorTitle'),
-        titleInput: document.getElementById('titleInput'),
-        dateInput: document.getElementById('dateInput'),
-        tagsInput: document.getElementById('tagsInput'),
-        descInput: document.getElementById('descInput'),
-        dropzone: document.getElementById('dropzone'),
-        fileInput: document.getElementById('fileInput'),
-        draftThumbs: document.getElementById('draftThumbs'),
-        saveBtn: document.getElementById('saveBtn'),
+    const sampleTitles = [
+      ["晚风把日子吹得很慢", "下班后沿着河边多走了两站路。天色从浅蓝变成灰紫，路灯一盏一盏亮起来。\n路过熟悉的小店，买了一束洋甘菊。普通的一天，也有了温柔的结尾。", "日常,散步", "平静", "城西河畔", "photo-1470252649378-9c29740c9fa8"],
+      ["读完《山茶文具店》的这个午后", "窗外的光落在书页上，终于读完了最后一张纸笺。\n合上书以后，我给很久没联系的朋友写了一张明信片。有些话不需要很长，真诚地问候就已经足够。", "读书,书单", "治愈", "家里书房", "photo-1495446815901-a7297e633e8d"],
+      ["冬日菜市场里的人间烟火", "早上去了趟菜市场。萝卜带着泥，橘子堆成小山，热气从包子铺的蒸笼里冒出来。\n中午煮了一锅热汤，认真吃饭，是冬天里最具体的幸福。", "美食,日常", "充实", "南门菜市场", "photo-1488459716781-31db52582fe9"],
+      ["山顶的太阳，比闹钟更早醒来", "五点出发时城市还没醒。爬到半途有些后悔，但转过一个弯，看见天际线泛起橙色，又充满了力气。\n以后遇到难事，就想想今天：再坚持一个转弯，也许风景就在那里。", "旅行,户外", "开心", "青云山", "photo-1500530855697-b586d89ba3ee"],
+      ["周日，给生活做一次整理", "换了干净的床单，把桌面上的杂物归位，也给阳台的绿植擦了叶子。\n整理房间的时候，好像也把脑袋里的线慢慢理顺了。", "日常,成长", "平静", "家里", "photo-1499750310107-5fef28a66643"],
+      ["一杯热拿铁和未完成的手账", "在街角咖啡馆坐了一个下午。窗边的位置能看见行人匆匆经过。\n手账还空着几页，我没有急着填满，只画下了桌上的杯子。", "美食,手账", "治愈", "松果咖啡", "photo-1495474472287-4d71bcdd2085"],
+      ["旧照片里的夏天", "整理硬盘时翻出了几年前的旅行照片。那时候的我们对着镜头笑，衣服被海风吹得鼓起来。\n回忆不是让人停在过去，而是提醒我们未来还可以继续创造明亮的时刻。", "回忆,朋友", "想念", "家里", "photo-1507525428034-b723cf961d3e"],
+      ["最近让我变好的三件小事", "把手机调成灰度，把运动鞋放在门口，每天写下一句值得感谢的话。\n这些改变都很小，但它们确实让日子变得轻盈了一些。", "成长,习惯", "充实", "家里书桌", "photo-1516321318423-f06f85e504b3"]
+    ];
 
-        viewerOverlay: document.getElementById('viewerOverlay'),
-        viewerTitle: document.getElementById('viewerTitle'),
-        viewerBody: document.getElementById('viewerBody'),
-        viewerCap: document.getElementById('viewerCap'),
-        prevBtn: document.getElementById('prevBtn'),
-        nextBtn: document.getElementById('nextBtn'),
+    const samples = () => sampleTitles.map((item, index) => ({
+      id: `sample-${index}`,
+      title: item[0], content: item[1], tags: item[2].split(","),
+      mood: item[3], location: item[4], images: [image(item[5])],
+      date: daysAgo(index), weather: index % 3 === 0 ? "晴朗" : "多云",
+      favorite: index < 3, createdAt: Date.now() - index * 86400000
+    }));
 
-        toasts: document.getElementById('toasts')
+    const load = (key, fallback) => {
+      try {
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+      } catch {
+        return fallback;
+      }
     };
 
-    /* ============================================================
-       基础工具
-       ============================================================ */
-    function uid() {
-        if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    let entries = load("yiyu.upload.entries", samples());
+    let profile = load("yiyu.upload.profile", { name: "阿禾", bio: "平凡生活收藏家" });
+    let settings = load("yiyu.upload.settings", { theme: "light", mood: "平静" });
+    let currentView = "home";
+    let currentFilter = "全部";
+    let sortOrder = "desc";
+    let query = "";
+    let monthCursor = new Date();
+    monthCursor.setDate(1);
+    let draftTimer;
+    let editorMedia = []; // 编辑时的媒体列表，包含 {src, type}
+
+    const pageNames = {
+      home: "今日首页", journals: "全部日志", calendar: "日历回顾",
+      gallery: "时光相册", favorites: "我的收藏", stats: "记录统计", settings: "个人设置"
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem("yiyu.upload.entries", JSON.stringify(entries));
+      } catch {
+        toast("本地存储空间不足，建议导出备份或删除部分大图片");
+      }
+      $("#entryCount").textContent = entries.length;
     }
 
-    function escapeHTML(value) {
-        if (value === null || value === undefined) return '';
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+    function toast(message) {
+      const element = $("#toast");
+      element.textContent = message;
+      element.classList.add("show");
+      clearTimeout(element.timer);
+      element.timer = setTimeout(() => element.classList.remove("show"), 2200);
     }
 
-    function toast(message, type) {
-        const node = document.createElement('div');
-        node.className = 'toast' + (type ? ' ' + type : '');
-        node.textContent = message;
-        els.toasts.appendChild(node);
-        setTimeout(() => {
-            node.style.opacity = '0';
-            node.style.transform = 'translateX(16px)';
-            node.style.transition = 'opacity .2s, transform .2s';
-            setTimeout(() => node.remove(), 220);
-        }, 2600);
+    function sorted(list = entries) {
+      return [...list].sort((a, b) =>
+        sortOrder === "desc" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
+      );
     }
 
-    function parseTags(raw) {
-        return [...new Set(
-            (raw || '').split(/[,，、\s]+/).map(tag => tag.trim()).filter(Boolean)
-        )].slice(0, 8);
+    function streak() {
+      const dates = new Set(entries.map(entry => entry.date));
+      const cursor = new Date();
+      if (!dates.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+      let count = 0;
+      while (dates.has(dateKey(cursor))) {
+        count++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return count;
     }
 
-    function todayISO() {
-        return new Date().toISOString().slice(0, 10);
+    function mediaCover(entry) {
+      const first = entry.images?.[0];
+      if (!first) return null;
+      return { src: first, type: mediaType(first) };
     }
 
-    function extOf(name) {
-        const match = /\.([a-z0-9]{1,6})$/i.exec(name || '');
-        return match ? match[1].toUpperCase() : 'FILE';
+    function statsMarkup() {
+      const photos = entries.reduce((sum, entry) => sum + (entry.images?.length || 0), 0);
+      const totalWords = entries.reduce((sum, entry) => sum + words(entry.content), 0);
+      return `<section class="stats">
+        <div class="stat"><strong>${entries.length}</strong><small>篇</small><p>累计写下日志</p></div>
+        <div class="stat"><strong>${streak()}</strong><small>天</small><p>连续记录生活</p></div>
+        <div class="stat"><strong>${entries.filter(entry => entry.favorite).length}</strong><small>篇</small><p>珍藏的回忆</p></div>
+        <div class="stat"><strong>${photos}</strong><small>个</small><p>图片/视频/音频 · ${totalWords} 字</p></div>
+      </section>`;
     }
 
-    function formatBytes(bytes) {
-        if (!bytes) return '0 B';
-        const units = ['B', 'KB', 'MB', 'GB'];
-        let value = bytes;
-        let index = 0;
-        while (value >= 1024 && index < units.length - 1) {
-            value /= 1024;
-            index++;
-        }
-        return (index === 0 ? value : value.toFixed(1)) + ' ' + units[index];
+    function entryMarkup(entry) {
+      const date = parseDate(entry.date);
+      const cover = mediaCover(entry);
+      return `<article class="entry" data-open="${esc(entry.id)}">
+        <time class="entry-date"><strong>${pad(date.getDate())}</strong><small>${date.getMonth() + 1}月 · ${date.getFullYear()}</small></time>
+        <div>
+          <div class="meta">
+            ${entry.tags?.[0] ? `<span class="tag">${esc(entry.tags[0])}</span>` : ""}
+            <span>${esc(entry.mood)} · ${esc(entry.weather)}</span>
+            ${entry.favorite ? "<span>已收藏</span>" : ""}
+          </div>
+          <h3>${esc(entry.title)}</h3>
+          <p>${esc(entry.content.replace(/\n/g, " "))}</p>
+          <div class="entry-footer">${words(entry.content)} 字 · ${esc(entry.location || "未记录地点")}</div>
+        </div>
+        ${cover ? (cover.type === "video"
+          ? `<video class="entry-cover video" src="${esc(cover.src)}" muted></video>`
+          : cover.type === "audio"
+          ? `<span class="entry-cover audio-cover">🎵 音频</span>`
+          : cover.type === "file"
+          ? `<span class="entry-cover audio-cover">📄 附件</span>`
+          : `<img class="entry-cover" src="${esc(cover.src)}" alt="${esc(entry.title)}" loading="lazy">`) : "<span></span>"}
+      </article>`;
     }
 
-    const kindLabel = { image: '图片', video: '视频', file: '文件' };
-
-    /* Object URL 分桶管理，渲染前统一回收，避免内存泄漏 */
-    const buckets = { cards: new Set(), draft: new Set(), viewer: new Set() };
-
-    function blobUrl(blob, bucket) {
-        if (!(blob instanceof Blob)) return '';
-        const url = URL.createObjectURL(blob);
-        buckets[bucket].add(url);
-        return url;
+    function emptyMarkup(title = "这里还没有内容") {
+      return `<div class="empty"><h3>${title}</h3><p>写下第一篇日志，把此刻好好收藏。</p><button class="primary" data-action="new">写一篇日志</button></div>`;
     }
 
-    function revokeBucket(bucket) {
-        buckets[bucket].forEach(url => URL.revokeObjectURL(url));
-        buckets[bucket].clear();
+    function miniCalendar() {
+      const now = new Date();
+      const first = new Date(now.getFullYear(), now.getMonth(), 1);
+      const start = new Date(now.getFullYear(), now.getMonth(), 1 - first.getDay());
+      const dates = new Set(entries.map(entry => entry.date));
+      let html = ["日", "一", "二", "三", "四", "五", "六"].map(day => `<span>${day}</span>`).join("");
+      for (let index = 0; index < 42; index++) {
+        const date = new Date(start);
+        date.setDate(start.getDate() + index);
+        const key = dateKey(date);
+        html += `<button data-calendar-date="${key}" class="${key === today() ? "today" : ""} ${dates.has(key) ? "has-entry" : ""}">${date.getDate()}</button>`;
+      }
+      return `<section class="panel calendar-mini"><h3>${now.getFullYear()}年 ${now.getMonth() + 1}月</h3><div class="mini-grid">${html}</div></section>`;
     }
 
-    /* ============================================================
-       数据层
-       ============================================================ */
-    async function loadAll() {
-        state.records = await dbGetAll();
+    function renderHome() {
+      const hour = new Date().getHours();
+      const greeting = hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+      const recent = sorted(entries).slice(0, 4);
+      $("#view").innerHTML = `
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">${formatDate(today())} · 今日宜慢下来</span>
+            <h1>${greeting}，${esc(profile.name)}。<br><span>把今天，写成喜欢的样子。</span></h1>
+            <p>一片风景、一句心动、一个平凡的瞬间，<br>都值得在这里被认真收藏。</p>
+            <div class="hero-actions">
+              <button class="primary" data-action="new">记录今天</button>
+              <button class="ghost" data-view="journals">翻阅过去</button>
+            </div>
+          </div>
+          <div class="hero-photo">
+            <img src="${image("photo-1470770841072-f978cf4d019e", 1000)}" alt="湖边小屋">
+            <div class="note">生活不在别处，<br>当下即是全部。</div>
+          </div>
+        </section>
+        ${statsMarkup()}
+        <div class="dashboard">
+          <section class="panel">
+            <div class="panel-header"><h2>最近记录</h2><button data-view="journals">全部日志 →</button></div>
+            <div class="entry-list">${recent.length ? recent.map(entryMarkup).join("") : emptyMarkup()}</div>
+          </section>
+          <aside class="side-stack">
+            ${miniCalendar()}
+            <section class="panel mood-panel">
+              <h3>今天感觉怎么样？</h3>
+              <div class="moods">
+                ${["平静", "开心", "疲惫", "想念"].map(mood =>
+                  `<button class="${settings.mood === mood ? "active" : ""}" data-mood="${mood}">${mood}</button>`
+                ).join("")}
+              </div>
+            </section>
+            <blockquote class="panel quote">愿你保有对生活的热忱，<br>也有记录平凡的心情。<br><small>一隅 · 每日一句</small></blockquote>
+          </aside>
+        </div>`;
     }
 
-    const textEncoder = new TextEncoder();
-
-    function recordBytes(record) {
-        let bytes = 160;
-        bytes += textEncoder.encode((record.title || '') + (record.desc || '')).length;
-        bytes += textEncoder.encode((record.tags || []).join('')).length;
-        for (const media of record.media || []) bytes += media.size || (media.blob ? media.blob.size : 0);
-        return bytes;
+    function filteredEntries(favoritesOnly) {
+      const keyword = query.toLowerCase();
+      return sorted(entries.filter(entry => {
+        if (favoritesOnly && !entry.favorite) return false;
+        if (currentFilter !== "全部" && !entry.tags?.includes(currentFilter)) return false;
+        const content = [entry.title, entry.content, entry.location, ...(entry.tags || [])].join(" ").toLowerCase();
+        return !keyword || content.includes(keyword);
+      }));
     }
 
-    /* ============================================================
-       渲染
-       ============================================================ */
-    function visibleRecords() {
-        const query = state.query.trim().toLowerCase();
-        return state.records
-            .filter(record => !state.activeTag || (record.tags || []).includes(state.activeTag))
-            .filter(record => {
-                if (!query) return true;
-                const haystack = [record.title, record.desc, ...(record.tags || [])].join(' ').toLowerCase();
-                return haystack.includes(query);
-            })
-            .sort((a, b) => (b.date || '').localeCompare(a.date || '') ||
-                String(b.updated || '').localeCompare(String(a.updated || '')));
+    function renderJournals(favoritesOnly = false) {
+      const list = filteredEntries(favoritesOnly);
+      $("#view").innerHTML = `
+        <header class="page-heading">
+          <div>
+            <span class="eyebrow">EVERYDAY STORIES</span>
+            <h1>${favoritesOnly ? "我的收藏" : "全部日志"}</h1>
+            <p>${favoritesOnly ? "那些想一读再读的时刻，都收在这里。" : `一共写下 ${entries.length} 篇日志，每一篇都是来时的路。`}</p>
+          </div>
+          <button class="primary" data-action="new">＋ 写新日志</button>
+        </header>
+        <div class="filters">
+          <div class="filter-buttons">
+            ${["全部", "日常", "旅行", "读书", "美食", "成长"].map(filter =>
+              `<button class="${currentFilter === filter ? "active" : ""}" data-filter="${filter}">${filter}</button>`
+            ).join("")}
+          </div>
+          <select id="sortOrder">
+            <option value="desc" ${sortOrder === "desc" ? "selected" : ""}>由近到远</option>
+            <option value="asc" ${sortOrder === "asc" ? "selected" : ""}>由远到近</option>
+          </select>
+        </div>
+        <section class="panel">
+          <div class="entry-list">${list.length ? list.map(entryMarkup).join("") : emptyMarkup("没有找到相关日志")}</div>
+        </section>`;
     }
 
-    function cardHTML(record) {
-        const media = record.media || [];
-        const cover = media[0];
+    function renderCalendar() {
+      const year = monthCursor.getFullYear();
+      const month = monthCursor.getMonth();
+      const first = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - first.getDay());
+      let days = "";
+      for (let index = 0; index < 42; index++) {
+        const date = new Date(start);
+        date.setDate(start.getDate() + index);
+        const key = dateKey(date);
+        const dayEntries = entries.filter(entry => entry.date === key);
+        days += `<button class="day ${date.getMonth() !== month ? "muted" : ""} ${key === today() ? "today" : ""}" data-calendar-date="${key}">
+          <span>${date.getDate()}</span>
+          ${dayEntries.slice(0, 2).map(entry => `<i class="day-entry">${esc(entry.title)}</i>`).join("")}
+        </button>`;
+      }
+      $("#view").innerHTML = `
+        <header class="page-heading">
+          <div><span class="eyebrow">A JOURNEY THROUGH TIME</span><h1>日历回顾</h1><p>沿着日期慢慢走，看看那些认真度过的日子。</p></div>
+          <button class="primary" data-action="new">＋ 记录此刻</button>
+        </header>
+        <section class="panel full-calendar">
+          <div class="calendar-toolbar">
+            <h2>${year}年 ${month + 1}月</h2>
+            <div>
+              <button class="ghost" data-action="today">今天</button>
+              <button class="ghost" data-action="previous-month">←</button>
+              <button class="ghost" data-action="next-month">→</button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            ${["周日", "周一", "周二", "周三", "周四", "周五", "周六"].map(day => `<span class="weekday">${day}</span>`).join("")}
+            ${days}
+          </div>
+        </section>`;
+    }
 
-        let coverHTML = '<div class="card-cover">';
-        if (cover && cover.blob) {
-            if (cover.kind === 'file') {
-                coverHTML += `<div class="cover-file"><span class="icon">📄</span><span class="ext">${escapeHTML(extOf(cover.name))}</span></div>`;
-            } else if (cover.kind === 'video') {
-                coverHTML += `<video src="${escapeHTML(blobUrl(cover.blob, 'cards'))}" preload="metadata" muted></video>`;
-                coverHTML += '<span class="cover-play">▶</span>';
-            } else {
-                coverHTML += `<img src="${escapeHTML(blobUrl(cover.blob, 'cards'))}" loading="lazy" alt="">`;
-            }
-        } else {
-            coverHTML += '<span class="cover-empty">📝</span>';
-        }
-        if (media.length > 1) coverHTML += `<span class="cover-count">共 ${media.length} 项</span>`;
-        coverHTML += '</div>';
+    function renderGallery() {
+      const photos = sorted(entries).flatMap(entry =>
+        (entry.images || []).map(url => ({ url, title: entry.title, date: entry.date }))
+      );
+      $("#view").innerHTML = `
+        <header class="page-heading">
+          <div><span class="eyebrow">FRAGMENTS OF LIGHT</span><h1>时光相册</h1><p>共收藏 ${photos.length} 个图片/视频/音频，镜头和声音替我们记得那一刻的光。</p></div>
+          <button class="primary" data-action="new">＋ 添加照片或视频</button>
+        </header>
+        ${photos.length ? `<section class="gallery">${photos.map((photo, index) => {
+          const kind = mediaType(photo.url);
+          let media;
+          if (kind === "video") media = `<video src="${esc(photo.url)}" muted preload="metadata"></video>`;
+          else if (kind === "audio") media = `<span class="audio-cover">🎵 语音备忘</span>`;
+          else if (kind === "file") media = `<span class="audio-cover">📄 ${esc(fileName(photo.url))}</span>`;
+          else media = `<img src="${esc(photo.url)}" alt="${esc(photo.title)}" loading="lazy" style="aspect-ratio:${[4 / 3, 3 / 4, 1][index % 3]}">`;
+          const badge = kind === "video" ? "<span class='video-badge'>视频</span>" : kind === "audio" ? "<span class='video-badge'>音频</span>" : kind === "file" ? "<span class='video-badge'>附件</span>" : "";
+          return `<button class="photo" data-image="${esc(photo.url)}" data-caption="${esc(photo.title)}" data-kind="${kind}">
+            ${media}
+            <div><strong>${esc(photo.title)}</strong><small>${badge ? badge + " · " : ""}${formatDate(photo.date)}</small></div>
+          </button>`;
+        }).join("")}</section>` : `<section class="panel">${emptyMarkup("相册还是空的")}</section>`}`;
+    }
 
-        const tags = (record.tags || []).map(tag =>
-            `<span class="tag">${escapeHTML(tag)}</span>`
-        ).join('');
+    // 相册里的本地视频/音频需要异步加载 blob
+    function hydrateGalleryMedia() {
+      if (currentView !== "gallery") return;
+      hydrateMedia($("#view"));
+    }
 
-        return `
-            <article class="card" data-open="${escapeHTML(record.id)}">
-                ${coverHTML}
-                <div class="card-body">
-                    <div class="card-title">${escapeHTML(record.title) || '未命名实验'}</div>
-                    ${record.desc ? `<div class="card-desc">${escapeHTML(record.desc)}</div>` : ''}
-                    ${tags ? `<div class="card-tags">${tags}</div>` : ''}
-                    <div class="card-foot">
-                        <span class="card-date">${escapeHTML(record.date || '')}</span>
-                        <div class="card-actions">
-                            <button class="icon-btn" data-edit="${escapeHTML(record.id)}" title="编辑">✎</button>
-                            <button class="icon-btn danger" data-del="${escapeHTML(record.id)}" title="删除">🗑</button>
-                        </div>
-                    </div>
-                </div>
-            </article>`;
+    function renderStats() {
+      const now = new Date();
+      const months = Array.from({ length: 6 }, (_, index) => {
+        const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+        const prefix = `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+        return { label: `${date.getMonth() + 1}月`, count: entries.filter(entry => entry.date.startsWith(prefix)).length };
+      });
+      const maximum = Math.max(...months.map(month => month.count), 1);
+      const start = new Date();
+      start.setDate(start.getDate() - 118 - start.getDay());
+      const end = new Date();
+      const dates = new Set(entries.map(entry => entry.date));
+      let heat = "";
+      for (const cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+        const key = dateKey(cursor);
+        heat += `<span class="heat ${dates.has(key) ? "on" : ""}" title="${formatDate(key)}"></span>`;
+      }
+      $("#view").innerHTML = `
+        <header class="page-heading">
+          <div><span class="eyebrow">THE FOOTPRINTS OF LIFE</span><h1>记录统计</h1><p>数字不是目标，它们只是认真生活过的小小证据。</p></div>
+          <button class="ghost" data-action="export">导出我的数据</button>
+        </header>
+        ${statsMarkup()}
+        <section class="panel chart">
+          <div class="panel-header" style="padding:0 0 20px"><h2>每月记录</h2><span>单位：篇</span></div>
+          <div class="bars">
+            ${months.map(month => `<div class="bar-column">
+              <small>${month.count}</small>
+              <span class="bar" style="height:${Math.max(5, month.count / maximum * 160)}px"></span>
+              <small>${month.label}</small>
+            </div>`).join("")}
+          </div>
+          <div class="panel-header" style="padding:30px 0 15px"><h2>最近记录足迹</h2></div>
+          <div class="heatmap">${heat}</div>
+        </section>`;
+    }
+
+    function renderSettings() {
+      $("#view").innerHTML = `
+        <header class="page-heading">
+          <div><span class="eyebrow">MAKE THIS SPACE YOURS</span><h1>个人设置</h1><p>把一隅布置成你喜欢的样子，数据只保存在这台设备。</p></div>
+        </header>
+        <div class="settings">
+          <form class="panel" id="profileForm">
+            <h2>个人名片</h2>
+            <div class="profile"><span class="avatar">${esc(profile.name.slice(0, 1))}</span><strong>${esc(profile.name)}</strong></div>
+            <label class="field"><span>我的昵称</span><input id="nameInput" value="${esc(profile.name)}" required></label>
+            <label class="field"><span>个人签名</span><input id="bioInput" value="${esc(profile.bio)}"></label>
+            <button class="primary" type="submit">保存名片</button>
+          </form>
+          <section class="panel">
+            <h2>外观与氛围</h2>
+            <p>夜间模式会使用更柔和的暗色背景。</p>
+            <button class="ghost" data-action="theme">切换为${settings.theme === "dark" ? "浅色" : "夜间"}模式</button>
+          </section>
+          <section class="panel full">
+            <h2>数据与备份</h2>
+            <p>建议定期导出 JSON 备份。注意：本地图片以 base64 保存在日志内，视频/音频/文档保存在浏览器 IndexedDB 中。</p>
+            <div class="backup-buttons">
+              <button class="primary" data-action="export">导出全部日志</button>
+              <button class="ghost" data-action="import">导入备份</button>
+              <button class="ghost" data-action="restore">恢复示例</button>
+              <button class="danger" data-action="clear">清空日志</button>
+            </div>
+          </section>
+        </div>`;
     }
 
     function render() {
-        revokeBucket('cards');
+      document.documentElement.dataset.theme = settings.theme;
+      $("#entryCount").textContent = entries.length;
+      $("#profileName").textContent = profile.name;
+      $("#avatar").textContent = profile.name.slice(0, 1) || "禾";
+      $("#pageName").textContent = pageNames[currentView];
+      $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === currentView));
 
-        const list = visibleRecords();
+      if (currentView === "home") { renderHome(); hydrateMedia($("#view")); }
+      if (currentView === "journals") { renderJournals(false); hydrateMedia($("#view")); }
+      if (currentView === "favorites") { renderJournals(true); hydrateMedia($("#view")); }
+      if (currentView === "calendar") renderCalendar();
+      if (currentView === "gallery") { renderGallery(); hydrateGalleryMedia(); }
+      if (currentView === "stats") renderStats();
+      if (currentView === "settings") renderSettings();
+    }
 
-        // 统计与计数
-        const mediaCount = state.records.reduce((sum, record) => sum + (record.media || []).length, 0);
-        els.statRecords.textContent = state.records.length;
-        els.statMedia.textContent = mediaCount;
-        els.countLabel.textContent = state.query || state.activeTag
-            ? `筛选出 ${list.length} 条`
-            : `共 ${state.records.length} 条`;
+    function navigate(view) {
+      currentView = view;
+      history.replaceState(null, "", `#${view}`);
+      document.body.classList.remove("menu-open");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-        // 标签
-        const tagCounts = new Map();
-        for (const record of state.records) {
-            for (const tag of record.tags || []) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    function openModal(content) {
+      $("#modalContent").innerHTML = content;
+      $("#modal").hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      $("#modal").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    // 异步加载视频/音频 URL（IndexedDB blob）后更新媒体元素
+    async function hydrateMedia(root = document) {
+      $$("video[src^='video:'], audio[src^='audio:']", root).forEach(async el => {
+        const key = el.getAttribute("src").slice(el.getAttribute("src").indexOf(":") + 1);
+        const url = await getMediaUrl(key);
+        if (url) {
+          el.src = url;
+          el.load();
         }
-        const chips = [`<button class="tag-chip${state.activeTag ? '' : ' active'}" data-tag="">全部</button>`];
-        [...tagCounts.entries()]
-            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-            .forEach(([tag, count]) => {
-                chips.push(`<button class="tag-chip${state.activeTag === tag ? ' active' : ''}" data-tag="${escapeHTML(tag)}">${escapeHTML(tag)}<span class="n">${count}</span></button>`);
-            });
-        els.tagList.innerHTML = chips.join('');
+      });
+    }
 
-        // 列表
-        if (!list.length) {
-            const filtered = state.records.length > 0;
-            els.recordGrid.innerHTML = `
-                <div class="empty">
-                    <div class="icon">${filtered ? '🔍' : '🧪'}</div>
-                    <h3>${filtered ? '没有匹配的记录' : '还没有实验记录'}</h3>
-                    <p>${filtered ? '换个关键词或清除标签筛选试试。' : '点击左侧「新建实验记录」开始你的第一条记录。'}</p>
-                </div>`;
+    // 渲染单个媒体项：图片可放大、音视频可播放、普通文件可下载
+    function mediaItem(src, title) {
+      if (isVideo(src)) return `<video src="${esc(src)}" controls preload="metadata"></video>`;
+      if (isAudio(src)) return `<audio src="${esc(src)}" controls preload="metadata"></audio>`;
+      if (isFile(src)) return `<button type="button" class="file-attachment" data-download="${esc(src)}">📄 ${esc(fileName(src))}<span>点击下载</span></button>`;
+      return `<img src="${esc(src)}" alt="${esc(title)}" loading="lazy" data-zoom="${esc(src)}">`;
+    }
+
+    async function openDetail(id) {
+      const entry = entries.find(item => item.id === id);
+      if (!entry) return;
+      const cover = mediaCover(entry);
+
+      openModal(`
+        ${cover && cover.type !== "file" ? (cover.type === "video"
+          ? `<video class="detail-image video" src="${esc(cover.src)}" controls preload="metadata"></video>`
+          : cover.type === "audio"
+          ? `<div class="detail-image audio-detail"><audio src="${esc(cover.src)}" controls preload="metadata"></audio></div>`
+          : `<img class="detail-image" src="${esc(cover.src)}" alt="${esc(entry.title)}" data-zoom="${esc(cover.src)}">`) : ""}
+        <article class="detail-body">
+          <span class="eyebrow">${formatDate(entry.date)}</span>
+          <h1>${esc(entry.title)}</h1>
+          <div class="meta">
+            <span>${esc(entry.mood)} · ${esc(entry.weather)}</span>
+            <span>${esc(entry.location || "未记录地点")}</span>
+            <span>${words(entry.content)} 字</span>
+          </div>
+          <div class="detail-text">${esc(entry.content)}</div>
+          ${(entry.images || []).length ? `<div class="detail-media">${(entry.images || [])
+            .filter(src => cover && src === cover.src && cover.type !== "file" ? false : true)
+            .map(src => mediaItem(src, entry.title)).join("")}</div>` : ""}
+          <div class="meta">${(entry.tags || []).map(tag => `<span class="tag"># ${esc(tag)}</span>`).join("")}</div>
+          <div class="detail-actions">
+            <button class="danger" data-action="delete" data-id="${esc(entry.id)}">删除</button>
+            <div>
+              <button class="ghost" data-action="favorite" data-id="${esc(entry.id)}">${entry.favorite ? "取消收藏" : "收藏"}</button>
+              <button class="primary" data-action="edit" data-id="${esc(entry.id)}">编辑日志</button>
+            </div>
+          </div>
+        </article>`);
+      hydrateMedia();
+    }
+
+    function renderMediaPreview() {
+      const container = $("#mediaPreview");
+      if (!container) return;
+      container.innerHTML = editorMedia.map((item, index) => {
+        let thumb;
+        if (item.type === "video") thumb = `<video src="${item.src}" muted></video>`;
+        else if (item.type === "audio") thumb = `<span class="audio-thumb">🎵</span>`;
+        else if (item.type === "file") thumb = `<span class="audio-thumb" title="${esc(fileName(item.src))}">📄</span>`;
+        else thumb = `<img src="${item.src}" alt="">`;
+        return `<div class="media-preview-item ${item.type}">
+          ${thumb}
+          <button type="button" data-remove-media="${index}">×</button>
+        </div>`;
+      }).join("");
+    }
+
+    function openEditor(id = "", date = "") {
+      const entry = entries.find(item => item.id === id);
+      const draft = !id ? load("yiyu.upload.draft", null) : null;
+      const data = entry || draft || {
+        title: "", content: "", date: date || today(), mood: settings.mood,
+        weather: "晴朗", location: "", tags: [], images: []
+      };
+
+      editorMedia = (data.images || []).map(src => ({
+        src, type: mediaType(src)
+      }));
+
+      openModal(`
+        <div class="editor">
+          <span class="eyebrow">A MOMENT OF MY LIFE</span>
+          <h2>${entry ? "修改这篇日志" : "写下这一刻"}</h2>
+          <form id="entryForm" class="editor-form">
+            <input type="hidden" id="editId" value="${esc(id)}">
+            <label class="field wide"><span>标题</span><input id="titleInput" value="${esc(data.title)}" placeholder="给今天起一个标题……" required></label>
+            <label class="field"><span>日期</span><input id="dateInput" type="date" value="${esc(data.date)}" required></label>
+            <label class="field"><span>心情</span><select id="moodInput">${["平静", "开心", "治愈", "充实", "疲惫", "想念"].map(mood => `<option ${data.mood === mood ? "selected" : ""}>${mood}</option>`).join("")}</select></label>
+            <label class="field"><span>天气</span><select id="weatherInput">${["晴朗", "多云", "小雨", "有风", "下雪"].map(weather => `<option ${data.weather === weather ? "selected" : ""}>${weather}</option>`).join("")}</select></label>
+            <label class="field"><span>地点</span><input id="locationInput" value="${esc(data.location)}" placeholder="在哪里"></label>
+            <label class="field wide"><span>正文</span><textarea id="contentInput" placeholder="今天发生了什么？" required>${esc(data.content)}</textarea></label>
+            <label class="field wide"><span>标签，用逗号分隔</span><input id="tagsInput" value="${esc((data.tags || []).join(", "))}" placeholder="日常, 散步"></label>
+            <div class="field wide">
+              <span>附件（图片 / 视频 / 音频 / 任意文件）</span>
+              <div class="media-row">
+                <button type="button" class="ghost" data-action="upload-media">📎 上传文件</button>
+                <span class="upload-hint">图片自动压缩；视频/音频/文档存 IndexedDB，支持多文件，文档可下载</span>
+              </div>
+              <div class="media-preview" id="mediaPreview"></div>
+            </div>
+            <label class="field wide"><span>或粘贴媒体链接（多个用逗号分隔）</span><input id="imagesInput" value="" placeholder="https://..."></label>
+            <div class="editor-footer wide">
+              <small id="draftStatus">草稿会自动保存在这台设备</small>
+              <div><button type="button" class="ghost" data-action="close">取消</button> <button class="primary" type="submit">保存日志</button></div>
+            </div>
+          </form>
+        </div>`);
+      renderMediaPreview();
+    }
+
+    function collectMedia() {
+      const links = ($("#imagesInput")?.value || "").split(/[,，\n]/).map(s => s.trim()).filter(Boolean);
+      return [
+        ...editorMedia.map(item => item.src),
+        ...links
+      ];
+    }
+
+    function editorData() {
+      return {
+        id: $("#editId")?.value || "",
+        title: $("#titleInput")?.value.trim() || "",
+        content: $("#contentInput")?.value.trim() || "",
+        date: $("#dateInput")?.value || today(),
+        mood: $("#moodInput")?.value || "平静",
+        weather: $("#weatherInput")?.value || "晴朗",
+        location: $("#locationInput")?.value.trim() || "",
+        tags: ($("#tagsInput")?.value || "").split(/[,，]/).map(tag => tag.trim()).filter(Boolean),
+        images: collectMedia()
+      };
+    }
+
+    async function handleMediaFiles(files) {
+      const fileList = [...files];
+      toast(`正在处理 ${fileList.length} 个文件……`);
+      let added = 0;
+      for (const file of fileList) {
+        try {
+          const kind = file.type.startsWith("image/") ? "image"
+            : file.type.startsWith("video/") ? "video"
+            : file.type.startsWith("audio/") ? "audio" : "file";
+
+          if (kind === "image" && file.size > 15 * 1024 * 1024) {
+            toast(`图片 ${file.name} 过大（>15MB），已跳过`);
+            continue;
+          }
+          if (kind !== "image" && file.size > 200 * 1024 * 1024) {
+            toast(`${file.name} 过大（>200MB），已跳过`);
+            continue;
+          }
+
+          if (kind === "image") {
+            const dataUrl = await compressImage(file);
+            editorMedia.push({ src: dataUrl, type: "image" });
+          } else {
+            const prefix = kind === "video" ? "vid" : kind === "audio" ? "aud" : "file";
+            // 普通文件把原始文件名编码进 key，方便下载时还原
+            const suffix = kind === "file" ? `-${encodeURIComponent(file.name)}` : "";
+            const key = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${suffix}`;
+            await putMedia(key, file);
+            editorMedia.push({ src: `${kind}:${key}`, type: kind });
+          }
+          added++;
+        } catch (err) {
+          toast(`${file.name} 处理失败`);
+        }
+      }
+      renderMediaPreview();
+      toast(added > 0 ? `已添加 ${added} 个文件` : "没有成功添加的文件");
+    }
+
+    function exportData() {
+      const data = { app: "一隅", exportedAt: new Date().toISOString(), profile, entries };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `一隅日志备份-${today()}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("备份文件已导出");
+    }
+
+    document.addEventListener("click", event => {
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) { event.preventDefault(); navigate(viewButton.dataset.view); return; }
+
+      const openButton = event.target.closest("[data-open]");
+      if (openButton) { openDetail(openButton.dataset.open); return; }
+
+      const filterButton = event.target.closest("[data-filter]");
+      if (filterButton) { currentFilter = filterButton.dataset.filter; renderJournals(currentView === "favorites"); return; }
+
+      const moodButton = event.target.closest("[data-mood]");
+      if (moodButton) {
+        settings.mood = moodButton.dataset.mood;
+        localStorage.setItem("yiyu.upload.settings", JSON.stringify(settings));
+        renderHome();
+        toast(`已记下今天的心情：${settings.mood}`);
+        return;
+      }
+
+      const calendarButton = event.target.closest("[data-calendar-date]");
+      if (calendarButton) {
+        const key = calendarButton.dataset.calendarDate;
+        const dayEntries = entries.filter(entry => entry.date === key);
+        if (dayEntries.length) openDetail(sorted(dayEntries)[0].id);
+        else openEditor("", key);
+        return;
+      }
+
+      const removeMediaButton = event.target.closest("[data-remove-media]");
+      if (removeMediaButton) {
+        const index = Number(removeMediaButton.dataset.removeMedia);
+        const removed = editorMedia[index];
+        if (removed && isStored(removed.src)) {
+          deleteMedia(storeKey(removed.src)).catch(() => {});
+        }
+        editorMedia.splice(index, 1);
+        renderMediaPreview();
+        return;
+      }
+
+      const downloadButton = event.target.closest("[data-download]");
+      if (downloadButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        downloadStoredFile(downloadButton.dataset.download);
+        return;
+      }
+
+      const zoomButton = event.target.closest("[data-zoom]");
+      if (zoomButton) {
+        const src = zoomButton.dataset.zoom;
+        openModal(`<img class="lightbox-img" src="${esc(src)}" alt="">`);
+        return;
+      }
+
+      const imageButton = event.target.closest("[data-image]");
+      if (imageButton) {
+        const src = imageButton.dataset.image;
+        const kind = imageButton.dataset.kind;
+        if (kind === "file") {
+          downloadStoredFile(src);
+          return;
+        }
+        if (kind === "video") {
+          openModal(`<video class="lightbox-video" src="${esc(src)}" controls autoplay></video>`);
+        } else if (kind === "audio") {
+          openModal(`<audio class="lightbox-video" src="${esc(src)}" controls autoplay></audio>`);
         } else {
-            els.recordGrid.innerHTML = list.map(cardHTML).join('');
+          openModal(`<img class="lightbox-img" src="${esc(src)}" alt="${esc(imageButton.dataset.caption)}">`);
         }
-    }
+        hydrateMedia($("#modal"));
+        return;
+      }
 
-    /* ============================================================
-       存储用量
-       ============================================================ */
-    async function updateStorage() {
-        const appBytes = state.records.reduce((sum, record) => sum + recordBytes(record), 0);
-        const appMB = (appBytes / 1048576).toFixed(2);
+      const button = event.target.closest("[data-action]");
+      if (!button) {
+        if (event.target.id === "modal") closeModal();
+        return;
+      }
 
-        let originUsed = 0;
-        let quota = 0;
-        try {
-            if (navigator.storage && navigator.storage.estimate) {
-                const estimate = await navigator.storage.estimate();
-                originUsed = estimate.usage || 0;
-                quota = estimate.quota || 0;
-            }
-        } catch (error) {
-            console.warn('无法获取存储配额:', error);
+      const action = button.dataset.action;
+      const id = button.dataset.id;
+
+      if (action === "new") openEditor();
+      if (action === "close") closeModal();
+      if (action === "edit") { closeModal(); openEditor(id); }
+      if (action === "random" && entries.length) openDetail(entries[Math.floor(Math.random() * entries.length)].id);
+      if (action === "upload-media") $("#mediaUploader").click();
+      if (action === "favorite") {
+        const entry = entries.find(item => item.id === id);
+        entry.favorite = !entry.favorite;
+        persist();
+        render();
+        openDetail(id);
+      }
+      if (action === "delete" && confirm("确定删除这篇日志吗？此操作无法撤销。")) {
+        const entry = entries.find(item => item.id === id);
+        entries = entries.filter(entry => entry.id !== id);
+        if (entry) {
+          const remainingKeys = new Set(entries.flatMap(e => (e.images || []).filter(isStored).map(storeKey)));
+          (entry.images || []).filter(isStored).forEach(src => {
+            const key = storeKey(src);
+            if (!remainingKeys.has(key)) deleteMedia(key).catch(() => {});
+          });
+        }
+        persist();
+        closeModal();
+        render();
+        toast("日志已删除");
+      }
+      if (action === "previous-month" || action === "next-month") {
+        monthCursor.setMonth(monthCursor.getMonth() + (action === "previous-month" ? -1 : 1));
+        renderCalendar();
+      }
+      if (action === "today") {
+        monthCursor = new Date();
+        monthCursor.setDate(1);
+        renderCalendar();
+      }
+      if (action === "theme") {
+        settings.theme = settings.theme === "dark" ? "light" : "dark";
+        localStorage.setItem("yiyu.upload.settings", JSON.stringify(settings));
+        render();
+      }
+      if (action === "export") exportData();
+      if (action === "import") $("#importFile").click();
+      if (action === "restore" && confirm("恢复示例会替换当前日志，是否继续？")) {
+        entries = samples();
+        persist();
+        render();
+      }
+      if (action === "clear" && confirm("确定清空全部日志吗？建议先导出备份。")) {
+        entries = [];
+        persist();
+        render();
+      }
+    });
+
+    document.addEventListener("submit", async event => {
+      if (event.target.id === "entryForm") {
+        event.preventDefault();
+        const data = editorData();
+
+        if (!data.title || !data.content) {
+          toast("请填写标题和正文");
+          return;
         }
 
-        if (quota > 0) {
-            const percent = Math.min(100, (originUsed / quota) * 100);
-            els.storageFill.style.width = percent + '%';
-            els.storageFill.className = 'storage-fill' + (percent > 90 ? ' danger' : percent > 70 ? ' warn' : '');
-            els.storageText.textContent = `本应用 ${appMB} MB · 站点 ${(originUsed / 1048576).toFixed(1)} / ${(quota / 1048576).toFixed(0)} MB`;
+        if (data.id) {
+          const index = entries.findIndex(entry => entry.id === data.id);
+          const old = entries[index];
+          entries[index] = { ...entries[index], ...data };
+          const remainingKeys = new Set(entries.flatMap(e => (e.images || []).filter(isStored).map(storeKey)));
+          (old.images || []).filter(isStored).forEach(src => {
+            const key = storeKey(src);
+            if (!remainingKeys.has(key)) deleteMedia(key).catch(() => {});
+          });
         } else {
-            els.storageFill.style.width = '0%';
-            els.storageFill.className = 'storage-fill';
-            els.storageText.textContent = `本应用 ${appMB} MB`;
-        }
-    }
-
-    /* ============================================================
-       媒体处理
-       ============================================================ */
-    function beginTask() {
-        state.pending++;
-        els.saveBtn.disabled = true;
-        els.saveBtn.textContent = '处理媒体中…';
-    }
-
-    function endTask() {
-        state.pending = Math.max(0, state.pending - 1);
-        if (state.pending === 0) {
-            els.saveBtn.disabled = false;
-            els.saveBtn.textContent = '保存记录';
-        }
-    }
-
-    function decodeImage(file) {
-        return new Promise((resolve, reject) => {
-            const url = URL.createObjectURL(file);
-            const img = new Image();
-            img.onload = () => resolve({ img, url });
-            img.onerror = () => {
-                URL.revokeObjectURL(url);
-                reject(new Error('图片解码失败'));
-            };
-            img.src = url;
-        });
-    }
-
-    async function compressImage(file) {
-        const { img, url } = await decodeImage(file);
-        try {
-            const scale = Math.min(MAX_IMAGE_WIDTH / img.naturalWidth, 1);
-            const width = Math.max(1, Math.round(img.naturalWidth * scale));
-            const height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-
-            return await new Promise((resolve, reject) => {
-                canvas.toBlob(
-                    blob => blob ? resolve(blob) : reject(new Error('图片压缩失败')),
-                    'image/jpeg',
-                    IMAGE_QUALITY
-                );
-            });
-        } finally {
-            URL.revokeObjectURL(url);
-        }
-    }
-
-    async function handleFiles(fileList) {
-        const files = Array.from(fileList || []);
-        if (!files.length) return;
-
-        beginTask();
-        let failed = 0;
-        let skippedVideo = 0;
-        let skippedFile = 0;
-
-        try {
-            for (const file of files) {
-                if (file.type.startsWith('image/')) {
-                    try {
-                        const blob = await compressImage(file);
-                        state.draft.images.push({
-                            id: uid(), kind: 'image', name: file.name, blob, size: blob.size
-                        });
-                        renderDraft();
-                    } catch (error) {
-                        failed++;
-                        console.warn('图片处理失败:', file.name, error);
-                    }
-                } else if (file.type.startsWith('video/')) {
-                    if (file.size > MAX_VIDEO_BYTES) { skippedVideo++; continue; }
-                    state.draft.videos.push({
-                        id: uid(), kind: 'video', name: file.name, blob: file, size: file.size
-                    });
-                    renderDraft();
-                } else {
-                    if (file.size > MAX_FILE_BYTES) { skippedFile++; continue; }
-                    state.draft.files.push({
-                        id: uid(), kind: 'file', name: file.name, blob: file, size: file.size
-                    });
-                    renderDraft();
-                }
-            }
-        } finally {
-            endTask();
+          entries.unshift({ ...data, id: `entry-${Date.now().toString(36)}`, favorite: false, createdAt: Date.now() });
         }
 
-        if (failed) toast(`${failed} 个图片处理失败，已跳过`, 'warn');
-        if (skippedVideo) toast(`${skippedVideo} 个视频超过 50MB，已跳过`, 'warn');
-        if (skippedFile) toast(`${skippedFile} 个文件超过 100MB，已跳过`, 'warn');
-    }
+        localStorage.removeItem("yiyu.upload.draft");
+        persist();
+        closeModal();
+        render();
+        toast("这一刻已好好收藏");
+      }
 
-    function draftMedia() {
-        return [...state.draft.images, ...state.draft.videos, ...state.draft.files];
-    }
-
-    function renderDraft() {
-        revokeBucket('draft');
-        els.draftThumbs.innerHTML = draftMedia().map(media => {
-            let preview;
-            if (media.kind === 'video') {
-                preview = `<video src="${escapeHTML(blobUrl(media.blob, 'draft'))}" preload="metadata" muted></video>`;
-            } else if (media.kind === 'file') {
-                preview = `<span class="ext">${escapeHTML(extOf(media.name))}</span>`;
-            } else {
-                preview = `<img src="${escapeHTML(blobUrl(media.blob, 'draft'))}" alt="">`;
-            }
-            return `<div class="thumb${media.kind === 'file' ? ' file' : ''}" data-remove="${escapeHTML(media.id)}" title="${escapeHTML(media.name || '')}">${preview}<span class="kind">${kindLabel[media.kind] || '文件'}</span><span class="x">✕</span></div>`;
-        }).join('');
-    }
-
-    /* ============================================================
-       编辑器
-       ============================================================ */
-    function openEditor(record) {
-        state.editingId = record ? record.id : null;
-        state.draft = { images: [], videos: [], files: [] };
-
-        if (record) {
-            for (const media of record.media || []) {
-                const item = { id: media.id || uid(), kind: media.kind, name: media.name, blob: media.blob, size: media.size };
-                if (media.kind === 'video') state.draft.videos.push(item);
-                else if (media.kind === 'file') state.draft.files.push(item);
-                else state.draft.images.push(item);
-            }
-        }
-
-        els.editorTitle.textContent = record ? '编辑实验记录' : '新建实验记录';
-        els.titleInput.value = record ? (record.title || '') : '';
-        els.descInput.value = record ? (record.desc || '') : '';
-        els.dateInput.value = record ? (record.date || todayISO()) : todayISO();
-        els.tagsInput.value = record ? (record.tags || []).join(', ') : '';
-
-        renderDraft();
-        els.editorOverlay.classList.add('open');
-        setTimeout(() => els.titleInput.focus(), 30);
-    }
-
-    function closeEditor() {
-        els.editorOverlay.classList.remove('open');
-        state.editingId = null;
-        state.draft = { images: [], videos: [], files: [] };
-        revokeBucket('draft');
-        els.draftThumbs.innerHTML = '';
-        els.fileInput.value = '';
-    }
-
-    async function saveRecord() {
-        if (state.pending > 0) return toast('媒体仍在处理中，请稍候', 'warn');
-
-        const title = els.titleInput.value.trim();
-        const desc = els.descInput.value.trim();
-        const media = draftMedia().map(item => ({
-            id: item.id, kind: item.kind, name: item.name, blob: item.blob, size: item.size
-        }));
-
-        if (!title && !desc && !media.length) {
-            return toast('请至少填写标题、内容或添加媒体', 'warn');
-        }
-
-        const now = new Date().toISOString();
-        const existing = state.records.find(record => record.id === state.editingId);
-
-        const record = {
-            id: existing ? existing.id : uid(),
-            title: title || '未命名实验',
-            desc,
-            date: els.dateInput.value || todayISO(),
-            tags: parseTags(els.tagsInput.value),
-            media,
-            created: existing ? existing.created : now,
-            updated: now
+      if (event.target.id === "profileForm") {
+        event.preventDefault();
+        profile = {
+          name: $("#nameInput").value.trim(),
+          bio: $("#bioInput").value.trim() || "平凡生活收藏家"
         };
+        localStorage.setItem("yiyu.upload.profile", JSON.stringify(profile));
+        render();
+        toast("个人名片已更新");
+      }
+    });
 
-        try {
-            await dbPut(record);
-            const index = state.records.findIndex(item => item.id === record.id);
-            if (index >= 0) state.records[index] = record;
-            else state.records.push(record);
+    document.addEventListener("input", event => {
+      if (event.target.id === "search") {
+        query = event.target.value.trim();
+        currentFilter = "全部";
+        currentView = "journals";
+        render();
+      }
+      if (event.target.closest("#entryForm")) {
+        clearTimeout(draftTimer);
+        if ($("#draftStatus")) $("#draftStatus").textContent = "正在保存草稿……";
+        draftTimer = setTimeout(() => {
+          try {
+            localStorage.setItem("yiyu.upload.draft", JSON.stringify(editorData()));
+            if ($("#draftStatus")) $("#draftStatus").textContent = "草稿已自动保存";
+          } catch {
+            if ($("#draftStatus")) $("#draftStatus").textContent = "草稿过大，未能保存";
+          }
+        }, 500);
+      }
+    });
 
-            closeEditor();
+    document.addEventListener("change", event => {
+      if (event.target.id === "sortOrder") {
+        sortOrder = event.target.value;
+        renderJournals(currentView === "favorites");
+      }
+
+      if (event.target.id === "mediaUploader") {
+        if (event.target.files.length) handleMediaFiles(event.target.files);
+        event.target.value = "";
+      }
+
+      if (event.target.id === "importFile") {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data.entries)) throw new Error("格式错误");
+            entries = data.entries;
+            if (data.profile) profile = data.profile;
+            persist();
+            localStorage.setItem("yiyu.upload.profile", JSON.stringify(profile));
             render();
-            updateStorage();
-            toast(existing ? '记录已更新' : '记录已保存', 'ok');
-        } catch (error) {
-            toast('保存失败：' + error.message, 'warn');
-        }
-    }
-
-    /* ============================================================
-       查看器
-       ============================================================ */
-    function openViewer(recordId, index) {
-        const record = state.records.find(item => item.id === recordId);
-        if (!record) return;
-
-        state.viewer = { recordId, index: index || 0 };
-        renderViewer();
-        els.viewerOverlay.classList.add('open');
-    }
-
-    function renderViewer() {
-        if (!state.viewer) return;
-        const record = state.records.find(item => item.id === state.viewer.recordId);
-        if (!record) return;
-
-        els.viewerTitle.textContent = record.title || '记录详情';
-
-        const mediaList = record.media || [];
-        revokeBucket('viewer');
-
-        // 纯文字记录：直接展示内容，避免点击无反馈
-        if (!mediaList.length) {
-            const tags = (record.tags || [])
-                .map(tag => `<span class="vt-tag">${escapeHTML(tag)}</span>`).join('');
-            els.viewerBody.innerHTML = `
-                <div class="viewer-text">
-                    <div class="vt-title">${escapeHTML(record.title) || '未命名实验'}</div>
-                    <div>${escapeHTML(record.desc) || '（无内容）'}</div>
-                    ${tags ? `<div class="vt-tags">${tags}</div>` : ''}
-                </div>`;
-            els.viewerCap.textContent = record.date || '';
-            els.prevBtn.disabled = true;
-            els.nextBtn.disabled = true;
-            return;
-        }
-
-        const media = mediaList[state.viewer.index];
-        if (!media) return;
-
-        if (media.kind === 'file') {
-            els.viewerBody.innerHTML = `
-                <div class="viewer-file">
-                    <div class="vf-icon">📄</div>
-                    <div class="vf-name">${escapeHTML(media.name) || '未命名文件'}</div>
-                    <div class="vf-meta">${escapeHTML(extOf(media.name))} · ${formatBytes(media.size || (media.blob ? media.blob.size : 0))}</div>
-                    <a class="dl-btn" href="${escapeHTML(blobUrl(media.blob, 'viewer'))}" download="${escapeHTML(media.name || 'file')}">⬇ 下载文件</a>
-                </div>`;
-        } else {
-            const node = document.createElement(media.kind === 'video' ? 'video' : 'img');
-            node.src = blobUrl(media.blob, 'viewer');
-            if (media.kind === 'video') {
-                node.controls = true;
-                node.autoplay = true;
-            }
-            els.viewerBody.innerHTML = '';
-            els.viewerBody.appendChild(node);
-        }
-
-        els.viewerCap.textContent = `${record.title} · ${media.name || ''}（${state.viewer.index + 1}/${mediaList.length}）`;
-        els.prevBtn.disabled = state.viewer.index <= 0;
-        els.nextBtn.disabled = state.viewer.index >= mediaList.length - 1;
-    }
-
-    function stepViewer(delta) {
-        if (!state.viewer) return;
-        const record = state.records.find(item => item.id === state.viewer.recordId);
-        if (!record) return;
-        const next = state.viewer.index + delta;
-        if (next < 0 || next >= record.media.length) return;
-        state.viewer.index = next;
-        renderViewer();
-    }
-
-    function closeViewer() {
-        els.viewerOverlay.classList.remove('open');
-        els.viewerBody.innerHTML = '';
-        revokeBucket('viewer');
-        state.viewer = null;
-    }
-
-    /* ============================================================
-       删除 / 清空
-       ============================================================ */
-    async function deleteRecord(id) {
-        const record = state.records.find(item => item.id === id);
-        if (!record) return;
-        if (!confirm(`确定删除「${record.title}」吗？此操作不可撤销。`)) return;
-
-        try {
-            await dbDelete(id);
-            state.records = state.records.filter(item => item.id !== id);
-            if (state.editingId === id) closeEditor();
-            if (state.viewer && state.viewer.recordId === id) closeViewer();
-            render();
-            updateStorage();
-            toast('记录已删除', 'ok');
-        } catch (error) {
-            toast('删除失败：' + error.message, 'warn');
-        }
-    }
-
-    async function clearAll() {
-        if (!state.records.length) return toast('当前没有记录', 'warn');
-        if (!confirm(`确定清空全部 ${state.records.length} 条记录吗？此操作不可撤销。`)) return;
-
-        try {
-            await dbClear();
-            state.records = [];
-            render();
-            updateStorage();
-            toast('已清空全部记录', 'ok');
-        } catch (error) {
-            toast('清空失败：' + error.message, 'warn');
-        }
-    }
-
-    /* ============================================================
-       事件绑定
-       ============================================================ */
-    function onGridClick(event) {
-        const editBtn = event.target.closest('[data-edit]');
-        if (editBtn) {
-            event.stopPropagation();
-            const record = state.records.find(item => item.id === editBtn.dataset.edit);
-            if (record) openEditor(record);
-            return;
-        }
-
-        const delBtn = event.target.closest('[data-del]');
-        if (delBtn) {
-            event.stopPropagation();
-            deleteRecord(delBtn.dataset.del);
-            return;
-        }
-
-        const card = event.target.closest('[data-open]');
-        if (card) openViewer(card.dataset.open, 0);
-    }
-
-    function bindEvents() {
-        els.newBtn.addEventListener('click', () => openEditor(null));
-        els.quickMediaBtn.addEventListener('click', () => {
-            openEditor(null);
-            els.fileInput.click();
-        });
-        els.clearAllBtn.addEventListener('click', clearAll);
-        els.saveBtn.addEventListener('click', saveRecord);
-        els.recordGrid.addEventListener('click', onGridClick);
-
-        // 搜索（防抖）
-        let searchTimer = null;
-        els.searchInput.addEventListener('input', () => {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => {
-                state.query = els.searchInput.value;
-                render();
-            }, 140);
-        });
-
-        // 标签筛选
-        els.tagList.addEventListener('click', event => {
-            const chip = event.target.closest('[data-tag]');
-            if (!chip) return;
-            state.activeTag = chip.dataset.tag || null;
-            render();
-        });
-
-        // 编辑器关闭
-        els.editorOverlay.addEventListener('click', event => {
-            if (event.target === els.editorOverlay || event.target.closest('[data-close-editor]')) closeEditor();
-        });
-
-        // 查看器关闭 / 切换
-        els.viewerOverlay.addEventListener('click', event => {
-            if (event.target === els.viewerOverlay || event.target.closest('[data-close-viewer]')) closeViewer();
-        });
-        els.prevBtn.addEventListener('click', () => stepViewer(-1));
-        els.nextBtn.addEventListener('click', () => stepViewer(1));
-
-        // 媒体选择
-        els.fileInput.addEventListener('change', () => {
-            handleFiles(els.fileInput.files);
-            els.fileInput.value = '';
-        });
-
-        // 拖拽上传
-        ['dragenter', 'dragover'].forEach(type => {
-            els.dropzone.addEventListener(type, event => {
-                event.preventDefault();
-                els.dropzone.classList.add('drag');
-            });
-        });
-        ['dragleave', 'dragend', 'drop'].forEach(type => {
-            els.dropzone.addEventListener(type, event => {
-                event.preventDefault();
-                if (type !== 'drop') els.dropzone.classList.remove('drag');
-            });
-        });
-        els.dropzone.addEventListener('drop', event => {
-            els.dropzone.classList.remove('drag');
-            handleFiles(event.dataTransfer.files);
-        });
-
-        // 移除草稿媒体
-        els.draftThumbs.addEventListener('click', event => {
-            const thumb = event.target.closest('[data-remove]');
-            if (!thumb) return;
-            const id = thumb.dataset.remove;
-            state.draft.images = state.draft.images.filter(item => item.id !== id);
-            state.draft.videos = state.draft.videos.filter(item => item.id !== id);
-            state.draft.files = state.draft.files.filter(item => item.id !== id);
-            renderDraft();
-        });
-
-        // 键盘
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') {
-                if (els.viewerOverlay.classList.contains('open')) closeViewer();
-                else if (els.editorOverlay.classList.contains('open')) closeEditor();
-                return;
-            }
-            if (els.viewerOverlay.classList.contains('open')) {
-                if (event.key === 'ArrowLeft') stepViewer(-1);
-                if (event.key === 'ArrowRight') stepViewer(1);
-            }
-            if (els.editorOverlay.classList.contains('open') && (event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-                event.preventDefault();
-                saveRecord();
-            }
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-                event.preventDefault();
-                els.searchInput.focus();
-            }
-        });
-    }
-
-    /* ============================================================
-       启动
-       ============================================================ */
-    (async function init() {
-        bindEvents();
-        try {
-            await loadAll();
-            render();
-            updateStorage();
-        } catch (error) {
-            toast('数据加载失败：' + error.message, 'warn');
-        }
-    })();
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light">
-<title>实验日志 · Lab Notes</title>
-<style>
-    :root {
-        --bg: #f4f5f8;
-        --panel: #ffffff;
-        --line: #e5e7ef;
-        --ink: #161a23;
-        --muted: #6b7280;
-        --faint: #9ca3af;
-        --accent: #4f46e5;
-        --accent-hover: #4338ca;
-        --accent-soft: #eef0ff;
-        --danger: #dc2626;
-        --ok: #059669;
-        --warn: #b45309;
-        --shadow: 0 12px 30px -14px rgba(22, 26, 35, .22);
-        --radius: 16px;
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-        background: var(--bg);
-        color: var(--ink);
-        font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-        -webkit-font-smoothing: antialiased;
-    }
-    button, input, textarea { font-family: inherit; }
-    ::selection { background: #dcd9ff; }
-
-    /* ===== 顶栏 ===== */
-    .topbar {
-        position: sticky; top: 0; z-index: 50;
-        background: rgba(255, 255, 255, .86);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--line);
-    }
-    .topbar-inner {
-        max-width: 1180px; margin: 0 auto; padding: 12px 20px;
-        display: flex; align-items: center; gap: 18px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
-    .brand .mark {
-        width: 30px; height: 30px; border-radius: 9px;
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        display: grid; place-items: center; color: #fff; font-size: 15px;
-        box-shadow: 0 4px 12px -4px rgba(99, 102, 241, .6);
-    }
-    .brand small { display: block; font-size: .68rem; font-weight: 500; color: var(--faint); letter-spacing: .08em; }
-
-    .search { position: relative; flex: 1; max-width: 400px; margin-left: 8px; }
-    .search input {
-        width: 100%; padding: 9px 12px 9px 34px;
-        border: 1px solid var(--line); border-radius: 10px;
-        background: #fff; font-size: .88rem; color: var(--ink); outline: none;
-        transition: border-color .15s, box-shadow .15s;
-    }
-    .search input::placeholder { color: var(--faint); }
-    .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
-    .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
-
-    .storage { margin-left: auto; min-width: 168px; display: flex; flex-direction: column; gap: 5px; }
-    .storage-text { font-size: .72rem; color: var(--muted); text-align: right; }
-    .storage-track { height: 5px; border-radius: 4px; background: var(--line); overflow: hidden; }
-    .storage-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .3s, background .3s; }
-    .storage-fill.warn { background: #d97706; }
-    .storage-fill.danger { background: var(--danger); }
-
-    /* ===== 布局 ===== */
-    .layout {
-        max-width: 1180px; margin: 0 auto;
-        padding: 26px 20px 90px;
-        display: grid; grid-template-columns: 258px minmax(0, 1fr); gap: 28px;
-        align-items: start;
-    }
-    .sidebar { position: sticky; top: 82px; display: flex; flex-direction: column; gap: 16px; }
-
-    .btn-new {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
-        background: linear-gradient(135deg, #6366f1, #7c3aed);
-        color: #fff; font-size: .92rem; font-weight: 600; cursor: pointer;
-        box-shadow: 0 10px 22px -10px rgba(99, 102, 241, .8);
-        transition: transform .15s, box-shadow .15s;
-    }
-    .btn-new:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -10px rgba(99, 102, 241, .9); }
-    .btn-new:active { transform: scale(.99); }
-
-    .btn-quick {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        width: 100%; padding: 10px 14px; cursor: pointer;
-        border: 1.5px dashed #cdd1e0; border-radius: 11px; background: #fff;
-        color: var(--muted); font-size: .82rem; font-weight: 500;
-        transition: .15s;
-    }
-    .btn-quick:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .sidebar-hint { font-size: .72rem; color: var(--faint); line-height: 1.5; padding: 0 2px; }
-
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-    .panel-title { font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
-
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat { background: #fafbff; border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; }
-    .stat b { display: block; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.02em; }
-    .stat span { font-size: .72rem; color: var(--muted); }
-
-    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag-chip {
-        border: 1px solid var(--line); background: #fff; color: var(--muted);
-        font-size: .76rem; padding: 4px 11px; border-radius: 999px; cursor: pointer;
-        transition: .15s;
-    }
-    .tag-chip:hover { border-color: #c9ccdd; color: var(--ink); }
-    .tag-chip.active { background: var(--accent-soft); border-color: #c7c9ff; color: var(--accent); font-weight: 600; }
-    .tag-chip .n { opacity: .55; margin-left: 3px; }
-
-    .sidebar-foot { display: flex; flex-direction: column; gap: 6px; }
-    .text-btn {
-        background: none; border: none; color: var(--faint); font-size: .78rem;
-        text-align: left; cursor: pointer; padding: 6px 2px; border-radius: 6px;
-    }
-    .text-btn:hover { color: var(--danger); }
-
-    /* ===== 内容区 ===== */
-    .content-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-    .content-head h2 { font-size: 1.12rem; letter-spacing: -.01em; }
-    .content-head .count { font-size: .78rem; color: var(--muted); }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
-
-    .card {
-        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-        overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
-        transition: transform .18s, box-shadow .18s, border-color .18s;
-    }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d7dae5; }
-
-    .card-cover { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #eef0f7, #e3e6f0); overflow: hidden; }
-    .card-cover img, .card-cover video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cover-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.9rem; opacity: .5; }
-    .cover-play {
-        position: absolute; inset: 0; display: grid; place-items: center;
-        color: #fff; font-size: 1.2rem; background: rgba(0, 0, 0, .18);
-        text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
-    }
-    .cover-count {
-        position: absolute; right: 9px; bottom: 9px;
-        background: rgba(0, 0, 0, .62); color: #fff; font-size: .7rem;
-        padding: 2px 8px; border-radius: 999px; backdrop-filter: blur(4px);
-    }
-    .cover-file {
-        position: absolute; inset: 0;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-    }
-    .cover-file .icon { font-size: 1.7rem; }
-    .cover-file .ext {
-        font-size: .66rem; font-weight: 700; letter-spacing: .06em;
-        color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px;
-    }
-
-    .card-body { padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-    .card-title {
-        font-size: .98rem; font-weight: 650; line-height: 1.35; letter-spacing: -.005em;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        word-break: break-word;
-    }
-    .card-desc {
-        font-size: .84rem; color: var(--muted); line-height: 1.55;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        word-break: break-word;
-    }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag { font-size: .69rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-    .card-foot {
-        display: flex; align-items: center; justify-content: space-between;
-        margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line);
-    }
-    .card-date { font-size: .74rem; color: var(--faint); }
-    .card-actions { display: flex; gap: 2px; }
-    .icon-btn {
-        border: none; background: transparent; cursor: pointer;
-        width: 28px; height: 28px; border-radius: 8px;
-        display: grid; place-items: center; font-size: .9rem; color: var(--faint);
-        transition: .15s;
-    }
-    .icon-btn:hover { background: #f1f2f7; color: var(--ink); }
-    .icon-btn.danger:hover { background: #fdecec; color: var(--danger); }
-
-    .empty { grid-column: 1 / -1; text-align: center; padding: 64px 24px; color: var(--muted); }
-    .empty .icon { font-size: 2.2rem; margin-bottom: 12px; opacity: .6; }
-    .empty h3 { font-size: .98rem; color: var(--ink); margin-bottom: 6px; }
-    .empty p { font-size: .84rem; }
-
-    /* ===== 弹窗通用 ===== */
-    .overlay {
-        position: fixed; inset: 0; z-index: 100;
-        background: rgba(17, 19, 26, .45);
-        backdrop-filter: blur(3px);
-        display: none; align-items: center; justify-content: center; padding: 20px;
-    }
-    .overlay.open { display: flex; }
-
-    .dialog {
-        background: #fff; border-radius: 18px; width: 100%; max-width: 720px;
-        max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
-        box-shadow: 0 28px 70px -18px rgba(10, 12, 20, .45);
-        animation: pop .18s ease;
-    }
-    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
-
-    .dialog-head {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 17px 22px; border-bottom: 1px solid var(--line); flex: none;
-    }
-    .dialog-head h3 { font-size: 1.02rem; letter-spacing: -.01em; }
-    .close-btn {
-        border: none; background: #f4f5f9; color: var(--muted); cursor: pointer;
-        width: 30px; height: 30px; border-radius: 9px; font-size: 1rem; line-height: 1;
-        display: grid; place-items: center;
-    }
-    .close-btn:hover { background: #e9ebf2; color: var(--ink); }
-
-    .dialog-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-    .field label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    .field input, .field textarea {
-        width: 100%; border: 1px solid var(--line); border-radius: 10px;
-        padding: 10px 12px; font-size: .9rem; color: var(--ink); background: #fff;
-        outline: none; transition: border-color .15s, box-shadow .15s;
-    }
-    .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
-    .field textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
-    .row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
-
-    .dialog-foot {
-        display: flex; justify-content: flex-end; gap: 10px;
-        padding: 15px 22px; border-top: 1px solid var(--line);
-        background: #fff; border-radius: 0 0 18px 18px; flex: none;
-    }
-    .btn {
-        border: none; border-radius: 10px; padding: 9px 18px;
-        font-size: .87rem; font-weight: 600; cursor: pointer; transition: .15s;
-    }
-    .btn.primary { background: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); }
-    .btn.primary:disabled { opacity: .55; cursor: not-allowed; }
-    .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-    .btn.ghost:hover { background: #f7f8fb; }
-
-    /* ===== 媒体上传 ===== */
-    .dropzone {
-        border: 1.5px dashed #cdd1e0; border-radius: 12px; padding: 18px;
-        text-align: center; font-size: .84rem; color: var(--muted);
-        cursor: pointer; background: #fafbff; transition: .15s;
-    }
-    .dropzone:hover { border-color: #b9bede; }
-    .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-    .dropzone input { display: none; }
-    .dropzone b { color: var(--ink); font-weight: 600; }
-    .dropzone.drag b { color: var(--accent); }
-    .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .thumb { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
-    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb .x {
-        position: absolute; top: 3px; right: 3px; width: 19px; height: 19px;
-        border-radius: 50%; background: rgba(0, 0, 0, .66); color: #fff;
-        display: grid; place-items: center; font-size: 11px; cursor: pointer; line-height: 1;
-    }
-    .thumb .x:hover { background: var(--danger); }
-    .thumb .kind {
-        position: absolute; left: 4px; bottom: 4px; font-size: .6rem;
-        background: rgba(0, 0, 0, .6); color: #fff; padding: 1px 5px; border-radius: 4px;
-    }
-    .thumb.file { background: #f7f8fc; border-style: dashed; border-color: #d3d7e4; display: grid; place-items: center; }
-    .thumb.file .ext {
-        font-size: .74rem; font-weight: 700; letter-spacing: .04em; color: var(--accent);
-    }
-    .thumb.file .kind { background: rgba(79, 70, 229, .12); color: var(--accent); }
-
-    /* ===== 查看器 ===== */
-    .viewer-dialog { max-width: 980px; background: #111318; color: #fff; }
-    .viewer-dialog .dialog-head { border-bottom-color: #262a36; }
-    .viewer-dialog .dialog-head h3 { color: #fff; }
-    .viewer-dialog .close-btn { background: #23262f; color: #b9bfcc; }
-    .viewer-dialog .close-btn:hover { background: #2f333f; color: #fff; }
-    .viewer-body { display: grid; place-items: center; padding: 14px; min-height: 220px; }
-    .viewer-body img, .viewer-body video { max-width: 100%; max-height: 70vh; border-radius: 10px; display: block; }
-    .viewer-text { color: #e5e7eb; max-width: 660px; padding: 18px 22px; line-height: 1.75; font-size: .9rem; max-height: 62vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
-    .viewer-text .vt-title { font-size: 1.05rem; font-weight: 650; margin-bottom: 10px; color: #fff; }
-    .viewer-text .vt-tags { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .viewer-text .vt-tag { font-size: .7rem; padding: 2px 9px; border-radius: 999px; background: #23262f; color: #a5b4fc; }
-    .viewer-file {
-        display: flex; flex-direction: column; align-items: center; gap: 10px;
-        padding: 40px 24px; color: #e5e7eb; text-align: center;
-    }
-    .viewer-file .vf-icon { font-size: 2.4rem; }
-    .viewer-file .vf-name { font-size: .95rem; font-weight: 600; max-width: 560px; word-break: break-all; }
-    .viewer-file .vf-meta { font-size: .78rem; color: #9aa3b2; }
-    .dl-btn {
-        display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
-        padding: 9px 18px; border-radius: 10px; background: #4f46e5; color: #fff;
-        font-size: .84rem; font-weight: 600; text-decoration: none; transition: .15s;
-    }
-    .dl-btn:hover { background: #4338ca; }
-    .viewer-foot {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 12px 20px 17px; border-top: 1px solid #262a36;
-    }
-    .viewer-cap { font-size: .78rem; color: #9aa3b2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .viewer-nav { display: flex; gap: 8px; flex: none; }
-    .nav-btn {
-        border: 1px solid #333844; background: #1b1e27; color: #d5d9e2;
-        border-radius: 9px; padding: 6px 12px; font-size: .8rem; cursor: pointer;
-    }
-    .nav-btn:hover:not(:disabled) { background: #262a36; }
-    .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
-
-    /* ===== Toast ===== */
-    .toasts { position: fixed; right: 18px; top: 18px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
-    .toast {
-        background: #15181f; color: #fff; padding: 10px 15px; border-radius: 10px;
-        font-size: .83rem; box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .5);
-        animation: slideIn .2s ease; max-width: 300px;
-    }
-    .toast.ok { background: #046c56; }
-    .toast.warn { background: #9a3412; }
-    @keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-
-    /* ===== 响应式 ===== */
-    @media (max-width: 920px) {
-        .layout { grid-template-columns: 1fr; gap: 20px; }
-        .sidebar { position: static; }
-        .stats { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 640px) {
-        .topbar-inner { flex-wrap: wrap; gap: 10px; }
-        .search { order: 3; max-width: none; width: 100%; margin: 0; }
-        .storage { min-width: 130px; }
-        .row { grid-template-columns: 1fr; }
-        .brand small { display: none; }
-        .dialog-body { padding: 16px; }
-        .dialog-head, .dialog-foot { padding-left: 16px; padding-right: 16px; }
-    }
-</style>
-</head>
-<body>
-
-<header class="topbar">
-    <div class="topbar-inner">
-        <div class="brand">
-            <span class="mark">🧪</span>
-            <span>实验日志<small>LAB NOTES</small></span>
-        </div>
-
-        <div class="search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-3.2-3.2"></path>
-            </svg>
-            <input type="search" id="searchInput" placeholder="搜索标题、内容或标签…">
-        </div>
-
-        <div class="storage">
-            <div class="storage-text" id="storageText">正在计算存储空间…</div>
-            <div class="storage-track"><div class="storage-fill" id="storageFill"></div></div>
-        </div>
-    </div>
-</header>
-
-<div class="layout">
-    <aside class="sidebar">
-        <button class="btn-new" id="newBtn">＋ 新建实验记录</button>
-        <button class="btn-quick" id="quickMediaBtn">📎 添加图片 / 视频 / 文件</button>
-        <div class="sidebar-hint">图片自动压缩；视频 ≤ 50MB、其他文件 ≤ 100MB，均直接存原文件。</div>
-
-        <div class="panel">
-            <div class="panel-title">概览</div>
-            <div class="stats">
-                <div class="stat"><b id="statRecords">0</b><span>记录总数</span></div>
-                <div class="stat"><b id="statMedia">0</b><span>媒体文件</span></div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-title">标签筛选</div>
-            <div class="tag-list" id="tagList"></div>
-        </div>
-
-        <div class="sidebar-foot">
-            <button class="text-btn" id="clearAllBtn">🗑 清空全部记录</button>
-        </div>
-    </aside>
-
-    <main class="content">
-        <div class="content-head">
-            <h2>实验记录</h2>
-            <span class="count" id="countLabel"></span>
-        </div>
-        <div class="grid" id="recordGrid"></div>
-    </main>
-</div>
-
-<!-- 编辑弹窗 -->
-<div class="overlay" id="editorOverlay">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
-        <div class="dialog-head">
-            <h3 id="editorTitle">新建实验记录</h3>
-            <button class="close-btn" data-close-editor aria-label="关闭">✕</button>
-        </div>
-
-        <div class="dialog-body">
-            <div class="field">
-                <label for="titleInput">实验标题</label>
-                <input type="text" id="titleInput" placeholder="例如：催化剂浓度对反应速率的影响">
-            </div>
-
-            <div class="row">
-                <div class="field">
-                    <label for="dateInput">实验日期</label>
-                    <input type="date" id="dateInput">
-                </div>
-                <div class="field">
-                    <label for="tagsInput">标签</label>
-                    <input type="text" id="tagsInput" placeholder="用逗号分隔，如：催化, 温度, 失败">
-                </div>
-            </div>
-
-            <div class="field">
-                <label for="descInput">实验记录</label>
-                <textarea id="descInput" placeholder="记录实验步骤、现象、数据与结论…"></textarea>
-            </div>
-
-            <div class="field">
-                <label>图片、视频与文件</label>
-                <label class="dropzone" id="dropzone">
-                    <input type="file" id="fileInput" multiple>
-                    <div>拖拽文件到此处，或 <b>点击选择</b></div>
-                    <div style="margin-top:4px;font-size:.75rem;color:var(--faint)">图片自动压缩 · 视频 ≤ 50MB · 其他文件 ≤ 100MB</div>
-                </label>
-                <div class="thumbs" id="draftThumbs"></div>
-            </div>
-        </div>
-
-        <div class="dialog-foot">
-            <button class="btn ghost" data-close-editor>取消</button>
-            <button class="btn primary" id="saveBtn">保存记录</button>
-        </div>
-    </div>
-</div>
-
-<!-- 查看弹窗 -->
-<div class="overlay" id="viewerOverlay">
-    <div class="dialog viewer-dialog" role="dialog" aria-modal="true">
-        <div class="dialog-head">
-            <h3 id="viewerTitle">记录详情</h3>
-            <button class="close-btn" data-close-viewer aria-label="关闭">✕</button>
-        </div>
-        <div class="viewer-body" id="viewerBody"></div>
-        <div class="viewer-foot">
-            <span class="viewer-cap" id="viewerCap"></span>
-            <div class="viewer-nav">
-                <button class="nav-btn" id="prevBtn">← 上一张</button>
-                <button class="nav-btn" id="nextBtn">下一张 →</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="toasts" id="toasts"></div>
-
-<script>
-    /* ============================================================
-       配置与状态
-       ============================================================ */
-    const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-    const MAX_FILE_BYTES = 100 * 1024 * 1024;
-    const MAX_IMAGE_WIDTH = 1200;
-    const IMAGE_QUALITY = 0.82;
-
-    /* IndexedDB 轻量封装：无第三方依赖，页面可完全离线运行 */
-    const DB_NAME = 'LabNotesV2';
-    const STORE_NAME = 'records';
-    let dbPromise = null;
-
-    function openDatabase() {
-        if (!dbPromise) {
-            dbPromise = new Promise((resolve, reject) => {
-                const request = indexedDB.open(DB_NAME, 1);
-                request.onupgradeneeded = () => {
-                    const db = request.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-                    }
-                };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-            });
-        }
-        return dbPromise;
-    }
-
-    function runTransaction(mode, action) {
-        return openDatabase().then(db => new Promise((resolve, reject) => {
-            const transaction = db.transaction(STORE_NAME, mode);
-            const store = transaction.objectStore(STORE_NAME);
-            let result;
-            const request = action(store);
-            if (request) {
-                request.onsuccess = () => { result = request.result; };
-                request.onerror = () => reject(request.error);
-            }
-            transaction.oncomplete = () => resolve(result);
-            transaction.onerror = () => reject(transaction.error);
-            transaction.onabort = () => reject(transaction.error);
-        }));
-    }
-
-    const dbGetAll = async () => (await runTransaction('readonly', store => store.getAll())) || [];
-    const dbPut = record => runTransaction('readwrite', store => store.put(record));
-    const dbDelete = id => runTransaction('readwrite', store => store.delete(id));
-    const dbClear = () => runTransaction('readwrite', store => store.clear());
-
-    const state = {
-        records: [],
-        query: '',
-        activeTag: null,
-        editingId: null,
-        viewer: null,
-        draft: { images: [], videos: [], files: [] },
-        pending: 0
-    };
-
-    const els = {
-        searchInput: document.getElementById('searchInput'),
-        storageText: document.getElementById('storageText'),
-        storageFill: document.getElementById('storageFill'),
-        newBtn: document.getElementById('newBtn'),
-        quickMediaBtn: document.getElementById('quickMediaBtn'),
-        clearAllBtn: document.getElementById('clearAllBtn'),
-        statRecords: document.getElementById('statRecords'),
-        statMedia: document.getElementById('statMedia'),
-        tagList: document.getElementById('tagList'),
-        countLabel: document.getElementById('countLabel'),
-        recordGrid: document.getElementById('recordGrid'),
-
-        editorOverlay: document.getElementById('editorOverlay'),
-        editorTitle: document.getElementById('editorTitle'),
-        titleInput: document.getElementById('titleInput'),
-        dateInput: document.getElementById('dateInput'),
-        tagsInput: document.getElementById('tagsInput'),
-        descInput: document.getElementById('descInput'),
-        dropzone: document.getElementById('dropzone'),
-        fileInput: document.getElementById('fileInput'),
-        draftThumbs: document.getElementById('draftThumbs'),
-        saveBtn: document.getElementById('saveBtn'),
-
-        viewerOverlay: document.getElementById('viewerOverlay'),
-        viewerTitle: document.getElementById('viewerTitle'),
-        viewerBody: document.getElementById('viewerBody'),
-        viewerCap: document.getElementById('viewerCap'),
-        prevBtn: document.getElementById('prevBtn'),
-        nextBtn: document.getElementById('nextBtn'),
-
-        toasts: document.getElementById('toasts')
-    };
-
-    /* ============================================================
-       基础工具
-       ============================================================ */
-    function uid() {
-        if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    }
-
-    function escapeHTML(value) {
-        if (value === null || value === undefined) return '';
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function toast(message, type) {
-        const node = document.createElement('div');
-        node.className = 'toast' + (type ? ' ' + type : '');
-        node.textContent = message;
-        els.toasts.appendChild(node);
-        setTimeout(() => {
-            node.style.opacity = '0';
-            node.style.transform = 'translateX(16px)';
-            node.style.transition = 'opacity .2s, transform .2s';
-            setTimeout(() => node.remove(), 220);
-        }, 2600);
-    }
-
-    function parseTags(raw) {
-        return [...new Set(
-            (raw || '').split(/[,，、\s]+/).map(tag => tag.trim()).filter(Boolean)
-        )].slice(0, 8);
-    }
-
-    function todayISO() {
-        return new Date().toISOString().slice(0, 10);
-    }
-
-    function extOf(name) {
-        const match = /\.([a-z0-9]{1,6})$/i.exec(name || '');
-        return match ? match[1].toUpperCase() : 'FILE';
-    }
-
-    function formatBytes(bytes) {
-        if (!bytes) return '0 B';
-        const units = ['B', 'KB', 'MB', 'GB'];
-        let value = bytes;
-        let index = 0;
-        while (value >= 1024 && index < units.length - 1) {
-            value /= 1024;
-            index++;
-        }
-        return (index === 0 ? value : value.toFixed(1)) + ' ' + units[index];
-    }
-
-    const kindLabel = { image: '图片', video: '视频', file: '文件' };
-
-    /* Object URL 分桶管理，渲染前统一回收，避免内存泄漏 */
-    const buckets = { cards: new Set(), draft: new Set(), viewer: new Set() };
-
-    function blobUrl(blob, bucket) {
-        if (!(blob instanceof Blob)) return '';
-        const url = URL.createObjectURL(blob);
-        buckets[bucket].add(url);
-        return url;
-    }
-
-    function revokeBucket(bucket) {
-        buckets[bucket].forEach(url => URL.revokeObjectURL(url));
-        buckets[bucket].clear();
-    }
-
-    /* ============================================================
-       数据层
-       ============================================================ */
-    async function loadAll() {
-        state.records = await dbGetAll();
-    }
-
-    const textEncoder = new TextEncoder();
-
-    function recordBytes(record) {
-        let bytes = 160;
-        bytes += textEncoder.encode((record.title || '') + (record.desc || '')).length;
-        bytes += textEncoder.encode((record.tags || []).join('')).length;
-        for (const media of record.media || []) bytes += media.size || (media.blob ? media.blob.size : 0);
-        return bytes;
-    }
-
-    /* ============================================================
-       渲染
-       ============================================================ */
-    function visibleRecords() {
-        const query = state.query.trim().toLowerCase();
-        return state.records
-            .filter(record => !state.activeTag || (record.tags || []).includes(state.activeTag))
-            .filter(record => {
-                if (!query) return true;
-                const haystack = [record.title, record.desc, ...(record.tags || [])].join(' ').toLowerCase();
-                return haystack.includes(query);
-            })
-            .sort((a, b) => (b.date || '').localeCompare(a.date || '') ||
-                String(b.updated || '').localeCompare(String(a.updated || '')));
-    }
-
-    function cardHTML(record) {
-        const media = record.media || [];
-        const cover = media[0];
-
-        let coverHTML = '<div class="card-cover">';
-        if (cover && cover.blob) {
-            if (cover.kind === 'file') {
-                coverHTML += `<div class="cover-file"><span class="icon">📄</span><span class="ext">${escapeHTML(extOf(cover.name))}</span></div>`;
-            } else if (cover.kind === 'video') {
-                coverHTML += `<video src="${escapeHTML(blobUrl(cover.blob, 'cards'))}" preload="metadata" muted></video>`;
-                coverHTML += '<span class="cover-play">▶</span>';
-            } else {
-                coverHTML += `<img src="${escapeHTML(blobUrl(cover.blob, 'cards'))}" loading="lazy" alt="">`;
-            }
-        } else {
-            coverHTML += '<span class="cover-empty">📝</span>';
-        }
-        if (media.length > 1) coverHTML += `<span class="cover-count">共 ${media.length} 项</span>`;
-        coverHTML += '</div>';
-
-        const tags = (record.tags || []).map(tag =>
-            `<span class="tag">${escapeHTML(tag)}</span>`
-        ).join('');
-
-        return `
-            <article class="card" data-open="${escapeHTML(record.id)}">
-                ${coverHTML}
-                <div class="card-body">
-                    <div class="card-title">${escapeHTML(record.title) || '未命名实验'}</div>
-                    ${record.desc ? `<div class="card-desc">${escapeHTML(record.desc)}</div>` : ''}
-                    ${tags ? `<div class="card-tags">${tags}</div>` : ''}
-                    <div class="card-foot">
-                        <span class="card-date">${escapeHTML(record.date || '')}</span>
-                        <div class="card-actions">
-                            <button class="icon-btn" data-edit="${escapeHTML(record.id)}" title="编辑">✎</button>
-                            <button class="icon-btn danger" data-del="${escapeHTML(record.id)}" title="删除">🗑</button>
-                        </div>
-                    </div>
-                </div>
-            </article>`;
-    }
-
-    function render() {
-        revokeBucket('cards');
-
-        const list = visibleRecords();
-
-        // 统计与计数
-        const mediaCount = state.records.reduce((sum, record) => sum + (record.media || []).length, 0);
-        els.statRecords.textContent = state.records.length;
-        els.statMedia.textContent = mediaCount;
-        els.countLabel.textContent = state.query || state.activeTag
-            ? `筛选出 ${list.length} 条`
-            : `共 ${state.records.length} 条`;
-
-        // 标签
-        const tagCounts = new Map();
-        for (const record of state.records) {
-            for (const tag of record.tags || []) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-        }
-        const chips = [`<button class="tag-chip${state.activeTag ? '' : ' active'}" data-tag="">全部</button>`];
-        [...tagCounts.entries()]
-            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-            .forEach(([tag, count]) => {
-                chips.push(`<button class="tag-chip${state.activeTag === tag ? ' active' : ''}" data-tag="${escapeHTML(tag)}">${escapeHTML(tag)}<span class="n">${count}</span></button>`);
-            });
-        els.tagList.innerHTML = chips.join('');
-
-        // 列表
-        if (!list.length) {
-            const filtered = state.records.length > 0;
-            els.recordGrid.innerHTML = `
-                <div class="empty">
-                    <div class="icon">${filtered ? '🔍' : '🧪'}</div>
-                    <h3>${filtered ? '没有匹配的记录' : '还没有实验记录'}</h3>
-                    <p>${filtered ? '换个关键词或清除标签筛选试试。' : '点击左侧「新建实验记录」开始你的第一条记录。'}</p>
-                </div>`;
-        } else {
-            els.recordGrid.innerHTML = list.map(cardHTML).join('');
-        }
-    }
-
-    /* ============================================================
-       存储用量
-       ============================================================ */
-    async function updateStorage() {
-        const appBytes = state.records.reduce((sum, record) => sum + recordBytes(record), 0);
-        const appMB = (appBytes / 1048576).toFixed(2);
-
-        let originUsed = 0;
-        let quota = 0;
-        try {
-            if (navigator.storage && navigator.storage.estimate) {
-                const estimate = await navigator.storage.estimate();
-                originUsed = estimate.usage || 0;
-                quota = estimate.quota || 0;
-            }
-        } catch (error) {
-            console.warn('无法获取存储配额:', error);
-        }
-
-        if (quota > 0) {
-            const percent = Math.min(100, (originUsed / quota) * 100);
-            els.storageFill.style.width = percent + '%';
-            els.storageFill.className = 'storage-fill' + (percent > 90 ? ' danger' : percent > 70 ? ' warn' : '');
-            els.storageText.textContent = `本应用 ${appMB} MB · 站点 ${(originUsed / 1048576).toFixed(1)} / ${(quota / 1048576).toFixed(0)} MB`;
-        } else {
-            els.storageFill.style.width = '0%';
-            els.storageFill.className = 'storage-fill';
-            els.storageText.textContent = `本应用 ${appMB} MB`;
-        }
-    }
-
-    /* ============================================================
-       媒体处理
-       ============================================================ */
-    function beginTask() {
-        state.pending++;
-        els.saveBtn.disabled = true;
-        els.saveBtn.textContent = '处理媒体中…';
-    }
-
-    function endTask() {
-        state.pending = Math.max(0, state.pending - 1);
-        if (state.pending === 0) {
-            els.saveBtn.disabled = false;
-            els.saveBtn.textContent = '保存记录';
-        }
-    }
-
-    function decodeImage(file) {
-        return new Promise((resolve, reject) => {
-            const url = URL.createObjectURL(file);
-            const img = new Image();
-            img.onload = () => resolve({ img, url });
-            img.onerror = () => {
-                URL.revokeObjectURL(url);
-                reject(new Error('图片解码失败'));
-            };
-            img.src = url;
-        });
-    }
-
-    async function compressImage(file) {
-        const { img, url } = await decodeImage(file);
-        try {
-            const scale = Math.min(MAX_IMAGE_WIDTH / img.naturalWidth, 1);
-            const width = Math.max(1, Math.round(img.naturalWidth * scale));
-            const height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-
-            return await new Promise((resolve, reject) => {
-                canvas.toBlob(
-                    blob => blob ? resolve(blob) : reject(new Error('图片压缩失败')),
-                    'image/jpeg',
-                    IMAGE_QUALITY
-                );
-            });
-        } finally {
-            URL.revokeObjectURL(url);
-        }
-    }
-
-    async function handleFiles(fileList) {
-        const files = Array.from(fileList || []);
-        if (!files.length) return;
-
-        beginTask();
-        let failed = 0;
-        let skippedVideo = 0;
-        let skippedFile = 0;
-
-        try {
-            for (const file of files) {
-                if (file.type.startsWith('image/')) {
-                    try {
-                        const blob = await compressImage(file);
-                        state.draft.images.push({
-                            id: uid(), kind: 'image', name: file.name, blob, size: blob.size
-                        });
-                        renderDraft();
-                    } catch (error) {
-                        failed++;
-                        console.warn('图片处理失败:', file.name, error);
-                    }
-                } else if (file.type.startsWith('video/')) {
-                    if (file.size > MAX_VIDEO_BYTES) { skippedVideo++; continue; }
-                    state.draft.videos.push({
-                        id: uid(), kind: 'video', name: file.name, blob: file, size: file.size
-                    });
-                    renderDraft();
-                } else {
-                    if (file.size > MAX_FILE_BYTES) { skippedFile++; continue; }
-                    state.draft.files.push({
-                        id: uid(), kind: 'file', name: file.name, blob: file, size: file.size
-                    });
-                    renderDraft();
-                }
-            }
-        } finally {
-            endTask();
-        }
-
-        if (failed) toast(`${failed} 个图片处理失败，已跳过`, 'warn');
-        if (skippedVideo) toast(`${skippedVideo} 个视频超过 50MB，已跳过`, 'warn');
-        if (skippedFile) toast(`${skippedFile} 个文件超过 100MB，已跳过`, 'warn');
-    }
-
-    function draftMedia() {
-        return [...state.draft.images, ...state.draft.videos, ...state.draft.files];
-    }
-
-    function renderDraft() {
-        revokeBucket('draft');
-        els.draftThumbs.innerHTML = draftMedia().map(media => {
-            let preview;
-            if (media.kind === 'video') {
-                preview = `<video src="${escapeHTML(blobUrl(media.blob, 'draft'))}" preload="metadata" muted></video>`;
-            } else if (media.kind === 'file') {
-                preview = `<span class="ext">${escapeHTML(extOf(media.name))}</span>`;
-            } else {
-                preview = `<img src="${escapeHTML(blobUrl(media.blob, 'draft'))}" alt="">`;
-            }
-            return `<div class="thumb${media.kind === 'file' ? ' file' : ''}" data-remove="${escapeHTML(media.id)}" title="${escapeHTML(media.name || '')}">${preview}<span class="kind">${kindLabel[media.kind] || '文件'}</span><span class="x">✕</span></div>`;
-        }).join('');
-    }
-
-    /* ============================================================
-       编辑器
-       ============================================================ */
-    function openEditor(record) {
-        state.editingId = record ? record.id : null;
-        state.draft = { images: [], videos: [], files: [] };
-
-        if (record) {
-            for (const media of record.media || []) {
-                const item = { id: media.id || uid(), kind: media.kind, name: media.name, blob: media.blob, size: media.size };
-                if (media.kind === 'video') state.draft.videos.push(item);
-                else if (media.kind === 'file') state.draft.files.push(item);
-                else state.draft.images.push(item);
-            }
-        }
-
-        els.editorTitle.textContent = record ? '编辑实验记录' : '新建实验记录';
-        els.titleInput.value = record ? (record.title || '') : '';
-        els.descInput.value = record ? (record.desc || '') : '';
-        els.dateInput.value = record ? (record.date || todayISO()) : todayISO();
-        els.tagsInput.value = record ? (record.tags || []).join(', ') : '';
-
-        renderDraft();
-        els.editorOverlay.classList.add('open');
-        setTimeout(() => els.titleInput.focus(), 30);
-    }
-
-    function closeEditor() {
-        els.editorOverlay.classList.remove('open');
-        state.editingId = null;
-        state.draft = { images: [], videos: [], files: [] };
-        revokeBucket('draft');
-        els.draftThumbs.innerHTML = '';
-        els.fileInput.value = '';
-    }
-
-    async function saveRecord() {
-        if (state.pending > 0) return toast('媒体仍在处理中，请稍候', 'warn');
-
-        const title = els.titleInput.value.trim();
-        const desc = els.descInput.value.trim();
-        const media = draftMedia().map(item => ({
-            id: item.id, kind: item.kind, name: item.name, blob: item.blob, size: item.size
-        }));
-
-        if (!title && !desc && !media.length) {
-            return toast('请至少填写标题、内容或添加媒体', 'warn');
-        }
-
-        const now = new Date().toISOString();
-        const existing = state.records.find(record => record.id === state.editingId);
-
-        const record = {
-            id: existing ? existing.id : uid(),
-            title: title || '未命名实验',
-            desc,
-            date: els.dateInput.value || todayISO(),
-            tags: parseTags(els.tagsInput.value),
-            media,
-            created: existing ? existing.created : now,
-            updated: now
+            toast(`已导入 ${entries.length} 篇日志`);
+          } catch {
+            toast("备份文件格式不正确");
+          }
         };
+        reader.readAsText(file);
+        event.target.value = "";
+      }
+    });
 
-        try {
-            await dbPut(record);
-            const index = state.records.findIndex(item => item.id === record.id);
-            if (index >= 0) state.records[index] = record;
-            else state.records.push(record);
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        $("#search").focus();
+      }
+      if (event.key === "Escape") closeModal();
+    });
 
-            closeEditor();
-            render();
-            updateStorage();
-            toast(existing ? '记录已更新' : '记录已保存', 'ok');
-        } catch (error) {
-            toast('保存失败：' + error.message, 'warn');
-        }
-    }
+    $("#menuButton").addEventListener("click", () => document.body.classList.toggle("menu-open"));
 
-    /* ============================================================
-       查看器
-       ============================================================ */
-    function openViewer(recordId, index) {
-        const record = state.records.find(item => item.id === recordId);
-        if (!record) return;
-
-        state.viewer = { recordId, index: index || 0 };
-        renderViewer();
-        els.viewerOverlay.classList.add('open');
-    }
-
-    function renderViewer() {
-        if (!state.viewer) return;
-        const record = state.records.find(item => item.id === state.viewer.recordId);
-        if (!record) return;
-
-        els.viewerTitle.textContent = record.title || '记录详情';
-
-        const mediaList = record.media || [];
-        revokeBucket('viewer');
-
-        // 纯文字记录：直接展示内容，避免点击无反馈
-        if (!mediaList.length) {
-            const tags = (record.tags || [])
-                .map(tag => `<span class="vt-tag">${escapeHTML(tag)}</span>`).join('');
-            els.viewerBody.innerHTML = `
-                <div class="viewer-text">
-                    <div class="vt-title">${escapeHTML(record.title) || '未命名实验'}</div>
-                    <div>${escapeHTML(record.desc) || '（无内容）'}</div>
-                    ${tags ? `<div class="vt-tags">${tags}</div>` : ''}
-                </div>`;
-            els.viewerCap.textContent = record.date || '';
-            els.prevBtn.disabled = true;
-            els.nextBtn.disabled = true;
-            return;
-        }
-
-        const media = mediaList[state.viewer.index];
-        if (!media) return;
-
-        if (media.kind === 'file') {
-            els.viewerBody.innerHTML = `
-                <div class="viewer-file">
-                    <div class="vf-icon">📄</div>
-                    <div class="vf-name">${escapeHTML(media.name) || '未命名文件'}</div>
-                    <div class="vf-meta">${escapeHTML(extOf(media.name))} · ${formatBytes(media.size || (media.blob ? media.blob.size : 0))}</div>
-                    <a class="dl-btn" href="${escapeHTML(blobUrl(media.blob, 'viewer'))}" download="${escapeHTML(media.name || 'file')}">⬇ 下载文件</a>
-                </div>`;
-        } else {
-            const node = document.createElement(media.kind === 'video' ? 'video' : 'img');
-            node.src = blobUrl(media.blob, 'viewer');
-            if (media.kind === 'video') {
-                node.controls = true;
-                node.autoplay = true;
-            }
-            els.viewerBody.innerHTML = '';
-            els.viewerBody.appendChild(node);
-        }
-
-        els.viewerCap.textContent = `${record.title} · ${media.name || ''}（${state.viewer.index + 1}/${mediaList.length}）`;
-        els.prevBtn.disabled = state.viewer.index <= 0;
-        els.nextBtn.disabled = state.viewer.index >= mediaList.length - 1;
-    }
-
-    function stepViewer(delta) {
-        if (!state.viewer) return;
-        const record = state.records.find(item => item.id === state.viewer.recordId);
-        if (!record) return;
-        const next = state.viewer.index + delta;
-        if (next < 0 || next >= record.media.length) return;
-        state.viewer.index = next;
-        renderViewer();
-    }
-
-    function closeViewer() {
-        els.viewerOverlay.classList.remove('open');
-        els.viewerBody.innerHTML = '';
-        revokeBucket('viewer');
-        state.viewer = null;
-    }
-
-    /* ============================================================
-       删除 / 清空
-       ============================================================ */
-    async function deleteRecord(id) {
-        const record = state.records.find(item => item.id === id);
-        if (!record) return;
-        if (!confirm(`确定删除「${record.title}」吗？此操作不可撤销。`)) return;
-
-        try {
-            await dbDelete(id);
-            state.records = state.records.filter(item => item.id !== id);
-            if (state.editingId === id) closeEditor();
-            if (state.viewer && state.viewer.recordId === id) closeViewer();
-            render();
-            updateStorage();
-            toast('记录已删除', 'ok');
-        } catch (error) {
-            toast('删除失败：' + error.message, 'warn');
-        }
-    }
-
-    async function clearAll() {
-        if (!state.records.length) return toast('当前没有记录', 'warn');
-        if (!confirm(`确定清空全部 ${state.records.length} 条记录吗？此操作不可撤销。`)) return;
-
-        try {
-            await dbClear();
-            state.records = [];
-            render();
-            updateStorage();
-            toast('已清空全部记录', 'ok');
-        } catch (error) {
-            toast('清空失败：' + error.message, 'warn');
-        }
-    }
-
-    /* ============================================================
-       事件绑定
-       ============================================================ */
-    function onGridClick(event) {
-        const editBtn = event.target.closest('[data-edit]');
-        if (editBtn) {
-            event.stopPropagation();
-            const record = state.records.find(item => item.id === editBtn.dataset.edit);
-            if (record) openEditor(record);
-            return;
-        }
-
-        const delBtn = event.target.closest('[data-del]');
-        if (delBtn) {
-            event.stopPropagation();
-            deleteRecord(delBtn.dataset.del);
-            return;
-        }
-
-        const card = event.target.closest('[data-open]');
-        if (card) openViewer(card.dataset.open, 0);
-    }
-
-    function bindEvents() {
-        els.newBtn.addEventListener('click', () => openEditor(null));
-        els.quickMediaBtn.addEventListener('click', () => {
-            openEditor(null);
-            els.fileInput.click();
-        });
-        els.clearAllBtn.addEventListener('click', clearAll);
-        els.saveBtn.addEventListener('click', saveRecord);
-        els.recordGrid.addEventListener('click', onGridClick);
-
-        // 搜索（防抖）
-        let searchTimer = null;
-        els.searchInput.addEventListener('input', () => {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => {
-                state.query = els.searchInput.value;
-                render();
-            }, 140);
-        });
-
-        // 标签筛选
-        els.tagList.addEventListener('click', event => {
-            const chip = event.target.closest('[data-tag]');
-            if (!chip) return;
-            state.activeTag = chip.dataset.tag || null;
-            render();
-        });
-
-        // 编辑器关闭
-        els.editorOverlay.addEventListener('click', event => {
-            if (event.target === els.editorOverlay || event.target.closest('[data-close-editor]')) closeEditor();
-        });
-
-        // 查看器关闭 / 切换
-        els.viewerOverlay.addEventListener('click', event => {
-            if (event.target === els.viewerOverlay || event.target.closest('[data-close-viewer]')) closeViewer();
-        });
-        els.prevBtn.addEventListener('click', () => stepViewer(-1));
-        els.nextBtn.addEventListener('click', () => stepViewer(1));
-
-        // 媒体选择
-        els.fileInput.addEventListener('change', () => {
-            handleFiles(els.fileInput.files);
-            els.fileInput.value = '';
-        });
-
-        // 拖拽上传
-        ['dragenter', 'dragover'].forEach(type => {
-            els.dropzone.addEventListener(type, event => {
-                event.preventDefault();
-                els.dropzone.classList.add('drag');
-            });
-        });
-        ['dragleave', 'dragend', 'drop'].forEach(type => {
-            els.dropzone.addEventListener(type, event => {
-                event.preventDefault();
-                if (type !== 'drop') els.dropzone.classList.remove('drag');
-            });
-        });
-        els.dropzone.addEventListener('drop', event => {
-            els.dropzone.classList.remove('drag');
-            handleFiles(event.dataTransfer.files);
-        });
-
-        // 移除草稿媒体
-        els.draftThumbs.addEventListener('click', event => {
-            const thumb = event.target.closest('[data-remove]');
-            if (!thumb) return;
-            const id = thumb.dataset.remove;
-            state.draft.images = state.draft.images.filter(item => item.id !== id);
-            state.draft.videos = state.draft.videos.filter(item => item.id !== id);
-            state.draft.files = state.draft.files.filter(item => item.id !== id);
-            renderDraft();
-        });
-
-        // 键盘
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') {
-                if (els.viewerOverlay.classList.contains('open')) closeViewer();
-                else if (els.editorOverlay.classList.contains('open')) closeEditor();
-                return;
-            }
-            if (els.viewerOverlay.classList.contains('open')) {
-                if (event.key === 'ArrowLeft') stepViewer(-1);
-                if (event.key === 'ArrowRight') stepViewer(1);
-            }
-            if (els.editorOverlay.classList.contains('open') && (event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-                event.preventDefault();
-                saveRecord();
-            }
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-                event.preventDefault();
-                els.searchInput.focus();
-            }
-        });
-    }
-
-    /* ============================================================
-       启动
-       ============================================================ */
-    (async function init() {
-        bindEvents();
-        try {
-            await loadAll();
-            render();
-            updateStorage();
-        } catch (error) {
-            toast('数据加载失败：' + error.message, 'warn');
-        }
-    })();
-</script>
+    const initialView = location.hash.slice(1);
+    if (pageNames[initialView]) currentView = initialView;
+    persist();
+    render();
+  </script>
 </body>
 </html>

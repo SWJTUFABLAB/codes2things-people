@@ -183,6 +183,34 @@
     padding:50px 0 40px;
   }
 
+  .steps{
+    max-width:720px;
+    margin:0 auto 34px;
+    padding:0;
+    list-style:none;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    position:relative;
+    padding:14px 0 14px 52px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    color:#e8e8e8;
+    font-size:.98rem;
+  }
+  .steps li::before{
+    content:counter(step,decimal-leading-zero);
+    position:absolute;
+    left:0;
+    top:15px;
+    font-family:Jura,sans-serif;
+    font-size:1.05rem;
+    letter-spacing:.08em;
+    color:var(--dim);
+  }
+  .steps li b{color:#fff;font-weight:500;letter-spacing:.04em;}
+
   @media (max-width:700px){
     h1{margin-top:46px;}
     .thumbnail-nav{grid-template-columns:1fr;gap:38px;}
@@ -232,6 +260,26 @@
       <img src="images/solder_3.jpg" alt="Soldering Practice">
       <p>soldering practice</p>
     </a>
+
+    <a href="#journey" onclick="go('journey');return false;">
+      <img src="images/journey_3.jpg" alt="Learning Journey">
+      <p>learning journey</p>
+    </a>
+
+    <a href="#visit" onclick="go('visit');return false;">
+      <img src="images/visit_1.jpg" alt="Factory Visit">
+      <p>factory visit</p>
+    </a>
+
+    <a href="#final" onclick="go('final');return false;">
+      <img src="images/fp_sensor.jpg" alt="Final Project">
+      <p>final project</p>
+    </a>
+
+    <a href="#reflection" onclick="go('reflection');return false;">
+      <img src="images/reflection_1.jpg" alt="Learning Reflection">
+      <p>learning reflection</p>
+    </a>
   </nav>
 </main>
 
@@ -280,6 +328,8 @@
   <a class="home-link" href="#home" onclick="go('home');return false;">← home</a>
   <p class="subtitle">ESP32-S3 RLCD Weather Clock</p>
 
+  <p>这是一台基于 ESP32-S3 与微雪 4.2 寸反射式液晶屏制作的低功耗多功能桌面天气时钟。它可以显示时间、日期、温湿度、天气状况、空气质量和日历，并支持自定义立绘界面与 AI 语音交互。开发过程中，我完成了硬件接线、开发环境配置、开源固件适配、天气数据接口接入、网络请求与 JSON 解析、屏幕刷新逻辑调试以及固件烧录，完整走通了一个嵌入式设备从想法到实物的流程。</p>
+
   <h2>Material Selection</h2>
   <p>中期项目我选的是微雪（Waveshare）的 ESP32-S3-RLCD-4.2 开发板。它把主控、4.2 寸反射式液晶屏、电池管理和扩展接口做在同一块板上；屏幕不背光、靠环境光反射显示，功耗极低，很适合做一台"一直开着也不用管"的桌面时钟。</p>
   <figure class="narrow">
@@ -316,6 +366,10 @@
   <figure>
     <img src="images/mt_7.jpg" alt="AI 语音">
     <figcaption>语音助手页：接入 AI 对话，可直接提问</figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="images/mt_8.jpg" alt="手持天气时钟实物">
+    <figcaption>实物展示：反射屏在室内光线下依然清晰，左侧为自定义立绘，右侧为点阵时间</figcaption>
   </figure>
 
   <div class="quote">屏幕是反射式的，不发光，看久了像一块"印着字的纸"。做成之后它就一直摆在我桌上，从早亮到晚。</div>
@@ -441,6 +495,187 @@
   </div>
 
   <div class="quote">焊点好不好，其实一眼就能看出来：饱满、光亮、边缘呈内凹的月牙形，就是对的。</div>
+</section>
+
+<!-- ================= Learning Journey ================= -->
+<section id="journey" class="view">
+  <h1>learning journey</h1>
+  <a class="home-link" href="#home" onclick="go('home');return false;">← home</a>
+  <p class="subtitle">From a lecture slide to a lit screen</p>
+
+  <h2>Curiosity: The First Shock</h2>
+  <p>最开始接触功率半导体，是在课堂上看到一张三类主流芯片的对比表：Si-IGBT、SiC-MOSFET、GaN-HEMT。同样是"开关"，它们的结构、机理、电压等级和开关频率竟然差出几个数量级。</p>
+  <p>那一瞬间既震惊又着迷：原来我以为只是"导通和截止"的器件，背后是少子存储、二维电子气、动态导通电阻这些完全陌生的物理世界。也是从这张表开始，我意识到自己选的专业不只是焊板子，而是在和材料、物理与工程约束打交道。</p>
+  <figure>
+    <img src="images/journey_1.jpg" alt="三类主流芯片比较">
+    <figcaption>Si-IGBT、SiC-MOSFET、GaN-HEMT 的结构与特性对比</figcaption>
+  </figure>
+
+  <h2>Frustration: The Red Errors</h2>
+  <p>真正动手之后，理想和现实的差距立刻出现。配置 Linux 环境时，终端里刷出满屏的红色报错：一堆 deb 包 404 Not Found，最后提示 "Unable to fetch some archives, maybe run apt-get update or try with --fix-missing"。</p>
+  <p>一开始我只是反复重试，结果越试越慌。后来把报错信息完整复制出来，借助 AI 一起分析，才发现问题出在软件源镜像和索引不同步，而不是我把命令敲错了。按提示更新软件源、修复缺失包之后，环境终于跑通。</p>
+  <figure>
+    <img src="images/journey_2.jpg" alt="终端报错">
+    <figcaption>满屏 404 的 apt 报错：第一次体会到"报错不等于失败"</figcaption>
+  </figure>
+
+  <h2>Reward: When the Screen Lit Up</h2>
+  <p>从原理图、PCB、焊接、烧录，到最后屏幕上跳出时间、天气和自己的立绘，中间有无数次"再试一次"。当反射屏第一次稳定显示出画面时，那种成就感很具体——不是完成了一个作业，而是我真的把一个想法变成了桌上的实物。</p>
+  <p>回头看，这一学期学到的最重要的东西，不是某一个芯片参数，而是面对报错时的处理方式：先读信息、定位原因、小步验证，而不是盲目重复。</p>
+  <figure>
+    <img src="images/journey_3.jpg" alt="时钟成品">
+    <figcaption>屏幕亮起的那一刻，所有报错和返工都有了答案</figcaption>
+  </figure>
+
+  <div class="quote">从被一张芯片表震撼，到被满屏报错打垮，再到看着屏幕亮起——学习不是一条直线，而是一次次"卡住—排查—跑通"的循环。</div>
+</section>
+
+<!-- ================= Factory Visit ================= -->
+<section id="visit" class="view">
+  <h1>factory visit</h1>
+  <a class="home-link" href="#home" onclick="go('home');return false;">← home</a>
+  <p class="subtitle">Chengdu Gaotou Xinwei Semiconductor · Power Device Packaging</p>
+
+  <figure>
+    <img src="images/visit_1.jpg" alt="成都高投芯未半导体有限公司厂区入口">
+    <figcaption>成都高投芯未半导体有限公司（CD Power Semiconductor Co., Ltd.）厂区入口</figcaption>
+  </figure>
+
+  <h2>Why Packaging Matters</h2>
+  <p>这次前往成都高投芯未半导体有限公司参观学习，让我第一次从课本里的器件参数，走到了真实的封装产线。以前我总以为芯片就是"那块硅"，但参观后才明白：晶圆上的裸片非常脆弱，它需要封装来隔绝潮气和机械损伤、引出电极、支撑散热，并且把热量及时带走。</p>
+  <p>对功率半导体来说，封装尤其关键。器件在高压、大电流下工作时会产生大量热，芯片与引线框架、焊料、键合线之间的任何一处接触不良，都可能造成局部过热、键合线脱落甚至器件失效。封装不是简单的"外壳"，而是器件性能和可靠性的一部分。</p>
+
+  <h2>What I Learned</h2>
+  <p>结合现场讲解，我把功率器件从裸片到成品的主要流程整理成了下面这条链路：</p>
+  <ol class="steps">
+    <li><b>晶圆划片与芯片贴装：</b>把晶圆切成一颗颗裸片，再通过导电胶或焊料固定到引线框架上，保证机械强度和导热路径。</li>
+    <li><b>键合互连：</b>用金线、铜线或铝线把芯片焊盘与外部引脚连接起来；线径、弧度和键合压力都会影响导电与散热。</li>
+    <li><b>塑封或灌封：</b>用环氧树脂等材料包裹芯片和键合线，隔绝水汽、灰尘和机械冲击，同时要控制应力，避免芯片或引线被压坏。</li>
+    <li><b>切筋成型：</b>切除多余的连筋，并把引脚弯成标准形状，使器件能够顺利插装或贴装到电路板上。</li>
+    <li><b>测试与分选：</b>对成品进行电参数、绝缘和可靠性测试，按性能分档，确保出厂器件满足应用要求。</li>
+  </ol>
+
+  <h2>Reflection</h2>
+  <p>在课堂上，Si-IGBT、SiC-MOSFET 和 GaN-HEMT 的区别主要是一张参数表；但在封装现场，我看到的是这些参数如何被具体的材料、结构和工艺实现。同样是降低导通损耗，不只是换一种芯片材料，还涉及焊层厚度、键合方式、散热路径和封装应力等一整套工程取舍。</p>
+  <p>另一个很深的感受是"量产"和"做实验"的差别。实验室里做出一颗能工作的样品已经不容易，而工厂要在成千上万颗器件中保持一致性、良率和可追溯性，每一道工序都要有明确的参数、检测和记录。这也让我意识到，真正的工程能力不仅是让东西跑起来，还要让它稳定、可复制、能交付。</p>
+
+  <div class="quote">芯片决定了器件的上限，封装决定了它能不能把这份性能稳定地送到真实电路里。</div>
+</section>
+
+<!-- ================= Final Project ================= -->
+<section id="final" class="view">
+  <h1>final project</h1>
+  <a class="home-link" href="#home" onclick="go('home');return false;">← home</a>
+  <p class="subtitle">Monitoring Temperature and Light for Semiconductor Packaging</p>
+
+  <p>在前往芯未半导体有限公司参观学习功率半导体封装与测试流程之后，我们小组调整了期末项目方案：不再制作放大的芯片外形模型，而是围绕半导体封装过程中对温度和光线的严格要求，设计一套由 ESP32 驱动的环境监测与报警装置。系统通过传感器采集光照和温度数据，当光照过低或温度超过阈值时触发蜂鸣器，模拟封装环境异常时的预警过程。</p>
+
+  <h2>System Design &amp; Implementation</h2>
+  <ol class="steps">
+    <li><b>硬件连接：</b>以 ESP32 开发板作为控制核心，连接光照传感器、温度传感器、蜂鸣器和面包板，通过杜邦线完成电源、地线与信号引脚的连接。传感器模块上的指示灯用于观察供电和工作状态。</li>
+    <li><b>外壳建模：</b>小组成员使用 Fusion 360 自行设计装置外壳与盖板，为 ESP32、传感器、蜂鸣器、供电接口和连接线预留安装位置与走线空间，使电路能够被集中固定并便于后续装配和调试。</li>
+    <li><b>程序逻辑：</b>基于 ESP-IDF 编写 C 语言程序，在主循环中周期性读取光照电压和温度。当光照电压低于 <code>LIGHT_LOW_MV</code> 或温度高于 <code>TEMP_HIGH_C</code> 时，将报警标志位置为真并打开蜂鸣器；条件恢复后关闭蜂鸣器。程序还通过日志输出“光照过低”“温度过高”等状态信息。</li>
+    <li><b>编译与烧录：</b>代码完成后进行编译，并通过 ESP-IDF 完成固件烧录。烧录结束后，可使用 Monitor Device 查看运行日志并继续调试传感器阈值和报警逻辑。</li>
+  </ol>
+
+  <figure>
+    <img src="images/fp_sensor.jpg" alt="ESP32 驱动传感器与蜂鸣器的面包板接线">
+    <figcaption>硬件接线与调试：ESP32 驱动光照传感器、温度传感器和蜂鸣器，模块指示灯显示当前工作状态</figcaption>
+  </figure>
+
+  <h2>Enclosure Fabrication &amp; Assembly</h2>
+  <p>外壳采用蜂窝镂空结构和可堆叠设计，在保证结构强度的同时减轻重量、方便走线，也有利于内部器件散热。完成 Fusion 360 建模后，我们将模型导入 Bambu Studio 检查摆放方向、层高、填充和支撑设置，再使用 Bambu Lab A1 与 PLA 耗材完成打印。</p>
+
+  <figure>
+    <img src="images/fp_enclosure_slicer.jpg" alt="Bambu Studio 中的蜂窝外壳切片模型">
+    <figcaption>切片检查：外壳采用蜂窝镂空与堆叠结构，在 Bambu Studio 中设置 0.2 mm 层高、PLA 耗材和打印参数</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fp_enclosure_assembled.jpg" alt="打印外壳与主控、面包板、舵机等部件的装配效果">
+    <figcaption>装配效果：打印完成后，将主控板、面包板、舵机、电位器及连接线布置在外壳内，完成初步接线与结构整合</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fp_code.jpg" alt="ESP-IDF 光照与温度报警代码">
+    <figcaption>报警逻辑代码：程序周期读取光照和温度数据，超阈值时控制蜂鸣器，并在串口日志中输出异常信息</figcaption>
+  </figure>
+
+  <h2>Final Packaging Result</h2>
+  <p>完成电路调试与接线后，我们将主控、传感器、舵机和电源模块等部件整合进蜂窝镂空外壳，并使用纸板制作简易顶盖。最终封装既保留了外壳的通风与走线空间，也让整个装置更加完整、便于展示和搬运。</p>
+
+  <figure>
+    <img src="images/fp_final_1.jpg" alt="安装纸板顶盖后的最终装置">
+    <figcaption>最终封装：纸板顶盖与 3D 打印蜂窝外壳组合，完成装置的整体封闭与展示</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fp_final_2.jpg" alt="蜂窝外壳侧面及内部接线">
+    <figcaption>外壳侧面效果：蜂窝镂空结构便于观察内部模块和线束，同时保留散热与走线空间</figcaption>
+  </figure>
+
+  <h2>Project Design Card</h2>
+  <p>本次期末项目的设计卡记录了项目背景、目标用户、输入与输出、核心方案、所需器件、分工安排和未来迭代方向，帮助团队在开发过程中统一目标与进度。</p>
+
+  <figure>
+    <img src="images/fp_design_card.jpg" alt="Hackathon 期末项目设计卡">
+    <figcaption>本次期末项目的设计卡：明确晶圆实验室机器温度与光照监测、报警反馈、硬件方案及团队分工</figcaption>
+  </figure>
+
+  <h2>From Solo Work to Team Collaboration</h2>
+  <p>期中的天气时钟项目更多是由我独立完成设计、编程、调试和制作，遇到问题时主要依靠自己查资料、看报错和反复测试。虽然这种方式能够锻炼独立解决问题的能力，但也容易陷入“只关注自己的代码和硬件”的局限，对整体进度、分工和他人的工作缺少同步。</p>
+  <p>单人行动时，一个编译错误、接线问题或显示异常都可能需要反复查文档、修改代码、重新烧录和测试，大量时间和精力会消耗在试错上；如果思路长期局限在自己的经验中，还可能反复走同一条弯路。团队合作不仅能够通过分工并行推进建模、电路、程序和展示等任务，提高整体效率，更能在问题出现时汇聚不同成员的经验和视角：有人从机械结构判断干涉，有人从供电和接线排查，有人从程序逻辑定位故障，从而为解决问题提供更多思路，也降低单人长时间卡在同一问题上的风险。</p>
+  <p>进入期末项目后，我明显感受到团队规模和任务复杂度的变化。芯片模型的建模与打印、结构组装、电路连接、代码烧录、音频讲解和展示说明，已经无法由一个人全部完成。每个人的工作都会影响最终效果：结构尺寸需要为电路和接线留出空间，代码逻辑需要与实际硬件连接保持一致，讲解内容也需要和模型、音频及演示流程相互配合。</p>
+  <p>在协作过程中，我逐渐认识到，团队合作不只是“把任务分给几个人”，更重要的是明确目标、及时沟通、互相补位和共同承担结果。遇到尺寸不合适、接线错误或功能无法运行时，不能只等待某一个人解决，而要一起确认问题出在模型、电路、程序还是演示流程，并把修改后的版本和注意事项同步给其他成员。</p>
+  <p>这段经历也让我对团队精神有了更具体的理解：它不是简单的分工，而是在信息不完整、进度紧张和出现失败时，仍然愿意倾听不同意见、共享资料、记录进度，并把个人任务放到整体项目中考虑。比起一个人快速完成一个小作品，能够让多人的工作稳定衔接、最终共同交付一个完整作品，是更难也更有价值的能力。</p>
+
+  <h2>Reflection</h2>
+  <p>这次制作让我意识到，真实的半导体封装是一套高度精密的工艺：芯片本身只有毫米级，引脚间距、键合线、塑封应力和散热路径都需要严格控制；而 3D 打印模型只能在宏观尺度上模拟外形和结构，无法复现晶圆划片、键合、塑封等真实工序。</p>
+  <p>但正是这种"放大与简化"，让我第一次能亲手触摸并观察封装的几何特征，也把工厂参观时看到的流程与课堂上的器件结构联系了起来。从建模、切片到打印和后处理，我也进一步熟悉了增材制造的完整流程，体会到尺寸精度、支撑设计和打印参数对最终成品的影响。</p>
+
+  <div class="quote">用一个可触摸的放大模型，把看不见的封装工艺变成看得见、拿得到的工程对象。</div>
+</section>
+
+<!-- ================= Learning Reflection ================= -->
+<section id="reflection" class="view">
+  <h1>learning reflection</h1>
+  <a class="home-link" href="#home" onclick="go('home');return false;">← home</a>
+  <p class="subtitle">What I Learned from Building, Breaking and Fixing</p>
+
+  <figure>
+    <img src="images/reflection_1.jpg" alt="STM32 Summit keynote 封面">
+    <figcaption>从一颗芯片到一个完整系统：这学期的实践，是不断把问题暴露、定位并解决的过程</figcaption>
+  </figure>
+
+  <h2>What I Learned</h2>
+  <p>这学期的项目让我不再只停留在课本公式和软件界面，而是第一次完整地接触了一个工程产品从想法到实物的链路。</p>
+  <ol class="steps">
+    <li><b>嵌入式开发：</b>通过 ESP32-S3 天气时钟，我理解了开发环境配置、固件编译与烧录、网络请求、JSON 解析、屏幕刷新和按键交互之间的关系，也学会了用日志和报错信息定位问题。</li>
+    <li><b>硬件设计与焊接：</b>从立创 EDA 原理图、PCB 布局布线到嘉立创打样，我认识到电源、地、信号走线和器件封装都会影响最终功能；焊接练习则让我体会到焊点质量、排针间距和手工装配的重要性。</li>
+    <li><b>机械结构与增材制造：</b>在 Fusion 360 建模、R2V/Inkscape 图形处理、激光切割和 3D 打印中，我学会了把二维图纸转化为可加工的结构，并根据实际尺寸、支撑和材料调整设计。</li>
+    <li><b>系统调试：</b>循迹小车和时钟项目让我明白，硬件接线、供电、程序逻辑和传感器数据必须一起排查，不能只凭"代码看起来没问题"判断。</li>
+    <li><b>产业认知：</b>参观芯未半导体后，我把功率器件的参数、封装结构、键合、塑封、测试分选和量产一致性联系起来；期末的 3D 打印芯片模型，则让我用放大、简化的方式理解封装外形与引脚排布。</li>
+  </ol>
+
+  <h2>Pitfalls I Ran Into</h2>
+  <p>过程中遇到的问题大多不是"不会"，而是细节没有被提前检查。比较典型的有：</p>
+  <ol class="steps">
+    <li><b>编译与烧录失败：</b>ESP32-S2/S3 的开发环境、板型选择、串口和上传方式不一致时，会出现编译报错或无法上传。后来我学会先确认开发板型号、端口、波特率和固件版本，再逐步缩小范围。</li>
+    <li><b>接线错误与供电问题：</b>循迹小车曾出现电源端子被剪断、接线松动等情况，导致功能异常。这让我意识到电源回路、线序和机械固定必须在通电前检查。</li>
+    <li><b>软件与文件流程问题：</b>在 R2V 转 DXF、Inkscape 尺寸调整、激光切割和图片上传中，文件格式、单位、图层和路径都可能造成加工失败或网页裂图。Gitee 单次上传文件数量限制也曾导致部分图片缺失，需要核对目录和文件清单后补传。</li>
+    <li><b>网页交互问题：</b>作品集的返回按钮一度指向了当前页面，说明即使是简单的链接，也需要实际点击验证，而不能只靠代码检查。</li>
+    <li><b>预期与实物不一致：</b>3D 打印模型的文字、支撑、引脚和装配尺寸，需要在打印后反复观察和修正；屏幕显示、天气接口和 AI 功能也不是一次就能全部跑通。</li>
+  </ol>
+
+  <h2>Growth from Failure</h2>
+  <p>这些失败并没有让我觉得"项目做不下去"，反而让我形成了更稳定的工程习惯。我开始把一个大问题拆成可验证的小步骤：先确认供电和接线，再检查串口与烧录，然后看数据和程序逻辑，最后才怀疑算法或硬件本身。每解决一个报错，我都会记录现象、原因和处理方法，避免同样的问题重复出现。</p>
+  <p>我也逐渐理解，工程不是追求一次做对，而是在约束条件下持续迭代。图纸上的尺寸、代码里的逻辑、实物的装配和网页的部署，任何一个环节的小疏忽都可能让最终结果失效。真正的成长，是从"出问题就慌"变成"先复现、再定位、最后验证"。</p>
+
+  <h2>Summary</h2>
+  <p>这学期的 Fab Log 记录的不只是几个作品，更是我从课本走向真实工程的过程：从点亮第一块屏幕，到设计 PCB、焊接电路、建模打印、调试小车，再到走进半导体封装企业并尝试用 3D 打印模拟封装。我学到的不仅是具体工具和知识，更是排查问题、管理文件、记录过程和持续迭代的方法。</p>
+  <p>接下来，我希望把期末项目的代码烧录、功能调试和结构装配继续完成，并把这次积累的文档、版本管理和测试习惯用到更复杂的功率半导体实践中。</p>
+
+  <div class="quote">失败不是工程的终点，而是把模糊问题变成明确经验的起点。</div>
 </section>
 
 <footer>MY FAB LOG · 2026</footer>

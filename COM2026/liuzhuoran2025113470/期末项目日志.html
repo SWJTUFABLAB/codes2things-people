@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末项目 · 出门宝 | 小组研发记录（刘卓然仓库收录）</title>
+<link rel="stylesheet" href="weekly/style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="back-nav"><a href="index.html">← 返回 HTML Log 主页</a><span class="sep">·</span><a href="weekly/index.html">周日志首页</a><span class="sep">·</span><a href="summary.html">仓库内容总览</a></nav>
+
+  <article class="post">
+    <header class="post-header">
+      <span class="week-badge">期末项目</span>
+      <h1>出门宝 · 个人 HTML Log</h1>
+      <p class="post-date">课程：从代码到实物 · 期末黑客松项目</p>
+    </header>
+
+    <div class="keypoints">
+      <h2>收录说明</h2>
+      <p>本篇是「写完作业就创客」小组的<strong>期末项目共同研发记录</strong>，由组长郭芯彤撰写，作为团队协作与期末制作过程的佐证收录在我的仓库中。小组共三人：郭芯彤（统筹 / 方案 / 日志）、谢金珠（设计图纸 / 参数建模 / 3D 打印）、<strong>刘卓然（零件组装与焊接，即本人）</strong>。文中「我」指原记录人郭芯彤；我自己的视角与每周记录见 <a href="weekly/final.html">期末 Hackathon 周日志</a>，两篇互为补充。</p>
+      <h2>写在前面</h2>
+      <p>按课程要求，个人 HTML Log 是每位学生的"研发黑匣子"和期末答辩支撑材料。本篇严格对照四个板块整理：<strong>Project Profile（项目档案）· Design Log（时间轴）· Tech Stack &amp; Code（技术栈与代码）· Reflections（反思）</strong>，如实记录从想法到落地的全过程。</p>
+      <p><strong>关于本篇的性质：</strong>这是小组共同的研发记录。硬件接线、固件调试与功能验证由我（郭芯彤）记录；<strong>结构设计、参数建模与 3D 打印切片</strong>部分整理自负责设计图纸和建模的队友<strong>谢金珠</strong> 12 月 19 日的个人开发日志，相关段落与图片均已标注来源，作为同一项目的两条并行工作线合并呈现。</p>
+    </div>
+
+    <section class="post-body">
+
+      <!-- ========== 板块一 ========== -->
+      <h2>一、Project Profile 项目档案</h2>
+
+      <h3>一句话产品定义（POV）</h3>
+      <p class="pov">给总在出门前翻桌子的学生，做一个 3D 打印托盘：每个必带物品有独立槽位和限位开关，回宿舍放进去就算归位，出门前按"出门确认"，还留在托盘里的东西会用灯和语音提醒你。</p>
+
+      <h3>项目名称</h3>
+      <p>出门宝 —— 桌面防忘带托盘</p>
+      <p>小组名称：写完作业就创客</p>
+
+      <h3>团队成员及我在项目中的贡献</h3>
+      <p>小组共三人。我（郭芯彤）是组长，负责<strong>统筹分工、方案设计与把关、设计卡整理、HTML Log 撰写</strong>，并全程参与测试。三人分工如下：</p>
+      <table>
+        <thead><tr><th>成员</th><th>负责模块</th><th>具体工作</th></tr></thead>
+        <tbody>
+          <tr><td>郭芯彤（组长 · 我）</td><td>统筹 + 方案 + 日志</td><td>确定用户与问题、设计核心方案与三招状态、整理设计卡、撰写个人 HTML Log、组织联调与路演脚本</td></tr>
+          <tr><td>谢金珠</td><td>设计图纸 + 建模 + 打印</td><td>整理申报物料与槽位需求、提出校园卡检测方案；补充主板/屏幕/灯环实际尺寸、对照建模结果检查开孔；SolidWorks 总装与参数建模脚本、STEP/STL 分件、Bambu Studio 切片与分机打印安排</td></tr>
+          <tr><td>刘卓然</td><td>零件组装 + 焊接</td><td>按清单领料核对；面包板接开关、屏幕、灯、蜂鸣器；整机零件组装与焊接、参与联调测试；相关演示视频素材已发我并插入本日志的实测记录中</td></tr>
+        </tbody>
+      </table>
+      <p><strong>补位规矩：</strong>前期各线并行，硬件一齐，三个人一起照演示脚本过一遍，谁都不只盯自己那一摊。</p>
+
+      <h3>用户是谁？使用场景是什么？具体问题是什么？</h3>
+      <ul class="problems">
+        <li><strong>用户：</strong>学生、上班族，基本上每个人（everyone）——凡是出门前会翻桌子找东西的人。</li>
+        <li><strong>场景：</strong>出门时有可能忘带东西，这个盒子可以提醒你。物品放进槽位即归位，出门前按"出门确认"。</li>
+        <li><strong>问题：</strong>出门前反复翻桌面确认钥匙、校园卡、耳机，还是常到门口才发现落在桌上。靠记忆不靠谱，需要一个"放在桌面、出门前问一句"的提醒装置。</li>
+      </ul>
+
+      <h3>HMW（How Might We）设计挑战</h3>
+      <p>我们如何能够让出门前的检查变得又快又准——不用反复翻找，就能一眼知道哪些必带物品还没拿？</p>
+
+      <h3>MVP（最小可行产品）</h3>
+      <p>3～5 个槽位 + ESP32 + 限位开关 + WS2812 灯 + 蜂鸣器，跑通"还差东西、带齐了、找东西"这三招。不做摄像头、不做联网、不做 AI——先把核心稳定到能反复演示。</p>
+
+      <h3>结构设计侧的工作（整理自谢金珠的个人日志）</h3>
+      <p>我们想把"出门前最后回头看一眼桌子"变成一次主动检查：回宿舍后把常用物品放回固定槽位，出门前按下确认，托盘告诉我们哪一格还压着东西。<strong>提示语上特意划了一条界线</strong>：即使四个槽全空，也只让屏幕显示"托盘已清空"，而不说"都带齐了"——因为一串钥匙从托盘挪到书底下，开关同样会弹起，说"带齐了"就说过了头。这个克制是我觉得方案里最值得留下的一笔。</p>
+      <p>队友当天负责：整理申报物料和槽位需求、提出校园卡检测方案、补充主板／屏幕／灯环的尺寸、对照建模结果检查开孔，并根据切片报错安排分机打印；建模脚本和几何检查有 Codex 辅助。接下来要用实物回答图纸上看不出来的问题。</p>
+      <figure class="project-photo">
+        <img src="images/gotray-r2s-assembly.png" alt="出门宝 R2S 的 SolidWorks 总装预览">
+        <figcaption>图 1 出门宝 R2S 的 SolidWorks 总装预览（来自谢金珠日志）：面向前面板，左前是钥匙，右前是校园卡，左后是耳机，右后是水杯；前面板集中放屏幕、摇杆与灯环。</figcaption>
+      </figure>
+
+      <!-- ========== 板块二 ========== -->
+      <h2>二、Design Log 设计迭代时间轴</h2>
+      <p>按课程要求记录周六上午、周六下午、周日早晨的设计迭代，文字配草图/照片，保留失败与修改痕迹。</p>
+
+      <h3>周六上午 · 定题与收敛</h3>
+      <ul class="problems">
+        <li><strong>做了什么：</strong>读完耗材清单（73 项）与活动要求，在几个方向里选了"出门 Check / 出门宝"。填设计卡，定下 3～5 个必带物品、槽位尺寸和三种界面状态。</li>
+        <li><strong>关键取舍：</strong>放弃机械臂、视觉分拣台这类"器件多、两天做不完"的方向；也把摄像头、AI 识别从核心里拿掉，只做可选升级——因为核心是"确认东西在不在托盘"，用限位开关就够了，摄像头属于大炮打蚊子。</li>
+        <li><strong>失败/废稿：</strong>最初想把主控定在 ESP32-S3 CAM 上以便加摄像头，后来发现核心根本用不到，且会拖慢进度，改为用手头现成的 ESP32-S2 Mini，省领料时间。</li>
+      </ul>
+
+      <h3>建模侧设计迭代（12 月 19 日 · 整理自谢金珠个人日志）</h3>
+      <p>硬件调试在面包板上跑的同时，结构设计是另一条并行的工作线。当天下午在 Bambu Studio 里看到红色的越界提示时，队友才意识到：一直在核对十几毫米的屏幕开窗，却漏掉了更大的尺寸——打印机的热床。以下是这条线的真实迭代记录。</p>
+      <ul class="problems">
+        <li><strong>13:29—14:17 从一张很轻的卡开始：</strong>最早的"出门 Check"第四格放的是充电宝。担心校园卡太轻压不下微动开关，提出用相机看卡槽（槽底黑白标记、卡片盖住标记就提醒），或光电开关看卡边是否挡住光束；还把称重传感器 + HX711 加进备选，并讨论过 TFT 显示四格位置、OLED 显示剩余数量与传感器状态。这些<strong>都停留在方案讨论阶段，最终没有进核心</strong>。</li>
+        <li><strong>14:43—15:08 用同一套开关做四个槽：</strong>给建模同伴的清单里第四格换成水杯，主控按现有 ESP32-S2 Mini 留位；把第一版演示归纳成"提醒遗漏、确认清空、按槽查找"三个动作。R1 结构用四块独立压片驱动四个机械限位开关，前面板集中放 OLED、摇杆和蜂鸣器，每块压片可单独取下以便检查下面的开关。核对时特别留意校园卡压片：压片开长孔能减自重，但杠杆若刚好顶在孔里，放卡也传不了力；后来 R2S 在中间保留 14 mm 连续实心带，两条导向筋之间留 59 mm。</li>
+        <li><strong>15:18—15:32 把参考尺寸换成实物数据：</strong>补上主板实际长宽、OLED 有效显示区、摇杆摆角和灯环内外径。原来设想每槽放一颗灯，但手头只有一块环形灯板，于是选了<strong>中央单环分四区</strong>——站在面板前看，灯环的四个方向正好对应四格。</li>
+        <li><strong>15:50—15:57 切片时四个大件都超了宽度：</strong>把 GoTray_R2S 总装导进 Bambu Studio，软件提示模型越界。总装外廓 210 × 238 × 48 mm；逐件核对发现托盘、底框、控制盒、面板都有一边 210 mm，比 A1 mini 的 180 mm 平台长 30 mm，换成单个文件也照样不能按原方向平放。<strong>如果等比缩到 180÷210，原本 33 mm 的灯环座槽只剩约 28.3 mm，外径 32 mm 的灯环肯定装不下</strong>，所以决定保留原尺寸：小件交给 A1 mini，四个大件等更大的打印机。</li>
+      </ul>
+      <figure class="project-photo">
+        <img src="images/gotray-card-test.png" alt="校园卡槽试装模型">
+        <figcaption>图 2 校园卡槽试装模型（来自谢金珠日志）：金色部分是压片，右侧缺口方便伸手取卡。压片既要压得下去，也要弹得回来。</figcaption>
+      </figure>
+      <figure class="project-photo">
+        <img src="images/gotray-slice-error.png" alt="Bambu Studio 切片越界报错">
+        <figcaption>图 3 Bambu Studio 的越界提示（来自谢金珠日志）：报错列出的是总装 GoTray_R2S。这张红色截图逼着我们重新排了一次打印顺序。</figcaption>
+      </figure>
+
+      <h3>周六下午 · 领料与搭骨架（基础必做版跑通）</h3>
+      <ul class="problems">
+        <li><strong>做了什么：</strong>按清单领齐限位开关、OLED、摇杆、蜂鸣器等并核对数量；提交 3D 打印任务。先用手里现有的零件搭<strong>基础必做版</strong>：1 块 ESP32-S2 Mini + 8 颗环形 WS2812 灯 + 2 个微动开关 + 1 个蜂鸣器，把"有东西忘带就报警、带齐了就放行"这条主线跑通。</li>
+        <li><strong>第一次点亮失败：</strong>接好线、下载程序后，蜂鸣器会响、说明板子和程序都正常，但灯一颗都不亮。先后怀疑灯珠数量、亮度、数据线引脚都不对，最后写了一个"让灯一颗一颗轮流亮"的自检程序，锁定了问题在灯的供电和接线上。</li>
+        <li><strong>关键发现：</strong>教程让灯接 3V3，但 WS2812 灯用 3.3V 常常点不亮，需要 5V；而且灯的三根线插在面包板上、那一端并没真正连到板子。把灯的<strong>红线插到板子 VBUS（5V）</strong>、棕线插 GND、橙线插 GPIO18 后，灯立刻一颗颗亮起来。</li>
+        <li><strong>逻辑写反再改正：</strong>第一版把"两个开关都按下＝绿灯"写反了。实际场景应该是"东西压在托盘里＝忘带＝红灯闪 + 蜂鸣器响；东西拿走空槽＝带齐＝绿灯"。改正后重新下载，逐项验证通过。</li>
+      </ul>
+
+      <h3>周日早晨 · 联调与定型</h3>
+      <ul class="problems">
+        <li><strong>基础版功能验证（已通过）：</strong>按"逐项确认"的方法测了一遍——① 两个开关都不按（空槽＝东西都拿走了）→ 绿灯常亮、蜂鸣器安静，表示"带齐了"；② 按住任意开关（有东西压着＝忘带）→ 红灯闪 + 蜂鸣器"嘀嘀"响，表示"还差东西"。基础必做功能全部跑通。</li>
+        <li><strong>升级为 4 槽位 + 灯条指路（已跑通）：</strong>拿到 3D 打印模型后，把 2 个开关扩到 4 个（GPIO1/2/4/5，对应钥匙/卡片/耳机/水杯），并把 8 颗 WS2812 灯条串在环形灯前面（GPIO18 → 灯条 IN → 灯条 OUT → 环形灯），一共 16 颗灯共用一根数据线。灯条每 2 颗管一个格子：哪个东西忘带，对应那 2 颗就红闪，一眼看出缺哪个——补上了"找东西"这一招。逐项测试全部通过：① 4 个都不按→全绿安静；② 按第 1 个→第 1 组红闪+响；③ 换按第 2 个→红灯挪到第 2 组、第 1 组回绿；④ 全按→全红闪+一直响。</li>
+        <li><strong>结构适配：</strong>3D 模型（GoTray_R2S）已经定型、无法再改。灯条没有预留孔位，最终决定用双面胶粘在盒子正面下沿、灯珠朝外——不改模型也能装，这是"结构受限时用最简方案妥协"的真实取舍。</li>
+        <li><strong>计划：</strong>装壳理线、贴格子标签、录 4 槽位版演示视频，11:30 前封箱。（随后 OLED 屏在<strong>阶段二</strong>已接入并点亮，见下方专节；摇杆仍未接入，作为后续升级项。）</li>
+      </ul>
+
+      <h3>基础功能演示视频</h3>
+      <video class="project-video" controls preload="metadata" poster="images/checkout-poster.jpg">
+        <source src="images/checkout-demo.mp4" type="video/mp4">
+        你的浏览器不支持播放视频，请<a href="images/checkout-demo.mp4">点这里下载观看</a>。
+      </video>
+      <p class="video-note">演示视频：环形灯先绿色常亮（空槽＝东西都带齐了），随后手指按住微动开关（模拟物品压在托盘里），灯立刻变成红色闪烁 + 蜂鸣器报警，提醒"还有东西忘带"。</p>
+      <p class="video-note">说明：本日志在项目推进中持续更新。本节已补入基础必做版的真实调试、验证与演示视频，以及 4 槽位升级版与阶段二 OLED 的实测记录，以保证内容真实反映迭代过程。</p>
+
+      <h3>阶段二 · OLED 屏幕接入（含一次最难的排查）</h3>
+      <p>4 槽位版跑通后，我们把清单里的 0.96" 四针 OLED 加上，让状态不只有灯的颜色，还有文字。安装位置就是建模队友在面板上留的那个方形开窗（对应 47 × 44 mm 屏支架）。库装的是 <code>U8g2</code>，用软件 I2C 驱动。</p>
+      <ul class="problems">
+        <li><strong>第一次点亮失败：</strong>代码编译烧录都成功，灯和蜂鸣器照常工作，唯独屏幕全黑。没有靠"再插紧一点"瞎试，而是<strong>写了一个 I2C 全地址扫描程序</strong>，让板子自己从串口报告"看没看见屏幕"——结果连续多次都是 <code>NO DEVICE FOUND</code>，说明问题不在代码、也不在屏幕地址，而在物理连接层。</li>
+        <li><strong>逐个排除假设：</strong>① 怀疑屏幕没供电——核对后确认面包板的正负极总线早已用两根线分别接到板子 <code>3V3</code> 和 <code>GND</code>，整排孔都是有电的，VDD/GND 插面包板完全成立；② 怀疑两根信号线接反——这块屏背面丝印是 <strong>GND / VDD / SCL / SDA</strong>，SCL 在左、SDA 在最右，跟网上常见教程顺序正好相反，于是又写了"两种线序各扫一遍"的探测程序，结果两种都没发现设备；③ 直接测 8、9 两脚电平，两脚都有电——线在、电在，但屏幕就是不应答。</li>
+        <li><strong>真正原因与解决：</strong>排查到这一步，软件能做的都做完了，回到实物才查出来是<strong>焊接出了问题（焊点没真正导通）</strong>。重新焊好后，屏幕一次点亮。<em>收获：虚焊这种"看着接好了、实际没通"的故障，软件层面的扫描只能缩小范围，最后还是要回到焊点本身。</em></li>
+        <li><strong>点亮后的显示：</strong>首行 <code>GoTray Check</code>，下面四行 <code>KEY / CARD / BUDS / CUP</code> 分别跟 <code>MISS</code>（有东西压着＝没拿）或 <code>OK</code>（空槽＝已带走），底行显示 <code>ALL READY</code> 或 <code>MISSING: 数字</code>；屏幕每 200ms 刷新一次，与灯效、蜂鸣器同步。</li>
+        <li><strong>供电提醒：</strong>这块 OLED 走 3.3V，VDD 接 <code>3V3</code> 或红色正极总线即可，<strong>不要插 VBUS / 5V</strong>，容易烧屏——和环形灯必须 5V 正好相反，是本项目里最容易接错的一处。</li>
+      </ul>
+
+      <h4>阶段二功能演示视频</h4>
+      <video class="project-video" controls preload="metadata" poster="images/checkout-stage2-poster.jpg">
+        <source src="images/checkout-stage2.mp4" type="video/mp4">
+        你的浏览器不支持播放视频，请<a href="images/checkout-stage2.mp4">点这里下载观看</a>。
+      </video>
+      <p class="video-note">阶段二实测录像（约 1 分钟）：从四个开关都不按的<strong>全绿放行</strong>状态开始，逐个按压微动开关，<strong>灯条对应格立刻变红闪、环形灯整体红闪、蜂鸣器同步报警</strong>；后半段有 OLED 屏幕特写，可以看到 <code>GoTray Check</code> 标题、<code>KEY / CARD / BUDS / CUP</code> 四行的 <code>MISS / OK</code> 状态，以及底行 <code>MISSING: 1</code>。这一段同时验证了"灯效指路 + 屏幕文字 + 蜂鸣器"三条输出是跟着同一个开关状态同步变化的。</p>
+
+      <h3>项目设计卡 · 最后写完的定稿（12 月 19 日）</h3>
+      <p>课程发的《Hackthon 项目设计卡》要求折叠立放于小组桌面，在两天活动期间持续展示，方便组内成员统一目标、同步进度与协同分工，也便于老师巡场时快速了解项目背景、当前方案、技术路线与存在问题；卡片上还特别建议<strong>在项目推进过程中持续更新内容，使其真实反映项目进展与迭代过程</strong>。所以这张卡不是周六上午填一次就交差，而是跟着项目一路改到收工，下面放的就是最后写完的定稿，也是本日志保留的唯一版本。</p>
+      <ul class="problems">
+        <li><strong>卡上填了什么：</strong>从小组名称、项目名称、用户、场景、具体问题、HMW 设计挑战，到核心方案、输入、处理逻辑、输出反馈、MVP、电子器件、结构材料、3D 打印、焊接、最大技术风险、备用方案、两天目标、分工、未来迭代方向，全部栏目都写满了。</li>
+        <li><strong>怎么和实测对上：</strong>卡上写的是"打算怎么做"，上面的时间轴、接线表、完整代码和两段演示视频是"实际做成了什么"。<em>两边对着看，才是完整的研发记录。</em></li>
+      </ul>
+      <figure class="project-photo">
+        <img src="images/design-card-final.jpg" alt="最后写完的 Hackthon 项目设计卡全页">
+        <figcaption>图 4 TF-5 组最后写完的项目设计卡（12 月 19 日）：20 个栏目全部填满，是两天里持续更新后的定稿。</figcaption>
+      </figure>
+
+      <h4>设计卡文字整理（手写内容转写，便于检索）</h4>
+      <table>
+        <thead><tr><th>模块</th><th>卡片填写要点</th></tr></thead>
+        <tbody>
+          <tr><td>小组名称 / 项目名称</td><td>写完作业就创客 / 出门宝</td></tr>
+          <tr><td>用户 · 场景 · 问题</td><td>学生、上班族，everyone；出门时可能忘带东西，这个盒子可以提醒你。出门前明明记得带钥匙、校园卡、耳机，却总要反复确认，还常到门口发现东西落在桌上；人靠记忆检查不可靠，需要一个放在桌面上、出门前问一句的提醒装置</td></tr>
+          <tr><td>HMW 设计挑战</td><td>如何能让出门前的检查变得又快又准，不用反复翻找，就能一眼知道哪些必带物品还没拿</td></tr>
+          <tr><td>核心方案</td><td>做一个 3D 打印的桌面托盘，每个必带物品有独立槽位，槽位底部装限位开关检测"东西还在不在"</td></tr>
+          <tr><td>输入是什么</td><td>限位开关 ×4～6，每槽一个：物品压上去＝在，拿走弹起＝不在，是判断"带没带齐"的唯一依据；摇杆／按钮用于"出门确认"等操作切换</td></tr>
+          <tr><td>处理逻辑</td><td>出门确认模式：按下确认 → 逐个读取 4～6 个槽位开关 → 汇总出"还留在托盘里"的物品清单 → 有残留就报缺，全空则放行</td></tr>
+          <tr><td>输出反馈</td><td>还差东西：红灯亮 + 语音报名字，例如"钥匙、校园卡还在呢"；带齐了：绿灯亮 + 语音"都拿齐了，出发"</td></tr>
+          <tr><td>MVP（最小可行产品）</td><td>3～5 个槽位 + ESP32 + 限位开关 + WS2812 灯 + 蜂鸣器，跑通"还差东西、带齐了、找东西"这三招；不做摄像头、不做联网、不做 AI</td></tr>
+          <tr><td>电子器件 / 结构材料</td><td>ESP32-S2 Mini ×1、限位机械开关 ENDSTOP ×6、OLED 显示屏、双轴摇杆、RGB 灯板 ×1、有源蜂鸣器 5V、面包板、杜邦线、触控（振动）传感器；PLA 打印耗材、M3/M4 螺丝</td></tr>
+          <tr><td>3D 打印 / 焊接</td><td>需要，打印托盘主体、盖板、电池外壳；核心阶段先面包板搭通、免焊方便改，若要长期展示再焊开关引线、灯板与蜂鸣器接线</td></tr>
+          <tr><td>第一天 / 第二天目标</td><td>把硬件凑到一起，让程序跑起来；在程序跑起来的基础上，加上结构材料，构成最终成品</td></tr>
+          <tr><td>五人分工（栏目原名）</td><td>本组实际三人，按三条工作线填：一人画 3D 打印图纸且负责 3D 打印（谢金珠），一人负责编写／烧录代码并记录项目日志，一人负责寻找零件、焊接＋组装（刘卓然）</td></tr>
+          <tr><td>最大技术风险 / 备用方案</td><td>槽位准不准：压片加微动开关能不能被真实物品可靠压下去、又可靠地弹回来；如果压片不够能被触发，换成光电开关或称重传感器</td></tr>
+          <tr><td>未来迭代方向</td><td>基础功能跑通后加 WiFi、做专属 App 做日常提醒与手机推送（告诉你什么没带）；之后去掉固定物件，盒子的方格不再限定某类物品（钥匙、学生卡…），可用 AI＋摄像头识别盒内物品再通过手机推送；最后尝试实现产品化</td></tr>
+        </tbody>
+      </table>
+
+      <h4>答辩口径：风险、备用方案与未来迭代的展开</h4>
+      <p>设计卡末尾这几栏是老师巡场和答辩最爱问的，这里把<strong>卡上手写的原话</strong>与<strong>做完之后的展开</strong>分开写清楚。</p>
+      <ul class="problems">
+        <li><strong>最大技术风险：</strong>卡上写的是"槽位准不准"。整个系统只有这一个输入，灯、蜂鸣器、屏幕全是它的下游；输入一抖，输出全错。所以建模队友才反复试校园卡压片——压片太重，拿掉卡还压着开关；开关弹力太大，放上卡片又毫无反应，两种毛病从静态总装图上看完全一样。</li>
+        <li><strong>备用方案（三层）：</strong>① 先把放取实测做扎实，用垫片／压片做机械补偿、软件加去抖；② 仍不可靠就换成光电开关或称重传感器（HX711），正是卡上写的那条；③ 若打印件或装配来不及，用纸板底座＋双面胶做可演示兜底，保证核心三招不塌。后来实际遇到的 <strong>OLED 虚焊</strong>属于装配层故障，用 I2C 扫描缩小范围、重焊解决，不改输入方案。</li>
+        <li><strong>未来迭代方向（按顺序）：</strong>先补准输入（槽位标定、灯珠分组、去抖、摇杆接入）；再上 WiFi＋专属 App 的提醒与手机推送；之后用 AI＋摄像头做不限定物品的识别；最后才谈产品化。卡上"不做摄像头、不做联网、不做 AI"的 MVP 界线，两天里守住了。</li>
+        <li><strong>和当前进度的对照：</strong>卡里没写、但实际额外落地的是 <strong>4 槽位灯条分组指路</strong>与<strong>阶段二 OLED 文字显示</strong>（均已实测，见上方视频）；<strong>摇杆仍未接入</strong>，与 WiFi／App／AI 一起留在下一轮。</li>
+      </ul>
+      <p class="video-note">小结：把这张定稿的每一栏和上面的实测记录对着看，就是从"想做什么"到"做成了什么"的完整证据链。卡片上那句"持续更新内容，使其真实反映项目进展与迭代过程"，也正是这份 HTML Log 想做到的事。</p>
+
+      <!-- ========== 板块三 ========== -->
+      <h2>三、Tech Stack &amp; Code 技术栈与代码</h2>
+
+      <h3>硬件清单</h3>
+      <p>按课程耗材清单挑选，括号内是清单序号：</p>
+      <ul class="problems">
+        <li>ESP32-S2 Mini ×1（已有，清单序号 3 的 S3 备用）</li>
+        <li>限位机械开关 ENDSTOP（序号 10）×4～6 —— 槽位检测</li>
+        <li>OLED 显示屏 0.96" I2C（序号 19）×1 —— 状态显示</li>
+        <li>双轴摇杆（序号 27）×1 —— 模式切换与选物</li>
+        <li><strong>RGB 灯板模组（序号 26，WS2812 / 5V）×4～5（每个槽位一颗）</strong> —— 这是"找东西"那一招的关键：一根数据线把几颗灯串起来，但每颗有独立编号，能只点亮对应槽位那颗。课程耗材清单第 26 项"显示与人机交互"类里就有它，型号 WS2812、5V 供电，领可掰开/可剪的 RGB 灯板，每个槽位旁贴一颗。手里的环形灯是 8 颗焊死成一圈的整体，拆不开分不到分散的槽位，留作托盘中央的"总状态灯"（全绿/全红）或备用</li>
+        <li>有源蜂鸣器 5V（序号 21）×1；功放 MAX98357（序号 24）+ 喇叭（序号 25）作语音升级</li>
+        <li>面包板、杜邦线（序号 64）、数据线若干</li>
+        <li>结构：PLA 打印耗材（序号 54）、亚克力板（序号 49，打印备选）、M3/M4 螺丝（序号 53）</li>
+      </ul>
+
+      <h3>基础必做版 · 已跑通的完整程序</h3>
+      <p>这是两天内<strong>必须做出来的最低要求</strong>：用现有零件跑通"忘带报警 / 带齐放行"的主线。已实测通过，完整工程见仓库 <code>code/checkout_tray.ino</code>。用到的实物：ESP32-S2 Mini ×1、8 颗环形 WS2812 灯 ×1、微动开关 ×2、蜂鸣器 ×1、面包板与杜邦线。</p>
+
+      <h4>接线对照表（照着插，一根不错）</h4>
+      <table>
+        <thead><tr><th>零件</th><th>线色 / 引脚</th><th>接到板子哪里</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3">环形 WS2812 灯</td><td>红线</td><td><strong>VBUS（5V）</strong></td><td>电源正极。⚠️ 不能接 3V3，电压不够灯不亮</td></tr>
+          <tr><td>棕线</td><td>GND</td><td>电源负极（共地）</td></tr>
+          <tr><td>橙线</td><td>GPIO18</td><td>数据信号 IN</td></tr>
+          <tr><td>1 号槽微动开关</td><td>信号脚</td><td>GPIO1（内部上拉）</td><td>检测物品是否压在槽里</td></tr>
+          <tr><td>2 号槽微动开关</td><td>信号脚</td><td>GPIO2（内部上拉）</td><td>检测物品是否压在槽里</td></tr>
+          <tr><td>蜂鸣器</td><td>正极</td><td>GPIO10</td><td>忘带时"嘀嘀"报警</td></tr>
+        </tbody>
+      </table>
+      <p class="video-note">调试心得：灯板背面焊点是 5V / GND / IN / OUT 四个（OUT 空着不用）；本灯实际线色是红、棕、橙，和教程里写的"红绿黑"不一样，不能只按颜色猜，要看板子背面丝印。</p>
+
+      <h4>完整代码（基础版）</h4>
+<pre class="code-block"><code>#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define LED_PIN     18
+#define LED_NUM     8
+Adafruit_NeoPixel pixels(LED_NUM, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+const int slot1Pin = 1;   // 1号槽开关
+const int slot2Pin = 2;   // 2号槽开关
+const int buzzerPin = 10; // 蜂鸣器
+
+void setup() {
+  pinMode(slot1Pin, INPUT_PULLUP);  // 内部上拉，不用外接电阻
+  pinMode(slot2Pin, INPUT_PULLUP);
+  pinMode(buzzerPin, OUTPUT);
+  pixels.begin();
+  pixels.setBrightness(60);
+  pixels.clear();
+  pixels.show();
+}
+
+void loop() {
+  // 按下 = 低电平 = 有物品压着（忘带）；弹起 = 空槽（已带走）
+  bool item1On = !digitalRead(slot1Pin);
+  bool item2On = !digitalRead(slot2Pin);
+
+  // 两个槽都空 = 都带走了 = 绿灯放行，蜂鸣器不响
+  if (!item1On &amp;&amp; !item2On) {
+    pixels.fill(pixels.Color(0, 255, 0));
+    noTone(buzzerPin);
+  }
+  // 只要还有东西压着 = 忘带了 = 红灯闪 + 蜂鸣器响
+  else {
+    static unsigned long lastTime = 0;
+    static bool blinkState = false;
+    if (millis() - lastTime &gt;= 300) {
+      lastTime = millis();
+      blinkState = !blinkState;
+      if (blinkState) {
+        pixels.fill(pixels.Color(255, 0, 0));
+        tone(buzzerPin, 1200);
+      } else {
+        pixels.clear();
+        noTone(buzzerPin);
+      }
+    }
+  }
+  pixels.show();
+}</code></pre>
+
+      <h3>升级版 · 4 槽位 + 灯条指路（已跑通的最终版）</h3>
+      <p>这是装进 3D 打印外壳后<strong>实际在跑的最终程序</strong>，已逐项测试通过。完整工程见仓库 <code>code/checkout_tray.ino</code>。相比基础版：开关从 2 个扩到 4 个，新增 8 颗 WS2812 灯条串在环形灯前面，实现"哪个格子缺东西，对应那 2 颗灯就红闪"的指路功能。</p>
+
+      <h4>接线对照表（升级版）</h4>
+      <table>
+        <thead><tr><th>零件</th><th>线色 / 引脚</th><th>接到哪里</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">灯条（8 颗）</td><td>VCC / GND</td><td>VBUS（5V）/ GND</td><td>供电，与环形灯并联</td></tr>
+          <tr><td>IN → OUT</td><td>IN 接 GPIO18，OUT 接环形灯的信号线</td><td>串在环形灯前面，共用一根数据线</td></tr>
+          <tr><td rowspan="3">环形灯（8 颗）</td><td>红线</td><td>VBUS（5V）</td><td>电源正极，不能接 3V3</td></tr>
+          <tr><td>棕线</td><td>GND</td><td>共地</td></tr>
+          <tr><td>橙线</td><td>接灯条 OUT（不再直接接 GPIO18）</td><td>数据信号，从灯条串过来</td></tr>
+          <tr><td>4 个微动开关</td><td>信号脚</td><td>GPIO1 / GPIO2 / GPIO4 / GPIO5</td><td>对应钥匙 / 卡片 / 耳机 / 水杯，中间脚接 GND</td></tr>
+          <tr><td>蜂鸣器</td><td>正极</td><td>GPIO10</td><td>忘带时报警</td></tr>
+        </tbody>
+      </table>
+      <p class="video-note">一句话记住串法：信号从 ESP32 的 GPIO18 先走进灯条 IN，再从灯条 OUT 出来接环形灯；电源正极和地线都并在一起。灯珠总数 = 灯条 8 + 灯环 8 = 16 颗。</p>
+
+      <h4>完整代码（升级版 · 最终版）</h4>
+<pre class="code-block"><code>#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define LED_PIN     18
+#define BUZZER_PIN  10
+
+// 灯珠数量（按实际）
+#define RING_NUM    8              // 环形灯 8 颗
+#define BAR_NUM     8              // 灯条 8 颗
+#define LED_TOTAL   (BAR_NUM + RING_NUM)   // 共 16 颗，串在一条数据线上
+
+Adafruit_NeoPixel pixels(LED_TOTAL, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+// 4 个开关：GPIO1 / GPIO2 / GPIO4 / GPIO5
+const int slotPins[4] = {1, 2, 4, 5};
+bool slotIn[4];
+
+unsigned long lastBlink = 0;
+bool blinkOn = false;
+
+void setup() {
+  for (int i = 0; i &lt; 4; i++) {
+    pinMode(slotPins[i], INPUT_PULLUP);
+  }
+  pinMode(BUZZER_PIN, OUTPUT);
+  noTone(BUZZER_PIN);
+
+  pixels.begin();
+  pixels.setBrightness(60);
+  pixels.clear();
+  pixels.show();
+}
+
+void loop() {
+  // 逻辑：开关按下=有东西压着=忘带；弹起=空槽=带齐了
+  int missing = 0;               // 忘带的件数
+  for (int i = 0; i &lt; 4; i++) {
+    slotIn[i] = !digitalRead(slotPins[i]);
+    if (slotIn[i]) missing++;    // 有东西压着 = 还没拿走 = 缺
+  }
+  bool allReady = (missing == 0); // 全空 = 带齐
+
+  // 没带齐时才闪烁
+  if (!allReady &amp;&amp; millis() - lastBlink &gt;= 300) {
+    lastBlink = millis();
+    blinkOn = !blinkOn;
+  }
+
+  pixels.clear();
+
+  // 灯条 8 颗：每 2 颗对应一个格子（0-1钥匙 / 2-3卡片 / 4-5耳机 / 6-7水杯）
+  for (int i = 0; i &lt; 4; i++) {
+    for (int k = 0; k &lt; 2; k++) {
+      int idx = i * 2 + k;
+      if (slotIn[i]) {           // 这个格子有东西 = 忘带
+        if (blinkOn) pixels.setPixelColor(idx, pixels.Color(255, 0, 0)); // 红闪
+      } else {                   // 已拿走 = 带齐
+        pixels.setPixelColor(idx, pixels.Color(0, 255, 0));              // 绿常亮
+      }
+    }
+  }
+
+  // 环形灯 8 颗：整体状态
+  for (int i = BAR_NUM; i &lt; LED_TOTAL; i++) {
+    if (allReady) {
+      pixels.setPixelColor(i, pixels.Color(0, 255, 0));       // 全带齐 = 绿常亮
+    } else if (blinkOn) {
+      pixels.setPixelColor(i, pixels.Color(255, 0, 0));       // 有遗漏 = 红闪
+    }
+  }
+
+  pixels.show();
+
+  // 蜂鸣器：还有东西忘带就响
+  if (!allReady &amp;&amp; blinkOn) {
+    tone(BUZZER_PIN, 1200);
+  } else {
+    noTone(BUZZER_PIN);
+  }
+}</code></pre>
+
+      <h3>阶段二 · OLED 显示版（已点亮，当前板子里跑的就是这份）</h3>
+      <p>在 4 槽位版基础上加了 <code>U8g2</code> 库和屏幕刷新函数，灯光、蜂鸣器逻辑完全不变。完整工程见仓库 <code>code/checkout_tray_stage2_oled.ino</code>（153 行）。</p>
+      <h4>屏幕接线对照表</h4>
+      <table>
+        <thead><tr><th>OLED 引脚</th><th>接到哪里</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>VDD</td><td>面包板红色正极总线（已由板子 3V3 引入）</td><td>3.3V 供电，<strong>不要接 VBUS / 5V</strong></td></tr>
+          <tr><td>GND</td><td>面包板蓝色负极总线（已由板子 GND 引入）</td><td>与其他零件共地</td></tr>
+          <tr><td>SDA</td><td>ESP32 的 GPIO8</td><td>丝印最右边那根</td></tr>
+          <tr><td>SCL</td><td>ESP32 的 GPIO9</td><td>丝印左邻那根；本屏顺序与常见教程相反</td></tr>
+        </tbody>
+      </table>
+      <p><strong>代码要点（节选）：</strong></p>
+<pre class="code-block"><code>// 屏幕：软件 I2C，SCL=9 / SDA=8
+U8G2_SSD1306_128X64_NONAME_F_SW_I2C u8g2(
+  U8G2_R0, /* clock=*/ 9, /* data=*/ 8, /* reset=*/ U8X8_PIN_NONE);
+
+// 按下=有东西压着=忘带；弹起=空槽=带齐了
+for (int i = 0; i &lt; 4; i++) {
+  slotIn[i] = !digitalRead(slotPins[i]);
+  if (slotIn[i]) missingCount++;
+}
+bool allReady = (missingCount == 0);
+
+// 每 200ms 刷新屏幕，灯效与蜂鸣器照常并行
+if (millis() - lastScreenMs &gt;= 200) {
+  lastScreenMs = millis();
+  updateScreen(missingCount, allReady);
+}
+
+void updateScreen(int missing, bool allReady) {
+  u8g2.clearBuffer();
+  u8g2.drawStr(0, 10, "GoTray Check");
+  for (int i = 0; i &lt; 4; i++) {
+    int y = 25 + i * 10;
+    u8g2.drawStr(0, y, slotNames[i]);
+    u8g2.drawStr(70, y, slotIn[i] ? "MISS" : "OK");
+  }
+  if (allReady) u8g2.drawStr(0, 63, "ALL READY");
+  else {
+    u8g2.drawStr(0, 63, "MISSING: ");
+    u8g2.setCursor(55, 63);
+    u8g2.print(missing);
+  }
+  u8g2.sendBuffer();
+}</code></pre>
+
+      <h3>核心嵌入式代码（状态机框架 · 扩展版）</h3>
+      <p>在基础版之上，扩展版按 4 槽位状态机设计：读各槽位开关（5 次采样去抖）→ 统计还在托盘里的物品 → 全空亮绿灯放行，有残留亮红灯 + 蜂鸣器报缺，并支持"找东西"单独点亮对应槽位那颗灯。</p>
+<pre class="code-block"><code>bool slotOccupied(int i) {
+  int stable = 0;
+  for (int k = 0; k &lt; 5; k++) {          // 5 次采样去抖
+    stable += (digitalRead(SW_PIN[i]) == LOW);
+    delay(10);
+  }
+  return stable &gt;= 3;                    // 多数为准
+}
+
+void loop() {
+  int left = 0;                          // 还留在托盘里的数量
+  for (int i = 0; i &lt; SLOT_COUNT; i++)
+    if (slotOccupied(i)) { left++; Serial.println(ITEM[i]); }
+
+  if (left == 0) {
+    setAll(0, 200, 0);                   // 全绿：带齐了
+    Serial.println("都拿走了，出发");
+  } else {
+    setAll(200, 0, 0);                   // 红灯：还差东西
+    tone(PIN_BUZZ, 1000, 150);           // 蜂鸣器叫一声
+  }
+  delay(2000);
+}
+
+// 找东西：只点亮对应槽位那颗灯，其余熄灭
+void findItem(int idx) {
+  for (int i = 0; i &lt; SLOT_COUNT; i++)
+    ring.setPixelColor(i, (i == idx) ? ring.Color(0, 0, 255) : ring.Color(0, 0, 0));
+  ring.show();
+}</code></pre>
+
+      <p><strong>关键设计点——为什么"找东西"要求每个槽位一颗灯：</strong>WS2812 是"可寻址"灯，一根数据线串起多颗、每颗有独立编号，代码用 <code>setPixelColor(i, ...)</code> 就能只点亮第 i 颗。所以我们在每个槽位旁各贴一颗、编号与槽位一一对应：选"校园卡"，就只亮校园卡那格的那颗灯（蓝），其他全灭。若只用中间一颗环形灯，亮了也不知道东西在哪个槽，这一招就失效了——这是复核设计卡时发现的疏漏，已在材料清单和代码里补上。</p>
+
+      <h3>结构建模与打印分工（整理自谢金珠的个人日志）</h3>
+      <p>建模这一侧把"零件在模型里装得下"拆成了可核对的数字。队友提供的实物尺寸与 R2S 模型的对应关系：</p>
+      <table>
+        <thead><tr><th>部件</th><th>提供的尺寸</th><th>R2S 模型如何调整</th></tr></thead>
+        <tbody>
+          <tr><td>S2 Mini 主板</td><td>34.3 × 25.4 mm</td><td>托位净空 35.3 × 26.2 mm，Type-C 通向左侧</td></tr>
+          <tr><td>四针 OLED</td><td>显示区 21.74 × 10.86 mm</td><td>开窗 22.74 × 11.86 mm，每边留 0.5 mm</td></tr>
+          <tr><td>双轴摇杆</td><td>摆角 ±45°</td><td>开孔直径 36 mm；杆帽会不会碰边，还要连同垫柱一起试</td></tr>
+          <tr><td>单块灯环</td><td>外径 32 mm，内径 17.5 mm</td><td>座槽直径 33 mm，内柱直径 16.5 mm，内外侧各留 0.5 mm</td></tr>
+        </tbody>
+      </table>
+      <p>《参数建模.py》里与灯座有关的参数（灯座中心按脚本坐标是 (103, 74) mm，独立灯环座对应 <code>12_LED.stl</code>）：</p>
+<pre class="code-block"><code>sp=wall+L+spine/2
+ringYs=(74.0,)
+ledOD=32.;ledID=17.5;ledSeat=ledOD+1;ledPost=ledID-1;ledDepth=2.2
+def ledholder():
+    x,y=sp,ringYs[0]
+    a=cyl(x,y,36.4,top,2.6+ledDepth)</code></pre>
+      <p>这里留下了一个和固件直接相关的<strong>协作接口</strong>：灯板装在哪里由模型决定，但"哪两颗灯代表校园卡"要等通电确认首灯和绕行方向才能在程序里写死。按记录，若八颗灯都能独立控制，就先逐颗点亮、记录顺序，再把每两颗分到一组——当前模型没有记录灯珠电气编号。这与我们最终"灯条每 2 颗对应一个格子、串在环形灯前面"的做法正好接上了。</p>
+      <p><strong>协作交接：</strong>SolidWorks 总装用来查看零件关系，STEP 用于交换模型，单件 STL 才放进切片软件；与硬件同伴还要核对槽位朝向、开关触发方向和首灯位置。</p>
+      <table>
+        <thead><tr><th>打印安排</th><th>文件与数量</th><th>如何使用</th></tr></thead>
+        <tbody>
+          <tr><td>A1 mini</td><td>A1_mini.zip，7 种共 10 件</td><td>四块压片、OLED 面框、灯环座各一，摇杆垫柱打 4 个</td></tr>
+          <tr><td>大打印机</td><td>more.zip，4 种各 1 件</td><td>托盘主体、控制盒、控制面板和底框</td></tr>
+          <tr><td>卡槽试装</td><td>09_CardTest、03_Card、TestStand</td><td>卡槽与底架用来试配；03_Card 可装进成品，打印过就不重复打</td></tr>
+        </tbody>
+      </table>
+
+      <h3>是否需要 3D 打印 / 焊接</h3>
+      <ul class="problems">
+        <li><strong>3D 打印：</strong>需要。打印托盘主体、槽盖、电路外壳、（可选）小旗支架。这是"自定义结构"部分，也是老师要求的加分项；打印要尽早提交以防排队。</li>
+        <li><strong>焊接：</strong>核心阶段先面包板接线、免焊方便改；若要长期展示，再焊开关引线、灯板与蜂鸣器接线，用第 4 周练的直插焊接手艺。</li>
+      </ul>
+
+      <!-- ========== 板块四 ========== -->
+      <h2>四、Reflections 反思</h2>
+
+      <h3>遇到的硬核 Bug 与妥协 / 解决</h3>
+      <ul class="problems">
+        <li><strong>① 灯一颗都不亮（实测）：</strong>蜂鸣器会响、程序也下载成功，说明板子是活的，问题只在灯。排查时先怀疑灯珠数、亮度、数据脚都不对，最后用一个"逐颗轮流亮"的自检程序，把问题锁定在<strong>供电和接线</strong>：教程让接 3V3，但 WS2812 用 3.3V 点不亮，改接 VBUS（5V）；同时灯线原本插在面包板上没真正连到板子，改为直接插开发板。灯立刻亮了。<em>收获：出问题先做一个最小自检程序分段定位，比瞎猜快得多。</em></li>
+        <li><strong>② 逻辑写反了（实测）：</strong>第一版把"两个开关都按下＝绿灯"写反了。回到真实场景才理清：东西压在托盘里＝忘带＝要报警；东西拿走空槽＝带齐＝放行。把判断条件反过来后重新下载，逐项验证通过。<em>收获：写代码前先用一句大白话把"什么情况该亮什么灯"说清楚，能少走很多弯路。</em></li>
+        <li><strong>③ 线色和教程对不上：</strong>教程写灯是"红绿黑"，实物却是"红棕橙"。没有按颜色硬套，而是翻看灯板背面丝印 5V / GND / IN / OUT 才接对。<em>收获：接线看丝印，不看颜色。</em></li>
+        <li><strong>④ 照抄代码又把逻辑写反了一次（实测）：</strong>升级 4 槽位时，网上找的参考代码写的是"不按＝报警、按住＝绿灯"，和我们已经确认的逻辑正好相反。没有直接照搬，而是按自己项目的真实场景把判断改回来（有东西压着＝忘带＝红闪报警，空槽＝带齐＝绿灯），重新下载后逐项验证通过。<em>收获：参考代码只能借结构，逻辑一定要回到自己的场景重新核对，不然装上去全反着来。</em></li>
+        <li><strong>⑤ 灯条没有预留孔位（结构妥协）：</strong>3D 模型已经定型、无法再改，灯条在模型里没有安装位置。最终用双面胶把灯条粘在盒子正面下沿、灯珠朝外，不改模型也完成了装配。<em>收获：结构受限时，用最简的妥协方案先落地，比死磕完美设计更重要。</em></li>
+        <li><strong>⑥ OLED 全黑、板子"看不见"屏幕（实测）：</strong>装 <code>U8g2</code> 库、烧录成功，灯和蜂鸣器都正常，唯独屏幕没反应。用 I2C 全地址扫描程序让板子自己报告，连续多次 <code>NO DEVICE FOUND</code>；再依次排除供电（面包板正负总线确实已由 3V3/GND 引入）、线序（本屏丝印 GND/VDD/SCL/SDA 与常见教程相反，两种线序都试过）、引脚电平（8/9 都有电）。软件排查走到底，最后查出是<strong>焊接虚焊、焊点没真正导通</strong>，重焊后一次点亮。<em>收获：从"最小自检程序"到"逐个排除假设"这套方法能把范围缩到很小，但遇到虚焊，最后一步仍要回到实物焊点；另外同项目里 OLED 要 3.3V、WS2812 要 5V，供电电压必须逐件核对。</em></li>
+        <li><strong>开关接触不良 / 行程不对：</strong>物品压上去却没触发。用 3D 打印的杠杆或弹片保证压到位，软件加 30～50ms 去抖；必要时换光电限位开关。</li>
+        <li><strong>3D 打印排队：</strong>打印件可能拿不到。对策：尽早提交任务，并备好激光切割亚克力版托盘。</li>
+        <li><strong>时间不够的诱惑：</strong>摄像头、云端、AI 同时上会做不完。妥协：核心三招优先，加分项有余力再加。</li>
+      </ul>
+
+      <h3>来自建模侧的反思（整理自谢金珠的个人日志）</h3>
+      <p><strong>压片既要压得下去，也要弹得回来。</strong>队友说当天最容易混淆的两件事，是"零件在模型里装得下"和"物品放进去能被检测到"。校园卡最典型：压片太重，拿掉卡以后它可能还压着开关；开关弹力太大，放上卡片又可能毫无反应——这两种情况从静态总装图里看起来完全一样。下次要先把打印平台和最大零件的尺寸写在草图旁边再画细节；屏幕和灯环留出装配间隙能解决一部分问题，校园卡则得把空载、放卡、取卡三个状态都试过，才敢说这个槽能工作。</p>
+      <p><strong>下一次试装要记录的三件事：</strong></p>
+      <ul class="problems">
+        <li><strong>放偏还能不能触发：</strong>用同一张校园卡，在中间、靠左、靠右和靠近取卡缺口四个位置各放取 5 次，分别记录"放卡未触发"和"取走未回弹"的次数。</li>
+        <li><strong>是哪一处让开关没动作：</strong>先看压片是否碰壁、杠杆是否顶在实心带；开关太低再试垫片；若卡片重量仍不足，回到光电检测方案做对照。</li>
+        <li><strong>灯光能不能指对位置：</strong>逐格只留一件物品，记录亮灯方向、屏幕文字和实际位置；最后取空再按确认，检查有没有残留提醒——这一条正是我们硬件侧"灯条分组指路"要验的事。</li>
+      </ul>
+      <p><strong>当天进度与未实测项：</strong>R2S 单灯环模型、试装件和分机打印包已整理，切片越界有截图记录；校园卡 20 次放取、灯环点亮、固件联调和整机演示在建模侧记录时尚无实测结果。<em>说明：这是建模侧日志当天写下的状态；硬件侧同日的灯环点亮、固件联调与逐项功能验证已由我实测通过，记录在上面的时间轴与完整代码里，两条线合起来才是小组的完整进度。</em>记录依据为当天的总览、硬件与 3D 打印讨论、R2S 试装说明、参数建模脚本及切片截图。</p>
+
+      <h3>个人的思考</h3>
+      <p>填设计卡、写这份日志的过程，其实就是逼着我们把"想做什么"变成"到底怎么做"。写清楚用户是谁、问题是什么，才发现真正要解决的是"出门前那一下的确认"，而不是做个花哨摆件。把输入、处理、输出一条条列出来，方案一下子具体了。我们也刻意克制了想加摄像头、AI 的冲动——两天时间，先把三招做稳、能反复演示，比堆一堆做不完的功能更重要。这也是这学期反复教给我的：先跑通核心，再谈升级，真实、可演示，比看起来厉害更有分量。</p>
+
+    </section>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="index.html">← 返回 HTML Log 主页</a> · <a href="summary.html">仓库内容总览</a> · 原记录：郭芯彤（组长） · 收录：刘卓然</p>
+  </footer>
+</div>
+</body>
+</html>

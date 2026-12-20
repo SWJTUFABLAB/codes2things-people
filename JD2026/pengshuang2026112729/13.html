@@ -28,12 +28,13 @@
   <main class="article-shell">
     <div class="article-head">
       <a class="back" href="index.html">← 返回首页</a>
-      <p class="eyebrow">WEEK 13 · 期末项目</p>
-      <h1>13：期末创新项目</h1>
+      <p class="eyebrow">WEEK 13 · 期末项目 · Hackathon</p>
+      <h1>13：期末创新项目 —— 晶圆干燥柜</h1>
       <div class="chips">
-        <span class="chip"><b>课程阶段</b> 期末项目</span>
-        <span class="chip"><b>使用工具</b> 综合</span>
-        <span class="chip is-accent">记录日期：待填写</span>
+        <span class="chip"><b>课程阶段</b> 期末 Hackathon</span>
+        <span class="chip"><b>主控</b> ESP32</span>
+        <span class="chip"><b>使用工具</b> Arduino / DHT22 / OLED / WS2812</span>
+        <span class="chip is-accent">记录日期：2026.12.20</span>
       </div>
     </div>
 
@@ -41,19 +42,65 @@
       <article class="article-body">
         
         <section class="sec" id="goal">
-          <h2>01 本周要点</h2>
-          <p>这一周需要掌握的内容，完成后逐条确认：</p>
+          <h2>01 项目目标与功能</h2>
+          <p>这次 Hackathon 的题目围绕半导体设备展开，最终做一个结构简单、能稳定演示的「晶圆干燥柜」原型：</p>
           <ul class="checklist">
-            <li>完成期末项目的整体方案与迭代。</li>
-            <li>软硬件集成、测试与可靠性检查。</li>
-            <li>整理展示材料：实物、演示视频、复盘。</li>
+            <li><strong>测</strong>：DHT22 采集环境温湿度。</li>
+            <li><strong>判</strong>：湿度超过设定阈值时进入干燥模式。</li>
+            <li><strong>控</strong>：ESP32 通过 AT8236 驱动风扇排湿。</li>
+            <li><strong>显</strong>：OLED 显示当前湿度与状态，WS2812 用颜色提示（湿度高变黄）。</li>
+            <li><strong>扩展</strong>：蜂鸣器接 GPIO6，湿度超标时鸣响提醒。</li>
           </ul>
         </section>
 
         <section class="sec" id="process">
           <h2>02 学习与制作过程</h2>
-          <p>按「项目目标 → 系统组成 → 关键迭代 → 测试结果 → 演示与反思」记录，附上最终演示视频。</p>
-          <div class="note">素材准备：把图片放进 <code>images/</code>、视频放进 <code>videos/</code>、文件放进 <code>files/</code>。文件名与下面占位框里写的一致，刷新页面就会自动显示。</div>
+          <p>按时间顺序记录从 12 月 19 日中午到 12 月 20 日早上的经过——每个时间点发生了什么、当时怎么想的、怎么解决的。</p>
+
+          <h3 class="sub-title">12.19 12:10 · 选题：越查资料越慌</h3>
+          <p>午饭后就坐在桌前翻资料。半导体设备听起来离我很远，我先后想过匀胶机、晶圆探针测试台、真空吸附台、晶圆干燥台，每想一个方案，脑子里就冒出一堆问题：电机要调速、要调 PID，真空要密封，传感器一多接线就乱……越查越觉得难，甚至有点泄气，担心自己根本做不出来，也怕选太简单的方案被老师说不够格。那段时间心里一直悬着，反复改方案，有点焦虑，也有点不好意思。</p>
+
+          <h3 class="sub-title">12.19 15:30 · 定方案：选了晶圆干燥柜</h3>
+          <p>反复比较后，最后选了晶圆干燥柜：DHT22 测温湿度，湿度高了自动开风扇，OLED 显示，WS2812 提示（超标变黄），后面还可以加蜂鸣器。方案定下来时心里稍微踏实了一点——至少知道要接哪几个模块了，想着先把一个能稳定跑通的东西做出来。</p>
+
+          <h3 class="sub-title">12.19 16:20 · 清点物料：缺东西，只能想办法</h3>
+          <p>方案定了，新的问题又来了——我手上没有自备的电阻、电容、电源适配器和干燥剂。只能一项项想办法：供电直接用烧录用的 USB 线；DHT22 本来想选带 PCB 的模块，结果领到的是四脚裸传感器；没有 10kΩ 上拉电阻，就先靠代码里的内部上拉顶着；没有干燥剂，就改成对着传感器哈气来演示。那一刻有点无奈，但也明白条件有限就只能用手头的东西把问题解决。</p>
+
+          <h3 class="sub-title">12.19 18:00 · 接线：看懂图和接出来是两回事</h3>
+          <p>真正动手接线，才发现「看懂图」和「接出来」完全是两回事：板子上只印了 G9，没有 GPIO9，我愣了半天才确认是同一个脚；ESP32 上只有两个 GND，我一开始以为每个模块都要单独接地，后来才知道 GND 是公共的，可以并在一起；看到 V5IN 又不敢确定是不是 5V；WS2812 上只有 VCC、IN、OUT，没有写 5V；AT8236 上也没有 VCC……这些在别人看来可能很小的问题，轮到自己时每个都要查半天。为了不一次接错，我把调试拆成几步：先点亮 OLED，再读 DHT22，再点 WS2812，再接 AT8236 和风扇，最后串整体逻辑。</p>
+
+          <h3 class="sub-title">12.19 22:40 · 卡在第 5 步：风扇不转，很挫败</h3>
+          <p>接第 5 步整体测试时，我对着传感器哈气半天，万用表测 AT8236 的 OUT1/OUT2 却几乎没波动。那一瞬间特别挫败，开始怀疑是不是模块坏了、是不是自己接错了、是不是代码根本没跑起来。后来静下心按「先看 OLED 状态、再测 GPIO5、再查 VM 和共地、最后查 IN2/DIR」的顺序一步步排，才发现问题出在触发条件和供电上；风扇供压不够时，换了 5V 充电头、调低灯板亮度，风扇总算转起来了。</p>
+
+          <h3 class="sub-title">12.19 23:10 · 成功：灯变黄、风扇转，松了一口气</h3>
+          <p>当 OLED 终于显示湿度、灯变黄、风扇转起来的那一刻，我整个人都松了一口气，之前那种「我是不是做不出来」的焦虑一下子散了很多，甚至有点小得意。后来老师说可以再加个蜂鸣器，我第一反应不是害怕，而是「应该可以，接 GPIO6 就行」——我才发现自己比开始时懂了很多。</p>
+
+          <h3 class="sub-title">12.20 00:00 · 凌晨去 3D 打印</h3>
+          <p>夜里想着再往前推一步：用 3D 打印把外壳做出来，让原型更像一个完整的「干燥柜」。于是凌晨 12 点去打印，文件是外壳前板 <code>wafer_dry_cabinet_front_part</code>，切片软件显示要打 5 小时 51 分、耗材 188g，交上去后回去等结果。</p>
+
+          <!-- 图片占位：把文件保存为 images/w13-print-1.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+          <figure class="media">
+            <div class="media-frame empty">
+              <img src="images/w13-print-1.jpg" alt="凌晨的 3D 打印机" loading="lazy">
+              <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-print-1.jpg</code></span>
+            </div>
+            <figcaption>图 1 · 凌晨 12 点送打的 3D 打印机（紫色耗材，任务：外壳前板）</figcaption>
+          </figure>
+
+          <h3 class="sub-title">12.20 08:00 · 早上 8 点：打印机没打出来，只能换方案</h3>
+          <p>今天早上 8 点去看，进度还停在 0%（第 0/612 层，预估完成时间 05:59）——打印机根本没打出来。站在那儿愣了一下，有点泄气，也有点着急——时间不多了，重新排队打印来不及。只能换方案：不再等 3D 打印件，先用手头现有的东西把原型固定好、把演示做完整，把精力放回接线检查和演示视频上。</p>
+
+          <!-- 图片占位：把文件保存为 images/w13-print-2.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+          <figure class="media">
+            <div class="media-frame empty">
+              <img src="images/w13-print-2.jpg" alt="打印进度停在 0%" loading="lazy">
+              <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-print-2.jpg</code></span>
+            </div>
+            <figcaption>图 2 · 早上 8 点看到的打印进度：0%、第 0/612 层，预估完成时间停在 05:59</figcaption>
+          </figure>
+
+          <h3 class="sub-title">12.20 上午 · 整理记录</h3>
+          <p>把从昨天中午到现在的经过按时间点记到这一页，补上照片和演示视频。回头看，这两天一直在「做减法」：方案从复杂设备减到干燥柜，外壳从 3D 打印减到现有材料，但核心功能——测湿度、超阈值开风扇、OLED 显示、WS2812 提示——完整地留了下来。</p>
           
 
         <!-- 图片占位：把文件保存为 images/w13-prototype.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
@@ -62,7 +109,7 @@
             <img src="images/w13-prototype.jpg" alt="期末项目原型" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-prototype.jpg</code></span>
           </div>
-          <figcaption>图 1 · 最终原型</figcaption>
+          <figcaption>图 3 · 调试中的晶圆干燥柜原型（WS2812 亮绿灯、OLED 点亮，桌上放着万用表）</figcaption>
         </figure>
         <!-- 视频占位：把文件保存为 videos/w13-demo.mp4，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
         <figure class="media">
@@ -70,22 +117,26 @@
             <video src="videos/w13-demo.mp4" controls preload="metadata" playsinline></video>
             <span class="media-hint"><span class="hint-icon">▶</span>视频占位<code>videos/w13-demo.mp4</code></span>
           </div>
-          <figcaption>视频 · 期末项目演示</figcaption>
+          <figcaption>视频 · 期末项目演示（哈气 → 湿度升高 → 灯变黄、风扇启动）</figcaption>
         </figure>
         </section>
 
         <section class="sec" id="problems">
           <h2>03 遇到的问题与解决</h2>
-          <p>记录至少一个真实问题，按「现象 → 排查 → 解决」写清楚，比只写结果更有价值。</p>
-          <ul class="checklist">
-            <li>示例：联调时出现的稳定性问题，如何定位和修复？</li>
-          </ul>
+          <p>按「现象 → 排查 → 解决」记录这次 Hackathon 中真实遇到的问题。</p>
+          <p><strong>① 12.19 18:00 · 丝印和原理图对不上，不敢接线。</strong> 现象：板子上印的是 G9、V5IN、两个 GND，AT8236 上找不到 VCC，WS2812 只标了 VCC / IN / OUT，不知道该接几伏。排查：对照开发板引脚图确认 G9 就是 GPIO9、V5IN 是 5V 输入；查 AT8236 模块说明，确认它的供电是 VM 而不是 VCC；GND 是公共地，各模块地线并在一起即可。解决：先列一张接线表（引脚 → 模块），确认每个模块的电源和地都接对后再通电。</p>
+          <p><strong>② 12.19 18:40 · DHT22 裸传感器读数失败。</strong> 现象：接上四脚 DHT22 后读出来是 NaN 或一直超时。排查：DHT22 单总线需要上拉电阻，而手头没有 10kΩ 电阻。解决：先用 ESP32 内部上拉（INPUT_PULLUP）顶替，读数据前加延时、失败后重试；后来读数稳定，能正常反映哈气时的湿度变化。</p>
+          <p><strong>③ 12.19 22:40 · 哈气半天，风扇不转、OUT1/OUT2 测不到电压。</strong> 现象：整体测试时对着传感器哈气很久，万用表测 AT8236 的 OUT1/OUT2 却几乎没波动，那一瞬间特别挫败，开始怀疑是不是模块坏了、是不是自己接错了、是不是代码根本没跑起来。排查：静下心按顺序查——先看 OLED 状态确认程序在跑、再测 GPIO5 是否有控制信号、再查 VM 供电和共地、最后查 IN2/DIR 方向脚与触发条件。解决：发现是触发条件和供电的问题：换用 5V 充电头给风扇供电、把 WS2812 灯板亮度调低（减少电流占用），风扇终于转起来了。</p>
+          <p><strong>④ 12.19 23:00 · 灯板一亮风扇就无力。</strong> 现象：WS2812 全亮时风扇转速明显下降，电压被拉低。排查：所有负载都从同一路 USB 取电，灯板电流占了大头。解决：调低灯板亮度，把风扇单独接到 5V 充电头，并保证控制板与驱动模块共地。</p>
+          <p><strong>⑤ 12.19 16:20 · 没有干燥剂，怎么演示「干燥」？</strong> 现象：手头没有干燥剂，无法真的降低湿度。解决：改用「哈气」提高传感器附近湿度来触发阈值，重点演示「检测 → 判断 → 执行」的完整链路；后续补上干燥剂和小腔体后，就能做真实的除湿对比。</p>
+          <p><strong>⑥ 12.20 08:00 · 3D 打印没打出来。</strong> 现象：凌晨 12 点把外壳前板（wafer_dry_cabinet_front_part）送去打 3D 打印，今天早上 8 点去看，进度停在 0%，根本没打出来。排查：时间不够重新排队打印，也无法确定机器是没启动还是中途失败。解决：换方案——不再等 3D 打印件，先用手头现有的东西把原型固定好，优先保证接线检查、演示和视频，外壳的结构件留到之后再补。</p>
         </section>
 
         <section class="sec" id="review">
           <h2>04 心得与反思</h2>
-          <p>回看第 0 周的自我介绍，你实现了当初想做的吗？下一步准备做什么？</p>
-          <p>可以再补充：这周最满意的地方、下次想改的做法、给自己的一句话。</p>
+          <p>这次 Hackathon 对我来说更像是一次不断「做减法」和跟自己较劲的过程。从匀胶机、探针台到最后的晶圆干燥柜，方案越改越简单，但焦虑并没有少：怕自己根本做不出来，也怕方案太简单被说不够格。当 OLED 终于显示湿度、灯变黄、风扇转起来的那一刻，我整个人松了一口气，之前「我是不是做不出来」的焦虑一下子散了很多，甚至有点小得意。后来老师说可以再加个蜂鸣器，我第一反应不是害怕，而是「应该可以，接 GPIO6 就行」——我才发现自己比开始时懂了很多。</p>
+          <p>这次尝试最大的收获，不只是做出一个能演示的干燥柜，而是学会了把大问题拆小：先让它能跑，再一点点加功能；遇到问题先观察现象、再按顺序排查，而不是瞎猜。我也慢慢接受了一件事：方案简单不代表敷衍，能把简单的东西稳定做出来、讲清楚原理，本身就不容易。</p>
+          <p>不足与下一步：DHT22 用内部上拉只是权宜之计，补上 10kΩ 上拉电阻会更稳定；演示靠哈气，下一步做一个带干燥剂的小腔体，做真实的湿度对比；把蜂鸣器（GPIO6）加上，并尝试用 PWM 给风扇调速；如果时间允许，再挑战匀胶机这类更复杂的设备。现在再回头看那些让我焦虑的接线和调试，其实都是必经的过程。</p>
         </section>
 
         <section class="sec" id="files">
@@ -100,7 +151,7 @@
             <img src="images/w13-photo-1.jpg" alt="第 13 周照片 1" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-photo-1.jpg</code></span>
           </div>
-          <figcaption>图片说明 1（可修改）</figcaption>
+          <figcaption>焊接小电路板（电烙铁 + 焊锡丝）</figcaption>
         </figure>
 
         <!-- 图片占位：把文件保存为 images/w13-photo-2.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
@@ -109,7 +160,7 @@
             <img src="images/w13-photo-2.jpg" alt="第 13 周照片 2" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-photo-2.jpg</code></span>
           </div>
-          <figcaption>图片说明 2（可修改）</figcaption>
+          <figcaption>面包板 + ESP32 与各模块接线</figcaption>
         </figure>
 
         <!-- 图片占位：把文件保存为 images/w13-photo-3.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
@@ -118,7 +169,25 @@
             <img src="images/w13-photo-3.jpg" alt="第 13 周照片 3" loading="lazy">
             <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-photo-3.jpg</code></span>
           </div>
-          <figcaption>图片说明 3（可修改）</figcaption>
+          <figcaption>风扇与 AT8236 驱动模块</figcaption>
+        </figure>
+
+        <!-- 图片占位：把文件保存为 images/w13-photo-4.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+        <figure class="media">
+          <div class="media-frame empty">
+            <img src="images/w13-photo-4.jpg" alt="第 13 周照片 4" loading="lazy">
+            <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-photo-4.jpg</code></span>
+          </div>
+          <figcaption>DHT22 四脚裸传感器</figcaption>
+        </figure>
+
+        <!-- 图片占位：把文件保存为 images/w13-photo-5.jpg，刷新页面即可自动显示；也可改成本地文件名并同步修改 src -->
+        <figure class="media">
+          <div class="media-frame empty">
+            <img src="images/w13-photo-5.jpg" alt="第 13 周照片 5" loading="lazy">
+            <span class="media-hint"><span class="hint-icon">＋</span>图片占位<code>images/w13-photo-5.jpg</code></span>
+          </div>
+          <figcaption>WS2812 灯条与 OLED 模块</figcaption>
         </figure>
           </div>
           <h3 class="sub-title">文件下载</h3>

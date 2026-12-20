@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：嵌入式计算 | 尹文哲 · 课程个人日志</title>
+<meta name="description" content="ESP32-S2 的 GPIO、PWM、串口和 WiFi 网页控制">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<canvas id="bg-mosaic" aria-hidden="true"></canvas>
+<div class="container">
+<nav class="navbar" aria-label="主导航">
+  <div class="navbar-brand"><a href="index.html">尹文哲 <span class="brand-sub">YIN WENZHE · JD2026</span></a></div>
+  <ul class="nav-links"><li><a href="index.html">INDEX</a></li><li><a href="0.html">PROFILE</a></li><li><a href="9.html">MIDTERM</a></li><li><a href="13.html">FINAL</a></li><li><a href="appendix.html">APPENDIX</a></li><li><a href="https://gitee.com/yinwenzhe/shenle" class="external" target="_blank" rel="noopener">GITEE</a></li></ul>
+</nav>
+<div class="course-pager" role="navigation" aria-label="课程页面导航">
+  <a href="index.html">← 返回首页</a><span class="sep">/</span><a href="6.html">上一条：6：C语言入门</a><span class="sep">/</span><a href="8.html">下一条：8：电机项目</a>
+</div>
+<main>
+<section class="hero">
+  <div class="kicker">07 / EMBEDDED COMPUTING</div>
+  <h1>7：嵌入式计算</h1>
+  <p class="subtitle">ESP32-S2 的 GPIO、PWM、串口和 WiFi 网页控制</p>
+  <div class="tag-row"><span class="tag project">项目记录</span><span class="tag ">ESP32-S2</span></div>
+</section>
+<section class="card">
+<h2>Project Record / 项目记录</h2>
+<ul class="field-list">
+<li><span class="label">日期：</span><div class="value">2026-12-19</div></li>
+<li><span class="label">要点：</span><div class="value">嵌入式系统通常由单片机最小系统、输入/输出外设、通信接口和电源组成。GPIO 负责数字输入输出，PWM 用来控制舵机或调光，ADC 读取模拟量，UART/I2C/SPI 用于串口调试、传感器和显示模块。</div></li>
+<li><span class="label">开发板：</span><div class="value">ESP32-S2 Mini（LOLIN S2 Mini，4 MB Flash，2.4 GHz WiFi，无蓝牙）；原始对照程序来自 Arduino UNO。另一个关联项目使用 ESP32-S3-DevKitC-1，放在附录，不作为本课程 0–13 主题页内容。</div></li>
+<li><span class="label">实验记录：</span><div class="value"><ul><li><strong>GPIO / LED：</strong>GPIO21 输出驱动 LED，移动时点亮、空闲时闪烁，作为运行状态提示。</li><li><strong>PWM / 舵机：</strong>底座舵机接 GPIO16、吊臂舵机接 GPIO18；每 40 ms 更新，底座 1°/步、吊臂 2°/步，并在 88°–92° 做中位吸附。</li><li><strong>WiFi AP + HTTP：</strong>ESP32-S2 自建热点，手机连上后访问 <code>http://192.168.4.1</code>；网页提供两个滑杆、状态显示、回中与立即停止。</li><li><strong>失效保护：</strong>网页每 200 ms 请求状态；超过 600 ms 没收到请求，固件把目标角度冻结为当前角度；页面隐藏时也会发送停止。</li><li><strong>串口与固件：</strong>使用 FTDI 串口查看启动日志与烧录；ESP32 Arduino core 3.3.3-cn、ESP32Servo 3.2.1，Arduino CLI 1.6.0 编译通过。</li></ul><p>实测记录：在旧限位 50°–135°、底座使用 GPIO17 时，手机热点、网页和两个舵机动作均通过，使用 5V 充电宝供电。后来把限位扩到 0°–180°、底座改到 GPIO16，代码已重新编译，仍需改线和烧录后复测。</p></div></li>
+<li><span class="label">遇到的问题与解决：</span><div class="value"><ul><li><strong>下载模式卡住：</strong>GPIO0/BOOT 在复位时被拉低，串口停在 <code>waiting for download</code>；调整 BOOT/IO0 接线后正常启动。</li><li><strong>串口号变化：</strong>下载模式出现过 COM3，正常运行时变为 COM4；烧录前先看设备管理器。</li><li><strong>ADC 位数不同：</strong>原 UNO 为 10 位（0–1023），ESP32-S2 为 12 位（0–4095）；WiFi 版不再采样摇杆，改为网页目标角度。</li><li><strong>舵机供电：</strong>舵机必须走外部 5V、与开发板共地，不能从 3V3 取电；外部 5V 接 VBUS 时不要再插 USB。</li></ul></div></li>
+<li><span class="label">心得：</span><div class="value">把“输入”做成可替换层，是这次移植最舒服的设计：无论是摇杆还是网页，后面都还是同一套目标角度与速度斜坡。反之，看门狗和页面隐藏停止提醒我：联网控制必须假设网络会断、页面会被切走。</div></li>
+</ul>
+</section>
+<section class="card">
+<h2>Screen / 界面记录</h2>
+<div class="media-gallery single">
+<figure class="media-item"><img class="zoomable" src="assets/img/arduino_preview.webp" alt="ArduinoCrane 手机网页控制端预览，两个滑杆、状态、回中与停止按钮" width="500" height="655" loading="lazy"><figcaption>手机网页控制端（网页预览）。截图中的角度是界面演示值；实测记录以文字为准。</figcaption></figure>
+</div><p class="small">完整固件、接线与排障记录：<a href="ArduinoCrane/开发日志.html">ArduinoCrane 开发日志</a> · <a href="9.html">9：中期创客项目</a>。</p>
+</section>
+</main>
+<div class="page-actions">
+  <a class="btn ghost" href="index.html">← HOME / 返回首页</a>
+  <a class="btn ghost" href="6.html">← 上一条：6：C语言入门</a>
+  <a class="btn" href="8.html">下一条：8：电机项目 →</a>
+</div>
+</div>
+<footer class="footer">
+  <p>尹文哲 · 2026 秋 · “从代码到实物：DIY 半导体设备”课程个人日志</p>
+  <p><a href="index.html">INDEX</a> · <a href="appendix.html">APPENDIX</a> · <a href="https://gitee.com/yinwenzhe/shenle" target="_blank" rel="noopener">GITEE</a></p>
+  <p>Last update: 2026-12-20</p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -25,6 +25,10 @@
 
 实物包含双舵机云台主体、3D 打印底座与支架，以及外接的光敏采样电路。
 
+**项目组与成品合影（曹冲 + 李熙喆）：**
+
+![项目组与成品合影](./images/team_photo.jpg)
+
 **双舵机结构示意图：**
 
 ![双舵机云台结构](./images/dual_servo_mockup.png)
@@ -202,6 +206,7 @@ Q1=... Q2=... Q3=... Q4=... | ep=... et=... | pan=... tilt=...
 │   └── 组装说明.txt
 └── images/
     ├── real_build.jpg       # 实物照片
+    ├── team_photo.jpg       # 项目组与成品合影
     ├── dual_servo_mockup.png
     ├── wiring_v3_dual_servo.png
     ├── wiring_v3_simple.png

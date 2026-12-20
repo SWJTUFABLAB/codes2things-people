@@ -3,317 +3,706 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>中期创客项目 · 手部跟随表情机器人</title>
+<title>电子制作课程学习记录</title>
 <style>
-  :root{
-    --bg:#0e1116;
-    --panel:#ffffff;
-    --ink:#1f2733;
-    --sub:#5b6675;
-    --line:#e6e9ef;
-    --accent:#2f7cf6;
-    --accent-soft:#eaf2ff;
-    --code-bg:#0f1622;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: #f5f6fa;
+    color: #2c3e50;
+    line-height: 1.8;
+    padding: 20px;
   }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    background:#f4f6fa;
-    color:var(--ink);
-    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
-    line-height:1.8;
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
   }
-  nav{
-    position:sticky;top:0;z-index:10;
-    background:rgba(14,17,22,.92);
-    backdrop-filter:blur(8px);
+  header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 40px 30px;
+    text-align: center;
   }
-  nav .wrap{
-    max-width:960px;margin:0 auto;padding:12px 20px;
-    display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  header h1 { font-size: 2em; margin-bottom: 10px; }
+  header p { opacity: 0.9; font-size: 1.05em; }
+
+  section {
+    padding: 30px;
+    border-bottom: 1px solid #eee;
   }
-  nav .brand{color:#fff;font-weight:700;letter-spacing:.5px;margin-right:auto;}
-  nav a{color:#c7d0dd;text-decoration:none;font-size:14px;}
-  nav a:hover{color:#fff;}
-  header.hero{
-    background:linear-gradient(135deg,#11161f 0%,#1b2740 55%,#123a6b 100%);
-    color:#fff;padding:64px 20px 56px;
+  section:last-child { border-bottom: none; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
   }
-  header.hero .wrap{max-width:960px;margin:0 auto;}
-  .tag{
-    display:inline-block;font-size:13px;color:#cfe1ff;
-    border:1px solid rgba(150,190,255,.4);border-radius:999px;
-    padding:3px 14px;margin-bottom:18px;
+  .section-num {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.1em;
   }
-  header.hero h1{margin:0 0 14px;font-size:34px;line-height:1.3;}
-  header.hero p{margin:6px 0;color:#c4d0e0;max-width:720px;}
-  .meta{margin-top:22px;font-size:14px;color:#9fb2c8;}
-  main{max-width:960px;margin:0 auto;padding:36px 20px 70px;}
-  section{
-    background:var(--panel);border:1px solid var(--line);
-    border-radius:16px;padding:30px 34px;margin-bottom:26px;
-    box-shadow:0 6px 24px rgba(20,40,80,.05);
+  .section-header h2 {
+    font-size: 1.35em;
+    color: #2c3e50;
   }
-  h2{
-    font-size:23px;margin:0 0 20px;padding-left:13px;
-    border-left:5px solid var(--accent);line-height:1.2;
+
+  .meta {
+    font-size: 0.9em;
+    color: #888;
+    margin-bottom: 15px;
   }
-  h3{font-size:17px;margin:24px 0 8px;color:#16335f;}
-  p{margin:10px 0;}
-  ul,ol{padding-left:24px;}
-  li{margin:7px 0;}
-  .lead{font-size:16px;color:#33415c;}
-  .grid2{
-    display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px;
+  .meta span { margin-right: 15px; }
+
+  .content { font-size: 1em; color: #444; margin-bottom: 15px; }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
   }
-  figure{margin:0;}
-  figure img{
-    width:100%;border-radius:12px;border:1px solid var(--line);
-    display:block;background:#0b0e13;
+  .gallery figure {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+    text-align: center;
   }
-  figcaption{
-    font-size:13px;color:var(--sub);text-align:center;margin-top:8px;
+  .gallery img {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.2s;
   }
-  .full{grid-column:1 / -1;}
-  table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px;}
-  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
-  th{background:var(--accent-soft);color:#16335f;font-weight:600;}
-  tr:nth-child(even) td{background:#fafbfe;}
-  .step{
-    border-left:3px solid #cfe0ff;background:#f8fbff;
-    border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;
+  .gallery img:hover { transform: scale(1.02); }
+  .gallery figcaption {
+    padding: 8px 10px;
+    font-size: 0.85em;
+    color: #666;
+    background: #f0f0f0;
   }
-  .step b{color:#16335f;}
-  .problem{
-    border:1px solid #f0e0c8;background:#fffaf2;border-radius:12px;
-    padding:16px 20px;margin:14px 0;
+
+  .difficulty {
+    background: #fff9e6;
+    border-left: 4px solid #f39c12;
+    padding: 15px 18px;
+    margin: 15px 0;
+    border-radius: 0 8px 8px 0;
   }
-  .problem .t{font-weight:700;color:#9a5b13;margin-bottom:6px;}
-  .problem .row{margin:5px 0;font-size:15px;}
-  .problem .k{
-    display:inline-block;min-width:44px;font-weight:700;color:#7a4a10;
+  .difficulty h4 {
+    color: #e67e22;
+    margin-bottom: 8px;
+    font-size: 1em;
   }
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
-  .chip{
-    background:var(--accent-soft);color:#1d56b8;border-radius:999px;
-    padding:6px 15px;font-size:14px;
+  .difficulty .problem { color: #c0392b; font-weight: 600; margin-bottom: 5px; }
+  .difficulty .solution { color: #27ae60; }
+
+  .tags { margin-top: 10px; }
+  .tag {
+    display: inline-block;
+    background: #eef1ff;
+    color: #667eea;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.82em;
+    margin-right: 6px;
+    margin-top: 4px;
   }
-  .result-list li{margin:10px 0;}
-  footer{
-    text-align:center;color:var(--sub);font-size:13px;padding:20px;
+
+  footer {
+    background: #2c3e50;
+    color: #bdc3c7;
+    text-align: center;
+    padding: 20px;
+    font-size: 0.9em;
   }
-  @media(max-width:720px){
-    .grid2{grid-template-columns:1fr;}
-    section{padding:24px 20px;}
-    header.hero h1{font-size:26px;}
-    nav .wrap{gap:10px;}
+
+  /* 图片点击放大 */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox img {
+    max-width: 95%;
+    max-height: 95%;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 10px; }
+    header { padding: 30px 20px; }
+    header h1 { font-size: 1.5em; }
+    section { padding: 20px; }
   }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="wrap">
-    <span class="brand">创客中期项目日志</span>
-    <a href="#intro">项目介绍</a>
-    <a href="#demo">功能演示</a>
-    <a href="#parts">物料清单</a>
-    <a href="#process">制作过程</a>
-    <a href="#wiring">硬件接线</a>
-    <a href="#issues">问题解决</a>
-    <a href="#result">成果总结</a>
-  </div>
-</nav>
+<div class="container">
+  <header>
+    <h1>📚 电子制作课程 · 学习记录</h1>
+    <p>从 Fusion 360 建模到 ESP32 开发 —— 我的课程学习历程</p>
+  </header>
 
-<header class="hero">
-  <div class="wrap">
-    <span class="tag">从代码到实物 · DIY 半导体设备 · 中期创客项目</span>
-    <h1>手部跟随表情机器人</h1>
-    <p>基于 ESP32 主控、红外方位检测与双舵机云台的小型互动机器人：能够感知手的位置并转动头部“看向”手部，同时在 OLED 屏幕上切换对应表情。</p>
-    <div class="meta">完成日期：2026 年 12 月 14 日　|　项目类型：个人独立制作</div>
-  </div>
-</header>
 
-<main>
-
-  <!-- ===== 项目介绍 ===== -->
-  <section id="intro">
-    <h2>一、项目介绍</h2>
-    <p class="lead">
-      本项目是课程中期实践作品。机器人采用 3D 打印外壳，头部由舵机云台驱动，正面搭载一块 OLED 表情屏，
-      左右布置红外检测模块。当手在机器人前方移动时，控制系统根据传感器信号判断手所在的方位，
-      驱动舵机带动头部转向手部方向，使屏幕上的“眼睛”始终朝向手，并配合不同表情反馈，形成简单的人机互动。
-    </p>
-    <p>
-      项目把课堂上学到的主控烧录、GPIO 信号读取、PWM 舵机控制、I²C 屏幕显示和硬件供电接线串联起来，
-      并结合三维建模与 3D 打印完成结构装配，经历了从方案、接线、烧录、调试到整机整合的完整流程。
-    </p>
-    <div class="chips">
-      <span class="chip">ESP32 控制</span>
-      <span class="chip">红外方位检测</span>
-      <span class="chip">双舵机云台</span>
-      <span class="chip">OLED 表情显示</span>
-      <span class="chip">3D 打印外壳</span>
+  <!-- ============ 模块 1: Fusion 360 建模 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>Fusion 360 三维建模</h2>
     </div>
+    <div class="meta"><span>📅 阶段：课程前期</span><span>🛠️ 工具：Autodesk Fusion 360</span></div>
 
-    <div class="grid2">
+    <p class="content">
+      课程的第一部分学习了 Fusion 360 的基本操作，包括草图绘制、拉伸/旋转特征、参数化建模等核心功能。
+      课堂上完成了第一个建模作品 —— 一枚简单的戒指，通过草图约束和环形阵列技巧实现。
+      学习了如何使用"构造线"、"尺寸标注"和"固定/约束"来精确定位几何元素。
+    </p>
+
+    <div class="gallery">
       <figure>
-        <img src="assets/demo1.webp" alt="机器人正面成品，OLED 显示微笑表情">
-        <figcaption>图 1　整机正面效果，OLED 显示待机微笑表情</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/demo2.jpg" alt="手靠近机器人，屏幕切换表情">
-        <figcaption>图 2　手靠近时触发互动并切换表情</figcaption>
+        <img src="images/01_fusion360_print.png" alt="Fusion 360 建模与戒指成品" onclick="openLightbox(this.src)">
+        <figcaption>Fusion 360 建模作品 —— 戒指</figcaption>
       </figure>
     </div>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：草图几何过约束导致无法添加新尺寸</p>
+      <p class="solution">解决：学会查看约束图标，删除冗余约束（如重复的平行/垂直约束），使用"驱动尺寸"而非"被动尺寸"。</p>
+      <p class="problem">问题2：环形阵列方向不对或数量不对</p>
+      <p class="solution">解决：先在草图中画好基准轴/中心线，再使用环形阵列并设置正确的角度范围（360°）和实例数量。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">CAD</span>
+      <span class="tag">参数化设计</span>
+      <span class="tag">草图约束</span>
+    </div>
   </section>
 
-  <!-- ===== 功能演示 ===== -->
-  <section id="demo">
-    <h2>二、功能演示：看向移动的手</h2>
-    <p>
-      机器人的核心互动逻辑是“<b>感知手部方位 → 主控判断 → 舵机跟随 → 表情反馈</b>”：
+
+  <!-- ============ 模块 2: 3D 打印 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>3D 打印基础</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程前期</span><span>🛠️ 工具：Fusion 360 / Cura / 3D 打印机</span></div>
+
+    <p class="content">
+      学习了将 Fusion 360 中建模好的零件导出为 STL 文件，然后用切片软件（如 Cura）进行切片设置，
+      包括层高、填充率、支撑结构等参数，最后发送到 3D 打印机完成实物打印。
+      通过调整打印速度和温度，成功打印出了课堂设计的戒指模型。
     </p>
-    <ol>
-      <li>两侧红外检测模块实时扫描前方是否有手或障碍物，并给出方位信号；</li>
-      <li>ESP32 读取传感器电平，判断手大致位于左侧、右侧还是正前方；</li>
-      <li>通过 PWM 输出控制舵机转动到对应角度，带动头部水平（及俯仰）转向手部；</li>
-      <li>OLED 屏幕同步切换表情，例如待机时微笑、被靠近时出现惊讶或互动表情；</li>
-      <li>手移开后，舵机带着头部回到初始位置，表情恢复待机状态。</li>
-    </ol>
-    <p>
-      为避免传感器抖动造成头部频繁抽动，程序中对触发信号做了简单的延时与状态判断，
-      只有在信号稳定一段时间后才更新舵机目标角度，使动作更连贯。
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：打印第一层翘边/粘不住热床</p>
+      <p class="solution">解决：提高热床温度（PLA 推荐 60°C），打印前清洁热床，或使用美纹纸/专用胶棒增加附着力。</p>
+      <p class="problem">问题2：模型悬空部位需要支撑，但拆除后表面质量差</p>
+      <p class="solution">解决：在 Fusion 360 中优化模型设计，尽量避免小于 45° 的悬挑角度；切片时使用"树状支撑"，与模型接触面更小，后处理更干净。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">STL</span>
+      <span class="tag">切片</span>
+      <span class="tag">FDM 打印</span>
+    </div>
+  </section>
+
+
+  <!-- ============ 模块 3: 嵌入式开发环境搭建 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2>嵌入式开发环境搭建</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程中期</span><span>🛠️ 工具：Arduino IDE / PlatformIO / 串口驱动</span></div>
+
+    <p class="content">
+      搭建嵌入式开发环境是后续所有硬件实验的基础。安装了 Arduino IDE 和 ESP32 开发板支持包，
+      配置了 CH340/CP210x 串口驱动，学习了通过 USB 上传程序到开发板的完整流程，
+      并完成了第一个 "Blink" LED 闪烁程序的烧录与调试。
     </p>
-  </section>
 
-  <!-- ===== 物料清单 ===== -->
-  <section id="parts">
-    <h2>三、物料清单</h2>
-    <table>
-      <thead>
-        <tr><th style="width:34%;">配件</th><th style="width:40%;">规格 / 说明</th><th>数量</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>ESP32-S3 开发板</td><td>已焊接排针，作为主控</td><td>1</td></tr>
-        <tr><td>OLED 显示屏</td><td>1.3 寸，I²C 接口，显示表情</td><td>1</td></tr>
-        <tr><td>金属齿轮舵机</td><td>MG90S，0–180°，驱动头部转动</td><td>2</td></tr>
-        <tr><td>红外避障 / 测距模块</td><td>检测距离约 2–30 cm，用于判断手部方位</td><td>2</td></tr>
-        <tr><td>多路电源模块</td><td>3.3V / 5V 输出，为舵机与主控供电</td><td>1</td></tr>
-        <tr><td>3D 打印结构件</td><td>头部外壳、底座、舵机支架与连接座</td><td>1 套</td></tr>
-        <tr><td>紧固件</td><td>M2 / M2.5 / M3 螺丝、螺母</td><td>若干</td></tr>
-        <tr><td>连接线材</td><td>杜邦线、高温胶带、扎带</td><td>若干</td></tr>
-        <tr><td>工具</td><td>螺丝刀套装、斜口钳、剥线工具</td><td>1 套</td></tr>
-        <tr><td>供电与下载</td><td>Type-C 数据线、电源开关、DC 电源线</td><td>1 套</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- ===== 制作过程 ===== -->
-  <section id="process">
-    <h2>四、制作过程</h2>
-
-    <div class="step">
-      <p><b>1. 方案与布局规划</b></p>
-      <p>确定“手部方位检测 + 舵机跟随 + 表情显示”的功能方案，规划主控、两个红外模块、OLED 与舵机云台在外壳内的位置，画出接线关系，并估算舵机启动时的电流需求。</p>
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：插上开发板后电脑识别不到 COM 口</p>
+      <p class="solution">解决：安装对应芯片的串口驱动（CH340 或 CP210x），更换 USB 数据线（有些线只能充电不能传数据），在设备管理器中查看是否有黄色感叹号。</p>
+      <p class="problem">问题2：上传程序时卡在 "Connecting..." 或报错</p>
+      <p class="solution">解决：在 Arduino IDE 中正确选择开发板型号和 COM 端口；部分 ESP32 需要按住 BOOT 键再点 Upload，或在上传瞬间按一下 RST 键进入下载模式。</p>
     </div>
 
-    <div class="step">
-      <p><b>2. 结构建模与 3D 打印</b></p>
-      <p>使用三维建模软件设计头部方盒、底座、舵机支架和屏幕固定框，预留传感器开孔、走线孔与螺丝柱。导出模型切片后用 FDM 打印机打印，拆除支撑并打磨配合面，反复试装调整松紧。</p>
-    </div>
-
-    <div class="step">
-      <p><b>3. 电路连接</b></p>
-      <p>将 OLED 的 SDA/SCL、两个红外模块的信号脚、两个舵机的信号线分别接入 ESP32 对应 GPIO；电源模块统一提供 5V 与 3.3V，舵机电源与主控共地，接线后先核对电源与地线，避免反接。</p>
-    </div>
-
-    <div class="step">
-      <p><b>4. 固件烧录与调试</b></p>
-      <p>通过 Type-C 连接电脑，使用烧录工具写入固件。先分别测试屏幕点亮、舵机回中、传感器读数，再联调“检测—判断—转动—表情”的完整逻辑，调整舵机角度范围与动作延时。</p>
-    </div>
-
-    <div class="step">
-      <p><b>5. 整机装配与走线整理</b></p>
-      <p>把开发板、电源模块和线材固定进底座，舵机与头部支架组装到位，整理并捆扎线材，避免头部转动时拉扯导线。最后装上外壳与开关，进行多次完整动作测试。</p>
+    <div class="tags">
+      <span class="tag">Arduino IDE</span>
+      <span class="tag">驱动安装</span>
+      <span class="tag">串口通信</span>
     </div>
   </section>
 
-  <!-- ===== 硬件接线 ===== -->
-  <section id="wiring">
-    <h2>五、内部结构与接线</h2>
-    <p>
-      下图为机器人背部 / 底座内部的实际走线。头部舵机、传感器与屏幕的线束通过颈部汇集到底座，
-      连接到 ESP32 与电源模块；底座内集中布置主控、供电模块、开关和 DC 电源输入。
+
+  <!-- ============ 模块 4: 循迹小车组装与调试 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>循迹小车组装与调试</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程中期</span><span>🛠️ 硬件：电机、传感器、车架、开发板</span></div>
+
+    <p class="content">
+      从零开始组装了一辆循迹小车。内容包括：电机接线与驱动（L298N / TB6612）、
+      红外循迹传感器模块安装、电池与供电系统连接、以及机械结构装配。
+      组装完成后，编写 PID 算法调整小车在黑色轨道上的循迹精度。
     </p>
-    <figure>
-      <img src="assets/demo3.webp" alt="机器人内部接线与舵机、主控、电源模块" style="max-width:520px;margin:0 auto;">
-      <figcaption>图 3　头部舵机线束与底座内部供电、控制模块</figcaption>
-    </figure>
-    <p>接线时重点注意：</p>
-    <ul>
-      <li>舵机工作电流较大，使用独立 5V 电源通路，避免直接取电导致主控复位；</li>
-      <li>舵机电源地、传感器地与 ESP32 地必须共地，否则信号判断会不稳定；</li>
-      <li>转动部件附近的线材预留一定余量，并用扎带固定，防止卷入舵机支架。</li>
-    </ul>
-  </section>
 
-  <!-- ===== 问题与解决 ===== -->
-  <section id="issues">
-    <h2>六、遇到的问题与解决过程</h2>
-
-    <div class="problem">
-      <div class="t">问题 1：舵机抖动、跟随动作卡顿</div>
-      <div class="row"><span class="k">现象</span>上电后舵机轻微抖动，手移动时头部转动不连贯，偶尔主控重启。</div>
-      <div class="row"><span class="k">排查</span>舵机启动瞬间电流较大，由开发板引脚或板载稳压供电时电压被拉低。</div>
-      <div class="row"><span class="k">解决</span>改用独立电源模块为舵机供电并与主控共地，加粗电源线，稳定后抖动和重启明显消失。</div>
+    <div class="gallery">
+      <figure>
+        <img src="images/02_line_follow_car.jpg" alt="循迹小车" onclick="openLightbox(this.src)">
+        <figcaption>组装完成的循迹小车</figcaption>
+      </figure>
     </div>
 
-    <div class="problem">
-      <div class="t">问题 2：红外检测忽灵敏忽误触发</div>
-      <div class="row"><span class="k">现象</span>手还没靠近就触发，或靠近后没有反应，两侧方位判断不稳定。</div>
-      <div class="row"><span class="k">排查</span>传感器电位器阈值不合适，且环境光、反射和瞬时干扰会造成电平跳变。</div>
-      <div class="row"><span class="k">解决</span>调节模块电位器校准检测距离，在程序中加入多次采样 / 延时确认，过滤偶然跳变信号。</div>
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：小车不走直线，总是歪向一边</p>
+      <p class="solution">解决：机械层面检查左右轮胎是否直径一致、电机安装是否平行；软件层面通过 PWM 补偿，给一侧电机略高或略低的占空比来校正。</p>
+      <p class="problem">问题2：循迹传感器在交叉路口或弯道处容易冲出轨道</p>
+      <p class="solution">解决：使用多传感器阵列（三路或五路）代替单路；调整 PID 参数（先调 P 再调 I 和 D），降低 P 值减少抖动，适当增加 D 值抑制过冲。</p>
+      <p class="problem">问题3：电池电压下降后电机转速明显降低</p>
+      <p class="solution">解决：使用电池升压模块或保持电池电量充足；程序中加入电压监测，电压过低时降低小车速度保护硬件。</p>
     </div>
 
-    <div class="problem">
-      <div class="t">问题 3：头部转到极限位置时被外壳卡住</div>
-      <div class="row"><span class="k">现象</span>舵机转到较大角度时出现堵转异响，外壳与支架发生摩擦。</div>
-      <div class="row"><span class="k">排查</span>结构设计时转动间隙偏小，软件角度范围超过机械限位。</div>
-      <div class="row"><span class="k">解决</span>打磨干涉位置，并在程序中限制舵机安全角度区间，预留转动余量。</div>
-    </div>
-
-    <div class="problem">
-      <div class="t">问题 4：烧录时电脑识别不到开发板</div>
-      <div class="row"><span class="k">现象</span>烧录工具中找不到串口，进度无法开始。</div>
-      <div class="row"><span class="k">排查</span>USB 线仅支持充电、缺少串口驱动，或开发板未进入下载模式。</div>
-      <div class="row"><span class="k">解决</span>更换可传输数据的 Type-C 线、安装对应驱动，必要时按住 BOOT 键再上电进入下载模式。</div>
+    <div class="tags">
+      <span class="tag">电机驱动</span>
+      <span class="tag">PID 控制</span>
+      <span class="tag">红外传感器</span>
+      <span class="tag">机械装配</span>
     </div>
   </section>
 
-  <!-- ===== 成果总结 ===== -->
-  <section id="result">
-    <h2>七、成果与总结</h2>
-    <p>最终完成的机器人实现了预期的基础交互：</p>
-    <ul class="result-list">
-      <li>能够通过红外模块感知前方手部，并判断大致方位；</li>
-      <li>舵机云台带动头部转向手部，实现“看向手”的跟随效果；</li>
-      <li>OLED 屏幕在待机、互动等状态下显示不同表情，反馈直观；</li>
-      <li>整机集成于 3D 打印外壳内，供电、控制与走线集中在底座，结构完整。</li>
-    </ul>
-    <p>
-      通过本次制作，我对传感器信号读取、舵机 PWM 控制、I²C 屏幕驱动、整机供电设计以及结构装配有了更具体的理解，
-      也体会到软硬件联调中“供电稳定性”和“机械限位”往往是决定成品能否稳定运行的关键。
-      后续可以进一步加入更多传感器或优化跟随算法，让动作更平滑、识别更精准。
+
+  <!-- ============ 模块 5-6: 3D 打印应用项目 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>3D 打印应用项目（综合实践）</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程中后期</span><span>🛠️ 工具：Fusion 360 + 3D 打印机</span></div>
+
+    <p class="content">
+      这是 3D 打印技术的综合应用阶段，不再只打印简单的课堂练习，而是制作具有实际用途的物品。
+      主要完成了两个实用项目：
     </p>
+
+    <p class="content"><strong>项目 A —— 手机支架：</strong>
+    设计了一个可调节角度的手机支架，通过 Fusion 360 完成参数化建模，
+    利用卡扣结构实现角度调节，打印后可直接使用。</p>
+
+    <p class="content"><strong>项目 B —— 功能外壳/结构件：</strong>
+    为后续的电路板或传感器制作定制外壳，涉及公差配合、卡扣设计和薄壁打印等进阶技巧。</p>
+
+    <div class="gallery">
+      <figure>
+        <img src="images/03_phone_holder.png" alt="手机支架" onclick="openLightbox(this.src)">
+        <figcaption>3D 打印手机支架</figcaption>
+      </figure>
+      <figure>
+        <img src="images/04_3dprint_project.jpg" alt="3D 打印应用项目" onclick="openLightbox(this.src)">
+        <figcaption>其他 3D 打印应用作品</figcaption>
+      </figure>
+    </div>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：卡扣/转轴类零件打印后装不上，公差太紧</p>
+      <p class="solution">解决：在建模时预留打印公差，孔比轴大 0.2~0.3mm（FDM 打印常见收缩率约 2%）；打印后用砂纸或钻头手动修整。</p>
+      <p class="problem">问题2：大面积薄壁或悬空件打印失败、层间剥离</p>
+      <p class="solution">解决：增大壁厚（≥1.2mm，保证至少两圈打印线宽），降低打印速度，适当提高打印温度增强层间附着力。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">公差设计</span>
+      <span class="tag">卡扣结构</span>
+      <span class="tag">综合建模</span>
+    </div>
   </section>
 
-</main>
 
-<footer>
-  中期创客项目日志 · 手部跟随表情机器人
-</footer>
+  <!-- ============ 模块 6: 手动焊接贴片元件练习与加热台 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>手动焊接贴片元件练习与加热台使用</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程后期</span><span>🛠️ 工具：电烙铁 + 热风枪 + 加热台</span></div>
+
+    <p class="content">
+      在进入正式的 PCB 设计环节之前，先进行了手工焊接贴片元件的实操练习。
+      贴片元件（SMD）比直插元件体积小、引脚密，对焊接手法要求更高。
+      课程学习了如何使用 <strong>恒温电烙铁</strong> 焊接电阻、电容、LED 等 0805/0603 封装的贴片元件，
+      以及使用 <strong>加热台</strong> 对整块 PCB 进行预加热 / 回流焊接。
+    </p>
+
+    <p class="content">
+      <strong>🔧 主要操作：</strong><br>
+      ① 给焊盘上点锡（预先镀锡）；<br>
+      ② 用镊子夹住贴片元件对准焊盘，用烙铁固定一端引脚；<br>
+      ③ 补焊其余引脚并加适量助焊剂（松香）防止虚焊；<br>
+      ④ 使用加热台对 PCB 整体加热，使 SMD 元件焊锡充分润湿、焊点更饱满；<br>
+      ⑤ 焊接完成后用万用表蜂鸣档测量是否短路 / 断路。
+    </p>
+
+    <div class="gallery">
+      <figure>
+        <img src="images/09_soldering_practice.jpg" alt="焊接成品" onclick="openLightbox(this.src)">
+        <figcaption>贴片元件焊接成品</figcaption>
+      </figure>
+    </div>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题 1：焊点出现虚焊 / 连锡（桥接）</p>
+      <p class="solution">解决：保持烙铁头清洁，用焊锡丝配合助焊剂形成"焊锡桥"再收尾；连锡时用烙铁加热 + 吸锡带（吸锡丝）刮除多余焊锡；避免一次性加太多焊锡。</p>
+      <p class="problem">问题 2：贴片元件被烙铁头烫飞 / 移位</p>
+      <p class="solution">解决：使用弯头镊子压紧元件，烙铁头接触焊盘而非元件本体；先固定一端再焊另一端；元件太小（如 0402）时降低手速，必要时在 PCB 上贴双面胶临时定位。</p>
+      <p class="problem">问题 3：加热台温度控制不好，焊锡不熔或 PCB 过热起泡</p>
+      <p class="solution">解决：根据焊锡类型设置加热台温度（有铅锡丝 ~230℃，无铅 ~260℃）；先低温预热（150℃/1-2min）让 PCB 均匀升温，再升到焊锡熔点；焊接完成后自然冷却避免骤冷。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">SMD 贴片焊接</span>
+      <span class="tag">电烙铁</span>
+      <span class="tag">加热台</span>
+      <span class="tag">助焊剂</span>
+    </div>
+  </section>
+
+
+  <!-- ============ 模块 7: DXF 制作与导入电路板设计 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2>制作 DXF 文件并导入电路板设计</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程后期</span><span>🛠️ 工具：Fusion 360 / KiCad / Altium Designer</span></div>
+
+    <p class="content">
+      学习了机械设计与电子设计之间的数据桥接。在 Fusion 360 中绘制好 PCB 的外形轮廓、
+      安装孔定位等机械信息，导出为 DXF 格式文件，然后在电路板设计软件中导入该 DXF，
+      作为 PCB 的板框（Board Outline）和安装孔参考。这是机电协同设计的重要环节。
+    </p>
+
+    <div class="gallery">
+      <figure>
+        <img src="images/10_pcb_preview.png" alt="PCB 板框预览" onclick="openLightbox(this.src)">
+        <figcaption>DXF 导入后的 PCB 板框预览</figcaption>
+      </figure>
+    </div>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：DXF 导入后线条缩放出错，尺寸不对</p>
+      <p class="solution">解决：导出前确认 Fusion 360 草图单位为 mm；导入 PCB 软件时再次确认单位设置一致；关闭"自动缩放"选项以保持原始尺寸。</p>
+      <p class="problem">问题2：导入的 DXF 包含大量冗余线段或不是闭合轮廓</p>
+      <p class="solution">解决：在 Fusion 360 中绘制板框时确保草图完全闭合；导出 DXF 前使用"草图检测"修复开口；导入后在 PCB 软件中使用自动闭合工具或手动连接断点。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">DXF</span>
+      <span class="tag">数据交换</span>
+      <span class="tag">板框设计</span>
+    </div>
+  </section>
+
+
+  <!-- ============ 模块 8: 简单电路板设计 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2>简单电路板设计</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程后期</span><span>🛠️ 工具：KiCad / Altium Designer</span></div>
+
+    <p class="content">
+      进入 PCB 设计环节，学习了从原理图到 PCB Layout 的完整流程：
+    </p>
+    <p class="content">
+      ① <strong>原理图设计</strong> —— 放置元件符号、连线、标注网络；<br>
+      ② <strong>网表生成</strong> —— 检查原理图电气规则（ERC），生成网表文件；<br>
+      ③ <strong>PCB 布局</strong> —— 导入网表，摆放元件位置，考虑信号流向与散热；<br>
+      ④ <strong>PCB 布线</strong> —— 设置走线宽度、间距规则，完成手动/自动布线；<br>
+      ⑤ <strong>设计检查</strong> —— 运行 DRC（设计规则检查），修正短路、开路、间距不足等违规。
+    </p>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：元器件封装与原理图符号对应不上，导入 PCB 时报错</p>
+      <p class="solution">解决：在原理图库中为每个符号正确绑定 Footprint（封装）；导入前运行 ERC 和网表检查，确保所有元件都有关联封装。</p>
+      <p class="problem">问题2：布线时地线和电源线太细，大电流时压降严重</p>
+      <p class="solution">解决：在设计规则中单独设置电源网络（VCC/GND）的走线宽度（通常 ≥ 0.5mm 或 20mil），大面积铺铜做地线平面。</p>
+      <p class="problem">问题3：DRC 报间距违规，但看起来没有重叠</p>
+      <p class="solution">解决：放大视图检查是否是丝印层（Silkscreen）与焊盘距离太近；区分不同层的 DRC 规则，通常元件间距 ≥ 0.6mm，走线间距 ≥ 0.2mm。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">原理图</span>
+      <span class="tag">PCB Layout</span>
+      <span class="tag">DRC 检查</span>
+      <span class="tag">铺铜</span>
+    </div>
+  </section>
+
+
+  <!-- ============ 模块 9: ESP32 简单开发应用 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2>ESP32 简单开发应用</h2>
+    </div>
+    <div class="meta"><span>📅 阶段：课程收尾</span><span>🛠️ 硬件：ESP32 开发板</span></div>
+
+    <p class="content">
+      ESP32 是一款性价比极高的 WiFi + 蓝牙双模芯片，课程最后用它完成了几个实用小项目：
+    </p>
+    <p class="content">
+      ① <strong>WiFi 连接与 Web 服务器</strong> —— ESP32 作为热点或连接路由器，通过浏览器访问控制引脚输出；<br>
+      ② <strong>传感器数据采集</strong> —— 通过 I2C/SPI/ADC 接口读取温湿度、光照等传感器数据，串口打印或上传；<br>
+      ③ <strong>PWM 电机/舵机控制</strong> —— 使用 LEDC 外设输出 PWM 波形，控制舵机角度或直流电机速度；<br>
+      ④ <strong>蓝牙通信</strong> —— 通过蓝牙串口 App 与手机互发数据。
+    </p>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题1：上传程序失败，报 "ESP32 not found" 或不断重启</p>
+      <p class="solution">解决：ESP32 进入下载模式需要 GPIO0 拉低（按住 BOOT 键），再按 RST 复位；部分板子自动下载电路有问题，需手动配合按键时序。</p>
+      <p class="problem">问题2：WiFi 连接后过一段时间自动断开</p>
+      <p class="solution">解决：在代码中加入重连逻辑（检测到 WiFi.status() != WL_CONNECTED 时重新 wifi.begin()）；检查路由器是否开启了 AP 隔离或 MAC 地址过滤。</p>
+      <p class="problem">问题3：ADC 读数跳动大、不稳定</p>
+      <p class="solution">解决：在模拟输入引脚并联一个 10μF 电容到地做硬件滤波；软件上多次采样取平均值或中值滤波。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">ESP32</span>
+      <span class="tag">WiFi</span>
+      <span class="tag">PWM</span>
+      <span class="tag">I2C/SPI</span>
+    </div>
+  </section>
+
+
+  <!-- ============ 中期项目：头部跟随移动机器人 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>🚩 中期项目 —— 头部跟随移动机器人（合作项目）</h2>
+    </div>
+    <div class="meta">
+      <span>📅 阶段：课程中期 · 综合项目</span>
+      <span>👥 形式：小组合作</span>
+      <span>🛠️ 技术栈：ESP32 + 3D 打印 + 舵机 + 红外传感器</span>
+    </div>
+
+    <p class="content">
+      这是课程中期的综合项目，小组合作完成一台 <strong>"头部跟随移动机器人"</strong>。
+      机器人能够通过红外探头/摄像头感知前方物体，驱动舵机让头部左右转动跟随目标。
+    </p>
+
+    <p class="content">
+      <strong>🔄 项目流程：</strong>
+      ① 在网上寻找合适的头部跟随机器人 <strong>开源项目</strong>；<br>
+      ② 获取对应的 <strong>3D 建模文件</strong>（机器人外壳/支架）；<br>
+      ③ 在课程前半段搭建好的开发环境下进行 <strong>3D 打印</strong>；<br>
+      ④ 在 ESP32 上 <strong>烧录程序</strong>，调试舵机与传感器；<br>
+      ⑤ 连接子母线，完成各模块之间的硬件接线；<br>
+      ⑥ 组装外壳，使外壳适配实际装配尺寸。
+    </p>
+
+    <p class="content">
+      <strong>👤 我负责的部分：</strong>
+      寻找开源项目并提供任务思路 → 代码烧录 → 打印机器人外壳 → 队友接好舵机/开发板子母线后，继续组装外壳并适配实际装配。
+    </p>
+
+    <div class="gallery">
+      <figure>
+        <img src="images/05_robot_model.jpg" alt="机器人外壳建模" onclick="openLightbox(this.src)">
+        <figcaption>3D 建模 —— 机器人外壳</figcaption>
+      </figure>
+      <figure>
+        <img src="images/06_demo1.webp" alt="成品连线总览 1" onclick="openLightbox(this.src)">
+        <figcaption>成品连线总览</figcaption>
+      </figure>
+      <figure>
+        <img src="images/07_demo2.jpg" alt="成品连线总览 2" onclick="openLightbox(this.src)">
+        <figcaption>内部电路与舵机</figcaption>
+      </figure>
+      <figure>
+        <img src="images/08_demo3.webp" alt="成品效果图" onclick="openLightbox(this.src)">
+        <figcaption>成品效果图</figcaption>
+      </figure>
+      <figure>
+        <img src="images/11_team_photo.jpg" alt="项目完成合照" onclick="openLightbox(this.src)">
+        <figcaption>🎉 完成后的小组合照</figcaption>
+      </figure>
+    </div>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决</h4>
+      <p class="problem">问题 1：3D 打印时材料粘连（拉丝 / 挤出过多）</p>
+      <p class="solution">解决：将喷头温度降低 10℃ 减缓挤出速度；打印过程中随时用镊子/手摘取因拉丝导致的冗余材料，保持打印表面整洁。</p>
+
+      <p class="problem">问题 2：外壳有厚度导致红外探头无法准确识别</p>
+      <p class="solution">解决：红外信号被外壳遮挡，通过调整探头安装角度，使其尽量贴近外壳外部，让信号发射/接收方向无遮挡。</p>
+
+      <p class="problem">问题 3：中间连接轴卡壳导致舵机损坏</p>
+      <p class="solution">解决：拆解后用砂纸打磨外壳内壁的打印瑕疵（层纹 / 毛刺），同时更换了因卡壳过载烧毁的舵机，装配时在轴上涂抹少量润滑减少摩擦。</p>
+    </div>
+
+    <p class="content">
+      <strong>💡 项目收获：</strong>
+      这是第一次将 Fusion 360 建模、3D 打印、ESP32 开发、舵机控制、硬件接线等前序技能
+      综合运用到一个完整项目中，也锻炼了小组分工协作和问题快速定位解决的能力。
+    </p>
+
+    <div class="tags">
+      <span class="tag">开源项目</span>
+      <span class="tag">舵机控制</span>
+      <span class="tag">红外传感</span>
+      <span class="tag">子母线接线</span>
+      <span class="tag">小组协作</span>
+      <span class="tag">综合项目</span>
+    </div>
+  </section>
+
+
+  <!-- ============ 期末项目：晶圆处理装置 ============ -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>🏁 期末项目 —— 晶圆处理装置（五人小组）</h2>
+    </div>
+    <div class="meta">
+      <span>📅 阶段：课程期末 · 综合大项目</span>
+      <span>👥 队伍：五人小组</span>
+      <span>🛠️ 技术栈：铝型材结构 + 导轨 + 同步带 + 步进电机</span>
+    </div>
+
+    <p class="content">
+      期末大项目由五人小组合作完成，主题为 <strong>晶圆处理装置</strong>。
+      项目涉及机械结构、电气控制、运动算法、传感器等多个模块的协同设计与装配。
+    </p>
+
+    <p class="content">
+      <strong>👤 我负责的模块：</strong>
+      <span style="background:#eef1ff;color:#667eea;padding:2px 8px;border-radius:4px;font-weight:600;">机械结构与装配</span><br>
+      核心职责：<strong>铝型材搭建 + 导轨 / 同步带安装 + 整机装配</strong>
+    </p>
+
+    <p class="content">
+      <strong>🔧 具体工作内容：</strong><br>
+      ① 切割 / 组装 <strong>2020 铝型材立柱</strong>（300mm）和底座加强段（150mm）；<br>
+      ② 安装角码、T 螺母，将立柱固定到 <strong>A4 亚克力底板</strong> 上（手电钻打孔）；<br>
+      ③ 安装 <strong>MGN9 直线导轨</strong> 到立柱上，使用直角尺确保导轨垂直度；<br>
+      ④ 安装 <strong>42 步进电机</strong> 到顶部电机座，安装惰轮 / 张紧座到底部；<br>
+      ⑤ 套上 <strong>GT2 同步带</strong>，调整张紧力确保不打滑、不抖动；<br>
+      ⑥ 将滑块、晶圆臂、晶圆夹具装配到同步带车上；<br>
+      ⑦ 安装顶部 <strong>机械限位开关</strong>；<br>
+      ⑧ 安装风扇导风罩、水泵支架、传感器支架到指定位置；<br>
+      ⑨ 整机装配完成后做 <strong>手动升降测试</strong>（手推滑块确认顺畅无卡滞）。
+    </p>
+
+    <p class="content">
+      <strong>📦 交付物：</strong>装配好的机械本体 + 升降顺畅的 Z 轴
+    </p>
+
+    <div class="gallery">
+      <figure>
+        <img src="images/12_drilling_operation.jpg" alt="亚克力底板手电钻打孔" onclick="openLightbox(this.src)">
+        <figcaption>底板打孔作业现场</figcaption>
+      </figure>
+      <figure>
+        <img src="images/13_final_team_photo.jpg" alt="期末项目小组合照" onclick="openLightbox(this.src)">
+        <figcaption>🎉 期末项目完成合照</figcaption>
+      </figure>
+    </div>
+
+    <div class="difficulty">
+      <h4>⚠️ 遇到的困难与解决（机械装配部分）</h4>
+      <p class="problem">问题 1：铝型材切割长度有误差，组装后立柱与底座孔位对不上</p>
+      <p class="solution">解决：切割前用钢卷尺 + 记号笔精确划线，切割时留 0.5mm 余量，组装现场用锉刀修边微调；底板孔位先画定位线，再用手电钻 <strong>φ3.5mm 钻头开孔 → φ4.5mm 扩孔</strong> 的两步法，孔口干净无开裂。</p>
+
+      <p class="problem">问题 2：导轨安装不垂直，滑块上下移动有轻微卡滞</p>
+      <p class="solution">解决：安装 MGN9 导轨时用直角尺靠紧校准，先固定一端基准螺丝，再用游标卡尺测量导轨与底板的垂直度（误差控制在 0.1mm 以内）；必要时微调导轨固定螺丝的松紧度进行校正。</p>
+
+      <p class="problem">问题 3：GT2 同步带张紧力不对，步进电机丢步或带轮打滑</p>
+      <p class="solution">解决：张紧座采用两端螺母 + 弹簧结构，先手动拉紧同步带，拧紧固定螺母后用手指按压同步带（挠度 ~2-3mm 为合适张力）；空载通电测试，若仍丢步则再张紧一点点，直至运行平稳。</p>
+
+      <p class="problem">问题 4：亚克力底板打孔（无实际开裂，经验分享）</p>
+      <p class="solution">实际操作：先 <strong>φ3.5mm 钻头低速开孔</strong>，再用 <strong>φ4.5mm 钻头二次扩孔</strong>，分步受力避免亚克力应力集中，全程没有出现开裂；最后翻转底板，用 <strong>美工刀片贴近底面削去冗余毛刺</strong>，孔口平整光洁，作业效果比较完美 ✨</p>
+
+      <p class="problem">问题 5：⚠️ 核心难点 —— 材料短缺，现实与理想的鸿沟</p>
+      <p class="solution">造物过程中最棘手的问题不是技术本身，而是 <strong>材料的短缺与适配</strong>。项目初期因缺少 <strong>M3 T 型螺母</strong>，连基础框架都无法搭建，整组进度迟迟无法推进；部分螺丝规格、轴承内径也和采购清单对不上，导致中途停摆。解决思路：① 重新盘点物料清单，列出所有缺失项和替代品清单；② 小组内资源共享，从其他小组或实验室临时借用紧缺件；③ 不急等材料先动手，能提前切割的铝型材、能预加工的零件先做，把等待时间转化为前置准备时间；④ 紧急网购或现场采购常用耗材（T 螺母、螺丝、垫片等），尽量把缺货对整体进度的影响降到最低。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">2020 铝型材</span>
+      <span class="tag">直线导轨 MGN9</span>
+      <span class="tag">GT2 同步带</span>
+      <span class="tag">42 步进电机</span>
+      <span class="tag">T 螺母 / 角码</span>
+      <span class="tag">机械装配</span>
+      <span class="tag">五人协作</span>
+      <span class="tag">综合大项目</span>
+    </div>
+  </section>
+
+
+  <footer>
+    <p>🎓 课程学习记录 · 持续更新中</p>
+    <p style="margin-top:5px;opacity:0.7;font-size:0.8em;">记录学习过程，复盘困难与解决方案</p>
+  </footer>
+</div>
+
+<!-- 图片放大查看层 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('active');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+  }
+  // ESC 关闭
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
 
 </body>
 </html>

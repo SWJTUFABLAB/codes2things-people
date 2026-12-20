@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期项目 · 中期项目：光敏电阻遮挡检测装置 | 刘卓然的学习日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="back-nav"><a href="index.html">← 返回周日志首页</a><span class="sep">·</span><a href="../index.html">HTML Log 主页</a></nav>
+
+  <article class="post">
+    <header class="post-header">
+      <span class="week-badge">中期项目</span>
+      <h1>中期项目：光敏电阻遮挡检测装置</h1>
+      <p class="post-date">日期：中期项目</p>
+    </header>
+
+    <div class="keypoints">
+      <h2>本周要点</h2>
+      <p>光敏分压 + ADC 阈值判断 + PWM 舵机输出；8 条按时间排序的开发记录；阈值标定与展示话术；完整开发日志单独成页。</p>
+    </div>
+
+    <section class="post-body">
+      <p>12 月 18 日到 19 日做了中期创客项目：基于 ESP32 的光敏电阻遮挡检测装置。手挡住光敏元件，SG90 舵机开始 0–180° 往复摆动；手拿开，它回到 90° 静止。整个装置没有屏幕、没有网络，只有一个输入一个输出，原理可以在一分钟之内讲清楚，适合课程展示。</p>
+
+      <p>信号链是：遮光 → ADC 读数下降 → 阈值比较 → PWM 往复。最初的想法是「光敏一被挡住，舵机就不停地转」，查资料才发现 SG90 是 180° 位置舵机，内部有电位器反馈，物理上不能连轴转，于是把目标改成往复摆动。接线只有两条逻辑：光敏与 10kΩ 组成分压走 3V3、中点进 GPIO4；舵机红线 VBUS 5V、橙线 GPIO40、棕线共 GND。</p>
+
+      <p>开发过程按实际顺序留了 8 条记录：选题改方案、接线与 5V 供电、Servo 库编译报错、烧录卡 Hard resetting、烧录成功但舵机不动、调速（<code>delay(5)</code> + 步长 5°）、把功能讲成「遮挡检测器」、充电宝脱机供电。完整接线、代码、标定表、演示话术和答辩 Q&amp;A 都放在 <a href="../项目开发日志.html">《基于 ESP32 的光敏电阻遮挡检测装置 · 项目开发日志》</a>，这里只做周日志里的压缩版。12 月 20 日补拍的<a href="../index.html#midterm">实物照片与 22 秒演示视频</a>已放进 HTML Log 第 06 节，<a href="../项目开发日志.html">完整开发日志</a>也同步收录了「实物照片与演示视频」一节。</p>
+
+      <h2>遇到的问题与解决</h2>
+      <ol class="problems">
+        <li><strong>官方 Servo 库不兼容 ESP32 core 3.x：</strong>报 <code>SOC_LEDC_TIMER_BIT_WIDE_NUM</code> 相关错误，换 ESP32Servo 并显式设置 50Hz 与脉宽范围。</li>
+        <li><strong>烧录卡在 Hard resetting via RTS pin：</strong>自动复位失败，程序其实已烧完；手动 RESET，上传波特率降到 115200。</li>
+        <li><strong>烧录成功但舵机不动：</strong>最费时间的一段。按「从电源往外查」过一遍：红线是否 VBUS、棕线是否共地、三线顺序、信号脚是不是插到旁边的 39、阈值是否合适。先烧一版只有舵机的最小程序，再烧一版只打印 ADC 的版本，一次只改一个变量，才把范围缩到一处。</li>
+        <li><strong>调速到顶：</strong>默认 <code>delay(15)</code> + 步长 1° 一趟要两秒多；压到 5ms、步长 5° 后一趟约 0.3 秒，接近 SG90 空载极限，再快只会堆指令、堵转发热。</li>
+        <li><strong>展示时怎么讲：</strong>试过智能窗帘、温室通风口这些包装都太大，最后落到最朴素的定义——舵机的往复摆动就是「检测到遮挡」的指示，不假装它能开窗报警。</li>
+        <li><strong>线材与供电：</strong>有些 Type-C 是纯充电线，插上能供电但电脑认不到串口；充电宝小电流还会触发自动休眠。</li>
+      </ol>
+
+      <div class="reflection">
+        <h2>心得</h2>
+        <p>做完之后回头看，真正花时间的不是写代码，而是把「不动」这一个现象拆成几个可以分别验证的小问题。同时怀疑电源、引脚、库、阈值只会越查越乱；把光敏摘掉先验舵机、再把舵机摘掉先验读数，两次就能定位。展示时也学到一件事：技术跑通之后，能不能把一条「传感器→判断→执行器」的链对着实物讲清楚，比堆一个宏大应用名更重要。</p>
+      </div>
+    </section>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="index.html">← 返回周日志首页</a> · 刘卓然 · Gitee: zhuoran66</p>
+  </footer>
+</div>
+</body>
+</html>

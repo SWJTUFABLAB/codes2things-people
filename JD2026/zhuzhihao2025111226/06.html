@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b19">
+  <meta name="description" content="C 语言入门课程日志：变量、分支循环、函数、指针等基础知识，Debian 下 hello.c 的编写编译运行记录，以及语法错误、死循环、指针问题的调试心得。">
+  <title>06 · C 语言入门 · 造物手记</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/modules.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body class="detail-page phase-code detail-06">
+  
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    
+    <a class="brand" href="index.html" aria-label="造物手记 · 返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" role="presentation">
+          <rect width="44" height="44" rx="13" fill="currentColor"></rect>
+          <circle cx="22" cy="22" r="11.2" fill="none" stroke="var(--brand-ink)" stroke-width="1.8" opacity=".92"></circle>
+          <circle cx="22" cy="22" r="6.4" fill="none" stroke="var(--brand-ink)" stroke-width="1.2" opacity=".45"></circle>
+          <circle cx="22" cy="22" r="2.9" fill="var(--brand-hot)"></circle>
+          <path d="M22 6.8v5.2M22 32v5.2M6.8 22H12M32 22h5.2" stroke="var(--brand-ink)" stroke-width="1.8" stroke-linecap="round" opacity=".8"></path>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-cn">造物手记</span>
+        <span class="brand-en">FROM CODE TO MATTER</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#modules">课程日志</a>
+      <a href="index.html#journey">学习路径</a>
+      <a href="00.html">关于我</a>
+    </nav>
+    <div class="header-side">
+      <span class="term-pill"><span class="term-dot"></span>2026 · AUTUMN</span>
+      <button class="menu-toggle" type="button" aria-label="打开导航菜单" aria-controls="mobile-menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" />
+  <line x1="4" x2="20" y1="6" y2="6" />
+  <line x1="4" x2="20" y1="18" y2="18" /></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav aria-label="移动端导航">
+    <a href="index.html"><span>01</span>首页</a>
+    <a href="index.html#modules"><span>02</span>课程日志</a>
+    <a href="index.html#journey"><span>03</span>学习路径</a>
+    <a href="00.html"><span>04</span>关于我</a>
+  </nav>
+  <div class="mobile-menu-foot">
+    <span>造物手记 · 课程个人日志</span>
+    <span>朱祉豪 / 25 级半导体 1 班</span>
+  </div>
+</div>
+  
+<main id="main">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  
+<section class="detail-hero phase-code" data-num="06">
+  <div class="detail-hero-grid" aria-hidden="true"></div>
+  <div class="detail-hero-noise" aria-hidden="true"></div>
+  <div class="container detail-hero-inner">
+    <div class="detail-copy">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="index.html">首页</a><i>/</i><a href="index.html#modules">课程日志</a><i>/</i><span>模块 06</span>
+      </nav>
+      <div class="detail-tags">
+        <span class="detail-phase"><i></i>代码 · 硬件</span>
+        <span class="detail-en">C FOUNDATIONS</span>
+      </div>
+      <h1>C 语言入门</h1>
+      <p class="detail-lead">变量、分支循环、函数与指针的基础。从 Debian 终端里的第一行 hello.c 开始，学习用计算机能听懂的方式，把逻辑一步一步写清楚。</p>
+      <div class="detail-meta">
+        <div><small>RECORDED / 记录日期</small><strong>11.17</strong></div>
+        <div><small>MODULE / 模块序号</small><strong>06 <span>/ 14</span></strong></div>
+        <div><small>FIELD / 所属阶段</small><strong>代码硬件</strong></div>
+      </div>
+    </div>
+    <div class="hero-ticket-wrap" aria-hidden="true">
+      <span class="ticket-orbit orbit-t1"></span>
+      <span class="ticket-orbit orbit-t2"></span>
+      <div class="hero-ticket ticket--code">
+        <div class="ticket-head"><span>FIELD NOTE</span><span>№ 06</span></div>
+        <div class="ticket-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" /></svg></div>
+        <div class="ticket-number">06</div>
+        <div class="ticket-foot"><span>CODE & HARDWARE</span><span>11.17</span></div>
+        <div class="ticket-seal">造物手记<span>MAKER'S LOGBOOK</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+  <div class="detail-body container">
+    
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-inner">
+      <span class="toc-eyebrow">ON THIS PAGE</span>
+      <nav class="toc-list"><a href="#syntax"><span>01</span>语法基础</a><a href="#practice"><span>02</span>练习程序</a><a href="#issues"><span>03</span>问题与解决</a><a href="#reflection"><span>04</span>心得体会</a></nav>
+      <a class="toc-back" href="index.html#modules"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></svg><span>返回日志目录</span></a>
+    </div>
+  </aside>
+    <article class="article-flow">
+    <details class="mobile-toc">
+      <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" /></svg><span>本页导读</span><small>04 个模块</small><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+      <nav class="mobile-toc-links"><a href="#syntax"><span>01</span>语法基础</a><a href="#practice"><span>02</span>练习程序</a><a href="#issues"><span>03</span>问题与解决</a><a href="#reflection"><span>04</span>心得体会</a></nav>
+    </details>
+<section class="module module--default  reveal" id="syntax">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">C FOUNDATIONS / 四块基石</span><h2>变量、流程、函数与指针。</h2></div>
+  </header>
+  <div class="module-body"><div class="concept-grid concept-grid--2">
+    <article class="concept-card">
+      <div class="concept-top"><span class="concept-no">01</span><span class="concept-en">VARIABLES & TYPES</span></div>
+      <h3>变量：给数据一个容器</h3>
+      <div class="concept-text"><p>变量是存储数据的容器，定义时要指定数据类型（int、float、char 等），区分变量声明、初始化与赋值，注意作用域，局部变量不初始化值是随机的。</p></div>
+    </article>
+    <article class="concept-card">
+      <div class="concept-top"><span class="concept-no">02</span><span class="concept-en">BRANCHES & LOOPS</span></div>
+      <h3>分支与循环：让程序学会选择与重复</h3>
+      <div class="concept-text"><p>分支（if-else、switch）用来做条件判断，根据条件选择不同执行路径；循环（for、while、do-while）用来重复执行代码，要留意循环条件，避免死循环。</p></div>
+    </article>
+    <article class="concept-card">
+      <div class="concept-top"><span class="concept-no">03</span><span class="concept-en">FUNCTIONS</span></div>
+      <h3>函数：把重复逻辑封装起来</h3>
+      <div class="concept-text"><p>函数可以把重复逻辑封装起来，实现代码复用，包含返回值、形参列表；函数调用时实参按规则传递。</p></div>
+    </article>
+    <article class="concept-card">
+      <div class="concept-top"><span class="concept-no">04</span><span class="concept-en">POINTERS</span></div>
+      <h3>指针：存放内存地址的变量</h3>
+      <div class="concept-text"><p>指针存放内存地址，通过指针可以间接访问变量，是 C 语言的特色，理解指针和数组的关系，为后续嵌入式开发打下基础。</p></div>
+    </article></div></div>
+</section>
+<section class="module module--default module--lab reveal" id="practice">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" />
+  <line x1="12" x2="20" y1="19" y2="19" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">HANDS-ON / 从 hello.c 开始</span><h2>在 Debian 终端里，把代码跑起来。</h2></div>
+  </header>
+  <div class="module-body"><div class="prose"><p>练习程序：Debian 或者 VS Code。</p><p>编写分支判断、求和循环、自定义函数、简单指针取值的小程序，完成基础输入输出练习，例如<strong>判断奇偶、累加求和、交换两个变量的值</strong>。</p></div>
+    <div class="code-showcase">
+      <div class="code-editor">
+        <div class="code-editor-bar"><span class="dots"><i></i><i></i><i></i></span><span>hello.c</span><em>GNU nano</em></div>
+        <pre><code><span class="tok-p">#include</span> <span class="tok-s">&lt;stdio.h&gt;</span>
+
+<span class="tok-k">int</span> <span class="tok-f">main</span>(<span class="tok-k">void</span>)
+{
+    <span class="tok-f">printf</span>(<span class="tok-s">"Hello, C!\n"</span>);
+    <span class="tok-k">return</span> <span class="tok-n">0</span>;
+}</code></pre>
+        <div class="code-editor-foot"><span>PLAIN C</span><span>UTF-8</span><span>Ln 7, Col 2</span></div>
+      </div>
+      <div class="compile-terminal">
+        <div class="compile-head"><span>DEBIAN · BASH</span><i class="compile-dot"></i></div>
+        <div class="compile-line"><b>$</b> gcc -std=c17 -Wall -Wextra hello.c -o hello</div>
+        <div class="compile-line"><b>$</b> ./hello</div>
+        <div class="compile-output">Hello, C!</div>
+        <div class="compile-cursor"></div>
+        <div class="compile-note"><span>编译通过</span><strong>0 warnings · 0 errors</strong></div>
+      </div>
+    </div><div class="gallery gallery--trio" role="list">
+      <figure class="gallery-figure ">
+        <button type="button" class="gallery-item" data-full="assets/img/c-hello-run.webp" data-caption="在 Debian 中编译并运行 hello.c，终端输出 Hello, C!。" data-alt="Debian 终端中安装 nano、使用 gcc 编译并运行 hello.c，输出 Hello, C!" aria-label="查看大图：在 Debian 中编译并运行 hello.c，终端输出 Hello, C!。">
+          <img src="assets/img/c-hello-run.webp" alt="Debian 终端中安装 nano、使用 gcc 编译并运行 hello.c，输出 Hello, C!" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>01</span>在 Debian 中编译并运行 hello.c，终端输出 Hello, C!。</figcaption>
+      </figure>
+      <figure class="gallery-figure ">
+        <button type="button" class="gallery-item" data-full="assets/img/c-terminal.webp" data-caption="在终端中新建并编辑 hello.c。" data-alt="Debian 终端与 Gitee 页面，终端中执行 nano hello.c 等命令" aria-label="查看大图：在终端中新建并编辑 hello.c。">
+          <img src="assets/img/c-terminal.webp" alt="Debian 终端与 Gitee 页面，终端中执行 nano hello.c 等命令" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>02</span>在终端中新建并编辑 hello.c。</figcaption>
+      </figure>
+      <figure class="gallery-figure ">
+        <button type="button" class="gallery-item" data-full="assets/img/c-nano.webp" data-caption="在 GNU nano 编辑器中编写 Hello, C! 程序。" data-alt="GNU nano 7.2 中打开 hello.c，显示 include stdio.h 和 Hello, C! 的源码" aria-label="查看大图：在 GNU nano 编辑器中编写 Hello, C! 程序。">
+          <img src="assets/img/c-nano.webp" alt="GNU nano 7.2 中打开 hello.c，显示 include stdio.h 和 Hello, C! 的源码" loading="lazy" decoding="async">
+          <span class="gallery-shade"></span>
+          <span class="gallery-expand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8" />
+  <path d="M3 16.2V21m0 0h4.8M3 21l6-6" />
+  <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6" />
+  <path d="M3 7.8V3m0 0h4.8M3 3l6 6" /></svg></span>
+          <span class="gallery-zoom">点击查看原图</span>
+        </button>
+        <figcaption><span>03</span>在 GNU nano 编辑器中编写 Hello, C! 程序。</figcaption>
+      </figure>
+    </div></div>
+</section>
+<section class="module module--default  reveal" id="issues">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">DEBUG NOTES / 三类常见错误</span><h2>编译报错、死循环与指针迷雾。</h2></div>
+  </header>
+  <div class="module-body"><div class="issue-list">
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">SYNTAX</span><h3>忘记加分号、括号不匹配，编译器报语法错误。</h3></header>
+      <div class="issue-body"><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>看报错提示，逐行检查标点、成对括号。</p></div></div>
+    </article>
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">LOOP</span><h3>循环条件写错，出现死循环或者循环次数不对。</h3></header>
+      <div class="issue-body"><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>单独打印循环变量，观察每一轮变化。</p></div></div>
+    </article>
+    <article class="issue">
+      <header class="issue-head"><span class="issue-tag">POINTER</span><h3>指针赋值混乱，修改指针后变量值异常。</h3></header>
+      <div class="issue-body"><div class="issue-fix"><span class="issue-label issue-label--fix"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>解决 / FIX</span><p>分清“指针本身的值”和“指针指向的值”，多画内存示意图辅助理解。</p></div></div>
+    </article></div></div>
+</section>
+<section class="module module--reflection module--reflection reveal" id="reflection">
+  <header class="module-head">
+    <span class="module-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />
+  <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /></svg></span>
+    <div class="module-heading"><span class="module-kicker">REFLECTION / 读懂程序的反馈</span><h2>写代码，也是「试错—定位—修改」。</h2></div>
+  </header>
+  <div class="module-body"><div class="prose prose--dark"><p>C 语言贴近硬件，和后面嵌入式、单片机开发联系紧密。最开始我只关心程序能不能跑，出错了就到处试。慢慢意识到，<strong>C 看重内存、类型和流程</strong>，不是只追求结果。分支、循环是程序逻辑骨架，函数教会我模块化思考，而指针让我开始理解数据在内存里是怎么存放的。</p><p>对比之前焊接、3D 打印的实践，写代码也是 <strong>“试错—定位—修改”</strong> 的流程。编译报错就是程序给我的反馈，学会读懂报错信息，调试能力会提升很多。这门基础也让我明白，后续写 ESP32、Arduino 程序，底层依然离不开这些基础概念，而且对于编程语言的一个基本的掌握也可以增强我在所在的大功率半导体专业的适应能力。</p></div><div class="reflection-sign"><i></i><span>朱祉豪 · 写于课程日志</span><em><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+  <path d="M20 3v4" />
+  <path d="M22 5h-4" />
+  <path d="M4 17v2" />
+  <path d="M5 18H3" /></svg></em></div></div>
+</section><nav class="chapter-pager" aria-label="章节翻页">
+      <a class="pager-link pager-link--prev" href="05.html">
+        <span class="pager-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></svg></span>
+        <span class="pager-copy"><small>PREVIOUS / 上一篇</small><strong>电子焊接</strong></span>
+        <span class="pager-num">05</span>
+      </a>
+      <a class="pager-link pager-link--next" href="07.html">
+        <span class="pager-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></svg></span>
+        <span class="pager-copy"><small>NEXT / 下一篇</small><strong>嵌入式计算</strong></span>
+        <span class="pager-num">07</span>
+      </a></nav>
+    </article>
+  </div>
+</main>
+  
+<footer class="site-footer" id="site-footer">
+  <div class="container">
+    <div class="footer-main">
+      <div class="footer-intro">
+        
+    <a class="brand brand--light" href="index.html" aria-label="造物手记 · 返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" role="presentation">
+          <rect width="44" height="44" rx="13" fill="currentColor"></rect>
+          <circle cx="22" cy="22" r="11.2" fill="none" stroke="var(--brand-ink)" stroke-width="1.8" opacity=".92"></circle>
+          <circle cx="22" cy="22" r="6.4" fill="none" stroke="var(--brand-ink)" stroke-width="1.2" opacity=".45"></circle>
+          <circle cx="22" cy="22" r="2.9" fill="var(--brand-hot)"></circle>
+          <path d="M22 6.8v5.2M22 32v5.2M6.8 22H12M32 22h5.2" stroke="var(--brand-ink)" stroke-width="1.8" stroke-linecap="round" opacity=".8"></path>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-cn">造物手记</span>
+        <span class="brand-en">FROM CODE TO MATTER</span>
+      </span>
+    </a>
+        <p>一份写在课堂与工作台之间的造物档案。<br>从一行代码开始，把想法做成看得见、摸得着的实物。</p>
+        <div class="footer-stamp">
+          <span>记录者</span>
+          <strong>朱祉豪</strong>
+          <em>25 级半导体 1 班</em>
+        </div>
+      </div>
+      <div class="footer-quote">
+        <span class="footer-eyebrow">A NOTE TO KEEP / 写在最后</span>
+        <blockquote>“遇到想要的东西，第一反应从<mark>「哪里能买到」</mark>变成<mark>「我能不能自己做一个」</mark>。”</blockquote>
+        <p>—— 摘自《什么是创客》个人心得</p>
+      </div>
+    </div>
+    <div class="footer-index">
+      <div class="footer-index-head">
+        <span>LOGBOOK INDEX</span>
+        <span>课程日志索引 · 13 篇已成稿</span>
+      </div>
+      <div class="footer-links"><a href="00.html"><span>00</span>个人简介</a><a href="01.html"><span>01</span>什么是创客</a><a href="02.html"><span>02</span>Git 项目管理</a><a href="03.html"><span>03</span>3D 设计</a><a href="04.html"><span>04</span>3D 打印</a><a href="05.html"><span>05</span>电子焊接</a><a href="06.html"><span>06</span>C 语言入门</a><a href="07.html"><span>07</span>嵌入式计算</a><a href="08.html"><span>08</span>电机项目</a><a href="09.html"><span>09</span>舵机体感云台</a><a href="10.html"><span>10</span>PCB 设计</a><a href="11.html"><span>11</span>半导体制造工艺讲座和企业参观</a><a href="13.html"><span>13</span>期末创新项目</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 朱祉豪 · 课程个人日志</span>
+      <span class="footer-course">《从代码到实物：DIY 半导体设备》</span>
+      <button type="button" class="footer-top" data-to-top>回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></button>
+    </div>
+  </div>
+  <div class="footer-watermark" aria-hidden="true">MAKE<span>·</span>LOG</div>
+</footer>
+  
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片查看器" hidden>
+  <button type="button" class="lb-btn lb-close" aria-label="关闭图片查看器"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></svg></button>
+  <button type="button" class="lb-btn lb-prev" aria-label="上一张图片"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+  <figure class="lb-figure">
+    <div class="lb-img-wrap"><img alt="" id="lightbox-image"></div>
+    <figcaption><span id="lightbox-caption"></span><span class="lb-counter" id="lightbox-counter"></span><a class="lb-original" id="lightbox-original" href="#" target="_blank" rel="noopener">打开原图<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></a></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" aria-label="下一张图片"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+</div>
+  <button type="button" class="to-top" aria-label="回到页面顶部" data-to-top><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></svg></button>
+</body>
+</html>

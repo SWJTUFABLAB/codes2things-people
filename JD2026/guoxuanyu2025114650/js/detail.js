@@ -37,9 +37,11 @@
     "lesson-06": ["s06"],
     "lesson-07": ["s06"],
     "lesson-08": ["s08"],
-    "lesson-09": ["s07"],
+    "lesson-09": ["s09"],
     "lesson-10": ["s07"],
-    "lesson-11": ["s07"]
+    "lesson-11": ["s07"],
+    "lesson-12": ["s07"],
+    "lesson-13": ["s11"]
   };
 
   const BOARD_LESSONS = {
@@ -49,8 +51,10 @@
     s04: "lesson-03",
     s05: "lesson-05",
     s06: "lesson-06",
-    s07: "lesson-09",
-    s08: "lesson-08"
+    s07: "lesson-10",
+    s08: "lesson-08",
+    s09: "lesson-09",
+    s11: "lesson-13"
   };
 
   function pageHref(entry) {

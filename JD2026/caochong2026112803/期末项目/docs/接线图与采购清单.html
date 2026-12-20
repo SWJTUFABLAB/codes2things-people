@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>接线图与采购清单 · 微型贴片机（Die Bonder）原型</title>
+<style>
+:root{
+  --bg:#fafafa; --surface:#ffffff; --text:#1c1c1e; --muted:#6b6b76;
+  --border:#e3e3ea; --brand:#4b3fe3; --brand-soft:#f0eeff; --accent:#0f766e;
+  --r12:#E8463A; --r5:#EFAA17; --r33:#1DC981; --rsig:#22A5F7; --rgnd:#52525B;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+header.site{padding:40px 0 20px;border-bottom:1px solid var(--border)}
+.tag{display:inline-block;background:var(--brand-soft);color:var(--brand);
+  border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600;margin-bottom:12px}
+h1{font-size:28px;margin:0 0 6px;line-height:1.3}
+.meta{color:var(--muted);font-size:14px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px;margin-top:24px}
+h2{font-size:21px;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--brand)}
+h3{font-size:16px;margin:20px 0 8px;color:var(--accent)}
+p{margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--brand-soft);font-weight:600}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--brand-soft);
+  padding:1px 6px;border-radius:4px;font-size:13px}
+svg.diagram{width:100%;height:auto;display:block;background:var(--surface)}
+svg.diagram text{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:3px;border-radius:2px;display:inline-block}
+.note{background:#fff8e6;border-left:3px solid #d9a514;padding:10px 14px;border-radius:6px;font-size:14px}
+ol.n{margin:8px 0;padding-left:22px}
+ol.n li{margin-bottom:6px}
+.total{font-weight:700}
+@media print{
+  body{background:#fff}
+  section{border:none;padding:12px 0;page-break-inside:auto}
+  svg.diagram{page-break-inside:avoid}
+  .pagebreak{page-break-before:always}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <span class="tag">从代码到实物 · 期末黑客松 · B2713 集成电路2026</span>
+  <h1>接线图与采购清单</h1>
+  <div class="meta">微型真空贴片机（Die Bonder）原型 · ESP32-S3 + TMC2208 + 真空泵 · 更新：2026-12-16（引脚/继电器/限位已修订，固件同步）</div>
+</header>
+
+<!-- ============ 图1 电源接线 ============ -->
+<section>
+  <h2>图1 · 电源接线图（12V / 5V / GND）</h2>
+  <svg class="diagram" viewBox="0 0 720 430" role="img" aria-label="电源接线图">
+    <defs>
+      <g id="gnd"><path d="M0,0 V5 M-9,5 H9 M-6,9 H6 M-3,13 H3" fill="none" stroke="#52525B" stroke-width="1.5" stroke-linecap="round"/></g>
+    </defs>
+    <!-- 模块框 -->
+    <g>
+      <rect x="36" y="30" width="130" height="70" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="101" y="60" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">12V 电源适配器</text>
+      <text x="101" y="82" text-anchor="middle" font-size="12" fill="#6B6B76">DC 5.5×2.1 · 3A</text>
+
+      <rect x="226" y="30" width="90" height="70" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="271" y="58" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">船型开关</text>
+      <text x="271" y="80" text-anchor="middle" font-size="12" fill="#6B6B76">总开关</text>
+
+      <rect x="430" y="16" width="150" height="100" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="505" y="44" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">TMC2208 驱动</text>
+      <text x="505" y="66" text-anchor="middle" font-size="12" fill="#6B6B76">VM 12V · GND</text>
+      <text x="505" y="86" text-anchor="middle" font-size="12" fill="#6B6B76">2B 2A 1A 1B</text>
+      <text x="505" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#1DC981">VIO → 3.3V（必接）</text>
+
+      <rect x="430" y="176" width="150" height="70" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="505" y="206" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">42 步进电机</text>
+      <text x="505" y="228" text-anchor="middle" font-size="12" fill="#6B6B76">四线：2B/2A/1A/1B</text>
+
+      <rect x="36" y="176" width="140" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="106" y="202" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">XL1509 降压模块</text>
+      <text x="106" y="224" text-anchor="middle" font-size="12" fill="#6B6B76">12V → 5V</text>
+      <text x="106" y="244" text-anchor="middle" font-size="12" fill="#6B6B76">（先空载调好再接）</text>
+
+      <rect x="36" y="300" width="120" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="96" y="332" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">ESP32-S3</text>
+      <text x="96" y="354" text-anchor="middle" font-size="12" fill="#6B6B76">VIN 5V</text>
+      <text x="96" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="#1DC981">3V3 → TMC VIO</text>
+
+      <rect x="196" y="300" width="130" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="261" y="332" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">继电器模块</text>
+      <text x="261" y="354" text-anchor="middle" font-size="12" fill="#6B6B76">COM / NO</text>
+      <text x="261" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="#1DC981">VCC 3.3V · JD 5V</text>
+
+      <rect x="366" y="300" width="140" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="436" y="332" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">微型真空泵</text>
+      <text x="436" y="354" text-anchor="middle" font-size="12" fill="#6B6B76">5-6V 隔膜泵</text>
+
+      <rect x="546" y="300" width="110" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="601" y="332" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">WS2812 灯板</text>
+      <text x="601" y="354" text-anchor="middle" font-size="12" fill="#6B6B76">VCC 5V</text>
+    </g>
+
+    <!-- 12V（红） -->
+    <g class="w12" style="stroke:#E8463A;stroke-width:2.5;fill:none;stroke-linecap:round">
+      <path d="M166,55 H226"/>
+      <path d="M316,55 H430"/>
+      <path d="M346,55 V130 H176 V176"/>
+    </g>
+    <circle cx="346" cy="55" r="3" fill="#E8463A"/>
+    <text x="196" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#E8463A">12V</text>
+    <text x="352" y="46" font-size="12" fill="#E8463A">12V → VM+</text>
+    <text x="360" y="92" font-size="12" fill="#E8463A">12V</text>
+
+    <!-- 5V（橙） -->
+    <g style="stroke:#EFAA17;stroke-width:2.5;fill:none;stroke-linecap:round">
+      <path d="M106,256 V276"/>
+      <path d="M90,276 H640"/>
+      <path d="M96,276 V300"/>
+      <path d="M236,276 V300"/>
+      <path d="M601,276 V300"/>
+      <path d="M286,294 H436 V300"/>
+    </g>
+    <circle cx="106" cy="276" r="3" fill="#EFAA17"/>
+    <circle cx="96" cy="276" r="3" fill="#EFAA17"/>
+    <circle cx="236" cy="276" r="3" fill="#EFAA17"/>
+    <circle cx="601" cy="276" r="3" fill="#EFAA17"/>
+    <text x="624" y="270" text-anchor="end" font-size="12" font-weight="700" fill="#EFAA17">5V 总线</text>
+    <text x="300" y="290" font-size="12" fill="#52525B">NO → 泵+</text>
+
+    <!-- 电机四线 -->
+    <g style="stroke:#7C5CFF;stroke-width:3;fill:none;stroke-linecap:round">
+      <path d="M505,116 V176"/>
+    </g>
+    <text x="513" y="150" font-size="12" fill="#6B6B76">电机四线</text>
+
+    <!-- GND（灰） -->
+    <g style="stroke:#52525B;stroke-width:1.5;fill:none;stroke-linecap:round">
+      <path d="M101,100 V106 H20 V410"/>
+      <path d="M106,256 V262 H20"/>
+      <path d="M450,116 V122 H660 V410"/>
+      <path d="M96,380 V410"/>
+      <path d="M216,380 V410"/>
+      <path d="M436,380 V410"/>
+      <path d="M601,380 V410"/>
+      <path d="M20,410 H700"/>
+    </g>
+    <use href="#gnd" x="20" y="106"/>
+    <use href="#gnd" x="20" y="262"/>
+    <use href="#gnd" x="660" y="122"/>
+    <text x="696" y="404" text-anchor="end" font-size="12" fill="#52525B">GND（所有地共接）</text>
+  </svg>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--r12)"></i>12V</span>
+    <span><i class="sw" style="background:var(--r5)"></i>5V</span>
+    <span><i class="sw" style="background:#7C5CFF"></i>电机四线</span>
+    <span><i class="sw" style="background:var(--r33)"></i>3.3V 逻辑（TMC VIO）</span>
+    <span><i class="sw" style="background:var(--rgnd)"></i>GND（共地）</span>
+    <span><i class="sw" style="background:var(--rgnd);height:1.5px"></i>⏚ 接地符号</span>
+  </div>
+</section>
+
+<!-- ============ 图2 信号接线 ============ -->
+<section>
+  <h2>图2 · 信号接线图（ESP32 GPIO ↔ 外设）</h2>
+  <svg class="diagram" viewBox="0 0 720 612" role="img" aria-label="信号接线图">
+    <defs>
+      <g id="gnd2"><path d="M0,0 V5 M-9,5 H9 M-6,9 H6 M-3,13 H3" fill="none" stroke="#52525B" stroke-width="1.5" stroke-linecap="round"/></g>
+    </defs>
+
+    <!-- 模块框 -->
+    <g>
+      <rect x="230" y="60" width="260" height="380" rx="10" fill="#FBFBFC" stroke="#BFC2CC" stroke-width="1.5"/>
+      <text x="360" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#1C1C1E">ESP32-S3 开发板</text>
+      <text x="360" y="114" text-anchor="middle" font-size="12" fill="#6B6B76">Arduino 框架 · 板载 3.3V</text>
+
+      <rect x="36" y="90" width="120" height="60" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="96" y="114" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">限位开关 MIN</text>
+      <text x="96" y="134" text-anchor="middle" font-size="12" fill="#6B6B76">常开 → GND</text>
+
+      <rect x="36" y="190" width="120" height="60" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="96" y="214" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">限位开关 MAX</text>
+      <text x="96" y="234" text-anchor="middle" font-size="12" fill="#6B6B76">常开 → GND</text>
+
+      <rect x="36" y="290" width="120" height="60" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="96" y="314" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">OK 启动键</text>
+      <text x="96" y="334" text-anchor="middle" font-size="12" fill="#6B6B76">轻触 → GND</text>
+
+      <rect x="560" y="40" width="130" height="110" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="625" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">TMC2208 驱动</text>
+      <text x="625" y="88" text-anchor="middle" font-size="12" fill="#6B6B76">电源接法见图1</text>
+      <text x="625" y="108" text-anchor="middle" font-size="12" fill="#6B6B76">STEP · DIR · EN</text>
+      <text x="625" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#1DC981">VIO → 3.3V</text>
+
+      <rect x="560" y="190" width="130" height="60" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="625" y="214" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">继电器模块</text>
+      <text x="625" y="234" text-anchor="middle" font-size="12" fill="#6B6B76">IN · VCC · JD-VCC</text>
+
+      <rect x="560" y="290" width="130" height="60" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="625" y="314" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">有源蜂鸣器</text>
+      <text x="625" y="334" text-anchor="middle" font-size="12" fill="#6B6B76">5V 请加三极管</text>
+
+      <rect x="560" y="390" width="130" height="60" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="625" y="414" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">WS2812 灯板</text>
+      <text x="625" y="434" text-anchor="middle" font-size="12" fill="#6B6B76">5V 供电 · DIN 3.3V</text>
+
+      <rect x="150" y="480" width="150" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="225" y="506" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">VL53L0X 测距</text>
+      <text x="225" y="526" text-anchor="middle" font-size="12" fill="#6B6B76">I2C 地址 0x29</text>
+      <text x="225" y="546" text-anchor="middle" font-size="12" fill="#6B6B76">VIN · SDA · SCL</text>
+
+      <rect x="340" y="480" width="150" height="80" rx="8" fill="#FBFBFC" stroke="#BFC2CC"/>
+      <text x="415" y="506" text-anchor="middle" font-size="14" font-weight="600" fill="#1C1C1E">OLED 0.96 英寸</text>
+      <text x="415" y="526" text-anchor="middle" font-size="12" fill="#6B6B76">I2C 地址 0x3C</text>
+      <text x="415" y="546" text-anchor="middle" font-size="12" fill="#6B6B76">VCC · SDA · SCL</text>
+    </g>
+
+    <!-- 信号线（蓝） -->
+    <g style="stroke:#22A5F7;stroke-width:2.5;fill:none;stroke-linecap:round">
+      <path d="M230,105 H156"/>
+      <path d="M230,205 H156"/>
+      <path d="M230,305 H156"/>
+      <path d="M490,85 H560"/>
+      <path d="M490,115 H560"/>
+      <path d="M490,145 H560"/>
+      <path d="M490,220 H560"/>
+      <path d="M490,320 H560"/>
+      <path d="M490,420 H560"/>
+    </g>
+
+    <!-- I2C 3.3V（绿） -->
+    <g style="stroke:#1DC981;stroke-width:2.5;fill:none;stroke-linecap:round">
+      <path d="M270,440 V462"/>
+      <path d="M180,462 H370"/>
+      <path d="M180,462 V480"/>
+      <path d="M370,462 V480"/>
+    </g>
+    <circle cx="270" cy="462" r="3" fill="#1DC981"/>
+    <circle cx="180" cy="462" r="3" fill="#1DC981"/>
+    <circle cx="370" cy="462" r="3" fill="#1DC981"/>
+
+    <!-- I2C SDA / SCL（蓝） -->
+    <g style="stroke:#22A5F7;stroke-width:2.5;fill:none;stroke-linecap:round">
+      <path d="M310,440 V470"/>
+      <path d="M215,470 H405"/>
+      <path d="M215,470 V480"/>
+      <path d="M405,470 V480"/>
+      <path d="M370,440 V478"/>
+      <path d="M250,478 H440"/>
+      <path d="M250,478 V480"/>
+      <path d="M440,478 V480"/>
+    </g>
+    <circle cx="310" cy="470" r="3" fill="#22A5F7"/>
+    <circle cx="215" cy="470" r="3" fill="#22A5F7"/>
+    <circle cx="405" cy="470" r="3" fill="#22A5F7"/>
+    <circle cx="370" cy="478" r="3" fill="#22A5F7"/>
+    <circle cx="250" cy="478" r="3" fill="#22A5F7"/>
+    <circle cx="440" cy="478" r="3" fill="#22A5F7"/>
+
+    <!-- GND -->
+    <g style="stroke:#52525B;stroke-width:1.5;fill:none;stroke-linecap:round">
+      <path d="M230,380 H200 V396"/>
+      <path d="M96,150 V166"/>
+      <path d="M96,250 V266"/>
+      <path d="M96,350 V366"/>
+      <path d="M625,250 V266"/>
+      <path d="M625,350 V366"/>
+      <path d="M625,450 V466"/>
+      <path d="M225,560 V586"/>
+      <path d="M415,560 V586"/>
+    </g>
+    <use href="#gnd2" x="200" y="396"/>
+    <use href="#gnd2" x="96" y="166"/>
+    <use href="#gnd2" x="96" y="266"/>
+    <use href="#gnd2" x="96" y="366"/>
+    <use href="#gnd2" x="625" y="266"/>
+    <use href="#gnd2" x="625" y="366"/>
+    <use href="#gnd2" x="625" y="466"/>
+    <use href="#gnd2" x="225" y="586"/>
+    <use href="#gnd2" x="415" y="586"/>
+
+    <!-- 引脚标签 -->
+    <g font-size="12" fill="#6B6B76">
+      <text x="222" y="99" text-anchor="end">GPIO5</text>
+      <text x="222" y="199" text-anchor="end">GPIO6</text>
+      <text x="222" y="299" text-anchor="end">GPIO0</text>
+      <text x="222" y="374" text-anchor="end">GND</text>
+      <text x="486" y="93" text-anchor="end">GPIO12</text>
+      <text x="486" y="123" text-anchor="end">GPIO14</text>
+      <text x="486" y="152" text-anchor="end">GPIO4</text>
+      <text x="486" y="228" text-anchor="end">GPIO25</text>
+      <text x="486" y="328" text-anchor="end">GPIO7</text>
+      <text x="486" y="428" text-anchor="end">GPIO13</text>
+      <text x="270" y="434" text-anchor="middle" fill="#1DC981">3.3V</text>
+      <text x="310" y="434" text-anchor="middle" fill="#22A5F7">SDA</text>
+      <text x="370" y="434" text-anchor="middle" fill="#22A5F7">SCL</text>
+      <text x="174" y="456">3.3V</text>
+      <text x="209" y="464">SDA</text>
+      <text x="244" y="472">SCL</text>
+    </g>
+
+    <!-- 功能标签 -->
+    <g font-size="12" fill="#52525B">
+      <text x="554" y="79" text-anchor="end">STEP</text>
+      <text x="554" y="109" text-anchor="end">DIR</text>
+      <text x="554" y="134" text-anchor="end">EN（低有效）</text>
+      <text x="554" y="214" text-anchor="end">继电器 IN</text>
+      <text x="554" y="314" text-anchor="end">蜂鸣器 +</text>
+      <text x="554" y="414" text-anchor="end">DIN</text>
+    </g>
+  </svg>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--rsig)"></i>信号线（GPIO/I2C）</span>
+    <span><i class="sw" style="background:var(--r33)"></i>3.3V</span>
+    <span><i class="sw" style="background:var(--rgnd);height:1.5px"></i>GND</span>
+  </div>
+
+  <h3>引脚对照表</h3>
+  <table>
+    <tr><th>ESP32-S3 引脚</th><th>功能</th><th>连接对象</th><th>说明</th></tr>
+    <tr><td><code>GPIO12</code></td><td>STEP</td><td>TMC2208 STEP</td><td>脉冲信号</td></tr>
+    <tr><td><code>GPIO14</code></td><td>DIR</td><td>TMC2208 DIR</td><td>方向</td></tr>
+    <tr><td><code>GPIO4</code></td><td>EN</td><td>TMC2208 EN</td><td>低电平使能</td></tr>
+    <tr><td><code>GPIO25</code></td><td>继电器 IN</td><td>继电器模块 IN</td><td>默认低电平吸合，代码可改 RELAY_ON_LEVEL</td></tr>
+    <tr><td><code>GPIO7</code></td><td>蜂鸣器 +</td><td>有源蜂鸣器 +</td><td>高电平响；5V 蜂鸣器请加三极管</td></tr>
+    <tr><td><code>GPIO13</code></td><td>DIN</td><td>WS2812 DIN</td><td>灯板 5V 供电（图1）</td></tr>
+    <tr><td><code>GPIO5</code></td><td>限位 MIN</td><td>限位开关（常开 → GND）</td><td>回零原点，内部上拉</td></tr>
+    <tr><td><code>GPIO6</code></td><td>限位 MAX</td><td>限位开关（常开 → GND）</td><td>安全限位，内部上拉</td></tr>
+    <tr><td><code>GPIO0</code></td><td>OK 按键</td><td>轻触开关 → GND</td><td>启动 / 循环演示；板载 BOOT 键也可用，上电时按住会进下载模式</td></tr>
+    <tr><td><code>GPIO21 / 22</code></td><td>SDA / SCL</td><td>VL53L0X + OLED 共用总线</td><td>代码中已 <code>Wire.begin(21,22)</code>；地址 0x29 / 0x3C 或 0x3D</td></tr>
+    <tr><td><code>3V3</code></td><td>3.3V 输出</td><td>TMC2208 VIO、VL53L0X、OLED</td><td>逻辑电源，不要接 5V</td></tr>
+  </table>
+
+  <h3>接线注意事项（先读再动手）</h3>
+  <ol class="n">
+    <li><b>共地是命根子</b>：12V 地、5V 地、ESP32 地必须全部接在一起，不共地传感器读数会乱跳。</li>
+    <li><b>TMC2208 必须接 VIO（3.3V）</b>：VM 接 12V、VIO 接 ESP32 的 3V3、GND 共地。只接 VM 不接 VIO，驱动逻辑不工作，电机不会转。</li>
+    <li><b>继电器模块</b>：拔掉板上的 <code>VCC-JD-VCC</code> 跳线帽；<code>VCC</code> 接 3.3V（逻辑侧）、<code>JD-VCC</code> 接 5V（线圈）、<code>IN</code> 接 GPIO25，模块两个 GND 都共地。多数带光耦的模块是<b>低电平吸合</b>，代码默认 <code>RELAY_ON_LEVEL = LOW</code>；实测若相反就改代码。若模块 IN 没有上拉，建议加 10k 上拉到 3.3V，避免上电瞬间误吸合。</li>
+    <li><b>5V 只给需要 5V 的器件</b>：继电器线圈（JD-VCC）、真空泵、WS2812、ESP32 VIN 接 5V；WS2812 禁止接 ESP32 的 3.3V 脚取电。WS2812 数据是 3.3V，5V 供电时裕量偏小；若乱闪/不亮：降低亮度、缩短数据线，或加 74AHCT125 电平转换 / 把灯板 VCC 串二极管降到约 4.3V。</li>
+    <li><b>XL1509 先空载调好 5V</b>，用万用表量准 5.0V 再接负载；泵启动电流大，5V 总线靠近泵并 470–1000µF 电解电容，泵两端反并 1N5819/1N4007（阴极接 +5V）做续流。</li>
+    <li><b>42 步进四线</b>：上电只抖不转或方向反 → 对调任意一相的两根线；TMC2208 的 EN 低有效，代码里已拉低使能。</li>
+    <li><b>TMC2208 电流</b>：模块上的电位器调到 0.8A 以内（按模块说明测 Vref），别满拧，防止电机/驱动发烫；微步默认 1/8 时 <code>STEPS_PER_MM=40</code>（20 齿 GT2），改细分要重算。</li>
+    <li><b>主控不要用 ESP32-S3-CAM 板</b>：CAM 板的摄像头/SD 会占用 GPIO4–17，且多为 Octal PSRAM（GPIO33–37 不可用）。主控用普通 ESP32-S3（#3），CAM 只做加分项。S3 的 GPIO26–32 是 Flash/PSRAM 专用脚，不会引出，本方案已避开它们，改用 GPIO4–7。</li>
+    <li><b>I2C 必须显式指定引脚</b>：代码 <code>Wire.begin(21,22)</code>；S3 的 Arduino 默认 I2C 是 GPIO8/9，不是 21/22。OLED 若地址 0x3C 不亮，可试 0x3D（代码已自动回退）。</li>
+    <li><b>VL53L0X 的视场/量程</b>：量程约 30mm–2m，传感器到裸片顶面要 >30mm；装的时候让传感器尽量靠近吸嘴同轴，否则 FOV 可能只看到台面。先看串口打印的 <code>VL53 avg</code>，分别测「吸到/没吸到」再改 <code>DIST_PICKED_MAX_MM</code>/<code>DIST_EMPTY_MIN_MM</code>；黑色/反光表面会掉读数。</li>
+    <li><b>蜂鸣器</b>：BOM 的 5V 有源蜂鸣器不要直接挂 GPIO；用 S8050/2N2222 三极管（1k 基极电阻 + 续流二极管）或换成 3.3V 有源蜂鸣器。代码 <code>BUZZER_ON_LEVEL</code> 可改极性。</li>
+    <li><b>上电顺序</b>：先插 12V 开船型开关，再插 ESP32 USB 烧录；拔插杜邦线前先断电。烧录/改引脚前，先把 12V 关掉。</li>
+    <li><b>限位开关接常开（NO）触点</b>，接成常闭会一直触发回零。回零超时、碰 MAX 限位或连续吸不到片，程序会进 FAULT（红灯），按 OK 复位回零。</li>
+    <li><b>先打印滑台板再打印大件</b>：用滑台板实测 MGN9C 的 15×10 孔距/腰形槽、吸盘夹持孔 5.5mm 是否合适，再打吸嘴夹具、料盒、引线框架座。</li>
+    <li><b>可选 Z 轴</b>：若吸盘是平口、没有 2–3mm 收缩行程，固定高度无法把裸片提出料盒。此时加一个 9g 舵机抬吸嘴：信号接 GPIO8、电源 5V（并 470µF）、Common GND；代码把 <code>USE_Z_SERVO</code> 改 1，安装 ESP32Servo 库，按结构调 <code>Z_UP_DEG/Z_DOWN_DEG</code>。</li>
+  </ol>
+</section>
+
+<!-- ============ 采购清单 ============ -->
+<section class="pagebreak">
+  <h2>采购清单</h2>
+
+  <h3>① 自购（最迟 12/17 上午下单，优先京东次日达/同城；淘宝普通物流 12/19 才到就晚了）</h3>
+  <table>
+    <tr><th>物品</th><th>规格建议</th><th>数量</th><th>参考价</th><th>优先级</th><th>备注</th></tr>
+    <tr><td>12V 电源适配器</td><td>12V 3A，DC 5.5×2.1mm 公头</td><td>1</td><td>≈15 元</td><td><b>必须</b></td><td>整机总电源；先量极性（内正外负）</td></tr>
+    <tr><td>插线板</td><td>3 米线、3 位以上</td><td>1</td><td>≈20 元</td><td><b>必须</b></td><td>周日下午路演供电</td></tr>
+    <tr><td>面包板 + 跳线</td><td>830 孔 ×2 + 公对公跳线 100 根</td><td>1 套</td><td>≈15 元</td><td>建议</td><td>先面包板验证再焊</td></tr>
+    <tr><td>PLA 打印耗材</td><td>1.75mm，1kg（白 / 黑）</td><td>1</td><td>≈30 元</td><td>建议</td><td>打印失败重打备用</td></tr>
+    <tr><td>USB 数据线</td><td>支持数据传输，0.5–1m；<b>先看开发板接口</b></td><td>2</td><td>≈10 元</td><td>建议</td><td>DevKitC-1 是 USB-C 双口；其他 S3 板可能是 Micro-USB（非充电线）</td></tr>
+    <tr><td>1N5819/1N4007 二极管</td><td>直插或贴片均可</td><td>5</td><td>≈2 元</td><td>建议</td><td>泵两端续流；有继电器模块也建议加</td></tr>
+    <tr><td>470–1000µF 电解电容</td><td>耐压 ≥10V</td><td>4</td><td>≈2 元</td><td>建议</td><td>5V 总线近泵/舵机；防泵启动拉复位</td></tr>
+    <tr><td>10kΩ 电阻 + S8050 三极管</td><td>1/4W；S8050/2N2222</td><td>各 5</td><td>≈2 元</td><td>建议</td><td>继电器 IN 上拉、5V 蜂鸣器驱动</td></tr>
+    <tr><td>SG90/MG90S 舵机</td><td>9g 舵机（可选 Z 轴）</td><td>1</td><td>≈10 元</td><td>可选</td><td><b>先测吸盘有没有收缩行程</b>；没有就尽快补一个</td></tr>
+    <tr><td>万用表</td><td>入门款（DT9205 级别）</td><td>1</td><td>≈25 元</td><td>可选</td><td>借不到再买，调 5V / 量通断必用</td></tr>
+    <tr><td>焊锡丝</td><td>0.8mm 63/37，100g</td><td>1</td><td>≈10 元</td><td>可选</td><td>焊接间有，自备更稳</td></tr>
+  </table>
+  <p class="note"><span class="total">预算参考：</span>必须项 ≈35 元；加建议项 ≈100 元；全买 ≈150 元（一人摊 25–30 元）。<b>时效提醒：</b>12/16 晚还没下单的，优先用京东次日达/同城闪送/实验室借用；淘宝普通快递 2–3 天很可能赶不上周六上午。</p>
+
+  <h3>② 学校申领（填写采购总表「数量」列，找助教领）</h3>
+  <table>
+    <tr><th>序号</th><th>物料</th><th>数量</th><th>用途</th></tr>
+    <tr><td>#3</td><td>ESP32 S3 开发板</td><td>1</td><td>主控</td></tr>
+    <tr><td>#4</td><td>ESP32 S3 CAM</td><td>1</td><td>视觉对位（加分项）</td></tr>
+    <tr><td>#10</td><td>限位机械开关</td><td>2</td><td>回零 / 安全</td></tr>
+    <tr><td>#13</td><td>VL53L0X 激光测距</td><td>1</td><td>测高确认吸到</td></tr>
+    <tr><td>#16</td><td>HX711 称重模块</td><td>1</td><td>贴装压力（可选加分）</td></tr>
+    <tr><td>#19</td><td>OLED 0.96"</td><td>1</td><td>状态显示</td></tr>
+    <tr><td>#21</td><td>有源蜂鸣器 5V</td><td>1</td><td>提示音</td></tr>
+    <tr><td>#26</td><td>RGB 灯板 WS2812</td><td>1</td><td>状态灯</td></tr>
+    <tr><td>#29</td><td>步进驱动 TMC2208</td><td>1</td><td>电机驱动</td></tr>
+    <tr><td>#30</td><td>直线导轨 + 滑块（200mm）</td><td>1</td><td>X 轴</td></tr>
+    <tr><td>#31</td><td>同步带 GT2-6mm</td><td>1</td><td>传动</td></tr>
+    <tr><td>#32</td><td>同步轮惰轮（20 齿）</td><td>1</td><td>传动</td></tr>
+    <tr><td>#33</td><td>同步轮主动轮（20 齿）</td><td>1</td><td>传动</td></tr>
+    <tr><td>#34</td><td>联轴器（夹紧式）</td><td>1</td><td>电机连接</td></tr>
+    <tr><td>#35</td><td>42 步进电机</td><td>1</td><td>动力</td></tr>
+    <tr><td>#44</td><td>微型真空泵（5-6V）</td><td>1</td><td>吸附</td></tr>
+    <tr><td>#46</td><td>硅胶水管 4mm</td><td>1</td><td>气路</td></tr>
+    <tr><td>#48</td><td>继电器模块（5V）</td><td>1</td><td>控制真空泵</td></tr>
+    <tr><td>#49</td><td>亚克力板 A4 3mm</td><td>2</td><td>备用料（底座/龙门已改全 3D 打印）</td></tr>
+    <tr><td>#53</td><td>M3/M4 螺丝套装</td><td>1 套</td><td>固定（少用胶带）</td></tr>
+    <tr><td>#54</td><td>3D 打印耗材 PLA 1kg</td><td>1</td><td>吸嘴 / 夹具 / 料盒</td></tr>
+    <tr><td>#57</td><td>真空吸盘</td><td>1</td><td>吸嘴</td></tr>
+    <tr><td>#61</td><td>紧固与绝缘基础包</td><td>1</td><td>扎带 / 热缩管 / 绝缘胶带</td></tr>
+    <tr><td>#62</td><td>生料带</td><td>1</td><td>气路密封</td></tr>
+    <tr><td>#63</td><td>降压模块 1117</td><td>1</td><td>备用稳压</td></tr>
+    <tr><td>#64</td><td>可调降压模块 XL1509</td><td>1</td><td>12V → 5V（核心）</td></tr>
+    <tr><td>#65</td><td>杜邦线</td><td>1</td><td>信号接线</td></tr>
+    <tr><td>#66</td><td>电线 AWG22</td><td>1</td><td>电源线</td></tr>
+    <tr><td>#68</td><td>船型开关</td><td>1</td><td>总开关</td></tr>
+  </table>
+  <p class="note"><b>不申领：</b>水泵 / 水位 / 水质那组（#5、#6、#45、#47）留给湿法主题的小组。<br>
+  <b>现场借用：</b>工具类 #70–#73（砂纸 / 锉刀 / 手电钻 / 螺丝刀）在 X9318 制造间借用即可。</p>
+
+  <h3>③ 今天到周六的行动清单（12/16 周三 → 12/19 周六）</h3>
+  <ol class="n">
+    <li><b>12/16 今晚</b>：下单自购件（选次日达/同城）；把申领数量发给助教，重点确认 <code>#4 ESP32-S3 CAM</code> 和 <code>#44 微型真空泵</code>；拿到导轨/滑块/吸盘后立刻卡尺量：MGN9C 孔距是不是 15×10、导轨首末孔到端面、吸盘尾管外径和吸盘收缩行程。</li>
+    <li><b>12/16 晚–12/17</b>：切片并开始打印——<b>先打滑台板</b>（验证 MGN9C 孔位），再打吸嘴夹具、引线框架座、料盒；分两台打印机并行，记录开始/结束时间。同时定稿<b>底座/龙门 3D 模型</b>并开打（12/16 晚已改全打印方案，这是目前缺的最大结构件，设计要点见调试手册 5.5）。若吸盘无收缩行程，今晚决定加舵机 Z 轴（见上文接线注意事项 15）。</li>
+    <li><b>12/17</b>：按固件顶部注释安装 4 个库（AccelStepper、Adafruit VL53L0X、Adafruit SSD1306、Adafruit NeoPixel；若开 Z 轴再加 ESP32Servo），先烧录空程序/本程序确认能编译；插 I2C 扫描确认 0x29 + 0x3C/0x3D；用万用表量 5V；搭个人 HTML Log 仓库。</li>
+    <li><b>12/18 22:00 前</b>：把组名填进 Git 仓库链接表 F 列；设计卡填好姓名/组名；预装底座/导轨/同步带，先空跑回零和 X 轴行程；每人把 HTML Log 先部署（哪怕内容还是草稿）。</li>
+    <li><b>12/19 周六</b>：09:50 交设计卡/中期展示；下午组装、接线、联调；21:30 前跑通「回零 → 吸 → 检 → 放」；当天把失败照片和现象写进 Log。</li>
+    <li><b>12/20 周日 12:00</b>：封箱交付前先备份固件、STL、接线图、Log；12:00 后准备路演的一句话/一分钟脚本。</li>
+  </ol>
+</section>
+
+</div>
+</body>
+</html>

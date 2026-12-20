@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7：中期创客项目 · 会回应的棉花娃娃 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="中期创客项目「会回应的棉花娃娃」完整记录：团队分工、物料清单、制作过程、问题与解决、成果演示与复盘。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="7">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 07</span></nav>
+      <p class="kicker">Module 07 · Midterm Project</p>
+      <h1>中期创客项目：会回应的棉花娃娃</h1>
+      <p class="lead">娃娃坐在底座上，左右手各埋一颗压力传感器：摸哪只手，底座就带着娃娃转向哪一侧——像在回应你；同时把这次触摸发给云端大模型，让它回你一句话。这是我和队友两个人从草图做到原型的完整记录。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.11.xx</span></b></span>
+        <span class="chip">团队 <b>2 人</b></span>
+        <span class="chip">关键词 <b>FSR402 / ESP32 / DRV8825 / 步进电机 / 火山引擎</b></span>
+        <span class="chip chip--brand">状态 <b>原型已跑通</b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">07</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+
+      <h2>项目概述</h2>
+      <p>我们做的是一只<strong>棉花娃娃的互动配件</strong>：娃娃坐在一个 3D 打印的底座上，两只手下面各藏一颗 FSR402 薄膜压力传感器。你摸摸它的左手，底座就带着娃娃转向左边；摸摸右手，就转向右边。与此同时，这次触摸会被发给云端的大模型，由它“回你一句话”。</p>
+      <p>它不是一个能跑会跳的机器人，更像是给一只安静的娃娃加上了一点点“被摸到就会有反应”的生命感。这也是我们给它起名“会回应的棉花娃娃”的原因。</p>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">INPUT</span><strong>触摸感知</strong><span>FSR402 压力传感器 ×2，分别埋在娃娃的左手和右手。</span></div>
+        <div class="kp"><span class="k-icon">MCU</span><strong>ESP32 Lolin Mini</strong><span>采集两路电压差，判断被按的是左手还是右手，再发出方向与步数指令。</span></div>
+        <div class="kp"><span class="k-icon">ACTUATOR</span><strong>DRV8825 + 步进电机</strong><span>接收串口指令，驱动底座转到对应角度。</span></div>
+        <div class="kp"><span class="k-icon">CLOUD</span><strong>火山引擎大模型</strong><span>收到触摸事件后生成一句回应，由屏幕 / 语音播出来。</span></div>
+        <div class="kp"><span class="k-icon">BODY</span><strong>3D 打印底座与支架</strong><span>托住娃娃、固定电机，并给传感器留出走线和受压的位置。</span></div>
+      </div>
+
+      <h3>信号链路</h3>
+      <ul class="flow">
+        <li><span>手按下</span></li>
+        <li><span>FSR402 阻值变化</span></li>
+        <li><span>ESP32 采电压差判左右</span></li>
+        <li><span>串口发方向与步数</span></li>
+        <li><span>DRV8825 驱动电机转到位</span></li>
+        <li><span>触摸事件发给云端模型</span></li>
+        <li><span>返回一句话并播报</span></li>
+      </ul>
+
+      <h2>团队介绍与分工</h2>
+      <p>项目是我们两个人一起做的，大方向一起定，落到手上的活各管一段：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>成员</th><th>学号</th><th>负责内容</th></tr></thead>
+          <tbody>
+            <tr><td><strong>王袁杏</strong></td><td><span class="num">2026112776</span></td><td>建模设计、电机调试、电机代码、3D 打印</td></tr>
+            <tr><td><strong>汪雯卿</strong></td><td><span class="num">2026112793</span></td><td>步进电机接线、材料采购、方案设计、建模设计、AI 连接（火山引擎接口调通）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="single">
+        <img src="assets/img/midterm-team.jpg" alt="中期项目团队合照：两名成员在教室工位前，画面右侧带 2026.12.19 10:22 成都的时间与地点水印" loading="lazy">
+        <figcaption>团队合照：2026 年 12 月 19 日 10:22，成都（照片自带日期、时间与地点水印，对应里程碑 1「成员合照 + 地点时间戳」）</figcaption>
+      </figure>
+
+      <div class="callout">
+        <span class="callout__tag">协作约定</span>
+        <p>两个人各管一段时，<strong>交界处最容易出问题</strong>。吃过亏之后，我们给自己定了三条约定：<strong>① 接口先写下来</strong>（谁给谁什么信号、电平/协议是什么）；<strong>② 尺寸基准统一到同一份模型</strong>；<strong>③ 图纸冻结后再打印</strong>，任何改动都同步进同一个 Git 仓库。</p>
+      </div>
+
+      <h2>物料清单（BOM）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>类别</th><th>名称</th><th>规格 / 说明</th><th>数量</th><th>备注</th></tr></thead>
+          <tbody>
+            <tr><td><strong>传感器</strong></td><td>FSR402 压力传感器</td><td>薄膜压力传感器</td><td><span class="num">2</span></td><td>左右手各一颗</td></tr>
+            <tr><td><strong>主控</strong></td><td>ESP32 Lolin Mini</td><td>开发板</td><td><span class="num">1</span></td><td>采集电压差、判断左右</td></tr>
+            <tr><td><strong>驱动</strong></td><td>DRV8825 步进电机驱动模块</td><td>—</td><td><span class="num">1</span></td><td>接收脉冲与方向信号</td></tr>
+            <tr><td><strong>执行</strong></td><td>步进电机</td><td><span class="fill">【型号，如 42 步进电机】</span></td><td><span class="num">1</span></td><td>带动底座转向</td></tr>
+            <tr><td><strong>结构</strong></td><td>底座、支架、传感器槽</td><td>3D 打印（PLA）</td><td><span class="num"><span class="fill">【3】</span></span></td><td>建模后打印，尺寸基准统一</td></tr>
+            <tr><td><strong>外围</strong></td><td>电阻、杜邦线、洞洞板 / 面包板</td><td>分压与上拉、走线</td><td>若干</td><td><span class="fill">【如：10 kΩ 电阻 ×2】</span></td></tr>
+            <tr><td><strong>云端</strong></td><td>火山引擎大模型 API</td><td>对话生成</td><td><span class="num">1</span></td><td>队友负责接口调通</td></tr>
+            <tr><td><strong>供电</strong></td><td><span class="fill">【USB 5V 电源 / 电池】</span></td><td>—</td><td><span class="num">1</span></td><td>电机与主控注意共地</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="single">
+        <img src="assets/img/midterm-setup-3.jpg" alt="纸箱里的中期套件：银灰色顶盖的步进电机、两片圆形 FSR402 薄膜压力传感器、ESP32 主控板、USB 逻辑分析仪和一束彩虹排线" loading="lazy">
+        <figcaption>套件合照（2026.12.05）：纸箱里摊着步进电机、两片圆形 FSR402 薄膜压力传感器、ESP32 主控板、USB 逻辑分析仪和一束彩虹排线</figcaption>
+      </figure>
+
+      <h2>制作过程</h2>
+      <p>整个项目大致走过了五步，每一步都留下了照片和文件（不断补进仓库）：</p>
+      <ol class="timeline">
+        <li>
+          <div class="tl__head"><strong>需求与方案</strong><span class="tl__date"><span class="fill">2026.10.xx</span></span></div>
+          <p>从“娃娃太安静、想让它有点回应”这个想法出发，定了“摸哪只手就转向哪边 + 云端回一句话”的交互；画出信号链路和底座结构草图，把传感器、主控、驱动、电机、云端的角色分好。</p>
+          <figure class="single"><img src="assets/img/midterm-process-1.svg" alt="方案草图占位图" loading="lazy"><figcaption>方案草图与信号链路（替换为手稿/白板照片）</figcaption></figure>
+        </li>
+        <li>
+          <div class="tl__head"><strong>建模与打印</strong><span class="tl__date"><span class="fill">2026.10.xx – 11.xx</span></span></div>
+          <p>两个人一起做建模设计：底座、娃娃支架、手部传感器槽。第一版打印出来试装，发现尺寸不合适又改，前前后后打了好几版。</p>
+          <figure class="single"><img src="assets/img/midterm-process-2.svg" alt="建模与打印占位图" loading="lazy"><figcaption>建模界面与打印件（替换为模型截图 / 打印现场）</figcaption></figure>
+        </li>
+        <li>
+          <div class="tl__head"><strong>电路与接线</strong><span class="tl__date"><span class="fill">2026.11.xx</span></span></div>
+          <p>FSR402 经分压接到 ESP32 的 ADC 引脚；ESP32 的串口输出接到 DRV8825 的 STEP / DIR；DRV8825 再接步进电机。队友负责电机接线，我负责把代码跑起来。</p>
+          <figure class="single"><img src="assets/img/midterm-wiring.jpg" alt="接线实物：面包板上的主控与驱动模块，杜邦线从娃娃身下引向左右手传感器" loading="lazy"><figcaption>接线实物（俯拍）：面包板上的主控与驱动模块，杜邦线分出左右手两路传感器</figcaption></figure>
+          <figure class="single"><img src="assets/img/midterm-circuit.jpg" alt="桌面接线全貌：左下是圆形 FSR402 薄膜压力传感器，桌上的面包板、ESP32 主控、步进电机和杜邦线连成一整套电路，旁边是运行代码的笔记本电脑" loading="lazy"><figcaption>接线全貌：左下圆形 FSR402 压力传感器经分压电阻接到面包板，旁边是 ESP32 主控、步进电机和成束杜邦线，笔记本开着代码随时看串口</figcaption></figure>
+          <figure class="single"><img src="assets/img/midterm-setup-1.jpg" alt="面包板接线特写：黑色排母上插着黄、白、蓝、绿多路杜邦线，旁边蓝色色环电阻跨接在面包板列上作分压/上拉，右侧引向圆片状 FSR402 压力传感器" loading="lazy"><figcaption>面包板特写（2026.12.05）：黑色排母引出多路杜邦线，蓝色色环电阻跨接在列上做分压 / 上拉，右侧连着圆片状 FSR402 传感器</figcaption></figure>
+          <figure class="single"><img src="assets/img/midterm-setup-2.jpg" alt="从另一角度俯拍面包板：黑色排母旁两颗蓝色色环电阻并排立着，多色杜邦线从上方绕回，左侧是圆形 FSR402 传感器" loading="lazy"><figcaption>换个角度（2026.12.05）：排母旁两颗电阻并排跨接，多色杜邦线从上方绕回，左边是圆形 FSR402 传感器</figcaption></figure>
+        </li>
+        <li>
+          <div class="tl__head"><strong>编程与联调</strong><span class="tl__date"><span class="fill">2026.11.xx</span></span></div>
+          <p>我在代码里写好左右判断、方向与步数、转动角度；队友把火山引擎接口调通，让触摸事件能拿到一句回复。随后两个人合在一起联调——这一阶段冒出的问题最多，都记在下一节。</p>
+          <figure class="single"><img src="assets/img/midterm-debug.jpg" alt="宿舍联调现场：两人在书桌前整理娃娃底座的接线，照片水印为 2026.12.18 宿舍调试" loading="lazy"><figcaption>宿舍联调（2026.12.18）：一个人理线、一个人盯电脑，逐根确认左右手接线没有反</figcaption></figure>
+        </li>
+        <li>
+          <div class="tl__head"><strong>测试与迭代</strong><span class="tl__date"><span class="fill">2026.11.xx</span></span></div>
+          <p>反复试摸、调压力阈值、改尺寸、录演示视频。最终版本能稳定地识别左右手、转到对应方向，并在屏幕上给出云端返回的一句话。</p>
+          <figure class="single"><img src="assets/img/midterm-result.jpg" alt="中期项目成品实拍：娃娃站在绿色 3D 打印底座上，桌上摊着面包板、主控与驱动模块、电源和成束的杜邦线" loading="lazy"><figcaption>成品实拍：娃娃站在绿色 3D 打印底座里，桌上摊着面包板、主控与驱动板、电源和一大把杜邦线</figcaption></figure>
+        </li>
+      </ol>
+
+      <h2>核心代码（示意）</h2>
+      <p>下面是主循环的简化逻辑，完整工程文件在仓库的 <span class="fill">【assets/code/midterm 或你的代码目录】</span> 里：</p>
+      <div class="code">
+        <div class="code__bar"><span><i></i>Arduino C++ · main loop（节选）</span><span>midterm.ino</span></div>
+<pre><code><span class="c">// 左 / 右压力传感器引脚（以实际接线为准）</span>
+<span class="k">const int</span> FSR_LEFT  = <span class="n">34</span>;
+<span class="k">const int</span> FSR_RIGHT = <span class="n">35</span>;
+<span class="k">const int</span> THRESHOLD = <span class="n">800</span>;   <span class="c">// 触发阈值，需按实测标定</span>
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> left  = <span class="f">analogRead</span>(FSR_LEFT);
+  <span class="k">int</span> right = <span class="f">analogRead</span>(FSR_RIGHT);
+
+  <span class="k">if</span> (left &gt; THRESHOLD || right &gt; THRESHOLD) {
+    <span class="k">int</span> dir = (left &gt; right) ? LEFT : RIGHT;
+    <span class="f">rotateTo</span>(dir);                 <span class="c">// 串口输出 STEP / DIR，电机转到对应一侧</span>
+    <span class="f">String</span> reply = <span class="f">askCloud</span>(dir);  <span class="c">// 把这次触摸发给云端大模型</span>
+    <span class="f">showReply</span>(reply);              <span class="c">// 屏幕 / 语音回一句话</span>
+    <span class="f">delay</span>(<span class="n">800</span>);                   <span class="c">// 简单消抖，避免连续触发</span>
+  }
+}</code></pre>
+        <span class="code__cap">示意代码：API Key 等敏感信息不要写进代码，放在本地配置文件并加入 <code>.gitignore</code>。</span>
+      </div>
+
+      <h2>遇到的问题和解决过程</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>电机代码在我这边跑得通，接上队友的接线却是反的</strong><p>两个人各写各的：我按自己的接法定义了旋转方向，队友按他的习惯接了两相线，合在一起一通电，该向左转的时候往右转。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>先对齐接口，再改代码</strong><p>把引脚定义、电平、方向约定写成一张小表贴进仓库；代码里留一个 <code>DIR_INVERT</code> 开关，需要时交换两相线序或取反方向，不用重写逻辑。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>打印出来的底座装不进电机</strong><p>我这边改了一版模型尺寸，队友手里的打印文件没有同步，切片用的还是旧版，打出来的孔位对不上。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>所有文件进同一个仓库，改完就提交</strong><p>模型、工程文件、打印参数全部放进同一个 Git 仓库，改完立刻提交；打印前先核对版本号；约定“图纸冻结”之后才切片。中期答辩前一天我们才把版本对齐，从此再没出现两版文件。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>压力阈值很难调：轻碰没反应，重按又误触发</strong><p>FSR402 的读数受按压位置、贴合松紧影响很大，固定阈值不稳。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>上电校准基线 + 左右分别设阈值</strong><p>开机先采多次读数取平均作为基线，之后用“当前值 − 基线”超过一定幅度才触发；左右手各自标定阈值，并加一段延时消抖。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>云端回复慢或超时，娃娃“愣住”不说话</strong><p>网络请求有延迟，同步等待会让整个交互卡住。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>转向先做，回话异步；超时给兜底话术</strong><p>触摸后立刻驱动电机，再请求大模型；设置超时时间，超时或失败时显示一句本地预设的回应；API Key 只放在本地配置里，不进仓库。</p></div></div>
+      </div>
+
+      <h2>团队协作记录</h2>
+      <ul class="clean">
+        <li><strong>分工方式：</strong>方案与建模一起做，执行上我偏结构、电机和电机代码，队友偏接线、采购和云端的 AI 连接；交界处（引脚约定、尺寸基准、模型版本）全部写进仓库文档。</li>
+        <li><strong>共同调试：</strong>联调阶段两个人必须同时在场——一个人看串口输出，另一个人手动按压传感器 / 观察电机转向，确认“左 / 右”没有反。</li>
+        <li><strong>版本管理：</strong>所有文件放进同一个 Git 仓库，改完就提交；打印前确认版本，冻结图纸。</li>
+        <li><strong>沟通方式：</strong><span class="fill">【如：课后线下讨论 + 微信群同步进度；大约每周碰头 X 次】</span></li>
+      </ul>
+      <div class="gallery">
+        <figure><img src="assets/img/midterm-debug.jpg" alt="宿舍联调工作照：两人在书桌前接线调试（2026.12.18）" loading="lazy"><figcaption>宿舍里一起整理杜邦线（2026.12.18 宿舍调试）</figcaption></figure>
+        <figure><img src="assets/img/midterm-team.jpg" alt="中期检查当天的团队合照（2026.12.19 10:22 成都）" loading="lazy"><figcaption>中期检查当天的团队合照（2026.12.19）</figcaption></figure>
+      </div>
+
+      <h2>成果演示</h2>
+      <p>演示流程：上电等待自检 → 轻摸娃娃左手 → 底座带着娃娃转向左侧、屏幕回一句话 → 再摸右手 → 转向右侧、再回一句话。</p>
+      <figure class="single">
+        <video controls playsinline preload="metadata" poster="assets/img/midterm-demo-poster.jpg" style="width:100%;border-radius:14px;border:1px solid var(--line)">
+          <source src="assets/video/midterm-demo.mp4" type="video/mp4">
+          你的浏览器不支持视频播放。
+        </video>
+        <figcaption>传感器联调短片（2026.12.05 录制，约 11 秒）：手指捏压圆弧纹的 FSR402 薄膜传感器，观察它的响应与底座电机的动静</figcaption>
+      </figure>
+
+      <h2>复盘与改进</h2>
+      <div class="quote">
+        <p>这次项目真正做成的不是“会转向的娃娃”，而是学会了把两个人的接口写下来——谁给谁什么信号、尺寸基准在哪、什么时候冻结图纸。</p>
+        <cite>王袁杏 · 中期复盘</cite>
+      </div>
+      <p>如果还有时间继续迭代，我想在这几个方向再往前走一步：</p>
+      <ul class="clean">
+        <li><strong>结构：</strong>加限位和走线槽，让反复转动更稳定，传感器贴着娃娃手部不容易移位。</li>
+        <li><strong>交互：</strong>除了左右，尝试区分轻摸 / 重摸，或者增加灯光反馈，让“回应”更明显。</li>
+        <li><strong>工程：</strong>代码拆成传感器、电机、云端三个模块，阈值标定做成开机自动完成；所有模型和文档从一开始就进仓库。</li>
+      </ul>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="6.html"><span>上一条</span><strong>6：嵌入式计算</strong></a>
+    <a class="pager__link pager__link--next" href="8.html"><span>下一条</span><strong>8：PCB 设计</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

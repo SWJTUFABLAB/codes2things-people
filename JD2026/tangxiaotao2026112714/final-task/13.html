@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13 · 期末创新项目 — 唐小涛 · 个人网页日志</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    background: #f8f9fa; color: #2c3e50;
+    font-family: 'Courier New', monospace; overflow-x: hidden; cursor: none;
+  }
+  a, a:hover, button, .back-btn, .project-image { cursor: none; }
+  .neural-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: .03; }
+  .neural-bg canvas { width: 100%; height: 100%; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; min-height: 100vh; }
+  .nav { position: fixed; top: 2rem; left: 2rem; z-index: 1000; }
+  .back-btn {
+    background: rgba(255,255,255,.9); border: 1px solid rgba(0,102,204,.3); color: #0066cc;
+    padding: .8rem 1.5rem; text-decoration: none; border-radius: 8px;
+    font-family: 'Courier New', monospace; font-size: .9rem; letter-spacing: .1em;
+    backdrop-filter: blur(15px); transition: all .3s cubic-bezier(.23, 1, .32, 1); display: inline-block;
+  }
+  .back-btn:hover {
+    background: rgba(0,102,204,.1); border-color: rgba(0,102,204,.5);
+    transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,102,204,.2);
+  }
+  .project-header { margin-top: 6rem; margin-bottom: 4rem; text-align: center; }
+  .project-number { font-size: 1rem; color: #0066cc; letter-spacing: .2em; margin-bottom: 1rem; }
+  .project-title {
+    font-size: 3.2rem; font-weight: 100; letter-spacing: .1em; margin-bottom: 1.5rem;
+    background: linear-gradient(45deg, #0066cc, #00b359);
+    background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.3) drop-shadow(0 0 10px rgba(0,102,204,.4)); }
+  }
+  .project-status-bar {
+    display: inline-flex; align-items: center; gap: 1rem;
+    background: rgba(255,255,255,.8); border: 1px solid rgba(0,102,204,.2);
+    border-radius: 25px; padding: .5rem 1.5rem; backdrop-filter: blur(10px);
+  }
+  .status-dot { width: 8px; height: 8px; background: #00b359; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(1.2); }
+  }
+  .status-text { font-size: .8rem; color: #0066cc; letter-spacing: .1em; }
+  .content-container { max-width: 800px; margin: 0 auto; }
+  .section { margin-bottom: 4rem; }
+  .section-header { margin-bottom: 2rem; }
+  .section-title { font-size: 1.6rem; color: #0066cc; letter-spacing: .1em; font-weight: 100; }
+  .section-content { color: #495057; line-height: 1.8; font-size: 1.05rem; }
+  .section-content p { margin-bottom: 1.2rem; }
+  .section-content h3 { color: #2c3e50; font-size: 1.25rem; margin: 2rem 0 1rem; letter-spacing: .05em; }
+  .section-content ul, .section-content ol { padding-left: 1.6rem; margin: 1rem 0 1.2rem; }
+  .section-content li { margin: .4rem 0; }
+  .section-content a { color: #0066cc; }
+  .section-content code {
+    background: rgba(0,102,204,.08); padding: .1rem .4rem; border-radius: 4px; font-size: .92em;
+  }
+  .section-content pre {
+    background: #0f172a; color: #e6edf3; padding: 1rem 1.2rem; border-radius: 10px;
+    overflow: auto; font-size: .85rem; line-height: 1.6; margin: 1rem 0 1.4rem;
+  }
+  .section-content pre code { background: none; padding: 0; color: inherit; }
+  .section-content table.kv {
+    width: 100%; border-collapse: collapse; margin: 1rem 0 1.4rem; font-size: .95rem;
+    background: rgba(255,255,255,.7); border: 1px solid rgba(0,102,204,.15); border-radius: 8px;
+  }
+  .section-content table.kv th, .section-content table.kv td {
+    border: 1px solid rgba(0,102,204,.15); padding: .55rem .8rem; text-align: left; vertical-align: top;
+  }
+  .section-content table.kv th { background: rgba(0,102,204,.06); width: 36%; font-weight: normal; color: #0066cc; }
+  .image-container { margin: 2rem 0; }
+  .project-image {
+    width: 100%; height: auto; display: block; border-radius: 12px;
+    border: 1px solid rgba(0,102,204,.15); box-shadow: 0 8px 25px rgba(0,102,204,.08);
+  }
+  .image-caption {
+    font-size: .9rem; color: #6c757d; text-align: center; font-style: italic;
+    letter-spacing: .05em; margin-top: .6rem;
+  }
+  .todo {
+    border: 1px dashed rgba(0,102,204,.35); background: rgba(255,255,255,.6);
+    color: #5b6672; padding: 1rem 1.2rem; border-radius: 10px; font-size: .95rem; margin: 1rem 0;
+  }
+  .page-nav {
+    max-width: 800px; margin: 2rem auto 0; display: flex; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+  }
+  .page-nav a {
+    color: #0066cc; text-decoration: none; border: 1px solid rgba(0,102,204,.25);
+    background: rgba(255,255,255,.75); padding: .6rem 1.1rem; border-radius: 8px; font-size: .9rem;
+    letter-spacing: .05em; transition: all .25s;
+  }
+  .page-nav a:hover { background: rgba(0,102,204,.08); border-color: rgba(0,102,204,.5); }
+  .page-nav .spacer { flex: 1; }
+  .sub-footer {
+    max-width: 800px; margin: 3rem auto 2rem; padding-top: 1.2rem;
+    border-top: 1px solid rgba(0,102,204,.15); color: #6c757d; font-size: .8rem;
+    letter-spacing: .05em; text-align: center; line-height: 1.9;
+  }
+  .cursor {
+    position: fixed; width: 24px; height: 24px; pointer-events: none;
+    z-index: 2147483647; left: 0; top: 0;
+    transition: width .2s ease, height .2s ease;
+    filter: drop-shadow(0 0 4px rgba(0,102,204,.55));
+    animation: chip-breathe 1.8s ease-in-out infinite alternate;
+    will-change: left, top;
+  }
+  .cursor svg { width: 100%; height: 100%; display: block; }
+  @keyframes chip-breathe {
+    0% { filter: drop-shadow(0 0 3px rgba(0,102,204,.45)) brightness(1); transform: rotate(-6deg) scale(1); }
+    100% { filter: drop-shadow(0 0 7px rgba(0,102,204,.85)) brightness(1.15); transform: rotate(6deg) scale(1.08); }
+  }
+  .cursor.hover {
+    width: 34px; height: 34px;
+    animation: none; transform: rotate(90deg);
+    filter: drop-shadow(0 0 8px rgba(0,102,204,.9)) brightness(1.2);
+  }
+  @media (max-width: 768px) {
+    .project-title { font-size: 2.2rem; }
+    .container { padding: 1rem; }
+    .nav { top: 1rem; left: 1rem; }
+    .project-header { margin-top: 4rem; }
+    .section-title { font-size: 1.3rem; }
+    .section-content table.kv th { width: 44%; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#0066cc" stroke-width="1.5" stroke-linecap="round"><path d="M7 2.5V5M12 2.5V5M17 2.5V5M7 19v2.5M12 19v2.5M17 19v2.5M2.5 7H5M2.5 12H5M2.5 17H5M19 7h2.5M19 12h2.5M19 17h2.5"/></g><rect x="5" y="5" width="14" height="14" rx="2.5" fill="#0066cc"/><path d="M8.2 8.4L13.2 12L8.2 15.6Z" fill="#fff"/><line x1="13.8" y1="8.4" x2="13.8" y2="15.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="6.2" y1="12" x2="8.2" y2="12" stroke="#fff" stroke-width="1.2"/><line x1="13.8" y1="12" x2="17.8" y2="12" stroke="#fff" stroke-width="1.2"/></svg></div>
+<div class="neural-bg"><canvas id="neuralCanvas"></canvas></div>
+
+<nav class="nav"><a href="index.html" class="back-btn">&larr; 返回项目档案</a></nav>
+
+<div class="container">
+  <header class="project-header">
+    <div class="project-number">[13]</div>
+    <h1 class="project-title">期末创新项目</h1>
+    <div class="project-status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">已完成 · 2026</span>
+    </div>
+  </header>
+
+  <div class="content-container">
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">一、项目概况</h2></div>
+    <div class="section-content">
+      <p><strong>项目名称</strong>：ChipSort · 桌面芯片分选机（期末黑客松，B2712 半导体 2026 班）</p>
+      <p><strong>团队成员与分工</strong>：高哲（1 号 · 机械结构与工位搭建）、沈裕洲（2 号 · 电控与接口集成）、唐小涛（3 号 · 运动控制与分拣流程编程，本人）、罗浩（4 号 · 工艺原理还原、联调统筹）。</p>
+      <table class="kv">
+        <tr><th>1 号</th><td>高哲 · 机械结构与工位搭建：组装调试机械臂本体、加固底座、改造夹爪（防滑垫 / 转接件）、搭来料 Tray 区 / 模拟测试座 / 良品区 / 不良品区、定位治具</td></tr>
+        <tr><th>2 号</th><td>沈裕洲 · 电控与接口集成：多舵机独立 5V/6V 稳压供电与共地、控制器 / 驱动板接线、限位与光电传感器、急停 / 复位按键、PASS/FAIL 模拟测试信号接口</td></tr>
+        <tr><th>3 号</th><td>唐小涛 · 运动控制与分拣流程编程（本人）：标定取料、测试座、良品、不良品各关键点；处理舵机抖动、轨迹平滑与夹爪开合时序；编写检测→夹取→放入测试座并触发模拟测试→等待结果→取回→分拣→计数闭环；优化节拍，加入失败重试与防碰撞保护</td></tr>
+        <tr><th>4 号</th><td>罗浩 · 工艺原理还原、联调统筹：对应真实后道环节、原理讲解、协调机械—电控—程序联调</td></tr>
+      </table>
+      <p><strong>我具体做的</strong>：作为 3 号，负责运动控制与分拣流程编程——标定各工位点位、轨迹平滑与夹爪开合时序，打通「检测→夹取→测试→取回→分拣→计数」闭环，并做节拍优化与重试、防碰撞保护；参与固件联调和这份 HTML Log 的记录。</p>
+      <p><strong>一句话产品定义（POV）</strong>：把封装产线后道的「分选」工位缩到一张课桌上——一台五自由度机械臂加一套自己建模、自己打印的底座和夹爪，ESP32 收到串口 / 网页发来的轨迹帧，机械臂把料从进料位抓起、搬运、按程序放进不同的料格。</p>
+      <p><strong>为什么做这个</strong>：第 11 页去芯未半导体看了封装线、也听了封装讲座——芯片封装完要经过测试，再由分选机（Handler）按测试结果把好品、坏品分到不同料盘（bin）。一学期学过的 3D 设计、3D 打印、嵌入式计算和电机控制，正好能拼成一台「桌面小分选机」。</p>
+      <table class="kv">
+        <tr><th>课程 / 班级</th><td>从代码到实物 · B2712 半导体 2026</td></tr>
+        <tr><th>时间</th><td>2026-12-19 ~ 12-20（第 15 周 Hackathon）</td></tr>
+        <tr><th>核心产出</th><td>硬件实物原型 + 这份 HTML Log 第 13 页</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">二、设计日志</h2></div>
+    <div class="section-content">
+      <p>按时间轴记录，每段带文字和草图 / 照片：</p>
+      <h3>周五晚（12/18）· 定题、读材料</h3>
+      <ul>
+        <li>领到的材料：一台 ARM5 机械臂（5 路 MG995 金属齿舵机、ESP32 主控 + 30P 扩展板、9 V 2 A 电源适配器 + DC 直流转接口、螺丝若干）和几盘 3D 打印件：分选机主体 1–4、爪子、底座。</li>
+        <li>把 <code>servo_control_serial_esp32.ino</code>（376 行）从头读了一遍：5 路舵机用 LEDC 硬件 PWM（50 Hz、500–2500 µs），<code>targets[]</code> / <code>angles[]</code> 两个数组做 20 ms 一拍的平滑；S2 小臂内部取反，S4 夹爪限位 0–90°。</li>
+        <li>上位机 <code>arm_serial_host.py</code>（1194 行）和单文件 Web Serial 版都能拖 5 个关节反算角度、捕捉 / 保存轨迹帧、回放。</li>
+        <li>方案定下来：以<strong>轨迹帧</strong>为动作单位——一帧就是 5 个角度，捕捉多帧 = 一段抓放动作。</li>
+      </ul>
+
+      <h3>周六上午（12/19）· 看零件、切片排盘</h3>
+      <ul>
+        <li>把 6 个 STL / 3MF 在 Bambu Studio 里一一点开：主体 1 是爪指 + 齿轮 + 连杆 + 销钉的打印盘；主体 2 是大臂连杆；主体 3 是大圆盘；主体 4（3MF）是筒、辐条盘、圆环和方座；爪子是另一套齿轮 + 连杆 + 夹板；底座是 Ø120 圆盘 + 4 条插脚。</li>
+        <li>两个坑：① 打印盘上零件多、齿很薄，拆件要按编号分；② 桁架指和齿轮有悬空，要么加支撑，要么改摆放方向。</li>
+        <li><strong>初版简易建模废弃</strong>：最初按草图搭的简易模型零件尺寸不合适，部分超出打印盘边界、高度也超限，打印机难以打印，最终判定废弃重做，改用参数化脚本生成底座和夹爪。</li>
+        <li>我们的底座和夹爪用参数化脚本生成 STL：底座 4 个插槽 90° 均布，槽宽 12.4 × 深 15 × 厚 5，插脚插入段 12×15、外露 110×14，配合间隙 0.2 mm；夹爪是底板 + 2 个带齿轮的连杆 + 2 条外连杆 + 2 片三角桁架指 + 小齿轮，齿轮模数 1.5、20 齿。</li>
+      </ul>
+      <div class="image-container"><img class="project-image" src="assets/final-base-dim.png" alt="机械臂底座与插脚工程图" loading="lazy" decoding="async"><div class="image-caption">机械臂底座 + 4 条插脚（自己建模，单位 mm）</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-gripper.png" alt="夹爪模型背面" loading="lazy" decoding="async"><div class="image-caption">夹爪模型（背面）：两个 20 齿大齿轮啮合，中间是 12 齿小齿轮，前面是两条连杆和桁架夹指</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-discard-model.png" alt="初版废弃建模排盘截图" loading="lazy" decoding="async"><div class="image-caption">初版废弃建模排盘：零件尺寸不合适、部分超出打印盘边界与高度限制，无法打印，判定重做</div></div>
+
+      <h3>周六下午（12/19）· 联调与分选动作</h3>
+      <ul>
+        <li>上电先跑串口：<code>h</code> 帮助、<code>s</code> 状态、<code>0 90</code> 单值、<code>1 90 90</code> 两值、<code>0 90 90 90 90 45</code> 五值一次到位。</li>
+        <li>网页面板（AP <code>ESP32-Arm</code> / <code>12345678</code>）和 Web Serial 都能下发；记住三个点：S2 反向、夹爪最多 90°、波特率 9600 8N1。</li>
+        <li><strong>连接问题排查</strong>：一开始电脑端连不上机械臂，网页面板和 Web Serial 都找不到设备；逐项排查后确认，电脑和 ESP32 必须处于同一网络（连同一个 AP / 同一网段），切到同一网络后连接恢复。</li>
+        <li>在 Web Serial 页面里拖关节 → 捕捉 → 连成 12 帧示例轨迹 → 回放，夹爪一开一合、底座左右扫，确认轨迹可以当「一套分选动作」用。</li>
+        <li>机械臂装好后上电，网页面板显示「已连接 192.168.4.1」，五个关节的角度和串口日志都能实时看到。</li>
+        <li>下一步（周日早晨）：把料盘摆好，录一条完整的「取料 → 搬运 → 放料」轨迹。</li>
+      </ul>
+      <div class="image-container"><img class="project-image" src="assets/final-plate.png" alt="分选机主体打印盘" loading="lazy" decoding="async"><div class="image-caption">分选机主体打印盘（俯视）：爪指、连杆、带曲柄的齿轮、销钉和一个大支架</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-claw.png" alt="分选机爪子打印盘" loading="lazy" decoding="async"><div class="image-caption">分选机爪子打印盘（俯视）：连杆、圆板、L 形臂、大小齿轮和垫圈</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-debug-connect.jpg" alt="联调排查现场实拍" loading="lazy" decoding="async"><div class="image-caption">联调排查现场：笔记本连着机械臂，网页面板无法连接设备，确认电脑与设备需处于同一网络后恢复</div></div>
+
+      <h3>周六傍晚（12/19）· 成品与卡尺复测</h3>
+      <ul>
+        <li>整机装完：四脚底座 + 机械臂主体 + 夹爪，舵机和舵盘装在关节里；桌上接着 ESP32-DevKitC-32E + 30P 扩展板，红灯亮着。</li>
+        <li>卡尺复测打印件：爪指本体长 108.5 mm、根部宽 40.6 mm、厚 5.4 mm，和建模尺寸对得上。</li>
+      </ul>
+      <div class="image-container"><img class="project-image" src="assets/final-build.jpg" alt="装好的机械臂" loading="lazy" decoding="async"><div class="image-caption">装好的机械臂（12/19 下午）：四脚底座、五自由度主体和夹爪，旁边是 ESP32 扩展板</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-webui.jpg" alt="机械臂 WiFi 控制面板" loading="lazy" decoding="async"><div class="image-caption">电脑上的「机械臂 WiFi 控制」面板：可拖拽示意、轨迹 / 自定义指令、5 路舵机滑块与 Serial Log</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-claw-photo.jpg" alt="夹爪实物特写" loading="lazy" decoding="async"><div class="image-caption">夹爪实物特写：桁架爪指插在连杆头上，M3 螺丝当铰点，后面是舵机</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-measure-108.jpg" alt="卡尺量爪指长度" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指，读数 108.5 mm</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-measure-406.jpg" alt="卡尺量爪指根部" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指根部，读数 40.6 mm</div></div>
+      <div class="image-container"><img class="project-image" src="assets/final-measure-54.jpg" alt="卡尺量爪指厚度" loading="lazy" decoding="async"><div class="image-caption">卡尺量爪指厚度，读数 5.4 mm</div></div>
+
+      <h3>周日早晨（12/20）· 现场合影</h3>
+      <div class="image-container"><img class="project-image" src="assets/final-team.jpg" alt="期末团队合影" loading="lazy" decoding="async"><div class="image-caption">2026 年 12 月 20 日 10:53，9203 教室：期末团队四人与分选机械臂合影</div></div>
+      <div class="todo">待补：装料盘、录完整的分选轨迹。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">三、硬件清单、技术栈与代码</h2></div>
+    <div class="section-content">
+      <ul>
+        <li><strong>建模 / 打印</strong>：Fusion 360 建底座和夹爪模型；Python 参数化脚本生成 STL；Bambu Studio 切片、PLA 打印。</li>
+        <li><strong>嵌入式</strong>：Arduino IDE 2 + esp32 核心 3.3.10；ESP32 LEDC 硬件 PWM 直接输出 50 Hz 舵机脉冲，不依赖第三方舵机库；WiFi AP + WebServer；串口 9600 8N1。</li>
+        <li><strong>上位机</strong>：Web Serial 单文件网页（<code>arm_serial_host.html</code>，Chrome / Edge）和 Tkinter + pyserial 版（<code>arm_serial_host.py</code>）：关节拖动反解、目标 / 实际回读、轨迹捕捉 / 回放、JSON 存载、自定义指令。</li>
+        <li><strong>通信 / 指令</strong>：<code>h</code> <code>s</code>；单值统一设置、两值单舵机设置、五值批量设置；网页 <code>/set</code> <code>/all</code> <code>/status</code> <code>/raw</code>。</li>
+      </ul>
+      <h3>硬件清单</h3>
+      <table class="kv">
+        <tr><th>主控</th><td>ESP32 主控：ESP32-DevKitC-32E（ESP32-WROOM-32E、4 MB Flash、CH340C）+ 30P 扩展板 ×1</td></tr>
+        <tr><th>执行器</th><td>5 路 MG995 金属齿舵机：S0 底座 D21 / S1 大臂 D19 / S2 小臂 D18 / S3 腕部 D5 / S4 夹爪 D17</td></tr>
+        <tr><th>供电</th><td>9 V 2 A 电源适配器 ×1 + DC 直流转接口；舵机电源和 ESP32 共地</td></tr>
+        <tr><th>结构</th><td>3D 打印 PLA 件：机械臂主体 1–4、爪子、底座 + 4 条插脚、夹爪 7 件</td></tr>
+        <tr><th>紧固 / 连线</th><td>螺丝若干（M3 + 螺母）、舵盘、杜邦线</td></tr>
+        <tr><th>电脑端</th><td>Chrome / Edge（Web Serial）或 Python 3 + pyserial</td></tr>
+      </table>
+      <p><strong>核心嵌入式代码</strong>（<code>servo_control_serial_esp32.ino</code>）：指令只改 <code>targets[]</code>，主循环每 20 ms 让 <code>angles[]</code> 朝目标走一步，舵机永远不会「弹」；限位在写数组前统一夹住。</p>
+      <pre><code>const int servoPins[] = {21, 19, 18, 5, 17};  // S0..S4
+const int moveDelay = 20;   // 20 ms 一拍
+const int smoothStep = 1;   // 每拍最多 1°
+const int MAX_ANGLE_GRAB = 90, MAX_ANGLE_NORMAL = 180;
+
+void setTargetAngle(int idx, int angle) {
+  if (idx &lt; 0 || idx &gt;= SERVO_COUNT) return;
+  targets[idx] = constrain(angle, 0, servoLimit(idx));   // 夹爪 0~90
+}
+
+void smoothServoMove() {
+  for (int i = 0; i &lt; SERVO_COUNT; i++) {
+    if (angles[i] &lt; targets[i])      angles[i] += smoothStep;
+    else if (angles[i] &gt; targets[i]) angles[i] -= smoothStep;
+    servos[i].writeAngle(getRealAngle(i, angles[i]));    // S2 内部 180-angle
+  }
+}
+
+void loop() {
+  if (millis() - lastMoveTick &gt;= moveDelay) { lastMoveTick = millis(); smoothServoMove(); }
+  handleSerialInput();
+}</code></pre>
+      <p>完整代码和模型都在 HTML Log 仓库里：固件 <code>arm5-firmware.ino</code>、Web Serial 上位机 <code>arm5-host.html</code>、Tkinter 上位机 <code>arm5-host.py</code>、底座 STL、夹爪 STL。</p>
+      <div class="image-container"><img class="project-image" src="assets/final-3mf.png" alt="分选机主体 4.3MF 零件" loading="lazy" decoding="async"><div class="image-caption">分选机主体 4.3MF 里的零件：带 4 辐条的筒、辐条盘、圆环和方座</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">四、复盘</h2></div>
+    <div class="section-content">
+      <ul>
+        <li><strong>遇到什么棘手问题</strong>：① 舵机一收到指令就「弹」到目标，机械臂会甩；② 夹爪行程只有 90°，指令超了会顶坏爪片；③ S2 小臂装的方向和其他舵机相反，角度一给就反着转；④ 打印盘里薄齿、悬空件多，拆件和摆盘要一个个看；⑤ 初版简易建模尺寸不合适、超出打印盘边界和高度限制，打不出来；⑥ 联调时电脑端连不上机械臂，网页面板和 Web Serial 都找不到设备。</li>
+        <li><strong>最后如何妥协 / 解决</strong>：① 用 <code>targets[]</code> / <code>angles[]</code> 两个数组 + 20 ms 节拍把速度和平滑从指令里解耦出来；② 限位统一收在 <code>setTargetAngle</code>，任何入口都绕不过去；③ S2 在输出前做 <code>180 - angle</code>，内部仍存逻辑角度；④ 参数化脚本生成模型、切片时给齿轮和桁架指加支撑，试打再批量；⑤ 废弃初版草图模型，按实际打印盘尺寸和公差重新建模；⑥ 排查网络后确认电脑与 ESP32 必须处于同一网络（同一 AP / 同一网段），切网后连接恢复。</li>
+        <li><strong>个人思考</strong>：分选机在封装线里是后道工位——前面是减薄、划片、装片、键合、塑封、切筋，后面是测试和分选。这次把「测试完的芯片按结果分进不同 bin」这一步桌面化：没有真芯片，就用料块 + 机械臂的轨迹去演一遍。它现在只按轨迹分选（没有传感器判断），下一步可以加光电或颜色传感器，让分选真的由读数触发。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">五、物料回收</h2></div>
+    <div class="section-content">
+      <p>所有作品将在 9318 教室陈列至第 18 周。之后按通知前往拆解、整理、拍照、记录，完成物料回收。</p>
+    </div>
+  </section>
+  </div>
+
+  <div class="page-nav">
+    <a href="12.html">&larr; [12] 激光切割</a>
+    <span class="spacer"></span>
+    <a href="index.html">返回目录 &rarr;</a>
+  </div>
+
+  <footer class="sub-footer">
+    &copy; 2026 唐小涛 &middot; 西南交通大学 · 从代码到实物：DIY 半导体设备<br>
+    构建于 12-20（看到的时间不对就是缓存，按 Ctrl+Shift+R 强刷）
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('neuralCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const resizeCanvas = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+    const nodes = [];
+    const nodeCount = 50;
+    for (let i = 0; i < nodeCount; i++) {
+      nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
+        radius: Math.random() * 2 + 1 });
+    }
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      nodes.forEach(n => {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 102, 204, 0.4)'; ctx.fill();
+      });
+      ctx.strokeStyle = 'rgba(0, 102, 204, 0.15)'; ctx.lineWidth = 0.5;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+        if (Math.hypot(dx, dy) < 150) {
+          ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+  const cursor = document.getElementById('cursor');
+  if (cursor) {
+    let mouseX = 0, mouseY = 0, cx = 0, cy = 0;
+    document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+    (function follow() {
+      cx += (mouseX - cx) * 0.15; cy += (mouseY - cy) * 0.15;
+      cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px';
+      requestAnimationFrame(follow);
+    })();
+    document.querySelectorAll('.back-btn, .page-nav a, .project-image, a').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+  }
+})();
+</script>
+</body>
+</html>

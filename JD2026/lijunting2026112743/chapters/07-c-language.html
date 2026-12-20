@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAPTER 07 - C语言入门 | MY MAKER LOG</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", sans-serif;
+    background: #f1f5fa;
+    color: #26364a;
+    line-height: 1.8;
+}
+
+/* 顶部导航 */
+header {
+    height: 70px;
+    background: #102b4c;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8%;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+}
+
+/* 顶部横幅 */
+.hero {
+    min-height: 420px;
+    background:
+        linear-gradient(
+            rgba(5,20,45,0.25),
+            rgba(5,20,45,0.65)
+        ),
+        url("../images/banner-07-c-language.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 10%;
+    color: white;
+}
+
+.hero .chapter {
+    font-size: 17px;
+    letter-spacing: 5px;
+    color: #8dc8ff;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin: 15px 0;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #e0ebf8;
+}
+
+/* 正文 */
+.container {
+    width: 82%;
+    max-width: 1100px;
+    margin: 45px auto;
+}
+
+.card {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(20,50,90,0.06);
+}
+
+.card h2 {
+    font-size: 25px;
+    color: #153d68;
+    border-left: 5px solid #3184d8;
+    padding-left: 15px;
+    margin-bottom: 22px;
+}
+
+.card h3 {
+    color: #214d79;
+    margin: 22px 0 10px;
+}
+
+.card p {
+    margin-bottom: 14px;
+    color: #526174;
+}
+
+.card ul {
+    padding-left: 25px;
+    color: #526174;
+}
+
+.card li {
+    margin-bottom: 9px;
+}
+
+/* 代码展示 */
+.code-box {
+    background: #102238;
+    color: #d9e9ff;
+    padding: 22px;
+    border-radius: 9px;
+    margin: 18px 0;
+    overflow-x: auto;
+}
+
+.code-box pre {
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre;
+}
+
+.code-title {
+    color: #8dc8ff;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+/* 项目图片 */
+.project-image {
+    width: 100%;
+    border-radius: 10px;
+    margin: 18px 0;
+    display: block;
+    object-fit: contain;
+    background: #edf2f8;
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 25px;
+}
+
+.project-item {
+    background: #f5f8fc;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #e5edf6;
+}
+
+.project-item h3 {
+    margin-top: 0;
+}
+
+.project-item p {
+    font-size: 14px;
+}
+
+.highlight {
+    background: #edf5ff;
+    border-left: 4px solid #3184d8;
+    padding: 20px;
+    border-radius: 6px;
+    margin-top: 20px;
+}
+
+/* 底部导航 */
+.chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 45px 0;
+}
+
+.chapter-nav a {
+    background: #153d68;
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    transition: 0.3s;
+}
+
+.chapter-nav a:hover {
+    background: #2878bd;
+    transform: translateY(-2px);
+}
+
+/* 页脚 */
+footer {
+    background: #102b4c;
+    color: #c5d5e8;
+    text-align: center;
+    padding: 28px;
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    header {
+        padding: 0 5%;
+    }
+
+    header a {
+        margin-left: 10px;
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 35px;
+    }
+
+    .container {
+        width: 92%;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .project-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chapter-nav {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 顶部导航 -->
+<header>
+    <div class="logo">MY MAKER LOG</div>
+
+    <nav>
+        <a href="../index.html">首页</a>
+        <a href="../index.html">课程目录</a>
+    </nav>
+</header>
+
+<!-- 顶部横幅 -->
+<section class="hero">
+    <div class="chapter">CHAPTER 07</div>
+    <h1>C语言入门</h1>
+    <p>从基础语法到实际编程，开启嵌入式开发之旅</p>
+</section>
+
+<main class="container">
+
+    <!-- 第一部分 -->
+    <section class="card">
+        <h2>01 初识 C 语言</h2>
+
+        <p>
+            C语言是一种应用广泛的编程语言，
+            具有运行效率高、结构清晰、能够直接进行底层硬件操作等特点。
+        </p>
+
+        <p>
+            在嵌入式开发中，程序员可以通过编写程序，
+            控制微控制器读取传感器数据、驱动显示屏、
+            控制电机以及处理各种外部信号。
+        </p>
+
+        <p>
+            在本课程的学习过程中，我逐渐将编程知识
+            应用到 ESP32 项目中，开始尝试通过代码
+            实现电子设备的各种功能。
+        </p>
+
+        <div class="highlight">
+            <strong>学习方向：</strong>
+            从基础编程语法出发，逐步学习如何利用程序
+            实现硬件控制和实际功能。
+        </div>
+    </section>
+
+    <!-- 第二部分 -->
+    <section class="card">
+        <h2>02 编程基础知识</h2>
+
+        <p>
+            在编写嵌入式程序时，需要理解一些常见的编程基础知识。
+            这些知识也是后续 ESP32 项目开发的重要基础。
+        </p>
+
+        <h3>变量与数据类型</h3>
+
+        <p>
+            变量用于保存程序运行过程中需要使用的数据，
+            不同的数据类型适合存储不同的信息。
+        </p>
+
+        <div class="code-box">
+            <div class="code-title">代码示例：变量定义</div>
+<pre><code>int angle = 90;
+float distance = 25.5;
+bool alarmEnabled = false;</code></pre>
+        </div>
+
+        <h3>条件判断</h3>
+
+        <p>
+            条件判断能够让程序根据不同情况执行不同操作。
+            例如在雷达项目中，可以根据测量结果判断
+            当前是否检测到有效距离。
+        </p>
+
+        <div class="code-box">
+            <div class="code-title">代码示例：if 条件判断</div>
+<pre><code>if (distance > 0) {
+    Serial.println("Target detected");
+} else {
+    Serial.println("No target");
+}</code></pre>
+        </div>
+
+        <h3>循环结构</h3>
+
+        <p>
+            循环可以让程序重复执行指定的任务。
+            在雷达项目中，利用 for 循环可以控制舵机
+            按照一定角度逐步扫描。
+        </p>
+
+        <div class="code-box">
+            <div class="code-title">代码示例：for 循环</div>
+<pre><code>for (int angle = 15;
+     angle <= 165;
+     angle += 3) {
+
+    Serial.println(angle);
+}</code></pre>
+        </div>
+
+        <h3>函数与数组</h3>
+
+        <p>
+            函数可以将程序拆分成多个独立模块，
+            数组则可以保存一组相关的数据。
+            这两种结构在复杂的嵌入式项目中非常常见。
+        </p>
+
+        <div class="code-box">
+            <div class="code-title">代码示例：函数与数组</div>
+<pre><code>float targets[10];
+
+void showMessage() {
+    Serial.println("ESP32 READY");
+}</code></pre>
+        </div>
+    </section>
+
+    <!-- 第三部分：电子手表 -->
+    <section class="card">
+        <h2>03 项目实践：ESP32 多功能电子手表</h2>
+
+        <p>
+            在学习编程的过程中，我尝试使用 ESP32-S2 Mini
+            制作一款多功能电子手表。
+            项目以 OLED 屏幕作为显示设备，通过多个按键
+            实现菜单选择和功能切换。
+        </p>
+
+        <p>
+            程序使用 Arduino 框架进行开发，
+            结合多个函数和程序模块，实现不同页面的独立运行。
+        </p>
+
+        <div class="project-grid">
+
+            <div class="project-item">
+                <h3>时钟与日期</h3>
+                <p>
+                    使用 WiFi 获取网络时间，
+                    并通过 OLED 显示当前时间、日期和星期。
+                </p>
+            </div>
+
+            <div class="project-item">
+                <h3>天气信息</h3>
+                <p>
+                    通过 HTTP 请求获取成都天气数据，
+                    使用 ArduinoJson 解析温度、湿度和天气代码。
+                </p>
+            </div>
+
+            <div class="project-item">
+                <h3>闹钟功能</h3>
+                <p>
+                    设置闹钟时间，通过程序判断当前时间，
+                    并控制蜂鸣器发出提醒。
+                </p>
+            </div>
+
+            <div class="project-item">
+                <h3>小游戏与工具</h3>
+                <p>
+                    实现贪吃蛇、秒表和排行榜，
+                    并利用 Preferences 保存游戏成绩。
+                </p>
+            </div>
+
+        </div>
+
+        <h3>核心代码：主菜单切换</h3>
+
+        <div class="code-box">
+            <div class="code-title">来自电子手表程序的代码片段</div>
+<pre><code>void handleMenuButtons() {
+
+    if (upPressed) {
+        selected--;
+
+        if (selected < 0)
+            selected = menuCount - 1;
+    }
+
+    if (downPressed) {
+        selected++;
+
+        if (selected >= menuCount)
+            selected = 0;
+    }
+
+    if (okPressed) {
+        page = selected + 1;
+    }
+}</code></pre>
+        </div>
+
+        <p>
+            这段代码通过条件判断和变量变化，
+            实现菜单选项的上下切换。
+            当按下确认键时，程序将当前选中的菜单
+            转换为对应的功能页面。
+        </p>
+
+        <h3>核心代码：时钟显示</h3>
+
+        <div class="code-box">
+            <div class="code-title">来自电子手表程序的代码片段</div>
+<pre><code>void drawClock() {
+
+    struct tm t;
+
+    display.clearDisplay();
+
+    if (!getLocalTimeSafe(t)) {
+        display.println("Waiting for time");
+        display.display();
+        return;
+    }
+
+    char timeText[20];
+
+    strftime(
+        timeText,
+        sizeof(timeText),
+        "%H:%M:%S",
+        &t
+    );
+
+    display.setTextSize(2);
+    drawCentered(timeText, 8);
+
+    display.display();
+}</code></pre>
+        </div>
+
+        <p>
+            通过函数封装，可以将时钟页面的绘制过程
+            独立出来，使主程序更加清晰，也方便后续维护。
+        </p>
+
+        <div class="highlight">
+            <strong>项目收获：</strong>
+            通过电子手表项目，我进一步理解了变量、
+            条件判断、函数调用、数组以及多模块程序组织方式，
+            也认识到软件程序与硬件设备之间的联系。
+        </div>
+    </section>
+
+    <!-- 第四部分：超声波雷达 -->
+    <section class="card">
+        <h2>04 项目实践：ESP32 桌面超声波雷达</h2>
+
+        <p>
+            在另一个项目中，我尝试使用 ESP32-S2 Mini、
+            HC-SR04 超声波传感器、SG90 舵机和 OLED 显示屏，
+            制作一套桌面超声波雷达。
+        </p>
+
+        <p>
+            项目的基本思路是通过舵机改变超声波传感器的朝向，
+            在不同角度进行距离测量，再将角度和距离转换为
+            屏幕上的坐标，绘制雷达扫描界面。
+        </p>
+
+        <h3>核心代码：超声波测距</h3>
+
+        <div class="code-box">
+            <div class="code-title">来自桌面雷达程序的代码片段</div>
+<pre><code>float getDistance() {
+
+    digitalWrite(TRIG_PIN, LOW);
+    delayMicroseconds(3);
+
+    digitalWrite(TRIG_PIN, HIGH);
+    delayMicroseconds(10);
+
+    digitalWrite(TRIG_PIN, LOW);
+
+    unsigned long duration =
+        pulseIn(ECHO_PIN, HIGH, 25000);
+
+    if (duration == 0) {
+        return -1;
+    }
+
+    float distance =
+        duration * 0.0343 / 2.0;
+
+    return distance;
+}</code></pre>
+        </div>
+
+        <p>
+            该函数通过触发超声波传感器并读取回波时间，
+            根据声音传播速度计算物体与传感器之间的距离。
+        </p>
+
+        <h3>核心代码：角度扫描</h3>
+
+        <div class="code-box">
+            <div class="code-title">来自桌面雷达程序的代码片段</div>
+<pre><code>for (
+    int angle = MIN_ANGLE;
+    angle <= MAX_ANGLE;
+    angle += ANGLE_STEP
+) {
+    scanAtAngle(angle);
+}</code></pre>
+        </div>
+
+        <p>
+            这段代码通过 for 循环控制扫描角度，
+            每次改变一定的角度后调用 scanAtAngle() 函数，
+            完成舵机转动、距离测量和数据显示。
+        </p>
+
+        <h3>核心代码：坐标转换</h3>
+
+        <div class="code-box">
+            <div class="code-title">来自桌面雷达程序的代码片段</div>
+<pre><code>int getX(float angle, float radius) {
+
+    float rad = angle * PI / 180.0;
+
+    return CENTER_X + radius * cos(rad);
+}
+
+int getY(float angle, float radius) {
+
+    float rad = angle * PI / 180.0;
+
+    return CENTER_Y - radius * sin(rad);
+}</code></pre>
+        </div>
+
+        <p>
+            这里使用了三角函数，将角度和距离转换为
+            OLED 屏幕上的二维坐标。
+            这让我进一步认识到数学知识在程序设计中的应用。
+        </p>
+
+        <div class="highlight">
+            <strong>项目收获：</strong>
+            通过雷达项目，我将循环、函数、数组和数学运算
+            应用到实际硬件控制中，初步理解了传感器数据采集、
+            舵机控制和图形显示之间的关系。
+        </div>
+    </section>
+
+    <!-- 第五部分 -->
+    <section class="card">
+        <h2>05 编程学习总结</h2>
+
+        <p>
+            通过本阶段的学习，我逐渐从简单的代码编写
+            走向实际的嵌入式项目开发。
+            从最初理解变量、条件判断和循环，
+            到后来尝试使用函数、数组组织较复杂的程序，
+            我对编程的认识也逐渐深入。
+        </p>
+
+        <p>
+            ESP32 多功能电子手表让我接触到了多页面程序设计、
+            网络数据获取和外设控制；
+            桌面超声波雷达则让我认识到循环扫描、
+            传感器测距和数学坐标转换的实际应用。
+        </p>
+
+        <p>
+            这些项目让我认识到，编程不仅是编写代码，
+            更重要的是分析问题、拆分功能，
+            并通过程序让硬件按照预期工作。
+        </p>
+
+        <div class="highlight">
+            <strong>本章核心：</strong>
+            从基础语法到嵌入式项目实践，
+            逐步建立程序设计思维，为后续学习嵌入式计算和
+            PCB设计打下基础。
+        </div>
+    </section>
+
+    <!-- 章节导航 -->
+    <div class="chapter-nav">
+        <a href="06-soldering.html">← 上一章</a>
+        <a href="../index.html">返回首页</a>
+        <a href="08-embedded.html">下一章 →</a>
+    </div>
+
+</main>
+
+<footer>
+    MY MAKER LOG © 2026 |
+    从代码到实物，记录每一次创造
+</footer>
+
+</body>
+</html>

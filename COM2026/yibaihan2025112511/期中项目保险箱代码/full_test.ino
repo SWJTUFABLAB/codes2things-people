@@ -29,7 +29,8 @@
 #define PIN_BOARD_LED 15
 
 const uint8_t ROW_PINS[4] = {PIN_ROW1, PIN_ROW2, PIN_ROW3, PIN_ROW4};
-const uint8_t COL_PINS[4] = {PIN_COL1, PIN_COL2, PIN_COL3, PIN_COL4};
+// ★ 实物接线补偿：键盘列线 C1↔C2、C3↔C4 两两接反，这里把列序对调回来，无需重新接线
+const uint8_t COL_PINS[4] = {PIN_COL2, PIN_COL1, PIN_COL4, PIN_COL3};
 const char KEY_MAP[4][4] = {
   {'1', '2', '3', 'A'},
   {'4', '5', '6', 'B'},

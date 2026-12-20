@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>8：电机项目</title>
+<link rel="stylesheet" href="detail.css">
+<meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<h1>“从代码到实物：DIY半导体设备” 课程个人日志网站（HTMLLog）</h1>
+<p><a href="../../index.html">课程首页</a> · <a href="../8.html">返回第 8 条日志</a></p>
+<main>
+<h2>8：电机项目</h2>
+<p>2026 年 12 月 13 日　·　空载台架实验</p>
+<p>秒表的指针要用一分钟走完一圈，旋涂机的转盘则要分段加速。两个项目共用一台电机，写程序前先要知道轴转一圈需要多少个脉冲。</p>
+<h3>锁轴了，为什么还不转？</h3>
+<p>用 USB 给 LOLIN S2 Mini 供电，12 V 电源接 TB6600。驱动器指示灯亮，电机也能锁轴。换回之前转动过的<a href="../../核心代码/步进电机/TB6600Jog/TB6600Jog.ino">点动程序</a>后，串口显示 <code>DONE 20 PULSES</code>，齿轮仍然没动。</p>
+<p>断电后重新插紧 ESP32 的 GND，再发同样的指令，齿轮就转了一小段。串口回执只能说明程序执行完了。接地松动时，即使电机通电锁轴，驱动器也可能收不到有效脉冲。</p>
+<p>本次接线为 GPIO3 接 PUL+，GPIO2 接 DIR+，PUL− 和 DIR− 都接主控 GND。<a href="../9.html#bench">拨码与接线照片</a>见中期日志。S1 至 S6 依次为 ON、ON、OFF、ON、ON、ON，全步、0.5 A。</p>
+<h3 id="calibration">数三圈，标定每圈脉冲数</h3>
+<p>我从齿轮侧数圈。主控每次点动发 20 个脉冲，电脑收到回执后再发下一条指令。连续 60 组共 1200 个脉冲，观察到轴转了 3 圈。</p>
+<p class="reading"><strong>1200 ÷ 3 = 400 脉冲/圈</strong><br>在这组拨码和接线下，每个脉冲对应轴转约 0.9°。更换细分档位后需要重新标定。</p>
+<h3 id="ramp">空载加速到 600 rpm 指令档</h3>
+<p>每分钟 600 圈相当于每秒 10 圈。按每圈 400 个脉冲计算，主控每秒要发 4000 个脉冲，周期为 250 μs。</p>
+<figure>
+<svg viewBox="0 0 560 205" role="img" aria-label="脉冲频率用8秒从40赫兹升至4000赫兹，保持5秒，再用8秒降至40赫兹后停发" style="width:100%;height:auto">
+<g font-family="system-ui,sans-serif" font-size="17" fill="#244360">
+<path d="M64 48H530 M64 163H530 M64 48V163 M240 48V163 M350 48V163" fill="none" stroke="#b5c9d3" stroke-dasharray="4 4"/>
+<path d="M64 162L240 48H350L526 162V163H64Z" fill="#087f8220"/>
+<path d="M64 162L240 48H350L526 162V163" stroke="#08777a" stroke-width="4" fill="none"/>
+<text x="6" y="24">Hz</text><text x="6" y="54">4000</text><text x="26" y="165">40</text>
+<g text-anchor="middle"><text x="152" y="131">加速</text><text x="295" y="32">保持 5 s</text><text x="438" y="131">减速</text>
+<text x="64" y="190">0 s</text><text x="240" y="190">8 s</text><text x="350" y="190">13 s</text><text x="526" y="190">21 s</text></g></g></svg>
+<figcaption>按测试程序绘制的指令频率曲线。电机轴上没有测速传感器。</figcaption></figure>
+<p>现场观察到电机平稳加速。程序在 5 秒平台段共计数 20000 个脉冲，平均频率为 4000 Hz。全程共计 52355 个脉冲，程序正常结束。</p>
+<pre class="trace"><code>END stop=0 pulses=52355 plateau=20000</code></pre>
+<p><strong>验证范围</strong>　这次只测试空载电机。实际轴速、是否失步、装盘后的稳定转速和最高转速都还需要测量。</p>
+<p><a href="../../核心代码/旋涂机/TB6600Ramp/TB6600Ramp.ino">本次加速测试源码</a>仅用于空载台架，未接入盖开关。整机使用另一套控制程序。</p>
+<p>相关记录　<a href="../9.html#timing">秒表走时换算</a> · <a href="../13.html#motor">旋涂机转速设定</a></p>
+</main>
+</body>
+</html>

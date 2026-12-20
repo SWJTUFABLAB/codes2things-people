@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8：电机项目 | 尹文哲 · 课程个人日志</title>
+<meta name="description" content="SG90 舵机、速度斜坡、供电与失效保护">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<canvas id="bg-mosaic" aria-hidden="true"></canvas>
+<div class="container">
+<nav class="navbar" aria-label="主导航">
+  <div class="navbar-brand"><a href="index.html">尹文哲 <span class="brand-sub">YIN WENZHE · JD2026</span></a></div>
+  <ul class="nav-links"><li><a href="index.html">INDEX</a></li><li><a href="0.html">PROFILE</a></li><li><a href="9.html">MIDTERM</a></li><li><a href="13.html">FINAL</a></li><li><a href="appendix.html">APPENDIX</a></li><li><a href="https://gitee.com/yinwenzhe/shenle" class="external" target="_blank" rel="noopener">GITEE</a></li></ul>
+</nav>
+<div class="course-pager" role="navigation" aria-label="课程页面导航">
+  <a href="index.html">← 返回首页</a><span class="sep">/</span><a href="7.html">上一条：7：嵌入式计算</a><span class="sep">/</span><a href="9.html">下一条：9：中期创客项目</a>
+</div>
+<main>
+<section class="hero">
+  <div class="kicker">08 / MOTION PROJECT</div>
+  <h1>8：电机项目</h1>
+  <p class="subtitle">SG90 舵机、速度斜坡、供电与失效保护</p>
+  <div class="tag-row"><span class="tag project">项目记录</span><span class="tag ">ArduinoCrane</span></div>
+</section>
+<section class="card">
+<h2>Motor Notes / 电机与舵机记录</h2>
+<ul class="field-list">
+<li><span class="label">日期：</span><div class="value">2026-12-19</div></li>
+<li><span class="label">要点：</span><div class="value">电机项目通常涉及直流电机驱动、PWM 调速和步进电机控制。本次课程项目使用的是 SG90 舵机（位置伺服），不是直流电机或步进电机：它通过 PWM 脉冲宽度给出目标位置，内部控制电路完成闭环。</div></li>
+<li><span class="label">电路与程序：</span><div class="value"><p><strong>电路：</strong>两个 SG90 红线接外部 5V，棕/黑线接公共 GND；信号线分别接 ESP32-S2 的 GPIO16（底座）和 GPIO18（吊臂）；GPIO21 经限流电阻驱动 LED。控制程序用 40 ms 周期把当前角度推向目标角度，并在 88°–92° 做中位吸附。</p><p><strong>程序：</strong>固件把“当前角度、目标角度、速度斜坡、心跳丢失冻结、页面隐藏停止”放在同一个状态机里；网页通过 <code>/api/set</code> 下发目标角度，<code>/api/status</code> 轮询状态。</p></div></li>
+<li><span class="label">遇到的问题与解决：</span><div class="value"><ul><li><strong>供电选择：</strong>CR2032 内阻大、电流小；四节五号约 6 V，只适合短时测试；L298N 是电机驱动板，不是 5V 稳压电源。最终用 5V 充电宝给两个舵机供电。</li><li><strong>转角不足：</strong>软件限位 50°–135° 只有 85° 行程，已扩到 0°–180°；新版本仍需烧录后检查机械极限。</li><li><strong>引脚调整：</strong>底座信号从 GPIO17 改到 GPIO16，需要改线并复测；旧版本实测通过。</li><li><strong>断开或切后台：</strong>用 600 ms 心跳看门狗、<code>visibilitychange</code> 与 <code>pagehide</code> 发送停止，降低“手机断线后舵机继续走”的风险。</li></ul></div></li>
+<li><span class="label">心得：</span><div class="value">舵机项目里，电源和控制同样重要：电源不够时会复位或抖动，软件没有失效保护时会继续执行旧目标。把“动力电源”和“逻辑控制”分开考虑，是比单纯调 PWM 更基础的一课。</div></li>
+</ul>
+</section>
+<section class="card">
+<h2>Signal Chain / 信号链</h2>
+<div class="flow"><div class="flow-node"><b>PHONE</b><span>浏览器<br>两个滑杆 / 回中 / 停止</span></div><span class="flow-arrow">→</span><div class="flow-node"><b>WiFi AP</b><span>ESP32-S2<br>192.168.4.1 / HTTP</span></div><span class="flow-arrow">→</span><div class="flow-node"><b>CONTROL</b><span>40 ms 速度斜坡<br>看门狗与失效冻结</span></div><span class="flow-arrow">→</span><div class="flow-node"><b>SERVOS</b><span>PWM GPIO16 / GPIO18<br>SG90 × 2</span></div></div><p class="small">这是一条简化的功能链，省略了电源与公共地。详细状态与问题记录见 <a href="9.html">9：中期创客项目</a>。</p>
+</section>
+</main>
+<div class="page-actions">
+  <a class="btn ghost" href="index.html">← HOME / 返回首页</a>
+  <a class="btn ghost" href="7.html">← 上一条：7：嵌入式计算</a>
+  <a class="btn" href="9.html">下一条：9：中期创客项目 →</a>
+</div>
+</div>
+<footer class="footer">
+  <p>尹文哲 · 2026 秋 · “从代码到实物：DIY 半导体设备”课程个人日志</p>
+  <p><a href="index.html">INDEX</a> · <a href="appendix.html">APPENDIX</a> · <a href="https://gitee.com/yinwenzhe/shenle" target="_blank" rel="noopener">GITEE</a></p>
+  <p>Last update: 2026-12-20</p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

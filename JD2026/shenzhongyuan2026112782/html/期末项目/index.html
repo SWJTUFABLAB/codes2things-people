@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 · 期末项目 — 从代码到实物 · 创客日志</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    /* ---------- 本页专用版式（沿用站点配色，不改变全站样式） ---------- */
+    .kicker {
+      margin: 2.6rem 0 0.2rem;
+      color: var(--subheading);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    .kicker + h3 {
+      margin-top: 0;
+    }
+
+    .hero-panel {
+      margin: 1.6rem 0 0.6rem;
+      padding: 1.4rem 1.5rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f7f9fc 0%, #ffffff 100%);
+    }
+    .hero-panel p {
+      margin: 0 0 0.8rem;
+      font-size: 1.04rem;
+      color: #2b3f52;
+    }
+    .hero-panel p:last-of-type {
+      margin-bottom: 1rem;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .chip {
+      padding: 0.16rem 0.65rem;
+      border: 1px solid #dbe6f0;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .chip b {
+      color: #23405c;
+      font-weight: 600;
+    }
+
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.3rem 1.2rem;
+      margin: 0.9rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.86rem;
+      counter-reset: toc;
+    }
+    .toc li {
+      counter-increment: toc;
+      margin: 0;
+    }
+    .toc a::before {
+      content: counter(toc, decimal-leading-zero) "　";
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 0.9rem;
+      margin: 1.1rem 0;
+    }
+    .card {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .card h4 {
+      margin: 0 0 0.35rem;
+      color: #23405c;
+      font-size: 0.95rem;
+    }
+    .card p {
+      margin: 0.25rem 0;
+      color: #41505f;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.5rem;
+      margin: 1.1rem 0 0.8rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    .flow-node {
+      flex: 1 1 7.5rem;
+      padding: 0.6rem 0.55rem;
+      border: 1px solid #dbe6f0;
+      border-radius: 6px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .flow-node span {
+      display: block;
+      color: var(--faint);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+    }
+    .flow-node strong {
+      display: block;
+      margin: 0.15rem 0;
+      color: #23405c;
+      font-size: 0.95rem;
+    }
+    .flow-node small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.5;
+    }
+    .flow-arrow {
+      display: grid;
+      flex: 0 0 1.6rem;
+      place-items: center;
+      color: var(--subheading);
+      font-size: 0.78rem;
+    }
+    .flow-arrow span {
+      display: block;
+      color: var(--faint);
+      font-size: 0.6rem;
+    }
+
+    .formula {
+      margin: 0.9rem 0;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      border-left: 3px solid #9ec5e8;
+      border-radius: 0 6px 6px 0;
+      background: var(--soft);
+      color: #2c4055;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 1.1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .fact {
+      padding: 0.18rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 0.77rem;
+    }
+    .fact b {
+      color: #23405c;
+      font-weight: 600;
+    }
+
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 1rem;
+      margin: 1.2rem 0;
+    }
+    .screen-card {
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .screen-card h4 {
+      margin: 0 0 0.6rem;
+      color: #23405c;
+      font-size: 0.9rem;
+    }
+    .screen-card p {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.65;
+    }
+    .oled {
+      padding: 0.7rem 0.75rem 0.6rem;
+      border-radius: 6px;
+      background: #0e1116;
+      color: #e8f1ff;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+    .oled-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
+      border-bottom: 1px solid #2b3a4a;
+    }
+    .oled-thr {
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+    .oled-tag {
+      padding: 0 0.3rem;
+      border-radius: 3px;
+      background: #e8f1ff;
+      color: #0e1116;
+      font-size: 0.64rem;
+    }
+    .oled-num {
+      font-size: 1.4rem;
+      line-height: 1.1;
+    }
+    .oled-deg {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #e8f1ff;
+      border-radius: 50%;
+      transform: translateY(-4px);
+    }
+    .oled-badge {
+      padding: 0 0.32rem;
+      border: 1px solid #e8f1ff;
+      border-radius: 3px;
+      font-size: 0.64rem;
+    }
+    .oled-badge.fail {
+      background: #e8f1ff;
+      color: #0e1116;
+    }
+    .oled-row {
+      display: grid;
+      grid-template-columns: 3.4rem 1fr;
+      align-items: baseline;
+      margin: 0.22rem 0;
+      font-size: 0.76rem;
+      color: #9fb6d4;
+    }
+    .oled-row b {
+      color: #e8f1ff;
+      font-size: 1.05rem;
+      font-weight: 400;
+      text-align: right;
+    }
+    .wafer-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: #0e1116;
+    }
+
+    .debug-card {
+      margin: 1.2rem 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .debug-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.8rem;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: var(--soft);
+    }
+    .debug-tag {
+      padding: 0.05rem 0.45rem;
+      border-radius: 3px;
+      background: #eef4fa;
+      color: #4a6b8a;
+      font-size: 0.72rem;
+    }
+    .debug-head strong {
+      color: #23405c;
+      font-size: 0.9rem;
+    }
+    .debug-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 0.2rem 1.4rem;
+      padding: 0.5rem 1rem 0.8rem;
+    }
+    .debug-body h4 {
+      margin: 0.6rem 0 0.2rem;
+      color: #23405c;
+      font-size: 0.86rem;
+    }
+    .debug-body p,
+    .debug-body li {
+      color: #41505f;
+      font-size: 0.86rem;
+      line-height: 1.7;
+    }
+
+    .review {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 0.9rem;
+      margin: 1.1rem 0;
+    }
+    .review .card {
+      border-left: 3px solid #9ec5e8;
+    }
+    .review .card.ok {
+      border-left-color: #7fb08a;
+    }
+    .review .card.warn {
+      border-left-color: #d9a441;
+    }
+    .review .card ol,
+    .review .card ul {
+      margin: 0.3rem 0 0;
+      padding-left: 1.1rem;
+      color: #41505f;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .table-scroll-x {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .table-scroll-x .files {
+      margin: 0;
+      min-width: 43rem;
+    }
+    .table-scroll-x .files th {
+      background: var(--soft);
+    }
+
+    .video-block {
+      margin: 1.2rem 0;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .video-block video {
+      display: block;
+      width: 100%;
+      max-height: 32rem;
+      border-radius: 6px;
+      background: #0e1116;
+    }
+    .video-block p {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.7;
+    }
+    .video-block p strong {
+      color: #23405c;
+    }
+
+    .closing {
+      margin: 2rem 0 0;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--subheading);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 34rem) {
+      .flow-arrow {
+        flex-basis: 100%;
+        transform: rotate(90deg);
+      }
+      .flow-arrow span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body data-page="final" data-root="../">
+  <header class="site-head" id="site-head"></header>
+
+  <main>
+    <h2><span class="entry-no">06</span>期末项目</h2>
+
+    <ul class="entry-meta">
+      <li><span>日期</span>2026 年秋季学期（合并版固件 12 月 20 日更新）</li>
+      <li><span>要点</span>半导体载台调平演示：MPU6050 解算倾角，EC11 调阈值与调零，OLED 双页显示，超差蜂鸣器报警。</li>
+      <li><span>工具</span>LOLIN S2 Mini（ESP32-S2）、MPU6050、SSD1306 OLED、EC11 旋转编码器、有源蜂鸣器模块、Arduino IDE</li>
+      <li><span>产出</span>4 份 .ino、3 张现场照片、1 张 EC11 规格截图、1 段 56 秒演示录像</li>
+    </ul>
+
+    <div class="hero-panel">
+      <p>一块 MPU6050 固定在载台（演示时是一块平板）上，ESP32-S2 通过 I²C 读出姿态，算成 roll、pitch 和一个合成倾角。倾角超过阈值并持续 300 ms 判 FAIL，回落到阈值以下 0.3° 才判 PASS；阈值用 EC11 旋转编码器在 1.0~10.0° 之间调，调零后超差会间歇响蜂鸣器。</p>
+      <p>它不替代产线上的测量设备，只把「台面有没有歪、歪了多少」从手感变成可读的数字。最终交付的是 A+B+D 合并后的单文件固件，显示与报警都只读同一份判定结果。</p>
+      <div class="chips">
+        <span class="chip">主控 <b>ESP32-S2 mini</b></span>
+        <span class="chip">传感 <b>MPU6050 · 400 kHz</b></span>
+        <span class="chip">阈值 <b>5.0°（1.0–10.0°）</b></span>
+        <span class="chip">界面 <b>SSD1306 128×64</b></span>
+        <span class="chip">报警 <b>GPIO10 蜂鸣器</b></span>
+      </div>
+      <ol class="toc">
+        <li><a href="#overview">项目要做什么</a></li>
+        <li><a href="#team">五人分工</a></li>
+        <li><a href="#system">系统与数据流</a></li>
+        <li><a href="#logic">姿态解算与判定</a></li>
+        <li><a href="#interaction">交互：阈值与调零</a></li>
+        <li><a href="#display">显示与报警</a></li>
+        <li><a href="#gallery">实物与现场状态</a></li>
+        <li><a href="#hardware">硬件与接线</a></li>
+        <li><a href="#debug">调试记录</a></li>
+        <li><a href="#files">代码与文件</a></li>
+        <li><a href="#next">复盘与下一步</a></li>
+      </ol>
+    </div>
+
+    <p class="kicker">01 · OVERVIEW</p>
+    <h3 id="overview">项目要做什么</h3>
+    <p>把 MPU6050 固定在半导体载台上，测量台面相对水平面的倾角。判定结果集中写在全局结构体 <code>gTiltInfo</code> 里（roll、pitch、tilt、thr、status），OLED、蜂鸣器和串口都只读这一份结果，不各自再读传感器、也不各自再判一次阈值。</p>
+    <p>阈值默认 5.0°，范围 1.0~10.0°，每个有效解码计数 0.1°。调零（取水平基准）走的是「阈值到限位后继续同向再转 10 个计数」这条路，不需要按键。上电后先待命：屏幕显示 SET 0、蜂鸣器静音、状态保持 PASS，必须成功调零一次才启用 PASS / FAIL 报警。</p>
+    <div class="cards">
+      <article class="card">
+        <h4>解决的问题</h4>
+        <p>载台不水平，焦面、套刻与探针落点都会跟着偏。这类偏差肉眼很难判断到零点几度，往往是出了问题才回头查。</p>
+      </article>
+      <article class="card">
+        <h4>最小可用版本</h4>
+        <p>ESP32 + MPU6050 + OLED + 蜂鸣器：能读姿态、能显示倾角、超差会响，就算跑通；编码器调阈值、晶圆对准页是叠加能力。</p>
+      </article>
+      <article class="card">
+        <h4>边界</h4>
+        <p>消费级 IMU 的模拟装置，不是产线设备；只测角度、不测位移；WAFER SIM 页只是视觉映射，不能据此声称对准精度。</p>
+      </article>
+    </div>
+    <p>为什么阈值要卡在零点几度这个量级？倾斜会随距离放大成高度差，按 <code>Δh = L · tan θ</code> 估算，半径 150 mm 处 0.1° 约 0.26 mm、0.5° 约 1.31 mm、1.0° 约 2.62 mm。光刻要在焦深范围内曝光，载台一斜，晶圆边缘就离焦、套刻跟着偏；探针台的悬臂越长，落点偏移越明显。这几个数字是按公式算的示意值，不是本装置的实测结果，只用来说明「整度级」的容差为什么不够。</p>
+    <div class="note">本页出现的角度、阈值、时间参数全部来自固件里的宏与判据，不是标定结果。实测重复性、漂移量、蜂鸣器在教室里的响度都还没有数据，统一列为待测。</div>
+
+    <p class="kicker">02 · TEAM</p>
+    <h3 id="team">五人分工</h3>
+    <p>分工按「能独立交付的一块」来切，每块都有明确产出物和对应的考核点，联调时才知道该找谁。</p>
+    <div class="table-scroll-x">
+      <table class="files">
+        <thead>
+          <tr><th>成员</th><th>方向</th><th>具体工作</th><th>交付物</th><th>对应考核点</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name">沈中源（A）</td>
+            <td class="size">传感器与算法</td>
+            <td>读取 MPU6050 数据，解算底座倾斜角，设定「合格 / 超差」阈值（如超过 5° 报警），用互补滤波稳住数据</td>
+            <td>串口稳定输出 pitch / roll 与状态</td>
+            <td>ESP32 控制、传感器读取</td>
+          </tr>
+          <tr>
+            <td class="name">郑鑫（B）</td>
+            <td class="size">显示与交互</td>
+            <td>OLED 显示当前倾角、水平状态（对齐 / 超差）和模拟的「芯片 / 晶圆对准状态」；偏斜显示红色告警，水平显示 PASS</td>
+            <td>OLED 界面代码（先用文字＋简单线框）</td>
+            <td>人机交互、至少两个外设联动</td>
+          </tr>
+          <tr>
+            <td class="name">曾若冬（C）</td>
+            <td class="size">3D 建模与打印</td>
+            <td>设计并打印晶圆 / 芯片载物台底座，带 MPU6050 定位槽、OLED 开孔、报警灯 / 蜂鸣器位，不用胶带固定</td>
+            <td>打印完成的测试台实物</td>
+            <td>自主设计 3D 打印部件（关键评分点）</td>
+          </tr>
+          <tr>
+            <td class="name">汪雯卿（D）</td>
+            <td class="size">硬件接线与执行器</td>
+            <td>连接 ESP32、MPU6050、OLED，接入 LED / 蜂鸣器，实现「偏斜报警、水平亮绿灯」的联动，并整理走线</td>
+            <td>整机可脱离电脑、用充电宝运行</td>
+            <td>传感器触发执行器联动、少用胶水</td>
+          </tr>
+          <tr>
+            <td class="name">郭正文（E）</td>
+            <td class="size">文档与 HTML Log</td>
+            <td>更新网页：半导体光刻 / 封装载台调平原理、系统框图、五人分工、测试截图、演示视频；把互补滤波与 3D 打印件和工艺原理对应起来</td>
+            <td>完整 HTML Log 页面＋答辩 PPT / 脚本</td>
+            <td>半导体工艺原理（关键评分点）、团队合作</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">两处与固件当前状态不一致的地方，按实际代码如实标注：分工表里 B 计划「偏斜显示红色告警」，但单色 SSD1306 发不出红色，固件用「反白 FAIL + 实心感叹号 + WARNING」代替；D 计划「水平亮绿灯」，当前固件只接了 GPIO10 的蜂鸣器，状态灯还没有对应引脚与代码。</div>
+
+    <p class="kicker">03 · SYSTEM</p>
+    <h3 id="system">系统与数据流</h3>
+    <p>信号从传感器进来，经过解算与判定，再分三路出去：屏幕、蜂鸣器和串口。编码器是唯一的输入设备，走中断计数。</p>
+    <div class="flow" role="img" aria-label="系统数据流：MPU6050 经 I2C 400kHz 送入 ESP32-S2；ESP32-S2 输出到 SSD1306 OLED、蜂鸣器与 USB 串口；EC11 编码器经 GPIO16、GPIO17 输入主控。">
+      <div class="flow-node">
+        <span>输入</span>
+        <strong>MPU6050</strong>
+        <small>三轴加速度 + 陀螺<br>I²C 400 kHz</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span>I²C</span>→</div>
+      <div class="flow-node">
+        <span>主控</span>
+        <strong>ESP32-S2</strong>
+        <small>互补滤波 · 合成倾角<br>阈值判定 · 5 ms 循环</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span>I²C</span>→</div>
+      <div class="flow-node">
+        <span>输出</span>
+        <strong>SSD1306</strong>
+        <small>角度仪表页<br>WAFER SIM 页</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span>GPIO</span>→</div>
+      <div class="flow-node">
+        <span>输出</span>
+        <strong>蜂鸣器</strong>
+        <small>GPIO10<br>FAIL 时间歇响</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span>输入</span>←</div>
+      <div class="flow-node">
+        <span>输入</span>
+        <strong>EC11</strong>
+        <small>A / B 双相中断<br>调阈值 · 超量程调零</small>
+      </div>
+    </div>
+    <p>主循环是固定 5 ms 的流水线：读 14 字节原始数据 → 算 dt（超过 50 ms 用 5 ms 兜底）→ 换算物理量并扣陀螺零偏 → 加速度角 → 判断是否被敲击 → 互补滤波 → 按键处理 → 阈值处理 → 更新 <code>gTiltInfo</code> → 蜂鸣器 → 显示 → 每 4 次成功采样打一行 CSV → 对齐下一个 5 ms 时刻。串口 115200，表头只有一行：</p>
+<pre><code>t_ms,roll,pitch,tilt,status,thr</code></pre>
+    <p><code>t_ms</code> 是开机毫秒数，<code>roll</code> / <code>pitch</code> 是相对水平基准的横滚与俯仰角，<code>tilt</code> 是合成倾角，<code>status</code> 只有 PASS / FAIL，<code>thr</code> 是当前阈值。纯传感器版约 50 Hz；接上 OLED 后整屏刷新会短暂阻塞 20~30 ms，平均降到约 40 Hz。</p>
+    <div class="note"><strong>统一接口原则：</strong>判定只在 <code>updateTiltInfo()</code> 里发生，显示与报警只读 <code>gTiltInfo</code>。这样不会出现「蜂鸣器响了、屏幕还显示 PASS」这种前后不一致，而且出了问题只有一个地方要查。</div>
+
+    <p class="kicker">04 · CORE</p>
+    <h3 id="logic">姿态解算与判定</h3>
+    <p>调平是静置测量场景，所以算法目标不是高速动作跟踪，而是稳定、可解释、状态一致。加速度计给出绝对基准，陀螺负责短时平滑，两者按互补滤波加权：</p>
+    <p class="formula">angle = 0.95 × (angle + gyro × Δt) + 0.05 × accel_angle</p>
+    <p>α 取 0.95，相当于每周期 95% 信陀螺、5% 信加速度计。调平时加速度计是绝对基准，所以把它的权重提到 0.05，角度收敛更快，对台面缓慢倾斜的跟随也更及时。当加速度模长偏离 1g 超过 0.25g（敲台面、手碰、搬动带来的瞬时加速度），临时把加速度权重压到 0.001，几乎只信陀螺，避免判定被短时扰动带偏。</p>
+    <p>两个轴的角度分别由重力分量反推：roll 用 <code>atan2(ay, az)</code>，pitch 用 <code>atan2(−ax, √(ay² + az²))</code>。再把两个方向合成一个倾角，即台面法线与重力方向的夹角：</p>
+    <p class="formula">tilt = acos(cos(roll) × cos(pitch))</p>
+    <p>只看单轴会漏情况：两个方向各歪一点，单独看都不超阈值，合起来其实已经斜了。例如 roll 2.4°、pitch −1.2° 时，合成倾角约 2.7°（台架测试程序里用的就是这组固定角度）。</p>
+    <div class="cards">
+      <article class="card">
+        <h4>上电先把自己搞清楚</h4>
+        <p>静止时陀螺输出并不严格为 0。开机先 <code>delay(1500)</code> 等人松手，再以 1 ms 间隔采 2000 组求平均，作为三轴零偏扣掉；有效样本不足一半就清零并告警。</p>
+      </article>
+      <article class="card">
+        <h4>判 FAIL 要等 300 ms</h4>
+        <p><code>tilt &gt; thr</code> 连续保持 300 ms 才判 FAIL，中途回落到阈值内就重新计时，滤掉手碰与桌面震动的瞬时跳动。</p>
+      </article>
+      <article class="card">
+        <h4>回 PASS 要留 0.3° 回差</h4>
+        <p>必须低于 <code>thr − 0.3°</code> 才恢复 PASS。否则读数在阈值上下抖动时，状态会疯狂翻转、蜂鸣器跟着叫个不停。</p>
+      </article>
+      <article class="card">
+        <h4>先调零，再允许报警</h4>
+        <p><code>alarmArmed</code> 上电为 false：角度照常显示，但状态强制 PASS、蜂鸣器静音、OLED 徽标显示 SET 0。成功调零一次才开放 FAIL 判定。</p>
+      </article>
+    </div>
+    <ul class="facts">
+      <li class="fact">陀螺 <b>±500 °/s</b></li>
+      <li class="fact">加速度 <b>±2 g</b></li>
+      <li class="fact">DLPF <b>3</b></li>
+      <li class="fact">采样率 <b>200 Hz</b></li>
+      <li class="fact">校准 <b>2000 组 × 1 ms</b></li>
+      <li class="fact">FILTER <b>α = 0.95</b></li>
+    </ul>
+
+    <p class="kicker">05 · USE</p>
+    <h3 id="interaction">交互：阈值与调零</h3>
+    <table class="files">
+      <thead>
+        <tr><th>参数</th><th>值</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">THR_STEP_PER_CLICK</td><td class="size">0.1°</td><td>每个有效四状态解码计数改变的阈值</td></tr>
+        <tr><td class="name">TILT_THR_DEFAULT</td><td class="size">5.0°</td><td>默认阈值，自动调零后恢复到这个值</td></tr>
+        <tr><td class="name">TILT_THR_MIN / MAX</td><td class="size">1.0° / 10.0°</td><td>可调范围</td></tr>
+        <tr><td class="name">AUTO_ZERO_EXTRA_CLICKS</td><td class="size">10</td><td>到限位后继续同向转多少计数触发自动调零</td></tr>
+        <tr><td class="name">AUTO_ZERO_LOCK_MS</td><td class="size">1000 ms</td><td>自动调零后临时忽略旋转的时间</td></tr>
+        <tr><td class="name">ENC_SW_DEBOUNCE_MS</td><td class="size">30 ms</td><td>按键稳定窗口</td></tr>
+        <tr><td class="name">ENC_SW_LONG_MS</td><td class="size">1000 ms</td><td>长按判定</td></tr>
+      </tbody>
+    </table>
+    <p><strong>旋转调阈值：</strong>每个有效计数 0.1°，范围夹在 1.0~10.0°，到限位后停住，反向转动立即生效。阈值会先用 <code>roundf(thr × 10) / 10</code> 对齐到 0.1° 网格，去掉浮点累加残差——否则从 5.0° 一路减到 1.0° 可能要多转一档才生效。转动方向与预期相反时，对调 A / B 两根线即可，不用改代码。</p>
+    <p><strong>超量程自动调零：</strong>阈值已经在 10.0° 后继续向增大方向转 10 个计数（或到 1.0° 后继续向减小方向转 10 个计数），就把当前融合姿态取为水平基准，同时把阈值恢复成 5.0°、启用报警、临时锁定编码器 1000 ms。锁定期间顶栏的 THR 标签变成 LOCK，旋转脉冲直接丢弃、不累计，顶栏大数字仍显示 5.0°。</p>
+    <p><strong>为什么需要那个 1 秒锁定：</strong>调零通常发生在「一直往一个方向拧」的最后一下，松手前还会有残余转动。如果不锁，这些脉冲会立刻把刚复位的 5.0° 又调走，看起来像调零没生效。锁定结束后不设反向锁定，继续同向旋转会重新经过量程并再次触发调零；想改阈值直接反向转。</p>
+    <div class="note"><strong>按键这块要如实说明：</strong>代码里保留了 GPIO21 的按键分支（短按取水平基准并启用报警，长按满 1 秒恢复 5.0°、清除基准、停用报警并把编码器计数一起清零），但实物只接了 VCC / GND / A / B 四根线，编码器模块没有引出按压开关，所以<strong>按键功能实际没有实现、在实物上用不了</strong>。S 不接时 GPIO21 由内部上拉保持 HIGH，不会误触发；上电时串口会打印一次按键初始电平，方便核对接线。</div>
+
+    <p class="kicker">06 · DISPLAY</p>
+    <h3 id="display">显示与报警</h3>
+    <p>屏幕约 10 Hz 刷新，每 4 秒在两页之间自动轮换。两页共用同一个顶栏：左边是反白的 THR 小标签，紧跟着 2 倍字号的大号阈值数字和自绘的「°」圆环；右边是状态徽标——未调零是空心框 SET 0，已调零且 PASS 是空心框 PASS，FAIL 是反白块。</p>
+    <div class="screens">
+      <div class="screen-card">
+        <h4>第 1 页 · 角度仪表</h4>
+        <div class="oled" aria-hidden="true">
+          <div class="oled-top">
+            <span class="oled-thr"><span class="oled-tag">THR</span><span class="oled-num">5.0</span><span class="oled-deg"></span></span>
+            <span class="oled-badge">PASS</span>
+          </div>
+          <div class="oled-row"><span>ROLL</span><b>+2.4</b></div>
+          <div class="oled-row"><span>PITCH</span><b>−1.2</b></div>
+          <div class="oled-row"><span>TILT</span><b>+2.7</b></div>
+        </div>
+        <p>顶栏下面是 ROLL / PITCH / TILT 三行大字，带符号、保留 1 位小数。示意图按固件布局重绘，读数是台架测试用的固定角度，不是实拍；实拍见<a href="#gallery">下一节</a>。</p>
+      </div>
+      <div class="screen-card">
+        <h4>第 2 页 · WAFER SIM</h4>
+        <svg class="wafer-svg" viewBox="0 0 160 104" role="img" aria-label="晶圆对准模拟页布局示意：左侧晶圆靶圈、十字靶心与偏移的芯片框，右侧对勾与 ALIGNED，下方 R、P 两轴读数">
+          <circle cx="46" cy="52" r="27" fill="none" stroke="#9fb6d4" stroke-width="1.4"/>
+          <path d="M19 52H73M46 25V79" stroke="#9fb6d4" stroke-width="1"/>
+          <path d="M46 52L55 46" stroke="#e8b46a" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <rect x="46" y="37" width="20" height="20" rx="2" fill="none" stroke="#e8f1ff" stroke-width="1.5"/>
+          <circle cx="46" cy="52" r="2" fill="#e8b46a"/>
+          <circle cx="118" cy="44" r="8" fill="none" stroke="#e8f1ff" stroke-width="1.4"/>
+          <path d="M114 44l3 3 6-7" fill="none" stroke="#e8f1ff" stroke-width="1.5"/>
+          <text x="100" y="64" fill="#bfd0e4" font-size="7" font-family="monospace">ALIGNED</text>
+          <text x="96" y="82" fill="#9fb6d4" font-size="6.5" font-family="monospace">R +2.4</text>
+          <text x="96" y="93" fill="#9fb6d4" font-size="6.5" font-family="monospace">P −1.2</text>
+          <text x="4" y="99" fill="#6f88a3" font-size="6.5" font-family="monospace">WAFER SIM</text>
+        </svg>
+        <p>左侧是晶圆靶圈、固定十字靶心和一个随 roll / pitch 移动的芯片框；右侧未调零显示 SET ZERO，PASS 显示对勾和 ALIGNED，FAIL 显示实心感叹号和 WARNING。</p>
+      </div>
+    </div>
+    <p>对准页的偏移只是演示用的视觉映射：1° 大约对应 1 像素，超过 ±8 像素就夹住，芯片框边长 17 px。单色屏无法发红光，所以告警靠「反白 FAIL + 实心感叹号 + WARNING」表达。另有三张提示页：上电校准的 TILT MONITOR、找不到传感器的 CONNECTION ERROR、连续 500 ms 读不到数据的 SENSOR TIMEOUT。</p>
+    <p><strong>蜂鸣器报警</strong>是非阻塞状态机，全程不用 <code>delay()</code>，不会卡住采样、显示或编码器。规则由 <code>alarmArmed</code> 和 <code>gTiltInfo.status</code> 门控：</p>
+    <ul class="points">
+      <li>未调零：静音，状态强制 PASS。</li>
+      <li>已调零且 FAIL：进入报警的那一帧立即响，之后响 200 ms、停 300 ms，一直循环到恢复 PASS。</li>
+      <li>恢复 PASS：立即静音，响到一半也直接关断。</li>
+      <li>传感器连续失联超过 500 ms：静音，避免拿过期姿态一直误报；上电校准与报错阶段同样保持静音。</li>
+    </ul>
+    <div class="note">默认按「有源低电平触发模块」配置，控制脚 GPIO10；若模块是高电平触发，把 <code>BUZZER_ACTIVE_LEVEL</code> 改成 HIGH；若是无源蜂鸣器，把 <code>BUZZER_USE_TONE</code> 改成 1，用 2.7 kHz 方波驱动。</div>
+
+    <p class="kicker">07 · SHOWCASE</p>
+    <h3 id="gallery">实物与现场状态</h3>
+    <p>下面三张是本批素材（2026 年 12 月）里的现场照片，其中两张带 12 月 20 日的时间水印，外加一段未剪辑的录像。照片里能读出的状态只有「上电校准」和「未调零」两种，调零之后的 PASS 与超差 FAIL 还没拍，所以这一节只写画面里确认得到的字样与读数。</p>
+    <div class="figure-grid">
+      <figure>
+        <img src="图图/整机-正面外观.jpg" alt="3D 打印的整机正视图：红色机身、蓝色顶盖，正面左侧是方形 OLED 开孔，右侧是 EC11 旋转编码器，左下角有拍摄时间 2026.12.20 11:35。">
+        <figcaption><strong>整机正面。</strong>红色机身配蓝色顶盖，左侧是方形 OLED 开孔，右侧是 EC11 旋钮。这张里开孔处看不到显示，屏幕当时没有点亮；面板上没有用胶带，屏幕与旋钮都靠开孔和螺纹固定。</figcaption>
+      </figure>
+      <figure>
+        <img src="图图/OLED-上电校准页.jpg" alt="OLED 特写：屏幕显示 TILT MONITOR、MPU6050 online、CALIBRATING...、Keep sensor still、about 4 seconds。">
+        <figcaption><strong>上电校准页。</strong>屏幕显示 TILT MONITOR / MPU6050 online / CALIBRATING... / Keep sensor still / about 4 seconds，对应固件 <code>setup()</code> 里的陀螺零偏校准：先等 1.5 秒，再以 1 ms 间隔采 2000 组。</figcaption>
+      </figure>
+      <figure>
+        <img src="图图/OLED-未调零-WAFER-SIM.jpg" alt="整机照片，OLED 显示顶栏 THR 5.0 度与 SET 0 徽标，页面标题 WAFER SIM，右侧 SET ZERO，读数 R 加 0.2 度、P 负 11.6 度。">
+        <figcaption><strong>未调零时的 WAFER SIM 页。</strong>顶栏 THR 5.0°、徽标 SET 0，右侧 SET ZERO，读数 R +0.2°、P −11.6°。P 已经超过 5.0° 阈值，但还没有取过水平基准，按固件逻辑此时不判 FAIL、也不报警——这张照片正好把「先调零才允许报警」拍了下来。靶圈和十字靶心清楚，芯片框的偏移在照片分辨率下看不清。</figcaption>
+      </figure>
+    </div>
+    <div class="video-block">
+      <video controls preload="metadata" playsinline>
+        <source src="图图/演示录像-56秒.mp4" type="video/mp4">
+        你的浏览器不支持 HTML5 视频，可以直接下载<a href="图图/演示录像-56秒.mp4">这段录像</a>。
+      </video>
+      <p><strong>整机演示录像（未剪辑）。</strong>时长 56 秒，1920 × 1080，文件 54.3 MB。</p>
+    </div>
+    <div class="note"><strong>关于体积：</strong>54.3 MB 对静态站点偏大，弱网或手机流量下加载会吃力。页面已经用 <code>preload="metadata"</code>，打开时不下载整段、点播放才开始取流；但如果要挂到公开网络上，建议二选一：① 用 HandBrake / ffmpeg 压到 720p、10 MB 以内再换掉这个文件（本机没有装 ffmpeg，这一步没做）；② 传到视频站或网盘，页内只留封面和跳转链接。若只放进答辩 PPT，剪成 15~20 秒的关键片段比整段更合适。</div>
+
+    <p class="kicker">08 · BUILD</p>
+    <h3 id="hardware">硬件与接线</h3>
+    <table class="files">
+      <thead>
+        <tr><th>模块</th><th>引脚</th><th>接到</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>MPU6050</td><td class="name">VCC / GND</td><td class="size">3V3 / GND</td><td>不要接 5V，必须与主控共地</td></tr>
+        <tr><td>MPU6050</td><td class="name">SDA / SCL</td><td class="size">GPIO8 / GPIO9</td><td><code>Wire.begin(8, 9)</code>，400 kHz 快速模式</td></tr>
+        <tr><td>MPU6050</td><td class="name">AD0</td><td class="size">GND</td><td>地址 0x68；接 3V3 则为 0x69，程序自动适配</td></tr>
+        <tr><td>MPU6050</td><td class="name">INT</td><td class="size">不接</td><td>程序用轮询读取，不进中断</td></tr>
+        <tr><td>SSD1306 OLED</td><td class="name">VCC / GND</td><td class="size">3V3 / GND</td><td>128 × 64，四针 I2C 模块，没有 RESET 脚</td></tr>
+        <tr><td>SSD1306 OLED</td><td class="name">SDA / SCL</td><td class="size">GPIO8 / GPIO9</td><td>与 MPU6050 并联在同一组总线上；默认 0x3C，找不到会再试 0x3D</td></tr>
+        <tr><td>EC11</td><td class="name">VCC / GND</td><td class="size">3V3 / GND</td><td>模块 3P 口是 A / B / C(GND)，2P 口才是 VCC / GND</td></tr>
+        <tr><td>EC11</td><td class="name">A / B</td><td class="size">GPIO16 / GPIO17</td><td>内部上拉，两相各挂一个 CHANGE 中断</td></tr>
+        <tr><td>EC11</td><td class="name">S</td><td class="size">GPIO21（可选）</td><td>实物没接；不接时内部上拉保持 HIGH，不会误触发</td></tr>
+        <tr><td>蜂鸣器模块</td><td class="name">VCC / GND</td><td class="size">3V3 / GND</td><td>默认按有源低电平触发模块配置</td></tr>
+        <tr><td>蜂鸣器模块</td><td class="name">I/O（IN / S）</td><td class="size">GPIO10</td><td><code>BUZZER_ACTIVE_LEVEL = LOW</code></td></tr>
+      </tbody>
+    </table>
+    <figure class="art">
+      <img src="图图/EC11-规格与接口.jpg" alt="EC11 旋转编码器产品资料截图：额定电压 DC5V，A、B 两相输出方波，顺时针 A 相超前 B 相 90 度，360° 输出 15 或 20 个脉冲；下方标出 3P 接口为 A、B、C(GND)，2P 接口为 VCC、GND。">
+      <figcaption>EC11 的产品资料：A / B 两相输出方波，顺时针时 A 超前 B 相 90°，反转则反过来；每 360° 输出 15 或 20 个脉冲。下面的接口说明正好解释了「3P 口是 A / B / C，2P 口才是电源」——这也是外接按键必须另外找线的原因。截图取自模块的商品资料。</figcaption>
+    </figure>
+    <div class="note">两处容易接错的地方。一是 I2C：不是把 OLED 的 SDA 接到 MPU6050 的 SDA，而是两个模块各自把 SDA 接 GPIO8、SCL 接 GPIO9，四根线并在一起。二是引脚占用：GPIO18 是 S2 mini 的板载 RGB 灯，按键因此改用 GPIO21，避免一按键灯就跟着变。裸 EC11 机械触点抖动明显，建议在 A、B 与 GND 之间各并一只 100nF 电容；蜂鸣器优先用带三极管驱动的 3.3V 模块，不要让 GPIO 直接驱动大电流蜂鸣器。</div>
+
+    <p class="kicker">09 · DEBUG</p>
+    <h3 id="debug">调试记录：踩过的坑</h3>
+    <div class="debug-card">
+      <div class="debug-head">
+        <span class="debug-tag">合并显示层</span>
+        <strong>总线上多了 OLED，扫描逻辑必须一起改</strong>
+      </div>
+      <div class="debug-body">
+        <div>
+          <h4>现象</h4>
+          <p>接入 OLED 后沿用纯传感器版的扫描逻辑，把「第一个应答的地址」当成 MPU6050，结果把 0x3C 的屏幕当传感器初始化，后面读原始数据全部失败。</p>
+        </div>
+        <div>
+          <h4>处理</h4>
+          <p>扫描时只把 0x68 / 0x69 当传感器候选地址，OLED 单独记录 0x3C / 0x3D 供显示初始化；先 <code>i2cProbe()</code> 确认 ACK，再调 <code>display.begin()</code>，并传 <code>periphBegin = false</code>，避免库重新 <code>Wire.begin()</code> 覆盖 GPIO8 / GPIO9 和 400 kHz 的设置。</p>
+        </div>
+      </div>
+    </div>
+    <figure>
+      <img src="图图/编译错误-ButtonEvent.png" alt="Arduino IDE 编译输出截图：EC11_Test.ino 报出多处 volatile 限定类型使用 ++ 的弃用警告，最后一行报 ButtonEvent does not name a type，编译失败退出码 1。">
+      <figcaption>当时编译失败的现场（Arduino IDE 输出窗口）：先是 <code>volatile</code> 变量用 <code>++</code> 的弃用警告，最后一行才是真正拦住的错误 <code>'ButtonEvent' does not name a type</code>。警告和错误一起出现时，先看最后一行。</figcaption>
+    </figure>
+    <ul class="points">
+      <li><strong><code>Adafruit_SSD1306::begin()</code> 没插屏也返回 true。</strong>不能只靠返回值判断屏幕在线，所以先探测地址是否有 ACK；否则「初始化成功」之后屏幕一直黑，很难判断是屏幕坏还是接线错。</li>
+      <li><strong>自动调零后阈值不能留在限位。</strong>早期逻辑只改基准、不改阈值，调零后阈值卡在 10.0°（或 1.0°），一解锁就继续累计超量程。现在改成恢复 5.0° 并临时锁 1000 ms，锁定期间脉冲直接丢弃。</li>
+      <li><strong>0.1° 的浮点累加会攒残差。</strong>连续减到下限时可能要多转一档才生效，对齐到 0.1° 网格后才和串口打印的 <code>%.1f</code> 一致。</li>
+      <li><strong>中断里不能打印。</strong>编码器中断只做「读状态 → 查 16 项表 → 累加」，函数标 <code>IRAM_ATTR</code>、查表放 <code>DRAM_ATTR</code>；串口很慢，放在中断里会丢中断甚至触发看门狗。</li>
+      <li><strong>按键 SW 恒为 0。</strong>早期外接轻触键接到了同侧的两只脚，内部本来就是通的，等于一直按着。排查顺序是：先看串口读数、再拔掉信号线看是否恢复成 1、确认没有直接接 GND，最后才查按键接法；改成对角两脚后正常。</li>
+      <li><strong><code>'ButtonEvent' does not name a type</code>。</strong>返回值用自定义枚举时，Arduino 自动生成的函数前置声明会排到枚举定义之前。把返回值改成 <code>uint8_t</code>，或把枚举换成 <code>#define</code> 常量。同一张截图里那一串 <code>volatile</code> 弃用警告来自 <code>isrCalls++</code> 这类写法，改成 <code>x = x + 1;</code> 就消失了。</li>
+      <li><strong>两份代码不同步。</strong>主程序改了阈值精度和自动调零，旧台架测试还停在 0.5°/档，中间还发生过 IDE 打开另一份 .ino 后保存、把刚改好的内容覆盖回去的情况。真正同步的是新建的 <code>EC11_Leveling_Test.ino</code>；<code>EC11_Test.ino</code> 留作「改之前」的对照。</li>
+    </ul>
+
+    <p class="kicker">10 · FILES</p>
+    <h3 id="files">代码与文件</h3>
+    <table class="files">
+      <thead>
+        <tr><th>文件</th><th>大小</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name"><a href="MPU6050_Tilt_OLED/MPU6050_Tilt_OLED.ino" download>MPU6050_Tilt_OLED.ino</a></td>
+          <td class="size">63 KB</td>
+          <td>当前交付的合并版固件（A+B+D）：解算、判定、OLED 双页、蜂鸣器报警，1288 行</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="A_传感器与固件/MPU6050_Attitude/MPU6050_Attitude.ino" download>MPU6050_Attitude.ino</a></td>
+          <td class="size">25 KB</td>
+          <td>A 部分主程序：MPU6050 轮询、互补滤波、判定、编码器与按键，612 行</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="A_传感器与固件/EC11_Leveling_Test/EC11_Leveling_Test.ino" download>EC11_Leveling_Test.ino</a></td>
+          <td class="size">10 KB</td>
+          <td>修正版台架测试：0.1°/档、自动调零，用固定 roll = 2.40°、pitch = −1.20° 模拟台面，330 行</td>
+        </tr>
+        <tr>
+          <td class="name"><a href="A_传感器与固件/EC11_Test/EC11_Test.ino" download>EC11_Test.ino</a></td>
+          <td class="size">11 KB</td>
+          <td>早期测试：0.5°/档、无自动调零，留作对照，314 行</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="kicker">11 · REVIEW</p>
+    <h3 id="next">复盘与下一步</h3>
+    <div class="review">
+      <div class="card ok">
+        <h4>已经跑通</h4>
+        <ul>
+          <li>传感器读取、零偏校准、互补滤波与合成倾角。</li>
+          <li>300 ms 持续 + 0.3° 回差的 PASS / FAIL 判定。</li>
+          <li>编码器 0.1°/计数调阈值、超量程自动调零、1 秒锁定。</li>
+          <li>OLED 双页轮换、状态徽标与三种提示页。</li>
+          <li>蜂鸣器按同一判定结果间歇报警，PASS 或失联即静音。</li>
+          <li>串口 CSV 六字段输出，可直接粘进表格看曲线。</li>
+        </ul>
+      </div>
+      <div class="card warn">
+        <h4>还差的一环</h4>
+        <ul>
+          <li>实物没接编码器按压开关，短按 / 长按两条代码在机器上用不了。</li>
+          <li>没有与已知倾角的对比测量，精度、重复性、温度漂移都还是空白。</li>
+          <li>分工里的 LED 绿灯联动尚未接线与实现。</li>
+          <li>状态素材还不全：现有照片只有上电校准和未调零，调零后的 PASS 与超差 FAIL 都没拍。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>下一步清单</h4>
+        <ol>
+          <li>补接按键或干脆删掉该分支，把「唯一调零路径」写进操作说明。</li>
+          <li>用角度尺或固定倾角垫块做单轴、双轴对照，记录偏差。</li>
+          <li>连续放置数小时看漂移，再决定要不要做温度补偿。</li>
+          <li>补拍调零后 PASS 与故意扳到超差的 FAIL 两组照片，各带一张屏幕特写。</li>
+          <li>把现有 56 秒录像剪到 20 秒以内（SET 0 → 调零 → FAIL 报警），压到 10 MB 以内再上页。</li>
+        </ol>
+      </div>
+    </div>
+    <p>这一页最实在的收获，是明白了「能显示角度」和「能说明白这个角度准不准」之间还差一整套验证。传感器会漂、结构会装歪、面包板会接触不良，这些都不是代码能单方面解决的。下一步想把待测项一个个变成数据：找一个已知的倾斜面比一比，连续放几个小时看漂移，把安装重复性量一次。</p>
+    <p class="closing">把「能显示」做成「能验证」，这个装置才站得住。</p>
+  </main>
+
+  <footer class="site-foot" id="site-foot"></footer>
+
+  <script src="../assets/site-data.js"></script>
+  <script src="../assets/site.js"></script>
+</body>
+</html>

@@ -12,10 +12,10 @@
 | 本地 Git 合并 | 已 fetch 官方 `master` 并合并；合并提交 `4da95c5`，无 force push |
 | HTMLLog | 已完成：根目录跳转 + `COM2026/liugenyu2023112517/` 下 17 个页面 |
 | 课程总站是否出现“刘根雨” | **没有出现**（已打开 <https://swjtufablab.github.io/codes2things-people/> 检索） |
-| Gitee push | **尚未完成**：当前环境没有 Gitee 令牌/SSH 密钥，`git push` 停在登录认证 |
+| Gitee push | **已成功**：`62ed64a..32244b6  master -> master`，使用 Gitee 用户名 + 私人令牌认证 |
 | 飞书“软件班”表第 29 行 | **尚未添加**；表格需要你本人登录飞书编辑（或给我可用的登录会话/导出文件） |
-| 中期组名 | **尚未确认**；今天必须在飞书表格确认 |
-| 中期项目/团队材料 | **缺失**：组名、成员、分工、制作过程、团队照片均未提供 |
+| 中期组名 | 工作名 **小星球组**；今天必须在飞书表格确认 |
+| 中期项目/团队材料 | 小夜灯方案、STL、原理图已完成，12 项数字检查通过；本次展示按数字设计讲，**实物如实标注待打印/待焊接**；组名与团队成员信息待确认 |
 | Orbit-5 实体打印 | **尚未进行**；目前是数字样机、STL/3MF、渲染与自动验证 |
 | 1–10 周课堂记录 | **部分缺失**：已写结构/理解/项目关联，真实课堂日期、笔记、照片需本人补 |
 
@@ -38,7 +38,7 @@ start "E:\3d打印\index.html"
 python tools\check_htmlog.py --allow-todo
 ```
 
-当前检查：**17 个页面，236 个本地链接/资源全部存在，无坏锚点**；同时存在 **119 处“待填/待补”**，其中 `7.html` 43 处、`midterm.html` 39 处——这些是必须由你补的真实材料，不能用模板原样交上去。
+当前检查：**17 个页面，239 个本地链接/资源全部存在，无坏锚点**；剩余 **33 处“待填/待补”** 主要分布在课堂周记与团队信息——这些是需要你补的真实材料。
 
 ## 三、飞书“软件班”表：第 29 行怎么填
 
@@ -65,32 +65,27 @@ python tools\check_htmlog.py --allow-todo
 
 ## 四、今天必须由你完成的 4 件事
 
-### 1. 把合并好的 `genyu` 仓库 push 上去（最优先）
+### 1. 核对 `genyu` 仓库 push 结果（已完成）
 
-官方表里的 `https://gitee.com/genyu77/genyu` 是公开仓库，里面有旧的 `girdemo01` C# 项目。我已经在本地把新旧历史合并：
+官方表里的 `https://gitee.com/genyu77/genyu` 是公开仓库，里面有旧的 `girdemo01` C# 项目。新旧历史已合并并推送：
 
 - 旧 `girdemo01` 项目保留；
 - 新增 `index.html`、`COM2026/liugenyu2023112517/`、`projects/orbit5-planetary-fidget/`、`tools/`、`SUBMISSION_CHECKLIST.md`；
-- 合并提交：`4da95c5`；
-- **不要 force push**，否则会删掉旧项目。
+- 合并提交：`4da95c5`；最新推送：`62ed64a..32244b6  master -> master`；
+- **没有 force push**。
 
-配置好 Gitee 令牌或 SSH 密钥后，在本仓库根目录执行：
-
-```powershell
-git -C "E:\3d打印" status
-git -C "E:\3d打印" push origin master
-```
-
-push 后务必在浏览器打开 `https://gitee.com/genyu77/genyu`，确认：
+现在只需在浏览器打开 `https://gitee.com/genyu77/genyu`，确认：
 1. 页面能公开打开；
 2. 根目录有 `index.html`，能跳转到 `COM2026/liugenyu2023112517/index.html`；
 3. `girdemo01/`、`COM2026/`、`projects/` 都在；
 4. 图片、CSS 都能打开（不是只有 HTML 文本）。
 
+后续如果还要改站点，先 `git status`，提交后执行 `git -C "E:\3d打印" push origin master` 即可；Gitee 凭据已经保存在本机凭据管理器。
+
 ### 2. 在飞书表格完成两件事
 
 - 按上面“第三部分”在**软件班表**新增第 29 行：学号 `2023112517`、姓名 `刘根雨`、班级 `软件班`、链接 `https://gitee.com/genyu77/genyu`、题目 `五行星齿轮解压玩具`。
-- 在同一表格/通知中确认**中期项目组名**（今天截止，周六第一个环节就是中期展示）。
+- 在同一表格/通知中确认**中期项目组名**（建议填：**小星球组**；今天截止，周六第一个环节就是中期展示）。
 
 通知链接（需登录）：
 
@@ -100,19 +95,23 @@ push 后务必在浏览器打开 `https://gitee.com/genyu77/genyu`，确认：
 
 <https://ycnogjm9sjsf.feishu.cn/wiki/EEZswCZ9Wi0Q5QkDibVcCjlpnph>
 
-### 3. 补齐中期材料（评分重点）
+### 3. 完成期中项目“小星球小夜灯”
 
-需要你提供真实材料；我没有这些信息，不能编造：
+方案已经做成**2 个打印件 + 4 个电子元件 + 0 行代码**的极简项目，页面和文件均已写好：
 
-- 中期项目**组名**、项目名；
-- 成员姓名/学号、你的具体分工；
-- 中期前每周学习内容（0–6 页的日期、要点、工具、心得、照片）；
-- 中期项目制作过程：创意、草图、BOM、阶段、迭代/失败、演示；
-- **团队合作过程**：会议、分工、冲突与解决、各自贡献；
-- **团队照片**：真实合影/讨论/制作现场，2–4 张，放到 `COM2026/liugenyu2023112517/assets/img/midterm/`；
-- 中期踩坑、成果、反思。
+- 项目页：[`projects/midterm-little-planet-light/`](projects/midterm-little-planet-light/)
+- STL：[`nightlight_base.stl`](projects/midterm-little-planet-light/stl/nightlight_base.stl)、[`nightlight_shade.stl`](projects/midterm-little-planet-light/stl/nightlight_shade.stl)
+- 原理图：[`circuit.png`](projects/midterm-little-planet-light/renders/circuit.png)
+- 电路：3×AAA 4.5 V → 滑动开关 → 150 Ω → 5 mm 暖白 LED → 回负极（约 10 mA）。
 
-把材料发给助手或直接改 [`7.html`](COM2026/liugenyu2023112517/7.html) 和 [`midterm.html`](COM2026/liugenyu2023112517/midterm.html) 中的“待填”。当前这两页明确写着“不能作为完成稿提交”。
+**本次中期展示按“已完成数字设计”进行，不把实体打印/焊接列为展示前必须完成的事项：**
+
+- 展示内容：`hero.png`（数字渲染）、`exploded.png`（结构）、`circuit.png`（电路）、2 个 STL 名称、12 项数字检查结果；
+- 统一口径：“方案、STL、原理图已完成；实物进度：待打印 / 待焊接；渲染图不是实物照片”；
+- 仍需今天在飞书表确认中期组名（工作名：**小星球组**）；如为团队，补成员姓名/学号、分工、合作过程和团队合影；
+- 实体打印、焊接、通电作为后续制作，完成后可再把真实照片补进页面。
+
+展示顺序和 30 秒口播稿已经写在 [`7.html`](COM2026/liugenyu2023112517/7.html) 与 [`midterm.html`](COM2026/liugenyu2023112517/midterm.html)；`7.html` 目前没有“待填”标记，可直接照着讲。
 
 ### 4. 补齐每周课堂记录与实体打印
 
@@ -140,13 +139,14 @@ git log --oneline --graph -10
 
 提交前最后确认：
 
-- [ ] `https://gitee.com/genyu77/genyu` 已 push，根目录 `index.html` 能跳到 HTMLLog 首页
-- [ ] Gitee 上图片/CSS 都能打开，`girdemo01/` 仍完好
+- [x] `https://gitee.com/genyu77/genyu` 已 push（`62ed64a..32244b6`），根目录 `index.html` 能跳到 HTMLLog 首页
+- [x] Gitee 上图片/CSS 都能打开，`girdemo01/` 仍完好（2026-12-18 已核对 raw 文件）
 - [ ] 飞书“软件班”表已新增第 29 行（内容见上表）
-- [ ] 中期项目组名已确认（今天）
-- [ ] `7.html`、`midterm.html` 的组名/成员/过程/团队合作/团队照片已替换为真实内容
+- [ ] 中期组名“小星球组”已在飞书表确认（今天）；如为团队，补成员分工/合作过程/照片
+- [x] 中期展示页已明确写出“实物进度：待打印 / 待焊接”，展示顺序和 30 秒口播稿可直接在 `7.html` / `midterm.html` 打开
+- [ ] 如后续完成实体打印/焊接，再补真实照片（不影响当前数字设计展示）
 - [ ] 1–10 周课堂日期、笔记、照片已补齐
-- [ ] 首页的“待补”提示条、虚线卡片和“公开页暂未收录”状态已按实际结果更新
+- [ ] 首页的“待补”提示条、虚线卡片和“总站待收录”状态已按实际结果更新
 - [ ] 课程总站能搜到“刘根雨”，点开不是空白页
 - [ ] Orbit-5 实体试打已补图/补数据（若尚未打印，页面如实写“数字样机，待试打”）
 

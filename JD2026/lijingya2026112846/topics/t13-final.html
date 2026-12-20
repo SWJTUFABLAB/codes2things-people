@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>13 · 期末创新项目 | 李静雅的学习日志</title>
+  <title>13 · 期末创新项目：半导体芯片分拣机 | 李静雅的学习日志</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -18,13 +18,270 @@
   </header>
 
   <main>
-    <h1>13 · 期末创新项目</h1>
+    <h1>13 · 期末创新项目：基于 ESP32 的半导体芯片分拣机</h1>
 
-    <h2>项目构想</h2>
-    <p>计划在中期的<strong>表情桌面机器人</strong>基础上升级：增加更多交互逻辑，比如光线感应、按键多模式切换；外壳重新用 3D 打印优化造型；后续尝试把电路整合到自己绘制的 PCB 板上，减少面包板和杜邦线，让整机更稳定、更一体化。将用到课程中学到的嵌入式 C 语言、OLED 点阵显示、传感器、3D 建模、PCB 设计等技术。</p>
+    <div class="info-card">
+      <h3>基本信息</h3>
+      <p>姓名：李静雅　　学号：2026112846　　专业：集成电路设计与集成系统</p>
+      <p>项目题目：基于 ESP32 的半导体芯片分拣机　　组名：0warnings0error</p>
+      <p>我负责的模块：<strong>嵌入式软件（组员 A）</strong></p>
+      <p>同组成员：蒋星怡（组长）、黄振凤、刘昱彤、聂芳</p>
+    </div>
 
-    <h2>进度记录</h2>
-    <p class="todo">待补充：项目进行中持续更新本页——设计图、制作过程、调试记录、最终成果。</p>
+    <h2>概览</h2>
+    <p>这颗分拣机模拟的是半导体后道工序里的<strong>分选环节</strong>：芯片做完封装测试后，要按检测结果被分到不同的料盒里。
+    我们用 ESP32 做主控，两颗传感器做感知，一颗舵机拨动挡板把芯片拨向左右两个落料方向，
+    把"感知—判定—执行"这条链路完整跑通。它对应课程题目"从代码到实物"——
+    代码不是停在屏幕上，而是直接决定一颗芯片落进哪个盒子。</p>
+
+    <h2>选题背景</h2>
+    <p>选这个方向，是因为"分拣"是真实产线上最容易被看懂、又最考验时序的一道工序：
+    半导体后道的分选机要在一颗芯片经过检测位的极短时间内完成识别和分流，慢了就错过位置。
+    在课程条件下，它只需要舵机、传感器和纸板/打印结构就能搭起来，成本低、动作外露、过程可观察，
+    很适合把嵌入式软件的逻辑讲清楚。</p>
+    <div class="mini-grid">
+      <div class="mini">
+        <span class="n">01 · 看得见</span>
+        <h4>动作外露</h4>
+        <p>舵机转动、挡板摆动、芯片落盒，每一步都能用眼睛确认，调试时不必靠猜。</p>
+      </div>
+      <div class="mini">
+        <span class="n">02 · 可控</span>
+        <h4>条件可复现</h4>
+        <p>用模型芯片代替真实晶圆，上料速度、检测位间隙都能自己定，失败可以反复重来。</p>
+      </div>
+      <div class="mini">
+        <span class="n">03 · 真实联动</span>
+        <h4>软硬件闭环</h4>
+        <p>传感器电平决定程序走向，程序又直接驱动舵机，任何一段出错整机就停摆。</p>
+      </div>
+    </div>
+
+    <h2>方案定义与简化边界</h2>
+    <p><strong>一句话定义：</strong>芯片沿斜轨下滑，1 号传感器判断是否到位、2 号传感器读编码或厚度，
+    ESP32 据此判定良品/不良品，舵机拨动挡板把芯片分进左右两个料盒。</p>
+    <table>
+      <tr>
+        <th>维度</th>
+        <th>真实产线做法</th>
+        <th>本项目的简化做法</th>
+      </tr>
+      <tr>
+        <td>判定依据</td>
+        <td>视觉/电测/AOI 多工位联合判定，一次读完整编码与电性能</td>
+        <td>两颗数字量传感器：1 号判到位、2 号读编码或厚度，二值判定</td>
+      </tr>
+      <tr>
+        <td>上料 / 输入</td>
+        <td>振动盘或编带连续上料，节拍由产线控制</td>
+        <td>手动放料，沿纸板斜轨靠重力下滑</td>
+      </tr>
+      <tr>
+        <td>执行机构</td>
+        <td>高速气缸/伺服分选臂，毫秒级响应</td>
+        <td>一颗舵机拨动挡板，转到左/右落料位再回中</td>
+      </tr>
+      <tr>
+        <td>成本 / 目标</td>
+        <td>整机数十万级，追求吞吐与良率</td>
+        <td>百元级材料，目标是把"检测—判断—分流"的时序跑通</td>
+      </tr>
+    </table>
+    <blockquote>
+      <strong>诚实说明：</strong>简化的是判定精度和执行速度——真实产线靠视觉和电测，我们只用了两颗数字传感器；
+      真实分选臂是毫秒级响应，我们的舵机要转几百毫秒。但"传感器触发 → 程序判定 → 执行器分流"
+      这条链路是真实运行的，也正是这个项目想验证的部分。
+    </blockquote>
+
+    <h2>系统架构</h2>
+    <div class="flow">
+      <span>感知层</span><i>→</i><span>判定层</span><i>→</i><span>执行层</span>
+      <small>两颗传感器 → ESP32 状态机 → 舵机拨动挡板</small>
+    </div>
+    <ul>
+      <li><strong>感知层：</strong>1 号传感器检测芯片是否进入检测位；2 号传感器读取芯片编码/厚度。两路都是数字量电平输入，具体引脚定义见代码仓库 README。</li>
+      <li><strong>判定层：</strong>ESP32 用状态机推进流程（等待 → 检测 → 分拣 → 复位），判定依据是两颗传感器的电平组合；判定与计时都用 <code>millis()</code> 时间戳，不用阻塞延时。</li>
+      <li><strong>执行层：</strong>舵机收到指令转到左或右落料位，拨动挡板让芯片落入对应料盒，随后回中复位，等待下一颗芯片。</li>
+    </ul>
+
+    <h2>主要物料与结构参数</h2>
+    <table>
+      <tr>
+        <th>物料 / 部件</th>
+        <th>规格 / 作用</th>
+      </tr>
+      <tr>
+        <td>ESP32 开发板</td>
+        <td>分拣机主控，运行状态机、输出舵机信号，串口回传调试信息</td>
+      </tr>
+      <tr>
+        <td>1 号传感器</td>
+        <td>到位检测，判断芯片是否停在检测位</td>
+      </tr>
+      <tr>
+        <td>2 号传感器</td>
+        <td>芯片编码 / 厚度检测，作为良品与不良品的判定依据</td>
+      </tr>
+      <tr>
+        <td>舵机</td>
+        <td>拨动分拣挡板，提供左、右两个落料方向与回中复位</td>
+      </tr>
+      <tr>
+        <td>面包板 + 杜邦线</td>
+        <td>搭建电路，方便每个模块先单独测通再合并</td>
+      </tr>
+      <tr>
+        <td>电池盒（4×AA）/ 5V 电源</td>
+        <td>舵机独立供电，与主控共地，避免舵机启动拉低主控电压</td>
+      </tr>
+      <tr>
+        <td>计算机 + Arduino IDE</td>
+        <td>编写与烧录程序，用串口监视器查看状态与时间戳</td>
+      </tr>
+    </table>
+    <p>结构部分（斜轨坡度、检测位间隙、料盒位置）由同组负责结构的同学完成，尺寸参数待整机定型后补充。</p>
+
+    <div class="figs">
+      <figure>
+        <img src="../images/final-01-parts.jpg" alt="分拣机元件清点">
+        <figcaption>图 1　备料与元件清点。面包板、杜邦线、传感器模块、舵机与电池盒摊在桌面上，右侧笔记本用于写代码和看串口。</figcaption>
+      </figure>
+      <figure>
+        <img src="../images/final-02-breadboard.jpg" alt="面包板上搭接分拣机电路">
+        <figcaption>图 2　面包板搭接电路。两个传感器模块、舵机与 ESP32 分别接线，先分模块单独测通，再合并到同一块面包板。</figcaption>
+      </figure>
+      <figure>
+        <img src="../images/final-03-debug.jpg" alt="传感器通电与主控接线特写">
+        <figcaption>图 3　主控与传感器通电特写。两个传感器模块指示灯点亮说明供电正常，舵机信号线接在 ESP32 引脚上，正在做"到位—舵机动作"的时序调试。</figcaption>
+      </figure>
+    </div>
+
+    <h2>任务分工对照</h2>
+    <div class="role-pick">
+      <b>我的角色：</b>□ 组长　■ <strong>组员 A（嵌入式软件）</strong>　□ 组员 B　□ 组员 C　□ 组员 D
+    </div>
+    <table>
+      <tr>
+        <th>阶段</th>
+        <th>我的任务</th>
+      </tr>
+      <tr>
+        <td>准备</td>
+        <td>安装 Arduino IDE + ESP32 开发板包；跑通串口打印，确认烧录链路可用</td>
+      </tr>
+      <tr>
+        <td>制作</td>
+        <td>分别写到位检测、芯片编码检测、舵机左右转与复位；合并成一个状态机；加防卡死的超时复位</td>
+      </tr>
+      <tr>
+        <td>交付</td>
+        <td>可运行代码 + 注释 + 代码仓库；README 写清引脚定义</td>
+      </tr>
+      <tr>
+        <td>展示</td>
+        <td>回答"程序怎么判断、卡住了怎么办"</td>
+      </tr>
+    </table>
+
+    <h2>我负责的部分</h2>
+    <p><strong>做了什么：</strong>先把整机拆成三段分别调通——到位检测（读 1 号传感器电平，串口打印触发）、
+    编码检测（读 2 号传感器，判断良品/不良品）、舵机动作（分左右两个角度 + 回中复位）。
+    三个单点都通了以后，再把它们合并成一个状态机：等待 → 检测 → 分拣 → 复位，状态之间用时间戳推进，
+    不用 <code>delay()</code> 卡住主循环。最后给状态机加超时保护：任一状态停留超过设定时间就强制舵机回中、
+    回到等待状态，避免卡在某个状态里整机停摆。</p>
+
+    <p><strong>遇到的问题：</strong>舵机转动与检测不同步。传感器判定芯片到位、程序立刻发出舵机指令，
+    但舵机从当前位置转到落料位需要几百毫秒；等它转到位，芯片已经顺着斜轨滑过挡板，落进了错的料盒，
+    有时干脆卡在挡板上。串口时间戳显示"检测触发"和"舵机到位"之间差了几百毫秒，
+    而芯片在这段时间里一直在往下走——检测是瞬时的，执行是慢的，两者速度不匹配。</p>
+
+    <p><strong>解决过程：</strong>一开始图省事，在检测到芯片后直接加了一段固定 <code>delay()</code>，
+    单次测试确实能对上，但换一次上料速度又错位，而且 <code>delay()</code> 把整个程序堵住，期间任何检测都读不到。
+    于是改成状态机 + <code>millis()</code> 非阻塞计时，把"等芯片稳定停在检测位""等舵机转到落料位""舵机回中"
+    拆成独立状态，各自计时推进；同时把判定点稍微提前，让芯片先停稳再读完编码，减少误判。
+    最后加超时复位兜底：状态超时就回中、重来，宁可漏分一颗也不让整机卡死。</p>
+
+    <p><strong>交付物：</strong>分拣机主程序（含注释）、代码仓库、README（引脚定义与各模块接线说明）。</p>
+
+    <p><strong>当前状态：</strong>单颗芯片的"检测—判定—分拣"流程已能跑通；
+    连续上料时偶尔还会在"舵机尚未回中、下一颗芯片已到检测位"的间隙错位，
+    正在调整复位窗口，让系统等复位完成再开放下一次检测。</p>
+
+    <h3>核心状态机（结构节选）</h3>
+    <pre><code>// 引脚宏定义与完整接线见代码仓库 README
+const int PIN_TRIG = 5;    // 1 号传感器：到位检测
+const int PIN_CODE = 18;   // 2 号传感器：编码 / 厚度检测
+const int PIN_SERVO = 13;  // 舵机信号线
+
+const int SERVO_LEFT = 30, SERVO_CENTER = 90, SERVO_RIGHT = 150;
+const unsigned long T_SETTLE  = 60;    // 等芯片停在检测位
+const unsigned long T_SWING   = 400;   // 等舵机转到位
+const unsigned long T_TIMEOUT = 1500;  // 防卡死超时
+
+enum State { WAIT_CHIP, DETECTING, SORTING, RESET };
+State state = WAIT_CHIP;
+unsigned long tState = 0;
+
+void enter(State s) { state = s; tState = millis(); }
+
+void loop() {
+  switch (state) {
+    case WAIT_CHIP:                                  // 等芯片到位
+      if (digitalRead(PIN_TRIG) == HIGH) enter(DETECTING);
+      break;
+
+    case DETECTING:                                  // 先停稳，再判定
+      if (millis() - tState &gt;= T_SETTLE) {
+        bool good = (digitalRead(PIN_CODE) == HIGH);
+        servo.write(good ? SERVO_LEFT : SERVO_RIGHT);
+        enter(SORTING);
+      }
+      break;
+
+    case SORTING:                                    // 等舵机转到落料位
+      if (millis() - tState &gt;= T_SWING) {
+        servo.write(SERVO_CENTER);
+        enter(RESET);
+      }
+      break;
+
+    case RESET:                                      // 等舵机回中
+      if (millis() - tState &gt;= T_SWING) enter(WAIT_CHIP);
+      break;
+  }
+
+  // 防卡死：任何状态超时都强制回中、重新等待
+  if (state != WAIT_CHIP &amp;&amp; millis() - tState &gt;= T_TIMEOUT) {
+    servo.write(SERVO_CENTER);
+    Serial.println("TIMEOUT -> reset");
+    enter(WAIT_CHIP);
+  }
+}</code></pre>
+
+    <h2>展示时我要回答的两个问题</h2>
+    <p><strong>程序怎么判断？</strong>两颗传感器各判一件事：1 号看芯片有没有进入检测位，2 号读编码/厚度。
+    两个电平组合起来决定走哪条分支——2 号读到良品特征就走左落料位，否则走右。
+    判定不是"检测到就立刻动"，而是先让芯片停稳（<code>T_SETTLE</code>）读到稳定值再判，这一步就是为了解决不同步。</p>
+    <p><strong>卡住了怎么办？</strong>状态机里每个状态都有超时。只要某个状态停留超过 <code>T_TIMEOUT</code>，
+    程序就打印一条 TIMEOUT、把舵机强制回中、退回等待状态，下一颗芯片照常处理。
+    所以卡住的代价是漏分一颗，而不是整机停摆，串口日志也能直接看出卡在哪一步。</p>
+
+    <h2>收获</h2>
+    <p>这次最大的收获不是把功能做出来，而是真正理解了"硬件是慢的"——写纯软件时几乎不用考虑时间，
+    但在分拣机上，传感器触发是瞬时的、舵机响应是几百毫秒的，程序必须主动去等、去兜底。
+    状态机加超时这套写法，比一堆 <code>delay()</code> 可靠得多。如果再做一次，我会在写第一个模块时
+    就把串口时间戳打印加上，而不是等出了问题才去补——那段调试时间大部分花在了"猜到底慢在哪一环"。</p>
+
+    <h2>小组共同任务与时间节点</h2>
+    <ul>
+      <li>12/14 前：各自提交 Git 仓库里的 HTML Log 链接，必须已有中期项目过程。</li>
+      <li>12/19：全员到场联调，21:30 前一起确认核心功能跑通。</li>
+      <li>12/20 上午：各自完成个人日志的期末部分。</li>
+      <li>12/20 下午：轮流值守摊位，保证任何时候至少有两人在场。</li>
+      <li>每人保存自己负责部分的照片、草图、代码版本和失败案例。</li>
+    </ul>
+
+    <p class="todo">待补充：结构尺寸参数（由负责结构的同学提供）；整机联调演示视频。</p>
 
     <p><a href="t12-laser.html">← 上一节</a> | <a href="../index.html">返回首页</a></p>
   </main>

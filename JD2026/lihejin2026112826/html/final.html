@@ -27,39 +27,207 @@
 </header>
 
 <main id="main">
-  <article class="article">
+    <article class="article">
+
     <p class="crumb"><a href="index.html">首页</a> / <a href="index.html#log">学习记录</a> / 独立页面</p>
     <h1>期末创新项目</h1>
     <p class="meta">
-      <span class="chip chip--doing">待补</span>
+      <span class="chip">独立页面课</span>
+      <span class="chip chip--done">已结项</span>
     </p>
-    <p class="article-intro">整份日志的重点：清楚讲明白做了什么、怎么做的、做成了什么样。</p>
-<h2>本节内容</h2>
-<ul>
-  <li>期末项目要讲清楚四件事：为什么做、怎么做、做成了什么样、还有什么没做到。</li>
-  <li>系统方案按结构、电子、软件三部分拆开讲，再讲它们之间怎么配合。</li>
-  <li>制作过程按时间顺序，配过程照片与关键参数。</li>
-  <li>最终效果用多角度照片加一段短视频说明。</li>
-</ul>
+    <p class="article-intro">期末项目做的是「迷你真空除湿干燥机 VacDry」：用一个小真空泵、DHT22 温湿度传感器和 ESP32，把半导体封装前「真空除湿」这道工序缩小演示出来。</p>
 
-<h2>我的作业</h2>
-<p><strong>现状：还没有组队，选题未定。</strong>按课程要求，这一页最终要包含创意来源、图文并茂的制作过程、
-最终效果的图片，以及演示视频（视频放到 B 站，这里放链接）。</p>
-
-<div class="todo"><strong>待填写（按顺序补）：</strong>
-<br>1）创意来源：给谁做、解决什么问题、为什么是这件东西；
-<br>2）系统方案：结构做什么、电子做什么、软件做什么，三者怎么配合；
-<br>3）制作过程：按时间顺序写关键工序和参数，配过程照片；
-<br>4）最终效果：成品照片 + 演示视频链接；
-<br>5）复盘：做到了什么、没做到什么。</div>
+<p><strong>老师在群里提醒：</strong>务必随时更新 HTMLLog 的 Git 仓库，完整记录期末项目的制作过程（照片、视频、文字、心情、bug 等等）——这也是一项评分环节。</p>
 
 <figure class="figure">
-  <img src="images/placeholder.svg" alt="期末项目成品照片">
-  <figcaption>图 1　期末成品照片（待补）。</figcaption>
+  <img src="images/final-team-1.jpg" alt="期末团队合照">
+  <figcaption>图 1　期末团队四个人，12 月 19 日在教室拍的合照。</figcaption>
 </figure>
 
-<h2>思考与记录</h2>
-<p>还没到这一步。等组队和选题定下来再写。</p>
+<figure class="figure">
+  <img src="images/final-team-2.jpg" alt="期末团队在黑板前的合照">
+  <figcaption>图 2　同一天上午在黑板前拍的另一张。</figcaption>
+</figure>
+
+<h2>项目是什么</h2>
+<p>芯片在封装前最怕潮气：水汽钻进封装里，通电后受热膨胀会把芯片胀裂，或者让引线氧化短路。
+所以封装前必须把芯片和外壳里的水汽赶走，这道工序叫烘烤 / 真空除湿。我们的 VacDry 就是它的缩小版：
+把「芯片」换成一块湿海绵，把「烘箱」换成真空罐。</p>
+
+<p>整机的逻辑很简单：DHT22 当眼睛，读罐内的温度和湿度；ESP32-S2 Mini 判断湿度有没有到目标值；
+真空泵当手脚，湿度高于目标就抽气，降到 35% 自动停泵；要是漏气回潮超过 5%，再自动开泵补抽。
+OLED 上实时显示温湿度，蜂鸣器在开始和完成时提醒。</p>
+
+<table>
+  <thead><tr><th>项目</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>主控</td><td>ESP32-S2 Mini（+ 扩展板）</td></tr>
+    <tr><td>传感</td><td>DHT22 温湿度传感器</td></tr>
+    <tr><td>执行</td><td>继电器 + 小真空泵</td></tr>
+    <tr><td>显示 / 交互</td><td>0.96 寸 OLED、按键 A、有源蜂鸣器、船型开关</td></tr>
+    <tr><td>结构</td><td>3D 打印件 6 种（含 TPU 密封圈）</td></tr>
+    <tr><td>成本</td><td>自备小件约 15–25 元；3D 打印耗材约 75 g</td></tr>
+  </tbody>
+</table>
+
+<h2>团队和分工</h2>
+<p>期末团队一共四个人。我主要负责 3D 打印和接线，其他几位同学一起做结构、程序和整体调试，
+最后一起把演示跑通。Hackathon 设计卡上我们给小组起名「就是干」，分工按五个人写：
+1 人代码、1 人电路焊接、1 人 3D 打印、1 人传感器/显示、1 人数据/测试。</p>
+
+<h2>3D 打印</h2>
+<p>打印件按手册一共有六种：腔盖法兰 lid_flange、样品托盘 sample_tray、泵减震座 pump_mount、
+面板 panel、线夹 wire_clip（打 3 个）、密封圈 seal_ring（TPU）。</p>
+
+<table>
+  <thead><tr><th>零件</th><th>数量</th><th>材料</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>lid_flange 腔盖法兰</td><td>1</td><td>PLA</td><td>盖在瓶口上，带 4 mm 管嘴、DHT22 穿线孔和密封圈槽</td></tr>
+    <tr><td>sample_tray 样品托盘</td><td>1</td><td>PLA</td><td>罐内放湿海绵，带 3 条腿悬空，不碰探头</td></tr>
+    <tr><td>pump_mount 泵减震座</td><td>1</td><td>PLA</td><td>卡住真空泵，底部减震</td></tr>
+    <tr><td>panel 面板</td><td>1</td><td>PLA</td><td>装 OLED、按键、蜂鸣器</td></tr>
+    <tr><td>wire_clip 线夹</td><td>3</td><td>PLA</td><td>整理管线</td></tr>
+    <tr><td>seal_ring 密封圈</td><td>1</td><td>TPU</td><td>盖口的密封（打印机不支持 TPU 就买硅胶圈）</td></tr>
+  </tbody>
+</table>
+
+<p>打印参数是层高 0.2 mm、壁 3 圈、填充 20%、速度 40–60 mm/s，全部平放打印、不需要支撑；
+TPU 的密封圈速度降到 20 mm/s。打完后用砂纸把管嘴和穿线孔的毛刺磨掉，穿线孔里打热熔胶封死，
+密封圈槽抹一层薄凡士林，泵座底部贴四个泡棉脚垫减震。</p>
+
+<figure class="figure">
+  <img src="images/final-print.jpg" alt="在电脑上切片准备打印">
+  <figcaption>图 3　在实验室用电脑切片，准备打印零件。</figcaption>
+</figure>
+
+<h2>接线</h2>
+<p>整台机器只有 5V 一种电源：充电器经船型开关 → USB 线 → 给 ESP32-S2 Mini 供电，
+其他模块都从板子的 5V / 3.3V / GND 取电，所有 GND 连在一起（共地）。全部是杜邦线，免焊。</p>
+
+<table>
+  <thead><tr><th>从（模块脚）</th><th>接到</th><th>备注</th></tr></thead>
+  <tbody>
+    <tr><td>充电器 → 船型开关 → USB 线 → 板子 USB 口</td><td>—</td><td>总电源，船型开关串在中间</td></tr>
+    <tr><td>DHT22 VCC / GND</td><td>3.3V / GND</td><td>供电</td></tr>
+    <tr><td>DHT22 DATA</td><td>GPIO10</td><td>数据线；裸 DHT22 要在 DATA 和 VCC 间加 10kΩ 上拉</td></tr>
+    <tr><td>OLED VCC / GND</td><td>3.3V / GND</td><td>屏供电</td></tr>
+    <tr><td>OLED SDA / SCL</td><td>GPIO8 / GPIO9</td><td>I2C 信号</td></tr>
+    <tr><td>继电器 VCC / GND</td><td>5V / GND</td><td>继电器线圈供电</td></tr>
+    <tr><td>继电器 IN</td><td>GPIO5</td><td>高电平吸合（低电平触发就改固件）</td></tr>
+    <tr><td>继电器 COM</td><td>5V</td><td>泵电源开关进线</td></tr>
+    <tr><td>继电器 NO</td><td>泵红线（+）</td><td>继电器吸合 = 泵通电</td></tr>
+    <tr><td>泵黑线（−）</td><td>GND</td><td>泵回路</td></tr>
+    <tr><td>蜂鸣器 + / −</td><td>GPIO6 / GND</td><td>有源蜂鸣器，通电就响</td></tr>
+    <tr><td>按键 A：一脚 / 另一脚</td><td>GPIO7 / GND</td><td>内部上拉，不用外接电阻</td></tr>
+    <tr><td>4 mm 硅胶管</td><td>法兰管嘴 ↔ 泵吸气口</td><td>插紧，缠生料带</td></tr>
+  </tbody>
+</table>
+
+<p>上电前要过两查：用万用表蜂鸣档量 5V 和 GND 之间不能响（响就是短路，别通电）；
+泵先不接管空转试一次，按 A 键继电器「咔哒」一声、泵转起来，说明控制是通的。</p>
+
+
+<figure class="figure">
+  <img src="images/final-wiring.jpg" alt="对照电脑上的引脚表接线">
+  <figcaption>图 4　接线的过程：左边电脑开着引脚表，桌上是面包板、ESP32 和继电器。</figcaption>
+</figure>
+
+<figure class="figure">
+  <img src="images/final-relay.jpg" alt="继电器模块特写">
+  <figcaption>图 5　继电器模块特写：蓝色的 JQC-3F 继电器，下面蓝色端子是 COM / NO / NC 三个脚。</figcaption>
+</figure>
+
+<figure class="figure">
+  <img src="images/final-setup.jpg" alt="接线完成后的桌面">
+  <figcaption>图 6　接线完成的桌面：面包板、继电器、真空泵、DHT22 传感器和紫色的 3D 打印件。</figcaption>
+</figure>
+
+<h2>踩的坑：船型开关</h2>
+<p>这次接线最费劲的是总电源上的<strong>船型开关</strong>。以前我以为开关就两个脚、串进去就行，
+拿到手才发现是三脚的。一开始按「随便接两个脚」的方式接，结果一个方向永远不通；
+换另一个方向，又变成一直通、关不掉。后来拿万用表蜂鸣档一个脚一个脚量：
+中间那个是公共端，另外两个脚分别对应「通」和「断」，把公共端和常开那一路串进电源正极，
+负极直接连过去，才终于正常。带指示灯的那种还多一个灯脚，接法又不一样。
+这件事让我知道，开关不是两根线的接头，要看清楚是三脚还是两脚、哪个是公共端，再决定怎么接。</p>
+
+
+<h2>踩的坑（续）：编译报错找不到库</h2>
+<p>第一次编译就报错：<code>Adafruit_GFX.h: No such file or directory</code>。不是代码写错了，是库还没装。
+手册里要用的 Adafruit SSD1306、Adafruit GFX、DHT sensor library 得先在库管理器里装好；
+装完这几个库，重新编译就过了。</p>
+
+<figure class="figure">
+  <img src="images/final-compile-error.jpg" alt="Arduino IDE 编译报错">
+  <figcaption>图 7　编译报错截图：找不到 Adafruit_GFX 库。</figcaption>
+</figure>
+
+<h2>心情</h2>
+<p>这天确实有点焦虑：怕打印赶不上、怕接线接错一通电就冒烟，晚上还在对引脚。
+但每天都在往前走——切片、打印、接线、看屏幕上的湿度一点点往下掉，
+那种「做出来的东西真的在动」的感觉很充实。中途也交了些笨功夫（比如开关量了半天），
+现在回头看，这些坑反而记得最牢。</p>
+
+<h2>Hackathon 设计卡</h2>
+<p>最后两天我们把 VacDry 做成 Hackathon 项目，小组名「就是干」，项目名「VacDry（迷你真空除湿干燥机）」。
+设计卡上写的用户是实验室人员，使用场景是半导体封装前的除湿工序；具体问题是
+「芯片封装前除湿过程较抽象，压力/温度变化慢，人工控制不易，过程也不够直观」。</p>
+
+<p>我们写的 HMW 是：<strong>我们如何能够让一台安全的小型桌面样机，直观感受「真空除湿、低压加速蒸发、闭环控制」三个原理？</strong>
+核心方案是拿湿海绵当待干燥对象，用玻璃真空腔模拟工业烘箱；ESP32-S2 Mini 作主控，DHT22 测舱内温湿度，
+OLED 显示；输入是温湿度和设定阈值，输出是泵的启停、OLED 数据、串口数据和蜂鸣提示。
+MVP 定在「真空泵 + 继电器 + DHT22 + ESP32-S2 Mini + OLED，能放入湿海绵并自动抽湿到 35%」。</p>
+
+<figure class="figure">
+  <img src="images/final-design-card.jpg" alt="Hackathon 项目设计卡">
+  <figcaption>图 8　Hackathon 项目设计卡（JF-4）：小组「就是干」，项目 VacDry。</figcaption>
+</figure>
+
+<p>设计卡上还写了最大技术风险和备用方案：密封不够会抽不到低压，DHT22 在低压湿气环境下读数偏差、
+响应慢，除湿时间也可能偏长；备用方案是加强密封圈、加加热辅助蒸发、放宽阈值。</p>
+
+<h2>结项</h2>
+<p>结项时把整机固定到了一块木底板上：ESP32-S2 Mini、面包板、继电器、真空泵、OLED、两个开关和电源接口都在上面，
+紫色 3D 打印件分别装屏幕、泵和罐盖，湿海绵放进玻璃罐里，罐口接着 4 mm 硅胶管。</p>
+
+<figure class="figure">
+  <img src="images/final-assembly.jpg" alt="VacDry 结项时的整机">
+  <figcaption>图 9　结项时的整机：木底板上的面包板、ESP32、继电器、真空泵、OLED 和开关，右边是放着湿海绵的玻璃罐。</figcaption>
+</figure>
+
+<p>对照设计卡上的两天目标：第一天搭罐体、做气密测试，跑通 ESP32 读 DHT22、OLED 显示和继电器控制；
+第二天完成闭环联动——35% 自动停机、回潮自动补抽、OLED 曲线和串口输出、温湿度数据记录。
+到结项时这两天的目标都走完了，整机可以独立演示。</p>
+
+<figure class="figure">
+  <img src="images/final-team-3.jpg" alt="结项合照">
+  <figcaption>图 10　结项合照（2026-12-20）：四个人和整机，桌上是装着湿海绵的玻璃罐和电路板。</figcaption>
+</figure>
+
+<h3>项目讲解视频</h3>
+<video class="demo-video" controls preload="metadata" poster="images/vacdry-explain.jpg">
+  <source src="files/vacdry-explain.mp4" type="video/mp4">
+</video>
+<p class="video-note">🎬 项目讲解视频（约 19 秒，1.1 MB）：在桌前讲 VacDry 为什么做、怎么做。<a href="files/vacdry-explain.mp4">下载视频</a>。</p>
+
+<h3>工作视频</h3>
+<video class="demo-video" controls preload="metadata" poster="images/vacdry-work.jpg">
+  <source src="files/vacdry-work.mp4" type="video/mp4">
+</video>
+<p class="video-note">🎬 工作视频（约 23 秒，1.4 MB）：拿电钻给紫色 3D 打印件打孔。<a href="files/vacdry-work.mp4">下载视频</a>。</p>
+
+<h3>装配过程视频</h3>
+<video class="demo-video" controls preload="metadata" poster="images/vacdry-process.jpg">
+  <source src="files/vacdry-process.mp4" type="video/mp4">
+</video>
+<p class="video-note">🎬 装配过程视频（约 20 秒，4 MB）：在底板上打孔、固定船型开关。<a href="files/vacdry-process.mp4">下载视频</a>。</p>
+
+<h2>未来迭代</h2>
+<ul>
+  <li>增加多组可调阈值与报警。</li>
+  <li>优化快拆、密封结构，减少漏气。</li>
+  <li>增加报警提示和数据存储。</li>
+</ul>
+
   </article>
 
   <nav class="pager" aria-label="翻页">

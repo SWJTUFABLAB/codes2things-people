@@ -1,145 +1,1737 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的 HTMLLog - DIY半导体设备</title>
+    <meta name="description" content="崔雅婕的创客日志：DIY自动旋转展台与芯分台期末黑客松项目。">
+    <meta name="theme-color" content="#122b2d">
+    <title>从代码到实物｜崔雅婕的创客日志</title>
     <style>
-        /* 这里是让网页变好看的高级魔法（CSS） */
+        :root {
+            --bg: #f4f1e9;
+            --panel: #fffdf8;
+            --panel-soft: #f8f4ec;
+            --ink: #18252b;
+            --muted: #69767b;
+            --line: #e1d9cc;
+            --accent: #0c6e68;
+            --accent-2: #c45f3c;
+            --accent-soft: #e6f1ef;
+            --sidebar: #102a2c;
+            --shadow: 0 24px 60px rgba(25, 39, 43, .08);
+            --shadow-sm: 0 10px 28px rgba(25, 39, 43, .05);
+            --radius: 30px;
+            --sidebar-w: 282px;
+            --font-sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+            --font-serif: Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", SimSun, serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            padding: 0;
-            display: flex;
-            background-color: #f4f7f6;
-            color: #333;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: 1.75;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
         }
-        /* 左侧导航栏 */
-        nav {
-            width: 250px;
-            background-color: #2c3e50;
-            color: white;
-            height: 100vh;
+        body::before {
+            content: "";
             position: fixed;
-            padding-top: 20px;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 78% 4%, rgba(196, 95, 60, .08), transparent 24rem),
+                radial-gradient(circle at 20% 48%, rgba(12, 110, 104, .06), transparent 30rem);
+        }
+        body.no-scroll { overflow: hidden; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+        img, video { max-width: 100%; }
+        figure { margin: 0; }
+        ::selection { background: var(--accent); color: #fff; }
+        :focus-visible { outline: 3px solid rgba(196, 95, 60, .48); outline-offset: 3px; }
+
+        .skip-link {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            z-index: 500;
+            transform: translate(-50%, -150%);
+            background: var(--ink);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: .84rem;
+            transition: transform .2s ease;
+        }
+        .skip-link:focus { transform: translate(-50%, 0); }
+
+        .progress-bar {
+            position: fixed;
+            inset: 0 auto auto 0;
+            width: 0;
+            height: 3px;
+            z-index: 300;
+            pointer-events: none;
+            background: linear-gradient(90deg, var(--accent), #d39b66);
+        }
+
+        /* 左侧固定目录 */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar-w);
+            z-index: 60;
+            padding: 30px 22px 24px;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
             overflow-y: auto;
+            color: #edf5f1;
+            background: linear-gradient(180deg, #183d3d 0%, #102b2d 58%, #0b2022 100%);
+            box-shadow: 14px 0 40px rgba(11, 32, 34, .08);
         }
-        nav h2 {
-            text-align: center;
-            font-size: 1.2rem;
-            border-bottom: 1px solid #34495e;
-            padding-bottom: 15px;
-            margin-bottom: 10px;
+        .sidebar::before {
+            content: "";
+            position: absolute;
+            top: -110px;
+            right: -130px;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255, 255, 255, .14), transparent 65%);
         }
-        nav a {
-            display: block;
-            color: #bdc3c7;
-            text-decoration: none;
-            padding: 10px 20px;
-            transition: 0.3s;
-            font-size: 0.9rem;
+        .sidebar::after {
+            content: "";
+            position: absolute;
+            right: -90px;
+            bottom: -80px;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 50%;
+            box-shadow: 0 0 0 34px rgba(255, 255, 255, .025), 0 0 0 70px rgba(255, 255, 255, .018);
+            pointer-events: none;
         }
-        nav a:hover {
-            background-color: #34495e;
-            color: white;
-            border-left: 4px solid #3498db;
+        .profile {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 34px;
         }
-        /* 右侧内容区 */
+        .avatar {
+            width: 54px;
+            height: 54px;
+            flex: none;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, .34);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+        }
+        .profile-text { display: flex; flex-direction: column; line-height: 1.35; }
+        .profile-name { font-size: 1rem; font-weight: 700; letter-spacing: .04em; }
+        .profile-major { margin-top: 4px; font-size: .73rem; letter-spacing: .08em; color: rgba(237, 245, 241, .58); }
+        .sidebar-kicker {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 14px 4px;
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: .22em;
+            color: rgba(237, 245, 241, .36);
+        }
+        .side-nav {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .nav-label {
+            margin: 16px 12px 7px;
+            font-size: .63rem;
+            font-weight: 700;
+            letter-spacing: .18em;
+            color: rgba(237, 245, 241, .34);
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: rgba(237, 245, 241, .72);
+            font-size: .88rem;
+            transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+        }
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .06);
+            transform: translateX(3px);
+        }
+        .nav-link.is-active {
+            color: #fff;
+            background: rgba(255, 255, 255, .12);
+            border-color: rgba(255, 255, 255, .11);
+            box-shadow: inset 3px 0 0 #e1aa73;
+        }
+        .nav-num {
+            min-width: 20px;
+            font-family: var(--font-serif);
+            font-size: .75rem;
+            color: rgba(225, 170, 115, .92);
+        }
+        .sidebar-footer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: auto;
+            padding-top: 28px;
+            font-size: .72rem;
+            color: rgba(237, 245, 241, .56);
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            flex: none;
+            border-radius: 50%;
+            background: #7cc6a5;
+            box-shadow: 0 0 0 4px rgba(124, 198, 165, .12);
+        }
+
+        /* 正文 */
         main {
-            margin-left: 250px; /* 留出左侧导航的宽度 */
-            padding: 40px;
-            width: calc(100% - 250px);
-            max-width: 900px;
-            box-sizing: border-box;
+            margin-left: var(--sidebar-w);
+            padding: 38px 52px 70px;
         }
-        /* 内容区块卡片样式 */
-        section {
-            background: white;
-            border-radius: 8px;
-            padding: 25px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        .page {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
         }
-        h1 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 10px;
+        section { scroll-margin-top: 28px; }
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .2em;
+            text-transform: uppercase;
         }
-        h2 {
-            color: #2980b9;
-            margin-top: 0;
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr);
+            gap: 44px;
+            align-items: end;
+            padding: 22px 0 48px;
         }
-        /* 图片适配 */
-        img {
+        .hero h1 {
+            margin: 0 0 24px;
+            font-size: clamp(3.6rem, 7vw, 6.1rem);
+            line-height: .94;
+            letter-spacing: -.06em;
+            font-weight: 800;
+        }
+        .hero-line { display: block; }
+        .hero h1 .accent { color: var(--accent-2); }
+        .hero-lead {
+            max-width: 560px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.08rem;
+        }
+        .hero-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 24px;
+        }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .45);
+            color: #536166;
+            font-size: .75rem;
+            line-height: 1.3;
+        }
+        .hero-projects {
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+            border-radius: 28px;
+            color: #fff;
+            background: linear-gradient(148deg, #193f3e, #0e2b2d);
+            box-shadow: 0 24px 55px rgba(12, 35, 36, .22);
+        }
+        .hero-projects::after {
+            content: "";
+            position: absolute;
+            right: -55px;
+            bottom: -65px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 0 0 24px rgba(255, 255, 255, .025), 0 0 0 50px rgba(255, 255, 255, .018);
+            pointer-events: none;
+        }
+        .hero-projects-head,
+        .hero-projects-foot {
+            position: relative;
+            z-index: 1;
+        }
+        .hero-projects-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, .48);
+            font-size: .64rem;
+            font-weight: 700;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+        .project-link {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 54px 1fr auto;
+            gap: 14px;
+            align-items: center;
+            padding: 17px 0;
+            border-top: 1px solid rgba(255, 255, 255, .13);
+            transition: transform .2s ease;
+        }
+        .project-link:hover { transform: translateX(4px); }
+        .project-link-num {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            line-height: 1;
+            color: #e4b57a;
+        }
+        .project-link-copy strong {
+            display: block;
+            font-size: .98rem;
+            letter-spacing: .02em;
+        }
+        .project-link-copy small {
+            display: block;
+            margin-top: 3px;
+            color: rgba(255, 255, 255, .56);
+            font-size: .75rem;
+        }
+        .project-link-arrow { color: rgba(255, 255, 255, .55); font-size: 1.1rem; }
+        .hero-projects-foot {
+            margin-top: 8px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, .13);
+            color: rgba(255, 255, 255, .44);
+            font-size: .7rem;
+        }
+
+        /* 关于我 */
+        .about-card {
+            display: grid;
+            grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr);
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 34px;
+            padding: 28px 32px;
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            background: var(--panel);
+            box-shadow: var(--shadow-sm);
+        }
+        .about-card h2 {
+            margin: 0;
+            font-size: 1.75rem;
+            letter-spacing: -.03em;
+        }
+        .about-copy {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: .92rem;
+        }
+        .facts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 0;
+        }
+        .facts div {
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--panel-soft);
+        }
+        .facts dt {
+            margin-bottom: 5px;
+            color: var(--accent);
+            font-size: .67rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+        }
+        .facts dd {
+            margin: 0;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        /* 项目卡片 */
+        .project {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 34px;
+            padding: 38px 40px 42px;
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+        }
+        .project::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+        }
+        .project--midterm {
+            --accent: #0c6e68;
+            --accent-light: #62aca5;
+            --accent-soft: #e6f2ef;
+        }
+        .project--final {
+            --accent: #bb5a38;
+            --accent-light: #e4a17f;
+            --accent-soft: #f9ebe4;
+        }
+        .project-head {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+        .project-number {
+            flex: none;
+            font-family: var(--font-serif);
+            font-size: clamp(3.8rem, 6vw, 5.4rem);
+            font-weight: 700;
+            line-height: .8;
+            letter-spacing: -.06em;
+            color: var(--accent);
+            opacity: .18;
+        }
+        .project-heading { min-width: 0; }
+        .project-heading .eyebrow { color: var(--accent); }
+        .project-heading h2 {
+            margin: 0 0 10px;
+            font-size: clamp(2.2rem, 4vw, 3.25rem);
+            line-height: 1.15;
+            letter-spacing: -.05em;
+        }
+        .project-lead {
+            max-width: 720px;
+            margin: 0 0 8px;
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .project-meta {
+            margin: 0;
+            color: var(--muted);
+            font-size: .77rem;
+            letter-spacing: .08em;
+        }
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 14px;
+        }
+        .tag-row .tag {
+            border-color: transparent;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .section-title {
+            margin: 30px 0 14px;
+            font-size: 1.12rem;
+            letter-spacing: .01em;
+        }
+        .section-title span {
+            margin-left: 6px;
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 500;
+            letter-spacing: .08em;
+        }
+        .section-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin: 30px 0 14px;
+        }
+        .section-title-row .section-title { margin: 0; }
+        .image-hint {
+            color: var(--muted);
+            font-size: .7rem;
+            letter-spacing: .04em;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+            gap: 14px;
+        }
+        .summary-card {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--panel-soft);
+        }
+        .summary-card > span {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font-size: .67rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+        }
+        .summary-card p {
+            margin: 0;
+            font-size: .9rem;
+            line-height: 1.7;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .team-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .member-card {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 14px;
+            padding: 17px 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--panel-soft);
+        }
+        .member-badge {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            grid-row: span 2;
+            border-radius: 14px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: .95rem;
+            font-weight: 800;
+        }
+        .member-card h4 {
+            align-self: end;
+            margin: 0;
+            font-size: .98rem;
+        }
+        .member-role {
+            margin: 0;
+            color: var(--accent);
+            font-size: .74rem;
+            font-weight: 600;
+        }
+        .member-desc {
+            grid-column: 1 / -1;
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.65;
+        }
+        .team-grid + .feature-photo { margin-top: 22px; }
+
+        .feature-photo {
+            max-width: 760px;
+            margin-inline: auto;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--panel-soft);
+            box-shadow: var(--shadow-sm);
+        }
+        .feature-photo img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 13px;
+            cursor: zoom-in;
+        }
+        .feature-photo figcaption,
+        .media-card figcaption {
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: .8rem;
+            line-height: 1.55;
+        }
+
+        /* 中期项目时间轴 */
+        .timeline {
+            position: relative;
+            display: grid;
+            gap: 18px;
+            margin-top: 22px;
+        }
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 18px;
+            bottom: 18px;
+            left: 89px;
+            width: 1px;
+            background: linear-gradient(180deg, rgba(12, 110, 104, .34), rgba(12, 110, 104, .04));
+        }
+        .timeline-item {
+            position: relative;
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr);
+            gap: 28px;
+        }
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            top: 22px;
+            left: 83px;
+            z-index: 1;
+            width: 13px;
+            height: 13px;
+            border: 3px solid var(--accent);
+            border-radius: 50%;
+            background: var(--panel);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+        .timeline-date {
+            padding-top: 16px;
+            color: var(--accent);
+            font-family: var(--font-serif);
+            font-size: .94rem;
+            font-weight: 700;
+            line-height: 1.3;
+            text-align: right;
+        }
+        .timeline-date small {
+            display: block;
+            color: var(--muted);
+            font-family: var(--font-sans);
+            font-size: .65rem;
+            font-weight: 400;
+            letter-spacing: .04em;
+        }
+        .timeline-card {
+            padding: 22px 24px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--panel-soft);
+        }
+        .timeline-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.08rem;
+            letter-spacing: -.01em;
+        }
+        .timeline-card > p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        /* 正文配图 */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            align-items: start;
+            margin-top: 18px;
+        }
+        .media-grid--single {
+            grid-template-columns: minmax(0, 460px);
+            justify-content: center;
+        }
+        .media-card {
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 18px rgba(25, 39, 43, .04);
+        }
+        .media-card img {
+            display: block;
+            width: auto;
+            height: auto;
             max-width: 100%;
-            border-radius: 4px;
-            margin-top: 15px;
+            max-height: 440px;
+            margin: 0 auto;
+            border-radius: 11px;
+            background: #f2ede4;
+            cursor: zoom-in;
+            transition: filter .2s ease, transform .2s ease;
+        }
+        .media-card img:hover { filter: brightness(.97); transform: scale(1.01); }
+        .media-card figcaption { padding: 0 2px 2px; }
+        .media-card--video {
+            width: 100%;
+            max-width: 320px;
+            margin-inline: auto;
+        }
+        .media-card--video video {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 11px;
+            background: #000;
+        }
+        .media-fallback {
+            margin: 6px 0 0;
+            font-size: .76rem;
+            color: var(--muted);
+        }
+
+        /* 期末项目工作流 */
+        .phase { margin-top: 34px; }
+        .phase-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 15px;
+        }
+        .phase-badge {
+            flex: none;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+            font-size: .63rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+        }
+        .phase-head h4 {
+            margin: 0;
+            font-size: 1.28rem;
+            letter-spacing: -.02em;
+        }
+        .phase-head h4 small {
+            margin-left: 8px;
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 400;
+            letter-spacing: .04em;
+        }
+        .phase-head p {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+        .note-list {
+            display: grid;
+            gap: 11px;
+            margin-bottom: 16px;
+        }
+        .note-card {
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--accent);
+            border-radius: 15px;
+            background: var(--panel-soft);
+        }
+        .note-card strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: .9rem;
+        }
+        .note-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.7;
+        }
+        .workstream {
+            margin-top: 14px;
+            padding: 22px 22px 23px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--panel-soft);
+        }
+        .workstream-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .workstream-badge {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex: none;
+            border-radius: 13px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: .9rem;
+            font-weight: 800;
+        }
+        .workstream h5 {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 7px;
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.45;
+        }
+        .workstream-role {
+            color: var(--accent);
+            font-size: .75rem;
+            font-weight: 600;
+        }
+        .workstream-desc {
+            margin: 0;
+            color: var(--muted);
+            font-size: .89rem;
+        }
+        .workstream .media-grid { margin-top: 15px; }
+        .feature-photo--meeting { margin-top: 18px; }
+        .build-callout {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 7px 12px;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border: 1px dashed #d8c9b8;
+            border-radius: 14px;
+            background: #f8f2e8;
+        }
+        .build-callout span {
+            flex: none;
+            color: var(--accent);
+            font-size: .67rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+        }
+        .build-callout p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.65;
+        }
+        .note-card--warning {
+            margin-top: 14px;
+            border-left-color: var(--accent-2);
+            background: #fcf1ea;
+        }
+        .note-card--warning > p { margin-top: 10px; }
+        .pain-list {
+            display: grid;
+            gap: 7px;
+            margin: 9px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .pain-list li {
+            display: grid;
+            grid-template-columns: 128px minmax(0, 1fr);
+            gap: 10px;
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.65;
+        }
+        .pain-list b {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* 其他章节 */
+        .more {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            margin-top: 34px;
+            padding: 28px 32px;
+            border: 1px dashed #c7beb0;
+            border-radius: 24px;
+            background: rgba(255, 253, 248, .52);
+        }
+        .more h2 {
+            margin: 0 0 7px;
+            font-size: 1.35rem;
+            letter-spacing: -.02em;
+        }
+        .more p {
+            max-width: 620px;
+            margin: 0;
+            color: var(--muted);
+            font-size: .86rem;
+        }
+        .more-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            max-width: 380px;
+            justify-content: flex-end;
+        }
+        .more-tags span {
+            padding: 5px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: #7a7771;
+            background: rgba(255, 255, 255, .4);
+            font-size: .7rem;
+        }
+        .site-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+            padding: 22px 4px 0;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .72rem;
+            letter-spacing: .04em;
+        }
+
+        /* 图片放大层 */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            display: grid;
+            place-items: center;
+            padding: 28px;
+            background: rgba(8, 18, 20, .9);
+            opacity: 0;
+            transition: opacity .2s ease;
+        }
+        .lightbox[hidden] { display: none; }
+        .lightbox.is-open { opacity: 1; }
+        .lightbox figure {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            max-width: 100%;
+        }
+        .lightbox img {
+            max-width: min(92vw, 1200px);
+            max-height: 82vh;
+            border-radius: 12px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, .45);
+        }
+        .lightbox figcaption {
+            max-width: 760px;
+            color: rgba(255, 255, 255, .82);
+            font-size: .86rem;
+            text-align: center;
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+            font-size: 1.45rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .lightbox-close:hover { background: rgba(255, 255, 255, .16); }
+
+        @media (max-width: 1040px) {
+            .sidebar {
+                position: sticky;
+                inset: 0 0 auto 0;
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                align-items: center;
+                gap: 16px;
+                padding: 10px 20px;
+                overflow: visible;
+            }
+            .sidebar::before,
+            .sidebar::after,
+            .sidebar-kicker,
+            .sidebar-footer,
+            .nav-label { display: none; }
+            .profile { margin: 0; flex: none; gap: 10px; }
+            .avatar { width: 37px; height: 37px; }
+            .profile-major { display: none; }
+            .side-nav {
+                flex-direction: row;
+                gap: 4px;
+                margin-left: auto;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .side-nav::-webkit-scrollbar { display: none; }
+            .nav-link {
+                padding: 8px 11px;
+                border-radius: 10px;
+                font-size: .78rem;
+                white-space: nowrap;
+            }
+            .nav-link:hover { transform: none; }
+            .nav-link.is-active { box-shadow: inset 0 -2px 0 #e1aa73; }
+            .nav-num { display: none; }
+            main { margin-left: 0; padding: 26px 24px 60px; }
+            section { scroll-margin-top: 86px; }
+            .hero { grid-template-columns: 1fr; gap: 30px; padding: 20px 0 34px; }
+            .hero-projects { max-width: 620px; }
+            .project { padding: 30px; border-radius: 28px; }
+            .timeline-item { grid-template-columns: 64px minmax(0, 1fr); gap: 24px; }
+            .timeline::before { left: 75px; }
+            .timeline-item::before { left: 69px; }
+        }
+
+        @media (max-width: 760px) {
+            body { font-size: 15px; }
+            .sidebar { padding: 9px 14px; gap: 10px; }
+            .profile-name { font-size: .86rem; }
+            main { padding: 22px 17px 52px; }
+            .hero h1 { font-size: clamp(3.1rem, 16vw, 4.3rem); }
+            .hero-lead { font-size: .98rem; }
+            .hero-projects { padding: 18px; border-radius: 22px; }
+            .project-link-num { font-size: 1.65rem; }
+            .about-card {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 22px;
+            }
+            .facts { grid-template-columns: 1fr 1fr; }
+            .facts div:last-child { grid-column: 1 / -1; }
+            .project { padding: 23px 18px 28px; border-radius: 24px; }
+            .project-head { display: block; }
+            .project-number { margin-bottom: 6px; font-size: 3.2rem; }
+            .project-lead { font-size: .93rem; }
+            .summary-grid,
+            .team-grid { grid-template-columns: 1fr; }
+            .team-grid > :last-child:nth-child(odd) { grid-column: auto; }
+
+            .timeline::before,
+            .timeline-item::before { display: none; }
+            .timeline-item { grid-template-columns: 1fr; gap: 6px; }
+            .timeline-date {
+                display: flex;
+                align-items: baseline;
+                gap: 6px;
+                padding: 0;
+                text-align: left;
+                font-size: .84rem;
+            }
+            .timeline-date small { display: inline; }
+            .timeline-card { padding: 18px; }
+            .media-grid { grid-template-columns: 1fr; }
+            .media-card img { max-height: 540px; }
+            .pain-list li { grid-template-columns: 1fr; gap: 1px; }
+            .phase-head { align-items: flex-start; flex-wrap: wrap; }
+            .phase-head h4 small { display: block; margin: 2px 0 0; }
+            .workstream { padding: 18px; }
+            .more { padding: 22px; }
+            .more-tags { justify-content: flex-start; max-width: none; }
+            .section-title-row { display: block; }
+            .image-hint { display: block; margin-top: -8px; margin-bottom: 10px; }
+        }
+
+        @media (max-width: 460px) {
+            .profile-text { display: none; }
+            .side-nav { gap: 2px; }
+            .nav-link { padding: 8px 9px; font-size: .74rem; }
+            .hero-tags .tag { font-size: .7rem; }
+            .project { padding-left: 15px; padding-right: 15px; }
+            .phase-badge { margin-bottom: 2px; }
+            .lightbox { padding: 16px; }
+            .lightbox-close { top: 12px; right: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
         }
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#top">跳到正文</a>
+    <div class="progress-bar" aria-hidden="true"></div>
 
-    <!-- 左侧导航栏，点击可以跳到对应模块 -->
-    <nav>
-        <h2>目录</h2>
-        <a href=" ">0. 个人简介</a >
-        <a href="#what-is-maker">1. 什么是创客</a >
-        <a href="#git">2. Git项目管理</a >
-        <a href="#3d-design">3. 3D设计</a >
-        <a href="#3d-print">4. 3D打印</a >
-        <a href="#solder">5. 电子焊接</a >
-        <a href="#c-lang">6. C语言入门</a >
-        <a href="#embedded">7. 嵌入式计算</a >
-        <a href="#motor">8. 电机项目</a >
-        <a href="#midterm" style="color: #e74c3c; font-weight: bold;">9. 中期创客项目</a >
-        <a href="#pcb">10. PCB设计</a >
-        <a href="#semiconductor">11. 半导体制造工艺讲座和企业参观</a >
-        <a href="#laser">12. 激光切割</a >
-        <a href="#final" style="color: #f39c12; font-weight: bold;">13. 期末创新项目</a >
-    </nav>
+    <aside class="sidebar">
+        <a class="profile" href="#top" aria-label="崔雅婕的创客日志首页">
+            <img class="avatar" src="903702ccf4f61fd1097488083ec3c625.jpg" width="960" height="932" alt="我的头像：头顶苹果的猫">
+            <span class="profile-text">
+                <span class="profile-name">崔雅婕</span>
+                <span class="profile-major">大功率半导体</span>
+            </span>
+        </a>
+        <p class="sidebar-kicker">MAKER LOG / 2026</p>
+        <nav class="side-nav" aria-label="页面目录">
+            <p class="nav-label">日志</p>
+            <a class="nav-link" href="#top"><span class="nav-num">00</span>首页</a>
+            <a class="nav-link" href="#about"><span class="nav-num">01</span>关于我</a>
+            <p class="nav-label">项目</p>
+            <a class="nav-link" href="#midterm"><span class="nav-num">09</span>中期项目</a>
+            <a class="nav-link" href="#final-hackathon"><span class="nav-num">13</span>期末项目</a>
+            <p class="nav-label">其他</p>
+            <a class="nav-link" href="#more"><span class="nav-num">··</span>更多记录</a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span>更新至 2026.12.20</span>
+        </div>
+    </aside>
 
-    <!-- 右侧主要内容区 -->
     <main>
-        <h1>从代码到实物：我的个人日志</h1>
-        <p>记录我从零开始，一步步完成创客项目的完整历程。</p >
+        <div class="page">
+            <section class="hero" id="top">
+                <div class="hero-copy">
+                    <p class="eyebrow">MAKER LOG · 2026</p>
+                    <h1>
+                        <span class="hero-line">从代码</span>
+                        <span class="hero-line">到实物<span class="accent">.</span></span>
+                    </h1>
+                    <p class="hero-lead">记录我从零开始，一步步完成创客项目的完整历程。</p>
+                    <div class="hero-tags">
+                        <span class="tag">3D 建模</span>
+                        <span class="tag">3D 打印</span>
+                        <span class="tag">嵌入式</span>
+                        <span class="tag">半导体</span>
+                    </div>
+                </div>
+                <div class="hero-projects" aria-label="项目快捷入口">
+                    <div class="hero-projects-head">
+                        <span>PROJECT ARCHIVE</span>
+                        <span>02</span>
+                    </div>
+                    <a class="project-link" href="#midterm">
+                        <span class="project-link-num">09</span>
+                        <span class="project-link-copy">
+                            <strong>中期项目</strong>
+                            <small>DIY 自动旋转展台</small>
+                        </span>
+                        <span class="project-link-arrow">↗</span>
+                    </a>
+                    <a class="project-link" href="#final-hackathon">
+                        <span class="project-link-num">13</span>
+                        <span class="project-link-copy">
+                            <strong>期末项目</strong>
+                            <small>芯分台</small>
+                        </span>
+                        <span class="project-link-arrow">↗</span>
+                    </a>
+                    <div class="hero-projects-foot">两个项目 · 两条完整的制作线</div>
+                </div>
+            </section>
 
-        <section id="intro">
-            <h2>0. 个人简介</h2>
-            <p><strong>姓名：</strong>崔雅婕</p >
-            <p><strong>专业：</strong>大功率半导体</p >
-            <p>Hi！欢迎来到我的Gitte仓库~</p >
-            <!-- 如果你有头像，把下面的 src 换成你的图片链接 -->
-            <!-- < img src=" JD2026/崔雅婕2026112734/903702ccf4f61fd1097488083ec3c625.jpg" alt="我的照片" width="200"> -->
-        </section>
+            <section class="about-card" id="about">
+                <div class="about-intro">
+                    <p class="eyebrow">ABOUT ME</p>
+                    <h2>关于我</h2>
+                    <p class="about-copy">Hi！欢迎来到我的 Gitte 仓库~ 这里收录已经完成的中期项目与期末黑客松项目，其他章节会继续更新。</p>
+                </div>
+                <dl class="facts">
+                    <div>
+                        <dt>姓名</dt>
+                        <dd>崔雅婕</dd>
+                    </div>
+                    <div>
+                        <dt>专业</dt>
+                        <dd>大功率半导体</dd>
+                    </div>
+                    <div>
+                        <dt>正在</dt>
+                        <dd>把想法做成实物</dd>
+                    </div>
+                </dl>
+            </section>
 
-        <!-- 其他模块先放占位符，以后每周慢慢加内容 -->
-        <section id="what-is-maker">
-            <h2>1. 什么是创客</h2>
-            <p> 出于兴趣与热爱，动手把创意转化成可行方案并落地成实物的人。</p >
-        </section>
+            <section class="project project--midterm" id="midterm">
+                <header class="project-head">
+                    <div class="project-number">09</div>
+                    <div class="project-heading">
+                        <p class="eyebrow">MIDTERM PROJECT</p>
+                        <h2>DIY 自动旋转展台</h2>
+                        <p class="project-lead">我和秋语一起协作，做个全自动旋转展台放手办。</p>
+                        <p class="project-meta">大一上学期 · 第 14—16 周</p>
+                    </div>
+                </header>
 
-        <section id="git">
-            <h2>2. Git项目管理</h2>
-            <p>完成了 Git 仓库的建立，建立了属于自己的html</p >
-        </section>
+                <div class="section-title-row">
+                    <h3 class="section-title">制作过程 <span>Building Log</span></h3>
+                    <span class="image-hint">点击图片可放大</span>
+                </div>
 
-        <section id="midterm">
-            <h2>9. 中期创客项目 - DIY自动旋转展台</h2>
-            <p><strong>日期：</strong>大一上学期14、15、16周</p >
-            <p><strong>项目介绍：</strong>我和秋语一起协作，做个全自动旋转展台放手办。</p >
-            <p><strong>制作过程日志：</strong></p >
-            <ul>
-                <li>12.2我们在湖边确定了做自动旋转展台的想法，灵感来源于谢秋语的手办。我们这天测量了我们步进电机的尺寸数据（第一次用游标卡尺>-<）</li>
-                <li>12.2——11.9购买其他东西.确定分工，秋语建模，我调试电机。 </li>
-                <li>12.10——11.14建模已完成，电机还没调试完成</li>
-            </ul>
-            <!-- 这里强烈建议放几张你做项目的照片！ -->
-            <!-- < img src="midterm-photo.jpg" alt="中期项目照片"> -->
-        </section>
+                <div class="timeline">
+                    <article class="timeline-item">
+                        <div class="timeline-date">12.02</div>
+                        <div class="timeline-card">
+                            <h3>湖边定题</h3>
+                            <p>我们在湖边确定了做自动旋转展台的想法，灵感来源于谢秋语的手办。这天还测量了步进电机的尺寸数据（第一次用游标卡尺 &gt;-&lt;）。</p>
+                            <div class="media-grid media-grid--single">
+                                <figure class="media-card">
+                                    <img src="放送湖边美景.jpg" width="1280" height="1707" alt="湖边定题时的校园湖景">
+                                    <figcaption>12.2 在湖边定题时拍下的校园湖景。</figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </article>
 
-        <!-- 其他模块省略，你可以随时在代码里增加... -->
+                    <article class="timeline-item">
+                        <div class="timeline-date">12.02<small>— 12.09</small></div>
+                        <div class="timeline-card">
+                            <h3>采购与分工</h3>
+                            <p>购买其他东西，确定分工：秋语建模，我调试电机。</p>
+                            <div class="media-grid">
+                                <figure class="media-card">
+                                    <img src="购买记录1.jpg" width="1280" height="2769" alt="采购记录：稳压电源模块与按键开关">
+                                    <figcaption>采购记录 1：稳压电源模块、按键开关等。</figcaption>
+                                </figure>
+                                <figure class="media-card">
+                                    <img src="购买记录2.jpg" width="1280" height="2769" alt="采购记录：步进电机、驱动板与轴承">
+                                    <figcaption>采购记录 2：28BYJ-48 步进电机、驱动板和轴承等。</figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </article>
 
+                    <article class="timeline-item">
+                        <div class="timeline-date">12.10<small>— 12.14</small></div>
+                        <div class="timeline-card">
+                            <h3>建模与电机</h3>
+                            <p>建模已完成，电机调试完成。本来想用工作坊发的步进电机，但烧录完也不转；后来转向 28BYJ-48，终于转起来了。</p>
+                            <div class="media-grid media-grid--single">
+                                <figure class="media-card">
+                                    <img src="驯服步进电机失败.jpg" width="1280" height="1707" alt="调试步进电机的桌面与代码">
+                                    <figcaption>工作坊发的步进电机烧录后也不转，最后换成了 28BYJ-48。</figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="timeline-item">
+                        <div class="timeline-date">12.17</div>
+                        <div class="timeline-card">
+                            <h3>打印件到了</h3>
+                            <p>我们的零件打印出来了 ^-^</p>
+                            <div class="media-grid media-grid--single">
+                                <figure class="media-card">
+                                    <img src="不嘻嘻.jpg" width="1280" height="1707" alt="把转盘送往打印机的界面">
+                                    <figcaption>把转盘送进打印机：Bambu Lab A1，预计 2 小时 15 分钟。</figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="timeline-item">
+                        <div class="timeline-date">12.18</div>
+                        <div class="timeline-card">
+                            <h3>最后的组装</h3>
+                            <p>完成最后的组装。第一次用热熔枪 hhhh。</p>
+                            <div class="media-grid">
+                                <figure class="media-card">
+                                    <img src="零件都打好了.jpg" width="1280" height="960" alt="打印好的转盘圆盘与电机电路">
+                                    <figcaption>零件都打好了：转盘圆盘、电机和驱动板。</figcaption>
+                                </figure>
+                                <figure class="media-card">
+                                    <img src="热熔枪.jpg" width="1280" height="1707" alt="第一次使用的黄色热熔枪">
+                                    <figcaption>第一次用热熔枪固定结构。</figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="timeline-item">
+                        <div class="timeline-date">12.19</div>
+                        <div class="timeline-card">
+                            <h3>验收日</h3>
+                            <p>来到验收日了。到了之后一检查，发现热熔胶干了、脱落了，于是临场补胶。</p>
+                            <div class="media-grid">
+                                <figure class="media-card">
+                                    <img src="抢救完成.jpg" width="1707" height="1280" alt="验收前现场补胶修好的旋转展台">
+                                    <figcaption>验收前热熔胶干了，现场补胶。</figcaption>
+                                </figure>
+                                <figure class="media-card">
+                                    <img src="最终合影.jpg" width="1282" height="1710" alt="验收日两人的合影">
+                                    <figcaption>12.19 验收日的合影，手里抱着修好的展台。</figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="project project--final" id="final-hackathon">
+                <header class="project-head">
+                    <div class="project-number">13</div>
+                    <div class="project-heading">
+                        <p class="eyebrow">FINAL HACKATHON</p>
+                        <h2>芯分台</h2>
+                        <p class="project-lead">基于 ESP32 的半导体固晶后缺片检测与自动分选系统</p>
+                        <div class="tag-row">
+                            <span class="tag">ESP32</span>
+                            <span class="tag">光电检测</span>
+                            <span class="tag">自动分选</span>
+                            <span class="tag">良率统计</span>
+                            <span class="tag">整机已组装</span>
+                        </div>
+                    </div>
+                </header>
+
+                <h3 class="section-title">Project Profile <span>项目简介</span></h3>
+                <div class="summary-grid">
+                    <article class="summary-card">
+                        <span>项目名称</span>
+                        <p>芯分台——基于 ESP32 的半导体固晶后缺片检测与自动分选系统</p>
+                    </article>
+                    <article class="summary-card">
+                        <span>一句话产品定义 / POV</span>
+                        <p>用桌面级转盘机构与单光电双读策略，低成本模拟半导体封装线上的固晶后缺片检测、自动分选与良率实时统计。</p>
+                    </article>
+                </div>
+
+                <h3 class="section-title">团队分工与个人贡献 <span>Team</span></h3>
+                <div class="team-grid">
+                    <article class="member-card">
+                        <span class="member-badge">崔</span>
+                        <h4>崔雅婕</h4>
+                        <p class="member-role">机械结构与 3D 建模</p>
+                        <p class="member-desc">负责整机机械结构方案、全部零件 3D 建模、Bambu Studio 切片与 3D 打印输出，以及黑客松项目设计卡制作。</p>
+                    </article>
+                    <article class="member-card">
+                        <span class="member-badge">孔</span>
+                        <h4>孔令泽</h4>
+                        <p class="member-role">ESP32 主程序</p>
+                        <p class="member-desc">负责 ESP32 主程序状态机、串口通信、模块接口定义与整机联调。</p>
+                    </article>
+                    <article class="member-card">
+                        <span class="member-badge">郭</span>
+                        <h4>郭奕涵</h4>
+                        <p class="member-role">电机与电路</p>
+                        <p class="member-desc">负责 42 步进电机、TMC2208 驱动、供电与 STEP/DIR 角度控制。</p>
+                    </article>
+                    <article class="member-card">
+                        <span class="member-badge">江</span>
+                        <h4>江智翔</h4>
+                        <p class="member-role">光电检测与样片</p>
+                        <p class="member-desc">负责槽型光电传感器标定与模拟芯片（P/Q 遮光片）制作。</p>
+                    </article>
+                    <article class="member-card">
+                        <span class="member-badge">向</span>
+                        <h4>向新博</h4>
+                        <p class="member-role">OLED 与展示</p>
+                        <p class="member-desc">负责 OLED 良率统计界面、测试记录与展示物料。</p>
+                    </article>
+                </div>
+
+                <figure class="feature-photo">
+                    <img src="小组合照.jpg" width="1702" height="1276" alt="五个人的项目小组合照">
+                    <figcaption>活动前的小组合照：五个人在校园里合影，准备开始“芯分台”项目。</figcaption>
+                </figure>
+
+                <div class="section-title-row">
+                    <h3 class="section-title">Design Log <span>设计日志</span></h3>
+                    <span class="image-hint">点击图片可放大</span>
+                </div>
+
+                <div class="phase phase--prep">
+                    <div class="phase-head">
+                        <span class="phase-badge">PREP</span>
+                        <div>
+                            <h4>活动前组会</h4>
+                            <p>方案对齐与任务分配</p>
+                        </div>
+                    </div>
+                    <div class="note-list">
+                        <div class="note-card">
+                            <strong>方案确定与简化</strong>
+                            <p>组会讨论后确定整机运行流程（人工上料 → 转盘输送 → 光电检测 → 合格/不良分选 → OLED 良率统计），并将检测方案简化为“1 个槽型光电传感器分两次读取 P、Q 位置”，减少对传感器数量的依赖。</p>
+                        </div>
+                        <div class="note-card">
+                            <strong>结构与尺寸约定</strong>
+                            <p>确定转盘直径 200mm、固定底板 260×260mm、模拟基板 30×30×6mm、P/Q 遮光片中心间距约 11mm，并按工位半径 70mm 预计算转盘检测与分选角度。</p>
+                        </div>
+                        <div class="note-card">
+                            <strong>五人分工</strong>
+                            <p>崔雅婕（我）负责机械结构建模、3D 打印与项目设计卡；孔令泽负责 ESP32 主控与状态机；郭奕涵负责步进电机与驱动电路；江智翔负责光电检测与模拟样片；向新博负责 OLED 显示与测试展示。</p>
+                        </div>
+                    </div>
+                    <figure class="feature-photo feature-photo--meeting">
+                        <img src="组会1.jpg" width="1706" height="1280" alt="活动前组会讨论方案">
+                        <figcaption>活动前组会：五个人围坐在桌边，一起对方案、确认分工。</figcaption>
+                    </figure>
+                </div>
+
+                <div class="phase phase--day1">
+                    <div class="phase-head">
+                        <span class="phase-badge">DAY 1</span>
+                        <div>
+                            <h4>周六下午<small>12.19 · 14:00—17:30</small></h4>
+                            <p>方案迭代与分工推进</p>
+                        </div>
+                    </div>
+                    <div class="note-list">
+                        <div class="note-card">
+                            <strong>方案迭代与简化</strong>
+                            <p>确定整机布局为 6 点人工上料、9 点槽型光电检测、12 点良品盒、3 点不良品盒；将检测方案简化为“1 个槽型光电开关分两次读取 P/Q 位置”，减少传感器依赖。</p>
+                        </div>
+                    </div>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">崔</span>
+                            <h5>崔雅婕 <span class="workstream-role">机械结构与 3D 建模</span></h5>
+                        </header>
+                        <p class="workstream-desc">已完成整机全部零件的 3D 建模，包括固定底板、转盘、样片窗口、良品/不良品落料孔、光电传感器 L 型支架、OLED 支架、底板支撑脚及电机转盘连接件和芯片样片。并在 Bambu Studio 中完成切片排版与参数设置，已输出并启动 3D 打印底板/结构件；同时完成了黑客松项目设计卡。</p>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="崔1.png" width="1444" height="898" alt="我导出的 STL 零件文件清单">
+                                <figcaption>我整理导出的 STL 文件：底板、转盘、落料盒、支架、支撑脚和样片等都在清单里。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="崔2.png" width="2262" height="1326" alt="我在 Bambu Studio 里给底板零件排版">
+                                <figcaption>我在 Bambu Studio 里给底板零件排版，检查尺寸、设置打印参数，准备切片。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="崔3.jpg" width="4284" height="5712" alt="我写的黑客松项目设计卡">
+                                <figcaption>我写的黑客松项目设计卡：把目标、核心方案、风险、分工和两天计划都列清楚了。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="崔4.jpg" width="1920" height="1080" alt="第一批 3D 打印结构件和步进电机">
+                                <figcaption>第一批打印出来的结构件：底板、转盘、收料盒、支架，旁边是待装配的步进电机。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">孔</span>
+                            <h5>孔令泽 <span class="workstream-role">ESP32 主程序与联调</span></h5>
+                        </header>
+                        <p class="workstream-desc">完成 Arduino ESP32 开发环境搭建、首次程序烧录、串口通信，以及主程序状态机与良率统计模拟版。</p>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="孔1.png" width="2559" height="1525" alt="孔令泽在调试 ESP32 程序与串口">
+                                <figcaption>孔令泽在 Arduino IDE 里调试 ESP32 程序，串口监视器正在输出 P/Q 判读和 OK/NG 计数。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="孔2.jpg" width="2049" height="1280" alt="孔令泽运行串口状态机模拟测试">
+                                <figcaption>孔令泽的串口状态机模拟版：用命令模拟试片，TOTAL、OK、NG 和 YIELD 会一步步变化。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="孔3.png" width="1126" height="694" alt="孔令泽整理的阶段进度表">
+                                <figcaption>孔令泽整理的阶段进度：环境、烧录和串口通信已完成，状态机与良率统计完成模拟版。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="孔4.jpg" width="1279" height="1706" alt="OLED 模块与面包板接线测试">
+                                <figcaption>OLED 模块接到面包板上做显示测试，屏幕开始显示 TOTAL / OK / NG / YIELD。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">郭</span>
+                            <h5>郭奕涵 <span class="workstream-role">电机与电路</span></h5>
+                        </header>
+                        <p class="workstream-desc">调好步进电机，转起来了。</p>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="郭1.jpg" width="1280" height="1707" alt="郭奕涵给步进电机和驱动接线">
+                                <figcaption>郭奕涵在地上给 42 步进电机、TMC2208 驱动和供电接线，先做电机单机测试。</figcaption>
+                            </figure>
+                            <figure class="media-card media-card--video">
+                                <video controls preload="metadata" playsinline width="540" height="960" poster="8c637853b8ce119f040945eb1112c6b6-poster.jpg">
+                                    <source src="8c637853b8ce119f040945eb1112c6b6.mp4" type="video/mp4">
+                                    你的浏览器不支持视频播放，<a href="8c637853b8ce119f040945eb1112c6b6.mp4">点这里下载视频</a>。
+                                </video>
+                                <figcaption>郭奕涵把 42 步进电机和转盘连接件装好后通电测试，电机转起来了。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">向</span>
+                            <h5>向新博 <span class="workstream-role">光电与模拟样片</span></h5>
+                        </header>
+                        <p class="workstream-desc">确认槽型光电开关尺寸/电平，制作 30×30mm 模拟基板及 P/Q 遮光片（间距约 11mm），焊接元件。</p>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="向1.jpg" width="1280" height="1707" alt="向新博在电脑前核对 ESP32 串口资料">
+                                <figcaption>向新博对照电脑里的 ESP32 串口资料，检查槽型光电传感器的接线。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="向2.jpg" width="1280" height="1707" alt="向新博用烙铁焊接模块电路">
+                                <figcaption>向新博用烙铁焊接模块电路，旁边还放着吸锡器。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">江</span>
+                            <h5>江智翔 <span class="workstream-role">OLED 与展示</span></h5>
+                        </header>
+                        <p class="workstream-desc">设计 OLED 显示界面（TOTAL/OK/NG/YIELD）并整理测试与展示材料。</p>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="江1.jpg" width="2048" height="1280" alt="P/Q 双脉冲检测展示图">
+                                <figcaption>P/Q 双脉冲检测展示图：一只槽型光电开关读取 P、Q 两处挡光，用两次脉冲判断合格、缺片和空窗。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="江2.jpg" width="2048" height="1280" alt="检测位与判断逻辑展示图">
+                                <figcaption>检测位与判断逻辑展示图：6 点上料、9 点检测、12 点 OK、3 点 NG。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="phase phase--day2">
+                    <div class="phase-head">
+                        <span class="phase-badge">DAY 2</span>
+                        <div>
+                            <h4>周日上午<small>12.20</small></h4>
+                            <p>剩余打印件与整机联调</p>
+                        </div>
+                    </div>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">崔</span>
+                            <h5>崔雅婕 <span class="workstream-role">取剩余打印件</span></h5>
+                        </header>
+                        <p class="workstream-desc">把最后一批打印好的底板/面板、收料盒和小零件取回并清点，补齐机械结构件。</p>
+                        <div class="media-grid media-grid--single">
+                            <figure class="media-card">
+                                <img src="崔5.jpg" width="1280" height="960" alt="我取回的剩余 3D 打印件">
+                                <figcaption>取回的剩余打印件：底板/面板、收料盒和成盒的小零件。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">郭</span>
+                            <h5>郭奕涵 · 孔令泽 · 向新博 <span class="workstream-role">联调</span></h5>
+                        </header>
+                        <p class="workstream-desc">把电机、驱动和主控程序接起来试跑，边看电脑边调整接线。</p>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="联调1.jpg" width="1280" height="1707" alt="大家在电脑前做整机联调">
+                                <figcaption>联调现场：大家围着电脑检查面包板、电机和驱动接线，一边看电脑一边调整。</figcaption>
+                            </figure>
+                            <figure class="media-card media-card--video">
+                                <video controls preload="metadata" playsinline width="720" height="1280" poster="4c9dd008c3720eba0307a970d23f8210-poster.jpg">
+                                    <source src="4c9dd008c3720eba0307a970d23f8210.mp4" type="video/mp4">
+                                    你的浏览器不支持视频播放，<a href="4c9dd008c3720eba0307a970d23f8210.mp4">点这里下载视频</a>。
+                                </video>
+                                <figcaption>联调视频：边看电脑边调整电机与驱动接线，反复试跑。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="phase phase--assembly" id="assembly">
+                    <div class="phase-head">
+                        <span class="phase-badge">BUILD</span>
+                        <div>
+                            <h4>下午<small>12.20</small></h4>
+                            <p>整机装配与问题排查</p>
+                        </div>
+                    </div>
+
+                    <article class="workstream">
+                        <header class="workstream-head">
+                            <span class="workstream-badge">装</span>
+                            <h5>组装完成 <span class="workstream-role">整机装配</span></h5>
+                        </header>
+                        <p class="workstream-desc">我们组装好了装置：底板、转盘、电机、检测模块和落料盒都装到了桌面上，开始做整机检查。</p>
+                        <div class="build-callout">
+                            <span>现场小记</span>
+                            <p>底座下面固定电机的，是一个钻了洞的午餐盒。</p>
+                        </div>
+                        <div class="media-grid">
+                            <figure class="media-card">
+                                <img src="组装1.jpg" width="960" height="1280" alt="组装好的旋转分选装置主体">
+                                <figcaption>装置主体组装完成：底板、转盘、中心轴和支撑件已经装到一起。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="组装2.jpg" width="1280" height="1707" alt="电机、驱动和 OLED 模块的接线检查">
+                                <figcaption>把电机、驱动和 OLED 接到面包板上，逐根检查整机线束。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="组装3.jpg" width="1280" height="1707" alt="两个人在桌边组装并检查装置">
+                                <figcaption>组装现场：两个人围着装置检查转盘、接线和落料盒位置。</figcaption>
+                            </figure>
+                            <figure class="media-card">
+                                <img src="组装4.jpg" width="1707" height="1280" alt="槽型光电传感器安装后的装置俯视图">
+                                <figcaption>装置俯视图：槽型光电传感器固定在检测位，红色指示灯亮着。</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <div class="note-card note-card--warning">
+                        <strong>目前主要痛点</strong>
+                        <ul class="pain-list">
+                            <li><b>电机固定</b><span>午餐盒能托住电机，但还要继续加固，避免转起来后晃动。</span></li>
+                            <li><b>光电传感器固定</b><span>传感器要固定在检测位、对准转盘边缘，位置还需要调准、调稳。</span></li>
+                            <li><b>台面平整度调节</b><span>底板和台面还要调平，保证转盘转动顺畅、检测位置稳定。</span></li>
+                        </ul>
+                        <p>接下来先处理这三处问题，再继续跑完整检测流程。</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="more" id="more">
+                <div>
+                    <p class="eyebrow">WORK IN PROGRESS</p>
+                    <h2>其他章节，之后慢慢补齐。</h2>
+                    <p>3D 设计、3D 打印、电子焊接、C 语言、嵌入式计算、电机、PCB、企业参观与激光切割等记录暂时留白，后续继续更新。</p>
+                </div>
+                <div class="more-tags">
+                    <span>3D 设计 / 打印</span>
+                    <span>电子焊接</span>
+                    <span>C 语言</span>
+                    <span>嵌入式计算</span>
+                    <span>电机</span>
+                    <span>PCB</span>
+                    <span>半导体参观</span>
+                    <span>激光切割</span>
+                </div>
+            </section>
+
+            <footer class="site-footer">
+                <span>© 2026 崔雅婕 · 创客日志</span>
+                <span>从代码到实物</span>
+            </footer>
+        </div>
     </main>
 
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true" hidden>
+        <button class="lightbox-close" type="button" aria-label="关闭图片">×</button>
+        <figure>
+            <img src="" alt="">
+            <figcaption></figcaption>
+        </figure>
+    </div>
+
+    <script>
+        (function () {
+            const progress = document.querySelector('.progress-bar');
+            const sections = Array.from(document.querySelectorAll('main section[id]'));
+            const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+            let ticking = false;
+            function updatePageState() {
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const progressWidth = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+                if (progress) progress.style.width = progressWidth + '%';
+
+                const marker = window.scrollY + 150;
+                let active = 'top';
+                sections.forEach(function (section) {
+                    const top = section.getBoundingClientRect().top + window.scrollY;
+                    if (top <= marker) active = section.id;
+                });
+                navLinks.forEach(function (link) {
+                    link.classList.toggle('is-active', link.getAttribute('href') === '#' + active);
+                });
+                ticking = false;
+            }
+
+            function requestUpdate() {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(updatePageState);
+                }
+            }
+
+            window.addEventListener('scroll', requestUpdate, { passive: true });
+            window.addEventListener('resize', requestUpdate);
+            updatePageState();
+
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = lightbox.querySelector('img');
+            const lightboxCaption = lightbox.querySelector('figcaption');
+            const closeButton = lightbox.querySelector('.lightbox-close');
+
+            function openLightbox(image) {
+                const figure = image.closest('figure');
+                const caption = figure ? figure.querySelector('figcaption') : null;
+                lightboxImg.src = image.currentSrc || image.src;
+                lightboxImg.alt = image.alt || '';
+                lightboxCaption.textContent = caption ? caption.textContent.trim() : '';
+                lightbox.hidden = false;
+                lightbox.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('no-scroll');
+                window.requestAnimationFrame(function () {
+                    lightbox.classList.add('is-open');
+                });
+                closeButton.focus();
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove('is-open');
+                lightbox.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('no-scroll');
+                window.setTimeout(function () {
+                    lightbox.hidden = true;
+                    lightboxImg.src = '';
+                }, 200);
+            }
+
+            document.querySelectorAll('figure img').forEach(function (image) {
+                image.setAttribute('tabindex', '0');
+                image.setAttribute('role', 'button');
+                image.setAttribute('aria-label', (image.alt || '图片') + '，点击放大');
+                image.addEventListener('click', function () { openLightbox(image); });
+                image.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openLightbox(image);
+                    }
+                });
+            });
+
+            closeButton.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', function (event) {
+                if (event.target === lightbox) closeLightbox();
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !lightbox.hidden) closeLightbox();
+            });
+        }());
+    </script>
 </body>
 </html>

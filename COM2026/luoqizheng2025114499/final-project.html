@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="骆骑铮的期末制作感受心得：水质检测器从结构迭代、双端网页到接线与水泵测试的制作过程。">
+    <title>期末制作感受心得 · 水质检测器</title>
+    <style>
+        :root {
+            --ink: #07111f;
+            --paper: #f2f4ef;
+            --surface: #fcfdf9;
+            --cyan: #57d9ee;
+            --muted: #657481;
+            --line: rgba(7, 17, 31, .13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 92% 4%, rgba(49, 204, 233, .12), transparent 25%),
+                var(--paper);
+            font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+            line-height: 1.8;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 66px;
+            padding: 0 max(22px, calc((100vw - 1040px) / 2));
+            color: #eaf6fc;
+            background: rgba(7, 17, 31, .92);
+            border-bottom: 1px solid rgba(255, 255, 255, .09);
+            backdrop-filter: blur(16px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 24px;
+            height: 24px;
+            background:
+                linear-gradient(90deg, transparent 45%, var(--cyan) 45% 55%, transparent 55%),
+                linear-gradient(transparent 45%, var(--cyan) 45% 55%, transparent 55%),
+                rgba(112, 232, 255, .16);
+            border: 1px solid rgba(112, 232, 255, .55);
+            border-radius: 5px;
+        }
+
+        .brand strong,
+        .brand small {
+            display: block;
+            line-height: 1.25;
+        }
+
+        .brand strong {
+            font: 700 12px/1.25 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .08em;
+        }
+
+        .brand small {
+            color: #8fa7b8;
+            font-size: 10px;
+        }
+
+        .back-link {
+            color: #b7ccd9;
+            font-size: 12px;
+        }
+
+        .back-link:hover,
+        .back-link:focus-visible {
+            color: #fff;
+        }
+
+        main {
+            width: min(1040px, calc(100% - 42px));
+            margin: 0 auto;
+            padding: 58px 0 76px;
+        }
+
+        .intro {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 28px;
+            align-items: end;
+            margin-bottom: 38px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #087f9b;
+            font: 700 11px/1.4 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .12em;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(38px, 6vw, 68px);
+            letter-spacing: -.055em;
+            line-height: 1.05;
+        }
+
+        .lead {
+            max-width: 680px;
+            margin: 16px 0 0;
+            color: #536570;
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(105px, 1fr));
+            gap: 11px 22px;
+            min-width: 250px;
+            margin: 0;
+            padding: 0 0 4px 22px;
+            border-left: 1px solid var(--line);
+        }
+
+        .meta dt {
+            color: #7c8993;
+            font: 700 8px/1.3 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .meta dd {
+            margin: 2px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .story {
+            display: grid;
+            gap: 22px;
+        }
+
+        .story-section {
+            padding: clamp(24px, 4vw, 40px);
+            background: var(--surface);
+            border: 1px solid rgba(7, 17, 31, .09);
+            border-radius: 21px;
+            box-shadow: 0 18px 46px rgba(10, 24, 40, .06);
+        }
+
+        .story-section.dark {
+            color: #edf8fd;
+            background:
+                radial-gradient(circle at 95% 2%, rgba(112, 232, 255, .14), transparent 29%),
+                var(--ink);
+            border-color: rgba(255, 255, 255, .08);
+        }
+
+        .section-number {
+            display: inline-block;
+            margin-bottom: 14px;
+            color: #07809a;
+            font: 700 10px/1.3 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .12em;
+        }
+
+        .dark .section-number {
+            color: var(--cyan);
+        }
+
+        .story-section h2 {
+            margin: 0 0 15px;
+            font-size: clamp(26px, 3.5vw, 38px);
+            letter-spacing: -.035em;
+            line-height: 1.25;
+        }
+
+        .story-section p {
+            margin: 0 0 15px;
+            color: #536570;
+            font-size: 14px;
+            line-height: 1.95;
+        }
+
+        .dark p {
+            color: #a9bdc9;
+        }
+
+        .story-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .photo-pair {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+            margin-top: 25px;
+        }
+
+        .photo-wide {
+            margin-top: 25px;
+        }
+
+        .journal-image {
+            position: relative;
+            margin: 0;
+            overflow: hidden;
+            background: #0a1723;
+            border: 1px solid rgba(7, 17, 31, .11);
+            border-radius: 14px;
+            cursor: zoom-in;
+        }
+
+        .dark .journal-image {
+            border-color: rgba(255, 255, 255, .11);
+        }
+
+        .journal-image img {
+            width: 100%;
+            cursor: zoom-in;
+            transition: transform 450ms ease;
+        }
+
+        .journal-image:hover img {
+            transform: scale(1.025);
+        }
+
+        .journal-image figcaption {
+            padding: 11px 14px 13px;
+            color: #63737d;
+            background: #f4f5f0;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .dark .journal-image figcaption {
+            color: #a9bdca;
+            background: rgba(255, 255, 255, .055);
+        }
+
+        .portrait-image {
+            display: grid;
+            place-items: center;
+            background: #07111f;
+        }
+
+        .portrait-image img {
+            width: auto;
+            max-width: 100%;
+            max-height: 590px;
+            object-fit: contain;
+        }
+
+        .closing {
+            padding: clamp(32px, 5vw, 54px);
+            text-align: center;
+            color: #dff3fb;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(112, 232, 255, .15), transparent 42%),
+                #07111f;
+            border-radius: 21px;
+        }
+
+        .closing p {
+            max-width: 820px;
+            margin: 0 auto;
+            font-size: clamp(19px, 2.5vw, 27px);
+            line-height: 1.7;
+        }
+
+        .closing small {
+            display: block;
+            margin-top: 19px;
+            color: #7893a5;
+            font: 10px/1.4 "Cascadia Code", Consolas, monospace;
+            letter-spacing: .08em;
+        }
+
+        dialog {
+            width: min(1080px, calc(100vw - 30px));
+            max-width: none;
+            max-height: calc(100svh - 30px);
+            padding: 13px;
+            color: #eef6fb;
+            background: rgba(5, 13, 22, .97);
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 16px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, .6);
+        }
+
+        dialog::backdrop {
+            background: rgba(2, 8, 14, .86);
+            backdrop-filter: blur(8px);
+        }
+
+        dialog img {
+            width: auto;
+            max-width: 100%;
+            max-height: calc(100svh - 128px);
+            margin: 0 auto;
+            border-radius: 9px;
+        }
+
+        dialog p {
+            margin: 10px 5px 0;
+            color: #9eb1bd;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .dialog-close {
+            position: absolute;
+            top: 7px;
+            right: 8px;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            color: #fff;
+            background: rgba(7, 17, 31, .84);
+            border: 1px solid rgba(255, 255, 255, .17);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 23px;
+        }
+
+        body.dialog-open {
+            overflow: hidden;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 760px) {
+            main {
+                width: min(100% - 28px, 1040px);
+                padding-top: 36px;
+            }
+
+            .intro {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .meta {
+                padding: 17px 0 0;
+                border-top: 1px solid var(--line);
+                border-left: 0;
+            }
+
+            .story-section {
+                padding: 23px 18px;
+                border-radius: 17px;
+            }
+
+            .photo-pair {
+                grid-template-columns: 1fr;
+            }
+
+            .portrait-image img {
+                max-height: 560px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <a class="brand" href="./index.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span><strong>2025114499</strong><small>骆骑铮 · HTMLLog</small></span>
+        </a>
+        <a class="back-link" href="./index.html">← 返回个人日志</a>
+    </header>
+
+    <main>
+        <div class="intro">
+            <div>
+                <p class="eyebrow">FINAL PROJECT · WATER QUALITY MONITOR</p>
+                <h1>期末制作感受心得</h1>
+                <p class="lead">
+                    记录水质检测器从底座迭代、双端网页、接线调试到水泵确认的制作过程，
+                    以及我们在反复修改中获得的经验。
+                </p>
+            </div>
+            <dl class="meta" aria-label="期末项目概况">
+                <div><dt>项目</dt><dd>水质检测器</dd></div>
+                <div><dt>控制核心</dt><dd>ESP32-S2 Mini</dd></div>
+                <div><dt>检测信号</dt><dd>M03 + TDS</dd></div>
+                <div><dt>交互方式</dt><dd>手机 / 电脑网页</dd></div>
+            </dl>
+        </div>
+
+        <div class="story">
+            <section class="story-section">
+                <span class="section-number">01 · 底座迭代</span>
+                <h2>第一版不合适，就重新核对尺寸再切割</h2>
+                <p>
+                    在结构制作阶段，我们先设计并用激光切割完成了第一版底座。实际摆放后，我们发现瓶位、控制区与板上器件的位置不合适，装置无法稳定安装，于是重新测量和核对两个瓶体、控制区域及固定孔的位置，修改图纸后又制作了现在使用的底座。
+                </p>
+                <p>
+                    第二版底座能够较稳定地放置原水瓶、采样瓶、面包板和显示模块。这次修改让我意识到，图纸尺寸需要在实物上反复试装验证，保留失败版本也能帮助我们发现具体的位置偏差。
+                </p>
+                <figure class="journal-image photo-wide zoomable" tabindex="0" role="button" data-caption="重新设计并激光切割的木质底座">
+                    <img src="./assets/final-project/laser-cut-board.jpg" alt="重新设计与激光切割的木质安装板，包含两个瓶位圆孔和控制区安装孔" width="1600" height="720">
+                    <figcaption>重新核对尺寸后制作的激光切割底座，增加了适配瓶体和控制区的开孔与固定位。</figcaption>
+                </figure>
+            </section>
+
+            <section class="story-section dark">
+                <span class="section-number">02 · 双端网页</span>
+                <h2>连接 ESP32 的 WiFi，手机和电脑都能查看</h2>
+                <p>
+                    我们利用 ESP32 本身创建 WiFi 热点并搭建网页。手机连接 ESP32 的 WiFi 后，可以在浏览器中查看实时数据；电脑连接同一个 WiFi 后，也能打开同一个网页。网页每 500 ms 更新一次水位、TDS 电压、趋势曲线和当前状态。
+                </p>
+                <p>
+                    这种方式不依赖外部路由器，现场演示时不需要重新配置网络。连接 ESP32 热点后访问 192.168.4.1，即可进入监测页面。调试阶段我们还通过串口窗口检查原始电压、状态和连续超阈值计数，再把这些数据接入网页。
+                </p>
+                <div class="photo-pair">
+                    <figure class="journal-image portrait-image zoomable" tabindex="0" role="button" data-caption="手机浏览器中的实时水质监测网页">
+                        <img src="./assets/final-project/mobile-dashboard.jpg" alt="手机端水质监测网页，显示 M03 水位、TDS 数值和趋势图" width="1080" height="2794" loading="lazy">
+                        <figcaption>手机端实时页面：连接 ESP32 热点后访问 192.168.4.1。</figcaption>
+                    </figure>
+                    <figure class="journal-image zoomable" tabindex="0" role="button" data-caption="电脑端串口测试窗口">
+                        <img src="./assets/final-project/serial-monitor.png" alt="电脑串口窗口持续显示 M03 和 TDS 数据与状态" width="1117" height="826" loading="lazy">
+                        <figcaption>电脑端测试界面：实时观察 M03、TDS 与连续超阈值计数。</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="story-section">
+                <span class="section-number">03 · 接线与水泵确认</span>
+                <h2>从接线错误中重新梳理电源与信号</h2>
+                <p>
+                    接线阶段也发生了一些错误。ESP32-S2 Mini 上可供外接使用的 3V3 和 GND 引脚数量有限，而 M03 水位传感器、TDS 传感器和继电器都需要连接电源或地线。为了解决引脚不足的问题，我们决定使用面包板扩展 3V3 和 GND，让多路接线更清晰，也方便逐根检查。
+                </p>
+                <p>
+                    水泵最初也带来一个问题：我们不知道它是 6V 还是 12V 水泵。我们分别用不同的方法进行测试，最终确认它是 12V 水泵。明确参数后，水泵使用独立电源，由继电器控制通断，避免直接接在开发板的电源引脚上。
+                </p>
+                <figure class="journal-image photo-wide zoomable" tabindex="0" role="button" data-caption="水质检测器的系统原理示意图">
+                    <img src="./assets/final-project/system-schematic.png" alt="水质检测器的传感、控制、采样和反馈关系示意图" width="933" height="697" loading="lazy">
+                    <figcaption>系统设计示意：传感器检测、ESP32 判断、继电器执行与状态反馈。</figcaption>
+                </figure>
+            </section>
+
+            <section class="story-section">
+                <span class="section-number">04 · 当前阶段</span>
+                <h2>装置已经成形，后续还会继续完善</h2>
+                <p>
+                    目前，项目已经完成 M03 和 TDS 的读取与判断、电脑串口测试、手机和电脑两端网页显示、激光切割底座，以及从下方原水瓶向上方采样瓶抽水的基本结构。
+                </p>
+                <p>
+                    后续我们还会继续增加功能，进一步校准水位和 TDS 阈值，完善自动抽水停泵流程，改进外壳固定与走线，并把新的测试过程和结果继续补充到个人日志中。
+                </p>
+                <figure class="journal-image photo-wide zoomable" tabindex="0" role="button" data-caption="目前的水质检测器阶段成果">
+                    <img src="./assets/final-project/prototype-stage.jpg" alt="激光切割底座上的两瓶水样结构、面包板与控制模块" width="1600" height="1200" loading="lazy">
+                    <figcaption>阶段成果：从下方原水瓶向上方采样瓶抽水，完成检测与显示的初步验证。</figcaption>
+                </figure>
+            </section>
+
+            <section class="closing">
+                <p>
+                    回顾整个制作过程，我觉得最有价值的地方在于，当底座不合适、接线出错、器件参数不明确时，我们能够重新检查问题、修改方案并再次测试。
+                </p>
+                <small>2025114499 骆骑铮 · 期末制作感受心得</small>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="photo-dialog" aria-label="制作过程图片大图预览">
+        <button class="dialog-close" type="button" aria-label="关闭大图">×</button>
+        <img alt="">
+        <p></p>
+    </dialog>
+
+    <script>
+        (() => {
+            const dialog = document.querySelector("#photo-dialog");
+            const dialogImage = dialog.querySelector("img");
+            const dialogCaption = dialog.querySelector("p");
+            const closeButton = dialog.querySelector(".dialog-close");
+
+            document.querySelectorAll(".zoomable").forEach((figure) => {
+                const image = figure.querySelector("img");
+                const open = () => {
+                    dialogImage.src = image.currentSrc || image.src;
+                    dialogImage.alt = image.alt;
+                    dialogCaption.textContent = figure.dataset.caption || image.alt;
+                    document.body.classList.add("dialog-open");
+                    dialog.showModal();
+                };
+
+                figure.addEventListener("click", open);
+                figure.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        open();
+                    }
+                });
+            });
+
+            closeButton.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", (event) => {
+                if (event.target === dialog) dialog.close();
+            });
+            dialog.addEventListener("close", () => {
+                document.body.classList.remove("dialog-open");
+                dialogImage.removeAttribute("src");
+            });
+        })();
+    </script>
+</body>
+</html>

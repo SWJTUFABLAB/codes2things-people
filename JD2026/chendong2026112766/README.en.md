@@ -1,13 +1,36 @@
-# car
+# cd1
 
-STM32F103C8T6 electronics-contest smart-car project. The repository currently contains the hardware bring-up log from 2026-12-18 (10 photos with captions), selected firmware for hardware self-tests, and the first firmware snapshot.
+#### Description
+1
 
-- [Hardware bring-up and flashing log (Chinese)](JD2026/2026112766/README.md)
-- [Selected firmware code (Chinese notes)](JD2026/2026112766/code/)
-- [First firmware snapshot](JD2026/2026112766/index.htm1)
+#### Software Architecture
+Software architecture description
 
-## Status
+#### Installation
 
-- The controller, motor driver, encoder motors, battery, MPU6050, five-channel infrared line sensor, and 4x4 matrix keypad have been wired on the bench.
-- A firmware image was downloaded through USB-TTL with FlyMcu over normal ISP and RAM ISP; the RAM ISP run reports a matching MD5 checksum.
-- Motor control loops, gyro calibration, line-following parameters, and full navigation still need to be verified with serial test output.
+1.  xxxx
+2.  xxxx
+3.  xxxx
+
+#### Instructions
+
+1.  xxxx
+2.  xxxx
+3.  xxxx
+
+#### Contribution
+
+1.  Fork the repository
+2.  Create Feat_xxx branch
+3.  Commit your code
+4.  Create Pull Request
+
+
+#### Gitee Feature
+
+1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
+2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
+3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
+4.  The most valuable open source project [GVP](https://gitee.com/gvp)
+5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
+6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)

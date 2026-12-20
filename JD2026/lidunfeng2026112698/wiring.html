@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>晶圆检测分选台 · 接线流程方案</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --ink: #1c2733; --muted: #5b6b7c;
+    --line: #e4e9f0; --navy: #0f3460; --navy2: #16213e; --accent: #e94560;
+    --ok: #16a085; --warn: #e67e22;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.7; }
+  header.hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 60%, #24345c 100%);
+    color: #fff; padding: 36px 32px 30px;
+  }
+  .hero .kicker { font-size: 13px; letter-spacing: 3px; opacity: .75; text-transform: uppercase; }
+  .hero h1 { margin: 6px 0 6px; font-size: 30px; font-weight: 700; }
+  .hero .sub { font-size: 15px; opacity: .92; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 20px 56px; }
+  h2.sec { font-size: 20px; margin: 30px 0 12px; padding-left: 12px; border-left: 4px solid var(--accent); color: var(--navy); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(15,52,96,.05); }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; }
+  th { background: #eef2f7; color: var(--navy); font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfd; }
+  code { background: #eef2f7; border-radius: 4px; padding: 1px 6px; font-family: Consolas, "Courier New", monospace; font-size: 13px; color: #c23152; }
+  ol.steps { padding-left: 22px; margin: 8px 0; }
+  ol.steps li { margin: 8px 0; }
+  ul.checklist { list-style: none; padding: 0; margin: 8px 0; }
+  ul.checklist li { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; background: #fafbfd; }
+  ul.checklist li::before { content: "☐  "; color: var(--accent); font-weight: 700; }
+  .warn { border-left: 4px solid var(--warn); background: #fef7ee; padding: 10px 14px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+  .note { border-left: 4px solid var(--ok); background: #eefaf6; padding: 10px 14px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">WIRING GUIDE · 接线流程</div>
+  <h1>晶圆检测分选台 · 接线流程方案</h1>
+  <div class="sub">依据 03_固件代码.c 引脚定义 · ESP32-S3 + DC-DC 电源模块</div>
+</header>
+
+<div class="wrap">
+
+  <h2 class="sec">一、材料清单</h2>
+  <div class="card">
+    <table>
+      <tr><th>器件</th><th>型号 / 说明</th><th>数量</th></tr>
+      <tr><td>主控</td><td>ESP32-S3 开发板</td><td>1</td></tr>
+      <tr><td>电源</td><td>DC-DC 降压模块（Input 6~30V → 5V / 3.3V）</td><td>1</td></tr>
+      <tr><td>舵机</td><td>SG90</td><td>2</td></tr>
+      <tr><td>灰度</td><td>双路灰度传感器（VCC/GND/LO/RO，数字输出，带电位器）</td><td>1</td></tr>
+      <tr><td>显示</td><td>OLED 0.96"（I2C 128×64）</td><td>1</td></tr>
+      <tr><td>提示</td><td>有源蜂鸣器</td><td>1</td></tr>
+      <tr><td>开关</td><td>继电器模块（如 K-Snake II，1 路即可）</td><td>1</td></tr>
+      <tr><td>其他</td><td>标记头 LED + 限流电阻、杜邦线</td><td>若干</td></tr>
+    </table>
+  </div>
+
+  <h2 class="sec">二、引脚总表（对照代码）</h2>
+  <div class="card">
+    <table>
+      <tr><th>器件</th><th>器件引脚</th><th>ESP32-S3 引脚</th><th>供电</th><th>备注</th></tr>
+      <tr><td>OLED</td><td>SDA / SCL</td><td>GPIO8 / GPIO9（I2C）</td><td>3.3V</td><td>地址 0x3C</td></tr>
+      <tr><td>双路灰度传感器</td><td>LO / RO（数字输出）</td><td><code>GPIO2</code> / <code>GPIO1</code></td><td>3.3V / 5V</td><td>阈值由电位器设定</td></tr>
+      <tr><td>水平舵机</td><td>信号（橙/黄）</td><td><code>GPIO5</code>（PWM）</td><td>5V</td><td>旋转载片台</td></tr>
+      <tr><td>俯仰舵机</td><td>信号（橙/黄）</td><td><code>GPIO6</code>（PWM）</td><td>5V</td><td>标记头上下</td></tr>
+      <tr><td>蜂鸣器</td><td>信号 +</td><td>GPIO7</td><td>5V</td><td>有源蜂鸣器</td></tr>
+      <tr><td>标记头 LED</td><td>正极（串电阻）</td><td>GPIO4</td><td>—</td><td>打标时点亮</td></tr>
+      <tr><td>继电器 IN</td><td>控制端</td><td><code>GPIO15</code></td><td>5V 模块</td><td>电压输出选择</td></tr>
+    </table>
+  </div>
+
+  <h2 class="sec">三、供电接线</h2>
+  <div class="card">
+    <h3>3.1 DC-DC 模块（电源核心）</h3>
+    <table>
+      <tr><th>排针丝印</th><th>含义</th><th>颜色（参考）</th></tr>
+      <tr><td>VIN</td><td>输入正极（与输入并联）</td><td>红</td></tr>
+      <tr><td>5V</td><td>5V 输出</td><td>绿</td></tr>
+      <tr><td>3.3V</td><td>3.3V 输出</td><td>黄</td></tr>
+      <tr><td>GND</td><td>公共地</td><td>黑</td></tr>
+    </table>
+    <p style="font-size:13px;color:#5b6b7c;">输入：6~30V DC —— 圆孔 DC 插座，或绿色接线端子 IN+ / GND。颜色以丝印为准。</p>
+    <h3>3.2 电压分配</h3>
+    <table>
+      <tr><th>电压</th><th>供给</th></tr>
+      <tr><td>5V</td><td>舵机 ×2、蜂鸣器、继电器模块、ESP32-S3 的 5V 引脚（脱机运行）</td></tr>
+      <tr><td>3.3V / 5V</td><td>双路灰度传感器（按模块电压）、OLED（OLED 用 3.3V）</td></tr>
+    </table>
+    <div class="warn">⚠️ <strong>共地</strong>：DC-DC 的 GND、ESP32 的 GND、所有外设的 GND 必须连通。</div>
+  </div>
+
+  <h2 class="sec">四、信号接线（分步）</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><strong>OLED</strong>：<code>SDA → GPIO8</code>，<code>SCL → GPIO9</code>，VCC → 3.3V，GND → GND。</li>
+      <li><strong>双路灰度传感器</strong>：<code>LO → GPIO2</code>，<code>RO → GPIO1</code>，VCC → 3.3V/5V，GND → GND。</li>
+      <li><strong>水平舵机</strong>：信号（橙）→ <code>GPIO5</code>，正（红）→ 5V，负（棕）→ GND。</li>
+      <li><strong>俯仰舵机</strong>：信号（橙）→ <code>GPIO6</code>，正（红）→ 5V，负（棕）→ GND。</li>
+      <li><strong>蜂鸣器</strong>：<code>+ → GPIO7</code>，- → GND（有源蜂鸣器有正负，反接不响）。</li>
+      <li><strong>标记头 LED</strong>：<code>GPIO4 → 限流电阻 → LED 正极 → LED 负极 → GND</code>。</li>
+      <li><strong>继电器（电压选择）</strong>：<code>IN → GPIO15</code>，VCC → 5V，GND → GND；<code>COM → 最终输出端</code>，NO → DC-DC 5V，NC → DC-DC 3.3V。</li>
+    </ol>
+    <div class="note">💡 继电器逻辑：<code>setOutputVoltage(true)</code> → GPIO15 拉高 → 吸合 → 输出 5V；<code>setOutputVoltage(false)</code> → 释放 → 输出 3.3V。</div>
+  </div>
+
+  <h2 class="sec">五、接线顺序（推荐流程）</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>先接电源：DC-DC 输入 6~30V，万用表测 5V / 3.3V 输出正常。</li>
+      <li>接主控：ESP32-S3 供电（调试用 USB，脱机用 5V 引脚）。</li>
+      <li>接舵机：两个舵机接 5V 独立供电并共地，上电测动作。</li>
+      <li>接 OLED，跑 I2C 扫描确认 0x3C。</li>
+      <li>接双路灰度传感器：调两个电位器，标定白 / 黑翻转阈值。</li>
+      <li>接蜂鸣器、LED：验证提示与打标指示。</li>
+      <li>最后接继电器：用 setOutputVoltage() 验证 5V / 3.3V 切换。</li>
+    </ol>
+  </div>
+
+  <h2 class="sec">六、上电检查清单</h2>
+  <div class="card">
+    <ul class="checklist">
+      <li>DC-DC 输出：5V 端约 5V，3.3V 端约 3.3V。</li>
+      <li>所有 GND 共地。</li>
+      <li>I2C 扫描：读到 0x3C（OLED）。</li>
+      <li>舵机动作正常，无堵转、无异响。</li>
+      <li>双路灰度传感器：白底 / 黑点下 LO、RO 电平翻转正确（黑 = GRAY_ACTIVE）。</li>
+      <li>继电器：GPIO15 拉高输出 5V，拉低输出 3.3V。</li>
+    </ul>
+  </div>
+
+  <h2 class="sec">七、注意事项</h2>
+  <div class="card">
+    <div class="warn">⚠️ 舵机电流大，<strong>必须</strong>由 DC-DC 的 5V 独立供电，别从 ESP32 的 3.3V 取电，否则会拉低电压导致复位。</div>
+    <div class="warn">⚠️ 继电器是感性负载，若用三极管 / MOSFET 驱动，线圈两端要加<strong>续流二极管</strong>。</div>
+    <div class="warn">⚠️ 双路灰度传感器输出为数字量（0/1）；若模块 5V 供电，输出高电平可能到 5V，需确认 ESP32 引脚兼容（3.3V 逻辑）。</div>
+    <div class="note">✅ 切换 5V / 3.3V 时确保不会同时接通两路（用 SPDT 继电器或互斥逻辑）。</div>
+    <div class="note">✅ 接线完成后先断电检查一遍再上电，防止正负极接反。</div>
+  </div>
+
+  <footer>晶圆检测分选台 · 接线流程方案 · 2026</footer>
+</div>
+</body>
+</html>

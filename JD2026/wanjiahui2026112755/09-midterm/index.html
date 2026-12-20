@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中期创客项目 | 课程个人日志</title>
+<meta name="description" content="中期创客项目 · 课程个人日志">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316263a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%232e6fb5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body data-title="中期创客项目 | {name} · {badge}">
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="badge" href="../index.html" data-site="badge">HTMLLOG</a>
+    <span class="course" data-site="course">（填写课程名称）</span>
+    <span class="who"><span data-site="name">你的名字</span> / <span data-site="sid">你的学号</span></span>
+  </div>
+</nav>
+
+<header class="hero log-hero reveal">
+  <p class="crumbs"><a href="../index.html">← 返回课程日志</a></p>
+  <p class="kicker">Log 09 / 课程个人日志</p>
+  <h1>中期<span>创客</span>项目</h1>
+  <p class="sub">ESP32 密码锁机关盒 · 2026.12.12 · <span data-site="teamMid">冰冰冰</span></p>
+  <ul class="meta">
+    <li><span class="chip accent">已完成</span></li>
+    <li><span class="label">DATE</span>2026.12.12</li>
+    <li><span class="label">TEAM</span><span data-site="teamMid">冰冰冰</span></li>
+    <li><span class="label">主题</span>ESP32 · 密码锁 · 团队项目</li>
+  </ul>
+</header>
+
+<main class="wrap article">
+
+  <aside class="callout reveal">
+    <span class="mark">记录</span>
+    <p>这一页用于记录「中期创客项目」：做了什么、团队分工与合作过程、过程照片、踩过的坑、最后交出的东西，以及当时的心情。</p>
+  </aside>
+
+  <section class="entry reveal" id="what">
+    <h2><em>01</em>这一讲做了什么</h2>
+    <div class="paper">
+      <p>中期项目是 ESP32 密码锁机关盒。目标是用 ESP32 做主控，配合 OLED 屏幕、三个按键、舵机和一个 Web 设置页，做出一个能输入密码、开锁、改密码并保存密码的装置。</p>
+      <p>我在项目中主要负责程序部分：按键扫描、密码输入状态机、OLED 显示、舵机控制、Web 页面和 Preferences 保存。项目从结构、电路到程序完整走了一遍，最后做了演示。</p>
+    </div>
+  </section>
+
+  <section class="entry reveal" id="team">
+    <h2><em>02</em>团队合作</h2>
+    <div class="paper">
+      <p><strong>团队 / 组名：</strong><span data-site="teamMid">冰冰冰</span></p>
+      <ul class="member-grid">
+        <li class="member"><b>万嘉晖</b><span>负责：程序、Web 设置页、显示与按键逻辑</span></li>
+        <li class="member"><b>杨胜宇</b><span>负责：结构、电路、舵机与硬件调试</span></li>
+        <li class="member"><b>共同完成</b><span>外壳、组装、联调与展示</span></li>
+      </ul>
+      <p><strong>合作过程：</strong>我们先一起定下密码锁的功能和结构，再分头做程序和硬件；过程中通过线下讨论确认引脚和接口，最后一起组装、联调和展示。</p>
+    </div>
+    <div class="gallery" style="margin-top:12px">
+      <figure>
+        <img src="../assets/09-midterm-team.jpg" alt="中期项目团队与作品">
+        <figcaption>团队与 ESP32 密码锁机关盒</figcaption>
+      </figure>
+      <div class="shot"><span class="plus">＋</span><span>团队照片 02<br>一起调试 / 合影</span></div>
+      <div class="shot"><span class="plus">＋</span><span>团队视频<br>合作过程记录</span></div>
+    </div>
+  </section>
+
+  <section class="entry reveal" id="process">
+    <h2><em>03</em>过程与踩坑</h2>
+    <div class="paper">
+      <p>硬件连接：ESP32 与 OLED（I2C）、舵机（PWM）、SEL / OK / CLEAR 三个按键；软件使用 WiFi + WebServer、Preferences、Adafruit_SSD1306 和 Servo 库。</p>
+      <p>程序逻辑：正常模式下输入 4 位密码，按 OK 验证，正确则舵机转到开锁角度；长按 CLEAR 进入改密码流程，先输入旧密码，再输入新密码；密码通过 Preferences 保存，重新上电仍然有效。</p>
+      <p>Web 端提供设置页面，输入新的 4 位密码后保存。</p>
+      <div class="bug">
+        <div class="bug-row"><b>问题</b><span>上电时如果 WiFi 没连上，程序会卡在等待连接，按键没有反应。</span></div>
+        <div class="bug-row"><b>原因</b><span>setup 里的 while (WiFi.status() != WL_CONNECTED) 阻塞了主流程。</span></div>
+        <div class="bug-row"><b>解决</b><span>注释掉阻塞等待，让按键和开锁逻辑先可用，WiFi 在后台连接。</span></div>
+      </div>
+      <div class="bug">
+        <div class="bug-row"><b>问题</b><span>长按 CLEAR 和短按 CLEAR 容易混淆，短按要清空输入，长按要进入改密码。</span></div>
+        <div class="bug-row"><b>原因</b><span>没有区分按键时长。</span></div>
+        <div class="bug-row"><b>解决</b><span>记录按下时间 clearPressStart，超过 600ms 触发长按，松手时判断长短按。</span></div>
+      </div>
+      <div class="bug">
+        <div class="bug-row"><b>问题</b><span>重新上电后密码恢复成 1234。</span></div>
+        <div class="bug-row"><b>原因</b><span>密码只存在内存，没有写入 Preferences。</span></div>
+        <div class="bug-row"><b>解决</b><span>用 prefs.begin("lock", false)、putString / getString 保存和读取密码，断电测试。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry reveal" id="media">
+    <h2><em>04</em>照片与视频</h2>
+    <div class="gallery">
+      <div class="shot"><span class="plus">＋</span><span>照片位 01<br>替换成过程照</span></div>
+      <div class="shot"><span class="plus">＋</span><span>照片位 02<br>替换成成品照</span></div>
+      <div class="shot"><span class="plus">＋</span><span>视频位<br>替换成过程视频</span></div>
+    </div>
+  </section>
+
+  <section class="entry reveal" id="deliverable">
+    <h2><em>05</em>最后交出的东西</h2>
+    <div class="paper">
+      <p><strong>项目交付：</strong>ESP32 密码锁机关盒：OLED 显示、按键输入、舵机开锁、长按改密码、Web 设置新密码、Preferences 保存。</p>
+      <p>已演示正常开锁、错误密码提示、改密码和重新上电保存。</p>
+    </div>
+  </section>
+
+  <section class="entry reveal" id="reflection">
+    <h2><em>06</em>心情与复盘</h2>
+    <div class="paper">
+      <p><strong>心情：</strong>最开心的是第一次把屏幕、按键、舵机和网页连在一起，输入正确密码后舵机真的转动；最崩溃的是 WiFi 阻塞和改密码状态机，调了很久。</p>
+      <p><strong>复盘：</strong>以后先把状态机画出来再写代码，按键的长短按要早点考虑；硬件和软件接口要先约定好。</p>
+    </div>
+  </section>
+
+  <nav class="pager reveal" aria-label="日志翻页">
+    <a class="prev" href="../08-motor-project/index.html"><span class="dir">PREV / 上一讲</span><span class="pt">08 电机项目</span></a>
+    <a class="next" href="../10-pcb/index.html"><span class="dir">NEXT / 下一讲</span><span class="pt">10 PCB 设计</span></a>
+  </nav>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span><span data-site="name">你的名字</span> · <span data-site="major">你的专业</span> · <span data-site="sid">你的学号</span></span>
+    <span><span data-site="badge">HTMLLOG</span> <span data-site="courseFull">（填写完整课程名称）</span></span>
+  </div>
+</footer>
+
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

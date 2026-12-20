@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAPTER 10 | 桌面超声波雷达 · 项目完整记录</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    background: #f2f5f9;
+    color: #263445;
+    line-height: 1.85;
+}
+
+/* 顶部导航 */
+nav {
+    height: 65px;
+    background: #102b4c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+    color: white;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.nav-text {
+    font-size: 13px;
+    color: #c6d7e9;
+}
+
+/* 顶部横幅 */
+.hero {
+    min-height: 420px;
+    background:
+        linear-gradient(90deg,
+            rgba(4, 17, 34, .86) 0%,
+            rgba(4, 17, 34, .50) 48%,
+            rgba(4, 17, 34, .18) 100%),
+        url("../images/banner-10-midterm.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px 10%;
+    color: white;
+}
+
+.hero-label {
+    color: #69baff;
+    font-size: 17px;
+    letter-spacing: 5px;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: 46px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #dce9f7;
+    font-size: 17px;
+    max-width: 600px;
+}
+
+.hero-line {
+    width: 75px;
+    height: 4px;
+    background: #2785d8;
+    margin-top: 25px;
+}
+
+/* 项目状态 */
+.project-status {
+    max-width: 1050px;
+    margin: -30px auto 35px;
+    position: relative;
+    background: white;
+    border-radius: 12px;
+    padding: 23px 28px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    box-shadow: 0 6px 25px rgba(20, 50, 80, .09);
+}
+
+.status-item {
+    border-right: 1px solid #e5ebf1;
+    padding-left: 14px;
+}
+
+.status-item:last-child {
+    border-right: none;
+}
+
+.status-label {
+    color: #8393a4;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.status-value {
+    font-size: 16px;
+    font-weight: bold;
+    color: #17436b;
+    margin-top: 5px;
+}
+
+/* 主体 */
+.container {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 27px;
+    box-shadow: 0 4px 18px rgba(20, 50, 80, .05);
+}
+
+.section-title {
+    color: #173c63;
+    font-size: 23px;
+    border-left: 5px solid #2785d8;
+    padding-left: 14px;
+    margin-bottom: 22px;
+}
+
+.section h3 {
+    color: #244d73;
+    font-size: 18px;
+    margin: 22px 0 10px;
+}
+
+.section p {
+    color: #526172;
+    margin-bottom: 14px;
+}
+
+/* 图片 */
+.content-image {
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    display: block;
+    margin: 20px auto 10px;
+    border-radius: 9px;
+    background: #f3f6f9;
+}
+
+.content-image.narrow {
+    max-width: 460px;
+}
+
+.content-image.team-photo {
+    max-height: 620px;
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 22px 0;
+}
+
+.image-grid img {
+    width: 100%;
+    height: 290px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: #f3f6f9;
+}
+
+.image-grid.tall img {
+    height: 340px;
+}
+
+.caption {
+    text-align: center;
+    color: #8997a6;
+    font-size: 13px;
+    margin: 8px 0 20px;
+}
+
+/* 信息块 */
+.info-box {
+    background: #edf5fc;
+    border-left: 4px solid #2785d8;
+    padding: 17px 21px;
+    border-radius: 5px;
+    margin: 20px 0;
+    color: #49647d;
+}
+
+.info-box strong {
+    color: #174d7b;
+}
+
+/* 硬件卡片 */
+.hardware-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.hardware-card {
+    background: #f5f8fb;
+    border: 1px solid #e2eaf1;
+    border-radius: 9px;
+    padding: 19px;
+}
+
+.hardware-card h3 {
+    margin: 0 0 8px;
+    color: #1c4d76;
+}
+
+.hardware-card p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* 表格 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #dce5ee;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #eaf2fa;
+    color: #214d75;
+}
+
+/* 流程 */
+.flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.flow-item {
+    background: #eaf3fc;
+    border: 1px solid #cfe0f1;
+    color: #174d7b;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.flow-arrow {
+    color: #368bd1;
+    font-size: 18px;
+}
+
+/* 视频 */
+.video-box {
+    background: #071a2d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 22px 0;
+}
+
+.video-box video {
+    width: 100%;
+    max-height: 560px;
+    display: block;
+    background: #000;
+    object-fit: contain;
+}
+
+.video-box.portrait {
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 问题记录 */
+.problem-card {
+    background: #fff9ed;
+    border: 1px solid #f2dfb9;
+    border-radius: 9px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.problem-card h3 {
+    color: #916526;
+    margin: 0 0 8px;
+}
+
+/* 总结 */
+.summary {
+    background: #102b4c;
+    color: white;
+    padding: 32px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.summary h2 {
+    margin-bottom: 15px;
+}
+
+.summary p {
+    color: #d8e5f2;
+}
+
+/* 章节导航 */
+.chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 35px 0;
+}
+
+.chapter-nav a {
+    text-decoration: none;
+    color: #24577f;
+    background: white;
+    border: 1px solid #dce5ee;
+    padding: 12px 20px;
+    border-radius: 7px;
+    transition: .2s;
+}
+
+.chapter-nav a:hover {
+    background: #102b4c;
+    color: white;
+}
+
+footer {
+    background: #102b4c;
+    color: #b9cadd;
+    text-align: center;
+    padding: 25px;
+    font-size: 13px;
+}
+
+/* 手机适配 */
+@media(max-width: 700px) {
+    .nav-text {
+        display: none;
+    }
+
+    .hero {
+        min-height: 360px;
+        padding: 45px 7%;
+    }
+
+    .hero h1 {
+        font-size: 31px;
+    }
+
+    .project-status {
+        margin: 15px 15px 25px;
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .status-item {
+        border-right: none;
+        border-bottom: 1px solid #e5ebf1;
+        padding: 0 0 12px;
+    }
+
+    .status-item:last-child {
+        border-bottom: none;
+    }
+
+    .section {
+        padding: 22px;
+    }
+
+    .image-grid,
+    .hardware-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .image-grid img,
+    .image-grid.tall img {
+        height: auto;
+        max-height: 380px;
+    }
+
+    .chapter-nav {
+        flex-wrap: wrap;
+    }
+
+    .video-box.portrait {
+        max-width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">MY MAKER LOG</div>
+    <div class="nav-text">2026 AUTUMN · MAKER COURSE</div>
+</nav>
+
+<!-- 顶部横幅 -->
+<header class="hero">
+    <div class="hero-label">CHAPTER 10</div>
+    <h1>桌面超声波雷达</h1>
+    <p>
+        从面包板上的第一组接线，到能够实时转动的完整装置，
+        我用 ESP32-S2 Mini 把测距、扫描、显示与三维结构串成了一次完整的创客实践。
+    </p>
+    <div class="hero-line"></div>
+</header>
+
+<!-- 项目基本信息 -->
+<div class="project-status">
+    <div class="status-item">
+        <div class="status-label">PROJECT</div>
+        <div class="status-value">桌面超声波雷达</div>
+    </div>
+
+    <div class="status-item">
+        <div class="status-label">MAIN CONTROLLER</div>
+        <div class="status-value">ESP32-S2 Mini</div>
+    </div>
+
+    <div class="status-item">
+        <div class="status-label">KEY MODULES</div>
+        <div class="status-value">HC-SR04 · SG90 · OLED</div>
+    </div>
+
+    <div class="status-item">
+        <div class="status-label">STATUS</div>
+        <div class="status-value">已完成制作与调试</div>
+    </div>
+</div>
+
+<main class="container">
+
+    <!-- 01 项目背景与方案 -->
+    <section class="section">
+        <h2 class="section-title">01 · 项目背景与方案设计</h2>
+
+        <p>
+            中期创客项目，我决定做一台放在桌面上的超声波雷达。
+            最初的想法很直接：让一个超声波传感器转起来，
+            把不同方向上测到的距离显示在屏幕上。
+            真正动手之后我才发现，要把“转向—测距—显示”连成一条稳定的工作链，
+            需要同时处理硬件接线、程序逻辑和机械结构三个层面的问题。
+        </p>
+
+        <p>
+            项目最终以 ESP32-S2 Mini 为主控，使用 HC-SR04 超声波传感器测量距离，
+            SG90 舵机带动传感器旋转，SSD1306 OLED 显示扫描角度、距离和雷达图形。
+            程序运行后，舵机在一定角度范围内往复扫描，
+            OLED 上的扫描线和回波点随之更新，形成动态的雷达界面。
+        </p>
+
+        <div class="flow">
+            <div class="flow-item">方案设计</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">硬件选型与接线</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">模块测试</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">程序与界面</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">三维建模与打印</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">整机调试</div>
+        </div>
+
+        <p>
+            我把整个系统拆成几个部分分别实现，再逐步合到一起：
+        </p>
+
+        <div class="hardware-grid">
+            <div class="hardware-card">
+                <h3>主控模块</h3>
+                <p>ESP32-S2 Mini 负责读取传感器数据、控制舵机并驱动 OLED 显示。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>超声波测距模块</h3>
+                <p>HC-SR04 发射超声波并接收回波，为主控提供距离测量所需的信号。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>舵机驱动模块</h3>
+                <p>SG90 舵机带着传感器旋转，让雷达能够朝不同方向探测。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>OLED 显示模块</h3>
+                <p>SSD1306 显示屏呈现雷达扇形、扫描线、角度与距离信息。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>电源模块</h3>
+                <p>使用 5V 电源为各模块供电，并做好共地连接，保证系统稳定运行。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>三维结构模块</h3>
+                <p>用 Fusion 360 设计底座、面板与传感器支架，再通过 3D 打印制作外壳。</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>我的设计目标：</strong>
+            让装置完成一次“角度—距离—图形”的闭环。
+            做到这一点，才算真正把课堂上的 GPIO、I²C、PWM 和 C++ 程序
+            变成了一个可以运转、可以展示的创客作品。
+        </div>
+    </section>
+
+    <!-- 02 硬件组成 -->
+    <section class="section">
+        <h2 class="section-title">02 · 硬件选型与引脚分配</h2>
+
+        <p>
+            选型时，我优先考虑模块是否常用、资料是否容易查，
+            以及能否先在面包板上验证。ESP32-S2 Mini 体积小、GPIO 资源够用；
+            HC-SR04 和 SSD1306 OLED 都是常见的模块，
+            SG90 舵机也可以直接通过 PWM 信号控制。
+            我先在面包板上把电路搭起来，确认各个模块都能工作后，再考虑外壳和整机安装。
+        </p>
+
+        <table>
+            <tr>
+                <th>元器件</th>
+                <th>型号 / 规格</th>
+                <th>主要作用</th>
+            </tr>
+            <tr>
+                <td>主控板</td>
+                <td>ESP32-S2 Mini</td>
+                <td>程序运行与数据处理</td>
+            </tr>
+            <tr>
+                <td>超声波传感器</td>
+                <td>HC-SR04</td>
+                <td>测量目标距离</td>
+            </tr>
+            <tr>
+                <td>微型舵机</td>
+                <td>SG90（实物为 MG90S）</td>
+                <td>带动传感器改变探测方向</td>
+            </tr>
+            <tr>
+                <td>显示屏</td>
+                <td>SSD1306 OLED，0.96 英寸，128×64，I²C 地址 0x3C</td>
+                <td>显示雷达界面与测量信息</td>
+            </tr>
+            <tr>
+                <td>电源</td>
+                <td>5V</td>
+                <td>为各模块供电</td>
+            </tr>
+            <tr>
+                <td>连接材料</td>
+                <td>面包板、杜邦线、电阻</td>
+                <td>电路搭建与 ECHO 信号分压</td>
+            </tr>
+        </table>
+
+        <h3>引脚分配</h3>
+
+        <table>
+            <tr>
+                <th>模块</th>
+                <th>信号</th>
+                <th>ESP32-S2 Mini</th>
+            </tr>
+            <tr>
+                <td>OLED</td>
+                <td>SDA</td>
+                <td>GPIO33</td>
+            </tr>
+            <tr>
+                <td>OLED</td>
+                <td>SCL</td>
+                <td>GPIO35</td>
+            </tr>
+            <tr>
+                <td>SG90 舵机</td>
+                <td>控制信号</td>
+                <td>GPIO9</td>
+            </tr>
+            <tr>
+                <td>HC-SR04</td>
+                <td>TRIG</td>
+                <td>GPIO5</td>
+            </tr>
+            <tr>
+                <td>HC-SR04</td>
+                <td>ECHO</td>
+                <td>GPIO6（经过分压）</td>
+            </tr>
+        </table>
+
+        <p>
+            OLED 通过 I²C 接口与 ESP32-S2 Mini 通信，只需要两根信号线；
+            舵机使用 PWM 控制信号改变角度；HC-SR04 通过 TRIG 和 ECHO 引脚完成测距。
+            由于 HC-SR04 的 ECHO 输出电平与主控引脚的要求不同，
+            我在 ECHO 信号线上接了电阻分压，再把它接入 GPIO6。
+            同时，所有模块都需要共地，5V 供电也要保持稳定。
+        </p>
+
+        <img class="content-image narrow"
+             src="../images/radar-01.jpg"
+             alt="面包板阶段连接好的 ESP32-S2 Mini、HC-SR04、舵机与 OLED"
+             loading="lazy">
+        <p class="caption">
+            图 10-1 · 面包板阶段的硬件连接：主控、传感器、舵机和显示屏通过杜邦线连接在一起。
+        </p>
+
+        <div class="info-box">
+            <strong>接线要点：</strong>
+            OLED 使用 I²C 通信，舵机使用 PWM 控制，HC-SR04 的 ECHO 经过电阻分压后再接入主控。
+            面包板上的供电和共地关系看似简单，却直接影响到后面的测距稳定性和舵机动作。
+        </div>
+    </section>
+
+    <!-- 03 模块测试 -->
+    <section class="section">
+        <h2 class="section-title">03 · 分模块测试：OLED、舵机与超声波</h2>
+
+        <p>
+            在写整机程序前，我先让三个功能分别跑通：OLED 能显示、舵机能转动、
+            HC-SR04 能返回测量结果。这样一旦系统出现问题，我更容易判断
+            问题出在哪一个模块，而不是在一大段程序里盲找。
+        </p>
+
+        <h3>OLED 显示测试</h3>
+
+        <p>
+            我在 Arduino IDE 中安装了 Adafruit GFX 和 Adafruit SSD1306 库，
+            通过 I²C 初始化地址为 0x3C 的 0.96 英寸 OLED。
+            我先测试文字和基本图形，再画出扇形、圆弧和角度线，
+            确认屏幕能按照设定刷新后，才把显示部分接入雷达主程序。
+        </p>
+
+        <h3>SG90 舵机控制测试</h3>
+
+        <p>
+            舵机使用 ESP32Servo 库驱动，我通过改变 PWM 控制信号让舵机转到不同角度。
+            早期测试中，扫描角度不太理想，转动过程也出现过异常。
+            我结合实际舵机的可动范围、机械安装位置和程序里的角度逻辑，
+            重新调整了扫描范围与控制方式，并修改了底座的安装结构。
+            调整后，舵机能够带着传感器在设定范围内稳定地来回扫描。
+        </p>
+
+        <h3>HC-SR04 测距测试</h3>
+
+        <p>
+            测距程序通过 TRIG 引脚发出触发信号，再读取 ECHO 引脚的脉冲时间。
+            早期调试时，我遇到过 No Echo 和异常距离读数。
+            我从接线、供电、ECHO 分压电路和程序读取逻辑几个方面逐项检查，
+            最终让 HC-SR04 能够返回可用的距离数据。
+            这段经历让我意识到，传感器模块并不是“接上线就能工作”，
+            电平、电源和信号时序都需要一起考虑。
+        </p>
+
+        <div class="image-grid">
+            <div>
+                <img src="../images/radar-02.jpg"
+                     alt="早期 OLED 雷达界面测试，显示当前角度 A:165"
+                     loading="lazy">
+                <p class="caption">图 10-2 · 早期 OLED 测试：雷达扇形已经出现，屏幕显示当前角度。</p>
+            </div>
+
+            <div>
+                <img src="../images/radar-oled-24.jpg"
+                     alt="早期 OLED 雷达界面测试，显示角度 A:24"
+                     loading="lazy">
+                <p class="caption">图 10-3 · 继续转动舵机，OLED 上的角度随之变化。</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>回头看这些测试画面：</strong>
+            这两张照片中的距离一栏显示为“---”，说明当时还没有读到有效回波。
+            后来我解决了 No Echo 和距离读数异常的问题，雷达界面才真正显示出有效的回波信息。
+            我把这些早期画面保留下来，作为项目调试过程的记录。
+        </div>
+
+        <div class="info-box">
+            <strong>模块测试顺序：</strong>
+            OLED → 舵机 → 超声波 → 整合。每次先只改变一个模块或一段程序，
+            出现问题时就更容易定位原因。
+        </div>
+    </section>
+
+    <!-- 04 程序结构 -->
+    <section class="section">
+        <h2 class="section-title">04 · 程序结构与工作流程</h2>
+
+        <p>
+            各个模块能够独立工作后，我把它们整合到同一个 Arduino C++ 程序里。
+            程序的主线很清晰：设定舵机角度、触发超声测距、读取回波时间、
+            计算距离、转换为屏幕上的图形位置，再刷新 OLED 并继续下一个角度。
+        </p>
+
+        <div class="flow">
+            <div class="flow-item">舵机设定角度</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">HC-SR04 触发测距</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">读取回波并计算距离</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">换算显示位置</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">刷新 OLED</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">进入下一角度</div>
+        </div>
+
+        <p>
+            在程序结构上，我按照功能把代码分成几个部分：
+            初始化 OLED 和舵机、设定扫描角度、控制超声波触发与回波计时、
+            处理角度与距离数据、绘制雷达图形、刷新显示内容。
+            Adafruit GFX 和 Adafruit SSD1306 负责 OLED 图形显示，
+            ESP32Servo 负责舵机控制，超声波部分则通过 GPIO 直接产生触发信号并读取回波。
+        </p>
+
+        <table>
+            <tr>
+                <th>程序模块</th>
+                <th>主要任务</th>
+            </tr>
+            <tr>
+                <td>OLED 初始化</td>
+                <td>设置 I²C 地址、分辨率和显示参数</td>
+            </tr>
+            <tr>
+                <td>舵机初始化</td>
+                <td>绑定控制引脚并设定 PWM 参数</td>
+            </tr>
+            <tr>
+                <td>舵机角度控制</td>
+                <td>在扫描范围内改变传感器朝向</td>
+            </tr>
+            <tr>
+                <td>超声波测距</td>
+                <td>触发 HC-SR04 并读取 ECHO 脉冲时间</td>
+            </tr>
+            <tr>
+                <td>数据处理</td>
+                <td>把回波时间换算为距离，并对应到当前角度</td>
+            </tr>
+            <tr>
+                <td>雷达绘图</td>
+                <td>绘制扇形、圆弧、扫描线和回波点</td>
+            </tr>
+            <tr>
+                <td>显示刷新</td>
+                <td>更新角度、距离和动态扫描效果</td>
+            </tr>
+        </table>
+
+        <div class="info-box">
+            <strong>距离计算：</strong>
+            距离 = 声速 × 超声波往返时间 ÷ 2。
+            因为超声波从发射到返回经历了往返两段路程，所以最后需要除以 2。
+        </div>
+    </section>
+
+    <!-- 05 雷达界面 -->
+    <section class="section">
+        <h2 class="section-title">05 · OLED 雷达界面优化</h2>
+
+        <p>
+            雷达界面是这个项目里我反复调整最多的一部分。
+            最初的显示比较简单，后来我增加了扇形扫描区域、同心圆弧、
+            角度分割线、扫描线、刻度、回波点以及角度与距离文字，
+            想让屏幕更像一台真正的雷达，也让数据一眼就能读懂。
+        </p>
+
+        <p>
+            在最终界面里，屏幕顶部显示 A 和 D：
+            A 表示当前扫描角度，D 表示当前距离读数；
+            没有有效回波时显示“---”。扇形区域以传感器位置为中心向外展开，
+            圆弧和刻度用来表示探测范围，亮起的点对应检测到的回波。
+        </p>
+
+        <div class="hardware-grid">
+            <div class="hardware-card">
+                <h3>扇形雷达区域</h3>
+                <p>以底部中心为原点展开，给扫描结果一个直观的图形空间。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>圆弧与刻度</h3>
+                <p>用同心圆弧和刻度提示距离层次，让不同位置的回波更容易区分。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>扫描线与回波点</h3>
+                <p>扫描线表示当前方向，回波点则把距离数据映射到对应的角度位置。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>角度与距离信息</h3>
+                <p>屏幕上方直接显示当前角度 A 和距离 D，无有效回波时显示“---”。</p>
+            </div>
+        </div>
+
+        <img class="content-image"
+             src="../images/radar-oled-case.jpg"
+             alt="装入外壳后的 OLED 显示器，屏幕显示雷达界面、角度与距离数据"
+             loading="lazy">
+        <p class="caption">
+            图 10-4 · 装入外壳后的 OLED 界面：屏幕上可以看到雷达扇形、回波点以及 A、D 当前读数。
+        </p>
+
+        <h3>界面调试视频</h3>
+
+        <div class="video-box portrait">
+            <video controls preload="metadata" playsinline
+                   poster="../images/radar-video-poster.jpg">
+                <source src="../images/radar-video.mp4" type="video/mp4">
+                当前浏览器不支持播放该视频。
+            </video>
+        </div>
+        <p class="caption">
+            视频 10-1 · OLED 界面调试：舵机改变角度时，雷达图形与角度显示同步变化。
+        </p>
+
+        <div class="info-box">
+            <strong>界面优化的重点：</strong>
+            不是把屏幕画得更花，而是让角度、距离和回波位置的关系更清楚。
+            为了让界面稳定刷新，我还反复调整了图形绘制顺序和屏幕布局。
+        </div>
+    </section>
+
+    <!-- 06 三维建模 -->
+    <section class="section">
+        <h2 class="section-title">06 · Fusion 360 三维结构设计</h2>
+
+        <p>
+            电子部分能工作之后，我还希望它能真正像一个桌面装置那样立起来。
+            于是我用 Fusion 360 进行了三维建模，
+            设计主体底座、OLED 安装面板、舵机安装位置和超声波传感器支架。
+        </p>
+
+        <p>
+            建模时，我主要考虑三件事：元器件能不能装进去、传感器转动时会不会被挡住，
+            以及内部线路有没有足够空间。
+            OLED 的显示窗口放在正面，舵机固定在底座上方，
+            HC-SR04 则安装在上部的支架中，这样舵机转动时，超声波探头能够朝向不同角度。
+        </p>
+
+        <div class="image-grid">
+            <div>
+                <img src="../images/radar-model-01.png"
+                     alt="Fusion 360 中的桌面超声波雷达整体模型"
+                     loading="lazy">
+                <p class="caption">图 10-5 · Fusion 360 中的整机三维模型。</p>
+            </div>
+
+            <div>
+                <img src="../images/radar-model-02.png"
+                     alt="Fusion 360 中的桌面超声波雷达正视模型"
+                     loading="lazy">
+                <p class="caption">图 10-6 · 正视方向检查显示屏窗口与传感器支架的位置关系。</p>
+            </div>
+        </div>
+
+        <div class="hardware-grid">
+            <div class="hardware-card">
+                <h3>底座结构</h3>
+                <p>为主控板、接线和供电部分留出内部空间，并作为整机的稳定基础。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>OLED 安装位置</h3>
+                <p>把显示屏对准正面窗口，让界面能够从外壳外部清楚看到。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>舵机与传感器支架</h3>
+                <p>保证传感器随舵机转动时不与外壳发生干涉，同时保持朝向稳定。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>线路空间</h3>
+                <p>在模型阶段预留走线区域，避免装配后杜邦线挤压或阻挡机构运动。</p>
+            </div>
+        </div>
+
+        <p>
+            建模过程中，我反复根据实际元器件的尺寸调整模型。
+            有些地方在屏幕上看起来没有问题，真正装配时却会出现位置冲突，
+            因此我又调整了支架、面板和外壳的结构与安装位置。
+            这些修改让我理解了三维结构设计并不是简单地给电路“套一个盒子”，
+            而是要让电路、连接线和运动部件一起工作。
+        </p>
+
+        <div class="info-box">
+            <strong>建模收获：</strong>
+            在 Fusion 360 里，我可以先从整体上检查各零件的位置关系，
+            再把模型转成打印件。三维模型把电子设计和实际制造连接了起来。
+        </div>
+    </section>
+
+    <!-- 07 打印与组装 -->
+    <section class="section">
+        <h2 class="section-title">07 · 3D 打印与整机组装</h2>
+
+        <p>
+            三维模型确定后，我准备并打印了相关零件，再和电子模块一起装配。
+            这一步让我第一次完整经历了“数字模型—实体零件—整机”的过程。
+        </p>
+
+        <p>
+            装配时，我把主控板、OLED、舵机和传感器依次放进外壳。
+            OLED 需要对准正面窗口，舵机固定在底座上，
+            超声波传感器安装在顶部的支架中。
+            外壳内部需要留出走线空间，因此我在预留的空间里整理杜邦线，
+            避免它们影响舵机转动，也避免挤压屏幕和主控板。
+        </p>
+
+        <div class="image-grid tall">
+            <div>
+                <img src="../images/radar-part-01.png"
+                     alt="打开外壳后看到的主控板、显示屏与内部走线"
+                     loading="lazy">
+                <p class="caption">图 10-7 · 打开上盖后看到的外壳内部与走线空间。</p>
+            </div>
+
+            <div>
+                <img src="../images/radar-part-02.png"
+                     alt="3D 打印的黄色前面板与显示屏窗口零件"
+                     loading="lazy">
+                <p class="caption">图 10-8 · 前面板与显示屏窗口零件。</p>
+            </div>
+
+            <div>
+                <img src="../images/radar-part-03.png"
+                     alt="3D 打印的传感器支架外壳"
+                     loading="lazy">
+                <p class="caption">图 10-9 · 传感器与舵机上方的支架外壳。</p>
+            </div>
+
+            <div>
+                <img src="../images/radar-enclosure.jpg"
+                     alt="装配完成前的黄色外壳正面与 OLED 窗口"
+                     loading="lazy">
+                <p class="caption">图 10-10 · 整机外壳正面与 OLED 显示窗口。</p>
+            </div>
+        </div>
+
+        <p>
+            在装配过程中，我一边检查零件和模块的配合，
+            一边修正安装位置。舵机能否自由转动、传感器是否会碰到外壳、
+            OLED 是否与窗口对齐、线路是否会干涉运动，这些都是我在实物上确认过的。
+            实际装配时，我根据零件和模块的配合情况继续调整安装位置，
+            这也让我学会了把三维模型和真实器件放在一起检查。
+        </p>
+
+        <div class="info-box">
+            <strong>装配检查：</strong>
+            屏幕窗口是否对准、传感器支架是否牢固、舵机转动范围内是否有干涉、
+            内部线路是否影响机构运动、外壳是否能够完整闭合——
+            这些问题在装好之后又逐一检查了一遍。
+        </div>
+    </section>
+
+    <!-- 08 调试与问题 -->
+    <section class="section">
+        <h2 class="section-title">08 · 整机调试与问题记录</h2>
+
+        <p>
+            各模块能够独立工作后，我进行了整机测试。
+            我需要同时检查舵机扫描、超声波测距、OLED 刷新和机械结构，
+            看看它们组合在一起后是否还能协调工作。
+        </p>
+
+        <div class="problem-card">
+            <h3>问题一：舵机扫描角度与结构干涉</h3>
+            <p>
+                早期舵机的转动角度不够理想，扫描范围也与支架的安装位置有关。
+                我结合实际舵机的可动范围、程序中的角度逻辑和底座结构，
+                重新调整了扫描范围，并修改了安装结构，
+                让传感器能够在设定的弧形范围内转动。
+            </p>
+        </div>
+
+        <div class="problem-card">
+            <h3>问题二：No Echo 与异常距离读数</h3>
+            <p>
+                超声波测距时曾出现 No Echo，部分读数也不正常。
+                我从接线、供电、ECHO 分压电路和程序读取逻辑等方面逐项排查，
+                最后完成了项目所需的测距功能。
+            </p>
+        </div>
+
+        <div class="problem-card">
+            <h3>问题三：OLED 界面不够直观</h3>
+            <p>
+                最初的界面比较简单，数据与图形的关系不够清楚。
+                后来我增加了扇形区域、圆弧、刻度、扫描线和回波点，
+                调整了角度与距离文字的布局，让屏幕能够更直接地表达扫描结果。
+            </p>
+        </div>
+
+        <div class="problem-card">
+            <h3>问题四：从面包板到整机的结构配合</h3>
+            <p>
+                面包板上的电路虽然能工作，但装进外壳后需要考虑元器件尺寸、
+                安装位置和内部线路。为此我用 Fusion 360 反复调整模型，
+                再通过 3D 打印制作外壳并完成装配。
+                屏幕上看起来合理的结构，实际装配时我也根据真实器件继续做了修改。
+            </p>
+        </div>
+
+        <div class="problem-card">
+            <h3>问题五：供电与共地</h3>
+            <p>
+                舵机、传感器、主控和显示屏需要协同工作，供电稳定性和共地连接会直接影响测量结果。
+                我在测试过程中反复检查了电源连接和模块之间的共地关系，
+                以保证整机运行时各模块能够正常工作。
+            </p>
+        </div>
+
+        <div class="info-box">
+            <strong>我的体会：</strong>
+            这些问题都在制作过程中被逐一处理，并通过反复测试确认了效果。
+            这些排查过程本身就是项目的一部分——最后的成品不仅包括外壳和程序，
+            也包括我在过程中积累的判断经验。
+        </div>
+    </section>
+
+    <!-- 09 最终成果 -->
+    <section class="section">
+        <h2 class="section-title">09 · 最终成果与运行演示</h2>
+
+        <p>
+            经过方案设计、硬件搭建、程序编写、界面优化、三维建模和整机调试，
+            我的桌面超声波雷达最终完成了制作。
+            它现在可以放在桌面上，舵机带动超声波传感器旋转，
+            OLED 界面显示扫描角度与回波信息。
+        </p>
+
+        <div class="hardware-grid">
+            <div class="hardware-card">
+                <h3>控制系统</h3>
+                <p>以 ESP32-S2 Mini 为核心，协调测距、舵机与显示模块。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>测距系统</h3>
+                <p>使用 HC-SR04 获取距离信息，并通过分压电路接入主控。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>扫描系统</h3>
+                <p>通过 SG90 舵机带动传感器改变角度，实现方向扫描。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>雷达显示界面</h3>
+                <p>使用 SSD1306 OLED 呈现扇形雷达、扫描线、回波点与读数。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>三维结构</h3>
+                <p>在 Fusion 360 中完成结构建模，并制作外壳、面板与支架。</p>
+            </div>
+
+            <div class="hardware-card">
+                <h3>完整装置</h3>
+                <p>电子模块、程序与 3D 打印结构整合为一台可运行的桌面设备。</p>
+            </div>
+        </div>
+
+        <img class="content-image"
+             src="../images/radar-final.jpg"
+             alt="制作完成的桌面超声波雷达整机"
+             loading="lazy">
+        <p class="caption">
+            图 10-11 · 完成后的桌面超声波雷达：上部为旋转扫描的 HC-SR04，正面为 OLED 显示窗口。
+        </p>
+
+        <h3>整机运行演示</h3>
+
+        <div class="video-box">
+            <video controls preload="metadata" playsinline
+                   poster="../images/radar-demo-poster.jpg">
+                <source src="../images/radar-demo.mp4" type="video/mp4">
+                当前浏览器不支持播放该视频。
+            </video>
+        </div>
+        <p class="caption">
+            视频 10-2 · 桌面超声波雷达整机演示：舵机带动传感器旋转，OLED 界面同步刷新。
+        </p>
+
+        <div class="info-box">
+            <strong>最终状态：</strong>
+            方案中的方向扫描、超声波测距、数据处理和 OLED 雷达显示都已经整合进整机。
+            项目完成了从电子硬件到三维外壳的完整制作，也形成了一套可以展示的桌面装置。
+        </div>
+    </section>
+
+    <!-- 10 总结 -->
+    <section class="section">
+        <h2 class="section-title">10 · 项目收获与总结</h2>
+
+        <p>
+            回头看这个项目，我做的并不只是一块电路或者一个外壳，
+            而是一次把嵌入式知识完整用起来的实践。
+            从最初在面包板上接线，到后来把主控、传感器、舵机、显示屏和 3D 打印外壳组装起来，
+            我对一个电子作品是怎样从想法变成实物，有了更具体的理解。
+        </p>
+
+        <p>
+            在硬件方面，我进一步熟悉了 ESP32-S2 Mini 的 GPIO 使用、I²C 通信、
+            PWM 控制和传感器连接方式。在软件方面，
+            我学习了如何通过 Arduino C++ 把舵机控制、超声波测距和 OLED 图形显示
+            整合到同一个程序里。在结构方面，
+            我用 Fusion 360 完成了三维建模，并第一次把屏幕上的模型变成了可以装配的实物零件。
+        </p>
+
+        <p>
+            更重要的是，我在这个项目中学会了一项一项地面对问题：
+            舵机角度不合适、超声波出现 No Echo、距离读数异常、
+            雷达界面不够直观、结构装配出现干涉——
+            这些情况促使我不断检查、修改和验证。
+            当各个模块最终能够协调工作时，我才真正体会到，
+            一个完整的电子产品需要硬件、软件和机械结构互相配合。
+        </p>
+
+        <p>
+            完成后的桌面超声波雷达，是我在这个学期里最有成就感的一件作品。
+            它让我对“创客”有了更具体的理解：
+            创客不只是做出一个会亮的电路，而是把一个想法逐步变成一个
+            可以运行、可以观察、也可以继续完善的作品。
+        </p>
+
+        <img class="content-image team-photo"
+             src="../images/radar-team.jpg"
+             alt="我和同学在西南交通大学 X9318 展示完成的桌面超声波雷达"
+             loading="lazy">
+        <p class="caption">
+            图 10-12 · 2026年12月19日，我和同学在西南交通大学 X9318 展示完成后的桌面超声波雷达。
+        </p>
+    </section>
+
+    <!-- 总结 -->
+    <section class="summary">
+        <h2>CHAPTER 10 · PROJECT SUMMARY</h2>
+        <p>
+            从方案设计、硬件搭建、模块测试、程序整合，到界面优化、三维建模、
+            3D 打印与整机调试，桌面超声波雷达项目让我走完了一次完整的创客制作流程。
+            当舵机带着传感器转动、OLED 上的雷达图形随之刷新时，
+            我看到的已经不只是几块模块，而是一个由自己的想法一步步做出来的完整作品。
+        </p>
+    </section>
+
+    <!-- 章节导航 -->
+    <div class="chapter-nav">
+        <a href="09-motor.html">← 上一章：电机项目</a>
+        <a href="../index.html">返回课程首页</a>
+        <a href="11-pcb.html">下一章：PCB设计 →</a>
+    </div>
+
+</main>
+
+<footer>
+    MY MAKER LOG · 2026 AUTUMN
+    <br>
+    从代码到实物，记录每一次创造
+</footer>
+
+</body>
+</html>

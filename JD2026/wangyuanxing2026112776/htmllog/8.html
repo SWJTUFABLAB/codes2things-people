@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8：PCB 设计 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="模块 08：PCB 设计——周三课前准备：注册嘉立创标准版账号（不要专业版）、在网页端熟悉 EDA 工具、准备 45×45 个人头像 DXF；以及原理图、布局布线、DRC 与打样。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="8">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 08</span></nav>
+      <p class="kicker">Module 08 · PCB Design</p>
+      <h1>PCB 设计</h1>
+      <p class="lead">从面包板到洞洞板，再到一块真正打样出来的 PCB：原理图定连接，布局定好坏，布线定能不能用，DRC 定敢不敢下单。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.11.xx（第 10 周起）</span></b></span>
+        <span class="chip">关键词 <b>嘉立创 EDA / 原理图 / 布局布线 / DRC / 头像 DXF</b></span>
+        <span class="chip">工具 <b>嘉立创 EDA（标准版）</b></span>
+        <span class="chip chip--accent">状态 <b>进行中</b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">08</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+      <h2>本周要点</h2>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>原理图</strong><span>用符号和网络标号把“谁连谁”画清楚。网络标签（Net Label）比拉长线更清楚，也更不容易接错。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>封装与布局</strong><span>封装引脚间距必须和实物一致；先摆核心芯片和接口，再放外围小件，按信号流向和散热、走线空间来排。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>布线</strong><span>电源线加粗（信号 8–10 mil，电源 20–30 mil），信号线短而直；晶振、去耦电容尽量贴近芯片引脚。</span></div>
+        <div class="kp"><span class="k-icon">04</span><strong>DRC 与打样</strong><span>画完先跑设计规则检查，全部通过再导出 Gerber 和钻孔文件下单；丝印要标清版本号、接口定义和极性。</span></div>
+      </div>
+
+      <h2 id="prep">周三课前准备：嘉立创 EDA 标准版 + 45×45 头像 DXF</h2>
+      <p>PCB 课的动手环节要用到嘉立创 EDA，群通知把周三下午的课前准备列成了三件事：<strong>注册好账号、在网页端熟悉工具、准备好个人头像的 DXF 文件</strong>。提前做完，开课就能直接动手。</p>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>注册嘉立创标准版账号</strong><span>通知特别强调：<strong>注意是标准版，不要专业版</strong>。注册时认准带“标准版”字样的入口，课上统一用标准版演示和操作。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>网页端熟悉 EDA 工具</strong><span>提前在浏览器里打开嘉立创 EDA 网页端，点一遍<strong>新建工程、原理图 / PCB 界面切换、找元件、放元件</strong>这些基本操作，别等上课才第一次打开。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>准备 45×45 头像文件</strong><span>个人头像要做成矢量文件：尺寸 <strong>45 × 45</strong>（mm），格式 <strong>DXF</strong>。提前做好、检查好，上课直接导入。</span></div>
+      </div>
+
+      <h3>45 × 45 头像 DXF 的准备过程</h3>
+      <ol class="clean">
+        <li><strong>选图：</strong>挑一张轮廓清楚、背景干净的头像——细节太碎的照片转成矢量会糊成一团。</li>
+        <li><strong>转矢量：</strong>用 <span class="fill">【Inkscape / Illustrator / 其他工具】</span> 把头像描成矢量轮廓，删掉背景和多余的节点。</li>
+        <li><strong>定尺寸：</strong>把轮廓缩放到外框正好 <strong>45 × 45 mm</strong>，位置移到原点附近。</li>
+        <li><strong>导 DXF：</strong>导出为 DXF，只保留闭合的轮廓线，单位选 mm、比例 1:1；不要带位图、填充和文字。</li>
+        <li><strong>自查：</strong>重新打开导出的 DXF，确认尺寸是 45 × 45、线条闭合、没有散线，再带去上课。</li>
+      </ol>
+      <div class="callout">
+        <span class="callout__tag">划重点</span>
+        <p>通知里特意写的是“<strong>标准版，不要专业版</strong>”。专业版和标准版的界面、操作都不一样，课上跟着做的步骤也以标准版为准，注册的时候别点错入口、白注册一个号。</p>
+      </div>
+
+      <h2>设计流程</h2>
+      <ol class="clean">
+        <li><strong>明确电路功能：</strong>这次要画的板子是 <span class="fill">【板子名称 / 功能，如：ESP32 + 传感器接口扩展板】</span>，列出引脚分配表。</li>
+        <li><strong>画原理图：</strong>从元件库里选器件、核对封装；电源、地、接口统一用网络标签；画完用 ERC（电气规则检查）过一遍。</li>
+        <li><strong>转到 PCB：</strong>先把板框定下来，按接口朝向摆大件（连接器、排针、芯片），再摆电阻电容；留出安装孔和螺丝位置。</li>
+        <li><strong>布线：</strong>先连关键信号（时钟、复位、通信线），再连普通 I/O；走不通就换层打孔，最后铺铜（GND）。</li>
+        <li><strong>检查：</strong>DRC 全部清零，看一遍飞线是否还有残余；加丝印标注（版本号、接口、正负极），导出 Gerber / BOM / 坐标文件。</li>
+        <li><strong>打样与焊接：</strong>下单打样，回板后先检查焊盘和丝印，按“先矮后高”焊接，再用万用表测电源对地有没有短路，最后上电。</li>
+      </ol>
+
+      <h2>我的板子</h2>
+      <p><span class="fill">【写两三句这块板子的具体设计：用了什么主控、几层板、有哪些接口、尺寸多大、为什么这样布局。】</span></p>
+      <div class="gallery">
+        <figure><img src="assets/img/pcb-eda-2.jpg" alt="嘉立创 EDA 标准版 2D 布局布线界面：网格上粉色板框与红色走线，元件位 U1、U2、U3、R1、R2 和电池座 BT1" loading="lazy"><figcaption>PCB 布局布线（2D）：板框、元件位 U1–U3 / R1、R2 / BT1 和红色走线，布局完再走 DRC 检查</figcaption></figure>
+        <figure><img src="assets/img/pcb-eda-1.jpg" alt="嘉立创 EDA 标准版 3D 预览：蓝色 PCB 上装着电阻 R1/R2、拨动开关和黑色纽扣电池座，U2、U3 位置还是空焊盘" loading="lazy"><figcaption>PCB 3D 预览：打样前先看一遍立体效果——蓝色板面、电阻、拨动开关和纽扣电池座 BT1，U2/U3 仍是空焊盘</figcaption></figure>
+      </div>
+
+      <h2>遇到的问题与解决</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>注册时没看清，注成了专业版</strong><p>嘉立创 EDA 分标准版和专业版，通知要求注册的是<strong>标准版</strong>，专业版的界面和操作方式都不一样。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>回到标准版入口重新注册</strong><p>认准入网站在“标准版”的入口重新注册一个账号，别在专业版里硬找——两个版本的菜单位置和操作习惯不同，课上演示跟着做会对不上。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>导出的头像 DXF 尺寸不是 45×45，或者打开只剩几根散线</strong><p>导出时单位、比例没设对；或者把带填充、文字、位图的图直接转成了 DXF。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>先统一单位再导出，只留闭合轮廓</strong><p>在矢量软件里把文档单位设成 mm、缩放比例 1:1，头像只保留闭合的轮廓线并删除隐藏图层，再导出 DXF；导出后重新打开量一遍外框是不是 45 × 45。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>器件封装和实物对不上，焊盘偏小或间距不对</strong><p>原理图里随便挑了一个同名封装，没有对照规格书尺寸。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>下单前逐个核对封装</strong><p>打开规格书里的推荐焊盘尺寸，对照封装图检查引脚间距和焊盘长短；拿不准就用游标卡尺量实物。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>DRC 一直报错，或者线怎么也连不完</strong><p>飞线还在，说明有网络没有连上；报错大多是间距或线宽低于规则。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>先看网络，再调规则</strong><p>在“飞线/未连接”列表里逐个定位，必要时换层走线或调整布局；规则按板厂工艺设置（常规 6 mil 线宽 / 间距），别直接无视报错。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>电源走线太细，或者地线回路绕远</strong><p>信号线习惯用了细线，铺铜又忘了加过孔缝合。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>电源加粗 + 双面铺铜</strong><p>电源主干 20–30 mil，地平面整板铺铜，顶层底层之间多打地过孔缝合；大电流路径能短则短。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>丝印压到焊盘，或者标反了极性</strong><p>位号自动摆放后没有手动调整，二极管、电解电容的正负极没标出来。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>手动整理丝印</strong><p>把位号移到器件旁边、字号调小，避开焊盘和过孔；在接口旁标清引脚定义，二极管常用“K”或三角形缺口表示负极。</p></div></div>
+      </div>
+
+      <h2>心得</h2>
+      <div class="quote">
+        <p>画 PCB 让我第一次直观地感受到：<strong>电路图只是“逻辑上对”，PCB 才决定它“物理上能不能用”</strong>。布局排得好，布线就顺；布局没想清楚，后面会花十倍时间绕线。另外，课前把账号、工具和 45×45 的头像 DXF 都备好，课上才能把时间花在真正想布局上，而不是耗在注册和导文件。</p>
+        <cite>王袁杏 · 2026 秋</cite>
+      </div>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="7.html"><span>上一条</span><strong>7：中期创客项目</strong></a>
+    <a class="pager__link pager__link--next" href="9.html"><span>下一条</span><strong>9：激光切割</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

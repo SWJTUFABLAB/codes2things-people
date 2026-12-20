@@ -30,52 +30,91 @@
       <h2>11：期末创新项目 —— 番茄专注旗</h2>
       <ul class="field-list">
 
-        <li class="filled"><span class="field-label">日期：</span><span class="field-value">2026-11-10</span></li>
+        <li class="filled"><span class="field-label">日期：</span><span class="field-value">2026-12-20</span></li>
 
-        <li class="filled"><span class="field-label">团队介绍和我在团队中的分工：</span><span class="field-value">徐娅、虎一铭、赵美婷</span></li>
+        <li class="filled">
+          <span class="field-label">团队介绍和我在团队中的分工：</span>
+          <div class="field-value">
+            <p>团队由徐娅、虎一铭、赵美婷三人组成。从创意构思、硬件接线、程序编写到网页界面与整机装配，全程分工协作：12 月 19 日晚三人一起在实验室把 13 个 GPIO 全部接上做联调，20 日又一起完成焊接、结构固定和整机测试；很多接线问题是靠“你说一遍你的接线、我照着复述”这种方式找出来的。</p>
+          </div>
+        </li>
 
         <li class="filled">
           <span class="field-label">项目创意过程和创意介绍：</span>
           <div class="field-value">
-            <p>「番茄专注旗」是把番茄工作法做成一件能看见的实物：在网页上设置时长并开始专注后，桌面装置上的小旗子会立起来，代表“正在专注、请勿打扰”；计时结束旗子放下。</p>
-            <p>网页端还提供番茄计数与光线提示——环境光偏暗时会提醒先开灯再开始。这样专注状态不用盯着屏幕看，扫一眼桌上的旗子就知道。</p>
+            <p>专注计时 App 装在手机里，而手机本身就是最大的干扰源——把手机放桌上，提醒还没响，人已经先刷了十分钟。所以我们想做一个<strong>实体的专注旗</strong>：把“我们在专注”这件事从手机屏幕里搬出来，插在桌上、立起旗子，自己和旁边的人都能看见。</p>
+            <p>前面几章练的都是单个模块：点灯、读传感器、驱动舵机、做网页。这次把它们串成一套完整的学习陪伴系统——除了倒计时和完成次数，还加了环境感知、拿走手机提醒、小智表情陪伴和久坐按摩。新加的四个元件各自解决一个真实痛点：</p>
+            <p><strong>称重传感器 + HX711：</strong>想知道手机有没有被拿走（拿走＝可能开小差了）；<strong>有源蜂鸣器：</strong>光靠灯不够，手机被拿走要能“叫”出来提醒；<strong>OLED 表情屏：</strong>冷冰冰的数字没有陪伴感，给“小智”一张会变的脸；<strong>两个按摩舵机：</strong>久坐专注很累，休息时给肩颈来点交替揉捏。</p>
+            <p>现场还留了一个巧思：称重读数始终不稳定，我们在网页右下角放了纯铃铛按钮模拟手机状态——专注模式下第 1 下模拟“手机被拿走”，第 2 下模拟“放回秤盘”，保证演示流程完整。称重模块保留显示读数，代码里 <code>PHONE_SIM=1</code> 是模拟模式，改成 <code>0</code> 即可切回真实称重判断。</p>
           </div>
         </li>
 
         <li class="filled">
           <span class="field-label">物料清单：</span>
           <div class="field-value">
-            <p>3D 打印的绿色外壳与底座、可升降的小旗子、正面的鹿形装饰片、连接线，以及运行番茄钟程序的电脑。程序会读取环境光并在专注状态变化时驱动旗子。</p>
+            <p>主控 LOLIN S2 Mini（ESP32-S2，内置 WiFi 起 WebServer）；输入器件有光敏电阻、声音检测模块、称重传感器 + HX711、轻触按键；输出器件有立旗舵机、两个按摩舵机、红蓝双色 LED、有源蜂鸣器、OLED 小智表情屏（I2C）；此外还有两块面包板（3.3V / 5V 分开供电）、杜邦线、3D 打印的 v2 台座与舵机盒、白纸秤盘、旗杆装饰片，以及运行网页的手机或电脑。</p>
           </div>
         </li>
 
         <li class="filled">
           <span class="field-label">制作的过程：</span>
           <div class="field-value">
-            <p>先做网页端：完成计时、时长选择、开始/停止、番茄计数，并加上环境光检测与提示。再做实体端：打印外壳、装上旗子和装饰片，把旗子的升降与专注状态对应起来。最后把网页和装置连起来联调，确认开始专注时旗子能立起。</p>
+            <p><strong>搭电路：</strong>先弄清面包板 a–e 同一行内部连通的规律，再按电压把两块板分开：第一块只跑 3.3V 的光敏、LED、按键、声音、HX711、OLED、蜂鸣器，第二块专门给三个舵机供 5V，两块板只把 − 轨连起来共地，+ 轨绝不相连。</p>
+            <p><strong>写程序：</strong>用 <code>millis()</code> 非阻塞计时做“待机 → 专注 → 休息 → 完成”状态机，四个状态各自对应舵机角度、灯效、OLED 表情和蜂鸣器策略；网页写进固件 PROGMEM，板子连上 WiFi 后访问它的 IP 即可操作，前端每秒轮询一次状态 JSON。舵机直接用内置 LEDC 输出 50Hz PWM，按摩舵机改成严格对称的四段式，左右交替揉捏。</p>
+            <p><strong>装外壳：</strong>3D 打印台座按实物试装反馈改到 v2——内腔放大到 38×36×20mm 让 SG90 放得下，右面出轴孔加大到 26×16mm，盒子右移让旗子在外侧平面摆动；舵机固定在盒内，旗杆从舵盘伸出，线从前壁走线孔穿出。</p>
+            <p><strong>最后两天：</strong>19 日晚上逐模块接上并回网页复测，三个舵机单独走 5V 轨、只共地；20 日把称重传感器四根线直接焊到 HX711 焊盘上，在外壳底面打孔用螺丝压紧传感器，再装秤盘、舵机、OLED、蜂鸣器整机联调。</p>
           </div>
         </li>
 
-        <li class="filled"><span class="field-label">遇到的问题和解决过程：</span><span class="field-value">旗子的升降和网页状态刚开始对不上，刷新页面后状态不同步，检查后发现是状态没及时同步。把状态变化统一处理、做好初始化后，旗子的亮起和熄灭就能稳定对应专注的开始与结束。</span></li>
+        <li class="filled">
+          <span class="field-label">遇到的问题和解决过程：</span>
+          <div class="field-value">
+            <p><strong>舵机供电不足：</strong>三个舵机同时动就重启、网页掉线 → 分两块板，舵机改接独立 5V/2–3A，只共地。</p>
+            <p><strong>开始专注舵机不转：</strong>舵机和两只 LED 抢 LEDC 定时器通道 → 把舵机初始化挪到 LED 之前。</p>
+            <p><strong>声音一直“安静”：</strong>拍手也不报警 → 采样被塞进 200ms 节流里，改成每个 loop 采 40 点 × 1ms 的峰峰值。</p>
+            <p><strong>称重读数乱跳：</strong>XFW-HX711 绿板孔序与通用模块正好相反，反插后仍不稳 → 把四根线焊到焊盘上、外壳打孔用螺丝压紧传感器；读数实在漂就用铃铛按钮模拟手机状态，保证演示可靠。</p>
+            <p><strong>HX711 拖慢 loop：</strong><code>get_units(5)</code> 阻塞约 500ms → 改 <code>is_ready()</code> 敲门 + <code>get_units(1)</code>。</p>
+            <p><strong>按摩“左边比右边多一下”：</strong>动作不对称 → 改成严格对称四段式，统一 60° / 88° 起止角。</p>
+            <p><strong>手机连不上网页：</strong>页面一直“连接中断，正在重试” → 手机连的是 5GHz，板子只支持 2.4GHz，切到 2.4G 后正常。</p>
+          </div>
+        </li>
 
         <li class="filled">
           <span class="field-label">成果演示：</span>
           <div class="field-value">
-            <p>下面是网页界面、实体装置照片和演示视频。</p>
-            <div class="media-stack two">
+            <p>实物是 3D 打印台座加顶部舵机盒，旗杆从舵盘伸出；手机或电脑浏览器打开板子的 IP 就是控制页面。下面前三组是<strong>结果展示</strong>（整机外观与完整演示），后三组是<strong>过程展示</strong>（装配与接线调试）。</p>
+
+            <p><strong>一、结果展示</strong></p>
+            <div class="media-stack">
               <figure class="media-item">
-                <img src="assets/tomato-focus-app.png" alt="番茄专注旗网页界面：倒计时、时长选择、开始专注按钮与光线提示">
-                <figcaption>图 1 · 网页端界面：设置时长后点击“开始专注”，旗子随之立起；页面显示倒计时、番茄计数与环境光。</figcaption>
+                <img src="assets/focus-flag-team.jpg" alt="三人拿着调试完成的专注旗装置合影，桌上摆满面包板和杜邦线">
+                <figcaption>图 1 · 12 月 19 日 23:28 联调收工前的合影：面包板、舵机、满桌杜邦线，以及调试完成的装置。</figcaption>
               </figure>
               <figure class="media-item">
-                <img src="assets/tomato-focus-device.jpg" alt="手持番茄专注旗实体装置，旗子立起，屏幕显示网页界面">
-                <figcaption>图 2 · 实体装置：3D 打印外壳、立起的旗子与鹿形装饰片，通过连接线与电脑联调。</figcaption>
+                <video src="assets/focus-flag-device.mp4" poster="assets/focus-flag-device-poster.jpg" controls preload="metadata" playsinline>你的浏览器不支持视频播放，请直接打开 assets/focus-flag-device.mp4 查看。</video>
+                <figcaption>视频 1 · 成品近景：绿色 3D 打印台座、立旗舵机与 OLED 小智表情，旗子随专注状态立起和放下。</figcaption>
+              </figure>
+              <figure class="media-item">
+                <video src="assets/focus-flag-system.mp4" poster="assets/focus-flag-system-poster.jpg" controls preload="metadata" playsinline>你的浏览器不支持视频播放，请直接打开 assets/focus-flag-system.mp4 查看。</video>
+                <figcaption>视频 2 · 整机演示：笔记本上的圆环倒计时网页与桌面装置联动，开始专注后旗子立起。</figcaption>
+              </figure>
+            </div>
+
+            <p><strong>二、过程展示</strong></p>
+            <div class="media-stack two">
+              <figure class="media-item">
+                <img src="assets/focus-flag-assemble-scale.jpg" alt="把白色秤盘装到称重传感器上，旁边是红色台座和面包板">
+                <figcaption>图 2 · 把白色秤盘装到传感器受力端，舵机固定在台座内。</figcaption>
+              </figure>
+              <figure class="media-item">
+                <img src="assets/focus-flag-assemble-team.jpg" alt="两人配合穿线装配整机，一人扶着壳体一人接线">
+                <figcaption>图 3 · 一个人扶着壳体、一个人穿线，装配比想象中费手。</figcaption>
               </figure>
             </div>
             <div class="media-stack">
               <figure class="media-item">
-                <video src="assets/tomato-focus-demo.mp4" poster="assets/tomato-focus-device.jpg" controls preload="metadata" playsinline>你的浏览器不支持视频播放，请直接打开 assets/tomato-focus-demo.mp4 查看。</video>
-                <figcaption>视频 · 演示专注开始后旗子立起的完整过程。</figcaption>
+                <video src="assets/focus-flag-wiring.mp4" poster="assets/focus-flag-wiring-poster.jpg" controls preload="metadata" playsinline>你的浏览器不支持视频播放，请直接打开 assets/focus-flag-wiring.mp4 查看。</video>
+                <figcaption>视频 3 · 接线调试：把手机放上秤盘、逐根检查杜邦线，验证手机状态检测。</figcaption>
               </figure>
             </div>
           </div>
@@ -84,7 +123,11 @@
         <li class="filled">
           <span class="field-label">对项目和学习的思考：</span>
           <div class="field-value">
-            <p>这个项目让我第一次把网页里的一个状态，真正变成桌面上看得见的动作——旗子立起来这件事，比屏幕上的数字更有“已开始”的实感。从建模打印到接线联调，也让我体会到软件之外那部分工程的直接：装错了旗子就立不起来，对错的反馈很干脆。</p>
+            <p><strong>代码对了，线接反也不亮。</strong>第一次真正体会到硬件和软件的差距——HX711 的孔序和通用模块相反，代码没问题，传感器却一直读出恒定的数。查这类问题得会看串口、会拿万用表量电压，不能只盯着代码。</p>
+            <p><strong>“能跑”和“能用”之间，隔着一次焊接。</strong>声音检测跑起来了，但采样塞在 200ms 节流里就永远测不到拍手；称重读得到数，但杜邦线碰一下就归零。这两天最花时间的不是写代码，而是剥线、上锡、拧螺丝这些看起来最不像“编程”的活，可正是它们决定了作品能不能稳稳地站在桌上。</p>
+            <p><strong>结构也是电路的一部分。</strong>传感器悬空放着时，一压秤盘整块板跟着动，零点一直漂；打上螺丝压紧后受力只走弹性体，数值才干净。以前只把外壳当成“装东西的盒子”，这次才明白它对传感器来说是机械的一部分。</p>
+            <p><strong>演示要考虑现场条件。</strong>25 分钟等不起，所以加了 10 秒演示模式；称重实物一有应力就漂，所以用铃铛按钮把“手机被拿走”的剧情完整演出来——方案要为展示留一条可靠的退路。</p>
+            <p><strong>陪伴感来自细节。</strong>小智的五张表情、会翻滚的草莓罐、铃铛被拿走时变红抖动——这些不改功能，却让作品从“能用”变成“想用”。网页不是硬件的附属品，它决定了别人第一眼能不能明白这个东西在做什么，这大概也是“造你所想”里“想”的一部分。</p>
           </div>
         </li>
 

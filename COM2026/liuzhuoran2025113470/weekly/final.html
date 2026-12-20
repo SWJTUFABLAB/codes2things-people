@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末项目 · 期末 Hackathon：出门 Check 防忘带托盘 | 刘卓然的学习日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="back-nav"><a href="index.html">← 返回周日志首页</a><span class="sep">·</span><a href="../index.html">HTML Log 主页</a><span class="sep">·</span><a href="../期末项目日志.html">期末项目完整研发记录</a><span class="sep">·</span><a href="../summary.html">仓库总览</a></nav>
+
+  <article class="post">
+    <header class="post-header">
+      <span class="week-badge">期末项目</span>
+      <h1>期末 Hackathon：出门 Check 防忘带托盘</h1>
+      <p class="post-date">日期：期末项目</p>
+    </header>
+
+    <div class="keypoints">
+      <h2>本周要点</h2>
+      <p>2026 秋期末 Hackathon（12.19–12.20，X9350）；4 槽开关检测 + 灯效 + 蜂鸣器联动；millis() 非阻塞计时；12 个自研打印件；HTML Log 线上开发日志 + 功能性实物原型。</p>
+    </div>
+
+    <section class="post-body">
+      <p>期末方向从「单个感光装置」转到真实出门场景，项目叫「出门 Check · 防忘带智能托盘（GoTray）」：钥匙、校园卡、耳机、水杯各有槽位，物品没放齐就亮红灯、蜂鸣提醒，全部归位才亮绿灯。硬件用 ESP32-S2 Mini、带摆臂微动开关、WS2812 灯环与 5 灯板、无源蜂鸣器、迷你面包板，结构侧同步完成 12 个 STL 零件建模。</p>
+
+      <p>接线规则很统一：开关只用 COM 与 NO 两脚，COM 接 GND、NO 接 GPIO1 / 2 / 4 / 5，程序启用内部上拉，物品压下开关时读到低电平；灯环红线接 VBUS 5V、DIN 接 GPIO18，蜂鸣器长脚 GPIO10，扩展 OLED 用 SDA=GPIO8 / SCL=GPIO9。代码从 2 槽扩到 4 槽（KEY / CARD / BUDS / CUP）：每槽一颗指示灯，物品在槽绿色常亮、缺失红色闪烁，未齐时蜂鸣器按 300ms 节拍鸣响，全部归位后停止；用 <code>millis()</code> 非阻塞计时，避免闪烁和蜂鸣互相卡住。</p>
+
+      <p>时间轴也按通知要求留痕：12.19 上午中期项目展示与期末选题（里程碑 1 合照，X9350 · 11:04，手持中期实物与设计卡）；下午软硬件并行，分拣零件、确认引脚、面包板接线，同时导出 12 个 STL 的多视角预览，遇到 <code>Adafruit_NeoPixel.h: No such file or directory</code>；晚间冲刺 21:30 前跑通核心功能；12.20 上午组装理线与封箱、HTML Log 最终上线，下午 Maker Fair 摆摊路演并拍期末项目组合照。</p>
+
+      <p>通知的核心产出是「HTML Log 线上开发日志 + 功能性产品原型实物」，还要求截至提交时日志已包括中期创客项目制作过程；有团队时要记录团队合作过程与团队照片。<a href="../index.html">个人 HTML Log 主页</a>按节放了项目简介、制作时间轴、接线与代码、踩坑表和合照，<a href="../项目开发日志.html">中期项目完整开发日志</a>单独成页，和这套周日志互相链接。</p>
+
+      <h2>遇到的问题与解决</h2>
+      <ol class="problems">
+        <li><strong><code>Adafruit_NeoPixel.h: No such file or directory</code>：</strong>库管理器搜索安装 Adafruit NeoPixel（by Adafruit）后重新编译通过。</li>
+        <li><strong>灯环接 3V3 供电不足：</strong>灯环电流较大，红线改接 5V / VBUS，并确认 GND 与板子共地，否则颜色乱跳。</li>
+        <li><strong>开关信号一直读到高电平：</strong>COM / NO 接反，或忘了 <code>INPUT_PULLUP</code>；对照开关三只脚和丝印重新接一遍。</li>
+        <li><strong><code>tone()</code> 可能不发声：</strong>ESP32 对 tone 的支持随核心版本变化，若不发声改用 LEDC 在 GPIO10 输出约 1.2kHz 方波，或换有源蜂鸣器。</li>
+        <li><strong><code>delay()</code> 阻塞导致灯效卡顿：</strong>闪烁和蜂鸣互相等，改成 millis() 记时间戳的非阻塞写法，两边各按自己的节拍跑。</li>
+        <li><strong>打印件公差与理线：</strong>外壳还在打印时先调电路；组装时孔位偏紧就打磨，尽量把面包板、灯环、蜂鸣器固定进打印件而不是全靠胶带。</li>
+      </ol>
+
+      <div class="reflection">
+        <h2>心得</h2>
+        <p>两天里最有用的决定不是把功能堆满，而是先把「开关检测 → 灯环 / 蜂鸣器联动」这条最小链路跑通，再扩槽位、装外壳。把报错文字、试过的方法、失败的零件和合照时间戳都留在日志里，比只写成功结果更贴近课程要求；回头翻日志时，能清楚看到每一天改了什么、卡在哪、怎么过去的。</p>
+      </div>
+    </section>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="index.html">← 返回周日志首页</a> · 刘卓然 · Gitee: zhuoran66</p>
+  </footer>
+</div>
+</body>
+</html>

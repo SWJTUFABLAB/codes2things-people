@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>中期创客项目：ESP32 驱动 OLED | 学习日志</title>
+<title>中期创客项目：ESP32-S2 温度传感器与 OLED 显示 | 学习日志</title>
 <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
 <header class="site">
   <h1>中期创客项目</h1>
-  <p>ESP32 驱动 OLED 显示屏</p>
+  <p>ESP32-S2 温度传感器 + OLED 显示</p>
 </header>
 
 <nav class="top">
@@ -17,9 +17,10 @@
   <a href="about.html">个人简介</a>
   <a href="maker.html">什么是创客</a>
   <a href="git.html">Git</a>
-  <a href="3d-print.html">3D设计/打印</a>
+  <a href="3d-print.html">3D建模</a>
   <a href="soldering.html">电子焊接</a>
-  <a href="embedded.html">嵌入式计算</a>
+  <a href="embedded.html">C语言</a>
+  <a href="ir-car.html">红外循迹小车</a>
   <a href="midterm.html" class="active">中期项目</a>
   <a href="final-project.html">期末项目</a>
   <a href="other.html">其它</a>
@@ -28,73 +29,104 @@
 <main>
   <div class="hero">
     <p><span class="badge">中期项目</span></p>
-    <h2 style="border-left:none;padding-left:0;margin-top:0">ESP32 驱动 OLED 显示屏</h2>
-    <p>用 ESP32 单片机通过 I²C 接口驱动 OLED 显示屏，实现字符和图形显示，掌握嵌入式外设的基本开发流程。</p>
+    <h2 style="border-left:none;padding-left:0;margin-top:0">ESP32-S2 温度传感器与 OLED 显示</h2>
+    <p>用 LOLIN S2 Mini 读取 4 线 NTC 热敏电阻温度模块，计算温度，再把温度、AO/DO 状态显示在 0.96 寸 OLED 上。</p>
   </div>
 
   <h2>项目目标</h2>
   <ul>
-    <li>学会用 ESP32 控制外部显示设备</li>
-    <li>理解 I²C 通信的基本原理与接线方式</li>
-    <li>熟悉 C 语言编程、库函数调用与调试方法</li>
+    <li>理解 NTC 热敏电阻的分压原理和温度换算</li>
+    <li>掌握 ESP32-S2 的 ADC 采样和数字输入</li>
+    <li>用软件 I2C 驱动 SSD1306 OLED，移植并补全显示驱动</li>
+    <li>把传感器读取、温度计算和屏幕显示串成一个完整程序</li>
   </ul>
 
   <h2>团队介绍</h2>
   <table>
     <tr><th>成员</th><th>分工</th></tr>
-    <tr><td>【待填写】</td><td>【待填写】</td></tr>
+    <tr><td>周宇翰</td><td>传感器读取、OLED 驱动移植、温度换算与调试（个人独立完成）</td></tr>
   </table>
 
   <h2>硬件组成</h2>
   <table>
     <tr><th>模块</th><th>作用</th><th>说明</th></tr>
-    <tr><td>ESP32 开发板</td><td>主控，运行程序</td><td>【待填写型号】</td></tr>
-    <tr><td>OLED 显示屏</td><td>显示文字/图形</td><td>常见为 0.96 寸 SSD1306，I²C 接口（以实物为准）</td></tr>
-    <tr><td>杜邦线 / 面包板</td><td>连接电路</td><td></td></tr>
+    <tr><td>LOLIN S2 Mini（ESP32-S2）</td><td>主控，读取传感器并驱动屏幕</td><td>Arduino IDE，开发板选择 LOLIN S2 Mini</td></tr>
+    <tr><td>4 线 NTC 温度传感器模块</td><td>输出 AO 模拟量和 DO 阈值信号</td><td>10k NTC，25°C 时 10k，B 值 3950；3.3V 供电</td></tr>
+    <tr><td>0.96 寸 OLED（SSD1306）</td><td>显示温度、DO、AO 和 NTC 阻值</td><td>128×64，软件 I2C</td></tr>
+    <tr><td>面包板 / 杜邦线</td><td>连接电路</td><td>全部使用 3.3V</td></tr>
   </table>
 
   <h2>接线说明</h2>
-  <p>OLED 一般有 4 个引脚：<code>VCC</code>、<code>GND</code>、<code>SDA</code>、<code>SCL</code>。ESP32 通过 I²C 总线与 OLED 通信，接线上需要把 SDA、SCL 接到 ESP32 对应的引脚。</p>
-  <p>【待填写：实际使用的 SDA / SCL 引脚号】</p>
+  <p>OLED 和温度模块都使用 3.3V 供电，不能接 5V。实际接线如下：</p>
+  <table>
+    <tr><th>模块</th><th>引脚</th><th>接到 ESP32-S2 Mini</th><th>说明</th></tr>
+    <tr><td>OLED</td><td>VCC</td><td>3V3</td><td>SSD1306 工作电压</td></tr>
+    <tr><td>OLED</td><td>GND</td><td>GND</td><td>共地</td></tr>
+    <tr><td>OLED</td><td>SDA</td><td>GPIO33</td><td>软件 I2C 数据线</td></tr>
+    <tr><td>OLED</td><td>SCL</td><td>GPIO35</td><td>软件 I2C 时钟线</td></tr>
+    <tr><td>温度模块</td><td>VCC</td><td>3V3</td><td>不要接 5V</td></tr>
+    <tr><td>温度模块</td><td>GND</td><td>GND</td><td>共地</td></tr>
+    <tr><td>温度模块</td><td>AO</td><td>GPIO4（ADC1_CH3）</td><td>读取 NTC 分压电压</td></tr>
+    <tr><td>温度模块</td><td>DO</td><td>GPIO5</td><td>比较器阈值输出</td></tr>
+  </table>
+  <p>GPIO33 / GPIO35 是 LOLIN S2 Mini 默认的 I2C 引脚。ESP32-S2 没有 GPIO22–25，因此不能直接套用经典 ESP32 的默认 I2C 引脚。</p>
 
   <h2>软件实现</h2>
-  <p>开发环境：<strong>【待填写：Arduino IDE / ESP-IDF / PlatformIO】</strong>，使用 C/C++ 语言，调用 OLED 驱动库初始化屏幕并显示内容。</p>
+  <p>开发环境：<strong>Arduino IDE</strong>，开发板选择 <strong>LOLIN S2 Mini</strong>，使用 ESP32 Arduino 核心 3.3.3。OLED 驱动使用同目录的 <code>OLED.c</code> / <code>OLED.h</code>，采用软件 I2C，不需要额外安装第三方库。</p>
+  <p>程序每秒读取一次温度模块：AO 使用 12 位 ADC、11dB 衰减，连续采样 32 次取平均；根据分压公式求出 NTC 阻值，再用 Beta 公式换算温度。DO 用来判断是否超过模块电位器设定的阈值。</p>
+  <pre><code>static const uint8_t TEMP_AO_PIN = 4;   // ADC1_CH3
+static const uint8_t TEMP_DO_PIN = 5;   // 数字输入
 
-<pre><code>// 示例：I2C 扫描，确认 OLED 地址
-#include &lt;Wire.h&gt;
+#define SENSOR_VCC_MV     3300.0f
+#define NTC_R_FIXED_OHM   10000.0f
+#define NTC_R25_OHM       10000.0f
+#define NTC_BETA          3950.0f
 
-void setup() {
-  Serial.begin(115200);
-  Wire.begin();
-  for (byte addr = 1; addr &lt; 127; addr++) {
-    Wire.beginTransmission(addr);
-    if (Wire.endTransmission() == 0) {
-      Serial.print("Found device at 0x");
-      Serial.println(addr, HEX);
-    }
-  }
-}
+// aoMv：AO 引脚 32 次采样后的平均电压（mV）
+// 由 AO 电压算出 NTC 当前阻值
+float r = NTC_R_FIXED_OHM * aoMv / (SENSOR_VCC_MV - aoMv);
 
-void loop() {}</code></pre>
+// Beta 公式：1/T = 1/T25 + ln(R/R25) / B
+float invKelvin = 1.0f / 298.15f
+                + logf(r / NTC_R25_OHM) / NTC_BETA;
+float tempC = 1.0f / invKelvin - 273.15f;</code></pre>
 
+  <h2>屏幕显示</h2>
+  <p>正常时 OLED 显示四行：</p>
+  <pre><code>TEMP:  25.3 C
+DO: HIGH
+AO: 1650 mV
+NTC: 10.0 k</code></pre>
+  <p>当温度超过模块蓝色电位器设定的阈值时，DO 变为低电平，屏幕显示 <code>DO: LOW ALARM</code>。如果 NTC 阻值算不出来或 AO 超出有效范围，则显示 <code>OUT OF RANGE</code>。</p>
 
   <h2>制作过程</h2>
   <ol>
-    <li>确定方案：ESP32 + OLED（I²C）</li>
-    <li>接线并确认电源与信号线</li>
-    <li>安装驱动库，编写测试程序</li>
-    <li>扫描 I²C 地址，确认设备能被识别</li>
-    <li>在屏幕上显示文字 / 图形并调试</li>
+    <li>确认 OLED 和温度模块都使用 3.3V 供电，按上表完成接线。</li>
+    <li>在 Arduino IDE 中选择 LOLIN S2 Mini，并安装 ESP32 开发板支持包。</li>
+    <li>使用软件 I2C 驱动 OLED：初始化屏幕、清屏并显示固定文字，先确认屏幕能正常点亮。</li>
+    <li>配置 GPIO4 为 ADC 输入，读取 AO 电压；配置 GPIO5 为数字输入，读取 DO 状态。</li>
+    <li>用 Beta 公式把 NTC 阻值换算成温度，再把温度、DO、AO 和 NTC 阻值显示到 OLED。</li>
+    <li>通过串口 115200 打印每次采样结果，检查读数是否稳定。</li>
   </ol>
 
-  <h2>遇到的问题与解决</h2>
-  <p>【待填写：如 I²C 找不到设备、地址不对、屏幕不亮、库安装失败等，以及你是怎么解决的】</p>
+  <h2>成果展示</h2>
+  <figure>
+    <img src="../assets/img/midterm-oled.jpg" alt="在教室调试 ESP32-S2 温度传感器和 OLED 显示屏">
+    <figcaption>2026-12-19，调试 ESP32-S2 温度传感器与 OLED 显示屏（中期项目现场）</figcaption>
+  </figure>
 
+  <h2>遇到的问题与解决</h2>
+  <ul>
+    <li><strong>开发板型号选错</strong>：一开始选成经典 ESP32，上传时提示 <code>This chip is ESP32-S2, not ESP32</code>；改选 <code>LOLIN S2 Mini</code> 后解决。</li>
+    <li><strong>上传时找不到串口</strong>：ESP32-S2 使用原生 USB，需要手动进入下载模式；按住 <code>BOOT</code> 再插 USB 或按一下 RST，然后重新选择端口。</li>
+    <li><strong>温度方向不对</strong>：常见 4 线模块的 NTC 可能在分压下边，也可能在上边；如果加热后温度反而下降，就修改 <code>NTC_LOW_SIDE</code>，按实际模块调整。</li>
+    <li><strong>OLED 不亮</strong>：先检查 SDA/SCL 是否接反、供电是否为 3.3V；如果地址不对，可在驱动里把 OLED 地址从 <code>0x3C</code> 改为 <code>0x3D</code>。</li>
+  </ul>
 
   <h2>反思</h2>
-  <p>【待填写：这个项目让你对嵌入式开发和硬件有了什么新的理解】</p>
+  <p>这次项目让我把“模拟电压—NTC 阻值—温度”这条链路完整走了一遍，也真正理解了软件 I2C 的时序细节。相比直接调用现成库，自己移植 OLED 驱动让我更清楚“先让设备通信成功，再谈显示内容”的排错顺序。</p>
 </main>
 
-<footer>© 2026 学习日志 · 红外循迹小车项目记录</footer>
+<footer>© 2026 学习日志 · 创客项目记录</footer>
 </body>
 </html>

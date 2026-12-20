@@ -29,8 +29,9 @@ Gitee 仓库本身不提供网页托管（Pages 服务已下线），线上访�
 - [9：中期创客项目](https://dorlen630.github.io/my-log/9.html)
 - [10：PCB设计](https://dorlen630.github.io/my-log/10.html)
 - [11：讲座与企业参观](https://dorlen630.github.io/my-log/11.html)
+- [13：期末创新项目（进行中）](https://dorlen630.github.io/my-log/13.html)
 
-后续条目按课程顺序陆续补充：12 激光切割、13 期末创新项目。
+待补：12 激光切割；13 期末创新项目还在进行，后续会继续补。
 
 ## 本地查看
 

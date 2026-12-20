@@ -1,7 +1,11 @@
 # git-log-homework
 
 #### Description
-Git课程作业仓库
+音乐表演专业
+刘卓然
+选这门课主要是想学一点跨学科的动手知识，纯小白起步，不过会努力跟上；希望这学期能做出几个简单又实用的小物件，也学会用 Git 和网页把过程完整记下来。
+本课按课表在周三第 12–13 节（20:20–21:55）于 X30305 上课。
+
 
 #### Software Architecture
 Software architecture description

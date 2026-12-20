@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晶圆外观检测 · Wafer AOI Lite</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f141b;color:#e8edf5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:14px 16px;background:#131a24;border-bottom:1px solid #243041}
+h1{font-size:18px;margin:0;font-weight:700}
+h1 small{font-weight:400;font-size:12px;color:#8ea2ba;margin-left:6px}
+a{color:#4fd1c5;text-decoration:none;font-size:13px}
+main{display:flex;flex-wrap:wrap;gap:14px;padding:14px;max-width:1020px;margin:0 auto;align-items:flex-start}
+.stage{flex:1 1 420px;min-width:300px}
+.panel{flex:1 1 300px;min-width:280px}
+.canvasWrap{position:relative;width:100%;max-width:460px;aspect-ratio:1/1;margin:0 auto 10px;border-radius:14px;overflow:hidden;border:1px solid #2a3648;background:#0b0f15}
+#view{display:block;width:100%;height:100%}
+#vid,#ph{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ctrlRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+button{border:0;border-radius:10px;padding:11px 14px;font-size:14px;background:#2a3648;color:#e8edf5;cursor:pointer}
+button.p{background:#4fd1c5;color:#0b1016;font-weight:700}
+button:active{filter:brightness(.9)}
+.fileBtn{background:#2a3648;border-radius:10px;padding:11px 14px;font-size:14px;cursor:pointer}
+label.sm{font-size:12px;color:#9fb3c8;display:flex;align-items:center;gap:6px}
+input[type=range]{accent-color:#4fd1c5}
+.tip{font-size:12px;color:#8ea2ba;line-height:1.6;margin:6px 0 0}
+.verdict{font-size:26px;font-weight:800;padding:12px 14px;border-radius:12px;background:#1b2432;border:1px solid #2a3648;text-align:center}
+.verdict.ok{color:#4ade80;border-color:#276749}
+.verdict.scratch{color:#f6ad55;border-color:#7a4a16}
+.verdict.spot{color:#fc8181;border-color:#7a2626}
+.scoreBar{height:8px;border-radius:6px;background:#1b2432;margin:10px 0 4px;overflow:hidden}
+.scoreBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#4fd1c5,#4ade80);transition:width .3s}
+.score{font-size:12px;color:#9fb3c8;text-align:right}
+.stats{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats li{background:#161e2b;border:1px solid #243041;border-radius:10px;padding:8px 10px;font-size:12px;color:#9fb3c8}
+.stats b{display:block;font-size:16px;color:#e8edf5;margin-top:2px}
+.card{background:#161e2b;border:1px solid #243041;border-radius:12px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.card .lbl{font-size:12px;color:#9fb3c8;margin-bottom:6px}
+.card input[type=text]{width:100%;background:#0f141b;border:1px solid #2a3648;border-radius:8px;color:#e8edf5;padding:9px 10px;font-size:13px;margin-bottom:8px}
+.card button.p{width:100%}
+.log{font-size:12px;color:#9fb3c8;margin-top:8px;white-space:pre-wrap;word-break:break-all}
+.method{color:#9fb3c8;font-size:12px}
+.method b{color:#cfdcec}
+</style>
+</head>
+<body>
+<header>
+  <h1>晶圆外观检测 <small>Wafer AOI Lite · 本地机器视觉</small></h1>
+  <a id="homeLink" href="/">← 返回机械臂控制台</a>
+</header>
+<main>
+  <section class="stage">
+    <div class="canvasWrap">
+      <video id="vid" playsinline muted></video>
+      <img id="ph" alt="">
+      <canvas id="view" width="420" height="420"></canvas>
+    </div>
+    <div class="ctrlRow">
+      <button id="btnCam" class="p">开启摄像头</button>
+      <button id="btnShot">拍照判定</button>
+      <label class="fileBtn">选择 / 上传照片<input id="file" type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="ctrlRow">
+      <label class="sm">晶圆占比 <input id="roiR" type="range" min="28" max="48" value="42"></label>
+      <label class="sm">阈值(小=敏感) <input id="thr" type="range" min="8" max="60" value="22"></label>
+    </div>
+    <p class="tip" id="hint">把晶圆放在画面中央、填满白色虚线圆内即可。可直接拍照/上传照片；在 HTTPS 页面（GitHub Pages）里可开启实时摄像头。</p>
+  </section>
+
+  <section class="panel">
+    <div class="verdict" id="verdict">等待检测</div>
+    <div class="scoreBar"><i id="scoreBar"></i></div>
+    <div class="score" id="scoreTxt">置信度 —</div>
+    <ul class="stats">
+      <li>缺陷占比<b id="stRatio">—</b></li>
+      <li>亮度均值<b id="stMean">—</b></li>
+      <li>污点数量<b id="stSpots">—</b></li>
+      <li>划痕数量<b id="stScr">—</b></li>
+    </ul>
+    <div class="card">
+      <div class="lbl">上报到机械臂（写入控制台状态卡）</div>
+      <input id="base" type="text" placeholder="留空=同源（页面由主控提供）">
+      <button id="btnSend" class="p">上报检测结果</button>
+      <div class="log" id="log">尚未上报</div>
+    </div>
+    <div class="card method">
+      <b>算法（纯浏览器运行，不联网、不上传图片）</b><br>
+      ① 取景裁成正方形 → ② 灰度化 → ③ 积分图局部均值做背景扣除 →
+      ④ 残差阈值化（只统计晶圆圆内）→ ⑤ 连通域统计面积与长宽比 →
+      ⑥ 长条状判“划痕”，块状判“污点”；总缺陷占比 &lt; 0.8% 判“合格”。
+      光线不均或反光强的区域可调高阈值。
+    </div>
+  </section>
+</main>
+<script>
+(()=>{
+  const S = 420;
+  const work = document.createElement('canvas'); work.width = work.height = S;
+  const wctx = work.getContext('2d', {willReadFrequently:true});
+  const view = document.getElementById('view'), vctx = view.getContext('2d');
+  const vid = document.getElementById('vid');
+  const btnCam = document.getElementById('btnCam');
+  const verdictEl = document.getElementById('verdict'), hint = document.getElementById('hint');
+  const els = {
+    bar: document.getElementById('scoreBar'), score: document.getElementById('scoreTxt'),
+    ratio: document.getElementById('stRatio'), mean: document.getElementById('stMean'),
+    spots: document.getElementById('stSpots'), scr: document.getElementById('stScr'), log: document.getElementById('log')
+  };
+  const baseInput = document.getElementById('base');
+  const isGh = location.hostname.endsWith('github.io');
+  document.getElementById('homeLink').href = isGh ? 'index.html' : '/';
+  if (isGh || location.protocol === 'file:') baseInput.value = 'http://192.168.4.1';
+
+  let streaming = false, liveTimer = null, streamRef = null, lastRes = null, lastImg = null;
+  const setHint = (t)=>{ hint.textContent = t; };
+
+  const drawSource = (src, w, h)=>{
+    const side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2;
+    wctx.drawImage(src, sx, sy, side, side, 0, 0, S, S);
+    vctx.drawImage(work, 0, 0, view.width, view.height);
+  };
+
+  const analyze = ()=>{
+    const img = wctx.getImageData(0, 0, S, S).data;
+    const n = S * S, g = new Float32Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4)
+      g[i] = 0.299 * img[j] + 0.587 * img[j + 1] + 0.114 * img[j + 2];
+
+    const W1 = S + 1, I = new Float64Array(W1 * (S + 1));
+    for (let y = 0; y < S; y++){
+      let row = 0, base = y * S, ib = (y + 1) * W1, ip = y * W1;
+      for (let x = 0; x < S; x++){
+        row += g[base + x];
+        I[ib + x + 1] = I[ip + x + 1] + row;
+      }
+    }
+    const br = Math.max(6, Math.round(S * 0.03));
+    const cx = S / 2, cy = S / 2;
+    const R = S * (parseFloat(document.getElementById('roiR').value) / 100);
+    const T = parseFloat(document.getElementById('thr').value);
+    const R2 = R * R;
+
+    const mask = new Uint8Array(n);
+    let sumInside = 0, cntInside = 0;
+    for (let yy = 0; yy < S; yy++){
+      for (let xx = 0; xx < S; xx++){
+        const dx = xx - cx, dy = yy - cy;
+        if (dx * dx + dy * dy > R2) continue;
+        const x0 = Math.max(0, xx - br), x1 = Math.min(S - 1, xx + br);
+        const y0 = Math.max(0, yy - br), y1 = Math.min(S - 1, yy + br);
+        const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+        const sum = I[(y1 + 1) * W1 + x1 + 1] - I[y0 * W1 + x1 + 1] - I[(y1 + 1) * W1 + x0] + I[y0 * W1 + x0];
+        const blur = sum / area;
+        const v = g[yy * S + xx];
+        sumInside += v; cntInside++;
+        if (Math.abs(v - blur) > T) mask[yy * S + xx] = 1;
+      }
+    }
+
+    const visited = new Uint8Array(n);
+    const stack = new Int32Array(n);
+    const comps = [];
+    let totalArea = 0, scrArea = 0, spotArea = 0, scratchN = 0, spotN = 0;
+    for (let p = 0; p < n; p++){
+      if (!mask[p] || visited[p]) continue;
+      let sp = 0; stack[sp++] = p; visited[p] = 1;
+      let a = 0, minx = S, maxx = 0, miny = S, maxy = 0;
+      while (sp > 0){
+        const q = stack[--sp]; a++;
+        const qx = q % S, qy = (q / S) | 0;
+        if (qx < minx) minx = qx; if (qx > maxx) maxx = qx;
+        if (qy < miny) miny = qy; if (qy > maxy) maxy = qy;
+        for (let ky = -1; ky <= 1; ky++){
+          for (let kx = -1; kx <= 1; kx++){
+            if (!kx && !ky) continue;
+            const nx = qx + kx, ny = qy + ky;
+            if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue;
+            const ni = ny * S + nx;
+            if (mask[ni] && !visited[ni]){ visited[ni] = 1; stack[sp++] = ni; }
+          }
+        }
+      }
+      if (a < 8) continue;
+      const bw = maxx - minx + 1, bh = maxy - miny + 1;
+      const aspect = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+      const isScratch = (aspect >= 2.2 && Math.max(bw, bh) >= 14 && a >= 12);
+      comps.push({x0: minx, y0: miny, w: bw, h: bh, a: a, scratch: isScratch});
+      totalArea += a;
+      if (isScratch){ scrArea += a; scratchN++; } else { spotArea += a; spotN++; }
+    }
+
+    const roiArea = Math.PI * R * R;
+    const ratio = totalArea / roiArea;
+    let res, score;
+    if (ratio < 0.008){ res = 'ok'; score = 0.90 + 0.09 * (1 - ratio / 0.008); }
+    else if (scrArea >= spotArea){ res = 'scratch'; score = Math.max(0.55, 0.92 - ratio * 18); }
+    else { res = 'spot'; score = Math.max(0.55, 0.92 - ratio * 18); }
+    score = Math.min(0.99, Math.max(0.5, score));
+
+    const ov = document.createElement('canvas'); ov.width = ov.height = S;
+    const octx = ov.getContext('2d');
+    const idata = octx.createImageData(S, S);
+    const od = idata.data;
+    for (let m = 0; m < n; m++){
+      if (mask[m]){ const k = m * 4; od[k] = 255; od[k + 1] = 60; od[k + 2] = 40; od[k + 3] = 200; }
+    }
+    octx.putImageData(idata, 0, 0);
+    vctx.drawImage(ov, 0, 0, view.width, view.height);
+    const sxv = view.width / S;
+    comps.forEach((c)=>{
+      vctx.strokeStyle = c.scratch ? '#f6ad55' : '#ff5c5c';
+      vctx.lineWidth = 2;
+      vctx.strokeRect((c.x0 - 2) * sxv, (c.y0 - 2) * sxv, (c.w + 4) * sxv, (c.h + 4) * sxv);
+    });
+    vctx.beginPath();
+    vctx.arc(view.width / 2, view.height / 2, R * sxv, 0, Math.PI * 2);
+    vctx.setLineDash([6, 6]); vctx.strokeStyle = 'rgba(255,255,255,.85)'; vctx.lineWidth = 1.5;
+    vctx.stroke(); vctx.setLineDash([]);
+
+    const names = {ok: '合格', scratch: '划痕', spot: '污点'};
+    verdictEl.textContent = names[res];
+    verdictEl.className = 'verdict ' + res;
+    els.bar.style.width = Math.round(score * 100) + '%';
+    els.bar.style.background = res === 'ok'
+      ? 'linear-gradient(90deg,#4fd1c5,#4ade80)'
+      : 'linear-gradient(90deg,#f6ad55,#fc8181)';
+    els.score.textContent = '置信度 ' + (score * 100).toFixed(0) + '%';
+    els.ratio.textContent = (ratio * 100).toFixed(2) + '%';
+    els.mean.textContent = (sumInside / Math.max(1, cntInside)).toFixed(0);
+    els.spots.textContent = spotN + ' 处';
+    els.scr.textContent = scratchN + ' 条';
+
+    lastRes = {
+      res: res, score: score,
+      note: 'ratio=' + (ratio * 100).toFixed(2) + '%,spot=' + spotN + ',scr=' + scratchN
+    };
+    return lastRes;
+  };
+
+  const liveTick = ()=>{
+    if (!streaming || vid.readyState < 2 || !vid.videoWidth) return;
+    drawSource(vid, vid.videoWidth, vid.videoHeight);
+    analyze();
+  };
+  const stopCam = ()=>{
+    streaming = false;
+    if (liveTimer){ clearInterval(liveTimer); liveTimer = null; }
+    if (streamRef){ streamRef.getTracks().forEach((t)=>{ t.stop(); }); streamRef = null; }
+    vid.srcObject = null;
+    btnCam.textContent = '开启摄像头';
+  };
+  btnCam.onclick = ()=>{
+    if (streaming){ stopCam(); setHint('摄像头已关闭，可继续上传照片。'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setHint('当前页面不是 HTTPS/本机环境，浏览器不允许开摄像头。请用“选择 / 上传照片”，或用手机拍完上传。');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false
+    }).then((s)=>{
+      streamRef = s; vid.srcObject = s;
+      return vid.play();
+    }).then(()=>{
+      streaming = true;
+      btnCam.textContent = '关闭摄像头';
+      setHint('实时检测中：把晶圆对到白色虚线圆内，光照尽量均匀。');
+      liveTimer = setInterval(liveTick, 350);
+    }).catch((e)=>{
+      setHint('摄像头打不开（' + (e && e.name ? e.name : 'error') + '），请改用上传照片。');
+    });
+  };
+  document.getElementById('btnShot').onclick = ()=>{
+    if (streaming && vid.videoWidth){
+      drawSource(vid, vid.videoWidth, vid.videoHeight);
+      analyze();
+      setHint('已拍照并判定；可点“上报检测结果”。');
+    } else {
+      setHint('还没有画面：先开启摄像头，或点“选择 / 上传照片”。');
+    }
+  };
+
+  document.getElementById('file').onchange = (e)=>{
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = ()=>{
+      stopCam();
+      lastImg = im;
+      drawSource(im, im.naturalWidth, im.naturalHeight);
+      analyze();
+      setHint('已载入照片并判定：' + (lastRes && lastRes.res === 'ok' ? '合格' : lastRes && lastRes.res === 'scratch' ? '划痕' : '污点'));
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = ()=>{ setHint('图片读取失败，换一张试试。'); };
+    im.src = url;
+  };
+
+  ['roiR','thr'].forEach((id)=>{
+    document.getElementById(id).oninput = ()=>{
+      if (!streaming && lastImg){ drawSource(lastImg, lastImg.naturalWidth, lastImg.naturalHeight); analyze(); }
+    };
+  });
+
+  document.getElementById('btnSend').onclick = ()=>{
+    if (!lastRes){ els.log.textContent = '还没有检测结果，先拍照或上传照片。'; return; }
+    const base = baseInput.value.trim().replace(/\/+$/, '');
+    const url = base + '/ai?res=' + encodeURIComponent(lastRes.res)
+            + '&score=' + lastRes.score.toFixed(2)
+            + '&note=' + encodeURIComponent(lastRes.note);
+    els.log.textContent = '上报中… ' + url;
+    fetch(url, {mode: base ? 'cors' : 'same-origin'}).then((r)=>{
+      if (r.ok) els.log.textContent = '✓ 已上报到机械臂：' + (lastRes.res === 'ok' ? '合格' : lastRes.res === 'scratch' ? '划痕' : '污点') + '（' + (lastRes.score * 100).toFixed(0) + '%）';
+      else els.log.textContent = '上报失败 HTTP ' + r.status;
+    }).catch(()=>{
+      els.log.textContent = '上报失败：请确认手机已连 ArmBot 热点。若本页是 https 打开的，浏览器会拦截发往 http://192.168.4.1 的请求，请改用 http://192.168.4.1/vision 打开检测页。';
+    });
+  };
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setHint('当前为 HTTP 页面：浏览器不允许调用摄像头，请点“选择 / 上传照片”（手机拍照后上传即可）。');
+  }
+})();
+</script>
+</body>
+</html>

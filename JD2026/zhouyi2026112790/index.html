@@ -1,84 +1,507 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>周易的课程主页</title>
-    <style>
-        /* 页面基础美化 */
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
-            line-height: 1.6;
-            display: flex;
-            justify-content: center;
-            padding: 40px 20px;
-            margin: 0;
-        }
-        .container {
-            background-color: #ffffff;
-            max-width: 650px;
-            width: 100%;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            border-bottom: 2px solid #eaeaea;
-            padding-bottom: 15px;
-            margin-top: 0;
-        }
-        h2 {
-            color: #2980b9;
-            font-size: 1.25em;
-            margin-top: 30px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-        }
-        p {
-            background-color: #f8fafc;
-            padding: 15px 20px;
-            border-left: 4px solid #2980b9;
-            border-radius: 0 6px 6px 0;
-            margin: 0;
-            font-size: 1.05em;
-        }
-        .highlight {
-            font-weight: bold;
-            color: #2c3e50;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPIN-01 · 周易的课程主页与项目日志</title>
+<style>
+:root{
+  --bg:#070a0f; --panel:#0d141d; --panel2:#0a1017;
+  --line:#1a2634; --line2:#26384a;
+  --tx:#dfe8f3; --tx2:#93a6bb; --tx3:#5b6f85;
+  --cy:#22d3ee; --am:#f0a742; --gn:#3ddc97; --rd:#ff6b6b; --vi:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Consolas,monospace;
+  --sans:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--tx);font:15px/1.75 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    linear-gradient(rgba(34,211,238,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.03) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+a{color:var(--cy);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(34,211,238,.28)}
+
+/* 导航 */
+.nav{
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(7,10,15,.82);border-bottom:1px solid var(--line);
+}
+.nav-in{
+  max-width:1120px;margin:0 auto;padding:12px 26px;
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+}
+.brand{font:800 15px/1 var(--mono);letter-spacing:.5px;color:#fff;white-space:nowrap}
+.brand i{color:var(--cy);font-style:normal}
+.nav a{
+  font-size:12.5px;color:var(--tx2);letter-spacing:.3px;padding:4px 0;
+  border-bottom:1px solid transparent;
+}
+.nav a:hover{color:var(--tx);border-bottom-color:var(--cy);text-decoration:none}
+.nav .sp{flex:1}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 26px 100px}
+
+/* 首屏 */
+.hero{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;
+  padding:66px 0 54px;border-bottom:1px solid var(--line);
+}
+.tag{
+  display:inline-block;font:600 11px/1 var(--mono);letter-spacing:2.2px;
+  color:var(--am);text-transform:uppercase;margin-bottom:18px;
+  border:1px solid rgba(240,167,66,.3);background:rgba(240,167,66,.07);
+  border-radius:30px;padding:7px 13px;
+}
+h1{font-size:42px;line-height:1.16;font-weight:800;letter-spacing:-1.2px;color:#fff}
+h1 i{
+  font-style:normal;
+  background:linear-gradient(92deg,var(--cy),#7dd3fc 58%,var(--vi));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lead{color:var(--tx2);margin-top:16px;font-size:15px;max-width:540px}
+.meta{
+  margin-top:20px;font:600 12px/1.9 var(--mono);color:var(--tx3);letter-spacing:.4px;
+}
+.meta b{color:var(--tx);font-weight:700}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:10px 17px;border-radius:9px;
+  font-size:13px;font-weight:650;border:1px solid var(--line2);
+  background:#0f1822;color:var(--tx);transition:.18s;
+}
+.btn:hover{border-color:var(--cy);color:var(--cy);text-decoration:none;transform:translateY(-1px)}
+.btn.p{background:linear-gradient(92deg,rgba(34,211,238,.16),rgba(167,139,250,.16));border-color:rgba(34,211,238,.45);color:#bdf4fd}
+.btn.p:hover{color:#e6fdff;box-shadow:0 6px 22px rgba(34,211,238,.16)}
+
+/* 终端卡 */
+.term{
+  background:#06090e;border:1px solid var(--line2);border-radius:14px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+}
+.term-bar{
+  display:flex;align-items:center;gap:7px;padding:10px 14px;
+  background:#0b1119;border-bottom:1px solid var(--line);
+}
+.dot{width:9px;height:9px;border-radius:50%;background:#26384a}
+.dot.r{background:#ff6b6b55}.dot.y{background:#f0a74255}.dot.g{background:#3ddc9755}
+.term-title{margin-left:8px;font:11px/1 var(--mono);color:var(--tx3)}
+.term pre{
+  padding:16px 18px;font:12.3px/1.85 var(--mono);color:#9fb4c9;overflow:auto;
+}
+.term .k{color:#82aaff}
+.term .s{color:#7fdbca}
+.term .n{color:#f78c6c}
+.term .c{color:#4f6b84;font-style:italic}
+.term .ok{color:var(--gn)}
+
+/* 数字条 */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:26px 0 4px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px 16px}
+.kpi .v{font:800 24px/1.1 var(--mono);color:#fff;letter-spacing:-.8px}
+.kpi .v small{font:600 11px/1 var(--mono);color:var(--tx3);margin-left:3px;letter-spacing:0}
+.kpi .l{font-size:11.5px;color:var(--tx3);margin-top:6px}
+.kpi.c .v{color:var(--cy)}.kpi.a .v{color:var(--am)}.kpi.g .v{color:var(--gn)}
+
+/* 章节 */
+.sec{padding:56px 0 6px}
+.sec-h{display:flex;align-items:center;gap:15px;margin-bottom:26px}
+.idx{
+  font:800 11.5px/1 var(--mono);color:var(--cy);letter-spacing:1px;
+  border:1px solid rgba(34,211,238,.35);border-radius:6px;padding:7px 9px;
+  background:rgba(34,211,238,.07);white-space:nowrap;
+}
+.sec-h h2{font-size:23px;font-weight:780;letter-spacing:-.5px;color:#fff;white-space:nowrap}
+.sec-h .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+h3{font-size:15.5px;font-weight:720;color:#fff;margin:0 0 10px}
+p{color:var(--tx2);margin:9px 0}
+p b,li b{color:var(--tx)}
+ul{margin:10px 0 10px 20px;color:var(--tx2)}
+li{margin:5px 0}
+
+.card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:13px;padding:20px 22px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card h4{font-size:13px;font-weight:700;color:var(--cy);letter-spacing:.5px;margin-bottom:8px;font-family:var(--mono)}
+.card p{font-size:13.5px;margin:6px 0}
+
+/* 图片 */
+figure{margin:0}
+.fig{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}
+.fig img{display:block;width:100%;height:auto}
+figcaption{font-size:11.5px;color:var(--tx3);margin-top:7px;letter-spacing:.2px}
+.photo-slot{
+  border:1.5px dashed var(--line2);border-radius:12px;background:rgba(255,255,255,.012);
+  padding:34px 20px;text-align:center;color:var(--tx3);font-size:12.5px;
+}
+.photo-slot b{display:block;color:var(--tx2);font-size:13px;margin-bottom:5px}
+.photo-slot code{font:11.5px/1 var(--mono);color:var(--am)}
+
+/* 时间轴 */
+.tl{position:relative;padding-left:30px}
+.tl::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:1px;background:linear-gradient(180deg,var(--cy),var(--vi),transparent)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-item::before{
+  content:"";position:absolute;left:-27px;top:20px;width:8px;height:8px;border-radius:50%;
+  background:#0b1118;border:2px solid var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.12);
+}
+.tl-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:3px}
+.tl-k{font:700 11px/1 var(--mono);color:var(--cy);letter-spacing:1px}
+.tl-t{font-size:14px;font-weight:700;color:#fff}
+.tl-body{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:13px 16px;font-size:13.3px;color:var(--tx2)}
+.tl-body b{color:var(--tx)}
+.todo{
+  display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.6px;
+  color:var(--am);background:rgba(240,167,66,.1);border:1px solid rgba(240,167,66,.28);
+  border-radius:4px;padding:3px 7px;margin-left:6px;vertical-align:middle;
+}
+.note{
+  border-left:2px solid var(--am);background:rgba(240,167,66,.06);
+  border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;
+  font-size:13.2px;color:#cbb79c;
+}
+.note b{color:var(--am)}
+.note.ok{border-left-color:var(--gn);background:rgba(61,220,151,.06);color:#a9d3bd}
+.note.ok b{color:var(--gn)}
+
+/* 模式 */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mode{
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:14px 16px;transition:.18s;
+}
+.mode:hover{border-color:var(--line2);transform:translateY(-1px)}
+.mode .n{font:700 10.5px/1 var(--mono);color:var(--tx3);letter-spacing:1px}
+.mode .t{font-size:14px;font-weight:720;color:#fff;margin:6px 0 4px}
+.mode .d{font-size:12.3px;color:var(--tx3);line-height:1.65}
+.mode .d em{font-style:normal;color:var(--tx2)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13.2px;margin:12px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+th{background:#0e1721;color:var(--tx);text-align:left;padding:10px 13px;font-weight:650;font-size:12.3px;border-bottom:1px solid var(--line2)}
+td{padding:9px 13px;border-top:1px solid var(--line);color:var(--tx2);vertical-align:top}
+tbody tr:hover{background:rgba(34,211,238,.04)}
+td.n{font-family:var(--mono);color:var(--tx);white-space:nowrap;font-size:12.3px}
+td b{color:#fff}
+
+/* 团队 */
+.team{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.member{display:flex;gap:14px;align-items:flex-start}
+.avatar{
+  width:46px;height:46px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font:800 16px/1 var(--mono);color:#04121a;
+  background:linear-gradient(135deg,var(--cy),#7dd3fc);
+}
+.avatar.b{background:linear-gradient(135deg,var(--am),#f7d08a)}
+
+/* 代码 */
+pre.code{
+  background:#06090e;border:1px solid var(--line);border-left:2px solid var(--cy);
+  border-radius:9px;padding:14px 16px;overflow:auto;margin:12px 0;
+  font:12.2px/1.8 var(--mono);color:#b9c9da;
+}
+pre.code .c{color:#4f6b84;font-style:italic}
+
+/* 页脚 */
+footer{
+  border-top:1px solid var(--line);margin-top:60px;padding:30px 0 10px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font:11.5px/1.8 var(--mono);color:var(--tx3);
+}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:30px;padding:44px 0 40px}
+  h1{font-size:33px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3,.modes,.team{grid-template-columns:1fr}
+  .nav-in{gap:14px}
+}
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>👋 我的课程主页</h1>
+<nav class="nav">
+  <div class="nav-in">
+    <div class="brand">SPIN<i>-01</i></div>
+    <a href="#about">关于我</a>
+    <a href="#weekly">每周记录</a>
+    <a href="#midterm">中期项目</a>
+    <a href="#team">团队</a>
+    <a href="#final">期末 Hackathon</a>
+    <a href="#repo">仓库</a>
+    <span class="sp"></span>
+    <a href="spin01.html">完整开发日志 →</a>
+  </div>
+</nav>
 
-        <!-- 第一件事：我是谁 -->
-        <h2>👤 我是谁</h2>
-        <p>
-            专业：<span class="highlight">大功率半导体科学与工程</span><br>
-            姓名：<span class="highlight">周易</span><br>
-            个人特点：热爱动手，喜欢自己做东西。
-        </p>
+<div class="wrap">
 
-        <!-- 第二件事：我为什么选这门课 -->
-        <h2>💡 我为什么选这门课</h2>
-        <p>
-            作为一个大功率半导体专业的学生，我不仅想掌握理论，更喜欢动手实践。选这门课是因为我希望跳出纯理论的框架，真正学到实用的开发技能。我想要通过亲手敲代码，体验从零到一创造事物的乐趣，将我的动手能力转化为实实在在的项目成果。
-        </p>
-
-        <!-- 第三件事：这学期我想造出什么 -->
-        <h2>🚀 这学期我想造出什么</h2>
-        <p>
-            这学期我的目标很明确：<span class="highlight">学技能，做项目，造实物。</span><br><br>
-            我希望能够熟练掌握课程中教授的技术栈，独立完成一个完整的项目，并最终做出一个看得见、摸得着、能运行的实物或网页应用。用实践来检验我的学习成果！
-        </p>
+  <!-- 01 首屏 -->
+  <header class="hero">
+    <div>
+      <span class="tag">2026 秋 · 从代码到实物 · 造你所想</span>
+      <h1>SPIN-01<br><i>多模式旋转玩物</i></h1>
+      <p class="lead">
+        一台只用「手上的零件 + 3D 打印件」做出来的六模式转盘：轮盘抽奖、节拍器、呼吸、陀螺、扫描、手动。
+        代码是主体，外设只有一块 DRV8825，没有屏幕、没有传感器、没有采购。
+      </p>
+      <div class="meta">
+        <b>周易</b> 2026112790　·　<b>胡子超</b> 2026112786<br>
+        大功率半导体科学与工程　·　2026.12.18 更新
+      </div>
+      <div class="btns">
+        <a class="btn p" href="spin01.html">完整开发日志</a>
+        <a class="btn" href="https://37na0jgfu51k29xvzil.traesite.cn">在线渲染版</a>
+        <a class="btn" href="https://gitee.com/zhou_yi_personal_space/my-project">Gitee 仓库</a>
+      </div>
     </div>
+
+    <div class="term">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title">serial · 115200 · SPIN-01</span>
+      </div>
+      <pre><span class="c"># 一条命令，六个模式</span>
+<span class="k">$</span> mode roulette   <span class="ok">{"ok":1}</span>
+<span class="k">$</span> go
+<span class="k">$</span> status
+<span class="s">{"m":0,"a":347.9,"v":0,"p":0,"busy":0,</span>
+<span class="s"> "en":0,"landed":11,"bpm":90,"amp":30,</span>
+<span class="s"> "per":10,"spd":9000,"up":18}</span>
+
+<span class="c"># 手机连 SPIN-01 / spintoy1</span>
+<span class="k">$</span> open http://192.168.4.1</pre>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi c"><div class="v">6</div><div class="l">运行模式</div></div>
+    <div class="kpi"><div class="v">6400</div><div class="l">步 / 圈（1/32 细分）</div></div>
+    <div class="kpi a"><div class="v">0.056<small>°</small></div><div class="l">单步分辨率</div></div>
+    <div class="kpi"><div class="v">4<small>件</small></div><div class="l">3D 打印结构件</div></div>
+    <div class="kpi g"><div class="v">¥0</div><div class="l">新增采购</div></div>
+  </div>
+
+  <!-- 02 关于我 -->
+  <section class="sec" id="about">
+    <div class="sec-h"><span class="idx">02</span><h2>关于我</h2><div class="rule"></div></div>
+    <div class="grid2">
+      <div class="card">
+        <h4>WHO</h4>
+        <h3>周易 · 2026112790</h3>
+        <p>专业：<b>大功率半导体科学与工程</b>。热爱动手，喜欢自己做东西——比起背结论，更想知道一个东西到底是怎么转起来的。</p>
+        <p>队友：<b>胡子超</b> 2026112786，负责打印、装配与拍摄记录。</p>
+      </div>
+      <div class="card">
+        <h4>WHY THIS COURSE</h4>
+        <h3>为什么选这门课</h3>
+        <p>作为大功率半导体专业的学生，我不仅想掌握理论，更喜欢动手实践。选这门课是想跳出纯理论的框架，真正学到能落地的开发技能，体验从零到一做出实物的过程。</p>
+        <p>这学期的目标很明确：<b>学技能、做项目、造实物</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 每周记录 -->
+  <section class="sec" id="weekly">
+    <div class="sec-h"><span class="idx">03</span><h2>每周学习记录</h2><div class="rule"></div></div>
+    <p>中期之前的技术积累，按「学了什么 → 做了什么 → 卡在哪里」记录。</p>
+
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">学习</span><span class="tl-t">环境与工具链</span></div>
+        <div class="tl-body">
+          Arduino IDE + arduino-esp32 核心，跑通第一段串口输出。踩坑：Windows 用户名带中文时，链接器把 <b>.elf</b> 输出路径写成乱码，改用纯英文构建目录才编译通过。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">学习</span><span class="tl-t">步进电机与 DRV8825</span></div>
+        <div class="tl-body">
+          搞懂 A+/A−/B+/B− 四线、1/32 细分、Vref 与限流的关系（<b>I = Vref / (5 × 0.1)</b>）。第一次接线电机只抖不转，原因是两组线圈接反，对调后正常。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">学习</span><span class="tl-t">3D 打印与结构设计</span></div>
+        <div class="tl-body">
+          从 OpenSCAD 参数化建模到 Bambu Studio 切片：壁厚、填充、公差。第一次打印的轴套太紧，把间隙从 0.1mm 调到单边 0.2mm 才转得动。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">学习</span><span class="tl-t">定时器与运动曲线</span></div>
+        <div class="tl-body">
+          用 1MHz 硬件定时器在中断里发 STEP，主循环只算目标；梯形加减速用 <b>v = √(2as)</b> 反推每步周期。理解了为什么运动路径里不能放 <b>delay()</b>。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">待补</span><span class="tl-t">其余周次<span class="todo">按周补录</span></span></div>
+        <div class="tl-body">
+          中期前每周的课程笔记、作业与草稿，按上面的格式继续往这里加：<b>本周主题 / 动手产出 / 踩的坑</b>。照片放 <code>assets/week-XX.jpg</code>。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 中期项目 -->
+  <section class="sec" id="midterm">
+    <div class="sec-h"><span class="idx">04</span><h2>中期项目 · SPIN-01</h2><div class="rule"></div></div>
+
+    <div class="grid2" style="margin-bottom:16px">
+      <figure>
+        <div class="fig"><img src="assets/motor-nema17.jpg" alt="NEMA17 步进电机与同步轮"></div>
+        <figcaption>手头的 NEMA17 + 已压装的同步轮——最终方案是拆掉它，直接驱动。</figcaption>
+      </figure>
+      <div class="card">
+        <h4>DESIGN DECISION</h4>
+        <h3>从「齿轮减速」改成「直驱」</h3>
+        <p>最初画的是 12T→48T 齿轮 + 打印滑动轴套。但 PLA 对 PLA 的摩擦力很大，转台很可能转不动。</p>
+        <p>于是改成直驱：打印轮毂的 <b>5.05mm D 形孔</b>直接压在 5mm 电机轴上，转盘坐在轮毂顶面，靠电机自身的钢轴承承重——整机只剩一处钢-塑接触。</p>
+      </div>
+    </div>
+
+    <div class="modes">
+      <div class="mode"><div class="n">MODE 01</div><div class="t">轮盘抽奖</div><div class="d">随机 2~4 圈，减速停在某一格，网页显示中奖结果。<em>指针与结果已对齐到同一格。</em></div></div>
+      <div class="mode"><div class="n">MODE 02</div><div class="t">节拍器</div><div class="d">按 BPM 左右摆动，摆幅可调。<em>90 BPM 时单程约 0.33s。</em></div></div>
+      <div class="mode"><div class="n">MODE 03</div><div class="t">呼吸</div><div class="d">正弦慢摆，周期 4s，用来做展示台的「呼吸感」。</div></div>
+      <div class="mode"><div class="n">MODE 04</div><div class="t">陀螺</div><div class="d">加速到最高速后长滑停，看谁转得久。</div></div>
+      <div class="mode"><div class="n">MODE 05</div><div class="t">扫描</div><div class="d">在 ±摆幅内匀速往返，像雷达扫描。</div></div>
+      <div class="mode"><div class="n">MODE 06</div><div class="t">手动</div><div class="d">输入角度，就近方向转过去。<em>目标等于当前角度时不动是正常的。</em></div></div>
+    </div>
+
+    <div class="note ok" style="margin-top:18px">
+      <b>怎么控制</b>：手机连热点 <b>SPIN-01 / spintoy1</b>，浏览器打开 <b>http://192.168.4.1</b>；也可以插 USB 用串口发 <code>mode / go / stop / angle</code>；板载 BOOT 键短按切模式、长按 1.5 秒急停。
+    </div>
+
+    <p style="margin-top:16px"><a class="btn" href="spin01.html">查看完整开发日志：设计推演、结构剖面、运动内核与全部调试记录 →</a></p>
+  </section>
+
+  <!-- 05 团队 -->
+  <section class="sec" id="team">
+    <div class="sec-h"><span class="idx">05</span><h2>团队协作</h2><div class="rule"></div></div>
+
+    <div class="team">
+      <div class="card member">
+        <div class="avatar">周</div>
+        <div>
+          <h3>周易 · 2026112790</h3>
+          <p>固件与运动内核、网页 UI、结构建模、开发日志。负责定方案与联调。</p>
+        </div>
+      </div>
+      <div class="card member">
+        <div class="avatar b">胡</div>
+        <div>
+          <h3>胡子超 · 2026112786</h3>
+          <p>切片与打印、装配、实物拍摄与素材整理。负责把模型变成能转的东西。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <figure>
+        <div class="fig"><img src="assets/team.jpg" alt="周易与胡子超在 Hackathon 现场"></div>
+        <figcaption>2026.12.19 Hackathon 现场 · 周易、胡子超</figcaption>
+      </figure>
+      <div class="card">
+        <h4>HOW WE WORK</h4>
+        <p><b>分工不切块</b>：方案一起定，打印和固件并行推进，每晚对一次进度。</p>
+        <p><b>联调靠实物</b>：每周至少装一次整机，用真实转动暴露问题——热、抖、打滑都是纸面上看不出来的。</p>
+        <p><b>记录同步</b>：调试过程随手拍照，当天写进日志，不靠事后回忆。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 期末 -->
+  <section class="sec" id="final">
+    <div class="sec-h"><span class="idx">06</span><h2>期末 Hackathon · 12/19</h2><div class="rule"></div></div>
+    <p>中期之后没有换题目，而是把同一台机器往「能连续跑、能给别人玩」的方向打磨。下面是这段时间真实发生的事。</p>
+
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">BUG 01</span><span class="tl-t">转一会儿就烫，然后转不动</span></div>
+        <div class="tl-body">
+          <b>现象</b>：连续运行几分钟后电机无力。<b>定位</b>：DRV8825 热保护，静止时仍保持 1A 保持电流。<b>解决</b>：固件改成<b>静止 1.5 秒自动断使能</b>，下次运动自动恢复；同时把 Vref 从 0.50V 降到 0.35~0.40V。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">BUG 02</span><span class="tl-t">指针和中奖编号差 3 格</span></div>
+        <div class="tl-body">
+          <b>现象</b>：抽奖结果说 12 号，指针指在 9 号。<b>定位</b>：画布上的指针三角形本来就朝上，旋转时又多加了一个 −90°。<b>解决</b>：去掉多余旋转，实测 347.9° 时指针与结果同为第 12 格。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">BUG 03</span><span class="tl-t">手动模式点 GO 没反应</span></div>
+        <div class="tl-body">
+          <b>现象</b>：切到第 6 个模式后点 GO 电机不动。<b>定位</b>：<code>/api/set?k=go</code> 是固定 URL，浏览器缓存了第一次的响应，之后根本没发请求。<b>解决</b>：前端加 <code>cache:'no-store'</code>，服务端两个接口都加 <code>Cache-Control: no-store</code>。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">坑 04</span><span class="tl-t">上传成功，但板子不跑</span></div>
+        <div class="tl-body">
+          ESP32-S2 Mini 是原生 USB，上传完会停在下载模式，IDE 的「Hard resetting via RTS pin」在这块板上不起作用。<b>解决</b>：上传后按一下 RST，或用 esptool 硬复位。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">坑 05</span><span class="tl-t">中文用户名导致链接失败</span></div>
+        <div class="tl-body">
+          链接器把 <b>.elf</b> 的输出路径写成了乱码，报 <code>cannot open output file</code>。<b>解决</b>：给 arduino-cli 指定纯英文的 <code>--build-path</code>。
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-h"><span class="tl-k">现场</span><span class="tl-t">12/19 Hackathon 记录<span class="todo">待补</span></span></div>
+        <div class="tl-body">
+          现场照片、演示视频、评委与同学的反馈、当天的心情，都补在这里。照片放 <code>assets/hackathon-01.jpg</code>，视频可以放仓库附件或贴链接。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 仓库 -->
+  <section class="sec" id="repo">
+    <div class="sec-h"><span class="idx">07</span><h2>仓库与复现</h2><div class="rule"></div></div>
+
+    <table>
+      <thead><tr><th>路径</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td class="n">index.html</td><td>本页：课程主页与项目总览</td></tr>
+        <tr><td class="n">spin01.html</td><td>完整开发日志：Profile / Design Log / Tech Stack / Reflections 与全部附录</td></tr>
+        <tr><td class="n">firmware/SPIN01/</td><td>ESP32-S2 固件：定时器运动内核、六种模式、网页与串口命令</td></tr>
+        <tr><td class="n">hardware/</td><td>参数化 SCAD 与 A1 mini 打印工程（4 个结构件）</td></tr>
+        <tr><td class="n">assets/</td><td>预览图、电机与调试照片</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>REPRODUCE</h4>
+        <ul>
+          <li>Arduino IDE + arduino-esp32（本机 3.3.3-cn），板子选 <b>LOLIN S2 Mini</b></li>
+          <li>打开 <code>firmware/SPIN01/SPIN01.ino</code>，编译上传，按 RST</li>
+          <li>12V 只进 DRV8825 的 VMOT，与 S2 共地；Vref 调到 0.35~0.40V</li>
+          <li>手机连 <b>SPIN-01 / spintoy1</b>，打开 192.168.4.1</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>STACK</h4>
+        <p><b>硬件</b>：ESP32-S2 Mini · NEMA17 · DRV8825 · 12V/2.5A · PLA 打印件</p>
+        <p><b>软件</b>：Arduino C++（硬件定时器 / 梯形曲线）· 单页 HTML + Canvas · 串口 JSON</p>
+        <p><b>构建</b>：约 980 KB，占 Flash 74%</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SPIN-01 · 2026 秋「从代码到实物」</span>
+    <span>周易 2026112790 · 胡子超 2026112786</span>
+    <span>更新于 2026-12-18</span>
+  </footer>
+</div>
 
 </body>
 </html>

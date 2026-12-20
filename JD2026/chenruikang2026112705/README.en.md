@@ -1,9 +1,7 @@
-# 中期项目（蜘蛛）
+# 陈睿康-htmllog
 
 #### Description
-学校中期项目
-1.可用手机热点操作
-2.可用手机蓝牙操作
+{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
 
 #### Software Architecture
 Software architecture description

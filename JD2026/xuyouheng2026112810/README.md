@@ -1,8 +1,8 @@
 # 中期项目 · 琛光 E1 Mini ESP32 迷你四轴无人机复刻
 
-> 课程个人日志网站（HTMLLog）也托管在本仓库：打开 [index.html](index.html) 查看 12 篇日志与可下载源文件。
+> 课程个人日志网站（HTMLLog）主副本：[messi-vs-ronaldo](https://gitee.com/xu-youheng10/messi-vs-ronaldo)。本仓库根目录保留同一份发布副本，供课程花名册中的同步地址读取。
 >
-> 课程：从代码到实物：造你所想 ｜ 项目类型：中期创客项目（开源硬件复刻）
+> 课程：从代码到实物：DIY半导体设备（JD2026）｜ 项目类型：中期创客项目（开源硬件复刻）
 > 复刻原型：[琛光 E1 Mini ESP32 无人机 开源版](https://oshwhub.com/songge8/project_qqqyfdkm)（作者 songge8，CC BY-NC-SA）
 > 灵感来源：B 站上的开源微型四轴组装与试飞视频
 
@@ -267,15 +267,3 @@ IMU 校准只需做一次。之后除非更换硬件、重刷固件，或发现�
 5. 乐鑫 Flash Download Tool 官方下载页：<https://docs.espressif.com/projects/esp-test-tools/>
 
 > 本项目遵循 CC BY-NC-SA 开源协议，仅用于课程学习与个人复刻，未经授权禁止商用。
-
----
-
-## 课程个人日志网站（HTMLLog）
-
-本仓库同时托管 COM2026《从代码到实物：造你所想》的个人日志网站。
-
-- 网站入口：[`index.html`](index.html)（包含 0–11 共 12 篇日志）
-- 页面导航：`0.html` ～ `11.html`
-- 可下载文件：`assets/files/`（STL、3MF、DXF、SVG、固件示例与脚本）
-- 页面图片与样式：`assets/img/`、`assets/site.css`、`assets/site.js`
-- 部署：在 Gitee 仓库的“服务 → Gitee Pages”中选择 `master` 分支、根目录，启动后即可访问静态站点。

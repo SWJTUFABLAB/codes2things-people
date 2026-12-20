@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>08 · PCB设计｜徐有恒的 HTMLLog</title>
-  <meta name="description" content="把一张 45 × 45 mm 的哈利波特头像线稿，整理成可以导入 PCB 的单色图形。">
+  <title>08 · 电机项目｜徐有恒的 HTMLLog</title>
+  <meta name="description" content="STM32F103C8T6 + L298N + 两只 TT 电机：从 PWM 调速、双红外循迹，到十字误判与蛇形摆动的排查。">
   <meta name="author" content="徐有恒">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
@@ -30,14 +30,14 @@
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="徐有恒的 HTMLLog 首页">
         <span class="brand-mark" aria-hidden="true">徐</span>
-        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · COM2026</small></span>
+        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · JD2026</small></span>
       </a>
       <nav class="site-nav" id="site-nav" aria-label="主导航">
         <a href="index.html#timeline">日志目录</a>
         <a href="index.html#works">作品与文件</a>
         <a href="index.html#refs">参考</a>
         <a href="index.html#about">关于</a>
-        <a class="nav-cta" href="7.html">中期项目 →</a>
+        <a class="nav-cta" href="9.html">中期项目 →</a>
       </nav>
       <div class="nav-actions">
         <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">◐</button>
@@ -53,103 +53,138 @@
           <div class="entry-title-row">
             <span class="entry-number" aria-hidden="true">08</span>
             <div>
-              <p class="eyebrow">ENTRY 08 / PCB Design</p>
-              <h1>PCB设计</h1>
-              <p class="entry-deck">把一张 45 × 45 mm 的哈利波特头像线稿，整理成可以导入 PCB 的单色图形。</p>
+              <p class="eyebrow">ENTRY 08 / Motor Project</p>
+              <h1>电机项目</h1>
+              <p class="entry-deck">STM32F103C8T6 + L298N + 两只 TT 电机：从 PWM 调速、双红外循迹，到十字误判与蛇形摆动的排查。</p>
             </div>
           </div>
           <ul class="entry-meta">
-            <li><span class="meta-label">日期</span>2026-11-24</li>
-            <li><span class="meta-label">关键词</span>PCB / DXF / 线稿</li>
-            <li><span class="meta-label">阅读</span>约 4 分钟</li>
+            <li><span class="meta-label">日期</span>2026 年 11 月</li>
+            <li><span class="meta-label">关键词</span>STM32 / L298N / PWM</li>
+            <li><span class="meta-label">阅读</span>约 8 分钟</li>
           </ul>
         </div>
       </header>
       <div class="wrap entry-layout">
         <div class="entry-body">
-          <p class="lead">PCB 设计不一定从一连串走线开始。也可以先有一个想放在板子上的图形：一张 45 × 45 mm 的头像徽章，然后把它整理成能在 PCB 某一层上制造出来的线稿。</p>
+          <p class="lead">这一页用我在集成电路科学与工程学院第三期“芯火”科创营电子设计竞赛中完成的<strong>简易循迹小车</strong>作为电机实践：用 STM32F103C8T6 控制两只直流减速电机，靠左右轮差速让小车沿黑线行驶。它把直流电机驱动、PWM 调速、传感器反馈和闭环修正放进了同一个能跑起来的小系统。</p>
 
-          <h2 id="why">为什么是头像线稿</h2>
-          <p>我把这个练习当作“PCB 图形准备”的入口：一张彩色矢量图里可能有填充、阴影和很多细线，但 PCB 的丝印或铜皮层有最小线宽、单层颜色和层间关系。要把我喜欢的一张头像放到板子上，先得把它从“插画”翻译成“可制造的线条”。</p>
-          <div class="figure-grid">
-            <figure class="figure">
-              <img src="assets/img/avatar-color.webp" alt="45×45 mm 哈利波特头像彩色矢量徽章" width="1000" height="1000" decoding="async" class="zoomable">
-              <figcaption><strong>图 8-1</strong>　彩色矢量版：有填充、阴影和多种颜色，适合展示。</figcaption>
-            </figure>
-            <figure class="figure">
-              <img src="assets/img/avatar-lineart.webp" alt="45×45 mm 哈利波特头像 PCB 单色线稿" width="1000" height="1000" decoding="async" class="zoomable">
-              <figcaption><strong>图 8-2</strong>　PCB 单色线稿：去掉填充，只保留轮廓线，适合作为单层图形。</figcaption>
-            </figure>
-          </div>
-
-          <h2 id="params">关键尺寸与导出</h2>
+          <h2 id="overview">任务与总体方案</h2>
+          <p>小车的任务是：从起点接通电源后自主起步，沿 1.8 cm 宽的黑色引导线行驶，经过直线、圆形和带十字标记的跑道，并在跑道赛道上连续跑完 3 圈。我采用“双红外探头检测 → 开关量判断 → 左右轮差速转向”的方案，只用两只探头和两只直流减速电机完成了整套控制。</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>项目</th><th>设置</th></tr></thead>
+              <thead><tr><th>模块</th><th>选型</th><th>作用</th></tr></thead>
               <tbody>
-                <tr><td>画布 / 外形</td><td>45 × 45 mm，圆形徽章；按 1:1 mm 导入。</td></tr>
-                <tr><td>线稿版本</td><td>无填充，单层 <code>PCB_ART</code>，可用于 Top Silkscreen 或 Top Copper 等单层。</td></tr>
-                <tr><td>线宽</td><td>主线宽 0.25 mm，局部按源脚本设置为 0.18–0.30 mm。</td></tr>
-                <tr><td>文件格式</td><td>DXF（R2013，mm 单位）、SVG（矢量预览/交换）。</td></tr>
-                <tr><td>彩色版本</td><td>按颜色分层，用于保留插画效果；不直接等同于 PCB 的物理层。</td></tr>
+                <tr><td>主控</td><td>STM32F103C8T6，Cortex-M3，72 MHz</td><td>读取探头、判断状态、输出 PWM</td></tr>
+                <tr><td>驱动</td><td>L298N 双 H 桥模块</td><td>将 3.3 V 逻辑 PWM 放大为电机电流</td></tr>
+                <tr><td>执行器</td><td>两只 1:48 TT 直流减速电机，φ60 mm 橡胶轮</td><td>左右轮独立调速，差速转向</td></tr>
+                <tr><td>传感器</td><td>两只 RPR220 反射式红外光电传感器</td><td>检测黑线，输出两位开关量</td></tr>
+                <tr><td>供电</td><td>7.4 V / 2500 mAh 锂电池组 → A1117-3.3</td><td>电机功率电源 + 3.3 V 逻辑电源</td></tr>
+                <tr><td>交互</td><td>启动按键、一位数码管、蜂鸣器</td><td>启动、显示探头状态、声音提示</td></tr>
               </tbody>
             </table>
           </div>
-          <p>线稿导出的目标很明确：导入 PCB 工具时是 <strong>1:1 的毫米尺寸</strong>，只落在一个物理层上，线宽在可制造范围内。选择丝印层还是铜皮层，取决于最终想要的效果；无论哪一层，都要先检查最小线宽和间距。</p>
+          <figure class="figure">
+            <img src="assets/img/motor-system.webp" alt="简易循迹小车系统框图：STM32 主控、L298N、两只 TT 电机、双红外探头和电源" width="1600" height="970" class="zoomable">
+            <figcaption><strong>图 8-1</strong>　系统框图（来自电子设计竞赛报告）：电源、主控、传感器、驱动和电机的关系。</figcaption>
+          </figure>
 
-          <h2 id="process">从彩色到单色</h2>
-          <ol class="steps">
-            <li><strong>先画清楚大的结构</strong><p>圆徽章外环、头发轮廓、眼镜和围巾是识别度最高的部分；先把这些做成闭合、清晰的路径。</p></li>
-            <li><strong>去掉填充和细小纹理</strong><p>彩色版本的阴影和色块不能直接落到单层线稿上；只保留轮廓线，避免缩小后糊成一团。</p></li>
-            <li><strong>统一线宽与图层</strong><p>线稿集中放到 <code>PCB_ART</code> 一层，设置线宽；保留细部时，检查它是否小于可制造的最小尺寸。</p></li>
-            <li><strong>按 1:1 导出并检查</strong><p>导出 DXF 时确认单位为 mm；用 SVG/预览核对 45 × 45 mm 的外形和圆形边界。</p></li>
-            <li><strong>导入前的检查</strong><p>在 PCB 工具中导入图形，确认单位、层、线宽；DRC 检查后再决定是否打样。</p></li>
-          </ol>
+          <h2 id="hardware">电机驱动与检测电路</h2>
+          <p><strong>主控与驱动：</strong>STM32 的 TIM4 四个通道（PB6～PB9）输出 20 kHz PWM 到 L298N 的 IN1～IN4，两两一组控制左右电机。每个电机采用“一路 PWM、另一路保持低电平”的方式：占空比决定平均电压，改变哪一路送 PWM 就能改变转向。20 kHz 高于人耳可听范围，也能让电机电流更平稳。</p>
+          <p><strong>循迹检测：</strong>RPR220 红外对管配合 LM358 比较器和 10 kΩ 电位器，把反射光强度转换为高低电平：压到黑线时输出 1，白底时输出 0。两只探头左右对称安装，间距约 25 mm，离地约 8～10 mm；这个高度和间距是让探头能分辨 1.8 cm 线宽、又不至于互相干扰的关键。</p>
+          <p><strong>电源与共地：</strong>7.4 V 电池直接给 L298N 的电机电源；另一路经 A1117-3.3 得到 3.3 V，给主控、探头和显示部分供电。电机启动电流会在电池内阻上产生压降，所以功率地与逻辑地要在底板上单点相连，并在电源端并联滤波电容。调试时如果发现探头阈值漂移，要先检查电池电压，而不是只改程序。</p>
+
+          <h2 id="software">控制程序</h2>
+          <p>程序按启动层、系统层、硬件层、应用层四层组织。应用层的主循环只做四件事：读两路探头、判断状态、计算左右轮占空比、输出 PWM。为了让“双黑/双白”的时间判断不被打断，我用 SysTick 提供 1 ms 时基，替代了例程里阻塞式的 <code>delay</code>。</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>左探头 L</th><th>右探头 R</th><th>判断</th><th>动作</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>0</td><td>双白：脱线</td><td>小于 120 ms 沿上次修正方向修正；120～600 ms 原地旋转搜索；超过 600 ms 停车并报警。</td></tr>
+                <tr><td>1</td><td>1</td><td>双黑：十字标记或终点</td><td>持续时间 ≤ 150 ms 视为十字，减速直行通过；更久则停车。</td></tr>
+                <tr><td>1</td><td>0</td><td>左探头压线（车身偏右）</td><td>左轮降速、右轮保持，向左修正。</td></tr>
+                <tr><td>0</td><td>1</td><td>右探头压线（车身偏左）</td><td>右轮降速、左轮保持，向右修正。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>tracking-params.h</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>#define DUTY_RUN       70    /* 直道巡航占空比：左右轮都 70% */
+#define DUTY_COR       55    /* 修正时内侧轮占空比：外侧 70% */
+#define T_CROSS_MS    150    /* 双黑超过它才判为异常/停车 */
+#define T_LOST1_MS    120    /* 双白：先延续上次修正 */
+#define T_LOST2_MS    600    /* 双白：之后旋转搜索，超过则停车 */
+
+/* 左探头压线：左轮慢、右轮快；右探头压线则相反 */
+void Track_Correct(uint8_t dir) {
+    if      (dir == 1) Track_Drive(DUTY_COR, DUTY_RUN);
+    else if (dir == 2) Track_Drive(DUTY_RUN, DUTY_COR);
+    else               Track_Drive(DUTY_RUN, DUTY_RUN);
+}</code></pre>
+          </div>
+          <p class="small muted">上面是报告里最重要的几个参数和函数，完整工程代码与引脚表见下载的竞赛报告。</p>
 
           <h2 id="problems">遇到的问题与解决</h2>
+          <p>刚把例程烧进去时，小车在直线上能走，但一到圆形赛道就左右蛇形摆动，在跑道的十字标记处还会直接停下。这两个问题看起来都是“程序不对”，实际原因完全不同。</p>
+          <ol class="steps">
+            <li><strong>十字处误停：把“双黑”都当成了终点</strong><p>一开始以为是探头坏了，换了探头、量了电平都没有用。后来把两路信号接到数码管上持续显示，才发现小车经过十字时两个探头会同时变高——例程把“双黑”当成终点而刹车。横向黑线宽 18 mm，按 0.42 m/s 估算，双探头压线约 43 ms；我把“持续时间超过 150 ms 才停车”作为新判据，小车就能直行通过十字。</p></li>
+            <li><strong>圆形赛道蛇形：修正量太大</strong><p>例程用一侧 70%、另一侧 0% 的方式转向，按两轮间距估算转弯半径只有约 75 mm，远小于圆形赛道 0.5 m 的半径，必然修正过头。把内侧轮从 0 提到 55%、外侧保持 70% 后，理论转弯半径约 0.63 m，车体的左右摆动明显减小。</p></li>
+            <li><strong>探头阈值随电量漂移</strong><p>电机启动瞬间电池电压会下降，红外发射强度和比较器阈值也跟着变化。硬件上在电源端加滤波电容，调试时在电池电量正常、连续行驶一段时间后重新整定探头电位器，并留出约 20% 的余量。</p></li>
+            <li><strong>左右修正方向接反</strong><p>“左探头压线”表示车身相对引导线偏右，应该向左修正；如果方向接反，小车会越修越偏。调试时先把车架空、手动遮住单个探头，确认转向正确后再放到赛道上。</p></li>
+          </ol>
+
+          <h2 id="result">测试与结果</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>问题</th><th>处理</th></tr></thead>
+              <thead><tr><th>赛道</th><th>观察到的现象</th><th>报告记录</th></tr></thead>
               <tbody>
-                <tr><td>缩小后线条糊在一起</td><td>减少极细的装饰线，适当增大主线宽；在 45 mm 的实际尺寸和更小预览下都检查一次。</td></tr>
-                <tr><td>彩色图有填充，单层放不下</td><td>把填充改成轮廓；需要颜色效果时保留彩色版作参考，PCB 仍使用单色线稿。</td></tr>
-                <tr><td>单位或比例错误</td><td>在 DXF 中明确使用 mm；导入 PCB 工具后先检查 45 mm 外形，而不是直接开始画板框。</td></tr>
-                <tr><td>图层混在一起</td><td>线稿只放在一个层名（PCB_ART）；导入时映射到目标层，避免重复或漏掉线条。</td></tr>
+                <tr><td>直线（200 cm）</td><td>入线后约一个车身距离内收敛，未出现明显偏摆。</td><td>按平均速度估算约 4.8 s。</td></tr>
+                <tr><td>圆形（直径 100 cm）</td><td>左右轮占空比在 55% 与 70% 之间交替，单圈未脱线。</td><td>按平均速度估算约 7.5 s/圈。</td></tr>
+                <tr><td>跑道（含十字，3 圈）</td><td>十字处直行通过，3 圈未脱线；直道 70%，弯道 55%～70%。</td><td>总路程约 15.4 m，估算约 37 s，满足 40 s 目标。</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="callout warn">
-            <span class="callout-title">目前的阶段</span>
-            <p>这一页记录的是<strong>线稿与可导入文件</strong>阶段：彩色矢量版、单色线稿、DXF/SVG 和生成脚本都已经保留。PCB 打样与实物焊接若后续完成，会在这页补充照片和测试记录。</p>
+          <p class="small muted">报告中的时间按设计平均速度估算，实际计时会受起步姿态、地面摩擦和电池电压影响；这里按原报告如实说明。</p>
+          <div class="figure-grid">
+            <figure class="figure">
+              <img src="assets/img/motor-car.webp" alt="简易循迹小车在黑色引导线上行驶的近距离照片" width="1600" height="900" class="zoomable">
+              <figcaption><strong>图 8-2</strong>　循迹小车实拍：车头装着双红外探头，车体由亚克力底板、主控、驱动和电池组成。</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="assets/img/motor-track.webp" alt="简易循迹小车沿黑色圆形引导线行驶的现场照片" width="1600" height="900" class="zoomable">
+              <figcaption><strong>图 8-3</strong>　在黑色引导线上行驶的现场记录（来自竞赛报告照片）。</figcaption>
+            </figure>
           </div>
 
           <h2 id="takeaway">心得</h2>
-          <p>做集成电路的人常说“设计要面向制造”，这次我从一张头像上实际体会到了这句话：图案好看只是第一步，线宽、层、单位和导入方式决定了它能不能真的出现在板子上。<strong>把图形限制在制造规则里，反而会逼我删掉多余的东西，让结构更清楚。</strong></p>
+          <p>这次项目让我第一次完整地把一块单片机、几个传感器和两个电机做成一台能自己跑起来的小车。最大的体会是：<strong>“能跑”和“跑得稳”是两件事</strong>。能跑靠的是把线接对、让 PWM 有输出；跑得稳靠的是看串口或数码管上的真实信号，把时间阈值和差速参数一点点调对。</p>
+          <p>另一个收获是，课堂上的几何关系和公式可以直接用来改一个具体参数。把转弯半径公式代进去，才知道原来 0% 的内侧轮占空比太猛；算出 55% 对应约 0.63 m 的转弯半径之后，调参就不再是碰运气。这让我对“从代码到实物”有了更具体的理解：代码只是其中一环，电源、传感器、程序和结构要一起对上，车才会按你想的方式走。</p>
           <div class="callout">
-            <span class="callout-title">可复现</span>
-            <p>侧栏中的 <code>harry_potter_avatar_lineart.py</code> 会重新生成单色 DXF/SVG；如果你只想修改线宽或尺寸，可以从脚本参数入手，再检查导出结果。</p>
+            <span class="callout-title">原报告下载</span>
+            <p>完整的设计报告（含系统框图、状态表、控制代码和竞赛照片）在侧栏的“循迹小车竞赛报告”可以下载。</p>
           </div>
 
           <nav class="pager" aria-label="日志翻页">
-            <a class="pager-prev" href="7.html"><span>上一条</span><strong>07 · 中期创客项目</strong></a>
-            <a class="pager-next" href="9.html"><span>下一条</span><strong>09 · 激光切割</strong></a>
+            <a class="pager-prev" href="7.html"><span>上一条</span><strong>07 · 嵌入式计算</strong></a>
+            <a class="pager-next" href="9.html"><span>下一条</span><strong>09 · 中期创客项目</strong></a>
           </nav>
         </div>
         <aside class="entry-aside" aria-label="本页辅助信息">
-          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#why">为什么是头像线稿</a></li>
-<li><a href="#params">关键尺寸与导出</a></li>
-<li><a href="#process">从彩色到单色</a></li>
+          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#overview">任务与总体方案</a></li>
+<li><a href="#hardware">电机驱动与检测电路</a></li>
+<li><a href="#software">控制程序</a></li>
 <li><a href="#problems">遇到的问题与解决</a></li>
+<li><a href="#result">测试与结果</a></li>
 <li><a href="#takeaway">心得</a></li></ul></div>
           <div class="aside-card">
             <h2 class="aside-title">日志信息</h2>
             <dl class="aside-meta">
-              <div><dt>日期</dt><dd>2026-11-24</dd></div>
-              <div><dt>标签</dt><dd><span class="tag">PCB</span><span class="tag">DXF</span><span class="tag">线稿</span></dd></div>
-              <div><dt>课程</dt><dd>从代码到实物：造你所想</dd></div>
+              <div><dt>日期</dt><dd>2026 年 11 月</dd></div>
+              <div><dt>标签</dt><dd><span class="tag">STM32</span><span class="tag">L298N</span><span class="tag">PWM</span></dd></div>
+              <div><dt>课程</dt><dd>从代码到实物：DIY半导体设备</dd></div>
             </dl>
           </div>
-          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/avatar-pcb-lineart.dxf"><span>PCB 单色线稿</span><small>DXF</small></a></li><li><a href="assets/files/avatar-pcb-lineart.svg"><span>PCB 单色线稿</span><small>SVG</small></a></li><li><a href="assets/files/avatar-color.dxf"><span>彩色矢量版</span><small>DXF</small></a></li><li><a href="assets/files/src/harry_potter_avatar_lineart.py"><span>线稿生成脚本</span><small>PY</small></a></li></ul></div>
+          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/motor/line-following-car-report.docx"><span>循迹小车竞赛报告</span><small>DOCX</small></a></li></ul></div>
           
         </aside>
       </div>
@@ -166,14 +201,14 @@
           <a href="index.html#timeline">日志目录</a>
           <a href="0.html">00 · 个人简介</a>
           <a href="3.html">03 · 3D设计</a>
-          <a href="7.html">07 · 中期项目</a>
+          <a href="9.html">09 · 中期项目</a>
           <a href="index.html#works">作品与文件</a>
-          <a href="11.html">11 · 期末项目</a>
+          <a href="13.html">13 · 期末项目</a>
         </nav>
       </div>
       <div class="footer-bottom">
         <span>© 2026 徐有恒 · 学号 2026112810 · 集成电路1班</span>
-        <span><a href="https://gitee.com/xu-youheng10/mid-term-project" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-14</span>
+        <span><a href="https://gitee.com/xu-youheng10/messi-vs-ronaldo" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-19</span>
       </div>
     </div>
   </footer>

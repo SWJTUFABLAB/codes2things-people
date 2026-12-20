@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11：期末创新项目 — 从代码到实物：造你所想</title>
-<meta name="description" content="期末创新项目日志，内容待补充。">
+<title>11：期末创新项目 · 双舵机光敏追光装置 — 从代码到实物：造你所想</title>
+<meta name="description" content="期末创新项目两天制作记录：结构件因 3D 打印机占用尚未打印，完成四路光敏电阻、面包板电路、双舵机控制与串口调试；今天下午演示。">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -36,20 +36,194 @@
       <h1>期末创新项目</h1>
       <div class="article-meta">
         <span>第 11 周</span><span class="dot">·</span>
-        <span class="tag">待补充</span>
+        <span>2026.11.24—11.25</span><span class="dot">·</span>
+        <span class="tag">制作记录</span>
       </div>
+      <p class="article-lead">
+        两天里完成了四路光敏电阻、面包板电路、双舵机控制和串口调试。原计划的 3D 打印环体一直没有排到，所以页面里不写打印过程，只保留解释和初始概念结构图；完整电路图是真实接线照片。演示安排在 11 月 25 日下午，演示视频位置先留空。
+      </p>
     </header>
 
     <dl class="facts">
-      <dt>日期</dt><dd>2026 年 11 月 25 日</dd>
-      <dt>团队介绍和我在团队中的分工</dt><dd class="is-blank" aria-label="待填写"></dd>
-      <dt>项目创意过程和创意介绍</dt><dd class="is-blank" aria-label="待填写"></dd>
-      <dt>物料清单</dt><dd class="is-blank" aria-label="待填写"></dd>
-      <dt>制作的过程</dt><dd class="is-blank" aria-label="待填写"></dd>
-      <dt>遇到的问题和解决过程</dt><dd class="is-blank" aria-label="待填写"></dd>
-      <dt>成果演示</dt><dd class="is-blank" aria-label="待填写"></dd>
-      <dt>对项目和学习的思考</dt><dd class="is-blank" aria-label="待填写"></dd>
+      <dt>日期</dt><dd>2026 年 11 月 24 日—25 日（昨天 / 今天）</dd>
+      <dt>项目</dt><dd>双舵机四象限光敏追光装置</dd>
+      <dt>团队与分工</dt><dd>谷志强：电路设计与连接、程序调试；代梓屹：3D 建模与文档编写。</dd>
+      <dt>当前状态</dt><dd>四路 ADC、双舵机控制、串口回传已完成；结构环体待打印；今天下午演示。</dd>
+      <dt>核心物料</dt><dd>ESP32-S2 Mini、SG90 舵机 ×2、光敏电阻 ×4、面包板、3.3kΩ / 10kΩ 电阻、5V 电源</dd>
+      <dt>工具</dt><dd>Arduino IDE、Bambu Studio、电烙铁、万用表、串口监视器</dd>
     </dl>
+
+    <div class="prose">
+      <h2>两天总览</h2>
+      <p>
+        这个项目的目标是让四个方向的光敏电阻（A、B、C、D）分别反馈光强，AB 一组、CD 一组，各自控制一个舵机：每组第一个光敏电阻的 ADC 原始值减第二个，差值为正就把对应舵机角度加大，差值为负就减小。电脑端通过串口看每组的原始值、差值和方向。
+      </p>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>时间</th><th>做了什么</th><th>结果</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>11.24 上午—下午</td><td>等打印机打印结构件</td><td>打印机一直被占用，环体没排到，没打印出来</td></tr>
+            <tr><td>11.24 下午</td><td>在面包板上搭四路光敏电阻和两个舵机</td><td>四路 ADC 能读，舵机信号线接好</td></tr>
+            <tr><td>11.24 晚上</td><td>第一版 ADC + LEDC 舵机程序</td><td>发现 ESP32-S2 的 LEDC 16 位参数挂不上，改 14 位</td></tr>
+            <tr><td>11.25 上午</td><td>舵机供电、共地、串口排查</td><td>舵机动作；串口稳定在运行时端口</td></tr>
+            <tr><td>11.25 中午</td><td>AB / CD 分组差动控制</td><td>两组独立判断方向，角度每轮调整 2°</td></tr>
+            <tr><td>11.25 下午</td><td>期末演示</td><td>用电路板演示四路采集和双舵机方向控制；视频待补</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>团队与分工</h2>
+      <p>
+        项目由我和代梓屹两个人完成。我负责电路设计与连接：四路光敏电阻分压、ESP32-S2 Mini 的 ADC 与舵机引脚分配、两个舵机的供电和共地，以及后续的程序调试。
+      </p>
+      <p>
+        代梓屹负责 3D 建模与文档编写：环体结构、四只光敏电阻的安装孔与走线槽、右侧连接块的建模，以及项目文档的整理。
+      </p>
+      <p>
+        因为 3D 打印机一直被占用，建模完成的环体还没有打印；这次演示先用初始概念结构和面包板电路来完成。
+      </p>
+
+      <h2>昨天 · 11 月 24 日：结构件没等到，先把电路搭起来</h2>
+      <p>
+        原计划是先打印一个四象限光敏环，把四只光敏电阻装进去，再把环体固定到两个舵机上。但从昨天上午到下午，3D 打印机一直被别的同学占用，排队一直没有轮到，环体最后没有打印出来。因此这次没有 3D 打印过程、没有打印实物照片，也没有装好的环体；页面只保留一个初始概念结构和实际完成的电路。
+      </p>
+
+      <h3>初始概念结构</h3>
+      <p>
+        初始概念是“一个会找光的环”：环上四个方向各放一只光敏电阻，AB 和 CD 分别对应两个舵机的转动方向。因为环体还没打印，图 1 先放初始概念里用到的 SG90 舵机与舵盘；环体的 CAD 方案已经定过，等打印机空出来再打印和装调。
+      </p>
+
+      <figure class="figure-narrow">
+        <img src="assets/final-servo.jpg" alt="初始概念结构：蓝色 SG90 舵机与白色舵盘" loading="lazy">
+        <figcaption>图 1 · 初始概念结构：SG90 舵机与舵盘。环体尚未打印，这张是概念中用到的舵机。</figcaption>
+      </figure>
+
+      <h3>面包板电路</h3>
+      <p>
+        下午把完整电路搭在面包板上：ESP32-S2 Mini 作为主控，四只光敏电阻 A、B、C、D 分别接 GPIO1、GPIO2、GPIO3、GPIO6；两个舵机的信号线分别接 GPIO4、GPIO5。每只光敏电阻用 3.3kΩ 和 10kΩ 组成分压，节点接 ADC；舵机红线、棕线分别接外部 5V 和 GND，外部电源和 ESP32 共地。
+      </p>
+      <p>
+        四路 ADC 用 12 位分辨率读取，原始值范围 0—4095。第一次读数时，有光和无光只差 300 左右；检查后确认 ADC 读的是分压节点的电压，不是“光强”，而且光敏电阻遮光后要等几秒才稳定。这个差值后来在控制逻辑里用 20 的死区处理，避免噪声让舵机来回抖。
+      </p>
+
+      <figure>
+        <img src="assets/final-circuit.jpg" alt="完整电路设计：面包板上的 ESP32-S2 Mini、四路光敏电阻、两个 SG90 舵机和杜邦线" loading="lazy">
+        <figcaption>图 2 · 完整电路设计：ESP32-S2 Mini、四路光敏电阻、两个 SG90 舵机，面包板接线。</figcaption>
+      </figure>
+
+      <h3>第一版程序：16 位 LEDC 挂不上</h3>
+      <p>
+        晚上写第一版程序时，用 LEDC 输出 50Hz PWM 驱动舵机，用 <code>analogRead()</code> 读四路光敏电阻。上传后串口打印 <code>ledcAttach = 0</code>，舵机完全不动。查 ESP32-S2 的参数后确认：S2 的 LEDC 最大分辨率是 14 位，代码里用了 16 位，<code>ledcAttach()</code> 直接返回失败。
+      </p>
+      <p>
+        改成 14 位后 <code>ledcAttach = 1</code>，但串口里的 <code>ledcRead()</code> 和 <code>ledcReadFreq()</code> 仍然显示 0，舵机也还没转。那天晚上先记下这个现象，第二天继续查供电和信号。
+      </p>
+
+      <div class="callout">
+        <span class="label">BUG · 16 位 LEDC 参数</span>
+        <p>现象：<code>ledcAttach = 0</code>，两个舵机都没有 PWM。原因：ESP32-S2 的 LEDC 最大分辨率是 14 位，16 位参数超出范围。处理：改成 <code>ledcAttach(pin, 50, 14)</code>，占空比按 14 位重新计算，之后 <code>ledcAttach = 1</code>。</p>
+      </div>
+
+      <div class="note">
+        <span class="label">心情 · 昨天</span>
+        <p>上午一直在等打印机，心里有点急；下午把电路搭起来、四路 ADC 能读数时稍微踏实了一点。晚上被 <code>ledcAttach = 0</code> 卡住，虽然没解决舵机动作，但至少知道问题不在“接线全错”，而是 LEDC 参数和供电这两块，回宿舍时还在想第二天要怎么查。</p>
+      </div>
+
+      <h2>今天 · 11 月 25 日：舵机动起来，下午演示</h2>
+      <p>
+        今天的目标是把昨天没动的舵机调通，把 AB / CD 两组控制跑到串口上，下午用现有电路做期末演示。环体仍然没有排到，演示不包含装好的环体。
+      </p>
+
+      <h3>上午：舵机供电、共地和串口</h3>
+      <p>
+        先只接一只舵机，信号接 GPIO4。14 位 LEDC 已经能 attach，但舵机仍然不动；量了 VBUS 和 GND 后发现，舵机一动作 USB 的 5V 就往下掉。把舵机电源换成外部 5V 2A，并把外部电源的 GND 和 ESP32 的 GND 接在一起后，舵机第一次动了起来。两只舵机同时动作时 USB 供电更不稳，所以最终两只都走外部 5V。
+      </p>
+      <p>
+        串口端口也换了几次：上传时用下载模式的 COM7，程序运行后 USB 重新枚举成 COM8；有时串口监视器显示 “not connected”，关掉监视器、重新打开、选 COM8 / 115200 后恢复。最后确认：上传后按一次 RST，运行时选 COM8。
+      </p>
+      <p>
+        另外，<code>ledcRead()</code> 在这个核心版本上一直返回 0，但 LED 和舵机已经能动作，所以不再依赖读回值判断 PWM，而是以实际动作和串口输出为准。
+      </p>
+
+      <h3>中午：AB / CD 分组差动控制</h3>
+      <p>
+        控制逻辑按组写：A、B 为第一组，控制 GPIO4 的舵机；C、D 为第二组，控制 GPIO5 的舵机。每轮先读 A、B，算 <code>diffAB = A - B</code>，再读 C、D，算 <code>diffCD = C - D</code>。差值为正，对应舵机角度加大；差值为负，角度减小；差值在 ±20 之内时保持不动。每轮角度变化 2°，循环间隔 100 ms，角度限制在 0—180°。
+      </p>
+      <p>
+        串口每轮输出两行，格式是 <code>组号, raw1, raw2, diff, dir, angle</code>，例如：
+      </p>
+      <div class="code">
+        <div class="code-head">serial · AB / CD</div>
+        <pre>group,raw1,raw2,diff,dir,angle
+AB,1234,1180,54,+,90
+CD,1305,1260,45,+,90</pre>
+      </div>
+
+      <div class="callout">
+        <span class="label">BUG · 光敏电阻差值只有 300</span>
+        <p>现象：有光和无光时 ADC 原始值只差约 300。排查：ADC 读的是分压节点电压，不是光强；光敏电阻暗态需要几秒稳定；分压电阻要和光敏电阻的亮 / 暗阻匹配。处理：确认 3.3kΩ / 10kΩ 分压，读数前等暗态稳定，控制逻辑里加 20 的差值死区。</p>
+      </div>
+
+      <div class="callout">
+        <span class="label">BUG · 串口 not connected</span>
+        <p>现象：Arduino IDE 串口监视器显示 “Not connected”，但底部已经选中 COM8。排查：上传时是 COM7，程序启动后 USB 重新枚举成 COM8；串口监视器后台进程有时还占着端口。处理：上传后按 RST，关掉并重新打开串口监视器，选 COM8 / 115200；必要时重启 IDE。</p>
+      </div>
+
+      <h3>下午：期末演示</h3>
+      <p>
+        演示安排在下午。因为环体还没打印，这次演示以 <strong>初始概念 + 面包板电路</strong> 为主：用手电筒分别照 A、B、C、D 四只光敏电阻，串口显示每组的原始值、差值和方向，两个舵机按 AB / CD 的差值做方向控制。环体结构件的装配和完整的“环体追光”演示，等打印机空出来后再补。
+      </p>
+      <p>
+        演示时最明显的现象是：手电筒靠近某一侧时，对应组的差值先变化，舵机开始往那个方向转；手电筒移开或遮住光敏电阻，差值变小，舵机停在当前位置。虽然结构件还没装上去，但四路采集、分组判断和双舵机方向控制这一套链路已经能完整跑通。
+      </p>
+
+      <figure class="media-placeholder">
+        <div class="ph-box ph-video" role="img" aria-label="视频占位：期末演示">
+          <span class="ph-label">VIDEO · 待补</span>
+          <span class="ph-title">期末演示视频</span>
+        </div>
+        <figcaption>待补视频：11 月 25 日下午的期末演示，四路光敏电阻、串口数据和两个舵机的方向控制。</figcaption>
+      </figure>
+
+      <div class="note">
+        <span class="label">心情 · 今天</span>
+        <p>舵机第一次在外部 5V 下转起来的时候松了一口气；中午看到 AB / CD 两组能各自判断方向，觉得前面那些“为什么不动”的折腾总算有了结果。下午演示前还是有点紧张，怕线松、怕供电掉；因为环体没打印出来，也有点遗憾，但看到电路和串口数据能完整跑完，心里还是踏实的。</p>
+      </div>
+
+      <h2>当前结果</h2>
+      <ul>
+        <li>四只光敏电阻 A、B、C、D 分别接 GPIO1、GPIO2、GPIO3、GPIO6，ADC 原始值 0—4095；</li>
+        <li>A、B 一组控制 GPIO4 舵机，C、D 一组控制 GPIO5 舵机；</li>
+        <li>每组比较“第一个 − 第二个”的差值：正值加大角度，负值减小角度，±20 内保持；</li>
+        <li>每轮角度变化 2°，限制在 0—180°，循环间隔 100 ms；</li>
+        <li>串口输出每组的 raw1、raw2、diff、方向；</li>
+        <li>结构环体因打印机被占用尚未完成，装调和环体追光视频待补。</li>
+      </ul>
+
+      <h2>复盘</h2>
+      <p>
+        这两天最大的收获是：先把电路和程序跑通，再等结构件。打印机被占用是这次没能完成的客观原因，但也让我意识到，不该把整个项目的进度押在最后一件打印件上；在等打印的时候，完全可以把 ADC、舵机、串口和分组控制先调好。实际上，演示当天能拿出来的正是电路和程序这一部分。
+      </p>
+      <p>
+        技术上也踩了几个很具体的坑：ESP32-S2 的 LEDC 只有 14 位，16 位参数会直接让 <code>ledcAttach()</code> 返回失败；<code>ledcRead()</code> 的读回值在这个核心版本上不可靠，要以实际动作为准；光敏电阻的 ADC 读的是分压电压，不是光强，亮暗差值会受 LDR 型号、电阻匹配和遮光时间影响；两个舵机从 USB 取电会掉压，外部 5V 和共地是前提；串口下载口和运行口还会从 COM7 变成 COM8。
+      </p>
+      <p>
+        后面要补的事情很明确：等打印机空出来，把环体打印出来，把四只光敏电阻装进去、线从走线槽引出，再把环体固定到两个舵机上，拍一段完整的环体追光演示。控制上还可以把固定 2° 步进换成比例控制，加滑动平均滤波，并逐路记录光敏电阻的亮 / 暗阻做标定。
+      </p>
+
+      <div class="note">
+        <span class="label">下一步</span>
+        <ul>
+          <li>等 3D 打印机空闲，打印环体并完成装配；</li>
+          <li>补拍“环体 + 双舵机”完整追光演示视频；</li>
+          <li>给四路 LDR 做亮 / 暗标定，改成比例控制；</li>
+          <li>把供电、走线和舵机支架收进一个更稳定的底座。</li>
+        </ul>
+      </div>
+    </div>
 
     <nav class="pager" aria-label="上一篇与下一篇">
       <a class="prev" href="10.html">

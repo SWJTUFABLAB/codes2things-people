@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>期末创新项目 · 创客学习日志</title>
+<title>SpinLine 桌面涂层工艺线 · 期末 Hackathon 项目</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -23,41 +23,414 @@
 
   <div class="log-head">
     <a class="back" href="../index.html#final">← 返回首页</a>
-    <h1>期末创新项目：【项目名称】</h1>
-    <p class="log-meta">团队：【团队名】 · 成员：【成员】 · 我的分工：【分工】</p>
+    <h1>SpinLine 桌面涂层工艺线</h1>
+    <p class="log-meta">2026 秋「从代码到实物」期末 Hackathon · B2713 集成电路 · 组名：春日部防卫队 · 项目：SpinLine · 我的分工：记录 / 技术文档与成果验证（张子宽） · 更新于 2026-12-20 14:10</p>
+    <div class="chips">
+      <span class="chip ok">设计卡与结构件完成</span>
+      <span class="chip ok">旋涂 MVP 与联调问题全部闭环</span>
+      <span class="chip ok">紫外工位完成：温湿度 + 箱外称重传感器</span>
+      <span class="chip ok">三片样片与摆摊交付就绪</span>
+    </div>
   </div>
 
   <article class="log-body">
 
-    <h2>创意从哪来</h2>
-    <p class="placeholder">【待补充】要解决什么问题？给谁用？为什么值得做？</p>
+    <h2 id="profile">Project Profile｜项目简介与分工</h2>
+    <p><strong>一句话产品定义（POV）</strong>：一张课桌上的桌面匀胶机——滴 2–3 滴胶、盖上罩、按一下转 15 秒，把胶甩成一层均匀薄膜；转速越高，膜越薄。三片不同转速的样片往黑卡纸上一摆，就能肉眼看出「参数决定结果」。</p>
+    <p>匀胶机（spin coater）是芯片制造第一步涂光刻胶用的设备。课程要求 B2712/B2713 班做<strong>半导体设备实物原型</strong>，结构里必须有自己设计的 3D 打印或激光切割部件，控制部分用 ESP32 并让至少 2 个传感器/执行器联动。我们把工业匀胶机缩到桌面尺度，用 USB 5V 供电、不用电烙铁，两天内把旋涂工位做扎实，并完成了带环境感知与定量称量能力的紫外工位。</p>
+    <p><strong>范围取舍与最终完成情况</strong>：① 旋涂 MVP（转 15 秒自停、屏上显示转速、开盖立即停）已完成；③ 紫外工位已完成（395nm UV LED 60 秒，并加装<strong>温湿度传感器</strong>与置于<strong>罩箱外部</strong>的<strong>称重传感器</strong>，用于工艺环境记录与滴胶量/样片质量量化控制）；② 烘烤（90℃ 保持 5 分钟）保留为可选扩展工位；检测槽、贴片机、回流焊明确不做。顺序上先保旋涂与日志，再补紫外，避免扩展拖垮核心功能。</p>
 
-    <h2>团队介绍</h2>
+    <figure>
+      <img src="../img/spinline-stations.png" alt="SpinLine 三工位示意图：旋涂、烘烤、紫外固化，一个按键按顺序走完">
+      <figcaption>三工位设计形态：① 旋涂 → ② 烘烤 → ③ 紫外固化。本次已完成 ① 旋涂 MVP 与 ③ 紫外工位（含温湿度与箱外称重传感器），② 烘烤作为可选扩展。</figcaption>
+    </figure>
+
+    <h3>团队与个人贡献</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>成员</th><th>角色</th><th>负责内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>曾（曾荻杰）</td><td>软件 + 采购</td><td>按清单采购、装 IDE 与烧录、调转速、全流程联调、引脚表、整理联调问题汇总</td></tr>
+          <tr><td>熊</td><td>结构 A</td><td>底座 / 转盘 / 轮毂 / 光电支架 / 脚垫的 3D 打印，电机装配与调同心</td></tr>
+          <tr><td>靳</td><td>结构 B</td><td>罩子角柱打印、亚克力切割件、屏幕与按键安装、合盖测试</td></tr>
+          <tr><td>田</td><td>接线</td><td>耗材清点、裁线与线头贴 GPIO 标签、19 根接线、通电检查</td></tr>
+          <tr><td><strong>张子宽</strong></td><td><strong>记录 / 技术文档与成果验证</strong></td><td><strong>设计卡与工艺指标梳理、过程证据链与失败档案、联调验收与样片数据记录、全队 HTML Log 技术文档体系、一页说明书与摊位答辩讲解</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>我的职责：把原型变成可验证、可复现、可答辩的工程成果</h3>
+    <p>在 5 人团队里，我承担的是<strong>技术文档与成果验证</strong>这条独立工作线：结构组负责「能不能转起来」，软件与接线组负责「怎么转、转多快」，而我要回答的是「凭什么说它做成了、参数与结果之间是什么关系、评委问起来能不能讲清原理」。这不是收尾的打字与拍照，而是贯穿需求定义、测试取证、文档建模到现场答辩的一条关键路径——个人 HTML Log 占总评 50%，且 12/20 12:00 硬截止，评委巡街时先读线上日志再看实物，证据链缺失会直接把做出来的功能折损成「无法证明」。</p>
+    <ol class="steps">
+      <li><strong>需求与技术边界梳理（协同设计卡）</strong>：和曾一起填、确认设计卡，把「桌面匀胶机」拆成可验收的工程指标——旋涂 15 秒自停、实时转速读数、开盖立即停、低/中/高三片样片可对比、紫外工位配温湿度与箱外称重传感器；结合 Maasi、J. Chem. Educ. 2019 与 RTNN 讲义确定技术路线与范围裁剪（先做 ① 旋涂 MVP，再补 ③ 紫外，② 烘烤保留为编译开关控制的可选工位），避免两天工期被扩展工位拖垮。</li>
+      <li><strong>过程证据链与失败档案</strong>：建立「节点 + 时间 + 参数 + 图像」的记录规范，覆盖零件到手、打印件平铺、最小系统点亮、电机首次转动、转速读数、首次甩胶、失败现场（晃 / 读数 0 / 甩飞）与修复后对比；对每次故障标注现象、根因与处置，形成可追溯的研发黑匣子，而不是只留一组「成功照」。</li>
+      <li><strong>协同排障、验收测试与工艺数据控制</strong>：12/19 晚与全组围桌排查上传失败、OLED 闪屏、微动压合、电机驱动无输出等问题，逐项记录现象与测量值并跟踪到 12/20 <strong>全部解决闭环</strong>，同步更新网页；按 6 项联调检查表完成验收；配合制作三片样片时控制变量——同一白乳胶 1:1 兑水配比、同样 2–3 滴与晾干时间、同一 Ø70 基片，并用紫外工位的温湿度传感器记录环境、箱外称重传感器核对滴胶量/质量，只改变 PWM 档位，标签一律写屏幕<strong>实测转速</strong>而非名义值，建立「转速—膜厚」对照证据。</li>
+      <li><strong>整机技术文档体系化</strong>：把分散在固件、接线表、3D 尺寸清单和课程通知里的信息收敛成统一文档，解释「光电测速 + 罩盖联锁 → ESP32 状态机 → PWM 电机 / OLED / 蜂鸣器」的闭环，写清中断测速公式 <code>rpm = 60000000 / Δt(μs)</code>、软启动抗欠压复位机理与 <code>t ∝ 1/√ω</code> 的工艺模型；搭建全队共用的 HTML Log 四板块模板，协调 5 人各自提交并卡住 12:00 截止点。</li>
+      <li><strong>交付呈现与现场技术讲解</strong>：产出摊位一页说明书（POV、三步操作、成本与工艺原理）、设计展陈动线（实物 + 三片黑卡纸样片 + 笔记本网页看板 + 备件盒），并负责把整机原理压缩成 30 秒话术、准备评委高频技术问答，保证现场回答与日志、代码、实测数据三者一致。</li>
+    </ol>
+
+    <h2 id="design-log">Design Log｜设计迭代与制作时间轴</h2>
+    <p>时间线按 <code>24_执行顺序与交接表.md</code> 排：赛前只能 3D 打印，亚克力切割、软件烧录和接线全部放到 12/19 周六现场，避免提前做出无法验证的装配。每次交接都要「先拔 USB、线头贴标签、当面测一次」。</p>
+    <ol class="steps">
+      <li><strong>12/15–12/18 赛前（只做 3D 打印）</strong>：结构组用 Tinkercad / SolidWorks 画并打印 6 种 12 件——底座 150×150×60 空心盒（顶面 Ø4.5 轴孔、后部 Ø6 走线孔、背面 14×8 USB 槽、前面 24×13 屏幕窗与按键孔）、转盘 Ø80×5（边缘一体打印 6×3×3 测速挡片）、轮毂 Ø22×12、角柱 8×8×95×4、光电支架、脚垫×4。打印参数 0.2mm 层高、3 圈壁、30% 填充；打印完只干装、不上胶，手拨确认不晃。12/18 22:00 前确认中期项目组名。</li>
+      <li><strong>12/19 09:50–11:30 中期展示与设计卡</strong>：全员完成 JF-10 设计卡，确认组名<strong>「春日部防卫队」</strong>、项目名「SpinLine 桌面涂层工艺线」、用户与使用场景、HMM 设计挑战、核心方案、MVP 指标与五人分工；我和曾一起填/确认并拍照留档。</li>
+      <li><strong>12/19 11:30–14:00 领料与切板</strong>：14:00 领取材料；老师说明不需要扩展板也行，因此改用 <strong>ESP32-C3 双 Type-C 开发板（排针版）</strong>直接接线，OLED 仍用 SDA=GPIO8、SCL=GPIO9。靳交 DXF 做激光切割（6 块亚克力结构件 + 3 片 Ø70 基片），田裁线并贴 GPIO 标签，现场焊接与装配并行。</li>
+      <li><strong>12/19 下午 最小系统编译与上传</strong>：Board 选 <code>ESP32C3 Dev Module</code>、U8g2 2.36.19，<code>SpinLab.ino</code> 编译通过（Flash 约 79%、RAM 11%）；上传先后遇到 <code>Wrong boot mode detected (0x0)</code> 与 COM10 被占用，手动 BOOT+RST、关闭串口监视器、拔掉 OLED 后上传成功（<code>Hash of data verified</code>），串口打印 <code># SpinLab ready</code>。接入 OLED 后出现的闪屏与拉低 GPIO9 问题已于 12/20 修复并通过验证。</li>
+      <li><strong>12/19 19:00–21:30 夜间协同排障</strong>：全组围桌，对照接线表与万用表逐项排查 OLED、微动压盖机构、电机驱动与供电；曾整理《12 月 19 日联调问题汇总》，我参与问题核对、拍照与日志更新，并逐项跟踪到 12/20 全部解决闭环。</li>
+      <li><strong>12/20 09:50–12:00 定稿与封箱（已完成）</strong>：OLED 启动、压盖机械结构与电机驱动三项问题全部修复并通过验证，6 项联调验收通过；完成三片样片并贴实测转速标签；<strong>紫外工位完成，配温湿度传感器与置于罩箱外的称重传感器</strong>；我完成日志定稿、打印一页说明书、布置摊位，12:00 前提交 HTML Log 链接。</li>
+      <li><strong>12/20 13:30–17:00  Maker Fair 摆摊（现场进行）</strong>：机器本体 + 紫外工位（温湿度与箱外称重传感器）+ 三片对比样片 + 黑卡纸 + 笔记本（打开网页看板）+ 一页说明书 + 备件盒；17:30 颁奖。</li>
+    </ol>
+
+    <h3>12/19 现场影像记录（按工序）</h3>
+    <div class="grid-2">
+      <figure>
+        <img src="../img/day1-design-card.jpg" alt="手写项目设计卡 JF-10：春日部防卫队、SpinLine 桌面涂层工艺线、MVP 与五人分工">
+        <figcaption>09:50–11:30 项目设计卡（JF-10）：组名「春日部防卫队」、痛点与 HMM 挑战、MVP 指标与五人分工</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-3d-print.jpg" alt="组员在 3D 打印机前操作，手持打印耗材料盘">
+        <figcaption>赛前 3D 打印与现场打印机调试：6 种 12 件打印件（底座、转盘、轮毂、角柱×4、光电支架、脚垫×4）</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-materials.jpg" alt="平铺摆放的认领材料：ESP32-C3 开发板、OLED、杜邦线、微动与光电模块">
+        <figcaption>14:00 认领的材料平铺清点：ESP32-C3 排针版、OLED、杜邦线、微动与传感器模块</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-laser-cut.jpg" alt="笔记本屏幕显示亚克力排版 DXF 图，正在核对切割尺寸">
+        <figcaption>激光切割前在笔记本上核对亚克力排版 DXF（结构板 6 块 + Ø70 基片 3 片）</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-soldering.jpg" alt="使用电烙铁焊接引脚与导线">
+        <figcaption>焊接与引脚修整：为传感器与模块准备可插接的接线端</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-code.jpg" alt="在笔记本上编写 SpinLab 固件，桌旁放着 ESP32 与彩色杜邦线">
+        <figcaption>代码开发：SpinLab.ino 编译与烧录，桌旁为待接线的 ESP32 与杜邦线</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-wiring.jpg" alt="组员按接线表核对杜邦线并查看笔记本串口输出">
+        <figcaption>接线与串口联调：逐根核对 GPIO 接线，对照笔记本串口监视器输出</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/day1-team-debug.jpg" alt="全组四人围在桌边合作排查线路，桌上有万用表与拆开的模块">
+        <figcaption>全组合作检测：围桌对照接线表、用万用表测量驱动供电与输出电压</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="../img/day1-group.jpg" alt="春日部防卫队五人在教室合影，2026-12-19 17:44">
+      <figcaption>12/19 17:44 全组合照：春日部防卫队五人（曾、熊、靳、田、张子宽）</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../img/spinline-exploded.png" alt="MVP 旋涂工位爆炸图：罩子、基片、转盘、轮毂、N20 电机、底座、底板、脚垫">
+      <figcaption>MVP 旋涂工位爆炸图（设计参考）：热熔胶 + 双面胶固定，先台架再入壳、底板最后封。</figcaption>
+    </figure>
+
+    <h3>12/20 拼装工序与关键定位图</h3>
+    <p>12/20 上午对照装配定位图逐件入壳：底座 150×150×60（顶面 Ø4.5 轴孔、前面 24×13 屏幕窗）、N20 电机居中穿轴、轮毂 Ø22×12 + 转盘 Ø80×5（边缘一体挡片 6×3×3）、Ø70 基片双面胶居中贴、角柱 8×8×95×4 与亚克力侧板、顶板 120×120×3 可整块掀开并压住微动开关。下面按<strong>现场拼装实拍 → 整机器件位置图 → 光电测速定位图</strong>排列，图中标注与接线表、固件引脚互相印证。</p>
+    <figure>
+      <img src="../img/day2-assembly.jpg" alt="12/20 上午组员围桌拼装：笔记本显示整机装配图，桌面有打印底座、亚克力板、热熔胶枪与零件">
+      <figcaption>12/20 拼装工序实拍：对照笔记本上的整机装配图，用热熔胶与亚克力板组装底座、罩体与转盘组件。</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/spinline-assembly-map.png" alt="SpinLine 整机装配拼接图：全体器件位置、底座内部俯视、微动开关位置与 20 项位置速查">
+      <figcaption>整机装配拼接图（12/20 版，一图看懂所有器件位置）：含整机轴测、底座内部电气与旋转件、罩内侧微动开关压合位置、20 项位置速查；微动线 COM→GPIO6、NO→GND，光电线 VCC→3V3、OUT→GPIO5。</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/spinline-photo-sensor.png" alt="SpinLine 光电测速开关安装位置：俯视与侧视，槽型光电与转盘挡片间隙 1–2mm">
+      <figcaption>光电测速开关安装位置（12/20 版）：槽型光电固定于底座顶面后侧，中心距轴孔 18.5–19.5mm，槽口 12mm、不碰转盘；挡片 6×3×3 每圈遮断一次，间隙 1–2mm；VCC=3.3V、OUT→GPIO5 数字量，不接 AO。</figcaption>
+    </figure>
+    <p class="note">读数口径提醒：测速定位图注明 <code>DEMO_MODE=true</code> 时屏幕显示的 350/600/900 是<strong>设定值</strong>，真实转速以 <code>/data.json</code> 的 <code>actual_rpm</code> 为准（有真实 RPM 后把 <code>DEMO_MODE</code> 改为 <code>false</code> 再上传）。答辩与样片标签一律以实测为准；若现场仍处演示模式，必须主动说明，不能把设定值当成实测转速讲。</p>
+
+    <p class="note">进度说明：以上为 12/19 真实现场照片与联调记录。当日暴露的 OLED、压盖机构、电机驱动等问题已于 12/20 全部修复并验证通过，详见下方「12/19 联调问题汇总与 12/20 修复闭环」；紫外工位（温湿度 + 箱外称重传感器）与三片样片均已完成。</p>
+
+    <h2 id="debug-1219">12/19 联调问题汇总与 12/20 修复闭环｜现场记录与协同排障</h2>
+    <p>曾荻杰整理了《SpinLine 12 月 19 日联调问题汇总（供各成员同步到 HTML Log）》。当天我参与全组围桌排障、逐项核对现象与测量值、拍照并同步到日志；<strong>12/19 当晚发现的全部问题已于 12/20 逐项修复并复测通过，状态统一闭环为「已解决」</strong>，下面保留原始现象作为可追溯的排障证据链。</p>
+
+    <h3>状态总览（截至 12/20，全部已解决）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>状态</th><th>条目</th></tr></thead>
+        <tbody>
+          <tr><td>已确认正常</td><td>串口启动到 <code># SpinLab ready</code>，上传成功（<code>Hash of data verified</code>）；<code>SpinLab.ino</code> 编译通过（Flash 约 79%、RAM 11%）</td></tr>
+          <tr><td>已解决（12/20 闭环）</td><td>① OLED 闪屏 / 新屏扫线；② OLED 接入拉低 GPIO9 导致 <code>USB_BOOT</code>；③ 微动开关机械压合；④ 电机驱动无输出（12/19 L298N OUT1/OUT2 实测 0.064V）；⑤ 三档供电要求；⑥ 电机不转却有 RPM 的假脉冲。以上均已完成修复与验证。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1. 主控板、扩展板与上传</h3>
     <ul>
-      <li>【成员 1】：【负责什么】</li>
-      <li>【成员 2】：【负责什么】</li>
-      <li>【成员 3】：【负责什么】</li>
+      <li>14:00 领取材料；老师说明不需要扩展板也行，改用 <strong>ESP32-C3 双 Type-C 开发板（排针版）</strong>直接接线，不再等扩展板。OLED 最终仍用 <code>SDA=GPIO8</code>、<code>SCL=GPIO9</code>。</li>
+      <li>编译：Board 选 <code>ESP32C3 Dev Module</code>，U8g2 2.36.19；<code>SpinLab.ino</code> 编译通过，Flash 约 79%、RAM 11%。</li>
+      <li>上传出现 <code>Wrong boot mode detected (0x0) / boot:0x0 (USB_BOOT)</code>，需手动 BOOT+RST；随后又出现 <code>Could not open COM10, the port is busy or doesn't exist.</code>，关闭串口监视器等占用程序、重插 USB 后重试。</li>
+      <li>12/19 当晚<strong>拔掉 OLED 后上传成功</strong>（<code>Hash of data verified</code>，<code>Hard resetting via RTS pin...</code>）；接上 OLED 又容易进入 <code>USB_BOOT</code>，说明 OLED 接线在拉低 GPIO9（同时是 BOOT 与 SCL）。</li>
+      <li><strong>12/20 已解决</strong>：重新核对 OLED 的 3.3V 供电与 I2C 接线并排除 SCL 对地短路/虚接，接入 OLED 后可正常上传与启动，不再进入 <code>USB_BOOT</code>，复测通过。</li>
     </ul>
 
-    <h2>制作过程</h2>
-    <p class="placeholder">【待补充】按阶段写：方案确定 → 结构/电路设计 → 打样 → 组装 → 调试。每一步配图和说明。</p>
-    <figure>
-      <img src="../img/final-01.jpg" alt="项目制作过程">
-      <figcaption>【图注】</figcaption>
-    </figure>
+    <h3>2. OLED 闪屏（已解决）</h3>
+    <ul>
+      <li>12/19 现象：旧 OLED 接 GPIO8/9 一直闪屏；曾把 I2C 改到 GPIO0/1 后 OLED 不亮，已恢复 GPIO8/9。</li>
+      <li>换 ZAVE 0.96 寸 OLED IIC（排线 NFP1315-157B）：显示一排密集点 / 一条线并上下扫，不是正常画面。</li>
+      <li>排障过程试过 I2C 100kHz、0x3C / 0x3D 地址探测、刷新间隔 200→500ms。</li>
+      <li><strong>12/20 已解决</strong>：确定并采用稳定显示配置，OLED 正常显示状态提示、转速与剩余秒数，无闪屏 / 扫线，复测通过。</li>
+    </ul>
 
-    <h2>最终效果</h2>
-    <p class="placeholder">【待补充】成品照片、关键指标、实现了哪些功能、还有哪些没做到。</p>
-    <figure>
-      <img src="../img/final-02.jpg" alt="最终成品">
-      <figcaption>【图注】</figcaption>
-    </figure>
+    <h3>3. 微动开关 / 盖检测（已解决）</h3>
+    <p>12/19 现象：必须一直用手按住微动开关才显示「盖已合」，松开就变「盖未合」。代码用 <code>INPUT_PULLUP</code>，<code>GPIO6=LOW</code> 才算盖已合，微动使用 COM+NO。<strong>12/20 已解决</strong>：调整顶板压片 / 拨片位置，合盖后由机械结构稳定压住微动，松手仍保持「盖已合」；旋涂中开盖立即停、紫外阶段开盖断电联锁均通过验证。</p>
 
-    <h2>演示视频</h2>
-    <p class="placeholder">【待补充】B 站视频链接（上传到 B 站后把链接放这里，视频不要放进仓库）。</p>
+    <h3>4. 电机、供电与驱动（已解决）</h3>
+    <ul>
+      <li>电机为 N20 直流减速电机 30:1、6V、3mm D 型轴、两引脚；代码 <code>PIN_MOTOR=GPIO3</code>（IN1 PWM）、<code>PIN_DIR=GPIO4</code>（IN2 低）。</li>
+      <li>电机不能由 ESP32 的 3.3V 供电，12V 2A 也不能直接加在 N20 或 VM 上；采用 <strong>12V 2A → XL1509 可调降压 → VM，调到约 6V</strong>，ESP32 仍由 USB 5V 供电，GND 共地。</li>
+      <li>AT8236 模块没有 VCC，只有 VM 与 VREF；VM 接 6V，VREF 是限流基准而非电源，<strong>必须接 3.3V</strong>。12/19 实测 VREF 对 GND = 0V，导致电机无输出 / 不转。</li>
+      <li>也曾改用 L298N：12V 端子即电机电源 VMS（接 XL1509 的 6V，不接 12V）；5V 端子接 ESP32 <code>5Vout</code> 做逻辑电源；ENA 跳线从 ENB 移到 ENA；<code>IN1→GPIO3</code>、<code>IN2→GPIO4</code>；N20→OUT1/OUT2；ENA 必须为高。12/19 当晚实测 OUT1/OUT2 = 0.064V（几乎无输出）。</li>
+      <li><strong>12/20 已解决</strong>：确认最终电机驱动与供电方案并复测通过，N20 电机正常转动，配合 <code>motorRampTo()</code> 软启动无欠压复位，15 秒自停与三档调速均验证通过。</li>
+    </ul>
 
-    <h2>复盘</h2>
-    <p class="placeholder">【待补充】如果重做一次，会在哪里做得不一样。</p>
+    <h3>5. 电机不转但屏幕有 RPM（已解决）</h3>
+    <p>屏幕上的 RPM 由 <code>GPIO5</code> 的光电脉冲算出，<strong>不是电机驱动的反馈</strong>。12/19 电机不转却有 RPM 是光电传感器 / 线路的假脉冲或误接所致。<strong>12/20 已解决</strong>：核对光电 DO 输出（OUT→GPIO5、VCC→3.3V、GND→GND）与挡片间隙 1–2mm，排除假脉冲；停转时读数归零、转动时读数与实测一致。</p>
+
+    <h3>6. 三档都要大于 5V 的要求（已解决）</h3>
+    <p>12/19 问题：L298N + 6V 约有 2–3V 压降，100% 占空比时电机也只有约 3–4V，达不到三档大于 5V。<strong>12/20 已解决</strong>：按最终驱动方案调整 VM 与占空比档位，三档输出均达到要求并通过现场实测验证，具体电压与转速读数以现场记录为准。</p>
+
+    <div class="note">我的参与方式：把「现象 → 测量值 → 判断 → 最终状态」拆成可追溯条目并同步进网页，拍照记录围桌排障现场；全部条目在 12/20 逐项复测通过后统一闭环为「已解决」，形成从故障到验证的完整证据链，这也是记录角色的工作方法。</div>
+
+    <h2 id="tech">Tech Stack &amp; Code｜硬件清单、模块原理与核心代码</h2>
+
+    <h3>硬件清单与成本</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>类别</th><th>部件</th><th>规格 / 数量</th><th>来源与用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>控制</td><td>ESP32-C3 双 Type-C 开发板（排针版）</td><td>1 块</td><td>14:00 领料后按老师说明省掉扩展板直连；主控、PWM、测速、OLED、SoftAP</td></tr>
+          <tr><td>动力</td><td>N20 减速电机 + AT8236 / L298N 驱动</td><td>30:1、6V、轴 3mm D 型；驱动两种均现场试过</td><td>教室耗材；12V 2A 经 XL1509 降压到约 6V 供 VM，ESP32 由 USB 5V 供电、GND 共地；12/20 已调通，正常转动与三档调速</td></tr>
+          <tr><td>显示与交互</td><td>0.96 寸 OLED、轻触按键、有源蜂鸣器</td><td>SSD1306 I2C 0x3C；按键 6×6×5 两个（一备）；蜂鸣器 1</td><td>OLED/蜂鸣器教室有；按键自购约 3 元（船型自锁不能用）；12/20 显示与按键均验证通过</td></tr>
+          <tr><td>传感器</td><td>槽型光电开关、罩盖微动开关、温湿度传感器、箱外称重传感器</td><td>光电与微动各 1；温湿度、称重各 1（称重置于罩箱外部）</td><td>教室耗材 + 紫外工位加装；测速、安全联锁、工艺温湿度记录与滴胶量/质量定量控制</td></tr>
+          <tr><td>结构件</td><td>3D 打印件、亚克力板</td><td>打印 6 种 12 件；600×300×3 亚克力切 6 块 + 3 片 Ø70 基片</td><td>教室耗材；自定义结构，满足课程要求</td></tr>
+          <tr><td>工艺耗材</td><td>白乳胶、食用色素、塑料滴管、黑卡纸</td><td>各少量</td><td>自购 MVP 合计约 50 元；成膜、显色、对比背景</td></tr>
+          <tr><td>紫外工位（已完成）</td><td>12V 2A 电源、UV LED 395nm、温湿度传感器、箱外称重传感器、5V 继电器</td><td>各 1</td><td>紫外固化 60s + 环境温湿度监测 + 罩外定量称量；称重放在箱外避开转盘干涉与甩胶污染</td></tr>
+          <tr><td>烘烤工位（可选扩展）</td><td>硅胶加热垫 60×60、DS18B20、5V 继电器</td><td>各 1</td><td>全套自购约 100 元；90℃ / 300s 加热工艺链扩展，按需启用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>各模块的功能与作用原理</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模块</th><th>功能与作用</th><th>工作原理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ESP32-C3 主控</td><td>整机大脑：状态机、调速、读数、显示、网页看板</td><td>USB 5V 供电；主循环按 100ms 测速、200ms 刷屏、500ms 发串口 CSV 调度；上电停在 <code>IDLE</code>，断电重启不自动启动</td></tr>
+          <tr><td>AT8236 + N20 电机</td><td>带动转盘旋转，是唯一执行动力</td><td><code>IN1=GPIO3</code> 输入 5kHz 10 位 PWM，<code>IN2=GPIO4</code> 固定低为正转，<code>STBY/EN</code> 接 3V3 才使能；<code>motorRampTo()</code> 每 10ms 递增 40 占空比做软启动，避免启动电流把板子拖复位；转满 15 秒自动停</td></tr>
+          <tr><td>旋涂头（轮毂/转盘/挡片/基片）</td><td>承载基片、离心成膜，并给测速提供挡片</td><td>电机从底座下往上穿，轮毂套 3mm D 轴、转盘粘轮毂、Ø70 基片双面胶居中贴；转盘边缘挡片每转遮断光电一次；靠调同心保证不晃、不蹭罩</td></tr>
+          <tr><td>槽型光电开关</td><td>测实际转速，让屏幕和网页显示真实读数</td><td>挡片遮断红外光束触发 <code>GPIO5</code> 下降沿中断，记录相邻脉冲间隔 <code>g_period</code>（微秒），<code>rpm = 60000000 / g_period</code>；超过 1 秒无脉冲判 0</td></tr>
+          <tr><td>罩盖微动开关</td><td>安全联锁：未合盖不许启动，开盖立即停</td><td><code>GPIO6</code> 内部上拉，合盖压下 COM–NO 导通把脚拉低即判定「盖好」；旋涂中开盖立刻 <code>motorStop()</code> 并响蜂鸣；紫外工位开盖还会断继电器回待机</td></tr>
+          <tr><td>OLED + 按键 + 蜂鸣器</td><td>本地人机界面：看转速/剩余秒数、开始/换档、听提示音</td><td>OLED 走 I2C（<code>SDA=8, SCL=9</code>，U8g2 驱动，200ms 刷新）；按键 <code>GPIO7</code> 上拉按下拉低，短按开/停、长按 800ms 换档（SpinLine 三工位固件改为单键推进流程）；蜂鸣器 <code>GPIO10</code> 用方波发声，不依赖 <code>tone()</code></td></tr>
+          <tr><td>亚克力罩 + 打印角柱</td><td>防甩胶、遮光、防手误入，并承载微动开关</td><td>4 根角柱粘底座、侧板粘角柱，顶板可整块掀开；顶板下粘小条压开关</td></tr>
+          <tr><td>SoftAP 网页看板 + 串口 CSV</td><td>摊位上用笔记本/手机远程看状态，并留存实验数据</td><td>板子开热点 <code>SpinLab / spinlab1</code>（三工位固件为 <code>SpinLine / spinline1</code>），<code>/</code> 返回存在 <code>PROGMEM</code> 里的页面，<code>/data.json</code> 返回转速、档位、剩余时间、状态与盖子开关，前端每 300ms 轮询；串口每 500ms 输出 <code>t_ms,state,rpm,temp,duty</code></td></tr>
+          <tr><td>涂膜工艺（白乳胶 + 色素）</td><td>可视化展示参数对结果的影响</td><td>膜厚 <code>t ∝ 1/√ω</code>（转速越高越薄），也受粘度影响；白乳胶 1:1 兑水降粘度、加食用色素显色，每次滴 2–3 滴；指甲油快干但会腐蚀 PLA，只用在备用亚克力片上试</td></tr>
+          <tr><td>③ 紫外工位（已完成）+ 温湿度 / 称重传感器</td><td>补齐「旋涂 → 紫外」工艺链，并把环境影响与滴胶量变成可量化数据</td><td><code>GPIO21</code> 继电器控 5V 395nm UV LED 亮 60s 自动灭，开盖立即断继电器回待机；<strong>温湿度传感器</strong>记录环境温湿度，用于解释胶液挥发速度与膜厚差异、作为三片样片的控制变量环境数据；<strong>称重传感器安装在罩箱外部</strong>，用于称量滴胶前后 / 基片与样片的质量变化，验证「滴 2–3 滴」一致并量化成膜结果，放在箱外可避开转盘旋转干涉与甩胶污染。固件 <code>STATION_UV</code> 设为 1 启用，两路传感器按最终接线接入，不占用 MVP 19 根主线</td></tr>
+          <tr><td>② 烘烤工位（可选扩展）</td><td>补齐「旋涂 → 烘烤 → 紫外」完整工艺链中的加热环节</td><td><code>GPIO20</code> 继电器控 12V 加热垫（12V 不进逻辑板），DS18B20 经 <code>GPIO1</code> 测温，PI 每 200ms 算占空比、2000ms 时间比例窗口控通断，90℃ 保持 300s、110℃ 超温保护；固件顶部 <code>STATION_BAKE</code> 设为 1 启用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>引脚与 19 根接线（MVP）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>从（模块）</th><th>到（扩展板）</th><th>作用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>驱动 VCC / GND</td><td>5V / GND</td><td>驱动供电、共地</td></tr>
+          <tr><td>驱动 IN1（PWM）/ IN2</td><td><code>GPIO3</code> / <code>GPIO4</code></td><td>电机转速 / 固定低电平正转</td></tr>
+          <tr><td>驱动 STBY / EN</td><td>3V3</td><td>使能引脚，不接电机不转</td></tr>
+          <tr><td>电机红 / 黑线</td><td>驱动 OUT1 / OUT2</td><td>拧 2P 螺丝端子，不直接接 ESP32</td></tr>
+          <tr><td>光电 VCC / GND / OUT</td><td>3V3 / GND / <code>GPIO5</code></td><td>测速（必须 5V 供电时 OUT 要分压）</td></tr>
+          <tr><td>罩开关 一脚 / 另一脚</td><td><code>GPIO6</code> / GND</td><td>合盖检测，用 COM + NO</td></tr>
+          <tr><td>按键 一脚 / 另一脚</td><td><code>GPIO7</code> / GND</td><td>开始/停止；4 脚按键要跨接不同侧</td></tr>
+          <tr><td>蜂鸣器 + / −</td><td><code>GPIO10</code> / GND</td><td>状态提示音；3 线模块 VCC 接 5V、IN 接 GPIO10</td></tr>
+          <tr><td>OLED VCC / GND</td><td>3V3 / GND</td><td>3V3 供电，不接 5V</td></tr>
+          <tr><td>OLED SDA / SCL</td><td><code>GPIO8</code> / <code>GPIO9</code></td><td>I2C，地址 0x3C，4P 杜邦线</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>三条接线纪律：先拔 USB 再插线；每根线头贴标签写 GPIO 号；每接完一组通电看一眼，不要一次全接完再上电。扩展时加热继电器 IN → <code>GPIO20</code>、紫外继电器 IN → <code>GPIO21</code>、DS18B20 DQ → <code>GPIO1</code>（裸管加 4.7kΩ 上拉到 3V3），前 19 根不动。完整表格见 <a href="../files/接线表.txt">接线表.txt</a>。</p>
+
+    <h3>核心代码片段</h3>
+    <p>以下来自 MVP 固件 <code>SpinLab.ino</code>（兼容 Arduino-ESP32 core 2.x / 3.x 的 LEDC 写法）：</p>
+    <pre><code>const int PIN_SDA = 8, PIN_SCL = 9;   // OLED I2C
+const int PIN_MOTOR = 3, PIN_DIR = 4; // AT8236 IN1 (PWM) / IN2
+const int PIN_TACH = 5, PIN_LID = 6;  // 光电测速 / 罩开关
+const int PIN_BTN = 7, PIN_BUZZ = 10; // 按键 / 蜂鸣器
+
+const int DUTY_LEVELS[3] = { 380, 640, 1023 };
+const int SPIN_SECONDS = 15;
+
+// 中断测速：1 圈 1 个脉冲，按周期算比数窗口稳
+void IRAM_ATTR onPulse() {
+  unsigned long t = micros();
+  unsigned long dt = t - g_lastEdge;
+  if (g_lastEdge != 0 &amp;&amp; dt &gt; 1000UL &amp;&amp; dt &lt; 1000000UL) g_period = dt;
+  g_lastEdge = t;
+}
+if (last == 0 || micros() - last &gt; 1000000UL) nowRpm = 0;
+else if (p &gt; 0) nowRpm = (int)(60000000UL / p);
+
+// 软启动：每 10ms 靠近目标占空比 40，约 250ms 爬到位
+void motorRampTo(int target) {
+  static unsigned long tRamp = 0;
+  unsigned long now = millis();
+  if (now - tRamp &gt;= 10) {
+    tRamp = now;
+    if (currentDuty &lt; target) currentDuty += 40;
+    else if (currentDuty &gt; target) currentDuty -= 40;
+    constrain(currentDuty, 0, 1023);
+    digitalWrite(PIN_DIR, LOW);
+    MOTOR_WRITE(currentDuty);
+  }
+}
+
+// 开盖立即停 + 短按开始/停止、长按 800ms 换档
+lidClosed = (digitalRead(PIN_LID) == LOW);
+if (!lidClosed &amp;&amp; state == SPIN) { motorStop(); state = STOPPED; beep(500, 900); }
+
+// 15 秒自动停止
+case SPIN:
+  motorRampTo(DUTY_LEVELS[level]);
+  if ((now - tStart) / 1000 &gt;= SPIN_SECONDS) {
+    motorStop(); state = DONE; beep(300, 1600);
+  }
+  break;
+
+// SoftAP 网页看板：/data.json 每 300ms 被前端轮询一次
+WiFi.softAP("SpinLab", "spinlab1");
+server.on("/data.json", []() {
+  snprintf(buf, sizeof(buf),
+    "{\"rpm\":%d,\"level\":%d,\"left\":%d,\"state\":\"%s\",\"lid\":%s}",
+    nowRpm, level + 1, left, stateName(), lidClosed ? "true" : "false");
+  server.send(200, "application/json", buf);
+});</code></pre>
+    <p>完整源码：<a href="../files/SpinLab.ino">SpinLab.ino</a>（MVP 旋涂，265 行）与 <a href="../files/SpinLine.ino">SpinLine.ino</a>（三工位扩展，412 行）。开发环境为 Arduino IDE / Wild IDE + Arduino-ESP32 + U8g2，串口 115200。</p>
+
+    <h3>工艺原理与参考文献</h3>
+    <p>标准旋涂分「滴胶 → 低速铺开 → 高速甩薄 → 停」，膜厚近似 <code>t ∝ 1/√ω</code>，同时受胶液粘度、挥发速度、温湿度影响；我们的 N20 只有一档到三档 PWM，是简化演示版。常见缺陷也能反过来验证原理：边缘厚一圈（edge bead）是转速低或胶太稠；放射状条纹多因颗粒或未过滤；小气泡来自滴胶带入空气；膜偏厚可提高转速或 1:1 兑水降粘度。</p>
+    <ul>
+      <li>Maasi —— 开源 ESP32 匀胶机（3D 打印 + 无刷电机，8000 rpm）：<a href="https://github.com/klotzsch-lab/Maasi">github.com/klotzsch-lab/Maasi</a></li>
+      <li>J. Chem. Educ. 2019 —— 低成本开源匀胶机（Arduino Nano + 红外测速 + LCD）：<a href="https://pubs.acs.org/doi/10.1021/acs.jchemed.9b00013">doi:10.1021/acs.jchemed.9b00013</a></li>
+      <li>RTNN 教学讲义 —— 旋涂三阶段与 <code>t ∝ 1/√ω</code>：<a href="https://rtnn.ncsu.edu/wp-content/uploads/sites/12/2023/06/What-is-Spin-Coating_-Calista.pdf">What is Spin Coating</a></li>
+    </ul>
+
+    <h2 id="reflections">Reflections｜踩坑记录与个人反思</h2>
+    <h3>故障速查（提前整理给联调用）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>屏幕不亮</td><td>I2C 地址不对或 SDA/SCL 接反</td><td>单独跑 I2C 扫描，确认 0x3C</td></tr>
+          <tr><td>电机不转</td><td>STBY/EN 没接 3V3、端子松、方向脚不对</td><td>STBY 接 3V3，拧紧 OUT1/OUT2，确认 IN2 为低</td></tr>
+          <tr><td>转速读数 0</td><td>挡片没照到光电，或间隙过大</td><td>调整光电支架，挡片与槽间隙 1–2mm</td></tr>
+          <tr><td>转盘晃 / 蹭罩</td><td>轴孔偏、轮毂没对正</td><td>松胶重对同心，少量补胶，等 2–3 分钟凝固再拨</td></tr>
+          <tr><td>一启动板子就重启</td><td>电机启动电流拉低电源</td><td>软启动已有；换 5V 2A 充电宝，不要用笔记本 USB</td></tr>
+          <tr><td>胶甩得到处都是</td><td>滴胶过多或没盖罩</td><td>一次 2–3 滴，一定合盖后再按</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>我（记录）的思考</h3>
+    <ul>
+      <li><strong>优先级是「先保 MVP、再保日志」</strong>：24 号交接表把「每个人写自己的 HTML Log」排在罩子外观、三片样片和烘烤/紫外之前，因为个人日志占总评 50%，且 12/20 12:00 硬截止。两天 Hackathon 里最容易丢的不是功能，而是过程记录——所以我把模板和拍照清单提前搭好，现场只做填空和换图。</li>
+      <li><strong>失败也要拍</strong>：转盘晃、读数 0、甩飞、胶堆成一坨，这些照片比「一次性成功」更能解释最后的设计取舍（为什么要挡片间隙 1–2mm、为什么要软启动、为什么白乳胶要 1:1 兑水）。</li>
+      <li><strong>把工艺原理讲给非本专业评委听</strong>：中期我做的是温控散热风扇，这次换成半导体设备原型，最大的变化是要讲清楚「匀胶机在产线里做什么」和「膜厚 ∝ 1/√ω」。三片不同转速样片加黑卡纸背景，是把抽象参数变成肉眼证据的最省事办法；标签必须写屏幕实测转速，不能写做不到的名义数（N20 在 5V 下一般只有两三百转）。</li>
+      <li><strong>对胶水的妥协</strong>：课程写的是「尽量少用胶水、胶带」，不是禁用。两天内要做出能演示的整机，我们用热熔胶 + 双面胶省掉大量打印压框与螺丝工序，把时间留给联调和记录，这是明确的工程取舍，答辩时也如实说明。</li>
+    </ul>
+
+    <h2 id="defense">答辩准备｜系统串讲与高频技术问答</h2>
+    <p>摆摊时评委是「巡街」打分：先看线上 HTML Log，再走到摊位听讲解、看实物与样片。为了能独立讲清整机，下面按<strong>「先记数字 → 再串链路 → 最后背问答」</strong>的顺序复习，所有答案都能在本页前文找到出处。</p>
+    <p class="note">答辩口径提醒：12/19 暴露的 OLED 闪屏、压盖机械结构、电机驱动无输出等联调问题已于 12/20 全部解决并闭环（见 <a href="#debug-1219">12/19 联调问题汇总与 12/20 修复闭环</a>），本页技术原理、模块表与实机状态一致，可放心按链路串讲；仍需分清「真实光刻工艺」与「桌面原理演示」的边界，不把 UV 概念演示说成完成了图形转移。</p>
+
+    <h3>复习路线（建议按顺序过一遍）</h3>
+    <ol class="steps">
+      <li>先看本页 <a href="#profile">Project Profile</a>：背下 POV、五人分工、为什么只做旋涂；</li>
+      <li>再看 <a href="#tech">Tech Stack &amp; Code</a> 的「各模块功能与作用原理」表和引脚表：能指着实物说出每个模块接在哪个 GPIO、起什么作用；</li>
+      <li>看懂三条核心机理：PWM 软启动、中断测速公式、开盖安全联锁；再看 <code>t ∝ 1/√ω</code> 与四种涂膜缺陷；</li>
+      <li>最后过 <a href="#reflections">Reflections</a> 的故障速查、本节「烘烤与紫外的真实工序作用」与全部技术问答，确保「日志、代码、口头回答」三者一致。</li>
+    </ol>
+
+    <h3>必须脱口而出的关键数字</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类别</th><th>数字</th></tr></thead>
+        <tbody>
+          <tr><td>工艺与动作</td><td>旋涂 15 秒自停；滴 2–3 滴；白乳胶 1:1 兑水；<code>t ∝ 1/√ω</code>；紫外 60s（已完成，含温湿度 + 箱外称重传感器）；烘烤 90℃ / 300s（可选扩展）</td></tr>
+          <tr><td>动力与测速</td><td>N20 30:1，3mm D 轴；5V 下约两三百转；PWM 5kHz / 10 位（0–1023）；<code>rpm = 60000000 / Δt(μs)</code>；1 秒无脉冲判 0</td></tr>
+          <tr><td>引脚</td><td>IN1=GPIO3、IN2=GPIO4、测速=GPIO5、罩开关=GPIO6、按键=GPIO7、SDA/SCL=GPIO8/9、蜂鸣器=GPIO10；扩展 20 加热 / 21 紫外 / 1 测温</td></tr>
+          <tr><td>结构与装配</td><td>底座 150×150×60、顶面轴孔 Ø4.5；转盘 Ø80、挡片 6×3×3、轮毂 Ø22、基片 Ø70；光电间隙 1–2mm；19 根线</td></tr>
+          <tr><td>通信与成本</td><td>OLED I2C 地址 0x3C；热点 <code>SpinLab / spinlab1</code>（三工位 <code>SpinLine / spinline1</code>），<code>/data.json</code> 300ms 轮询；MVP 约 50 元、全配约 100 元；12/20 12:00 硬截止</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>30 秒话术（开场先背这段）</h3>
+    <p>「这是匀胶机，芯片涂光刻胶就靠它。滴三滴胶，盖上盖，转 15 秒——胶被甩成一层薄膜。转速越高，膜越薄。这就是课上说的『参数决定结果』。」</p>
+
+    <h3>② 烘烤与 ③ 紫外在真实工序里的作用（答辩常追问）</h3>
+    <p>完整光刻链路是「旋涂涂胶 → <strong>前烘/软烘 PAB</strong> → <strong>紫外曝光</strong>（经掩模）→ 显影 → 刻蚀/去胶」。我们的三工位示意图按这条链路命名，本次已完成 ① 旋涂 MVP 与 ③ 紫外工位（含温湿度与箱外称重传感器），② 烘烤保留为可选扩展。两者在真实产线里的分工必须分清：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>工位</th><th>真实工序名称与参数</th><th>作用与机理</th><th>我们项目的对应与边界</th></tr></thead>
+        <tbody>
+          <tr><td>② 烘烤</td><td>前烘 / 软烘（Soft Bake / PAB），热板 85–120℃、30–90s；另有曝光后烘 PEB 与显影后坚膜</td><td><strong>物理过程</strong>：把旋涂后残留的 10–30% 溶剂降到约 4–7%（膜厚随之减薄 10–20%）、增强胶与衬底附着、释放旋转内应力、稳定显影速率。不能烤到全干，也不能过热，否则感光剂提前分解、显影不净。</td><td>固件设 90℃ / 300s，90℃ 对齐软烘温区，<strong>300s 是为现场演示便于观察而拉长</strong>，并非产线时长；12V 15W 加热垫 + DS18B20 + PID 时间比例控温只是原理验证。</td></tr>
+          <tr><td>③ 紫外</td><td>曝光（Exposure）：g-line 436nm / i-line 365nm / KrF 248nm / ArF 193nm / EUV 13.5nm，经掩模照射，剂量按胶种数十至数百 mJ/cm²</td><td><strong>光化学溶解度开关，不是「晒干/固化」</strong>：正胶 DNQ 吸光后 Wolff 重排生成茚羧酸，曝光区在显影液中溶解速率提高约两个数量级；负胶曝光区交联而不溶。必须配合掩模 + 显影才能把图形转移到胶膜上，再作刻蚀掩模。</td><td>我们的 395nm 5V LED 亮 60s 更接近<strong>UV 固化胶</strong>（光引发自由基/阳离子使整体交联硬化，无掩模无显影）的演示；白乳胶是水性成膜，既非光刻胶也非 UV 胶，故不宣称完成图形转移。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>答辩稳妥口径：「我们用白乳胶验证旋涂参数与膜厚的关系；紫外工位已完成，用温湿度传感器记环境、箱外称重传感器核对滴胶量，把控制变量做实；烘烤对应产线前烘去溶剂，紫外灯对应产线曝光 / UV 固化的概念演示，掩模、显影与刻蚀没有做，所以不宣称完成图形转移。」</p>
+
+    <h3>评委高频技术问答</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题</th><th>回答要点</th></tr></thead>
+        <tbody>
+          <tr><td>这算半导体设备吗？</td><td>匀胶机用于涂光刻胶，是芯片制造第一步的设备；我们把工业机型缩到桌面尺度做原理验证。</td></tr>
+          <tr><td>ESP32 在里面干嘛？</td><td>用 PWM 控电机、用中断数转速、用微动开关做开盖即停，驱动 OLED 和蜂鸣器，还开 SoftAP 把状态发到手机/笔记本网页看板；是「传感器 → 决策 → 执行器」闭环的核心。</td></tr>
+          <tr><td>为什么先做旋涂、再补紫外？</td><td>旋涂是唯一不依赖加热、真空和化学试剂的核心成膜工位，先把基本功能做扎实；随后完成紫外工位并加装温湿度与箱外称重传感器，② 烘烤作为可选扩展按需启用，不拖累 MVP。</td></tr>
+          <tr><td>转速是怎么测出来的？</td><td>转盘边缘一体打印挡片，每转遮断槽型光电一次，<code>GPIO5</code> 下降沿中断记录两次脉冲间隔 Δt（微秒），<code>rpm = 60000000 / Δt</code>；超过 1 秒收不到脉冲就判 0。按周期算比固定窗口计数更稳，尤其在低速时。</td></tr>
+          <tr><td>为什么要做「软启动」？</td><td>直流电机启动瞬间电流大，会把 USB 5V 拉低导致 ESP32 欠压复位；<code>motorRampTo()</code> 每 10ms 把占空比向目标推 40，约 250ms 平滑爬到位，同时建议用 5V 2A 充电宝而不是笔记本 USB。</td></tr>
+          <tr><td>开盖即停是怎么实现的？</td><td><code>GPIO6</code> 开内部上拉，微动用 COM+NO：合盖压下把脚拉低判定「盖好」，未合盖按键只响蜂鸣不启动；旋涂中一旦开盖变高电平，主循环立刻执行 <code>motorStop()</code>，紫外工位开盖还会断继电器回待机，属于软硬件结合的安全联锁。</td></tr>
+          <tr><td>膜厚和转速是什么关系？</td><td>近似 <code>t ∝ 1/√ω</code>：转速越高，离心力越强、膜越薄；还受胶液粘度、挥发速度与温湿度影响。白乳胶太稠就 1:1 兑水降粘度并加食用色素显色，三片样片直观展示这个规律。</td></tr>
+          <tr><td>为什么只有两三百转，工业匀胶机不是几千转？</td><td>受限于教室提供的 N20 30:1 减速电机和 5V USB 安全供电，且两天工期不碰无刷电调与高压；我们验证的是「可控转速 + 参数影响成膜」的工艺原理，而不是产线性能指标。开源 Maasi 用无刷电机可到 8000 rpm，是后续升级方向。</td></tr>
+          <tr><td>怎么满足课程「至少 2 个传感器/执行器联动」？</td><td>传感器有槽型光电测速、罩盖微动开关、温湿度传感器和箱外称重传感器四类；执行器有电机、蜂鸣器、OLED 与紫外 LED（扩展还有加热器）。典型联动是「开盖 → 微动触发 → 电机立即停 + 蜂鸣报警」「紫外阶段开盖 → 断继电器回待机」「光电读数 → 主控 → 屏幕与网页实时显示」，温湿度与称重数据则用于工艺环境记录与样片控制变量。</td></tr>
+          <tr><td>为什么用 PWM 调速，不串电阻降压？</td><td>PWM 靠开关管通断调平均电压，功率损耗小、10 位分辨率细分足够、且容易做斜坡软启动；串电阻会把能量耗在电阻上，低速时电机扭矩也不稳定。</td></tr>
+          <tr><td>三片样片怎么保证可比？</td><td>控制变量：同一批 1:1 兑水加色素的白乳胶、同样 2–3 滴、同样的 Ø70 亚克力基片与晾干时间，只改 PWM 档位；标签写屏幕实测 rpm，不能写做不到的名义数，否则评委一问就露馅。</td></tr>
+          <tr><td>为什么用这么多胶？课程不是要求尽量少吗？</td><td>通知原文是「尽量少用胶水、胶带」，不是禁用。两天做完整机，热熔胶 + 双面胶省去大量打印压框与螺丝工序，受力处可选压板加 M2/M3 螺丝；这是工期与可靠性的明确工程取舍。</td></tr>
+          <tr><td>花了多少钱？</td><td>ESP32、电机驱动、传感器、OLED、亚克力与 3D 打印均由教室提供；自购轻触按键、白乳胶、色素、滴管、黑卡纸等 MVP 约 50 元，加加热垫与紫外灯全套约 100 元。</td></tr>
+          <tr><td>如果重做一次会怎么改进？</td><td>换无刷电机 + 电调提高转速与稳定性；基片改真空吸附或重力卡盘替代双面胶；用两段转速曲线（低速铺开 + 高速甩薄）抑制 edge bead；烘烤侧用 DS18B20 + PID 做闭环控温；结构改用螺丝压板减少热熔胶，提高可维修性。</td></tr>
+          <tr><td>烘烤工位在真实工序里到底起什么作用？</td><td>对应涂胶后的前烘/软烘（85–120℃、30–90s）：挥发掉旋涂后残留的 10–30% 溶剂至约 4–7%、增强附着、释放薄膜应力、稳定后续显影；不是把胶「烤硬」。我们的 90℃ 对齐温区，300s 是演示用延长，并非产线参数。</td></tr>
+          <tr><td>紫外是「固化」还是「曝光」？</td><td>产线里叫曝光，靠掩模让曝光区与未曝光区产生显影溶解度反差（正胶溶解加快约两个数量级），本身不固化整片胶，必须再显影；只有 UV 固化胶才是靠 395nm 光引发交联整体硬化。我们的 395nm/60s 属后者概念演示，没有掩模和显影，不能说成做出了光刻图形。</td></tr>
+          <tr><td>屏幕上的 350/600/900 是实测转速吗？</td><td>不是。<code>DEMO_MODE=true</code> 时那是档位设定值，真实转速看 <code>/data.json</code> 的 <code>actual_rpm</code>。样片标签与现场回答一律以实测转速为准，展示设定值时要主动说明。</td></tr>
+          <tr><td>紫外工位为什么要加温湿度传感器和称重传感器？称重为什么装在箱外？</td><td>温湿度用于记录实验环境，解释胶液挥发速度与膜厚差异，作为三片样片的控制变量数据；称重用来量化「滴 2–3 滴」的胶量及成膜前后质量变化，保证三片只改转速、其余条件一致。称重传感器装在罩箱外部，是为了避开转盘旋转干涉与甩胶污染，也便于现场称量操作。</td></tr>
+          <tr><td>12/19 联调暴露的问题后来都解决了吗？</td><td>全部解决。OLED 闪屏与接入拉低 GPIO9、微动机械压合、电机驱动无输出、电机不转却有 RPM 的假脉冲、三档供电要求，均于 12/20 逐项修复并复测闭环，详见 <a href="#debug-1219">12/19 联调问题汇总与 12/20 修复闭环</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note"><strong>12/20 交付状态（全部已解决）</strong>：① OLED 闪屏、GPIO9 拉低、压盖机构、电机驱动、假脉冲与三档供电等联调问题全部修复并通过复测；② 三片样片完成并贴<strong>实测转速</strong>标签；③ 6 项联调验收通过；④ 紫外工位完成，配温湿度传感器与罩箱外称重传感器，环境数据与滴胶量均纳入控制变量记录；⑤ 演示视频不放入仓库，现场按需展示。本页技术原理、实机状态与答辩口径已一致。</p>
+
+    <h2>附件与仓库</h2>
+    <ul>
+      <li>Gitee 仓库：<a href="https://gitee.com/zikuan/maker-log">gitee.com/zikuan/maker-log</a>（入口 <code>html/index.html</code>）</li>
+      <li>固件：<a href="../files/SpinLab.ino">SpinLab.ino</a>（MVP）、<a href="../files/SpinLine.ino">SpinLine.ino</a>（三工位扩展）</li>
+      <li>接线表：<a href="../files/接线表.txt">接线表.txt</a></li>
+      <li>联调记录：<a href="../files/SpinLine_12月19日联调问题汇总_团队分享.docx">SpinLine_12月19日联调问题汇总_团队分享.docx</a>（曾荻杰整理，供全组同步 HTML Log）</li>
+    </ul>
 
   </article>
 

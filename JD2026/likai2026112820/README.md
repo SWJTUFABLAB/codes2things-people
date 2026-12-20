@@ -1,4 +1,4 @@
-# 从代码到实物 · HTMLLog（Likai）
+﻿# 从代码到实物 · HTMLLog（Likai）
 
 课程个人学习日志网站。纯手写 HTML / CSS / JavaScript，无框架、无构建依赖、无外部 CDN，
 把 `html/` 目录拷到任何静态服务器（或直接双击页面）都能看。
@@ -12,8 +12,10 @@
 ```
 codes2things-htmllog/
 ├─ index.html              跳转页（部署在仓库根目录时用）
+├─ preview.cmd / preview.ps1   一键本地预览（127.0.0.1:8765）
+├─ publish.cmd / publish.ps1   一键生成 + 检查 + 提交 + 推送
 ├─ html/                   发布目录 ── 交作业交这里
-│  ├─ index.html           首页：姓名、11 周网格、中期项目、附录、工具链
+│  ├─ index.html           首页：姓名、12 周网格、中期/期末项目、附录、工具链
 │  ├─ about.html           0 · 关于我
 │  ├─ maker.html           1 · 什么是创客
 │  ├─ git.html             2 · Git 项目管理
@@ -25,12 +27,13 @@ codes2things-htmllog/
 │  ├─ pcb.html             8 · PCB 设计
 │  ├─ laser-cutting.html   9 · 激光切割
 │  ├─ design-thinking.html 10 · 设计思维
-│  ├─ bom.html             附录 · 物料与成本
+│  ├─ final-project.html   11 · 期末项目（MSL 暴露计时保管箱）
+│  ├─ bom.html             附录 · 物料清单
 │  ├─ issues.html          附录 · 问题日志
 │  ├─ style.css            全站样式（CSS 变量控制主题）
 │  ├─ main.js              目录生成、阅读进度、主题切换、代码复制、图片灯箱
 │  └─ assets/
-│     ├─ covers/           11 张周次封面（SVG，可替换）
+│     ├─ covers/           12 张周次封面（SVG，可替换）
 │     ├─ img/              项目照片 / 接线图 / 截图
 │     └─ favicon.svg
 ├─ tools/                  源码片段与生成脚本（不参与发布）
@@ -44,25 +47,45 @@ codes2things-htmllog/
 
 ## 本地预览
 
-```bash
-# 在仓库根目录执行
-python -m http.server 8000 --directory html
-# 浏览器打开 http://localhost:8000/
-```
-
-不用服务器直接双击 `html/index.html` 也能看，只是相对路径的图片在部分浏览器下可能被限制。
-
-## 修改内容
-
-正文都在 `tools/pages/` 里，一个文件对应一页：
+- 双击仓库根目录的 **`preview.cmd`**：会自动起本地服务器并打开浏览器，地址是 `http://127.0.0.1:8765/`；
+- 或者手动运行（这台机器没有系统 Python，要用 DSH 自带的）：
 
 ```bash
-python tools/build.py     # 重新生成 html/
-python tools/check.py     # 检查标签、链接、残留占位符
+"C:\Users\A\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" -m http.server 8000 --directory html
 ```
 
-也可以直接改 `html/*.html`，但下次运行 `build.py` 会被覆盖。
-只改 `html/` 里的 `style.css`、`main.js`、`assets/` 不受影响。
+不用服务器直接双击 `html/index.html` 也能看，只是部分浏览器下相对路径的图片会受限。
+
+## 自己编辑
+
+要改的是 `tools/pages/` 里的“页面源文件”，改完后一键发布。文件对应关系：
+
+| 想改什么 | 文件 |
+| --- | --- |
+| 首页（姓名、周次卡片、附录入口） | `tools/pages/index.html` |
+| 各周记录 | `tools/pages/about.html`、`maker.html`、`git.html`、`3d-design.html`、`3d-printing.html`、`soldering.html`、`embedded.html`、`midterm.html`、`pcb.html`、`laser-cutting.html`、`design-thinking.html` |
+| 期末项目 | `tools/pages/final-project.html` |
+| 物料清单 / 问题日志 | `tools/pages/bom.html`、`tools/pages/issues.html` |
+| 导航栏、页脚、站点名 | `tools/base.html` |
+| 样式 / 交互 | `html/style.css`、`html/main.js`（不会被重新生成覆盖） |
+| 图片 | `html/assets/img/` |
+
+1. 用记事本或 VS Code 打开对应文件，直接改文字；
+2. 双击根目录的 **`publish.cmd`**——它会自动重新生成 `html/`、检查错误、提交并推送到 Gitee，还会问你一句提交说明（直接回车用默认）；
+3. 想先看效果，双击 **`preview.cmd`**。
+
+**加一张图**：把图片放进 `html/assets/img/`，在 `tools/pages/` 对应页面的正文里加：
+
+```html
+<figure>
+  <img src="assets/img/你的图片.jpg" width="1200" height="900" alt="一句话描述" loading="lazy">
+  <figcaption><b>图 9</b> 图注</figcaption>
+</figure>
+```
+
+**注意**：也可以直接改 `html/*.html`，但下次运行 `publish.cmd`（会触发 `build.py`）时，这些改动会被 `tools/pages/` 里的源文件重新生成覆盖。所以长期只改 `tools/pages/` 最稳。
+
+> 脚本里已经写好了这台机器 DSH 自带 Python 的路径；如果换电脑，把 `publish.ps1` / `preview.ps1` 开头的 `$py` 改成你自己的 Python 路径即可。
 
 ## 提交到 Gitee
 
@@ -102,7 +125,16 @@ git push
 | 日期 | 内容 |
 | --- | --- |
 | 2026-12-13 | 站点搭建：11 周页面、样式与交互；第 6 周嵌入式计算、第 7 周中期项目（光控步进电机） |
-| 2026-12-18 | 新增「物料与成本」「问题日志」两个附录页；3D 打印周加入打印作品照片；每一周补「独立完成与感受」一节 |
+| 2026-12-18 | 新增「物料清单」「问题日志」两个附录页；3D 打印周加入打印作品照片；每一周补「独立完成与感受」一节 |
+| 2026-12-19 | 中期页加入验收合影与「验收现场」一节，执行件统一叫花形转子 |
+| 2026-12-19 | 恢复并完成期末项目页：MSL 暴露计时保管箱，含问题与心情记录、8 张现场照片与验收合影 |
+| 2026-12-19 | 物料页改为不含价格的「物料清单」，补上真空泵与聚乙烯小盒子 |
+| 2026-12-19 | 中期页补充验收当天‘电机不转’的真实案例（环境光导致阈值失配） |
+| 2026-12-19 | 期末页明确项目只做两天，最后一张为第一天的集体照；成品照待补 |
+| 2026-12-20 | 期末页加入第二天早上出发去做项目的照片 |
+| 2026-12-20 | 期末页加入第二天的面包板、接线照片，以及学校免费三明治（重点标注） |
+| 2026-12-20 | 期末页新增「成果演示」视频（约 41 秒，HEVC 转 H.264） |
+| 2026-12-20 | 期末页加入 Hackathon 项目设计卡，团队更新为五人分工（付城瑞 / 李楷 / 林昊旻 / 郑少卿 / 武子博） |
 | 之后 | 每周更新一次，提交信息以 `week NN:` 开头，日期为真实提交日期 |
 
 ## 发布
@@ -136,7 +168,8 @@ git push
 | PCB 设计 | `pcb.html` |
 | 激光切割（参考站点里的额外板块） | `laser-cutting.html` |
 | 设计思维 | `design-thinking.html` |
-| 附录：物料清单与成本 | `bom.html` |
+| 期末创新项目（创意、过程、问题、成果、合影） | `final-project.html` |
+| 附录：物料清单（中期 + 期末，含真空泵 / 聚乙烯小盒子） | `bom.html` |
 | 附录：问题日志（现象 / 原因 / 解决 / 教训） | `issues.html` |
 
 ## 设计说明

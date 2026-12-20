@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末创新项目 · 电动电脑支架 | 从代码到实物 · HTML Log</title>
+<meta name="description" content="期末创新项目记录：电动电脑支架，MG996R 舵机经齿轮带动控制杆，3D 打印结构件，记录方案、舵机选型、供电改造、建模与连夜打印。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html"><span class="brand-dot"></span>HTML Log</a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="lab1.html">实验一 · 串口</a>
+      <a href="lab2.html">实验二 · 数字输出</a>
+      <a href="lab3.html">实验三 · 数字输入</a>
+      <a href="lab4.html">实验四 · 模拟输出</a>
+      <a href="lab5.html">实验五 · 模拟输入</a>
+      <a href="project-mid.html">中期项目</a>
+      <a href="project-final.html" aria-current="page">期末项目</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <p class="crumbs"><a href="index.html">首页</a> / 期末创新项目</p>
+
+  <div class="page-head">
+    <span class="eyebrow">Final Innovation Project</span>
+    <h1>电动电脑支架</h1>
+    <p class="lead">
+      为他人 DIY 一个能电动调节角度的电脑支架：舵机带动齿轮，齿轮推动控制杆，支撑杆的角度随之改变。
+      项目还在进行中，这里记录到目前为止的过程。
+    </p>
+    <ul class="meta">
+      <li><b>制作时间</b> 2026-12-19 起</li>
+      <li><b>形式</b> 小组合作</li>
+      <li><b>执行机构</b> MG996R 舵机</li>
+      <li><b>结构</b> 3D 打印</li>
+      <li><b>状态</b> 进行中</li>
+    </ul>
+  </div>
+
+  <section id="overview">
+    <h2>项目概览</h2>
+    <div class="panel">
+      <h3>项目介绍</h3>
+      <p>
+        课程要求为他人 DIY 一个产品。我们衡量了一下手里有什么材料、两天时间里能做出一个多复杂的项目，
+        最后决定做一个<strong>电动电脑支架</strong>：参考一只现成的电脑支架，量好尺寸后开始设计和原理讨论。
+      </p>
+      <p>
+        工作原理是：舵机控制齿轮的运转，带动控制杆移动，连在上面的支撑杆角度就会一起变化，从而调整支架的角度。
+        因为角度与行程的关系是非线性的，控制程序里还需要做一些三角函数的计算。
+      </p>
+
+      <h3>团队介绍</h3>
+      <p>本项目由小组合作完成。成员：熊皓宇、李彦成。</p>
+
+      <h3>关键选型与物料</h3>
+      <ul class="list">
+        <li>舵机：MG996R（由老师推荐；SG90 力矩不足）</li>
+        <li>舵机供电：66W 充电头 + USB Type-C 充电线（剪掉 Type-C 头并去掉数据线，改造成 5V 供电）</li>
+        <li>结构件：3D 打印，共 8 盘</li>
+        <li>参考原型：一只普通的电脑支架</li>
+        <li>工具与耗材：多股铜线、电工胶带、指甲剪等</li>
+      </ul>
+      <p class="figcaption">以上按开发日志中提到的内容整理，未列全。</p>
+
+      <h3>设计文件</h3>
+      <p>
+        <a class="btn" href="assets/end/Lift255.blend" download>下载结构模型（Blender .blend，约 1.4 MB）</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="build-log">
+    <h2>制作记录</h2>
+
+    <div class="stage">
+      <span class="card-no">STAGE 01</span>
+      <h3>1. 选择开发目标</h3>
+      <p>
+        这一步坦诚地说，比中期创客还要简单，简单来说，我们衡量了一下手里有什么材料，以及在两天时间里能做出来一个多复杂的项目，
+        然后一拍脑门，欸，我们来做一个电动电脑支架吧。
+      </p>
+      <p>事情的经过就是这样，简单来说，临时起意。</p>
+    </div>
+
+    <div class="stage">
+      <span class="card-no">STAGE 02</span>
+      <h3>2. 设计项目初版结构与原理</h3>
+      <p>
+        我们的主要参考其实也非常简单，对，我们从包里掏了个电脑支架出来，然后量了一下这个支架的尺寸，随后就开始设计和原理讨论了。
+      </p>
+      <div class="figures">
+        <figure>
+          <img src="assets/end/01-side-measurement.jpg" alt="从侧面测量电脑支架的尺寸" loading="lazy" decoding="async">
+          <figcaption>图 1 · 侧面测量</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/end/02-size-measurement.jpg" alt="标注了 180mm、210mm、255mm 等尺寸的电脑支架测量图" loading="lazy" decoding="async">
+          <figcaption>图 2 · 尺寸测量</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/end/03-travel-measurement.jpg" alt="测量电脑支架的行程" loading="lazy" decoding="async">
+          <figcaption>图 3 · 行程测量</figcaption>
+        </figure>
+      </div>
+      <p class="figcaption">图 1、2、3 · 对电脑支架的尺寸测量中</p>
+      <div class="figures single small">
+        <figure>
+          <img src="assets/end/04-principle-sketch.jpg" alt="手绘的原理与细节论证草稿" loading="lazy" decoding="async">
+          <figcaption>图 4 · 原理与细节论证</figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <p>哦我的天哪我们的草稿为何如此的抽象。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <span class="card-no">STAGE 03</span>
+      <h3>2.1 关于舵机这件事</h3>
+      <p>
+        在这里我们还针对 SG90 舵机的力气实在是太小的问题做了讨论。因为我们发现电脑支架是要撑起大概 3kg 的质量的，
+        SG90 舵机我们就算并联 10 台都撑不起来。
+      </p>
+      <p>
+        于是我们潜入实验室，对各种电机进行了一个浏览与分析，在对比了多种电机后，我们在老师的推荐下选择了 MG996R 舵机。
+      </p>
+      <div class="figures single">
+        <figure>
+          <img src="assets/end/05-mg996r-spec.png" alt="MG996R 舵机的性能参数表" loading="lazy" decoding="async">
+          <figcaption>图 5 · MG996R 舵机的性能参数</figcaption>
+        </figure>
+      </div>
+      <p>这个力气绝对够大了。</p>
+      <p>
+        刚好在这里我们遇到了另一个问题，那就是开发板的电力是带不动 MG996R 的，所以我们必须自己想办法给舵机供电。
+      </p>
+      <p>
+        实验室里只有 12V 的电源适配器，很显然不适合 MG996R 的 5V。最终我们经过一圈各种分析（以及俺寻思），
+        决定采用 66W 充电头加 USB Type-C 充电线对其进行供电。
+      </p>
+      <p>
+        简单来说，就是我们把 Type-C 的那一端直接剪掉了，并且连数据线部分也丢掉了。
+        没有设备识别，自然就没有协议通信，充电头会输出稳定的 5V 电压，刚刚好就是 MG996R 需要的工作电压。并且 2A 的电流也足够大了。
+      </p>
+      <p>我把充电线改造了一圈，做成了绑定在 MG996R 上的结构。</p>
+      <div class="figures">
+        <figure>
+          <img src="assets/end/06-wire-stripping.jpg" alt="剪开充电线后露出的多股铜线" loading="lazy" decoding="async">
+          <figcaption>图 6 · 多股铜线和甲沟炎指甲剪</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/end/07-wire-taped.jpg" alt="铜线缠在舵机上，外面用电工胶带固定" loading="lazy" decoding="async">
+          <figcaption>图 7 · 缠上去了，外面用电工胶带固定</figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <p>我可能是这个教室里最不遵守工程标准的那个。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <span class="card-no">STAGE 04</span>
+      <h3>2.2 结构建模</h3>
+      <p>
+        不管怎么说，我们就在这样的情况下把构想丢给 GPT 了。感谢 Airo 提供的 Codex 额度，
+        如果我用 DeepSeek Harness 来建模，那得干到不知道什么时候去了。
+      </p>
+      <p>
+        Airo 具体是怎么和 GPT 讨论的我暂时不清楚，总之这是一段颇有时间分量的拉锯——
+        因为 GPT 的理解在很多地方有误区，以及使用了一些我们手里没有的材料。
+        我们总不可能去工训中心车几根铝杆出来吧？如果可以的话那我们就不需要排队等打印机了，我直接把教室门卸下来车成结构件。
+      </p>
+      <div class="figures">
+        <figure>
+          <img src="assets/end/08-gpt-mechanism.png" alt="GPT 设计的电动电脑支架机械结构完整渲染图" loading="lazy" decoding="async">
+          <figcaption>图 8 · GPT 设计的机械结构的完整图</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/end/09-gpt-transmission-detail.png" alt="GPT 设计的齿轮与控制杆传动件细节" loading="lazy" decoding="async">
+          <figcaption>图 9 · GPT 设计的传动件细节</figcaption>
+        </figure>
+      </div>
+      <p>
+        总之，最终的解决方案大致就是这样：通过舵机控制齿轮的运转，带动控制杆移动，而连在上面的支撑杆的角度就会一起变化，从而调整角度。
+        因为角度与行程的关系是非线性的，所以到时候在控制程序里面还需要做一些三角函数的计算。
+        当然，那是软件层的事，硬件动不了，软件就不用讨论了。
+      </p>
+      <div class="figures single">
+        <figure>
+          <img src="assets/end/10-eight-print-plates.png" alt="排满零件的 8 盘打印件" loading="lazy" decoding="async">
+          <figcaption>图 10 · 8 盘打印件</figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <p>哦，孩子们，我们能在有限的时间里把这些任务全部完成吗？</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <span class="card-no">STAGE 05</span>
+      <h3>3. 连夜打印</h3>
+      <p>
+        9 教的实验室已经关了，我们也没有别的选择，只好转战 K8-307。我去买了两杯蜜雪咖啡和几袋面包，今晚注定是要奋战一夜了。
+      </p>
+      <div class="figures">
+        <figure>
+          <img src="assets/end/11-printing-parts.jpg" alt="打印机正在打印传动件" loading="lazy" decoding="async">
+          <figcaption>图 11 · 打印中的传动件</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/end/12-printed-parts.jpg" alt="已经打印出来的一部分零件" loading="lazy" decoding="async">
+          <figcaption>图 12 · 一部分打印件</figcaption>
+        </figure>
+      </div>
+      <p>
+        最终这场夜间行动持续了将近八个小时。在三点半的时候我们困得不行了，决定眯一会，但是教室里实在没有可以睡觉的空间……
+        最终我在躺地上、趴桌上、拼椅子、躺椅子上之间选择了裹紧外套在寒冷中趴手套上睡觉。
+      </p>
+      <p>7:16 的时候我们撤离了，花了一个晚上才把材料都打印完成。</p>
+    </div>
+  </section>
+
+  <section id="problems">
+    <h2>遇到的问题和解决过程</h2>
+    <div class="table-shell">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">遇到的问题</th>
+            <th scope="col">原因</th>
+            <th scope="col">解决过程</th>
+            <th scope="col">结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SG90 舵机力气太小</td>
+            <td>支架要撑起约 3kg 的质量，SG90 即使并联 10 台也撑不起来</td>
+            <td>对比多种电机后，按老师的推荐选择 MG996R</td>
+            <td>力矩足够</td>
+          </tr>
+          <tr>
+            <td>开发板带不动 MG996R</td>
+            <td>舵机需要独立 5V 供电，实验室只有 12V 适配器</td>
+            <td>66W 充电头 + 剪掉 Type-C 头并去掉数据线的 USB 线；铜线缠绕、电工胶带固定到舵机上</td>
+            <td>获得稳定的 5V / 2A 供电</td>
+          </tr>
+          <tr>
+            <td>GPT 给出的结构有理解误区</td>
+            <td>模型用了我们手里没有的材料</td>
+            <td>和 GPT 多轮讨论、修改</td>
+            <td>得到最终的可打印结构方案</td>
+          </tr>
+          <tr>
+            <td>9 教实验室已关闭，打印量大</td>
+            <td>共有 8 盘打印件，时间紧</td>
+            <td>转战 K8-307，连夜打印约 8 小时</td>
+            <td>材料全部打印完成</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="next">
+    <h2>当前进度与下一步</h2>
+    <div class="panel">
+      <ul class="list">
+        <li><b>已完成：</b>目标选择、尺寸测量、原理讨论、舵机选型与供电改造、GPT 辅助结构建模、8 盘打印件打印。</li>
+        <li><b>待完成：</b>零件组装、控制程序（含角度与行程的非线性换算）、整机联调与演示。</li>
+        <li><b>状态：</b>进行中，本页随项目推进持续更新（截至 2026-12-20）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <a href="project-mid.html"><span>上一个项目</span>← 中期创客项目 · 歌莉娅遥控履带车</a>
+    <a href="index.html" style="text-align:right"><span>返回</span>首页 · 进度总览 →</a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>从代码到实物：造你所想 · HTML Log</span>
+    <span>更新于 2026-12-20</span>
+  </div>
+</footer>
+
+<script src="assets/js/log.js"></script>
+</body>
+</html>

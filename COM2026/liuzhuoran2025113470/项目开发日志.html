@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基于 ESP32 的光敏电阻遮挡检测装置 · 项目开发日志</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314181a'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23c1491f'/%3E%3Crect x='13.5' y='17' width='5' height='9' fill='%23e8e6dd'/%3E%3C/svg%3E">
+<style>
+/* ============ tokens ============ */
+:root{
+  --paper:#e8e6dd;
+  --paper-2:#f3f1e9;
+  --paper-3:#dedbd0;
+  --ink:#14181a;
+  --ink-soft:#5b625e;
+  --ink-faint:#8b918c;
+  --board:#22262a;
+  --sig:#bf461d;
+  --sig-soft:#e8a184;
+  --wire:#2c6e5b;
+  --wire-soft:#9dbcb2;
+  --line:#c6c2b5;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Consolas,"Liberation Mono",monospace;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+  --gut:24px;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(to right, rgba(20,24,26,.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20,24,26,.045) 1px, transparent 1px);
+  background-size:26px 26px;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{max-width:100%;}
+a{color:var(--wire);text-decoration:none;border-bottom:1px solid var(--wire-soft);}
+a:hover{border-bottom-color:var(--wire);}
+::selection{background:var(--sig-soft);color:var(--ink);}
+
+/* ============ top bar ============ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(232,230,221,.93);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1080px;margin:0 auto;padding:10px var(--gut);
+  display:flex;align-items:center;gap:16px;
+}
+.brand{
+  font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);
+  white-space:nowrap;display:flex;align-items:center;gap:8px;
+}
+.brand i{width:8px;height:8px;background:var(--sig);display:block;border-radius:50%;}
+.nav{
+  display:flex;gap:2px;overflow-x:auto;margin-left:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav a{
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  padding:5px 9px;border:1px solid transparent;border-radius:2px;
+  white-space:nowrap;border-bottom:1px solid transparent;
+}
+.nav a:hover{color:var(--ink);border-color:var(--line);background:var(--paper-2);}
+.nav a.on{color:var(--sig);border-color:var(--sig-soft);}
+.progress{height:2px;background:transparent;}
+.progress b{display:block;height:2px;width:0;background:var(--sig);transition:width .12s linear;}
+
+/* ============ layout ============ */
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--gut);}
+section{padding:56px 0;border-top:1px solid var(--line);}
+section:first-of-type{border-top:0;}
+.sec-head{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;margin-bottom:28px;}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--sig);letter-spacing:.06em;padding-top:6px;}
+.sec-head h2{
+  margin:0;font-family:var(--serif);font-weight:700;
+  font-size:clamp(24px,4.4vw,32px);line-height:1.35;letter-spacing:.01em;
+}
+.sec-head p{margin:6px 0 0;color:var(--ink-soft);font-size:15px;line-height:1.75;max-width:44em;}
+.sec-body{display:grid;grid-template-columns:64px 1fr;gap:12px;}
+.sec-main{min-width:0;max-width:46em;}
+
+p{margin:0 0 1.1em;}
+.lead{font-size:17px;line-height:1.9;}
+strong{font-weight:600;}
+code{
+  font-family:var(--mono);font-size:.88em;
+  background:rgba(20,24,26,.06);padding:1px 5px;border-radius:2px;
+  color:var(--ink);
+}
+.mono{font-family:var(--mono);}
+.note{
+  border-left:2px solid var(--sig);
+  padding:2px 0 2px 16px;margin:26px 0;
+  color:var(--ink-soft);font-size:15px;line-height:1.8;
+}
+.note b{color:var(--ink);font-weight:600;}
+
+/* ============ hero ============ */
+.hero{padding:44px 0 40px;border-top:0;}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:8px 18px;
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  margin-bottom:22px;
+}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px;}
+.hero-meta span::before{content:"";width:5px;height:5px;background:var(--ink-faint);display:block;}
+.hero-meta span.k::before{background:var(--sig);}
+.hero h1{
+  margin:0 0 18px;
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:clamp(30px,6.2vw,54px);
+  line-height:1.24;
+  letter-spacing:-.005em;
+  max-width:16em;
+}
+.hero h1 em{font-style:normal;color:var(--sig);}
+.hero-sub{
+  font-size:16px;line-height:1.85;color:var(--ink-soft);
+  max-width:34em;margin:0 0 30px;
+}
+.hero-sub strong{color:var(--ink);}
+.stage{
+  position:relative;
+  background:var(--board);
+  border-radius:3px;
+  padding:16px 8px 8px;
+  overflow:hidden;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 14px 34px -22px rgba(20,24,26,.7);
+}
+.stage-cap{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:0 10px 10px;
+  font-family:var(--mono);font-size:11px;color:#8e9691;letter-spacing:.04em;
+}
+.stage-cap b{color:var(--sig-soft);font-weight:500;}
+#heroSvg{display:block;width:100%;height:auto;}
+
+/* hero svg bits */
+.hl{stroke:#4b5457;stroke-width:1.5;fill:none;}
+.hl-flow{stroke:var(--wire-soft);stroke-width:1.5;fill:none;stroke-dasharray:3 7;animation:dash 1.2s linear infinite;}
+@keyframes dash{to{stroke-dashoffset:-10;}}
+.node-lbl{font-family:var(--mono);font-size:11px;fill:#9aa29d;letter-spacing:.02em;}
+.node-lbl-2{font-family:var(--mono);font-size:10px;fill:#6f7873;}
+.node-title{font-family:var(--sans);font-size:11px;fill:#cfd5d1;}
+.shade{animation:shadeMove 10s ease-in-out infinite;}
+@keyframes shadeMove{
+  0%,7%{transform:translateX(0);}
+  18%,56%{transform:translateX(150px);}
+  66%,100%{transform:translateX(0);}
+}
+.light-ray{animation:rayPulse 10s ease-in-out infinite;}
+@keyframes rayPulse{
+  0%,7%{opacity:.85;} 18%,56%{opacity:.12;} 66%,100%{opacity:.85;}
+}
+.arm{transform-box:fill-box;transform-origin:0% 50%;animation:armSweep 10s ease-in-out infinite;}
+@keyframes armSweep{
+  0%,18%{transform:rotate(0deg);}
+  22%{transform:rotate(-52deg);}
+  27%{transform:rotate(50deg);}
+  32%{transform:rotate(-52deg);}
+  37%{transform:rotate(50deg);}
+  42%{transform:rotate(-52deg);}
+  47%{transform:rotate(50deg);}
+  52%{transform:rotate(-52deg);}
+  57%{transform:rotate(0deg);}
+  100%{transform:rotate(0deg);}
+}
+.st-running{animation:runLbl 10s steps(1) infinite;}
+.st-idle{animation:idleLbl 10s steps(1) infinite;}
+@keyframes runLbl{0%,16%{opacity:0;}17%,58%{opacity:1;}59%,100%{opacity:0;}}
+@keyframes idleLbl{0%,16%{opacity:1;}17%,58%{opacity:0;}59%,100%{opacity:1;}}
+.bar-fill{animation:adcBar 10s ease-in-out infinite;}
+@keyframes adcBar{
+  0%,7%{transform:scaleX(1);}
+  18%,56%{transform:scaleX(.16);}
+  66%,100%{transform:scaleX(1);}
+}
+
+/* ============ facts grid ============ */
+.facts{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  margin:34px 0 0;
+}
+.fact{background:var(--paper-2);padding:14px 16px;min-width:0;}
+.fact dt{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin:0 0 2px;letter-spacing:.03em;}
+.fact dd{margin:0;font-family:var(--mono);font-size:17px;color:var(--ink);line-height:1.4;}
+.fact dd small{font-family:var(--sans);font-size:12px;color:var(--ink-soft);display:block;margin-top:2px;}
+
+/* ============ sim ============ */
+.sim{
+  border:1px solid var(--line);background:var(--paper-2);
+  display:grid;grid-template-columns:1fr;margin:28px 0 10px;
+}
+.sim-left{padding:20px;border-bottom:1px solid var(--line);min-width:0;}
+.sim-right{
+  padding:20px;background:#1b1f22;color:#dfe4e0;
+  display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;align-items:center;
+}
+.ctl{margin-bottom:22px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:10px;}
+.ctl-top label{font-size:14px;color:var(--ink);}
+.ctl-top output{font-family:var(--mono);font-size:13px;color:var(--sig);}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;
+  cursor:pointer;touch-action:manipulation;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;background:var(--paper-3);border-radius:2px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--paper-2);border:2px solid var(--sig);margin-top:-7px;
+}
+input[type=range]::-moz-range-track{height:4px;background:var(--paper-3);border-radius:2px;}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:var(--paper-2);border:2px solid var(--sig);
+}
+input[type=range]:focus-visible{outline:2px solid var(--sig);outline-offset:4px;}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-top:2px;}
+
+/* adc bar */
+.adcbar{position:relative;height:26px;background:#121517;border:1px solid #333a3e;overflow:hidden;}
+.adcbar .fill{
+  position:absolute;left:0;top:0;bottom:0;width:0;background:var(--wire);
+  transition:width .08s linear;
+}
+.adcbar .fill.hit{background:var(--sig);}
+.adcbar .thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--sig-soft);}
+.adcwrap{grid-column:1 / -1;}
+.adcscale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:#6f7873;margin-top:4px;}
+
+.readout{border-left:1px solid #333a3e;padding-left:12px;}
+.readout dt{font-family:var(--mono);font-size:10px;color:#7d857f;margin:0 0 1px;letter-spacing:.04em;}
+.readout dd{margin:0;font-family:var(--mono);font-size:20px;color:#f0efe6;line-height:1.3;}
+.readout dd u{text-decoration:none;font-size:11px;color:#8e9691;margin-left:2px;}
+
+.state{
+  grid-column:1 / -1;display:flex;align-items:center;gap:10px;
+  border-top:1px solid #333a3e;padding-top:12px;
+  font-family:var(--mono);font-size:13px;
+}
+.state .dot{width:9px;height:9px;border-radius:50%;background:var(--wire-soft);flex:none;}
+.state.hit{color:var(--sig-soft);}
+.state.hit .dot{background:var(--sig);box-shadow:0 0 0 4px rgba(191,70,29,.18);}
+.state small{color:#7d857f;font-size:11px;margin-left:auto;text-align:right;}
+#simServo{grid-column:1 / -1;width:100%;max-width:230px;height:auto;justify-self:center;}
+.serial{
+  grid-column:1 / -1;background:#121517;border:1px solid #2b3236;
+  font-family:var(--mono);font-size:11px;color:#8fae9f;
+  padding:7px 10px;line-height:1.6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.serial b{color:#e8a184;font-weight:400;}
+
+/* formula */
+.formula{
+  font-family:var(--mono);font-size:13px;line-height:1.9;
+  background:var(--paper-3);border:1px solid var(--line);
+  padding:14px 16px;margin:22px 0;overflow-x:auto;color:var(--ink);
+}
+.formula i{color:var(--sig);font-style:normal;}
+
+/* ============ tables ============ */
+.tbl-wrap{overflow-x:auto;margin:22px 0;border:1px solid var(--line);background:var(--paper-2);}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;}
+caption{
+  caption-side:top;text-align:left;padding:12px 14px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+  border-bottom:1px solid var(--line);letter-spacing:.03em;
+}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65;}
+th{font-weight:600;font-size:12px;color:var(--ink-soft);font-family:var(--mono);background:var(--paper-3);}
+tbody tr:last-child td{border-bottom:0;}
+td.m{font-family:var(--mono);font-size:13px;white-space:nowrap;}
+td.m.wrap{white-space:normal;}
+
+/* ============ timeline ============ */
+.log{list-style:none;margin:0;padding:0;}
+.log-item{
+  display:grid;grid-template-columns:56px 18px 1fr;
+  gap:0 10px;padding-bottom:34px;
+}
+.log-item:last-child{padding-bottom:0;}
+.log-date{
+  font-family:var(--mono);font-size:11px;color:var(--ink-faint);
+  text-align:right;padding-top:4px;line-height:1.5;
+}
+.log-axis{position:relative;display:flex;justify-content:center;}
+.log-axis::before{
+  content:"";position:absolute;top:0;bottom:-34px;width:1px;background:var(--line);
+}
+.log-item:last-child .log-axis::before{display:none;}
+.log-dot{
+  position:relative;z-index:1;width:9px;height:9px;border-radius:50%;
+  background:var(--paper);border:1.5px solid var(--ink-faint);margin-top:7px;
+}
+.log-item.key .log-dot{background:var(--sig);border-color:var(--sig);}
+.log-body{min-width:0;padding-left:4px;}
+.log-title{
+  font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.5;
+  margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;
+}
+.log-title span{
+  font-family:var(--mono);font-size:11px;font-weight:400;color:var(--sig);
+  border:1px solid var(--sig-soft);padding:1px 6px;border-radius:2px;letter-spacing:.02em;
+}
+.log-body p{margin:0 0 .6em;font-size:15px;line-height:1.8;color:var(--ink-soft);}
+.log-body p b{color:var(--ink);font-weight:600;}
+.log-body p:last-child{margin-bottom:0;}
+.diag{
+  font-family:var(--mono);font-size:12px;line-height:1.75;
+  background:var(--paper-3);border-left:2px solid var(--line);
+  padding:8px 12px;margin:10px 0;color:var(--ink);overflow-x:auto;white-space:pre;
+}
+
+/* ============ code ============ */
+.codebox{border:1px solid var(--line);background:#1b1f22;position:relative;margin:22px 0;}
+.codebar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 12px;border-bottom:1px solid #2f373b;
+  font-family:var(--mono);font-size:11px;color:#8e9691;
+}
+.copy{
+  font-family:var(--mono);font-size:11px;color:#dfe4e0;
+  background:#2b3236;border:1px solid #3b4448;border-radius:2px;
+  padding:5px 11px;cursor:pointer;min-height:30px;
+}
+.copy:hover{background:#353d41;}
+.copy:focus-visible{outline:2px solid var(--sig-soft);outline-offset:2px;}
+pre{
+  margin:0;padding:16px;overflow-x:auto;
+  font-family:var(--mono);font-size:12.5px;line-height:1.8;color:#dfe4e0;
+  tab-size:2;
+}
+.cm{color:#78827c;}
+.kw{color:#e8a184;}
+.fn{color:#9ecfbb;}
+.num{color:#c9b98f;}
+
+/* ============ demo steps ============ */
+.steps{list-style:none;margin:22px 0;padding:0;counter-reset:s;}
+.steps li{
+  position:relative;padding:0 0 18px 42px;
+  counter-increment:s;
+}
+.steps li::before{
+  content:counter(s,decimal-leading-zero);
+  position:absolute;left:0;top:3px;
+  font-family:var(--mono);font-size:11px;color:var(--sig);
+  border-bottom:1px solid var(--sig-soft);padding-bottom:1px;
+}
+.steps li b{display:block;font-weight:600;margin-bottom:2px;}
+.steps li span{color:var(--ink-soft);font-size:15px;}
+
+.script{
+  border:1px solid var(--line);background:var(--paper-2);
+  padding:20px 22px;margin:22px 0;position:relative;
+}
+.script::before{
+  content:"讲解话术";position:absolute;top:-9px;left:18px;
+  background:var(--paper-2);padding:0 8px;
+  font-family:var(--mono);font-size:11px;color:var(--sig);letter-spacing:.06em;
+}
+.script p{font-size:15.5px;line-height:1.95;margin:0 0 12px;}
+.script p:last-child{margin-bottom:0;}
+
+details{
+  border-bottom:1px solid var(--line);
+  padding:2px 0;
+}
+details summary{
+  cursor:pointer;padding:12px 0;font-size:15px;font-weight:600;
+  list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;
+}
+details summary::-webkit-details-marker{display:none;}
+details summary::after{
+  content:"+";font-family:var(--mono);color:var(--sig);font-size:16px;flex:none;
+}
+details[open] summary::after{content:"–";}
+details .ans{padding:0 0 14px;color:var(--ink-soft);font-size:15px;line-height:1.85;}
+details .ans p{margin:0 0 .6em;}
+details .ans p:last-child{margin-bottom:0;}
+
+/* ============ closing ============ */
+.review{
+  display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);margin:26px 0;
+}
+.review > div{background:var(--paper-2);padding:18px 20px;}
+.review h3{
+  margin:0 0 8px;font-family:var(--mono);font-size:11px;font-weight:400;
+  color:var(--ink-faint);letter-spacing:.05em;
+}
+.review ul{margin:0;padding-left:18px;font-size:15px;line-height:1.8;color:var(--ink-soft);}
+.review li{margin-bottom:4px;}
+.review li:last-child{margin-bottom:0;}
+
+footer{
+  border-top:1px solid var(--line);padding:28px 0 44px;
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);line-height:1.9;
+  display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;
+}
+footer a{color:var(--ink-soft);border-bottom-color:var(--line);}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:var(--board);color:#f0efe6;font-family:var(--mono);font-size:12px;
+  padding:9px 16px;border-radius:2px;opacity:0;pointer-events:none;
+  transition:opacity .18s, transform .18s;z-index:99;
+}
+#toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ============ responsive ============ */
+@media (min-width:768px){
+  :root{--gut:32px;}
+  .facts{grid-template-columns:repeat(4,1fr);}
+  .sim{grid-template-columns:1fr 1fr;}
+  .sim-left{border-bottom:0;border-right:1px solid var(--line);}
+  .sim-right{grid-template-columns:1fr 1fr;}
+  .review{grid-template-columns:1fr 1fr;}
+  section{padding:68px 0;}
+  .log-item{grid-template-columns:64px 22px 1fr;}
+}
+@media (max-width:599px){
+  .sec-head,.sec-body{grid-template-columns:1fr;gap:6px;}
+  .sec-num{padding-top:0;}
+  .log-item{grid-template-columns:44px 16px 1fr;gap:0 8px;}
+  .log-date{font-size:10px;}
+  .hero h1{max-width:100%;}
+  .brand span{display:none;}
+  .nav a{padding:6px 8px;}
+  .stage{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  #heroSvg{min-width:620px;}
+  .adcscale span:nth-child(2){font-size:9px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .shade,.light-ray,.arm,.bar-fill,.hl-flow,.st-running,.st-idle{animation:none!important;}
+  .st-running{opacity:0;}
+  .st-idle{opacity:1;}
+}
+
+/* 中期项目实物照片与演示视频 */
+.media-grid{display:grid;grid-template-columns:1fr;gap:16px;margin:20px 0}
+.media-grid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper2)}
+.media-grid img{display:block;width:100%;height:auto}
+.media-grid figcaption{padding:12px 16px;font-size:13.5px;line-height:1.8;color:var(--soft)}
+.media-grid figcaption b{display:block;color:var(--ink);margin-bottom:3px}
+.media-video{display:block;width:100%;max-width:640px;height:auto;border-radius:10px;border:1px solid var(--line);margin:12px 0 10px;background:#000}
+.media-note{font-size:13.5px;color:var(--faint);margin-bottom:8px}
+@media(min-width:860px){.media-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><i></i><span>遮挡检测装置 / 开发日志</span></div>
+    <nav class="nav" aria-label="目录">
+      <a href="#overview">概览</a>
+      <a href="#principle">原理与模拟</a>
+      <a href="#hardware">接线</a>
+      <a href="#log">日志</a>
+      <a href="#code">代码</a>
+      <a href="#demo">展示</a>
+      <a href="#power">供电</a>
+      <a href="#review">复盘</a>
+    </nav>
+  </div>
+  <div class="progress"><b id="pbar"></b></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ========== HERO ========== -->
+  <header class="hero">
+    <div class="hero-meta">
+      <span class="k">课程作业</span>
+      <span>2026.12.18 – 12.19</span>
+      <span>ESP32-S2 Mini / SG90</span>
+      <span>Git 课程仓库</span>
+    </div>
+    <h1>基于 ESP32 的光敏电阻<br><em>遮挡检测装置</em></h1>
+    <p class="hero-sub">
+      一块开发板、一颗光敏电阻、一个舵机。手挡住光敏元件，舵机开始往复摆动；手拿开，它回到中间静止。
+      下面这份日志记录了它从接线、编译报错、舵机不动，到最后能独立用充电宝跑起来的过程。
+    </p>
+
+    <div class="stage">
+      <div class="stage-cap">
+        <span>信号链 / SIGNAL CHAIN</span>
+        <b>遮光 → ADC 下降 → 阈值比较 → PWM 往复</b>
+      </div>
+      <svg id="heroSvg" viewBox="0 0 1000 260" role="img" aria-label="光敏电阻分压、ADC 采样、阈值比较、舵机摆动的动画示意">
+        <defs>
+          <linearGradient id="gADCFill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#bf461d"/>
+            <stop offset="1" stop-color="#e8a184"/>
+          </linearGradient>
+        </defs>
+
+        <!-- rails -->
+        <line class="hl" x1="40" y1="200" x2="960" y2="200"/>
+        <text class="node-lbl" x="40" y="222">GND</text>
+        <text class="node-lbl" x="922" y="222">VBUS 5V</text>
+
+        <!-- 01 LDR -->
+        <g transform="translate(70,60)">
+          <text class="node-lbl" x="0" y="-14">01 光敏分压</text>
+          <rect x="26" y="30" width="64" height="88" fill="#2c3237" stroke="#4b5457"/>
+          <path d="M40 58 l8 0 l4 10 l8 -20 l8 20 l4 -10 l10 0" stroke="#c9b98f" stroke-width="1.5" fill="none"/>
+          <text class="node-lbl-2" x="26" y="80" style="display:none">R</text>
+          <text class="node-lbl-2" x="34" y="108">LDR</text>
+          <!-- light rays -->
+          <g class="light-ray" stroke="#e8a184" stroke-width="1.4" stroke-linecap="round">
+            <line x1="104" y1="46" x2="122" y2="34"/>
+            <line x1="110" y1="66" x2="132" y2="62"/>
+            <line x1="104" y1="88" x2="122" y2="94"/>
+          </g>
+          <!-- shade -->
+          <rect class="shade" x="-136" y="18" width="112" height="112" fill="#121517" opacity=".92"/>
+          <text class="node-lbl-2" x="26" y="146">10kΩ 分压</text>
+        </g>
+
+        <!-- line 1 -->
+        <path class="hl-flow" d="M200 148 H262"/>
+        <circle cx="230" cy="148" r="2.5" fill="#9dbcb2">
+          <animate attributeName="cx" values="204;258" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- 02 ADC -->
+        <g transform="translate(266,74)">
+          <text class="node-lbl" x="0" y="-14">02 ADC 采样</text>
+          <rect x="0" y="14" width="120" height="68" fill="#2c3237" stroke="#4b5457"/>
+          <rect x="12" y="34" width="96" height="10" fill="#121517"/>
+          <rect class="bar-fill" x="12" y="34" width="96" height="10" fill="url(#gADCFill)" style="transform-origin:12px 39px;"/>
+          <text class="node-lbl-2" x="12" y="64">0 – 4095</text>
+          <text class="node-lbl-2" x="72" y="64">GPIO4</text>
+        </g>
+
+        <!-- line 2 -->
+        <path class="hl-flow" d="M392 148 H456"/>
+        <circle cx="424" cy="148" r="2.5" fill="#9dbcb2">
+          <animate attributeName="cx" values="396;452" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- 03 comparator -->
+        <g transform="translate(460,76)">
+          <text class="node-lbl" x="0" y="-14">03 阈值比较</text>
+          <path d="M24 16 L24 100 L104 58 Z" fill="#2c3237" stroke="#4b5457"/>
+          <text class="node-lbl-2" x="42" y="52">&lt;</text>
+          <text class="node-lbl-2" x="52" y="52">1500</text>
+          <line x1="0" y1="100" x2="24" y2="100" stroke="#4b5457" stroke-width="1.5"/>
+          <line x1="0" y1="16" x2="24" y2="16" stroke="#4b5457" stroke-width="1.5"/>
+          <line x1="104" y1="58" x2="126" y2="58" stroke="#4b5457" stroke-width="1.5"/>
+        </g>
+
+        <!-- line 3 -->
+        <path class="hl-flow" d="M586 134 H652"/>
+        <circle cx="620" cy="134" r="2.5" fill="#9dbcb2">
+          <animate attributeName="cx" values="590;648" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- 04 servo -->
+        <g transform="translate(656,52)">
+          <text class="node-lbl" x="0" y="2">04 舵机 PWM</text>
+          <rect x="0" y="18" width="96" height="112" fill="#2c3237" stroke="#4b5457"/>
+          <rect x="18" y="46" width="60" height="30" fill="#1a1e21" stroke="#3d4549"/>
+          <circle cx="48" cy="106" r="14" fill="#3a4246" stroke="#5a6367"/>
+          <circle cx="48" cy="106" r="4" fill="#121517"/>
+          <g transform="translate(48,106)">
+            <g class="arm">
+              <rect x="-4" y="-3.5" width="62" height="7" rx="2" fill="#bf461d"/>
+              <circle cx="0" cy="0" r="6" fill="#e8a184"/>
+              <circle cx="58" cy="0" r="3.5" fill="#e8a184"/>
+            </g>
+          </g>
+          <text class="node-lbl-2" x="0" y="150">GPIO40 · 50Hz</text>
+        </g>
+
+        <!-- status labels -->
+        <g transform="translate(790,120)">
+          <g class="st-idle">
+            <rect x="0" y="0" width="150" height="30" fill="none" stroke="#4b5457"/>
+            <text class="node-title" x="12" y="20">见光 · 停在 90°</text>
+          </g>
+          <g class="st-running">
+            <rect x="0" y="0" width="150" height="30" fill="none" stroke="#bf461d"/>
+            <text class="node-title" x="12" y="20" fill="#e8a184">遮挡 · 往复摆动</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <dl class="facts">
+      <div class="fact"><dt>舵机信号</dt><dd>GPIO40<small>50Hz PWM</small></dd></div>
+      <div class="fact"><dt>光敏采样</dt><dd>GPIO4<small>ADC 0–4095</small></dd></div>
+      <div class="fact"><dt>判断阈值</dt><dd>1500<small>需按实测标定</small></dd></div>
+      <div class="fact"><dt>舵机行程</dt><dd>0–180°<small>SG90 位置舵机</small></dd></div>
+    </dl>
+  </header>
+
+  <!-- ========== 01 概览 ========== -->
+  <section id="overview">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div>
+        <h2>这个装置在做什么</h2>
+        <p>一句话：用光敏电阻判断“有没有东西挡住光”，用舵机的摆动把这个判断结果表现出来。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main">
+        <p class="lead">
+          光敏电阻的阻值随光照变化，和一只 10kΩ 电阻串起来接成<strong>分压电路</strong>，两者中间的那一点电压就会跟着亮度变化。
+          开发板用 ADC 把这个电压读成 0–4095 的数字，再和阈值比较：读数低于阈值，说明光被挡住；高于阈值，说明光线正常。
+        </p>
+        <p>
+          舵机负责把结果“演”出来。检测到遮挡时，它在 0° 和 180° 之间来回摆动；遮挡移除后回到 90° 静止。
+          整个装置没有屏幕、没有网络，只有一个输入、一个输出，所以原理可以在一分钟之内讲清楚，适合当课程展示。
+        </p>
+        <div class="note">
+          <b>为什么用摆动表示状态。</b>SG90 是位置舵机，靠内部电位器反馈锁定角度，不能连续旋转。
+          与其硬拧成“无限转”，不如把它当成一个只有一个动作的执行器：动，就是“有情况”；不动，就是“没事”。
+          这也正是很多报警指示灯、蜂鸣器在做的事，只是这里换成了看得见的机械动作。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 01b 实物照片与演示视频 ========== -->
+  <section id="media">
+    <div class="sec-head">
+      <div class="sec-num">01b</div>
+      <div>
+        <h2>实物照片与演示视频</h2>
+        <p>12 月 19–20 日补拍：装好的装置、制作现场，以及一段 22 秒的遮挡演示。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main">
+        <div class="media-grid">
+          <figure>
+            <img src="images/midterm-assembled.jpg" alt="中期项目组装实物" loading="lazy">
+            <figcaption><b>组装完成的装置</b>绿色 3D 打印遮挡块与蓝色外壳为自定义打印件，内装 ESP32-S2 Mini、SG90 舵机与光敏分压电路，白色 USB 线供电。</figcaption>
+          </figure>
+          <figure>
+            <img src="images/midterm-workbench-parts.jpg" alt="制作现场零件与面包板" loading="lazy">
+            <figcaption><b>制作现场（12.19 14:45）</b>面包板、杜邦线与待装零件摊在桌上，背景是 3D 打印机与蓝色料盘。</figcaption>
+          </figure>
+          <figure>
+            <img src="images/midterm-workbench-laptop.jpg" alt="打印与调试工位" loading="lazy">
+            <figcaption><b>打印与调试工位</b>A1 mini 打印机、笔记本上的日志页、立起的项目设计卡与右侧线材，软硬件并行推进。</figcaption>
+          </figure>
+        </div>
+        <h3 style="font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--ink-faint);font-weight:400;margin:30px 0 10px;">遮挡演示（22 秒）</h3>
+        <video class="media-video" controls preload="metadata" poster="images/midterm-demo-poster.jpg">
+          <source src="images/midterm-demo.mp4" type="video/mp4">
+          你的浏览器不支持播放视频，请<a href="images/midterm-demo.mp4">点这里下载观看</a>。
+        </video>
+        <p class="media-note">手靠近并遮挡光敏电阻，舵机摆臂带动绿色遮挡块动作；移开手后回到 90° 待机。与上文「ADC 读数 → 阈值比较 → PWM 往复」的判断链一致。原件 4K / 140MB，已压成 720p H.264 / 2.5MB。</p>
+        <div class="note"><b>关于照片：</b>自定义 3D 打印部件与 ESP32 都在画面里，是中期原型「包含自定义结构件」的直接佐证；仍可补打印件特写与设计卡近景。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 02 原理与模拟 ========== -->
+  <section id="principle">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div>
+        <h2>原理，以及一个能拖动的模拟器</h2>
+        <p>拖动下面的滑块改变遮挡程度和阈值，看电压、ADC 读数和舵机状态怎么跟着变——和实物是同一套判断逻辑。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main" style="max-width:none;">
+        <div class="formula">
+          V<sub>out</sub> = 3.3V × <i>R</i><sub>10k</sub> / (<i>R</i><sub>LDR</sub> + <i>R</i><sub>10k</sub>)<br>
+          ADC = V<sub>out</sub> / 3.3V × 4095　　→　　遮挡时 R<sub>LDR</sub> 变大，V<sub>out</sub> 变小
+        </div>
+
+        <div class="sim">
+          <div class="sim-left">
+            <div class="ctl">
+              <div class="ctl-top">
+                <label for="light">遮挡程度</label>
+                <output id="lightOut">完全见光</output>
+              </div>
+              <input id="light" type="range" min="0" max="100" value="100" step="1" aria-describedby="lightOut">
+              <div class="scale"><span>完全遮住</span><span>强光照射</span></div>
+            </div>
+            <div class="ctl">
+              <div class="ctl-top">
+                <label for="thr">阈值 threshold</label>
+                <output id="thrOut">1500</output>
+              </div>
+              <input id="thr" type="range" min="200" max="4000" value="1500" step="50" aria-describedby="thrOut">
+              <div class="scale"><span>200</span><span>4000</span></div>
+            </div>
+            <p style="font-size:13px;color:var(--ink-faint);margin:0;line-height:1.7;">
+              阈值不是随便填的。先烧一版只打印 <code>analogRead()</code> 的程序，记下“遮住”和“见光”两个读数，取中间值。
+            </p>
+          </div>
+
+          <div class="sim-right">
+            <dl class="readout">
+              <dt>光敏阻值</dt>
+              <dd id="rOut">1.0<u>kΩ</u></dd>
+            </dl>
+            <dl class="readout">
+              <dt>分压电压</dt>
+              <dd id="vOut">3.00<u>V</u></dd>
+            </dl>
+            <div class="adcwrap">
+              <dl class="readout" style="border-left:0;padding-left:0;margin:0 0 8px;">
+                <dt>ADC 读数</dt>
+                <dd id="adcOut">3723</dd>
+              </dl>
+              <div class="adcbar">
+                <div class="fill" id="adcFill"></div>
+                <div class="thr" id="thrMark"></div>
+              </div>
+              <div class="adcscale"><span>0</span><span>竖线 = 当前阈值</span><span>4095</span></div>
+            </div>
+            <div class="state" id="stateBox">
+              <span class="dot"></span>
+              <span id="stateTxt">见光 · 舵机待机在 90°</span>
+              <small>light ≥ threshold</small>
+            </div>
+            <svg id="simServo" viewBox="0 0 200 130" role="img" aria-label="舵机摆臂示意">
+              <g transform="translate(100,86)">
+                <circle r="34" fill="#23292d" stroke="#3b4448"/>
+                <circle r="6" fill="#121517"/>
+                <g id="simArm">
+                  <rect x="-5" y="-5" width="74" height="10" rx="2" fill="#bf461d"/>
+                  <circle cx="0" cy="0" r="7" fill="#e8a184"/>
+                  <circle cx="69" cy="0" r="5" fill="#e8a184"/>
+                </g>
+              </g>
+              <text x="100" y="122" text-anchor="middle" fill="#6f7873" font-family="ui-monospace,monospace" font-size="10">90° = 停止位</text>
+            </svg>
+            <div class="serial">Serial: <b id="serialOut">3723</b>　<span id="serialCmd">&lt; 1500 ? no → write(90)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 03 硬件与接线 ========== -->
+  <section id="hardware">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div>
+        <h2>硬件清单与接线</h2>
+        <p>全部元件都能在面包板上插完，不需要焊接。接线只有两条逻辑：光敏那条走 3V3，舵机那条走 VBUS 的 5V。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main" style="max-width:none;">
+
+        <div class="tbl-wrap">
+          <table>
+            <caption>元器件清单</caption>
+            <colgroup>
+              <col style="width:30%"><col style="width:34%"><col style="width:12%"><col style="width:24%">
+            </colgroup>
+            <thead>
+              <tr><th>元件</th><th>规格</th><th>数量</th><th>作用</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>开发板</td><td class="m wrap">LOLIN S2 Mini（ESP32-S2），Type-C 接口</td><td class="m">1</td><td>采样与输出 PWM</td></tr>
+              <tr><td>舵机</td><td class="m wrap">SG90，180° 位置舵机，三线</td><td class="m">1</td><td>状态指示</td></tr>
+              <tr><td>光敏电阻</td><td class="m wrap">GL5528 一类，亮阻约 1kΩ，暗阻约 0.2MΩ</td><td class="m">1</td><td>感受光照</td></tr>
+              <tr><td>定值电阻</td><td class="m wrap">10kΩ，1/4W</td><td class="m">1</td><td>组成分压</td></tr>
+              <tr><td>面包板</td><td class="m wrap">400 孔，中间有凹槽</td><td class="m">1</td><td>免焊连接</td></tr>
+              <tr><td>杜邦线</td><td class="m wrap">公对公，若干</td><td class="m">6 根</td><td>跳线</td></tr>
+              <tr><td>供电</td><td class="m wrap">Type-C 数据线 / 5V 充电宝</td><td class="m">1</td><td>烧录与运行</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <caption>引脚对应关系（以板子背面丝印为准）</caption>
+            <colgroup>
+              <col style="width:28%"><col style="width:30%"><col style="width:42%">
+            </colgroup>
+            <thead>
+              <tr><th>元件 / 线</th><th>接到</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>光敏电阻上端</td><td class="m">3V3</td><td>供电端，粉色总线</td></tr>
+              <tr><td>光敏与电阻的中点</td><td class="m">GPIO4</td><td>ADC 采样点，代码里 <code>lightPin</code></td></tr>
+              <tr><td>10kΩ 下端</td><td class="m">GND</td><td>蓝色总线</td></tr>
+              <tr><td>舵机 橙线</td><td class="m">GPIO40</td><td>PWM 信号，代码里 <code>servoPin</code></td></tr>
+              <tr><td>舵机 红线</td><td class="m">VBUS</td><td>5V，不能接 3V3</td></tr>
+              <tr><td>舵机 棕 / 黑线</td><td class="m">GND</td><td>必须和板子共地</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--ink-faint);font-weight:400;margin:34px 0 10px;">面包板怎么插</h3>
+        <ol class="steps">
+          <li><b>摆正面包板</b><span>数字 1 朝上、30 朝下，字母 a 在最左、j 在最右。中间凹槽把 a–e 和 f–j 分成两半，同一边的同一行是连通的。</span></li>
+          <li><b>引两条电源总线</b><span>用跳线把开发板的 3V3 引到粉色总线、GND 引到蓝色总线。总线是整列连通的，接一次就能用一整列。</span></li>
+          <li><b>插光敏电阻</b><span>两只脚跨在凹槽两侧的第 5 行和第 8 行，一端进 3V3 总线，另一端接到中间节点所在的行。</span></li>
+          <li><b>插 10kΩ 电阻</b><span>一端接光敏的下端（同一个中间节点），另一端接 GND 总线。这个中点就是分压输出。</span></li>
+          <li><b>引信号线</b><span>从中点引一根线到 GPIO4。插完可以用万用表量一下中点对 GND 的电压，见光时应该在 2.5–3V 附近。</span></li>
+          <li><b>接舵机</b><span>橙线 GPIO40、红线 VBUS、棕线 GND 总线。舵机插头方向别插反，插反了通常只是不动，但不要硬掰。</span></li>
+        </ol>
+
+        <div class="note">
+          <b>一个容易踩的坑：</b>这类小板子的丝印是 <code>39 / 40</code> 并排的，插线时很容易把信号线插到 39 上。
+          代码写的是 40，插到 39 上舵机就完全没反应，而且从正面看不出区别——必须看板子背面的丝印。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 04 开发日志 ========== -->
+  <section id="log">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div>
+        <h2>开发日志</h2>
+        <p>按实际发生的顺序记录：每一步做了什么、撞到什么现象、最后是怎么过去的。红色标记的是真正卡住过的地方。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main">
+
+        <ol class="log">
+
+          <li class="log-item">
+            <div class="log-date">12.18<br>下午</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">选题：从“一直转”改成“来回摆”<span>01</span></h3>
+              <p>最初的想法是“光敏一被挡住，舵机就不停地转”。查了资料才发现手上这只 <b>SG90 是 180° 位置舵机</b>，内部有电位器和反馈电路，只认“转到某个角度”的指令，转满 180° 就到头了，物理上不可能连轴转。真要连续旋转得换 360° 连续旋转舵机，或者拆开改电位器。</p>
+              <p>于是把目标改成：<b>检测到遮挡时在 0°–180° 之间持续往复，遮挡解除就停在 90°</b>。动作效果上一样是“一直在动”，但实现符合这只舵机的特性。</p>
+            </div>
+          </li>
+
+          <li class="log-item">
+            <div class="log-date">12.18<br>傍晚</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">接线：分压电路和 5V 供电<span>02</span></h3>
+              <p>按面包板规则摆好板子，光敏电阻跨第 5、8 行，10kΩ 电阻接在下端和中点之间。舵机三线分别是橙（信号）、红（5V）、棕（地）。</p>
+              <p>这里定了一条之后没再改的规矩：<b>舵机红线接 VBUS，不接 3V3</b>。SG90 启动瞬间的电流能到几百毫安，3.3V 那一路带不动，接上去的典型表现就是舵机“嗡嗡”响、抖一下不走。</p>
+            </div>
+          </li>
+
+          <li class="log-item key">
+            <div class="log-date">12.18<br>夜</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">编译报错：官方 Servo 库不支持 ESP32<span>03</span></h3>
+              <p>第一版代码 <code>#include &lt;Servo.h&gt;</code>，编译直接失败，报的是一串和定时器位宽有关的错：</p>
+              <div class="diag">error: 'SOC_LEDC_TIMER_BIT_WIDE_NUM' was not declared in this scope;
+did you mean 'SOC_LEDC_TIMER_BIT_WIDTH'?
+  ← Servo/src/esp32/ServoTimers.h:3</div>
+              <p><b>原因：</b>Arduino 官方 Servo 库的 ESP32 分支是按老版本核心写的，ESP32 core 升到 3.x 之后底层宏改了名，库就编不过。</p>
+              <p><b>处理：</b>卸载官方 Servo 库，装 <b>ESP32Servo</b>（Kevin Harrington / John K. Bennett 维护），改 <code>#include &lt;ESP32Servo.h&gt;</code>，并在 <code>setup()</code> 里加 <code>setPeriodHertz(50)</code> 和 <code>attach(40, 500, 2400)</code> 显式指定脉宽范围。两个 Servo 库不能同时装着，否则还会冲突。</p>
+            </div>
+          </li>
+
+          <li class="log-item">
+            <div class="log-date">12.18<br>夜</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">烧录卡在 Hard resetting via RTS pin<span>04</span></h3>
+              <p>进度条走完 <b>Writing at 100% / Verifying 100%</b>，最后一行停在 Hard resetting via RTS pin，界面像死住了一样，板子上的灯也不闪。</p>
+              <p><b>原因：</b>这只是自动复位失败，代码其实已经完整写进 Flash 了。有些板子的 RTS/DTR 复位电路和 USB 转串口配合不好，会卡在这一步。</p>
+              <p><b>处理：</b>不用重烧，<b>手动按一下板子上的 RESET</b> 就能跑。后来顺手把上传波特率降到 115200，卡住的次数明显变少。</p>
+            </div>
+          </li>
+
+          <li class="log-item key">
+            <div class="log-date">12.19<br>上午</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">烧录成功，但舵机不动<span>05</span></h3>
+              <p>这是最费时间的一段。写进去了、串口也有读数，但遮不遮光舵机都没反应。按“从电源往外查”的顺序过了一遍：</p>
+              <p><b>① 供电：</b>红线是不是接了 VBUS 而不是 3V3；<b>② 共地：</b>舵机棕线必须回 GND 总线，和板子同一个地；<b>③ 线序：</b>橙—信号、红—5V、棕—GND，插头有没有插反；<b>④ 引脚：</b>信号线到底在 GPIO40 还是插到了旁边的 39；<b>⑤ 阈值：</b><code>threshold = 1500</code> 只是个预估值，实际光敏在不同光线下可能整个区间都高于或低于它。</p>
+              <p><b>处理：</b>先烧一版只有舵机、没有光敏的最小程序（固定 <code>write(0) → write(180)</code> 循环），确认舵机本身能动；再烧一版只打印 <code>analogRead(4)</code> 的程序，把“遮住”和“见光”两个读数记下来，取中间值重设阈值。这样一次只改一个变量，问题才能定位到具体环节。</p>
+            </div>
+          </li>
+
+          <li class="log-item">
+            <div class="log-date">12.19<br>中午</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">调速：改延时和步长<span>06</span></h3>
+              <p>默认 <code>delay(15)</code> 配 <code>angle += 1</code>，走完一趟 180° 要两秒多，看着很拖。把延时压到 5ms、步长加到 5°，一趟缩到 0.3 秒左右，往复就明显“活”了。</p>
+              <p>但也到顶了：SG90 空载标称 0.1s/60°，180° 最快约 0.3 秒。再快只会让指令堆在舵机里，带着摆臂负载时还会堵转发热。所以最终取 <code>delay(5)</code> + 步长 5，够快又不烫。</p>
+            </div>
+          </li>
+
+          <li class="log-item">
+            <div class="log-date">12.19<br>下午</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">定功能：把它讲成一个“遮挡检测器”<span>07</span></h3>
+              <p>技术上跑通之后，展示时怎么说反而是个问题。试过智能窗帘、温室通风口这些包装，都太大了——手上只有一个舵机，撑不起那套说法。</p>
+              <p>最后落到最朴素的定义：<b>这是一个遮挡状态检测装置，舵机的往复摆动就是它的“指示”</b>。不假装它能开窗、能报警，只演示“传感器读到变化 → 程序判断 → 执行器做出反应”这条链。反而好讲，因为每一环都能在板子上指出来。</p>
+            </div>
+          </li>
+
+          <li class="log-item">
+            <div class="log-date">12.19<br>傍晚</div>
+            <div class="log-axis"><span class="log-dot"></span></div>
+            <div class="log-body">
+              <h3 class="log-title">脱离电脑：充电宝供电<span>08</span></h3>
+              <p>代码烧进 Flash 之后就不依赖电脑了。用 Type-C 线把板子接到充电宝的 USB 口，上电自动运行，遮挡—摆动的逻辑照旧。这样展示时不用抱着笔记本，桌上只有一块面包板。</p>
+              <p>唯一要注意的是<b>小电流休眠</b>：不少充电宝检测到电流只有几十毫安，会以为设备充满而自动断电。如果演示到一半突然停了，先换个充电宝或插上充电器试试，别急着怀疑代码。</p>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 05 代码 ========== -->
+  <section id="code">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div>
+        <h2>完整代码</h2>
+        <p>依赖 ESP32Servo 库。烧录前把阈值改成自己实测的中间值，其余可以直接用。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main" style="max-width:none;">
+
+        <div class="codebox">
+          <div class="codebar">
+            <span>sketch_dec19.ino · ESP32-S2</span>
+            <button class="copy" id="copyBtn" type="button">复制代码</button>
+          </div>
+<pre id="codeText"><span class="cm">// 光敏电阻遮挡检测 —— 遮光时舵机往复，见光停在 90°</span>
+<span class="cm">// 依赖库：ESP32Servo（不是官方 Servo）</span>
+<span class="kw">#include</span> <span class="fn">&lt;ESP32Servo.h&gt;</span>
+
+<span class="kw">const int</span> lightPin  = <span class="num">4</span>;    <span class="cm">// 光敏分压中点 → GPIO4</span>
+<span class="kw">const int</span> servoPin  = <span class="num">40</span>;   <span class="cm">// 舵机橙线 → GPIO40</span>
+<span class="kw">const int</span> threshold = <span class="num">1500</span>; <span class="cm">// 低于此值判为遮挡，需实测标定</span>
+
+Servo myServo;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  Serial.<span class="fn">begin</span>(<span class="num">115200</span>);
+  myServo.<span class="fn">setPeriodHertz</span>(<span class="num">50</span>);        <span class="cm">// 舵机标准 50Hz</span>
+  myServo.<span class="fn">attach</span>(servoPin, <span class="num">500</span>, <span class="num">2400</span>); <span class="cm">// 最小/最大脉宽</span>
+  myServo.<span class="fn">write</span>(<span class="num">90</span>);                <span class="cm">// 上电先停在中间</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">int</span> light = <span class="fn">analogRead</span>(lightPin);
+  Serial.<span class="fn">println</span>(light);      <span class="cm">// 标定时看这一行</span>
+
+  <span class="kw">if</span> (light &lt; threshold) {        <span class="cm">// 亮度下降 → 判定被遮挡</span>
+    <span class="kw">for</span> (<span class="kw">int</span> a = <span class="num">0</span>; a &lt;= <span class="num">180</span>; a += <span class="num">5</span>) {
+      myServo.<span class="fn">write</span>(a);
+      <span class="fn">delay</span>(<span class="num">5</span>);
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> a = <span class="num">180</span>; a &gt;= <span class="num">0</span>; a -= <span class="num">5</span>) {
+      myServo.<span class="fn">write</span>(a);
+      <span class="fn">delay</span>(<span class="num">5</span>);
+    }
+  } <span class="kw">else</span> {
+    myServo.<span class="fn">write</span>(<span class="num">90</span>);        <span class="cm">// 见光，回中待机</span>
+    <span class="fn">delay</span>(<span class="num">100</span>);
+  }
+}</pre>
+        </div>
+
+        <p style="font-size:14px;color:var(--ink-soft);">
+          想再快一点，把 <code>delay(5)</code> 降到 3、步长从 5 改成 8；想更稳一点，就反过来。这两个数是唯一需要调的“手感”参数。
+        </p>
+
+        <h3 style="font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--ink-faint);font-weight:400;margin:34px 0 10px;">标定阈值的方法</h3>
+        <p>把上面代码里的 <code>if</code> 判断整段注释掉，只留 <code>Serial.println(light)</code>，打开串口监视器（115200）：</p>
+        <div class="tbl-wrap">
+          <table>
+            <caption>示例读数（不同光敏、不同光线下数值会差很多）</caption>
+            <colgroup><col style="width:34%"><col style="width:26%"><col style="width:40%"></colgroup>
+            <thead><tr><th>状态</th><th>ADC 读数</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>手完全遮住</td><td class="m">200 – 600</td><td>阻值最大，分压最低</td></tr>
+              <tr><td>室内灯下</td><td class="m">2600 – 3200</td><td>正常照明</td></tr>
+              <tr><td>手机手电直照</td><td class="m">3800+</td><td>接近满量程</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>阈值取“遮住时的最大值”和“见光时的最小值”之间的数。比如遮住读到 600、室内读到 2800，取 <b>1500</b> 就有一段安全的余量，不会因为一点阴影误触发。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 06 展示 ========== -->
+  <section id="demo">
+    <div class="sec-head">
+      <div class="sec-num">06</div>
+      <div>
+        <h2>怎么做演示，怎么讲</h2>
+        <p>四步演示控制在两分钟以内，后面的话术可以照着说，也可以只记结构自己讲。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main">
+
+        <ol class="steps">
+          <li><b>先亮出静止状态</b><span>上电，手不挡光，舵机停在 90°。先说一句“现在它没有检测到遮挡”。</span></li>
+          <li><b>遮住光敏电阻</b><span>用一张卡片或手掌整个盖住光敏，舵机开始来回摆。停两秒，让大家看动作，不要急着说话。</span></li>
+          <li><b>移开遮挡</b><span>手拿开，舵机回到中间静止。这一步是重点——它证明装置确实在“判断”，而不是通电就一直动。</span></li>
+          <li><b>指一遍硬件</b><span>按光敏 → 10kΩ → GPIO4 → 舵机三线的顺序指过去，把原理对着实物讲完。</span></li>
+        </ol>
+
+        <div class="script">
+          <p>这个装置做的是光敏电阻的遮挡检测。光敏电阻和一只 10kΩ 电阻串联组成分压电路，光被挡住时它的阻值变大，中间这一点的电压就下降。</p>
+          <p>开发板用 ADC 把这个电压读成 0 到 4095 的数字，再和程序里设定的阈值比较。读数低于阈值，就判断为“检测到遮挡”，输出 PWM 让舵机在 0 到 180 度之间持续往复，把这个状态表示出来；遮挡移开、光线恢复，舵机就回到 90 度待机。</p>
+          <p>这也是很多自动感应设备最基础的原理：传感器把物理量变成电信号，控制器做判断，执行器给出反应。这里只是把执行器换成了看得见的舵机。</p>
+        </div>
+
+        <p style="font-size:15px;color:var(--ink-soft);">可能被问到的问题，先准备好答案：</p>
+
+        <details>
+          <summary>为什么舵机不能一直朝一个方向转？</summary>
+          <div class="ans">
+            <p>SG90 是位置舵机，里面有一个电位器随时告诉控制电路“现在转到哪了”。它收到的是“转到 90 度”这样的目标角度，转到就停，所以只能在 0–180 度里动。</p>
+            <p>要连续旋转，得用 360 度连续旋转舵机，那种型号收到的是速度指令而不是角度指令。手上这只不拆开改电位器是做不到的。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>为什么舵机电源要接 VBUS 而不是 3V3？</summary>
+          <div class="ans">
+            <p>3V3 是板载稳压芯片输出的，能给的电流有限。舵机启动瞬间电流会突然拉高，把这一路电压拽下去，表现就是抖动、嗡嗡响、或者干脆不动。</p>
+            <p>VBUS 直接来自 USB 的 5V，供电能力大得多。注意地线仍然要共，否则信号没有参考点。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>如果现场遮住没反应怎么办？</summary>
+          <div class="ans">
+            <p>先看串口有没有读数。有读数但不动，大概率是阈值和环境光不匹配——换个遮得更严的角度，或者用手掌完全包住。</p>
+            <p>没有读数，就是接线问题，按 GPIO4、3V3、GND 三个点重新对一遍。演示前先在现场测一次，比现场排查省事得多。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>这个东西能用在什么地方？</summary>
+          <div class="ans">
+            <p>老实说，它现在只是一个原理演示，没有实用功能。但它对应的模式很常见：光控开关、路灯自动亮灭、设备防拆检测，都是“光敏分压 + 阈值判断”这一套，只是后面的执行器换成了继电器或蜂鸣器。</p>
+            <p>如果有人问能不能做窗帘，可以说思路是换成减速电机加限位，但那就不是这个装置了。</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 07 供电 ========== -->
+  <section id="power">
+    <div class="sec-head">
+      <div class="sec-num">07</div>
+      <div>
+        <h2>脱机运行与供电</h2>
+        <p>烧录完成后板子不再需要电脑，接充电宝就能独立跑。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main">
+        <p>
+          代码是写进 Flash 的，断电不丢。用一根 Type-C 线把板子接到 5V 充电宝的 USB 口，上电就开始执行 <code>setup()</code> 和 <code>loop()</code>，
+          和插在电脑上完全一样。展示的时候桌上只需要面包板加一个充电宝。
+        </p>
+        <div class="tbl-wrap">
+          <table>
+            <caption>两种供电的差别</caption>
+            <colgroup><col style="width:26%"><col style="width:37%"><col style="width:37%"></colgroup>
+            <thead><tr><th>方式</th><th>能做什么</th><th>注意</th></tr></thead>
+            <tbody>
+              <tr><td>电脑 USB</td><td>烧录、看串口、改代码</td><td>拔掉后程序照常运行</td></tr>
+              <tr><td>充电宝 USB</td><td>独立演示、随身携带</td><td>小电流可能触发自动休眠</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          如果充电宝中途断电，多半不是板子的问题：很多充电宝在电流低于几十毫安时会判断“设备已充满”而切断输出。
+          解决办法是换一个不带自动关断的充电宝，或者接一个持续耗电的小负载。
+        </p>
+        <div class="note">
+          <b>线材也有讲究。</b>有些 Type-C 线是纯充电线，没有数据线芯，插上能供电但电脑认不到串口。
+          烧录时必须用能传数据的线；只是拿去演示，充电线也可以。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 08 复盘 ========== -->
+  <section id="review">
+    <div class="sec-head">
+      <div class="sec-num">08</div>
+      <div>
+        <h2>复盘</h2>
+        <p>做完之后回头看，真正花时间的不是写代码，而是把“不动”这一个现象拆成几个可以分别验证的小问题。</p>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="sec-num"></div>
+      <div class="sec-main" style="max-width:none;">
+        <div class="review">
+          <div>
+            <h3>已经跑通</h3>
+            <ul>
+              <li>分压电路采集光照，串口可读 ADC 值</li>
+              <li>遮挡判定与阈值比较</li>
+              <li>ESP32Servo 驱动舵机 0–180° 往复</li>
+              <li>见光回中待机，充电宝独立供电</li>
+            </ul>
+          </div>
+          <div>
+            <h3>还想做的</h3>
+            <ul>
+              <li>加迟滞判断，避免临界亮度下频繁启停</li>
+              <li>用 map() 把 ADC 值映射成摆速，越暗摆越快</li>
+              <li>3D 打印一个舵机支架，把摆臂立在桌面上</li>
+              <li>把接线图补进仓库，方便别人复现</li>
+            </ul>
+          </div>
+        </div>
+
+        <p style="margin-top:26px;">
+          整个项目最值钱的一条经验是<b>一次只改一个变量</b>。舵机不动的时候，同时怀疑电源、引脚、库、阈值，只会越查越乱；
+          把光敏摘掉先验舵机、再把舵机摘掉先验读数，两次就能把范围缩到一处。这条对以后调任何硬件都成立。
+        </p>
+
+        <p style="font-family:var(--mono);font-size:13px;color:var(--ink-soft);">
+          仓库：<a href="https://gitee.com/zhuoran66/git-log-homework" target="_blank" rel="noopener">gitee.com/zhuoran66/git-log-homework</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>基于 ESP32 的光敏电阻遮挡检测装置 · 开发日志</span>
+    <span>刘卓然 · 音乐表演 · 2026.12</span>
+  </footer>
+
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 阅读进度 ---------- */
+  var pbar = document.getElementById('pbar');
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+    pbar.style.width = (p * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 目录高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if (el) map[id] = a;
+  });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        var a = map[e.target.id];
+        if (!a) return;
+        if (e.isIntersecting) {
+          links.forEach(function(x){ x.classList.remove('on'); });
+          a.classList.add('on');
+        }
+      });
+    }, {rootMargin:'-25% 0px -60% 0px', threshold:0});
+    Object.keys(map).forEach(function(id){ io.observe(document.getElementById(id)); });
+  }
+
+  /* ---------- 分压模拟 ---------- */
+  var lightEl = document.getElementById('light');
+  var thrEl   = document.getElementById('thr');
+  var lightOut = document.getElementById('lightOut');
+  var thrOut   = document.getElementById('thrOut');
+  var rOut = document.getElementById('rOut');
+  var vOut = document.getElementById('vOut');
+  var adcOut = document.getElementById('adcOut');
+  var adcFill = document.getElementById('adcFill');
+  var thrMark = document.getElementById('thrMark');
+  var stateBox = document.getElementById('stateBox');
+  var stateTxt = document.getElementById('stateTxt');
+  var serialOut = document.getElementById('serialOut');
+  var simArm = document.getElementById('simArm');
+
+  var R_DARK = 200000;  // 完全遮住时的光敏阻值
+  var R_BRIGHT = 1000;  // 强光下的光敏阻值
+  var R_FIX = 10000;    // 定值电阻
+  var VCC = 3.3;
+  var ADC_MAX = 4095;
+
+  var hit = false;
+  var cur = 0;          // 摆臂相对中位的角度
+  var raf = null;
+  var reducedMotion = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function ldrResistance(level){
+    // 按对数插值，符合光敏电阻的阻值-照度关系
+    var lo = Math.log10(R_DARK), hi = Math.log10(R_BRIGHT);
+    return Math.pow(10, lo + (hi - lo) * (level / 100));
+  }
+
+  function state(){
+    var level = Number(lightEl.value);
+    var thr = Number(thrEl.value);
+    var R = ldrResistance(level);
+    var V = VCC * R_FIX / (R_FIX + R);
+    var adc = Math.round(V / VCC * ADC_MAX);
+    return {level:level, thr:thr, R:R, V:V, adc:adc, hit: adc < thr};
+  }
+
+  function fmtR(r){
+    if (r >= 10000) return (r / 1000).toFixed(0) + '<u>kΩ</u>';
+    return (r / 1000).toFixed(1) + '<u>kΩ</u>';
+  }
+
+  function render(){
+    var s = state();
+    hit = s.hit;
+
+    lightOut.textContent = s.level >= 99 ? '完全见光'
+      : s.level <= 1 ? '完全遮住'
+      : '遮挡 ' + (100 - s.level) + '%';
+    thrOut.textContent = s.thr;
+
+    rOut.innerHTML = fmtR(s.R);
+    vOut.innerHTML = s.V.toFixed(2) + '<u>V</u>';
+    adcOut.textContent = s.adc;
+
+    adcFill.style.width = (s.adc / ADC_MAX * 100).toFixed(2) + '%';
+    adcFill.classList.toggle('hit', s.hit);
+    thrMark.style.left = 'calc(' + (s.thr / ADC_MAX * 100).toFixed(2) + '% - 1px)';
+
+    stateBox.classList.toggle('hit', s.hit);
+    stateTxt.textContent = s.hit ? '检测到遮挡 · 舵机往复摆动' : '见光 · 舵机待机在 90°';
+    stateBox.querySelector('small').textContent =
+      'ADC ' + s.adc + (s.hit ? ' < ' : ' ≥ ') + s.thr;
+
+    serialOut.textContent = s.adc;
+    document.getElementById('serialCmd').textContent =
+      s.hit ? '< ' + s.thr + ' → yes → sweep()' : '< ' + s.thr + ' ? no → write(90)';
+
+    // 从待机切到遮挡时重新启动摆臂循环
+    if (!reducedMotion && s.hit && raf === null) {
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(t){
+    if (hit) {
+      cur = 52 * Math.sin(t / 240);
+    } else {
+      cur *= 0.86;
+      if (Math.abs(cur) < 0.4) cur = 0;
+    }
+    simArm.style.transform = 'rotate(' + cur.toFixed(2) + 'deg)';
+
+    if (hit || cur !== 0) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      raf = null;
+    }
+  }
+
+  lightEl.addEventListener('input', function(){ render(); });
+  thrEl.addEventListener('input', function(){
+    thrMark.style.left = 'calc(' + (Number(thrEl.value) / ADC_MAX * 100).toFixed(2) + '% - 1px)';
+    render();
+  });
+
+  render();
+  raf = requestAnimationFrame(tick);
+
+  /* 降低动效：静态呈现 */
+  if (reducedMotion) {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    simArm.style.transform = 'rotate(0deg)';
+    document.querySelectorAll('#heroSvg animate').forEach(function(a){
+      if (a.parentNode) a.parentNode.removeChild(a);
+    });
+  }
+
+  /* ---------- 复制代码 ---------- */
+  var copyBtn = document.getElementById('copyBtn');
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 1800);
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function(){
+      var text = document.getElementById('codeText').innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          showToast('代码已复制');
+        }).catch(function(){
+          showToast('复制失败，请手动选中');
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('代码已复制'); }
+        catch(e){ showToast('复制失败，请手动选中'); }
+        document.body.removeChild(ta);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

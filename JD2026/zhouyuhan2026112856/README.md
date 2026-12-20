@@ -16,14 +16,17 @@ learning-log/
 │   ├── about.html          # 个人简介
 │   ├── maker.html          # 什么是创客
 │   ├── git.html            # Git
-│   ├── 3d-print.html       # 3D 设计、3D 打印
+│   ├── 3d-print.html       # 3D 建模与 3D 打印
 │   ├── soldering.html      # 电子焊接
-│   ├── embedded.html       # 嵌入式计算
-│   ├── midterm.html        # 中期创客项目（ESP32 驱动 OLED）
+│   ├── embedded.html       # C 语言入门
+│   ├── ir-car.html         # 红外循迹小车
+│   ├── midterm.html        # 中期创客项目（ESP32-S2 温度传感器 + OLED）
 │   ├── final-project.html  # 期末创新项目
 │   └── other.html          # 其它
 └── assets/
-    └── css/style.css
+    ├── css/style.css
+    ├── img/midterm-oled.jpg
+    └── img/final-pump.jpg
 ```
 
 ## 如何使用
@@ -33,11 +36,9 @@ learning-log/
 3. 在 Gitee 仓库设置中开启 Pages，选择 `master` 分支根目录（保证 `html/index.html` 可访问）。
 4. 提交本地仓库链接与 Gitee Pages 访问地址。
 
-## 待补充内容（重要）
+## 内容维护
 
-页面中标记了 `待填写` / `待补充`，请按实际情况替换：
-
-- [ ] 专业、团队信息
+页面内容已按当前课程记录和项目进展填写。后续修改后，直接提交并推送到 Gitee 即可。
 
 ## 继续更新
 

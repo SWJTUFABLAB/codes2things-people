@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期项目 · 光敏遮挡检测装置 | 刘卓然的学习日志</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="back-nav"><a href="index.html">← 返回日志首页</a></nav>
+
+  <article class="post">
+    <header class="post-header">
+      <span class="week-badge">中期项目</span>
+      <h1>光敏遮挡检测装置</h1>
+      <p class="post-date">日期：中期项目阶段 · 2026.12.18–12.19 · 刘卓然</p>
+    </header>
+
+    <div class="keypoints">
+      <h2>项目一句话</h2>
+      <p>一块 ESP32-S2 Mini、一颗光敏电阻、一个 SG90 舵机：手挡住光敏元件，舵机就往复摆动；手拿开，它回到 90° 静止。把「遮光 → ADC 下降 → 阈值比较 → PWM 往复」这条判断链完整做出来。</p>
+    </div>
+
+    <section class="post-body">
+
+      <h2>一、团队成员与分工</h2>
+      <p>本项目按个人中期原型推进，由我（刘卓然，音乐表演专业）完成方案设计、3D 打印结构件、硬件接线、代码烧录、阈值标定与展示话术整理。课程要求的「中期项目组成员合照 + 地点时间戳」按要求收入个人 HTMLLog，地点时间戳：西南交大犀浦校区 X9350，10:49（2026.12.19）。</p>
+      <figure class="project-photo">
+        <img src="images/milestone1-midterm-group-20261219.jpg" alt="中期项目组成员合照与地点时间戳">
+        <figcaption>里程碑 1：中期项目组成员合照 + 地点时间戳，已按要求加入个人 HTMLLog（西南交大犀浦校区 X9350，10:49，2026.12.19）。</figcaption>
+      </figure>
+      <p>详细的接线、代码、演示与复盘另见 <a href="项目开发日志.html">《基于 ESP32 的光敏电阻遮挡检测装置 · 项目开发日志》</a>，本篇是同一项目的课程日志版。</p>
+
+      <h2>二、作品的名字与构思</h2>
+      <p>给作品起的名字很朴素，就叫《光敏电阻遮挡检测装置》。一开始的想法是「光敏一被挡住，舵机就不停地转」，查了资料才发现手上这只 <strong>SG90 是 180° 位置舵机</strong>，内部有电位器反馈，只认「转到某个角度」的指令，物理上不可能连轴转。于是把目标改成：检测到遮挡时在 0°–180° 之间持续往复，遮挡解除就停在 90°。</p>
+      <p>动作效果上一样是「一直在动」，但实现符合舵机特性。技术上跑通之后，展示时怎么说反而是个问题：试过智能窗帘、温室通风口这些包装，都太大了。最后落到最朴素的定义——这是一个遮挡状态检测装置，舵机的往复摆动就是它的「指示」，只演示「传感器读到变化 → 程序判断 → 执行器做出反应」这条链，反而好讲，因为每一环都能在板子上指出来。</p>
+      <figure class="project-photo">
+        <img src="images/midterm-assembled.jpg" alt="组装完成的光敏遮挡检测装置">
+        <figcaption>组装完成的装置：绿色 3D 打印遮挡块与蓝色外壳为自定义打印件，内装 ESP32-S2 Mini、SG90 舵机与光敏分压电路，白色 USB 线供电。自定义结构件与 ESP32 同框，是中期原型要求「包含自定义 3D 打印部件」的直接佐证。</figcaption>
+      </figure>
+      <figure class="project-photo">
+        <img src="images/midterm-workbench-parts.jpg" alt="12 月 19 日 14:45 的零件分拣与面包板现场">
+        <figcaption>制作现场（12.19 14:45）：面包板、杜邦线与待装零件摊在桌上，背景是 3D 打印机与蓝色料盘。</figcaption>
+      </figure>
+      <figure class="project-photo">
+        <img src="images/midterm-workbench-laptop.jpg" alt="打印与调试工位">
+        <figcaption>打印与调试工位：A1 mini 打印机、笔记本上的日志页、立起的项目设计卡与右侧线材，软硬件并行推进。</figcaption>
+      </figure>
+      <h3>遮挡演示视频（22 秒）</h3>
+      <video class="project-video" controls preload="metadata" poster="images/midterm-demo-poster.jpg">
+        <source src="images/midterm-demo.mp4" type="video/mp4">
+        你的浏览器不支持播放视频，请<a href="images/midterm-demo.mp4">点这里下载观看</a>。
+      </video>
+      <p class="video-note">手靠近并遮挡光敏电阻，舵机摆臂带动绿色遮挡块动作；移开手后回到 90° 待机。与「ADC 读数 → 阈值比较 → PWM 往复」的判断链一致。原件 4K / 140MB，已压成 720p H.264 / 2.5MB 便于线上加载。</p>
+
+      <h2>三、硬件与接线</h2>
+      <p>全部元件都能在面包板上插完，不需要焊接。接线只有两条逻辑：光敏那条走 3V3，舵机那条走 VBUS 的 5V。</p>
+      <table class="exp-table">
+        <thead><tr><th>编号</th><th>元件</th><th>型号 / 作用</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>开发板</td><td>LOLIN S2 Mini（ESP32-S2，Type-C）—— 采样与输出 PWM</td></tr>
+          <tr><td>2</td><td>舵机</td><td>SG90，180° 位置舵机，三线 —— 状态指示</td></tr>
+          <tr><td>3</td><td>光敏电阻</td><td>GL5528 一类，亮阻约 1kΩ、暗阻约 0.2MΩ</td></tr>
+          <tr><td>4</td><td>定值电阻</td><td>10kΩ 1/4W，与光敏组成分压</td></tr>
+          <tr><td>5</td><td>结构</td><td>3D 打印绿色遮挡块与蓝色外壳（自定义打印件）</td></tr>
+          <tr><td>6</td><td>供电</td><td>Type-C 数据线 / 5V 充电宝</td></tr>
+        </tbody>
+      </table>
+      <p>引脚对应（以板子背面丝印为准）：光敏电阻上端接 <code>3V3</code>，光敏与 10kΩ 的中点接 <code>GPIO4</code>（ADC 采样），10kΩ 下端接 <code>GND</code>；舵机橙线接 <code>GPIO40</code>（50Hz PWM）、红线接 <code>VBUS</code>、棕线接 <code>GND</code>，必须和板子共地。</p>
+      <p><strong>一个容易踩的坑：</strong>这类小板子的丝印是 <code>39 / 40</code> 并排的，插线时很容易把信号线插到 39 上。代码写的是 40，插到 39 上舵机就完全没反应，而且从正面看不出区别——必须看板子背面的丝印。</p>
+
+      <h2>四、过程：从编译报错到独立供电</h2>
+      <p>按实际发生的顺序记录（完整时间线见 <a href="项目开发日志.html">开发日志第 04 节</a>）。</p>
+      <ul class="problems">
+        <li><strong>12.18 下午 · 选题收敛：</strong>从「一直转」改成「来回摆」，确认 SG90 是位置舵机，目标改为遮挡时 0°–180° 往复、解除后停在 90°。</li>
+        <li><strong>12.18 傍晚 · 接线：</strong>光敏跨第 5、8 行，10kΩ 接中点与 GND 之间。定下「舵机红线接 VBUS 不接 3V3」这条之后没再改的规矩。</li>
+        <li><strong>12.18 夜 · 编译报错：</strong><code>#include &lt;Servo.h&gt;</code> 报 <code>'SOC_LEDC_TIMER_BIT_WIDE_NUM' was not declared in this scope</code>，原因是官方 Servo 库的 ESP32 分支按老核心写、ESP32 core 3.x 底层宏改名。卸载官方库，改装 <code>ESP32Servo</code>，并显式 <code>setPeriodHertz(50)</code>、<code>attach(40, 500, 2400)</code>。</li>
+        <li><strong>12.18 夜 · 烧录卡住：</strong>进度条 100% 后停在 <code>Hard resetting via RTS pin</code>，其实代码已写进 Flash，只是自动复位失败；手动按一下 RESET 就能跑，后来把上传波特率降到 115200。</li>
+        <li><strong>12.19 上午 · 舵机不动：</strong>最费时间的一段。按「从电源往外查」过一遍：供电是否 VBUS、是否共地、线序有无插反、信号在 GPIO40 还是 39、阈值 1500 是否与环境光不匹配。先烧只有舵机的最小程序，再烧只打印 <code>analogRead(4)</code> 的程序实测标定阈值，一次只改一个变量。</li>
+        <li><strong>12.19 中午 · 调速：</strong><code>delay(15)</code> + 步长 1° 太拖，压到 <code>delay(5)</code> + 步长 5°，一趟约 0.3 秒；SG90 空载标称 0.1s/60°，再快只会堵转发热。</li>
+        <li><strong>12.19 下午 · 定功能：</strong>把展示话术收敛成「遮挡检测器」，只讲「传感器 → 判断 → 执行器」这条链。</li>
+        <li><strong>12.19 傍晚 · 脱机运行：</strong>Type-C 接充电宝独立跑，展示不用抱笔记本；注意小电流会触发部分充电宝自动休眠。</li>
+      </ul>
+
+      <h2>五、遇到的问题与解决（汇总）</h2>
+      <ul class="problems">
+        <li><strong>舵机不能连续旋转：</strong>SG90 是 180° 位置舵机。改为往复摆动表达「有情况」，不硬改电位器。</li>
+        <li><strong>官方 Servo 库编译不过：</strong>ESP32 core 3.x 宏名变更。换 ESP32Servo，且两个库不能同时装。</li>
+        <li><strong>烧录停在 Hard resetting：</strong>自动复位失败而非烧录失败，手动 RESET + 降波特率解决。</li>
+        <li><strong>舵机嗡嗡响但不动：</strong>红线误接 3V3，启动电流拉垮 3.3V 一路；改接 VBUS 5V 并共地。</li>
+        <li><strong>信号线插到 GPIO39：</strong>丝印 39/40 并排，从正面看不出区别；对照背面丝印重插。</li>
+        <li><strong>阈值不适配：</strong>1500 只是预估值。用只打印 ADC 的程序记下「遮住」与「见光」读数，取中间值重设。</li>
+        <li><strong>充电宝演示中途断电：</strong>小电流触发自动关断，换不带关断的充电宝或加持续负载。</li>
+      </ul>
+
+      <h2>六、完整代码</h2>
+      <p>依赖 <code>ESP32Servo</code> 库。烧录前把 <code>threshold</code> 改成自己实测的中间值，其余可以直接用。</p>
+      <div class="code-block"><code>// 光敏电阻遮挡检测 —— 遮光时舵机往复，见光停在 90°
+// 依赖库：ESP32Servo（不是官方 Servo）
+#include &lt;ESP32Servo.h&gt;
+const int lightPin  = 4;     // 光敏分压中点 → GPIO4
+const int servoPin  = 40;    // 舵机橙线 → GPIO40
+const int threshold = 1500;  // 低于此值判为遮挡，需实测标定
+Servo myServo;
+void setup() {
+  Serial.begin(115200);
+  myServo.setPeriodHertz(50);           // 舵机标准 50Hz
+  myServo.attach(servoPin, 500, 2400);  // 最小/最大脉宽
+  myServo.write(90);                    // 上电先停在中间
+}
+void loop() {
+  int light = analogRead(lightPin);
+  Serial.println(light);                // 标定时看这一行
+  if (light &lt; threshold) {              // 亮度下降 → 判定被遮挡
+    for (int a = 0; a &lt;= 180; a += 5) { myServo.write(a); delay(5); }
+    for (int a = 180; a &gt;= 0; a -= 5) { myServo.write(a); delay(5); }
+  } else {
+    myServo.write(90);                  // 见光，回中待机
+    delay(100);
+  }
+}</code></div>
+      <p>标定阈值的方法：把 <code>if</code> 判断整段注释掉，只留 <code>Serial.println(light)</code>，打开串口监视器（115200）记录「手完全遮住」与「室内灯下」两组读数，取两者中间值。示例中遮住约 200–600、室内约 2600–3200，取 1500 有一段安全余量，不会因为一点阴影误触发。</p>
+      <p>本组其他可用程序（心率灯、出门宝）统一归档在仓库 <code>code/</code> 目录，见 <code>code/README.md</code>。</p>
+
+      <div class="reflection">
+        <h2>七、心得</h2>
+        <p>做完之后回头看，真正花时间的不是写代码，而是把「不动」这一个现象拆成几个可以分别验证的小问题。整个项目最值钱的一条经验是<strong>一次只改一个变量</strong>：舵机不动的时候同时怀疑电源、引脚、库、阈值，只会越查越乱；把光敏摘掉先验舵机、再把舵机摘掉先验读数，两次就能把范围缩到一处。这条对以后调任何硬件都成立。还想做的：加迟滞判断避免临界亮度频繁启停、用 <code>map()</code> 把 ADC 映射成摆速、再打一个舵机支架把摆臂立在桌面上。</p>
+      </div>
+    </section>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="index.html">← 返回日志首页</a> · 刘卓然</p>
+  </footer>
+</div>
+</body>
+</html>

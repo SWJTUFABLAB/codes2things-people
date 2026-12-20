@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末项目｜半导体芯片防潮监测柜演示台</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --ink:#19343f; --muted:#607884; --paper:#ffffff; --canvas:#edf4f5;
+    --line:#d9e6e8; --teal:#0f766e; --teal-dark:#0b5c56; --teal-soft:#e6f4f1;
+    --navy:#12394b; --blue:#2563a6; --blue-soft:#eaf3fb; --amber:#a15c07;
+    --amber-soft:#fff7e8; --green:#087443; --green-soft:#e9f7ef;
+    --red:#b42318; --red-soft:#fff0ee; --shadow:0 18px 46px rgba(18,57,75,.08);
+    --radius:20px; --mono:"Cascadia Mono","JetBrains Mono",Consolas,"SFMono-Regular",monospace;
+    --sans:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.85;
+    background:radial-gradient(circle at 8% 0%,#dff1ee 0,transparent 32%),radial-gradient(circle at 96% 12%,#e4edf8 0,transparent 30%),var(--canvas);
+    -webkit-font-smoothing:antialiased;
+  }
+  a,a:visited { color:var(--teal); }
+  a:hover { color:var(--teal-dark); }
+  img { max-width:100%; }
+  .page { width:min(1060px,calc(100% - 40px)); margin:0 auto; padding:32px 0 50px; }
+  .project-hero {
+    position:relative; overflow:hidden; padding:34px 42px 38px; border-radius:26px; color:#fff;
+    background:linear-gradient(135deg,#0c3445 0%,#0e5d63 57%,#128079 100%); box-shadow:0 24px 54px rgba(12,52,69,.22);
+  }
+  .project-hero::before,.project-hero::after { content:""; position:absolute; border-radius:50%; pointer-events:none; }
+  .project-hero::before { width:360px; height:360px; right:-140px; top:-180px; background:rgba(255,255,255,.07); }
+  .project-hero::after { width:230px; height:230px; right:90px; bottom:-160px; background:rgba(144,224,213,.12); }
+  .hero-inner { position:relative; z-index:1; }
+  .topline { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:28px; }
+  .back-link { display:inline-flex; align-items:center; gap:7px; padding:7px 15px; border:1px solid rgba(255,255,255,.24); border-radius:999px; color:#effcf9 !important; background:rgba(255,255,255,.08); font-size:.82rem; text-decoration:none; transition:.18s ease; }
+  .back-link:hover { background:rgba(255,255,255,.17); color:#fff !important; }
+  .done-pill { display:inline-flex; align-items:center; gap:7px; padding:6px 14px; border-radius:999px; background:#d9f9e7; color:#075a36; font-size:.78rem; font-weight:750; letter-spacing:.02em; }
+  .done-pill::before { content:""; width:7px; height:7px; border-radius:50%; background:#0a9f61; box-shadow:0 0 0 4px rgba(10,159,97,.15); }
+  .hero-kicker { margin:0 0 11px; color:#9ddbd2; font-size:.8rem; font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+  .project-hero h1 { margin:0; color:#fff; font-size:clamp(2rem,4.6vw,3.1rem); line-height:1.3; letter-spacing:-.02em; font-weight:800; }
+  .hero-sub { display:flex; flex-wrap:wrap; align-items:center; gap:9px 11px; margin:14px 0 0; color:#d7f2ee; font-size:.98rem; font-weight:500; }
+  .version-tag { padding:2px 10px; border-radius:999px; border:1px solid rgba(198,244,236,.34); background:rgba(255,255,255,.09); color:#ecfffb; font-size:.77rem; font-weight:650; }
+  .hero-lead { max-width:820px; margin:17px 0 0; color:rgba(240,252,250,.9); font-size:1rem; line-height:1.9; }
+  .toc { display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
+  .toc a { padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.13); color:#eafffb !important; font-size:.8rem; font-weight:600; text-decoration:none; transition:.18s ease; }
+  .toc a:hover { background:rgba(255,255,255,.2); transform:translateY(-1px); }
+  .sheet { margin-top:22px; padding:30px 34px 34px; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); box-shadow:var(--shadow); scroll-margin-top:18px; }
+  .section-head { display:flex; align-items:center; gap:15px; margin-bottom:22px; padding-bottom:17px; border-bottom:1px solid #e8efef; }
+  .sec-no { flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:14px; color:var(--teal-dark); background:var(--teal-soft); font-family:var(--mono); font-size:.95rem; font-weight:800; }
+  .eyebrow { margin:0 0 1px; color:var(--teal); font-family:var(--mono); font-size:.72rem; font-weight:700; letter-spacing:.11em; text-transform:uppercase; }
+  h2 { margin:0; color:var(--navy); font-size:1.58rem; line-height:1.4; font-weight:800; letter-spacing:-.01em; }
+  h3 { margin:25px 0 10px; color:var(--navy); font-size:1.08rem; line-height:1.55; font-weight:750; }
+  h3:first-of-type { margin-top:0; }
+  p { margin:8px 0; color:#334c56; }
+  strong { color:#173541; font-weight:750; }
+  .meta-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; }
+  .meta-card { padding:13px 15px; border:1px solid #e1ebeb; border-radius:12px; background:#f7fafb; }
+  .meta-label { display:block; margin-bottom:2px; color:var(--muted); font-size:.72rem; letter-spacing:.04em; }
+  .meta-value { display:block; color:#1b3b47; font-size:.9rem; font-weight:700; line-height:1.65; }
+  .pov { position:relative; margin-top:17px; padding:19px 23px 20px 25px; border:1px solid #cfe7e2; border-left:5px solid var(--teal); border-radius:13px; background:linear-gradient(100deg,#edf9f6,#f8fcfb); }
+  .pov-label { display:inline-block; margin-bottom:6px; color:var(--teal-dark); font-family:var(--mono); font-size:.72rem; font-weight:800; letter-spacing:.08em; }
+  .pov blockquote { margin:0; color:#173f45; font-size:1.01rem; line-height:1.9; font-weight:600; }
+  .team-layout { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr); gap:20px; align-items:center; margin-top:10px; }
+  .team-table { width:100%; border-collapse:collapse; overflow:hidden; border:1px solid var(--line); border-radius:12px; font-size:.92rem; }
+  .team-table th { padding:10px 14px; text-align:left; color:#315362; background:#f0f6f7; font-size:.78rem; font-weight:700; letter-spacing:.03em; border-bottom:1px solid var(--line); }
+  .team-table td { padding:11px 14px; border-bottom:1px solid #edf2f2; vertical-align:top; }
+  .team-table tr:last-child td { border-bottom:none; }
+  .team-table td:first-child { width:88px; color:var(--navy); font-weight:750; white-space:nowrap; }
+  .photo { margin:0; max-width:720px; }
+  .photo img { display:block; width:100%; height:auto; border:1px solid #dce8e9; border-radius:13px; background:#f4f8f9; }
+  .photo figcaption { margin-top:8px; color:var(--muted); font-size:.81rem; line-height:1.7; text-align:center; }
+  .photo-stamp { display:inline-block; margin-top:5px; padding:3px 11px; border:1px solid #c5e2dc; border-radius:999px; color:var(--teal-dark); background:var(--teal-soft); font-size:.76rem; font-weight:700; line-height:1.65; letter-spacing:.02em; white-space:nowrap; }
+  .photo.portrait { max-width:380px; margin-right:auto; margin-left:auto; }
+  .team-photo { max-width:360px; margin-left:auto; margin-right:auto; }
+  .timeline { position:relative; display:grid; gap:18px; margin-top:2px; }
+  .timeline::before { content:""; position:absolute; left:89px; top:30px; bottom:30px; width:2px; background:linear-gradient(#9ddbd2,#d8e9ec); z-index:0; }
+  .log-entry { position:relative; z-index:1; display:grid; grid-template-columns:150px minmax(0,1fr); gap:24px; padding:22px 24px; border:1px solid var(--line); border-radius:17px; background:linear-gradient(110deg,#fbfdfd,#f5faf9); }
+  .log-when { text-align:left; padding-top:1px; }
+  .day-pill { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; color:var(--teal-dark); background:#dff3ee; font-size:.83rem; font-weight:800; white-space:nowrap; }
+  .day-pill::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(15,118,110,.12); }
+  .log-index { margin:7px 0 0; color:var(--muted); font-family:var(--mono); font-size:.69rem; letter-spacing:.05em; text-transform:uppercase; }
+  .log-body h3 { margin:0 0 8px; font-size:1.08rem; }
+  .log-body p { font-size:.94rem; line-height:1.9; margin:7px 0; }
+  .log-body .photo { margin-top:15px; }
+  .log-body .photo.portrait { margin-left:0; margin-right:0; max-width:360px; }
+  .note-box { margin:13px 0 4px; padding:13px 16px; border-radius:11px; font-size:.9rem; line-height:1.85; }
+  .note-box strong { display:block; margin-bottom:2px; }
+  .failure { color:#6f3b10; border:1px solid #f0d9b4; background:var(--amber-soft); }
+  .failure strong { color:#8a4a06; }
+  .decision { color:#114f4a; border:1px solid #cbe7e2; background:#edf9f6; }
+  .decision strong { color:#0b5d55; }
+  .mini-issues { margin:10px 0 4px; padding:0; list-style:none; display:grid; gap:8px; }
+  .mini-issues li { position:relative; padding:10px 14px 10px 34px; border:1px solid #e1ebeb; border-radius:10px; background:#fff; color:#344e58; font-size:.9rem; line-height:1.8; }
+  .mini-issues li::before { content:"!"; position:absolute; left:12px; top:11px; display:grid; place-items:center; width:15px; height:15px; border-radius:50%; color:#fff; background:#d59a33; font-size:.67rem; font-weight:800; line-height:1; }
+  .demo-sheet { background:linear-gradient(155deg,#fff 0%,#f7fbfa 100%); }
+  .demo-lead { max-width:900px; font-size:.98rem; line-height:1.95; }
+  .result-strip { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 19px; }
+  .result-chip { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid #cce8d7; border-radius:999px; color:#14633e; background:#effaf3; font-size:.8rem; font-weight:650; }
+  .result-chip::before { content:"✓"; font-weight:800; color:#0b8a51; }
+  .result-chip.minor { color:#7a5210; border-color:#f0dfbc; background:#fffaf0; }
+  .result-chip.minor::before { content:"!"; color:#c0861f; }
+  .demo-grid { display:grid; grid-template-columns:minmax(220px,.78fr) minmax(0,1.22fr); gap:18px; align-items:start; }
+  .demo-grid .photo { width:100%; max-width:none; margin:0; padding:9px; border:1px solid #dce8e9; border-radius:15px; background:#fff; }
+  .demo-grid .photo img { border:none; border-radius:9px; }
+  .bom-list { counter-reset:bom; display:grid; grid-template-columns:repeat(auto-fit,minmax(228px,1fr)); gap:7px 9px; padding:0; margin:9px 0 0; list-style:none; }
+  .bom-list li { counter-increment:bom; display:flex; align-items:flex-start; gap:8px; padding:7px 10px; border:1px solid #e4eeee; border-radius:9px; background:#f8fbfb; color:#2c4a55; font-size:.86rem; line-height:1.65; }
+  .bom-list li::before { content:counter(bom,decimal-leading-zero); flex:none; color:#168079; font-family:var(--mono); font-size:.69rem; font-weight:700; line-height:1.95; }
+  .tech-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:9px; margin-top:9px; }
+  .tech-card { padding:11px 13px; border:1px solid #e1ebeb; border-radius:10px; background:#f8fbfb; }
+  .tech-key { display:block; margin-bottom:2px; color:#178079; font-size:.7rem; font-weight:800; letter-spacing:.05em; }
+  .tech-val { display:block; color:#294853; font-size:.84rem; line-height:1.75; }
+  .code-card { margin-top:11px; overflow:hidden; border:1px solid #143847; border-radius:14px; background:#0e2530; box-shadow:0 10px 24px rgba(12,36,48,.15); }
+  .code-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; color:#a9c8d2; background:#0a1d27; border-bottom:1px solid rgba(255,255,255,.06); font-family:var(--mono); font-size:.72rem; }
+  .code-head .lang { color:#7cd9cd; }
+  .code-card pre { margin:0; padding:17px 19px 19px; max-height:640px; overflow:auto; color:#e4f1f2; font-family:var(--mono); font-size:.81rem; line-height:1.76; tab-size:4; }
+  .code-card code { font-family:inherit; }
+  .code-explain { margin:10px 0 0; color:#536b75; font-size:.85rem; line-height:1.8; }
+  .download-row { display:flex; align-items:center; flex-wrap:wrap; gap:9px 13px; margin-top:14px; }
+  .download-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 15px; border-radius:9px; color:#fff !important; background:var(--teal); font-size:.84rem; font-weight:700; text-decoration:none; box-shadow:0 5px 12px rgba(15,118,110,.18); }
+  .download-btn:hover { background:var(--teal-dark); color:#fff !important; }
+  .download-meta { color:var(--muted); font-family:var(--mono); font-size:.73rem; }
+  details.build-details { margin-top:22px; border:1px solid var(--line); border-radius:13px; background:#f8fbfb; overflow:hidden; }
+  details.build-details summary { padding:13px 17px; color:var(--navy); font-size:.9rem; font-weight:700; cursor:pointer; list-style-position:inside; }
+  details.build-details summary:hover { color:var(--teal); }
+  .details-body { padding:2px 19px 19px; color:#334c56; font-size:.9rem; line-height:1.95; border-top:1px solid #e6eeee; }
+  .bug-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; margin-bottom:22px; }
+  .bug-card { padding:15px 16px 16px; border:1px solid var(--line); border-radius:13px; background:#fbfdfd; }
+  .bug-card h3 { margin:8px 0 6px; font-size:.96rem; line-height:1.55; }
+  .bug-card p { margin:0; font-size:.86rem; line-height:1.85; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:.7rem; font-weight:750; line-height:1.65; }
+  .badge-green { color:#08653d; background:#dff5e9; }
+  .badge-amber { color:#85520b; background:#fff0d5; }
+  .badge-blue { color:#1d568a; background:#e4f1fb; }
+  .bug-card.solved { border-top:3px solid #2a9d6a; }
+  .bug-card.controlled { border-top:3px solid #d69a37; }
+  .bug-card.manual { border-top:3px solid #4a87be; }
+  .reflection-sub { display:flex; align-items:center; gap:9px; margin:21px 0 9px; color:var(--navy); font-size:1rem; font-weight:750; }
+  .reflection-sub::before { content:""; width:4px; height:17px; border-radius:3px; background:#4b9f93; }
+  .narrative { padding:4px 18px 14px; border-left:3px solid #c9e4df; border-radius:0 11px 11px 0; background:linear-gradient(90deg,#f5faf9,#fbfdfd); color:#344e58; font-size:.93rem; line-height:1.98; }
+  .score-star { display:inline-flex; align-items:center; gap:4px; margin-left:6px; padding:2px 9px; border-radius:6px; color:#6a4800; background:#fff0a6; font-size:.68rem; font-weight:800; line-height:1.75; letter-spacing:.02em; vertical-align:middle; white-space:nowrap; }
+  .score-star::before { content:"★"; color:#bd7b00; font-size:.68rem; }
+  .growth-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; margin-top:10px; }
+  .growth-card { padding:16px 16px 17px; border:1px solid var(--line); border-radius:14px; background:linear-gradient(155deg,#f9fcfc,#eff8f5); }
+  .growth-step { display:inline-block; padding:3px 9px; border-radius:999px; color:var(--teal-dark); background:#dff3ee; font-size:.7rem; font-weight:800; letter-spacing:.03em; }
+  .growth-card h4 { margin:9px 0 5px; color:var(--navy); font-size:.96rem; line-height:1.55; }
+  .growth-card p { margin:0; color:#3c5661; font-size:.86rem; line-height:1.88; }
+  .team-reflection { margin-top:12px; }
+  .prototype-lead { margin-top:0; }
+  .principle-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; margin-top:12px; }
+  .principle-card { padding:15px 16px 16px; border:1px solid var(--line); border-radius:13px; background:#f9fcfc; }
+  .principle-card h4 { margin:0 0 6px; color:var(--navy); font-size:.94rem; line-height:1.55; }
+  .principle-card p { margin:0; color:#3c5661; font-size:.86rem; line-height:1.88; }
+  .linkage { display:grid; grid-template-columns:minmax(0,1.05fr) 40px minmax(0,.85fr) 40px minmax(0,1.05fr); align-items:stretch; gap:7px; margin-top:10px; }
+  .link-box { padding:14px 15px 15px; border:1px solid #d8e8e8; border-radius:13px; background:#f6fafb; }
+  .link-box.controller { border-color:transparent; color:#ecfffb; background:linear-gradient(140deg,#12394b,#0f766e); box-shadow:0 9px 20px rgba(15,118,110,.17); }
+  .link-kind { display:block; margin-bottom:4px; color:var(--teal); font-family:var(--mono); font-size:.66rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+  .link-box.controller .link-kind { color:#9ddbd2; }
+  .link-box strong { display:block; margin-bottom:4px; color:var(--navy); font-size:.9rem; }
+  .link-box.controller strong { color:#fff; }
+  .link-box span.link-detail { display:block; color:#49616c; font-size:.79rem; line-height:1.75; }
+  .link-box.controller span.link-detail { color:#d8f3ef; }
+  .link-arrow { display:grid; place-items:center; color:#44a198; font-size:1.45rem; font-weight:800; }
+  .table-scroll { margin-top:11px; overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+  .logic-table, .rubric-table { width:100%; min-width:620px; margin:0; border:0; border-radius:0; font-size:.86rem; }
+  .logic-table th, .rubric-table th { white-space:normal; }
+  .logic-table td, .rubric-table td { vertical-align:top; line-height:1.8; }
+  .logic-table td:first-child, .rubric-table td:first-child { width:26%; color:var(--navy); white-space:normal; font-weight:750; }
+  .logic-table td:nth-child(2) { width:29%; }
+  .logic-dot { display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; vertical-align:1px; }
+  .rubric-table td:nth-child(2) { color:#31515c; }
+  .rubric-table td:last-child { color:var(--teal-dark); font-weight:650; }
+  .part-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0 10px; }
+  .part-card { padding:13px 14px 14px; border:1px solid #dce9eb; border-radius:12px; background:#f8fbfb; }
+  .part-card b { display:block; margin-bottom:3px; color:var(--navy); font-size:.89rem; }
+  .part-card span { display:block; color:#536d77; font-size:.8rem; line-height:1.8; }
+  .source-note { margin:9px 0 0; color:#5f7781; font-size:.83rem; line-height:1.85; }
+  .download-row .download-btn.secondary { color:var(--teal-dark) !important; background:#e5f4f1; box-shadow:none; }
+  .download-row .download-btn.secondary:hover { background:#d4ece7; }
+  .journey-strip { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:12px 0 4px; }
+  .journey-chip { display:inline-flex; align-items:center; padding:4px 10px; border:1px solid #d4e8e6; border-radius:999px; color:#285861; background:#f3faf8; font-size:.76rem; font-weight:650; line-height:1.7; text-decoration:none; transition:.16s ease; }
+  .journey-chip:hover { border-color:#84c6bc; background:#e9f6f3; color:var(--teal-dark); }
+  .journey-arrow { color:#81b8b0; font-size:.82rem; font-weight:800; }
+  .spirit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; margin-top:11px; }
+  .spirit-card { position:relative; padding:16px 16px 17px 17px; border:1px solid var(--line); border-radius:14px; background:linear-gradient(155deg,#fbfdfd,#f3f9f7); }
+  .spirit-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .spirit-mark { flex:none; display:grid; place-items:center; width:29px; height:29px; border-radius:9px; color:#fff; background:linear-gradient(140deg,#0f766e,#21998b); font-size:.84rem; font-weight:800; box-shadow:0 4px 9px rgba(15,118,110,.17); }
+  .spirit-card h4 { margin:0; color:var(--navy); font-size:.95rem; line-height:1.55; }
+  .spirit-card p { margin:0; color:#3c5661; font-size:.86rem; line-height:1.88; }
+  .progress-table td:first-child { width:15%; color:var(--teal-dark); font-family:var(--mono); font-size:.76rem; white-space:nowrap; }
+  .progress-table td:nth-child(2) { width:41%; }
+  .mini-tag { display:inline-block; margin-right:4px; padding:1px 7px; border-radius:5px; background:#e7f4f1; color:#0c665e; font-size:.7rem; font-weight:750; }
+  .mini-tag.amber { background:#fff1d8; color:#83520b; }
+  .page-end { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:6px 5px 0; }
+  .end-nav { display:flex; flex-wrap:wrap; gap:8px; }
+  .end-nav a { padding:6px 13px; border:1px solid var(--line); border-radius:999px; background:#fff; color:#315e65; font-size:.8rem; text-decoration:none; }
+  .end-nav a:hover { border-color:#9ccdc5; color:var(--teal-dark); }
+  .footer-note { color:#7b9199; font-size:.76rem; }
+  @media (max-width:860px) {
+    .meta-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .team-layout { grid-template-columns:1fr; }
+    .team-photo { margin:4px auto 0; }
+    .timeline::before { display:none; }
+    .log-entry { grid-template-columns:1fr; gap:9px; }
+    .log-when { display:flex; align-items:center; gap:10px; }
+    .log-index { margin:0; }
+    .bug-grid { grid-template-columns:1fr; }
+    .demo-grid { grid-template-columns:1fr; }
+    .demo-grid .photo { max-width:520px; margin:0 auto; }
+    .growth-grid, .principle-grid, .part-grid, .spirit-grid { grid-template-columns:1fr; }
+    .linkage { grid-template-columns:1fr; }
+    .link-arrow { height:24px; transform:rotate(90deg); }
+  }
+  @media (max-width:640px) {
+    .page { width:min(100% - 24px,1060px); padding:16px 0 32px; }
+    .project-hero { padding:25px 21px 28px; border-radius:19px; }
+    .topline { margin-bottom:22px; }
+    .hero-lead { font-size:.93rem; }
+    .sheet { padding:23px 18px 25px; border-radius:16px; }
+    .section-head { gap:11px; }
+    .sec-no { width:42px; height:42px; }
+    h2 { font-size:1.36rem; }
+    .meta-grid { grid-template-columns:1fr; }
+    .log-entry { padding:18px 16px; }
+    .bom-list { grid-template-columns:1fr; }
+    .page-end { align-items:flex-start; flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="project-hero">
+    <div class="hero-inner">
+      <div class="topline">
+        <a class="back-link" href="index.html">← 返回归档主页</a>
+        <span class="done-pill">已完成 · 2026.12.19–12.20</span>
+      </div>
+      <p class="hero-kicker">期末黑客松项目 · 研发黑匣子 · HTMLLog</p>
+      <h1>半导体芯片防潮监测柜演示台</h1>
+      <p class="hero-sub"><span class="version-tag">VL53L0X 激光测距版</span><span class="version-tag">v3</span><span>从建模打印、焊接接线到嵌入式联调</span></p>
+      <p class="hero-lead">这不是一份只写成功的结果报告，而是记录方案取舍、真实故障、调试心情与最终成果的完整研发日志；同时对照期末评分点，展示半导体工艺原理、自主设计制造的实物结构件、ESP32 多模块联动与团队协作成长。</p>
+      <nav class="toc" aria-label="期末项目页面导航">
+        <a href="#profile">Project Profile</a>
+        <a href="#prototype">硬件原型 · 评分点</a>
+        <a href="#design-log">Design Log</a>
+        <a href="#demo">成果演示</a>
+        <a href="#tech">Tech Stack &amp; Code</a>
+        <a href="#reflections">Reflections</a>
+        <a href="#maker-spirit">创客精神 · 全程成长</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="sheet" id="profile">
+      <div class="section-head">
+        <span class="sec-no">01</span>
+        <div><p class="eyebrow">Project Profile</p><h2>项目档案</h2></div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-card"><span class="meta-label">项目名称</span><span class="meta-value">半导体芯片防潮监测柜演示台</span></div>
+        <div class="meta-card"><span class="meta-label">项目版本</span><span class="meta-value">VL53L0X 激光测距版 · v3</span></div>
+        <div class="meta-card"><span class="meta-label">项目周期</span><span class="meta-value">12.19-12.20（周六—周日）</span></div>
+        <div class="meta-card"><span class="meta-label">项目状态</span><span class="meta-value">期末项目完整记录 · 已完成</span></div>
+      </div>
+      <div class="pov">
+        <span class="pov-label">POV · 一句话产品定义</span>
+        <blockquote>为半导体芯片的存储环境做一台“会感知、会报警、会通风”的防潮监测演示台：DHT22 持续监测温湿度，超标就声光报警并自动开启风扇，环境恢复后自动停风并解除报警；VL53L0X 辅助检测托盘在位，缺片时及时提醒。</blockquote>
+      </div>
+      <h3>团队成员与分工</h3>
+      <div class="team-layout">
+        <table class="team-table">
+          <thead><tr><th>成员</th><th>在项目中的贡献</th></tr></thead>
+          <tbody>
+            <tr><td>陈思甫</td><td>负责设计并打印建模模型，辅助组装和更新 HTMLLog</td></tr>
+            <tr><td>翟常盟</td><td>负责焊接、接线、组装</td></tr>
+            <tr><td>朱天雷</td><td>负责辅助接线组装、撰写报告</td></tr>
+            <tr><td>谭登志</td><td>负责辅助接线组装、撰写报告</td></tr>
+          </tbody>
+        </table>
+        <figure class="photo team-photo">
+          <img src="media/final-project-team.jpg" alt="期末项目四位团队成员在实验室内的合影" width="1280" height="960" loading="lazy">
+          <figcaption>期末项目团队合影：陈思甫、翟常盟、朱天雷、谭登志。<br><span class="photo-stamp">时间：12.20 上午　｜　地点：9302</span></figcaption>
+        </figure>
+      </div>
+      <h3>团队协作成长｜从一个人，到两个人，再到四个人 <span class="score-star">关键评分点</span></h3>
+      <div class="growth-grid">
+        <article class="growth-card">
+          <span class="growth-step">起点 · 一个人</span>
+          <h4>独立完成基础任务，先学会对自己负责</h4>
+          <p>课程初期，许多练习需要一个人查资料、动手试错并完成提交。从 Git 管理、三维建模打印到焊接和写日志，我逐渐养成独立解决问题的习惯，但也意识到一个人的知识、经验和时间有限，复杂项目很难只靠单打独斗完成。</p>
+        </article>
+        <article class="growth-card">
+          <span class="growth-step">成长 · 两个人小团队</span>
+          <h4>中期“智能 AI 小狗”：学会沟通与互相配合</h4>
+          <p>到中期项目时，我们组成两人小团队：陈思甫负责整机组装与功能测试，翟常盟负责电路焊接与硬件连接。面对接线、调试和故障排查，我们开始主动说明自己看到的现象、听取搭档的判断，在一次次配合中体会到小团队合作需要信任与补位。</p>
+        </article>
+        <article class="growth-card">
+          <span class="growth-step">期末 · 四个人大团队</span>
+          <h4>防潮监测演示台：分工协作，共同承担结果</h4>
+          <p>期末扩展为四人团队：陈思甫负责设计和打印建模模型并辅助组装、更新 HTMLLog；翟常盟负责焊接、接线与组装；朱天雷、谭登志负责辅助接线组装和撰写报告。口头交流中及时同步尺寸、接线和调试现象，遇到光电方案失败时共同分析、果断更换激光测距路线，最终把结构、电路、代码和文档整合成完整作品。</p>
+        </article>
+      </div>
+      <div class="note-box decision team-reflection"><strong>团队精神反思｜分工不是各做各的，而是对同一个结果负责</strong>从一个人到两个人，再到四个人，我最大的收获是学会把问题、需求和进度讲清楚，也学会倾听不同意见、尊重每位成员的长处。有人擅长建模打印，有人熟悉焊接接线，有人善于记录与整理报告；只有信息透明、主动补位、遇事不指责，个人能力才能汇聚成团队成果。HTMLLog 和报告不只记录最后结果，也记录了我们如何沟通、试错、调整方案并共同成长。</div>
+    </section>
+
+    <section class="sheet" id="prototype">
+      <div class="section-head">
+        <span class="sec-no">KEY</span>
+        <div><p class="eyebrow">Hardware Prototype · Scoring Evidence</p><h2>硬件实物原型与半导体工艺原理 <span class="score-star">关键评分点</span></h2></div>
+      </div>
+      <div class="pov prototype-lead">
+        <span class="pov-label">核心产出物｜半导体设备实物原型</span>
+        <blockquote>我们完成的不是一套直接采购的市售结构件，而是一台把课程所学综合起来的<strong>半导体芯片防潮监测柜演示台实物原型</strong>：自主设计并 3D 打印承力结构与传感器支架，用 ESP32-C3 把温湿度、测距、显示、声光报警、继电器和风扇联动成一个可运行的系统。</blockquote>
+      </div>
+      <h3>从讲座和产线参观到原型的工艺原理</h3>
+      <div class="principle-grid">
+        <article class="principle-card">
+          <h4>为什么半导体存储要防潮？</h4>
+          <p>半导体制造工艺讲座和芯未半导体参观让我看到，芯片从晶圆加工到封装测试要在高度受控的环境中经历许多精密工序，微粒、静电、温湿度和振动都可能影响良率与可靠性。许多塑封器件还会从空气中吸湿；若含湿器件直接进入高温回流焊，内部水汽急速膨胀可能造成封装分层、开裂，即“爆米花效应”，湿气也会增加金属腐蚀和焊接不良的风险。因此芯片与封装器件在存储、周转及贴装前必须重视温湿度管理。</p>
+        </article>
+        <article class="principle-card">
+          <h4>原型怎样把原理做成实物？</h4>
+          <p>我们用 DHT22 持续采集环境温湿度，ESP32-C3 将温度与 40°C 阈值比较，并把湿度与电位器设定的动态阈值比较：任一超限就声光报警、驱动继电器接通风扇；环境恢复后自动停风并解除报警。VL53L0X 朝下测量托盘距离，辅助判断芯片或托盘是否在位，对应防潮存储中“环境异常要报警、物料缺位要提醒”的监测需求。</p>
+        </article>
+        <article class="principle-card">
+          <h4>诚实的工程边界</h4>
+          <p>当前实物是<strong>开放式 3D 打印台架演示台</strong>，不是密封防潮柜。DHT22 测的是周围空气，风扇只是执行器，单靠风扇不能主动除湿。原型聚焦“监测—判断—报警—通风”的闭环验证，不参与光刻、刻蚀等前道工艺，也不夸大为已经具备工业防潮柜的干燥能力。</p>
+        </article>
+      </div>
+
+      <h3>ESP32 多传感器／执行器联动 <span class="score-star">技术要求</span></h3>
+      <div class="linkage" aria-label="硬件联动链路">
+        <div class="link-box"><span class="link-kind">Inputs · 传感器与输入</span><strong>3 路感知输入</strong><span class="link-detail">DHT22 温湿度；VL53L0X 激光测距；电位器模拟量设定湿度阈值。</span></div>
+        <div class="link-arrow" aria-hidden="true">→</div>
+        <div class="link-box controller"><span class="link-kind">Controller · 主控</span><strong>ESP32-C3 SuperMini + 扩展板</strong><span class="link-detail">采集、阈值判断、优先级仲裁与执行器联动，实际核心程序完整列于本页。</span></div>
+        <div class="link-arrow" aria-hidden="true">→</div>
+        <div class="link-box"><span class="link-kind">Outputs · 执行器与显示</span><strong>显示＋声光＋风扇</strong><span class="link-detail">SSD1306 OLED；RGB 灯板；蜂鸣器；继电器吸合驱动独立 5V 风扇。</span></div>
+      </div>
+      <div class="table-scroll">
+        <table class="team-table logic-table">
+          <thead><tr><th>运行状态</th><th>输入条件（来自实际核心代码）</th><th>执行器响应</th></tr></thead>
+          <tbody>
+            <tr><td><span class="logic-dot" style="background:#e5484d"></span>环境超限</td><td>湿度 &gt; 电位器动态阈值，或温度 &gt; 40.0°C。</td><td>红灯亮、蜂鸣器快响（300 ms 节拍），继电器吸合，独立风扇转动。</td></tr>
+            <tr><td><span class="logic-dot" style="background:#e5a11a"></span>芯片／托盘未到位</td><td>VL53L0X 测距不在 15～100 mm 范围，判定缺片。</td><td>黄灯亮、蜂鸣器慢响（800 ms 节拍）；继电器不吸合，风扇不单独启动。</td></tr>
+            <tr><td><span class="logic-dot" style="background:#3b82f6"></span>传感器异常</td><td>VL53L0X 初始化失败，或 DHT22 始终没有有效读数。</td><td>蓝灯提示；不误开风扇，OLED／串口显示异常状态。</td></tr>
+            <tr><td><span class="logic-dot" style="background:#16a36a"></span>正常监测</td><td>温湿度未超限，且 VL53L0X 判定托盘／芯片在位。</td><td>绿灯亮、蜂鸣器停，继电器释放，风扇停止，OLED 显示实时数据。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>自主设计并 3D 打印的结构件 <span class="score-star">关键评分点</span></h3>
+      <p>结构部分没有直接套用市售整机标准结构套件，而是围绕传感器位置、操作便利性和装配关系进行<strong>参数化自主设计</strong>，再导出 STL 用 FDM 3D 打印机逐件制造。下图是直接由项目源模型渲染的 v3 可打印件一览，展示了真实设计尺寸与功能细节。</p>
+      <figure class="photo team-photo" style="max-width:820px;">
+        <img src="media/final-project-v3-printable-parts.png" alt="v3可打印件设计预览：一体式底座背板、风扇安装位与OLED卡座、假芯片晶圆托盘、可选独立风扇框，标注了设计尺寸" width="1800" height="1640" loading="lazy">
+        <figcaption>v3 可打印件一览（由项目源模型直接渲染）：一体式底座／背板、托盘、风扇安装位与可选独立风扇框；尺寸单位 mm。</figcaption>
+      </figure>
+      <div class="part-grid">
+        <div class="part-card"><b>base.stl｜自研主件</b><span>一体式底座／背板＋VL53L0X 高位悬臂，设计外廓约 120×84.4×63 mm；集成 OLED 卡座、DHT22 U 槽、风扇沉台、ESP32／继电器长槽、扎带槽与多处定位孔。</span></div>
+        <div class="part-card"><b>tray.stl｜自研无挡光片托盘</b><span>约 40×40×7 mm，中心 Ø20×4 mm 圆台凸台，四角 Ø4.5 mm 拿取孔；松放于底座中央、镜头正下方，用于模拟芯片／晶圆托盘并配合激光测距。</span></div>
+        <div class="part-card"><b>fan_frame.stl｜可选独立风扇框</b><span>约 46×46×10 mm，40.4×40.4 mm 沉台、Ø36 mm 喉口、4×Ø3.4 mm 孔；作为备用独立件，不叠装到主件，主体机架仍是一体化自研设计。</span></div>
+      </div>
+      <p class="source-note"><strong>可制造性与自检证据：</strong>项目采用参数化建模并导出 STL；几何自检报告显示主件、托盘、风扇框均为单一水密实体，法线一致、非流形边为 0，<strong>34／34 项特征探针全部通过</strong>。设计模型通过自检不等于实物完全无偏差，实际打印中确有部分尺寸不符，我们已用手工修整弥补，并在成果中如实记录。</p>
+      <div class="download-row">
+        <a class="download-btn" href="models/final-project/base.stl" download>↓ 主件 base.stl</a>
+        <a class="download-btn secondary" href="models/final-project/tray.stl" download>↓ 托盘 tray.stl</a>
+        <a class="download-btn secondary" href="models/final-project/fan_frame.stl" download>↓ 可选风扇框 fan_frame.stl</a>
+        <a class="download-btn secondary" href="models/final-project/print_plate_220.stl" download>↓ 220×220 合并摆盘 STL</a>
+        <a class="download-btn secondary" href="models/final-project/parameters.json" download>↓ 建模参数 parameters.json</a>
+        <a class="download-btn secondary" href="models/final-project/validation_report.json" download>↓ 几何自检报告</a>
+      </div>
+
+      <h3>评分点对照｜少胶水、少胶带的装配设计</h3>
+      <div class="table-scroll">
+        <table class="team-table rubric-table">
+          <thead><tr><th>评分关注点</th><th>本原型的实现与证据</th><th>对应位置</th></tr></thead>
+          <tbody>
+            <tr><td>半导体设备实物原型，讲清工艺原理</td><td>面向芯片／封装器件防潮存储的监测演示台；解释吸湿、回流焊分层开裂风险，并把温湿度监测、报警、通风联动做成实物。</td><td>硬件原型 · 工艺原理；图 4／图 5</td></tr>
+            <tr><td>自己设计并用 3D 打印制造结构件</td><td>自主参数化设计的 v3 主件、无挡光片托盘与可选风扇框，FDM 3D 打印；STL、建模参数、自检报告可下载核验。</td><td>可打印件预览；STL 下载区</td></tr>
+            <tr><td>可搭配标准件，不能整机直接套用市售结构套件</td><td>承力机架、传感器悬臂、卡座、槽位与托盘均为自研模型；传感器、显示、继电器、风扇等采用标准电子模块，与自制结构组合成整机。</td><td>Design Log 周六上午；结构件说明</td></tr>
+            <tr><td>控制必须用 ESP32，至少 2 个传感器或执行器联动</td><td>ESP32-C3 SuperMini 主控；DHT22、VL53L0X、电位器输入，OLED、RGB、蜂鸣器、继电器／风扇输出，多条件联动已在实际核心代码和演示中体现。</td><td>多模块联动表；Tech Stack &amp; Code</td></tr>
+            <tr><td>尽量少用胶水、胶带固定</td><td>采用机械定位与紧固：OLED、DHT22 卡入专用卡座／U 槽，托盘松放，VL53L0X 与风扇用 M3 螺丝＋螺母，ESP32／继电器走底板长槽，线束走扎带槽；发光与发声小模块用扎带或小夹子，不依赖胶带承重，尽量不用胶水。</td><td>结构件说明；完整装配流程</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sheet" id="design-log">
+      <div class="section-head">
+        <span class="sec-no">02</span>
+        <div><p class="eyebrow">Design Log</p><h2>设计迭代时间轴</h2></div>
+      </div>
+      <p>从周六上午的方案与建模，到周六下午的电路制作与失败联调，再到周日早晨的装配调试和修正，每个时间段都留下了可追溯的文字或实拍记录。</p>
+      <div class="timeline">
+        <article class="log-entry">
+          <div class="log-when"><span class="day-pill">周六上午</span><p class="log-index">Saturday AM · 方案 / 建模</p></div>
+          <div class="log-body">
+            <h3>方案收敛与建模打印准备</h3>
+            <p>我们把目标定为“<strong>防潮监测为主、缺片检测为辅</strong>”的开放式演示台，而不是密封防潮柜。结构采用 v3 方案：主件是一体式底座/背板并带 VL53L0X 高位悬臂，托盘为不带挡光片的普通圆台，另有可选独立风扇框。</p>
+            <p>我负责设计和 3D 打印建模模型。为了减少无效支撑，我们借助 AI 对话逐个核对零件摆放与支撑需求：<strong>主件只在局部悬空处需要支撑，托盘和风扇框可以平放打印</strong>。随后用 3D 打印机制作结构件，把屏幕里的三维模型变成可以装配的实物。</p>
+            <figure class="photo portrait">
+              <img src="media/final-project-design-printing.jpg" alt="项目创意与建模打印准备实拍：电脑屏幕显示借助AI分析3D打印模型支撑设置的对话，旁边是实验室3D打印机" width="1773" height="2364" loading="lazy">
+              <figcaption>图 1　周六上午 · 建模打印准备：借助 AI 分析模型支撑设置，旁边是实验室的 3D 打印机。</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="log-entry">
+          <div class="log-when"><span class="day-pill">周六下午</span><p class="log-index">Saturday PM · 焊接 / 首次联调</p></div>
+          <div class="log-body">
+            <h3>电路焊接与第一次联调：遭遇硬核 Bug</h3>
+            <p>电子制作同步展开。我们用烙铁、焊锡丝和剥线钳给小型电路模块焊接导线，再用多色杜邦线连接温湿度传感器、OLED、蜂鸣器、RGB 灯板、继电器与 ESP32-C3 扩展板，为第一次上电联调做准备。</p>
+            <figure class="photo portrait">
+              <img src="media/final-project-soldering.jpg" alt="电路焊接实拍：双手用电烙铁给小型电路模块焊接导线，桌面上有红色蜂鸣器模块、剥线钳、多色连接线和白色USB设备" width="1773" height="2364" loading="lazy">
+              <figcaption>图 2　周六下午 · 电路制作：用电烙铁焊接引线，桌面上有蜂鸣器模块、剥线钳和多色连接线。</figcaption>
+            </figure>
+            <div class="note-box failure"><strong>失败记录｜光电限位开关检测不到障碍物</strong>第一次联调时，原本希望由光电限位开关感知障碍物或托盘状态，但无论怎样测试，它都检测不到前方障碍物，控制电路收不到预期触发信号，后面的检测、报警功能无法实现。我们反复尝试了很多遍，bug 始终无法消除，心情比较糟糕，感到沮丧、着急，甚至有些怀疑自己。当时没有留下可用的失败照片，只保留了真实的文字记录和同期电路制作实拍。</div>
+            <div class="note-box decision"><strong>迭代决策｜更换传感器路线</strong>我们没有继续死磕原来的光电方案，而是把光电限位开关替换为 <strong>VL53L0X 激光测距模块</strong>，并把结构定为镜头朝下的高位悬臂 v3 方案。更换后模块可以正常测距和检测障碍物，卡住项目的硬核问题得到解决。</div>
+          </div>
+        </article>
+        <article class="log-entry">
+          <div class="log-when"><span class="day-pill">周日早晨</span><p class="log-index">Sunday AM · 装配 / 修正</p></div>
+          <div class="log-body">
+            <h3>第二天装配调试：接受可控的小瑕疵与手工修整</h3>
+            <p>第二天继续装配和调试。白色壳体内接入了大量彩色导线，蓝色 3D 打印结构上安装了多个电路模块与传感器件，我们一边整理接线，一边继续验证测距与报警功能。</p>
+            <figure class="photo portrait">
+              <img src="media/final-project-wiring-debug.jpg" alt="第二天装配与调试实拍：白色壳体内布满彩色导线，右侧蓝色3D打印结构上安装电路模块和传感器件，桌上有白色盖板、螺丝和螺丝刀" width="1773" height="2364" loading="lazy">
+              <figcaption>图 3　周日早晨 · 装配与调试：白色壳体内布满连接线，蓝色 3D 打印结构上装有各模块，桌面放着盖板、螺丝和螺丝刀。</figcaption>
+            </figure>
+            <ul class="mini-issues">
+              <li><strong>激光测距灵敏度有限：</strong>反复调试、调整测量高度范围，仍不能百分百保证准确。我们判断这主要是仪器本身的精确性带来的一点小瑕疵，属于正常可控范围，不再视为严重故障。</li>
+              <li><strong>部分打印件尺寸与实际不符：</strong>装配时无法严丝合缝，只能用手工方式一点一点改良、修整，用耐心弥补建模与实物之间的偏差。</li>
+            </ul>
+            <p>经过电路整理、阈值调试和打印件手工修整，装置完成了组装与通电测试，进入下方的成果演示。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sheet demo-sheet" id="demo">
+      <div class="section-head">
+        <span class="sec-no">DEMO</span>
+        <div><p class="eyebrow">Outcome &amp; Demonstration</p><h2>成果演示</h2></div>
+      </div>
+      <p class="demo-lead">经过组装和调试，温湿度传感器能够正常显示温湿度。当湿度过高或温度超限时，蜂鸣器、RGB 灯和继电器正常响应，风扇能够自动启动；环境恢复到正常范围后，风扇能够自动停止。激光测距模块检测托盘或障碍物的功能基本正常，但仍存在由灵敏度问题引发的小瑕疵。</p>
+      <div class="result-strip" aria-label="成果要点">
+        <span class="result-chip">温湿度显示正常</span>
+        <span class="result-chip">蜂鸣器 / RGB 灯 / 继电器响应正常</span>
+        <span class="result-chip">风扇随环境超限自动启动、恢复后停止</span>
+        <span class="result-chip minor">测距基本正常，灵敏度为正常可控的小瑕疵</span>
+      </div>
+      <div class="demo-grid">
+        <figure class="photo">
+          <img src="media/final-project-demo-test.jpg" alt="成果演示实拍：蓝色3D打印台架上组装多个电子模块，彩色导线连接到控制板，右侧RGB灯板点亮发绿光" width="1773" height="2364" loading="lazy">
+          <figcaption>图 4　成果演示实拍：蓝色 3D 打印台架上组装了各电子模块，导线连接到上方控制板，RGB 灯板点亮。</figcaption>
+        </figure>
+        <figure class="photo">
+          <img src="media/final-project-demo-closeup.jpg" alt="通电调试近景：俯拍蓝色3D打印台架上的温湿度传感器、继电器与各电子模块，杜邦线连接到ESP32-C3扩展板，右侧RGB灯板点亮" width="2364" height="1773" loading="lazy">
+          <figcaption>图 5　通电演示近景：温湿度传感器、继电器等模块通过杜邦线连接到 ESP32-C3 扩展板，RGB 灯板点亮。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sheet" id="tech">
+      <div class="section-head">
+        <span class="sec-no">03</span>
+        <div><p class="eyebrow">Tech Stack &amp; Code</p><h2>技术栈与代码</h2></div>
+      </div>
+      <h3>硬件清单｜实际物料</h3>
+      <ol class="bom-list">
+        <li>继电器模块</li><li>ESP32C3 MINI+扩展板</li><li>温湿度传感器</li><li>激光测距模块</li><li>OLED显示屏</li><li>有源蜂鸣器5V</li><li>RGB灯板模组</li><li>4010风扇5V</li><li>电位器</li><li>降压模块</li><li>电线</li><li>DC接线端子</li><li>船型开关</li><li>磁铁</li><li>亚克力板</li><li>M3螺丝8mm*15,10mm*15,16mm*8</li><li>紧固与绝缘基础包</li>
+      </ol>
+      <h3>技术栈与引脚分配</h3>
+      <div class="tech-grid">
+        <div class="tech-card"><span class="tech-key">主控与开发环境</span><span class="tech-val">ESP32-C3 SuperMini + 扩展板；Arduino C/C++；核心程序使用 Wire、Adafruit GFX、SSD1306、DHT、NeoPixel、VL53L0X 等库。</span></div>
+        <div class="tech-card"><span class="tech-key">温湿度采集</span><span class="tech-val">DHT22 的 DATA→GPIO4，每 2 秒读取一次并带一次重试；温度报警阈值 40.0°C；湿度阈值由电位器实时调节。</span></div>
+        <div class="tech-card"><span class="tech-key">激光测距</span><span class="tech-val">VL53L0X 每 100 ms 测距一次，测量时间预算 20 ms；DIST_MIN=15 mm、DIST_MAX=100 mm，范围内判定托盘/芯片在位。</span></div>
+        <div class="tech-card"><span class="tech-key">显示与 I²C</span><span class="tech-val">SSD1306 OLED（128×64，地址 0x3C）与 VL53L0X 共用 I²C：SDA=GPIO8、SCL=GPIO9；OLED 每 250 ms 刷新，串口 115200。</span></div>
+        <div class="tech-card"><span class="tech-key">声光与执行输出</span><span class="tech-val">有源蜂鸣器5V→GPIO7，由程序通过 LEDC PWM 输出 2700 Hz 提示音（兼容 Core 2.x/3.x）；WS2812→GPIO6（8 颗灯珠、亮度 30）；继电器→GPIO10，高电平吸合可配置。</span></div>
+        <div class="tech-card"><span class="tech-key">阈值与电位器</span><span class="tech-val">电位器接 GPIO3，ADC 0～4095 映射为 15%～60% 的动态湿度阈值；温度超过 40.0°C 或湿度超过动态阈值时启动风扇并声光报警。</span></div>
+      </div>
+      <h3>核心嵌入式代码｜moisture_monitor_core.ino（用户提供的完整核心程序）</h3>
+      <div class="code-card">
+        <div class="code-head"><span>moisture_monitor_core.ino · 完整核心程序（可滚动查看）</span><span class="lang">C++ / Arduino</span></div>
+        <pre><code>#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+#include &lt;Adafruit_VL53L0X.h&gt;
+
+// ================= 1. 引脚定义 =================
+#define SDA_PIN       8
+#define SCL_PIN       9
+#define DHT_PIN       4
+#define WS2812_PIN    6
+#define BUZZER_PIN    7
+#define RELAY_PIN     10
+#define POT_PIN       3
+
+// ================= 2. 参数配置 =================
+#define DHTTYPE DHT22
+#define OLED_ADDR 0x3C
+#define NUMPIXELS 8           // WS2812实际灯珠数量，按需修改
+#define BRIGHTNESS 30         // 亮度设低防USB掉压重启
+
+#define RELAY_ACTIVE_HIGH 1   // 1=高电平吸合（H跳线）；若L跳线改0
+
+// 激光测距判定托盘/芯片到位的范围（单位:mm）
+// 上电看串口 Dist= 实际数值后微调
+#define DIST_MIN 15
+#define DIST_MAX 100
+
+// 温度报警阈值(℃)
+const float TEMP_THRESHOLD = 40.0;
+
+// 湿度阈值全局变量（由电位器动态调节：15%~60%）
+float HUM_THRESHOLD = 40.0;
+
+// ================= 3. 全局对象 =================
+DHT dht(DHT_PIN, DHTTYPE);
+Adafruit_SSD1306 display(128, 64, &amp;Wire, -1);
+Adafruit_NeoPixel pixels(NUMPIXELS, WS2812_PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_VL53L0X lox;
+
+unsigned long lastDhtRead = 0;
+unsigned long lastLoxRead = 0;
+unsigned long lastOledUpdate = 0;
+unsigned long lastSerialPrint = 0;
+
+float currentTemp = NAN;
+float currentHum  = NAN;
+bool dhtHasValid  = false;    // 曾成功读到过有效值
+int currentDist   = 9999;
+bool loxOK        = false;
+
+// ================= 4. 无源蜂鸣器PWM（兼容Core 2.x/3.x） =================
+#if defined(ESP_ARDUINO_VERSION_MAJOR) &amp;&amp; (ESP_ARDUINO_VERSION_MAJOR &gt;= 3)
+  #define LEDC_NEW_API 1
+#else
+  #define LEDC_NEW_API 0
+#endif
+
+#define BUZZER_CHANNEL 0
+#define BUZZER_FREQ    2700
+
+void buzzerInit() {
+#if LEDC_NEW_API
+  ledcAttach(BUZZER_PIN, BUZZER_FREQ, 8);
+  ledcWriteTone(BUZZER_PIN, 0);
+#else
+  ledcSetup(BUZZER_CHANNEL, BUZZER_FREQ, 8);
+  ledcAttachPin(BUZZER_PIN, BUZZER_CHANNEL);
+  ledcWriteTone(BUZZER_CHANNEL, 0);
+#endif
+}
+
+void buzzerTone(bool on) {
+#if LEDC_NEW_API
+  ledcWriteTone(BUZZER_PIN, on ? BUZZER_FREQ : 0);
+#else
+  ledcWriteTone(BUZZER_CHANNEL, on ? BUZZER_FREQ : 0);
+#endif
+}
+
+void updateBuzzer(bool enable, unsigned long periodMs) {
+  static unsigned long lastToggle = 0;
+  static bool state = false;
+
+  if (!enable) {
+    buzzerTone(false);
+    state = false;
+    return;
+  }
+
+  if (millis() - lastToggle &gt;= periodMs) {
+    lastToggle = millis();
+    state = !state;
+    buzzerTone(state);
+  }
+}
+
+// ================= 5. 辅助函数 =================
+void setActuator(bool on) {
+#if RELAY_ACTIVE_HIGH
+  digitalWrite(RELAY_PIN, on ? HIGH : LOW);
+#else
+  digitalWrite(RELAY_PIN, on ? LOW : HIGH);
+#endif
+}
+
+void setColor(uint8_t r, uint8_t g, uint8_t b) {
+  for (int i = 0; i &lt; NUMPIXELS; i++) {
+    pixels.setPixelColor(i, pixels.Color(r, g, b));
+  }
+  pixels.show();
+}
+
+bool readChipPresent() {
+  if (!loxOK) return false;
+  return (currentDist &gt;= DIST_MIN &amp;&amp; currentDist &lt;= DIST_MAX);
+}
+
+// ================= 6. setup =================
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+
+  pinMode(RELAY_PIN, OUTPUT);
+  setActuator(false);
+
+  buzzerInit();
+  pinMode(POT_PIN, INPUT);
+  dht.begin();
+
+  pixels.begin();
+  pixels.setBrightness(BRIGHTNESS);
+  setColor(0, 0, 0);
+
+  Wire.begin(SDA_PIN, SCL_PIN);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+    Serial.println("OLED init failed!");
+  } else {
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(0, 0);
+    display.println("System Booting...");
+    display.display();
+  }
+
+  // 初始化VL53L0X激光测距
+  if (!lox.begin()) {
+    Serial.println("VL53L0X init failed!");
+    loxOK = false;
+  } else {
+    loxOK = true;
+    lox.setMeasurementTimingBudget(20000); // 20ms快速测距
+    Serial.println("VL53L0X OK");
+  }
+
+  delay(1200);
+}
+
+// ================= 7. loop =================
+void loop() {
+  unsigned long now = millis();
+
+  // 1. 电位器调节湿度阈值：15% ~ 60%
+  int potRaw = analogRead(POT_PIN);
+  HUM_THRESHOLD = 15.0 + (potRaw / 4095.0) * 45.0;
+
+  // 2. 每2秒读DHT22（带一次重试）
+  if (now - lastDhtRead &gt;= 2000) {
+    lastDhtRead = now;
+    float h = dht.readHumidity();
+    float t = dht.readTemperature();
+    if (isnan(h) || isnan(t)) {
+      delay(30);
+      h = dht.readHumidity();
+      t = dht.readTemperature();
+    }
+    if (!isnan(h) &amp;&amp; !isnan(t)) {
+      currentHum = h;
+      currentTemp = t;
+      dhtHasValid = true;
+    }
+  }
+
+  // 3. 每100ms读一次激光测距
+  if (loxOK &amp;&amp; now - lastLoxRead &gt;= 100) {
+    lastLoxRead = now;
+    VL53L0X_RangingMeasurementData_t measure;
+    lox.rangingTest(&amp;measure, false);
+    if (measure.RangeStatus != 4) {
+      currentDist = measure.RangeMilliMeter;
+    } else {
+      currentDist = 9999;
+    }
+  }
+
+  bool chipPresent = readChipPresent();
+  bool chipMissing = !chipPresent;
+
+  bool humAlarm  = dhtHasValid &amp;&amp; (currentHum &gt; HUM_THRESHOLD);
+  bool tempAlarm = dhtHasValid &amp;&amp; (currentTemp &gt; TEMP_THRESHOLD);
+
+  bool actuatorOn = false;
+  const char* stateStr = "STATUS: OK";
+  uint8_t r = 0, g = 0, b = 0;
+  bool buzzerEnable = false;
+  unsigned long buzzerPeriod = 500;
+
+  // 优先级：温湿度超限(开风扇) &gt; 激光异常 &gt; 缺片/未到位 &gt; DHT异常 &gt; 正常
+  if (humAlarm || tempAlarm) {
+    actuatorOn = true;                 // 继电器吸合，风扇转
+    stateStr = humAlarm ? "ALARM: HUMID" : "ALARM: TEMP";
+    r = 255; g = 0; b = 0;             // 红灯
+    buzzerEnable = true;
+    buzzerPeriod = 300;                // 快响
+  } else if (!loxOK) {
+    actuatorOn = false;
+    stateStr = "LOX ERROR";
+    r = 0; g = 0; b = 255;             // 蓝灯
+    buzzerEnable = false;
+  } else if (chipMissing) {
+    actuatorOn = false;
+    stateStr = "NG: NO CHIP";
+    r = 255; g = 180; b = 0;           // 黄灯
+    buzzerEnable = true;
+    buzzerPeriod = 800;                // 慢响
+  } else if (!dhtHasValid) {
+    actuatorOn = false;
+    stateStr = "DHT22 ERROR";
+    r = 0; g = 0; b = 255;             // 蓝灯
+    buzzerEnable = false;
+  } else {
+    actuatorOn = false;
+    stateStr = "STATUS: OK";
+    r = 0; g = 255; b = 0;             // 绿灯
+    buzzerEnable = false;
+  }
+
+  // 4. 执行器联动
+  setActuator(actuatorOn);
+  setColor(r, g, b);
+  updateBuzzer(buzzerEnable, buzzerPeriod);
+
+  // 5. 刷新OLED
+  if (now - lastOledUpdate &gt;= 250) {
+    lastOledUpdate = now;
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    if (dhtHasValid) {
+      display.print("T:");
+      display.print(currentTemp, 1);
+      display.print("C H:");
+      display.print(currentHum, 1);
+      display.println("%");
+    } else {
+      display.println("DHT22 READ ERR");
+    }
+
+    display.setCursor(0, 16);
+    display.print("Dist:");
+    display.print(currentDist);
+    display.print("mm ");
+    display.println(chipPresent ? "OK" : "NG");
+
+    display.setCursor(0, 32);
+    display.print("TH:");
+    display.print(HUM_THRESHOLD, 0);
+    display.print("% Act:");
+    display.println(actuatorOn ? "ON" : "OFF");
+
+    display.setCursor(0, 48);
+    display.println(stateStr);
+
+    display.display();
+  }
+
+  // 6. 串口调试输出
+  if (now - lastSerialPrint &gt;= 500) {
+    lastSerialPrint = now;
+    Serial.print("T=");
+    Serial.print(currentTemp, 1);
+    Serial.print(" H=");
+    Serial.print(currentHum, 1);
+    Serial.print(" Dist=");
+    Serial.print(currentDist);
+    Serial.print(" TH=");
+    Serial.print(HUM_THRESHOLD, 0);
+    Serial.print(" POT=");
+    Serial.print(potRaw);
+    Serial.print(" Chip=");
+    Serial.print(chipPresent);
+    Serial.print(" Act=");
+    Serial.println(actuatorOn);
+  }
+}</code></pre>
+      </div>
+      <p class="code-explain"><strong>代码怎么读：</strong>核心程序采用“采集 → 判定优先级 → 执行器联动 → OLED/串口输出”的循环结构。电位器实时给出湿度阈值，温度阈值设为 40°C；温湿度任一超限时 <code>actuatorOn=true</code>，继电器吸合、红灯亮、蜂鸣器快响。缺片或未到位时黄灯亮、蜂鸣器慢响，但 <code>actuatorOn</code> 保持 <code>false</code>，因此不会单独启动风扇；传感器异常时亮蓝灯提示，正常状态亮绿灯。</p>
+      <p class="code-explain"><strong>硬件口径说明：</strong>物料清单与实物确认为<strong>有源蜂鸣器5V</strong>，程序中由 GPIO7 经 LEDC PWM（2700 Hz）输出提示音。上方核心程序按你提供的原文完整保留，其中“无源蜂鸣器PWM”是原始代码注释，本页没有擅自改写程序；实际硬件类型以物料和实物为准。</p>
+      <div class="download-row">
+        <a class="download-btn" href="code/moisture_monitor_core.ino" download>↓ 下载实际核心代码 moisture_monitor_core.ino</a>
+        <span class="download-meta">300 行 · 7.6 KB · 用户提供的实际核心程序</span>
+      </div>
+      <details class="build-details">
+        <summary>展开查看参考制作与装配全流程｜安全准备 → 打印件处理 → 接线 → 烧录 → 分步测试 → 总装 → 验收</summary>
+        <div class="details-body"><div class="note-box decision" style="margin-top:14px"><strong>阅读提示｜实物以本页核心代码为准</strong>下方为课程 v3 基础指南的通用制作流程，用于参考安全边界、打印件处理、逐级上电与装配方法；本项目实物的引脚、阈值和动作优先级以上方用户提供的实际核心程序为准，例如 I²C 使用 GPIO8/GPIO9、DHT22 使用 GPIO4、蜂鸣器使用 GPIO7、RGB 使用 GPIO6，湿度阈值由电位器动态调节。</div>我们按照《零基础完成指南：半导体芯片防潮监测柜演示台（VL53L0X 版 v3）》的步骤推进。先明确主功能：DHT22 持续监测温湿度，湿度或温度超标时声光报警并自动启动风扇，环境回落到正常范围后自动停风扇、解除报警；辅助功能是让 VL53L0X 激光测距模块朝下检测托盘是否在位，托盘被拿走时发出缺片声光提醒，但不单独启动风扇。当前采用开放式台架，不把风扇说成能主动除湿。<br>
+① 安全准备与材料核对：只用 USB 5V 低压电，风扇负载由另一路独立的 5V USB 电源经继电器 COM/NO 供电，不接 220V 市电；每次接线前先拔掉 USB，核对 3V3、5V、GND 与 GPIO 丝印，避免接反或裸线头碰金属桌面。按照“先 ESP32，再 OLED、DHT22、声光模块，最后继电器和风扇”的顺序分步测试，不一次把所有模块全部接上。<br>
+② 打印件后处理与干装：清理主件上的支撑残根，把 VL53L0X 横臂下方修平，使模块能贴紧横臂底面；清通横臂上的两条 9×3.4 mm 长槽、风扇出风口与四个 M3 孔、OLED 窗口和背面卡座、DHT22 的 U 槽及排针让位槽、底板长槽和扎带槽。托盘使用不带挡光片的 v3 版本。干装时把 VL53L0X 放在横臂下方、镜头朝下，用两颗 M3 从横臂上方穿过长槽和模块孔，下方加螺母但不锁死；再把托盘放在底板中央、镜头正下方，确认托盘能顺利拿放，且凸台与镜头、立柱不碰撞。<br>
+③ 电子接线：OLED 的 VCC/GND 接 3V3/GND，SDA 接 GPIO4、SCL 接 GPIO5；VL53L0X 的 VCC/GND 接 3V3/GND，SDA/SCL 与 OLED 并联共用 GPIO4/GPIO5，XSHUT/GPIO1 不接。DHT22 的 VCC/GND 接 3V3/GND，DATA 接 GPIO3；有源蜂鸣器的 VCC/GND 按模块允许电压接 3V3 或 5V 与 GND，I/O 接 GPIO6；WS2812/RGB 灯板 VCC/GND 接 5V/GND，DIN 接 GPIO7 并串 330Ω 电阻，认准 DIN 而不是 DOUT；继电器线圈 VCC/GND 接 5V/GND，IN 接 GPIO10，不从 GPIO 取线圈电流。负载侧只用 COM、NO：独立 5V 正极接 COM，NO 接风扇红线，风扇黑线接独立 5V 负极，按需并接续流二极管；不把风扇接到 ESP32 的 3V3 或 GPIO 上，也避开 GPIO2、8、9 和默认串口 GPIO20、21。<br>
+④ 配置 Arduino IDE 并烧录：安装 Arduino IDE 2.x，在开发板管理器加入 Espressif 的 ESP32 支持包并安装 esp32 by Espressif Systems；用支持数据传输的 USB-C 线连接 ESP32-C3，选择 ESP32C3 Dev Module 和对应端口，设置 USB CDC On Boot = Enabled、Flash 4MB、CPU 160 MHz。安装 Adafruit GFX Library、Adafruit SSD1306、DHT sensor library、Adafruit Unified Sensor、Adafruit NeoPixel、Adafruit VL53L0X 等库，打开或把 指南参考程序 固件粘贴到同名草图文件夹后编译上传；若找不到端口或上传失败，按住 BOOT，点按 RST/EN，再松开 BOOT 重试，烧录后把串口监视器波特率设为 115200。<br>
+⑤ 分步通电测试：先只连 ESP32，确认串口有启动信息和运行输出；再接 OLED，确认屏幕先显示 Starting...，随后显示 AIR OK 或报警；接上 DHT22 后串口更新 T=... RH=...，屏幕显示温湿度、Fan:OFF 且绿灯亮。之后接 VL53L0X，先放好托盘记录 dist，再拿走托盘记录变大的距离，按实测调整 TRAY_PRESENT_MAX_MM 与 TRAY_ABSENT_MIN_MM 阈值，确认托盘拿走约 0.8 秒后 OLED 显示 TRAY OUT!、红灯闪且蜂鸣器提醒，而环境正常时风扇保持关闭。接着接蜂鸣器与 RGB 灯板，验证正常绿灯、缺片红灯闪和鸣叫、托盘放回后解除；再接继电器但先不接风扇负载，临时降低湿度阈值观察 RH HIGH!、继电器吸合和 fan=ON，测完恢复默认阈值；最后断电，按 COM/NO 接法接入独立 5V 风扇，再触发高湿检查风扇转动，并确认 ESP32 不重启、OLED 不花屏。<br>
+⑥ 总装与走线：OLED 显示面朝前、排针朝上，从背板背面顶部滑入左侧卡座；DHT22 从右侧 U 槽顶部向下插，格栅朝外且不被线束遮挡；VL53L0X 固定在横臂下方、镜头朝下，感光窗对准托盘中央凸台，用 M3×8 上下夹紧；托盘松放在底板中央。风扇从背板背面装入沉台，用四组 M3×16 从背面穿入、正面加螺母并先引线再对角慢锁；ESP32 扩展板和继电器按实物孔位固定在底板长槽并加螺母或垫片；WS2812 灯板和蜂鸣器用扎带或小夹子固定在机内空位，不挡风扇和镜头。最后用背板扎带槽束线，OLED 与 VL53L0X 的 I²C 线共用并沿背板走线，不经过镜头与托盘之间，底板下的螺母用脚垫留出净空。<br>
+⑦ 按指南的验收项目逐项检查：正常上电时 OLED 有显示、温湿度不是 --、绿灯亮、蜂鸣器不响、继电器不吸合、风扇不转，串口显示 envAlarm=OFF、fan=OFF；环境湿度超过开启阈值并持续约 3 秒时，应显示 RH HIGH!、红灯闪、蜂鸣器响、继电器吸合，接有独立风扇时风扇转动；湿度回落到关闭阈值以下后，风扇停、报警解除并显示 AIR OK。温度保护开启时，超过高温阈值并持续约 3 秒也应报警并启动风扇，回落后解除。拿走托盘只触发缺片声光提醒，若环境正常风扇仍保持 OFF，放回托盘后恢复 tray=IN；还要反复拿放托盘检查不误报，静置观察 10 分钟无异常发热、异味、风扇打线或 ESP32 重启，并确认断电重新上电、环境正常且托盘放好时能自动恢复正常显示。以上为项目联调与验收的确认内容，相关结果已在上方成果演示中如实记录，本页各环节均已更新完成。</div>
+      </details>
+    </section>
+
+    <section class="sheet" id="reflections">
+      <div class="section-head">
+        <span class="sec-no">04</span>
+        <div><p class="eyebrow">Reflections</p><h2>硬核 Bug、妥协与个人思考</h2></div>
+      </div>
+      <div class="bug-grid">
+        <article class="bug-card solved"><span class="badge badge-green">已解决 · 硬核 Bug</span><h3>光电限位开关检测不到障碍物</h3><p>反复测试始终没有触发信号，检测与提醒功能无法实现。最终更换为 VL53L0X 激光测距模块，测距与障碍检测恢复正常。</p></article>
+        <article class="bug-card controlled"><span class="badge badge-amber">正常可控 · 小瑕疵</span><h3>激光测距灵敏度与准确率有限</h3><p>反复调试测量高度范围仍无法保证 100% 准确，判断主要是仪器本身精确性问题；接受为正常可控的小瑕疵。</p></article>
+        <article class="bug-card manual"><span class="badge badge-blue">手工改良 · 工程折衷</span><h3>部分打印件尺寸与实际不符</h3><p>模型比例看似合适，实物装配却无法严丝合缝。只能手工一点点修整，也由此认识到建模必须兼顾真实尺寸。</p></article>
+      </div>
+      <h3 class="reflection-sub">研发黑匣子｜从挫败到解决问题</h3>
+      <div class="narrative">
+        第一天联调时，项目卡在了光电限位开关这一环。按照设想，它应该在有人或物体靠近、遮挡时检测到障碍物，从而触发后续提醒功能；但实际测试时，无论怎样测试，开关都检测不到前方的障碍物，控制电路收不到预期的触发信号，后面的检测和报警功能也就无法实现。<br><br>
+        我们尝试了很多遍，反复测试，也试了不同的办法，但这个 bug 始终无法消除。明明其他制作环节都在一步步推进，最关键的检测环节却一直没有反应，这让我们既困惑又无奈。花了很多时间仍然没有进展，我的心情比较糟糕，感到沮丧、着急，甚至有些怀疑自己。<br><br>
+        后来，我们把光电限位开关替换成了 VL53L0X 激光测距模块。更换之后，模块能够正常完成测距和障碍检测，不再出现原先完全检测不到障碍物的情况，卡住项目的光电问题随之解决，缺片或障碍检测功能得以实现。这次经历让我认识到，遇到迟迟无法消除的硬件问题时，及时调整思路、换用更合适的传感器，也是解决问题的一种有效办法。<br><br>
+        第二天使用激光测距模块深入调试时，我们也发现它的灵敏度不太够。为了让它检测得更准确，我们反复调试、调整测量高度范围，虽然仍然不能百分百保证，一直做不到 100% 准确，但这应该是仪器本身精确性带来的一点小瑕疵。经过实际使用和评估，我们认为它属于正常可控范围，并不会阻碍项目继续推进，因此不再把它当作严重故障来看待。<br><br>
+        另一个问题是部分打印件的尺寸与实际需要不符，装配时无法严丝合缝。针对这些偏差，我们只能用手工方式一点一点改良、修整，尽量让部件配合到位。看着模型在屏幕上明明是对齐的，实物却装不到位，我们意识到从建模、打印到装配还有许多细节需要反复核对，也学会了用动手修整来弥补设计和打印中的不足。<br><br>
+        回顾整个过程，第一天的光电限位开关问题已经通过改用激光测距模块解决，激光测距的灵敏度只是一点正常可控的小瑕疵，打印件的尺寸偏差也通过手工改良得到了弥补。问题解决后，我们的心情也从最初的沮丧重新变得轻松起来，最终完成了装置的组装、调试与成果演示。
+      </div>
+      <h3 class="reflection-sub">个人思考｜从模型到实物，从挫败到成长</h3>
+      <div class="narrative">通过这次期末项目，我最大的体会是，3D打印设计模型一定要兼顾实际的零件大小尺寸。电脑里的模型看起来比例合适，并不代表打印出来就能顺利装配；实际零件的孔位、厚度、外形尺寸，以及螺丝、传感器和结构件之间的配合，都需要有真实尺寸作为依据。这次部分打印件的尺寸与实际需要不符，最后只能靠手工一点点改良，让我切身体会到设计不能只凭感觉。建模前应当先测量实物、查看模块的规格参数，必要时查阅可靠的技术资料，在模型里为装配公差和打印偏差留出合理余量，打印前还要反复核对关键尺寸。<br>
+<br>
+同时，我认识到遇到不懂的问题时，一定要主动在网上多查资料，多向老师或者学长学习。网上的信息很多，要学会找数据手册、官方说明和可靠的教程，不能盲目照搬，而要把查到的资料和手里的实物对照验证。老师和学长有更丰富的实践经验，向他们请教往往能帮助我们少走弯路，很多一时想不明白的结构、接线或调试问题，在交流后就能找到新的思路。提问前先整理清楚自己已经尝试过什么、现象是什么，也能让请教更有针对性。<br>
+<br>
+这个项目还让我体会到团队协作和严谨实践的重要性。从建模、打印、焊接、接线到装配调试，每个环节都需要耐心，也需要成员之间及时沟通尺寸、接线和改动。遇到反复解决不了的困难时，既不能轻易放弃，也要学会调整方法、查找原因，用测量和记录代替猜测。今后无论学习还是做项目，我都会坚持先查证、多请教、勤动手、常复盘，把对细节的重视落实到每一步，努力把想法做成真正可靠的实物。</div>
+    </section>
+
+    <section class="sheet" id="maker-spirit">
+      <div class="section-head">
+        <span class="sec-no">05</span>
+        <div><p class="eyebrow">Maker Spirit · Whole Journey</p><h2>创客精神｜贯穿学习、中期、期末与公开分享 <span class="score-star">关键评分点</span></h2></div>
+      </div>
+      <div class="pov prototype-lead">
+        <span class="pov-label">从代码到实物｜我们理解的创客精神</span>
+        <blockquote>创客精神不是一句口号，而是<strong>对问题保持好奇、愿意动手把想法做成原型、在失败中持续迭代、把经验开放分享，并与伙伴一起对结果负责</strong>。回看整个学期，它体现在每一篇课程日志、每一次焊接调试、中期的小团队和期末的大团队之中。</blockquote>
+      </div>
+      <h3>一条从好奇到造物的学习轨迹</h3>
+      <div class="journey-strip" aria-label="课程学习与创客实践轨迹">
+        <a class="journey-chip" href="1：什么是创客.html">认识创客</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="2：Git项目管理.html">Git 管理</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="3：3D设计.html">Fusion 360 建模</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="4：3D打印.html">3D 打印</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="5：电子焊接.html">电子焊接</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="6：C语言入门.html">C 语言</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="7：嵌入式计算.html">ESP32 嵌入式</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="8：电机项目.html">电机驱动</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="10：PCB设计.html">PCB 设计</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="11：半导体制造工艺讲座和企业参观.html">讲座与企业参观</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="中期汇报.html">中期 · 智能 AI 小狗</a><span class="journey-arrow">→</span>
+        <a class="journey-chip" href="#profile">期末 · 防潮监测演示台</a>
+      </div>
+      <div class="spirit-grid">
+        <article class="spirit-card">
+          <div class="spirit-head"><span class="spirit-mark">问</span><h4>好奇探索｜不懂就查、就请教</h4></div>
+          <p>从“什么是创客”出发，我们学习 Git 版本管理、Fusion 360 建模、3D 打印、电子焊接、C 语言、ESP32、电机驱动与 PCB，再走进芯未半导体了解制造工艺。遇到不懂的尺寸、接线和报错，我们查数据手册与可靠教程，也主动向老师、学长请教，把跨学科知识一点点连起来。</p>
+        </article>
+        <article class="spirit-card">
+          <div class="spirit-head"><span class="spirit-mark">造</span><h4>动手实践｜让代码与设计变成实物</h4></div>
+          <p>我们不只是听讲和抄代码：在 Fusion 360 中设计刻名字的专属戒指，把手机支架 STL 变成打印件，完成焊接练习板和电机接线，用 C 写出并运行 Hello World，设计带卡通图案的 PCB，最终做出能显示、会报警、可联动风扇的防潮监测演示台。创意在一次次动手、测量、接线和调试中成为可触摸的原型。</p>
+        </article>
+        <article class="spirit-card">
+          <div class="spirit-head"><span class="spirit-mark">享</span><h4>开放共享｜把研发黑匣子公开出来</h4></div>
+          <p>我们把课程日志、过程照片、失败记录与最终成果一起整理到公开的 Gitee 仓库，并开放自研 STL、建模参数、几何自检报告和实际核心代码。分享的不只是光鲜的成品，也包括“光电方案为什么失败”“激光灵敏度只是可控小瑕疵”“打印偏差如何手工修整”，让同伴和后来者少走弯路，也让自己的经验在交流中被检验、被完善。</p>
+        </article>
+        <article class="spirit-card">
+          <div class="spirit-head"><span class="spirit-mark">韧</span><h4>迭代坚韧｜把失败当作研发素材</h4></div>
+          <p>中期智能 AI 小狗曾卡在 ESP32 无法通电，我们用约四小时逐段测量、放大检查焊盘，终于发现充放电模块连锡短路并排除故障。期末又经历光电限位开关反复失效、激光测距灵敏度有限、打印件尺寸偏差。我们没有隐藏失败，而是记录沮丧、调整方案、手工改良并继续验证，明白原型就是在“尝试—反馈—修改”中成长。</p>
+        </article>
+        <article class="spirit-card">
+          <div class="spirit-head"><span class="spirit-mark">合</span><h4>团队协作｜从一个人到四个人共同创造</h4></div>
+          <p>从课程初期独立完成练习，到中期两人小团队互相配合，再到期末四人团队分工建模打印、焊接接线、辅助组装与报告维护。我们学会在口头交流中把尺寸、接线、现象讲清楚，用 HTMLLog 留下共同记忆；遇到挫折不指责，遇到分歧拿测试结果说话，团队精神就是对同一个目标共同负责。</p>
+        </article>
+        <article class="spirit-card">
+          <div class="spirit-head"><span class="spirit-mark">责</span><h4>安全诚信｜做真实、负责的工程表达</h4></div>
+          <p>制作中坚持 USB 5V 低压供电、接线前断电、分步上电；成果里明确写明开放式台架不是密封防潮柜，风扇只是执行器而不能单独除湿，灵敏度仍有一点可控小瑕疵，实际打印尺寸曾靠手工弥补。创客既要有造物的热情，也要尊重事实、尊重安全，不把未验证的功能包装成成果。</p>
+        </article>
+      </div>
+
+      <h3 class="reflection-sub">中期创客项目｜智能 AI 小狗实物原型技术复盘 <span class="score-star">5.2 实物原型要求</span></h3>
+      <p>新评分点强调中期原型要综合运用 3D 设计、3D 打印、嵌入式技术，包含 ESP32 主控、自制结构件并尽量少用胶水胶带。我们据此回看中期档案，也看清自己从“模块集成装调”走向“自主设计制造”的成长。</p>
+      <div class="principle-grid">
+        <article class="principle-card">
+          <h4>ESP32 微控制器｜多模块视听动作联动</h4>
+          <p>中期《智能 AI 小狗》明确采用 <strong>ESP32-C3 SuperMini</strong> 作为主控，负责整体逻辑控制与无线联网；接入 INMP441 麦克风采集语音、MAX98357 音频放大与 2828 喇叭发声、SH1106 OLED 显示表情、4 个 SG90 舵机驱动四肢、WS2812B 氛围灯和触摸开关。它把嵌入式课程所学综合成会听、会说、会动、会表达情绪的原型。</p>
+        </article>
+        <article class="principle-card">
+          <h4>从 3D 设计／打印练习到整机自主制造</h4>
+          <p>课程前期我们已经在 Fusion 360 中自行设计姓名戒指，并完成手机支架 STL 的切片打印，积累了三维建模、结构尺寸与 FDM 工艺基础。中期原型以外壳结构承载装配；到期末，我负责的自主设计进一步升级为参数化整机结构——一体式底座背板、高位悬臂、无挡光片托盘与可选风扇框全部自主建模并 3D 打印，STL、参数和自检报告均已公开。</p>
+        </article>
+        <article class="principle-card">
+          <h4>装调与固定｜少胶水、少胶带的可拆思路</h4>
+          <p>中期报告记录整机通过焊接、端子线连接、M2×6 螺丝和外壳装配完成，并把电池、充放电模块的固定方式列为后续改进方向。期末则把“可装配、可维修”落实到结构设计：专用卡座、U 槽、长槽、沉台、限位与扎带槽配合 M3 螺丝螺母，OLED、DHT22 卡入，托盘松放免螺丝，尽量不用胶水、不靠胶带承重。</p>
+        </article>
+      </div>
+      <div class="table-scroll">
+        <table class="team-table progress-table">
+          <thead><tr><th>能力维度</th><th>中期 · 智能 AI 小狗（档案记录）</th><th>期末 · 防潮监测演示台（进阶证据）</th></tr></thead>
+          <tbody>
+            <tr><td>微控制器</td><td>ESP32-C3 SuperMini，负责逻辑与联网，联动语音、显示、音频、4 舵机与灯效。</td><td>ESP32-C3 SuperMini＋扩展板，接入 3 类输入并控制显示、声光与继电器／风扇。</td></tr>
+            <tr><td>3D 设计与打印</td><td>外壳采用“菜鱼狗外壳”承载整机装配；此前课程已完成 Fusion 360 姓名戒指建模与手机支架 STL 打印练习。</td><td>自主参数化设计并 FDM 打印 v3 主件、托盘、可选风扇框；4 个 STL、建模参数和 34／34 自检报告可下载。</td></tr>
+            <tr><td>传感与执行</td><td>INMP441、SH1106、MAX98357＋喇叭、4×SG90、WS2812B、触摸开关，多模块集成。</td><td>DHT22、VL53L0X、电位器为输入；OLED、RGB、蜂鸣器、继电器＋独立风扇为输出，按优先级联动。</td></tr>
+            <tr><td>固定工艺</td><td>焊接、端子线接插、M2×6 螺丝及外壳装配；报告仍提出优化电池／充放电模块固定方式。</td><td>自研卡座、U 槽、长槽、沉台、扎带槽与 M3 螺丝螺母；托盘松放，尽量少胶水、不靠胶带承重。</td></tr>
+            <tr><td>创客成长</td><td>两人小团队完成整机装调，约四小时排查连锡短路；从做出来到能把问题搞清楚。</td><td>四人团队协同；从失败中更换传感方案、接受可控小瑕疵、手工修正结构，并把学习证据开放共享。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-box decision team-reflection"><strong>成长说明｜如实区分“已经做到”和“正在成长”</strong>现有中期报告与物料清单重点记录了外壳件、模块集成、焊接装调与故障排查，未明确记载该外壳由团队自行建模打印，因此本页不把它写成自制 3D 打印件。我们在中期扎实练好了 ESP32 嵌入式集成与团队协作，在期末把自主 3D 设计制造、少胶水胶带的机械装配、开源共享和工程表达推进到更完整、可核验的水平——这正是创客精神在本学期最真实的成长轨迹。</div>
+    </section>
+  </main>
+
+  <footer class="page-end">
+    <nav class="end-nav" aria-label="日志翻页">
+      <a href="index.html">返回归档主页</a>
+      <a href="中期汇报.html">回看中期汇报</a>
+      <a href="11：半导体制造工艺讲座和企业参观.html">上一条：11</a>
+      <a href="0：个人简介.html">下一条：0：个人简介</a>
+    </nav>
+    <span class="footer-note">期末黑客松项目 · 半导体芯片防潮监测柜演示台｜2026 秋</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """生成 13 张周次封面 SVG（480x300），放在 html/assets/covers/。
 这些图是占位性质的"图纸风"封面，之后可以直接换成实拍照片。"""
@@ -111,7 +111,7 @@ def cover(num: str) -> str:
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for num in [f"{i:02d}" for i in range(11)]:
+    for num in [f"{i:02d}" for i in range(12)]:
         (OUT / f"w{num}.svg").write_text(cover(num), encoding="utf-8")
     print(f"OK 生成 12 张封面 -> {OUT}")
 

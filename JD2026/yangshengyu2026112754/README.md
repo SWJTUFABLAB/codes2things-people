@@ -1,37 +1,92 @@
 # yang
 
-#### 介绍
-interesting
+杨胜宇的课程个人日志网站（HTMLLog）
+从代码到实物：DIY 半导体设备 · 2026 秋
+西南交通大学 · 大功率半导体科学与工程 · 学号 2026112754
 
-#### 软件架构
-软件架构说明
+## 介绍
 
+这个仓库存放我在《从代码到实物：DIY 半导体设备》课程中的个人日志网站（HTMLLog）。选择这门课，是为了提高自己的动手能力，把课堂上学到的知识真正用起来，也提前接触芯片从代码到实物的完整链路。
 
-#### 安装教程
+网站按照课程顺序分成 0～13 章，每一章都是单独的一页。打开目录首页后，可以点击任意章节查看。中期创客项目是「ESP32 密码锁机关盒」，期末创新项目是「芯片定位吸附转运器」，目前整机联调中。已完成 13 讲记录，后面还会继续补全制作过程与调试心得。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 软件架构
 
-#### 使用说明
+- 这是一个纯静态网站，由 HTML 和内联 CSS 组成，不需要后端和数据库。
+- 根目录 `index.html`：自动跳转到课程日志目录页。
+- `JD2026/yangshengyu2026112754/index.html`：目录首页，按课程顺序列出 0～13 讲。
+- 每讲一个子目录 `NN-slug/index.html`：单独一个页面；图片、模型、图纸等素材放在该目录的 `assets/` 文件夹下。
+- 页面之间通过相对链接跳转，可以直接放在 Gitee 仓库中通过 Gitee Pages 访问，也可以下载到本地用浏览器打开。
+- 每讲页面顶部都有「返回课程日志」导航，可以回到目录首页。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 安装教程
 
-#### 参与贡献
+这个项目不需要安装软件即可查看。
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+1. 在 Gitee 仓库页面找到课程入口 `JD2026/yangshengyu2026112754/index.html`，可在线查看页面文件。
+2. 也可以点击「克隆/下载」，把整个仓库下载到本地。
+3. 下载后打开根目录 `index.html`（或课程目录页），就可以在浏览器里浏览全部章节。
+4. 如果要修改内容，可以用任意文本编辑器打开 HTML 文件，保存后刷新浏览器即可。
 
+## 使用说明
 
-#### 特技
+1. 打开课程目录页 `JD2026/yangshengyu2026112754/index.html`。
+2. 在目录里点击任意一个章节标题，进入对应的单独页面。
+3. 在章节页面里可以点击顶部「返回课程日志」回到目录首页。
+4. 第 9 章是中期创客项目：ESP32 密码锁机关盒。
+5. 第 13 章是期末创新项目：芯片定位吸附转运器，整机联调中。
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+## 章节目录
+
+0. [个人简介](JD2026/yangshengyu2026112754/index.html#about)
+1. [什么是创客](JD2026/yangshengyu2026112754/01-maker/index.html)
+2. [Git 项目管理](JD2026/yangshengyu2026112754/02-git/index.html)
+3. [3D 设计](JD2026/yangshengyu2026112754/03-3d-design/index.html)
+4. [3D 打印](JD2026/yangshengyu2026112754/04-3d-print/index.html)
+5. [电子焊接](JD2026/yangshengyu2026112754/05-soldering/index.html)
+6. [C 语言入门](JD2026/yangshengyu2026112754/06-c-language/index.html)
+7. [嵌入式计算](JD2026/yangshengyu2026112754/07-embedded/index.html)
+8. [电机项目](JD2026/yangshengyu2026112754/08-motor-project/index.html)
+9. [中期创客项目：ESP32 密码锁机关盒](JD2026/yangshengyu2026112754/09-midterm/index.html)
+10. [PCB 设计](JD2026/yangshengyu2026112754/10-pcb/index.html)
+11. [半导体制造工艺讲座和企业参观](JD2026/yangshengyu2026112754/11-company-visit/index.html)
+12. [激光切割](JD2026/yangshengyu2026112754/12-laser-cutting/index.html)
+13. [期末创新项目：芯片定位吸附转运器](JD2026/yangshengyu2026112754/13-final/index.html)（联调中）
+
+## 中期创客项目
+
+**ESP32 密码锁机关盒**
+
+- 目标：基于 ESP32-S2 Mini 做一台带 0.96 寸 OLED、三个按键和 SG90 舵机的密码锁机关盒，输入正确密码后开锁。
+- 分工：万嘉辉负责代码与主控，杨胜宇负责 3D 建模与结构设计。
+- 功能：四位密码比对开锁；长按 CLEAR 改密，改密前先校验旧密码；WiFi 网页端改密；Preferences 本地存储，断电后密码不丢失。
+- 现状：成品完成，绿色 3D 打印盒体，屏幕、按键、舵机与外壳在主控调度下成为一个整体；2026.12.19 在成都留影。
+
+## 期末创新项目
+
+**芯片定位吸附转运器（联调中）**
+
+- 目标：做一台桌面级芯片搬运机构，用真空吸头把芯片从取料位吸起、水平转运到放料位，再泄压落下，动作按固定 8 步状态机执行。
+- 分工：队长唐鹏峰负责代码与接线电路；从宇宸、韩培豪负责结构建模与打印；杨胜宇负责 HTML log 记录与更新。
+- 已完成：手绘草图与 Fusion 建模（含装配体、零件 3mf）、结构件 3D 打印、主控 / 驱动板 / 舵机 / 步进电机 / 气泵与吸盘的接线焊接，状态机流程与接线图整理，真空吸取泵调试成功。
+- 进行中：整机装配联调、传感器测距与吸头位置标定、气路密封性与泄压释放检查；舵机转轴卡顿（判断为舵机本体）与电机发烫（判断为驱动板持续供电电流所致）两个问题正在排查。
+- 后续方向：真空压力开关判吸附、标定表写入固件、主控底板正式 PCB 化，长期引入视觉定位与闭环控制。
+
+## 参与贡献
+
+这是一个个人课程项目，主要用于记录我的学习过程，一般不接受外部贡献。
+如果发现页面问题，可以在 Issues 里留言。
+
+## 特技
+
+- 课程日志：HTMLLog 页面制作、Git / Gitee 使用。
+- 设计制作：3D 设计、3D 打印、激光切割。
+- 电子制作：电子焊接、C 语言入门、嵌入式计算、电机控制、PCB 设计。
+- 项目内容：ESP32 密码锁机关盒、芯片定位吸附转运器。
+
+## 相关链接
+
+- 课程 HTMLLog 入口：[JD2026/yangshengyu2026112754/index.html](JD2026/yangshengyu2026112754/index.html)
+- 中期项目：[09-midterm](JD2026/yangshengyu2026112754/09-midterm/index.html)
+- 期末项目：[13-final](JD2026/yangshengyu2026112754/13-final/index.html)
+- 仓库地址：https://gitee.com/yang-shengyu123/yang

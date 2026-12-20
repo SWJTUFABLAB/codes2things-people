@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>07 · 中期创客项目｜徐有恒的 HTMLLog</title>
-  <meta name="description" content="复刻琛光 E1 Mini：一架手掌大小、可以用手机浏览器遥控的开源四轴无人机。">
+  <title>07 · 嵌入式计算｜徐有恒的 HTMLLog</title>
+  <meta name="description" content="ESP32 点灯、串口和固件刷写：让一行代码真正控制一个引脚。">
   <meta name="author" content="徐有恒">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
@@ -30,14 +30,14 @@
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="徐有恒的 HTMLLog 首页">
         <span class="brand-mark" aria-hidden="true">徐</span>
-        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · COM2026</small></span>
+        <span class="brand-text"><strong>徐有恒</strong><small>HTMLLog · JD2026</small></span>
       </a>
       <nav class="site-nav" id="site-nav" aria-label="主导航">
         <a href="index.html#timeline">日志目录</a>
         <a href="index.html#works">作品与文件</a>
         <a href="index.html#refs">参考</a>
         <a href="index.html#about">关于</a>
-        <a class="nav-cta" href="7.html">中期项目 →</a>
+        <a class="nav-cta" href="9.html">中期项目 →</a>
       </nav>
       <div class="nav-actions">
         <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">◐</button>
@@ -53,158 +53,126 @@
           <div class="entry-title-row">
             <span class="entry-number" aria-hidden="true">07</span>
             <div>
-              <p class="eyebrow">ENTRY 07 / Midterm Project</p>
-              <h1>中期创客项目</h1>
-              <p class="entry-deck">复刻琛光 E1 Mini：一架手掌大小、可以用手机浏览器遥控的开源四轴无人机。</p>
+              <p class="eyebrow">ENTRY 07 / Embedded Computing</p>
+              <h1>嵌入式计算</h1>
+              <p class="entry-deck">ESP32 点灯、串口和固件刷写：让一行代码真正控制一个引脚。</p>
             </div>
           </div>
           <ul class="entry-meta">
-            <li><span class="meta-label">日期</span>2026-12-13</li>
-            <li><span class="meta-label">关键词</span>四轴无人机 / ESP32 / 团队项目</li>
-            <li><span class="meta-label">阅读</span>约 8 分钟</li>
+            <li><span class="meta-label">日期</span>2026-11-09</li>
+            <li><span class="meta-label">关键词</span>ESP32 / Arduino / GPIO</li>
+            <li><span class="meta-label">阅读</span>约 4 分钟</li>
           </ul>
         </div>
       </header>
       <div class="wrap entry-layout">
         <div class="entry-body">
-          <p class="lead">这是我和陈峪弘一起完成的期中项目：复刻一架手掌大小的开源四轴无人机。它用一块一体式 PCB 兼作机架，ESP32 做主控，MPU6500 做姿态感知，固件里还内置了手机网页遥控器。</p>
+          <p class="lead">嵌入式计算是我觉得最接近“从代码到实物”四个字的一页：一行代码写下去，GPIO2 的电平真的会在示波器/发光二极管上变高变低。先点灯，再读串口，最后把编译好的固件刷进无人机。</p>
 
-          <h2 id="team">团队与分工</h2>
-          <p>团队由陈峪弘和我组成。我在小组中主要负责<strong>硬件焊接与整机装配</strong>，并参与 IMU 校准、电机测试、试飞调试，以及本仓库文档的整理。项目原型来自 <a href="https://oshwhub.com/songge8/project_qqqyfdkm" target="_blank" rel="noopener">songge8 的琛光 E1 Mini 开源工程</a>，遵循 CC BY-NC-SA 协议，只用于课程学习与个人复刻。</p>
-          <div class="callout">
-            <span class="callout-title">项目信息</span>
-            <p>参考原型：琛光 E1 Mini ESP32 无人机 开源版 · 单套物料成本约 45 元（不含运费与起购量带来的额外支出）· 仓库：<a href="https://gitee.com/xu-youheng10/mid-term-project" target="_blank" rel="noopener">gitee.com/xu-youheng10/mid-term-project</a></p>
+          <h2 id="board">开发板与工具</h2>
+          <ul>
+            <li><strong>开发板</strong>：ESP32 30PIN DevKit，和中期无人机使用的是同一类主控。</li>
+            <li><strong>板载 LED</strong>：多数 ESP32 DevKit 接在 GPIO2 上；本次 Blink 使用的就是 <code>LED_PIN = 2</code>。</li>
+            <li><strong>开发环境</strong>：Arduino IDE 2.3.10，串口监视器 115200 bps。</li>
+            <li><strong>连接</strong>：USB 数据线；若电脑没有识别串口，需要在设备管理器里检查驱动。</li>
+          </ul>
+
+          <h2 id="blink">Blink：最小实验</h2>
+          <p>这个实验只做一件事：让 LED 以 500 ms 亮、500 ms 灭的节奏闪烁，同时在串口打印状态。它小到不能再小，但包含了 GPIO 初始化、主循环、电平输出和串口通信四件事。</p>
+          <div class="code-block">
+            <div class="code-head"><span>blink.ino</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>// ESP32 Blink 验证示例
+// 板载 LED：多数 ESP32 DevKit 为 GPIO2
+#define LED_PIN 2
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("ESP32 blink ready");
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);
+  Serial.println("LED ON");
+  delay(500);
+  digitalWrite(LED_PIN, LOW);
+  Serial.println("LED OFF");
+  delay(500);
+}</code></pre>
+          </div>
+          <div class="led-demo" data-led-demo>
+            <span class="led" aria-hidden="true"></span>
+            <div class="led-demo-info">
+              <strong>GPIO2 · Blink 示意</strong>
+              500 ms 亮 / 500 ms 灭，周期 1 s。<br>
+              这是页面里的示意动画，不是远程控制真实开发板。
+            </div>
+            <button class="copy-btn" type="button" data-blink-toggle aria-pressed="true" aria-label="暂停或运行 LED 示意动画">暂停演示</button>
           </div>
 
-          <h2 id="overview">项目介绍</h2>
-          <p>整机分成五个分系统：一体式 PCB 机架、ESP32 主控、MPU6500 姿态感知、四只空心杯电机与正反桨、以及网页遥控器和调试控制台。手机连上飞机发出的热点、打开浏览器就能操控，不需要额外装 APP，也不需要买遥控器。</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>分系统</th><th>主要组成</th><th>说明</th></tr></thead>
-              <tbody>
-                <tr><td>结构</td><td>一体式 PCB 机架、电机座、电池支架、3D 打印桨叶保护罩</td><td>板厚 1.6 mm；拼版后拆成主控部分与四角电机座、挂架。</td></tr>
-                <tr><td>主控</td><td>ESP32 30PIN 开发板</td><td>双核主控、内置 WiFi，运行飞控主循环与 Web 服务。</td></tr>
-                <tr><td>姿态感知</td><td>MPU6500 六轴模块</td><td>读取角速度与加速度，用于姿态解算和自稳控制。</td></tr>
-                <tr><td>动力</td><td>4 只空心杯电机 + 正反桨 + 1S 锂电池</td><td>PWM 驱动，X 型布局；对角同向、相邻反向。</td></tr>
-                <tr><td>人机接口</td><td>网页遥控器、调试命令行</td><td>手机浏览器访问；命令行可校准、测电机、改参数。</td></tr>
-              </tbody>
-            </table>
+          <h2 id="serial">串口输出</h2>
+          <p>打开串口监视器、把波特率设为 115200，应该能看到类似下面的输出：</p>
+          <div class="code-block">
+            <div class="code-head"><span>Serial Monitor · 115200 bps</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>ESP32 blink ready
+LED ON
+LED OFF
+LED ON
+LED OFF</code></pre>
           </div>
+          <p>串口输出看起来简单，但它把“程序在运行”变成了可观察的事实。尤其是引脚编号、波特率和接线方式不清楚的时候，先让串口说话，比盯着 LED 猜要快。</p>
+
+          <h2 id="to-flight">从点灯到无人机</h2>
+          <p>中期项目用的是作者编译好的 BIN 固件，所以烧录方式和 Arduino 的“点击上传”不同：需要按照工程给出的地址与参数，用乐鑫的 Flash Download Tool 烧写。烧录后，飞机会开出一个 WiFi 热点，手机浏览器访问 <code>192.168.4.1</code> 进入网页遥控器；固件里还带命令行调试，用来做 IMU 校准、测电机和改参数。</p>
           <figure class="figure">
-            <img src="assets/01-整机装配.jpg" alt="装配完成的琛光 E1 Mini ESP32 迷你四轴无人机，含 3D 打印桨叶保护罩" width="1280" height="1706" decoding="async" class="zoomable">
-            <figcaption><strong>图 7-1</strong>　装配完成的整机，含 3D 打印桨叶保护罩。</figcaption>
+            <img src="assets/04-上电点亮.jpg" alt="无人机主控板焊接完成后的首次上电，主控为 ESP32" width="1280" height="1706" decoding="async" class="zoomable">
+            <figcaption><strong>图 6-1</strong>　同样是 ESP32：在无人机上，点灯实验变成了电机 PWM、传感器 I2C 和无线通信。</figcaption>
           </figure>
-
-          <h2 id="bom">物料清单</h2>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>序号</th><th>名称</th><th>规格 / 说明</th><th>数量</th></tr></thead>
-              <tbody>
-                <tr><td>1</td><td>ESP32 开发板</td><td>30 针，无后缀型号</td><td>1</td></tr>
-                <tr><td>2</td><td>MPU6500 模块</td><td>六轴陀螺仪，可贴板焊接或经排针安装</td><td>1</td></tr>
-                <tr><td>3</td><td>一体式 PCB 机架</td><td>1.6 mm 厚，嘉立创打样</td><td>1</td></tr>
-                <tr><td>4</td><td>空心杯电机</td><td>建议黑白线与红蓝线各两只，便于区分转向</td><td>4</td></tr>
-                <tr><td>5</td><td>正反桨</td><td>对角同向、相邻反向</td><td>2 + 2</td></tr>
-                <tr><td>6</td><td>1S 锂电池</td><td>3.7–4.2 V，航模高倍率</td><td>1</td></tr>
-                <tr><td>7</td><td>电机固定胶圈</td><td>可用热熔胶替代</td><td>4</td></tr>
-                <tr><td>8</td><td>470 µF 电容</td><td>缓冲电池瞬时压降；电池品质好可不装</td><td>2</td></tr>
-                <tr><td>9</td><td>排针、针座、LED 等</td><td>LED 属非必要件</td><td>若干</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>BOM 表只含电路元件，直接照表下单容易匹配错误；完整型号与封装最好对照开源工程附件逐项核对。</p>
-
-          <h2 id="process">制作过程</h2>
-          <h3>拆板</h3>
-          <p>打样回来是一整块拼版：前后左右四个角是电机座与挂架，中间是主控板。第一步沿丝印把主控与四角剪开，用水口钳最省力，剪完再用锉刀修平毛边，否则插接时会顶住。</p>
-          <h3>焊接</h3>
-          <p>焊接顺序遵循“先小后大、先贴片后插件”：0603 小件 → 较大的贴片 → 排针、针座等插件。陀螺仪模块可以贴板焊接，减少安装偏差；不熟练时用排针更稳妥。焊完先用万用表测通断与短路，确认没问题再通电。详细过程见 <a href="5.html">第 5 页</a>。</p>
-          <h3>结构件与动力装配</h3>
-          <ol>
-            <li>电机座与支架焊到主控板四角，焊盘处补锡加固；它们既作支撑，也作坠落时的保护。</li>
-            <li>电池支架高约 12 mm，厚度小于 12 mm 的电池都能放下；装好后用皮筋再固定一道。</li>
-            <li>电机按 PCB 丝印标注的转向安装，<strong>对角两只同向、相邻两只反向</strong>；用胶圈压紧或热熔胶固定。</li>
-            <li>装桨前先测电机，确认四个电机都能正常起转、声音与转速接近。</li>
-          </ol>
-          <h3>桨叶与保护罩</h3>
-          <p>桨叶安装是整机最容易出错的一步：电机按丝印方向转动时，桨叶较高的一侧朝前、向下吹风，对角的两个桨方向一致。最稳妥的验证方法是解锁后给少量油门，用手在桨下方感受气流——<strong>四片桨必须全部向下吹风</strong>，只要有一片向上吸风，起飞就会侧翻。保护罩是 3D 打印件，能降低炸机损伤。</p>
-          <figure class="figure">
-            <img src="assets/05-电机安装.jpg" alt="无人机电机与桨叶安装到位" width="1706" height="1280" decoding="async" class="zoomable">
-            <figcaption><strong>图 7-2</strong>　电机与桨叶安装到位；安装前先核对丝印方向。</figcaption>
-          </figure>
-          <h3>固件刷写</h3>
-          <p>下载开源工程附件中编译好的 BIN 固件，用 USB 数据线连接 ESP32，再用乐鑫 Flash Download Tool 按工程给出的地址与参数烧写。串口不确定时，插拔一次开发板，看哪个端口号跟着变化就选哪个。</p>
-          <h3>校准与首飞</h3>
-          <ol>
-            <li>接好电池，手机搜索飞机热点 <code>Drone_WIFI</code>；浏览器打开 <code>http://192.168.4.1</code> 进入遥控器。</li>
-            <li>部分手机会自动切回移动数据，导致控制页面失联；最简单直接的处理是关掉手机流量。</li>
-            <li>在“调试”命令行输入 <code>ca</code>，按提示把飞机依次摆成六个姿态，每个姿态静止约 8 秒：水平、机头朝上、机头朝下、右侧朝下、左侧朝下、完全倒置。</li>
-            <li>校准后执行 <code>ps</code>，查看 roll / pitch / yaw。roll / pitch 越接近 0 越好：±0.5° 以内正常，2° 以内合格，超过 5° 需要重新校准；yaw 对没有磁力计的 MPU6500 来说可以忽略。</li>
-            <li>摘掉桨叶，分别输入 <code>mfl</code> / <code>mfr</code> / <code>mrl</code> / <code>mrr</code>，观察四个电机是否正常起转、声音与转速是否接近。</li>
-            <li>确认方向和气流无误后再装桨，点击解锁，低高度试飞。</li>
-          </ol>
+          <p>这一步让我理解了“固件”是什么：它和 Blink 一样，是代码控制硬件，只不过控制的对象从一颗 LED 变成了四个电机、一个陀螺仪和一套无线协议。</p>
 
           <h2 id="problems">遇到的问题与解决</h2>
-          <p><strong>实际遇到的一例：</strong>自稳模式下推油门，左侧两个电机明显推力不足，一离地就向左翻。排查顺序是这样的：</p>
-          <ol class="steps">
-            <li><strong>先怀疑机械，不动参数</strong><p>卸桨逐个测电机，四只都能正常起转、声音接近，排除电机与通道损坏。</p></li>
-            <li><strong>核对转向</strong><p>对角线同向、相邻反向，符合丝印要求。</p></li>
-            <li><strong>低速运转，用手掌感受桨下气流</strong><p>右侧两片向下吹风，<strong>左侧两片却在向上吸风</strong>。原因是正反桨外形相似，左侧两片装成了相反的那一种。</p></li>
-            <li><strong>更换方向正确的桨叶</strong><p>四片桨全部向下吹风，飞机立刻能正常离地，全程没有改任何飞控参数。</p></li>
-          </ol>
-          <p>这条经验值得记住：<strong>一侧推力异常且现象稳定复现时，优先查机械安装，而不是调控制参数</strong>。桨叶方向、电机转向、电机位置映射，任何一项错了都会表现为“某一侧抬不起来”，而它们的检查成本远低于改参数反复试飞。</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>现象</th><th>可能原因</th><th>处理方式</th></tr></thead>
+              <thead><tr><th>现象</th><th>排查顺序</th></tr></thead>
               <tbody>
-                <tr><td>起飞瞬间向一侧翻</td><td>某片桨装反，或电机转向与丝印相反</td><td>按丝印逐只核对；解锁后确认四桨全部向下吹风。</td></tr>
-                <tr><td>某一侧推力明显偏弱</td><td>电机虚焊、个体差异或桨叶变形</td><td>对调电机插头，判断问题跟随电机还是通道；再补焊或换件。</td></tr>
-                <tr><td>姿态角始终不为零</td><td>校准时机身晃动，或陀螺仪焊接偏斜</td><td>静置后重新执行 <code>ca</code>；焊接时尽量让模块与板面平行。</td></tr>
-                <tr><td>网页打开后失去响应</td><td>手机自动切回移动数据</td><td>关闭移动数据，或关闭“自动网络优化”。</td></tr>
-                <tr><td>焊接后上电无反应</td><td>0603 虚焊或短路</td><td>上电前用万用表测通断，逐段排查供电。</td></tr>
+                <tr><td>串口列表为空</td><td>先换一根确定能传数据的 USB 线，再看设备管理器是否有新串口；确认开发板驱动已安装，并关闭占用串口的其他程序。</td></tr>
+                <tr><td>上传失败</td><td>核对开发板型号与端口；必要时按住 BOOT 键再点上传；降低上传波特率排除线材/驱动问题。</td></tr>
+                <tr><td>串口乱码</td><td>先确认波特率为 115200；再检查共地、接线长度和电源是否稳定。</td></tr>
+                <tr><td>外设不工作</td><td>确认 ESP32 的引脚是 3.3 V 逻辑，核对引脚定义、方向和上拉；不要在通电状态下热插拔模块。</td></tr>
+                <tr><td>烧录的 BIN 不启动</td><td>按工程文档核对烧录地址与参数，选择正确的串口；如果是无人机，还要注意电池供电和 WiFi 热点是否正常出现。</td></tr>
               </tbody>
             </table>
-          </div>
-
-          <h2 id="demo">成果演示</h2>
-          <div class="figure-grid">
-            <figure class="figure">
-              <img src="assets/07-试飞现场.jpg" alt="无人机在室外试飞现场" width="1706" height="1279" decoding="async" class="zoomable">
-              <figcaption><strong>图 7-3</strong>　室外试飞：先在一米以下高度熟悉姿态。</figcaption>
-            </figure>
-            <figure class="figure">
-              <img src="assets/08-低空悬停.jpg" alt="无人机低空悬停" width="1706" height="1279" decoding="async" class="zoomable">
-              <figcaption><strong>图 7-4</strong>　低空悬停。四个电机的推力与桨叶方向确认无误后，姿态明显稳定。</figcaption>
-            </figure>
           </div>
 
           <h2 id="takeaway">心得</h2>
-          <p>这次复刻最大的收获不是“把飞机装起来了”，而是理解了开源硬件项目里文档、工艺与调试三者的关系：文档只给出结果，真正决定成败的是焊接顺序与装配精度；开源文档里每一句“对角同向”“桨高的一侧朝前”“校准要静止”，背后都对应一次真实的炸机。</p>
-          <p>我也更确信：遇到问题时先建立可复现的检查顺序，比凭感觉改参数有效得多。这大概就是这门课想让我们带走的东西。</p>
+          <p>以前写程序只关心“输出对不对”，做嵌入式以后还要关心“电怎么走、线怎么接、引脚有没有被占”。每次只验证一个新东西，再把串口/日志留好，是这学期最有用的一条调试习惯。</p>
+          <div class="callout">
+            <span class="callout-title">Blink 源文件</span>
+            <p>这一页的代码在侧栏可以下载为 <code>blink.ino</code>。如果你想复现，先把 GPIO2 确定为板载 LED 引脚，再根据实际开发板调整引脚编号。</p>
+          </div>
 
           <nav class="pager" aria-label="日志翻页">
-            <a class="pager-prev" href="6.html"><span>上一条</span><strong>06 · 嵌入式计算</strong></a>
-            <a class="pager-next" href="8.html"><span>下一条</span><strong>08 · PCB设计</strong></a>
+            <a class="pager-prev" href="6.html"><span>上一条</span><strong>06 · C语言入门</strong></a>
+            <a class="pager-next" href="8.html"><span>下一条</span><strong>08 · 电机项目</strong></a>
           </nav>
         </div>
         <aside class="entry-aside" aria-label="本页辅助信息">
-          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#team">团队与分工</a></li>
-<li><a href="#overview">项目介绍</a></li>
-<li><a href="#bom">物料清单</a></li>
-<li><a href="#process">制作过程</a></li>
+          <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#board">开发板与工具</a></li>
+<li><a href="#blink">Blink：最小实验</a></li>
+<li><a href="#serial">串口输出</a></li>
+<li><a href="#to-flight">从点灯到无人机</a></li>
 <li><a href="#problems">遇到的问题与解决</a></li>
-<li><a href="#demo">成果演示</a></li>
 <li><a href="#takeaway">心得</a></li></ul></div>
           <div class="aside-card">
             <h2 class="aside-title">日志信息</h2>
             <dl class="aside-meta">
-              <div><dt>日期</dt><dd>2026-12-13</dd></div>
-              <div><dt>标签</dt><dd><span class="tag">四轴无人机</span><span class="tag">ESP32</span><span class="tag">团队项目</span></dd></div>
-              <div><dt>课程</dt><dd>从代码到实物：造你所想</dd></div>
+              <div><dt>日期</dt><dd>2026-11-09</dd></div>
+              <div><dt>标签</dt><dd><span class="tag">ESP32</span><span class="tag">Arduino</span><span class="tag">GPIO</span></dd></div>
+              <div><dt>课程</dt><dd>从代码到实物：DIY半导体设备</dd></div>
             </dl>
           </div>
-          
-          <div class="aside-card"><h2 class="aside-title">延伸阅读 / 相关链接</h2><ul class="file-list"><li><a href="https://gitee.com/xu-youheng10/mid-term-project"><span>项目仓库（README）</span></a></li><li><a href="https://oshwhub.com/songge8/project_qqqyfdkm"><span>琛光 E1 Mini 开源工程</span></a></li></ul></div>
+          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/blink.ino"><span>Blink 示例</span><small>INO</small></a></li><li><a href="assets/files/SOURCES.md"><span>源文件说明</span><small>MD</small></a></li></ul></div>
+          <div class="aside-card"><h2 class="aside-title">延伸阅读 / 相关链接</h2><ul class="file-list"><li><a href="9.html"><span>中期项目 · 无人机</span></a></li></ul></div>
         </aside>
       </div>
     </article>
@@ -220,14 +188,14 @@
           <a href="index.html#timeline">日志目录</a>
           <a href="0.html">00 · 个人简介</a>
           <a href="3.html">03 · 3D设计</a>
-          <a href="7.html">07 · 中期项目</a>
+          <a href="9.html">09 · 中期项目</a>
           <a href="index.html#works">作品与文件</a>
-          <a href="11.html">11 · 期末项目</a>
+          <a href="13.html">13 · 期末项目</a>
         </nav>
       </div>
       <div class="footer-bottom">
         <span>© 2026 徐有恒 · 学号 2026112810 · 集成电路1班</span>
-        <span><a href="https://gitee.com/xu-youheng10/mid-term-project" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-14</span>
+        <span><a href="https://gitee.com/xu-youheng10/messi-vs-ronaldo" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-19</span>
       </div>
     </div>
   </footer>

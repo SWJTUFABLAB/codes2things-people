@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10：期末创新项目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>“从代码到实物：造你所想” 课程个人日志</h1>
+<ul class="nav">
+  <li><a href="index.html">返回首页</a></li>
+  <li><a href="9.html">上一条：9：激光切割</a></li>
+</ul>
+<h2>10：期末创新项目</h2>
+<ul>
+  <li><b>项目：</b>匀膜台 SpinCoat Mini——桌面级旋涂工艺演示平台</li>
+  <li><b>日期：</b>2026-12-19 至 12-20（Hackathon，12-20 12:00 封箱）</li>
+  <li><b>我的角色：</b>电控（黄铭轩）——电源树、驱动与传感接线、真空与安全回路、软硬件接口约定</li>
+  <li><b>一句话：</b>把光刻前那道“滴胶、甩匀”的工序缩到桌面上，转旋钮就能看见“转速决定膜厚”。</li>
+</ul>
+
+<h2>一、项目设计卡</h2>
+<table>
+  <caption>表 10-1　设计卡四问</caption>
+  <tr><th>问题</th><th>结论</th></tr>
+  <tr><td>痛点</td><td>旋涂是光刻前形成均匀胶膜的关键工序，真实设备昂贵、要洁净环境，课堂上只能看图讲</td></tr>
+  <tr><td>方案</td><td>把工序缩微：真空吸附 → 滴胶 → 两段速旋转甩匀 → 停机取片</td></tr>
+  <tr><td>硬件选型</td><td>ESP32-S3（IO 够、带 USB CDC）、带霍尔无刷电机（能从 0 平稳启动）、MT6701A 磁编码器（低速不丢脉冲）、隔膜泵 + 真空卡盘</td></tr>
+  <tr><td>被否掉的备选</td><td>晶圆传输机械手（多轴联动在两天内调不完）、键合对准台（涉及加热加压，安全边界不好把握）</td></tr>
+</table>
+<p>选题在赛前就收敛了，现场只做确认与细化：MVP 砍到“能吸附、能滴胶、能按两段速转起来”，其余功能一律列为可选。</p>
+
+<h2>二、团队分工与我的范围</h2>
+<table>
+  <caption>表 10-2　五人分工</caption>
+  <tr><th>成员</th><th>角色</th><th>负责内容</th></tr>
+  <tr><td>（项目经理）</td><td>系统集成</td><td>需求定义、物料齐套、最终联调、路演调度</td></tr>
+  <tr><td>（结构）</td><td>机械</td><td>卡盘、电机座、围挡、滴胶臂的建模与装配</td></tr>
+  <tr><td><b>黄铭轩</b></td><td><b>电控</b></td><td>电源树、驱动与传感接线、真空管路控制、安全回路、软硬件接口</td></tr>
+  <tr><td>（嵌入式）</td><td>软件</td><td>编码器测速、PID 稳速、状态机时序、串口协议</td></tr>
+  <tr><td>（文档）</td><td>展示</td><td>日志统稿、海报、上位机曲线、讲解话术</td></tr>
+</table>
+<p>电控这条线的验收标准是三条：<b>上电不炸、急停真断、转速跟得上设定</b>。前两条是安全底线，第三条才轮到性能。我和嵌入式同学的接口约定只有四个量：PWM 频率与占空比范围、方向脚、使能脚、故障信号，先定死再各自写代码，省掉大量联调扯皮。</p>
+
+<h2>三、系统方案</h2>
+<table>
+  <caption>表 10-3　分层结构（加粗为我的范围）</caption>
+  <tr><th>层</th><th>组成</th><th>作用</th></tr>
+  <tr><td>执行</td><td><b>无刷电机 + 三相霍尔驱动</b> + 真空泵 + 滴胶臂</td><td>吸附、滴胶、旋转、停机</td></tr>
+  <tr><td>感知</td><td><b>MT6701A 磁编码器</b>、限位开关、<b>急停常闭触点</b></td><td>转速反馈、行程定位、安全状态</td></tr>
+  <tr><td>控制</td><td>ESP32-S3 · LEDC PWM · PID · 斜坡发生器</td><td>稳速、平滑加减速、超速保护</td></tr>
+  <tr><td>交互</td><td>1.8" TFT 128×160（SPI）、电位器、蜂鸣器、USB CDC</td><td>就地显示、手动调速、数据上传</td></tr>
+</table>
+<table>
+  <caption>表 10-4　关键指标</caption>
+  <tr><th>指标</th><th>目标</th></tr>
+  <tr><td>转速范围</td><td>0–1500 rpm，演示区间 500–1200 rpm</td></tr>
+  <tr><td>稳态波动</td><td>设定 1000 rpm 时 ≤ ±1%</td></tr>
+  <tr><td>工艺配方</td><td>500 rpm × 5 s 铺胶 → 1200 rpm × 15 s 甩匀</td></tr>
+  <tr><td>供电</td><td>12 V / 限流 4 A，急停独立断负载回路</td></tr>
+</table>
+
+<h2>四、电控怎么做</h2>
+<p><b>电源树。</b>12 V 适配器进来先过 4 A 限流，母线并 1000 µF 扛加速冲击；无刷驱动直接吃 12 V，逻辑侧经 buck 降到 5 V 再给 ESP32-S3、OLED 和编码器。真空泵单独一路，用继电器/MOS 控制，不和逻辑共走一根细线——泵启动那一下的浪涌最容易把主控拉复位。</p>
+<p><b>驱动与软启动。</b>三相霍尔驱动器收 PWM 调速，使能脚低有效。启动不是直接给占空比，而是 1.5 s 斜坡从 0 爬到设定值：一是保护卡盘和基片不打滑，二是把电流冲击摊平。</p>
+<p><b>测速。</b>MT6701A 出 ABZ，接 PCNT 做正交计数。高速段用固定 10 ms 窗口算 RPM 够用；低速段窗口里只剩几个脉冲，分辨率不够，改周期法（量两个边沿之间的时间）再中值滤波，200 rpm 以下才稳。</p>
+<p><b>闭环。</b>位置式 PID，输出限幅 + 积分分离，超速 110% 直接断使能。调参顺序是先 P 后 I，D 基本不用——电机惯性大，D 只会放大编码器噪声。</p>
+<p><b>交互。</b>1.8 寸 TFT（128×160）走 SPI：SCK=9、MOSI=10、CS=12、DC=11、RES 与 BLK 单独控制，开机先把 SPI 初始化结果和引脚分配打到屏上，跑通一次加一次 run 计数——这样联调时不用连串口也知道板子活着。屏上四行依次是阶段、设定转速、实际转速、真空状态。</p>
+
+<figure style="margin:1.2em auto;max-width:420px">
+  <img src="assets/spincoat_display.jpg" alt="上电自检：SPI 初始化结果、引脚分配与本次上电计数 run 53">
+  <figcaption>图 10-1　上电自检：SPI 初始化结果、引脚分配与本次上电计数 run 53</figcaption>
+</figure>
+
+<p><b>安全回路。</b>急停是常闭触点，串在驱动器使能和泵继电器线圈回路里，按下即物理断电，不依赖软件；软件只负责把“急停触发”这个状态报到 OLED。上电自检蜂鸣两声，一声代表逻辑正常，一声代表真空建立。</p>
+
+<figure style="margin:1.2em auto;max-width:460px">
+  <img src="assets/spincoat_bench.jpg" alt="电控调试台：无刷电机、继电器模块与面包板接线，右侧是临时电源与万用表">
+  <figcaption>图 10-2　电控调试台：无刷电机、继电器模块与面包板接线，右侧是临时电源与万用表</figcaption>
+</figure>
+
+<h2>五、电控物料</h2>
+<table>
+  <caption>表 10-5　电控部分清单</caption>
+  <tr><th>类别</th><th>物料</th><th>数量</th><th>用途</th></tr>
+  <tr><td>主控</td><td>ESP32-S3 开发板</td><td>1</td><td>控制核心，USB CDC 上传曲线</td></tr>
+  <tr><td>主轴</td><td>带霍尔无刷电机</td><td>1</td><td>驱动卡盘</td></tr>
+  <tr><td>驱动</td><td>100 W 三相八线霍尔驱动</td><td>1</td><td>换相与调速</td></tr>
+  <tr><td>测速</td><td>MT6701A 磁编码器</td><td>1</td><td>转速闭环反馈</td></tr>
+  <tr><td>真空</td><td>微型隔膜泵 + 硅胶管</td><td>1 套</td><td>真空卡盘吸附基片</td></tr>
+  <tr><td>显示</td><td>1.8" TFT 128×160，SPI</td><td>1</td><td>设定值 / 实际值 / 阶段 / 上电计数</td></tr>
+  <tr><td>交互</td><td>电位器 10 kΩ、蜂鸣器</td><td>1 / 1</td><td>调速旋钮、状态提示</td></tr>
+  <tr><td>安全</td><td>急停按钮（常闭）、12 V 稳压电源</td><td>1 / 1</td><td>硬件断负载、限流供电</td></tr>
+</table>
+
+<h2>六、制作过程</h2>
+<ul>
+  <li><b>周六上午（09:50–11:30）设计卡与齐套。</b>确认 MVP 与物料。十二周准备期里结构件已经打出来、软件链路已经跑通，这一步省下的一个半小时等于多半天开发。</li>
+  <li><b>周六下午（13:00–18:00）软硬件并行。</b>硬件组装底板、螺柱、电机板、卡盘，手转检查摆动 &lt; 1 mm；我这边先把电控链路打通：电源上电自检、PWM 空载调速、编码器读数、急停断负载。软件组同步做编码器 → PCNT → RPM。</li>
+  <li><b>周六夜间（19:00–21:30）合体。</b>真空吸附建立、滴胶臂时序打点、两段速跑通。里程碑是闭门前核心功能可用，哪怕结构还是散的。</li>
+  <li><b>周日上午（09:50–12:00）组装与美化。</b>只做四件事：理线、贴标签（12V / 5V / 真空）、装围挡、修最后的 bug。12:00 封箱，之后不再改任何东西。</li>
+</ul>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0">
+  <figure style="margin:0;text-align:center;flex:1 1 44%">
+    <img src="assets/spincoat_parts.jpg" alt="3D 打印的卡盘与围挡">
+    <figcaption>图 10-3　打印出来的卡盘、围挡与滴胶臂件（蓝绿紫三色，去支撑后手工修边）</figcaption>
+  </figure>
+  <figure style="margin:0;text-align:center;flex:1 1 44%">
+    <img src="assets/spincoat_printer.jpg" alt="Bambu Lab A1 打印中">
+    <figcaption>图 10-4　Bambu Lab A1 正在打印卡盘底座，PLA 层高 0.2 mm</figcaption>
+  </figure>
+</div>
+
+<h2>七、遇到的问题</h2>
+<ul>
+  <li><b>P1　加速瞬间主控复位。</b>串口打出 <code>Brownout detector was triggered</code>，一开始当成代码 bug。实际是加速电流冲击把 12 V 拉低。改法：稳压电源设 12.0 V / 4 A 限流，母线并 1000 µF，加速斜坡放慢到 1.5 s，问题消失。</li>
+  <li><b>P2　低速时转速读数跳。</b>10 ms 窗口在 200 rpm 以下只剩几个脉冲，PID 跟着噪声抖。改周期法测周期 + 中值滤波，低速才稳。</li>
+  <li><b>P3　真空泵启停干扰逻辑。</b>泵一启停，屏闪、编码器丢数。改法：泵单独走线、单点接地，泵两端并 104 电容加续流二极管，继电器线圈加 RC 吸收。</li>
+  <li><b>P4　急停最初只断了软件。</b>软件卡死时按急停没用，这是安全回路设计错误。改成常闭触点硬件串在使能回路，软件只做状态上报。</li>
+  <li><b>P5　启动瞬间基片打滑。</b>斜坡太陡，卡盘一下加速，薄片被甩偏。加软启动，并在启动前用泵电流判据确认真空已建立，没建立就不许转。</li>
+</ul>
+
+<h2>八、成果演示</h2>
+<p>30 秒可复现一次，评委可自行操作：</p>
+<ol>
+  <li>放上基片，真空泵启动吸附；</li>
+  <li>按启动，滴胶臂摆到中心滴液；</li>
+  <li>低速 500 rpm 铺胶 5 s；</li>
+  <li>加速到 1200 rpm 甩匀 15 s，OLED 实时显示设定与实际转速；</li>
+  <li>停机，取出基片，对光观察膜层均匀度。</li>
+</ol>
+
+<figure style="margin:1.2em auto;max-width:480px">
+  <img src="assets/spincoat_team.jpg" alt="现场联调：一人接线、一人盯串口数据，其他人准备海报与讲解">
+  <figcaption>图 10-5　现场联调：一人接线、一人盯串口数据，其他人准备海报与讲解</figcaption>
+</figure>
+
+<h2>九、反思与取舍</h2>
+<table>
+  <caption>表 10-6　复盘</caption>
+  <tr><th>问题</th><th>我的回答</th></tr>
+  <tr><td>最硬的 Bug</td><td>电源余量不足引发的欠压复位——症状伪装成软件问题，查了两轮才想到量母线电压</td></tr>
+  <tr><td>没达到预期的指标</td><td>膜厚均匀性只有目视判断，没有实测；转速稳住了，但“膜厚可解释”还停留在原理层面</td></tr>
+  <tr><td>时间不够砍掉了什么</td><td>自动滴胶臂的闭环定位、上位机完整曲线、多配方存储</td></tr>
+  <tr><td>再来一次会怎么做</td><td>先把电源树和安全回路做完并单独验收，再写一行控制代码；中期项目里舵机单独供电、单点接地的经验，这次直接复用，省了很多试错</td></tr>
+</table>
+
+<h2>十、局限与下一步</h2>
+<ul>
+  <li>用直流无刷替代精密伺服主轴，用机械定位替代自动滴胶机械臂，省略洁净环境与排风——不影响原理呈现，但限制了可达的膜厚均匀性。</li>
+  <li>下一步：加一套反射式测厚或椭圆偏振的简易方案，把“转速—膜厚”这条曲线实测出来；把配方存进 Flash，做成一键调用。</li>
+  <li>演示视频与上位机转速曲线待补；整机、调试台与打印件照片见第四、六、八节。</li>
+</ul>
+
+<h2>相关链接</h2>
+<ul>
+  <li>本页在线地址：<a href="https://friendly-mandazi-5199a9.netlify.app/10.html">friendly-mandazi-5199a9.netlify.app/10.html</a></li>
+  <li>源码仓库：<a href="https://gitee.com/hmxkkk/codes2thingstext">gitee.com/hmxkkk/codes2thingstext</a></li>
+  <li>中期项目（同一条电控思路的来源）：<a href="7.html">7：中期创客项目</a></li>
+</ul>
+<footer>黄铭轩 · 集成电路 · COM2026 · 本页为课程个人日志，内容随课程推进更新</footer>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>从代码到实物：DIY半导体设备 · 个人日志</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400;600&display=swap" />
+<style>
+:root{
+    --paper:#f7f4ec;
+    --sheet:#fbf9f3;
+    --ink:#1b212b;
+    --ink-2:#39424f;
+    --sub:#5c6673;
+    --muted:#94a0ac;
+    --line:rgba(27,33,43,.14);
+    --blue:#54799e;
+    --blue-deep:#35566f;
+    --cream:#efe4cf;
+    --petal:#dca3ab;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    overflow-x:hidden;
+    color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-weight:300;
+    line-height:1.95;
+    letter-spacing:.01em;
+    -webkit-font-smoothing:antialiased;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 18% 12%,rgba(84,121,158,.06),transparent 42%),
+      radial-gradient(circle at 88% 74%,rgba(220,163,171,.07),transparent 40%);
+  }
+  /* 纸张颗粒 */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.055;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:760px;
+    margin:0 auto;
+    padding:0 22px 110px;
+  }
+
+  /* ---------- 头部 ---------- */
+  header.top{
+    position:relative;
+    overflow:hidden;
+    padding:52px 0 40px;
+    border-bottom:1px solid var(--line);
+    background:radial-gradient(120% 140% at 104% -14%,rgba(84,121,158,.16),rgba(84,121,158,.05) 42%,rgba(84,121,158,0) 62%);
+  }
+  /* 花瓣点缀 */
+  header.top::after{
+    content:"";
+    position:absolute;right:14px;bottom:16px;
+    width:150px;height:110px;
+    pointer-events:none;
+    background-image:
+      radial-gradient(circle at 22% 30%,var(--petal) 0 2.5px,transparent 3px),
+      radial-gradient(circle at 62% 18%,var(--petal) 0 1.8px,transparent 2.2px),
+      radial-gradient(circle at 78% 58%,var(--petal) 0 2.2px,transparent 2.6px),
+      radial-gradient(circle at 40% 82%,var(--petal) 0 1.6px,transparent 2px),
+      radial-gradient(circle at 92% 84%,var(--petal) 0 2px,transparent 2.4px);
+    opacity:.75;
+  }
+  .hgrid{
+    display:grid;
+    grid-template-columns:1fr 116px;
+    gap:24px;
+    align-items:start;
+  }
+  .avatar{
+    width:116px;height:116px;
+    object-fit:cover;
+    border-radius:50%;
+    border:1px solid rgba(27,33,43,.22);
+    box-shadow:0 0 0 6px rgba(255,255,255,.6),0 18px 30px -24px rgba(27,33,43,.9);
+    filter:grayscale(.12) contrast(1.03);
+    position:relative;
+    z-index:1;
+  }
+  .kicker{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color:var(--blue-deep);
+    margin:0 0 18px;
+  }
+  .kicker::before{
+    content:"";
+    display:inline-block;
+    width:22px;height:1px;
+    background:var(--blue-deep);
+    vertical-align:middle;
+    margin-right:10px;
+    opacity:.6;
+  }
+  h1{
+    font-family:"Noto Serif SC",serif;
+    font-weight:600;
+    font-size:clamp(26px,6.2vw,36px);
+    line-height:1.5;
+    margin:0 0 16px;
+    letter-spacing:.01em;
+    color:var(--ink);
+    text-wrap:balance;
+  }
+  h1 .thin{
+    color:var(--ink-2);
+    font-weight:400;
+    display:inline;
+    background-image:linear-gradient(transparent 72%,rgba(84,121,158,.14) 72%);
+  }
+  .lede{
+    margin:0;
+    color:var(--sub);
+    font-size:14px;
+    font-weight:300;
+    max-width:34em;
+    line-height:2.05;
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:6px 14px;
+    margin-top:26px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    color:var(--muted);
+  }
+  .meta span.tag{
+    position:relative;
+    padding-left:12px;
+  }
+  .meta span.tag::before{
+    content:"";
+    position:absolute;left:0;top:.72em;
+    width:4px;height:4px;
+    background:var(--petal);
+    border-radius:50%;
+  }
+
+  /* ---------- 目录 ---------- */
+  .toc-head{
+    display:flex;align-items:baseline;gap:14px;
+    margin:52px 0 0;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--ink);
+  }
+  .toc-head h2{
+    font-family:"Noto Serif SC",serif;
+    font-size:16px;font-weight:600;margin:0;letter-spacing:.22em;
+  }
+  .toc-head .count{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;letter-spacing:.2em;
+    color:var(--muted);
+    margin-left:auto;
+  }
+  dl.toc{margin:0;padding:0;}
+  dl.toc a{
+    display:grid;
+    grid-template-columns:52px 1fr 22px;
+    align-items:baseline;
+    gap:6px;
+    padding:15px 6px 15px 2px;
+    text-decoration:none;
+    color:var(--ink);
+    border-bottom:1px solid var(--line);
+    transition:background .25s ease,padding-left .25s ease;
+  }
+  dl.toc a:hover,dl.toc a:focus-visible{
+    background:linear-gradient(90deg,rgba(84,121,158,.08),rgba(84,121,158,0) 78%);
+    padding-left:10px;
+    outline:none;
+  }
+  dl.toc .no{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    color:var(--blue);
+    letter-spacing:.16em;
+  }
+  dl.toc .tt{
+    font-family:"Noto Serif SC",serif;
+    font-size:16px;
+    font-weight:400;
+    letter-spacing:.02em;
+  }
+  dl.toc .arw{
+    color:var(--muted);
+    font-size:12px;
+    text-align:right;
+    transition:transform .25s ease,color .25s ease;
+  }
+  dl.toc a:hover .arw{transform:translateX(3px);color:var(--blue-deep);}
+
+  /* ---------- 章节 ---------- */
+  section.log{
+    position:relative;
+    background:var(--sheet);
+    border:1px solid var(--line);
+    border-radius:1px;
+    padding:34px 26px 24px;
+    margin:34px 0;
+    box-shadow:0 24px 40px -38px rgba(27,33,43,.65);
+    scroll-margin-top:18px;
+  }
+  section.log::before{
+    content:"";
+    position:absolute;left:0;top:26px;
+    width:2px;height:34px;
+    background:var(--blue);
+    opacity:.55;
+  }
+  section.log h3{
+    font-family:"Noto Serif SC",serif;
+    font-size:20px;
+    font-weight:600;
+    margin:0 0 6px;
+    display:flex;align-items:baseline;gap:12px;
+    letter-spacing:.02em;
+  }
+  section.log h3 .no{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;font-weight:400;
+    color:var(--blue);
+    letter-spacing:.14em;
+    padding-top:2px;
+  }
+  section.log .hint{
+    margin:14px 0 0;
+    padding-left:14px;
+    border-left:1px solid var(--line);
+    color:var(--muted);
+    font-size:12.5px;
+    line-height:1.95;
+  }
+  section.log p.txt{
+    margin:17px 0 0;
+    font-size:15px;
+    line-height:2.05;
+    color:#2c333d;
+    text-align:justify;
+  }
+  section.log p.txt b,ul.clean li b{
+    font-weight:500;
+    color:var(--ink);
+    background-image:linear-gradient(transparent 68%,rgba(220,163,171,.42) 68%);
+  }
+  ul.clean{margin:18px 0 0;padding:0;list-style:none;}
+  ul.clean li{
+    position:relative;
+    padding-left:20px;
+    margin:13px 0;
+    font-size:14.5px;
+    line-height:1.95;
+    color:#2c333d;
+  }
+  ul.clean li::before{
+    content:"";
+    position:absolute;left:2px;top:.95em;
+    width:6px;height:1px;
+    background:var(--blue);
+  }
+  .facts{
+    display:grid;
+    grid-template-columns:96px 1fr;
+    gap:0;
+    margin:22px 0 0;
+    padding:0;
+    border-top:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .facts dt{
+    font-family:"JetBrains Mono",monospace;
+    font-size:9.5px;
+    letter-spacing:.16em;
+    color:var(--blue-deep);
+    padding:11px 10px 11px 0;
+    border-bottom:1px solid var(--line);
+    text-transform:uppercase;
+  }
+  .facts dd{
+    margin:0;
+    color:#2c333d;
+    padding:9px 0 9px 14px;
+    border-bottom:1px solid var(--line);
+    border-left:1px solid var(--line);
+  }
+  pre.code{
+    margin:20px 0 0;
+    padding:18px 18px;
+    background:#1d232c;
+    color:#e6e2d6;
+    border-left:2px solid var(--blue);
+    border-radius:1px;
+    overflow-x:auto;
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    line-height:1.9;
+  }
+  pre.code .c{color:#8d99a6;}
+  pre.code .k{color:#d9b48a;}
+  .steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:s;}
+  .steps li{
+    counter-increment:s;
+    position:relative;
+    padding:0 0 0 42px;
+    margin:16px 0;
+    font-size:14.5px;
+    line-height:2;
+    color:#2c333d;
+  }
+  .steps li::before{
+    content:counter(s,decimal-leading-zero);
+    position:absolute;left:0;top:.35em;
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    color:var(--blue);
+    letter-spacing:.12em;
+  }
+  section.log code{
+    font-family:"JetBrains Mono",monospace;
+    font-size:.86em;
+    color:var(--blue-deep);
+    background:rgba(84,121,158,.08);
+    padding:1px 4px;
+  }
+  figure.shot{margin:22px 0 0;}
+  figure.shot img{
+    width:100%;display:block;
+    border:1px solid var(--line);
+    border-radius:1px;
+    background:#fff;
+    filter:saturate(.97);
+  }
+  figure.shot figcaption{
+    margin-top:10px;
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--muted);
+    line-height:1.85;
+  }
+  figure.shot figcaption::before{
+    content:"";
+    display:inline-block;
+    width:14px;height:1px;
+    background:var(--petal);
+    vertical-align:middle;
+    margin-right:8px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;gap:0;}}
+  .ph{
+    margin:18px 0 0;
+    padding:14px 16px;
+    border:1px dashed var(--line);
+    color:var(--muted);
+    font-size:12.5px;
+    background:rgba(255,255,255,.5);
+  }
+  .back{
+    display:inline-block;
+    margin-top:24px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:9.5px;
+    letter-spacing:.2em;
+    color:var(--muted);
+    text-decoration:none;
+    padding-bottom:3px;
+    border-bottom:1px solid var(--line);
+    transition:color .2s ease,border-color .2s ease;
+  }
+  .back:hover{color:var(--blue-deep);border-bottom-color:var(--blue);}
+
+  footer{
+    margin-top:56px;
+    padding-top:18px;
+    border-top:1px solid var(--ink);
+    color:var(--muted);
+    font-size:9.5px;
+    font-family:"JetBrains Mono",monospace;
+    letter-spacing:.16em;
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    text-transform:uppercase;
+  }
+
+  #totop{
+    position:fixed;right:18px;bottom:22px;
+    width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(27,33,43,.25);
+    background:rgba(251,249,243,.92);
+    color:var(--blue-deep);font-size:14px;line-height:1;
+    cursor:pointer;
+    opacity:0;pointer-events:none;
+    backdrop-filter:blur(3px);
+    transition:opacity .3s ease,transform .2s ease,border-color .2s ease;
+  }
+  #totop.on{opacity:1;pointer-events:auto;}
+  #totop:hover{transform:translateY(-2px);border-color:var(--blue);}
+
+  @media(max-width:600px){
+    .wrap{padding:0 18px 96px;}
+    header.top{padding:40px 0 32px;}
+    .hgrid{grid-template-columns:1fr;gap:20px;}
+    .avatar{width:74px;height:74px;order:-1;box-shadow:0 0 0 4px rgba(255,255,255,.6);}
+    section.log{padding:28px 18px 20px;}
+    dl.toc a{grid-template-columns:44px 1fr 18px;padding:13px 4px 13px 0;}
+    dl.toc a:hover{padding-left:6px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 头部 ===== -->
+  <header class="top">
+    <div class="hgrid">
+      <div class="hmain">
+        <p class="kicker">Course Log · HTMLLog</p>
+        <h1>从代码到实物：<span class="thin">DIY半导体设备</span></h1>
+        <p class="lede">课程个人日志网站。按周记录从 Git、3D 设计到 PCB 与流片工艺的每一次动手过程，所见即所得地留下证据与复盘。</p>
+        <div class="meta">
+          <span class="tag">14 个章节</span>
+          <span class="tag">更新至 2026 · 秋</span>
+          <span class="tag">西南交通大学</span>
+        </div>
+      </div>
+      <img class="avatar" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QnvUbgEKtopUenxRnLTcZTignTf" alt="个人头像" />
+    </div>
+  </header>
+
+  <!-- ===== 目录 ===== -->
+  <div class="toc-head" id="toc">
+    <h2>目录</h2>
+    <span class="count">00 — 13</span>
+  </div>
+  <dl class="toc">
+    <a href="#p0"><span class="no">00</span><span class="tt">个人简介</span><span class="arw">→</span></a>
+    <a href="#p1"><span class="no">01</span><span class="tt">什么是创客</span><span class="arw">→</span></a>
+    <a href="#p2"><span class="no">02</span><span class="tt">Git项目管理</span><span class="arw">→</span></a>
+    <a href="#p3"><span class="no">03</span><span class="tt">3D设计</span><span class="arw">→</span></a>
+    <a href="#p4"><span class="no">04</span><span class="tt">3D打印</span><span class="arw">→</span></a>
+    <a href="#p5"><span class="no">05</span><span class="tt">电子焊接</span><span class="arw">→</span></a>
+    <a href="#p6"><span class="no">06</span><span class="tt">C语言入门</span><span class="arw">→</span></a>
+    <a href="#p7"><span class="no">07</span><span class="tt">嵌入式计算</span><span class="arw">→</span></a>
+    <a href="#p8"><span class="no">08</span><span class="tt">电机项目</span><span class="arw">→</span></a>
+    <a href="#p9"><span class="no">09</span><span class="tt">中期创客项目</span><span class="arw">→</span></a>
+    <a href="#p10"><span class="no">10</span><span class="tt">PCB设计</span><span class="arw">→</span></a>
+    <a href="#p11"><span class="no">11</span><span class="tt">半导体制造工艺讲座和企业参观</span><span class="arw">→</span></a>
+    <a href="#p12"><span class="no">12</span><span class="tt">激光切割</span><span class="arw">→</span></a>
+    <a href="#p13"><span class="no">13</span><span class="tt">期末创新项目</span><span class="arw">→</span></a>
+  </dl>
+
+  <!-- ===== 章节 ===== -->
+  <section class="log" id="p0">
+    <h3><span class="no">00</span><span>个人简介</span></h3>
+    <p class="hint">姓名、专业、为什么选这门课，以及希望在课程结束时能独立做出的东西。</p>
+    <p class="txt">我叫汪雯卿，是一名大一学生。这个仓库会放置我的作业和各类项目：课程作业、实验代码、3D 模型、电路板文件都会按章节归档在这里。</p>
+    <p class="txt">对这门课最初的期待很简单：能不能真的把一个东西从头做出来，而不是只停留在纸上。现在我知道了，答案取决于你愿意在多少细节上返工。</p>
+    <dl class="facts">
+      <dt>NAME</dt><dd>汪雯卿</dd>
+      <dt>GRADE</dt><dd>大一</dd>
+      <dt>用途</dt><dd>放置课程作业与项目文件</dd>
+      <dt>工具</dt><dd>Git、KiCad、Fusion 360、烙铁与一台不太听话的 3D 打印机</dd>
+    </dl>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p1">
+    <h3><span class="no">01</span><span>什么是创客</span></h3>
+    <p class="hint">创客文化的由来、开源硬件精神，以及 Fab Lab 式的"自己动手造"与工业量产的区别。</p>
+    <p class="txt">创客（Maker）指的是把想法亲手做成实物的人。这个词在 2005 年前后随着《Make》杂志和全球创客空间的兴起被广泛使用，它的核心不是某种技术，而是一种态度：<b>先做出来，再谈好不好。</b></p>
+    <p class="txt">工业界的逻辑是"设计一次，生产一万件"，每一处改动都意味着巨额成本，所以必须反复论证；创客的逻辑正好相反，先做一个能跑的粗糙版本，用过之后知道哪里难受，再改第二版、第三版。这种小批量、快迭代的方式，让试错的代价降到一个人可以承担的水平。</p>
+    <ul class="clean">
+      <li><b>开源硬件</b>：Arduino、Raspberry Pi 把电路图和固件公开，任何人都能改、能抄、能再发布。知识共享让一个人不必从晶体管开始造。</li>
+      <li><b>数字制造</b>：3D 打印、激光切割、桌面级 PCB 打样，把"设计文件"和"实物"之间的距离压缩到几个小时。</li>
+      <li><b>社区协作</b>：创客空间（Fab Lab、Makerspace）共享设备和经验，一个人的知识盲区往往是另一个人的日常。</li>
+    </ul>
+    <p class="txt">所以创客不等于工程师，也不等于发明家。工程师追求可靠与可量产，发明家追求前所未有，创客追求的是"我能独立完成它"——哪怕它只有一件，哪怕它丑。这门课要做的，就是把这套从想法到实物的完整流程，压缩进一个学期里走一遍。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p2">
+    <h3><span class="no">02</span><span>Git项目管理</span></h3>
+    <p class="hint">版本控制的基本概念，仓库初始化、提交、分支与远程托管。</p>
+    <p class="txt">在学 Git 之前，我对"版本管理"的理解只有多存几个文件：方案一、方案一改、方案一最终、方案一最终不改了。一个学期下来，连我自己都分不清哪一个是能跑的那版。</p>
+    <p class="txt">真正被逼着用，是在做 3D 打印机的支架时。同一个零件前后改了四版，想回退看看上一版怎么装的，只能凭记忆重画一遍——那天晚上我决定把这套东西学会。</p>
+    <ol class="steps">
+      <li><b>建第一个仓库。</b>十月第一周，我照着教程装好 Git，在项目文件夹里敲下 <code>git init</code>，把支架的设计文件连同整个素材目录一次性提交。命令跑完那一刻，屏幕上多出一个 <code>.git</code> 文件夹，我第一次觉得"历史"这个东西看得见了。</li>
+      <li><b>第一次翻车。</b>第二次推送卡了三分钟，最后报错退出：仓库里光是几个打印用的 .stl 文件就有两百多兆。助教让我写 <code>.gitignore</code>，把模型、编译产物和临时文件排除掉，只留下源码和图纸。重新提交之后，整个仓库不到两兆。</li>
+      <li><b>分支与冲突。</b>为了改一个 LED 闪烁的例程又不弄坏主分支，我建了 <code>feature/blink</code> 分支。合并时和组员同时改到同一个文件，屏幕上出现一堆 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 标记。那是我第一次真正读懂冲突：它不是报错，是两个人都对，需要人来决定留谁。</li>
+      <li><b>远程协作。</b>把仓库挂到远程托管平台，学会 <code>clone</code>、<code>pull</code> 和提 PR。被助教打回两次之后，我才知道提交信息写"改了一下"是不合格的——它必须让三个月后的自己看懂当时在干什么。</li>
+    </ol>
+    <pre class="code"><span class="c"># 初始化，并做第一次有意义的提交</span>
+git init
+git add .
+git commit -m "feat: 打印机支架初版模型与装配图纸"
+
+<span class="c"># 接上远程仓库（SSH），首次推送并建立追踪</span>
+git remote add origin git@example.com:wangwenqing/diy-log.git
+git push -u origin main
+
+<span class="c"># 开分支改一个例程，验证没问题再合回主线</span>
+git switch -c feature/blink
+git commit -am "fix: 修正闪烁周期计算错误"
+git switch main &amp;&amp; git merge feature/blink</pre>
+    <p class="txt">现在回头看，Git 教给我的其实不是那几条命令，而是一种习惯：每做完一件小事就留下一个能回退的点，让失败变成可撤销的操作。这个大一的仓库本身就是这么长出来的——每次改完页面就提交一次，历史里能看到它是怎么一版一版变成现在这样的。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p3">
+    <h3><span class="no">03</span><span>3D设计</span></h3>
+    <p class="hint">参数化建模思路，草图约束、拉伸与倒角，为打印做的结构考量。</p>
+    <p class="txt">第一个设计作业是一只花瓶，取名叫「小花瓶落花人独立」。在 Fusion 360 里它其实很简单：画半条瓶身轮廓线，绕中心轴旋转一圈，瓶形就出来了。</p>
+    <p class="txt">真正花时间的是侧面那枝梅花。先在平面上用样条曲线画好枝干，再投影到圆柱面上刻出浅槽——曲线一旦贴到曲面上就会变形，线宽和深度都要反复试，前两版的枝条细得像划痕，第三版把线宽加到 2 mm 才在渲染里看得清。</p>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A3d6bGDyaoBlL2xc9kXcGj69nPI" alt="Fusion 360 中的花瓶模型渲染预览" loading="lazy" />
+      <figcaption>Fusion 360 中的花瓶模型：旋转成形的瓶身 + 投影雕刻的梅枝，套木纹材质做的渲染预览</figcaption>
+    </figure>
+    <p class="txt">最后套上木纹材质做了一次布内渲染，看的是光影和比例，不是成品效果——真正打印出来的颜色取决于耗材，跟渲染没多大关系。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p4">
+    <h3><span class="no">04</span><span>3D打印</span></h3>
+    <p class="hint">切片参数（层高、填充、支撑）、首层附着与常见打印缺陷的排查。</p>
+    <p class="txt">打印的是一套两件式的圆筒：黑色筒身加一圈浅色环带，环带上浮雕了「集成电路」四个字和电路走线。环带先单独打了一遍做试件，确认字高 1 mm 以内还能立住、壁厚够不够——试件成功，才敢连着筒身一起打。</p>
+    <div class="grid2">
+      <figure class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RMypbaknbo8sydxuDwJc3htdn0b" alt="3D 打印成品：黑色筒身配浅色环带" loading="lazy" />
+        <figcaption>成品装配：黑色筒身 + 浅色环带，环带上浮雕「集成电路」与走线</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YN2mbvBBto3nEPx53V1crP1inoe" alt="单独打印的环带试件" loading="lazy" />
+        <figcaption>环带试件：先验证字高、壁厚与圆度，再上整件</figcaption>
+      </figure>
+    </div>
+    <p class="txt">问题也出在装配上：环带和筒身按尺寸直接做成了过盈配合，硬按进去的时候，环带上崩出一道裂缝。我的判断是两个原因叠在一起——配合没有留间隙，加上环带是竖直打印的，层间结合最弱的方向正好受着撑开的力。</p>
+    <p class="txt">改进方向已经写进下一版：配合面留 0.2 mm 间隙、环带改成平放打印（层线垂直于受力方向）、内侧加一圈过渡圆角。打印这件事教会我的，是<b>图纸上多写的那 0.2 毫米，比事后补胶水便宜得多</b>。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p5">
+    <h3><span class="no">05</span><span>电子焊接</span></h3>
+    <p class="hint">烙铁温度、助焊剂使用、通孔与贴片器件的焊接手法，以及虚焊的识别。</p>
+    <p class="txt">这一节练了两类元件：插入式（通孔）和贴片（SMD）。看上去是两种活，其实考验的是同一件事——你能不能在同一秒里同时控制住烙铁、锡丝和元件。</p>
+    <ul class="clean">
+      <li><b>插入式</b>：元件从背面插进去，正面焊。烙铁斜靠在焊盘和引脚交界处，先加热金属再送锡，锡会自己顺着温度爬成一个小锥形。以前我习惯把锡先堆在烙铁头上再"糊"过去，结果焊点发暗、发渣，那就是冷焊。</li>
+      <li><b>贴片</b>：先在其中一个焊盘上点一点锡，用镊子把元件放正、压住，烙铁把这一端烫平固定，再回头焊另一端。元件一旦挪过位，两个焊盘都得用吸锡带清干净重来。</li>
+    </ul>
+    <p class="txt">最难处理的是连锡和虚焊。连锡能一眼看见，用吸锡带加助焊剂一吸就干净；虚焊反而是表面看着饱满，实际上锡只挂在引脚上没吃到焊盘，一拔就掉——所以每个焊点我都会用镊子轻轻推一下，确认它是"长"在板子上的。</p>
+    <p class="txt">还有一个细节：助焊剂比焊锡更值得多用。它让锡的流动性完全不同，同样温度下焊点会自己收得更漂亮。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p6">
+    <h3><span class="no">06</span><span>C语言入门</span></h3>
+    <p class="hint">变量与类型、流程控制、函数与指针，以及在单片机上的第一个程序。</p>
+    <p class="txt">这门课没有用集成开发环境，第一行 C 代码是在 PowerShell 里编译、运行的。打开黑框，<code>cd</code> 到代码所在的文件夹，敲一行编译命令，再敲一行执行——屏幕上跳出那句 Hello 的时候，比在 IDE 里按绿色三角要清楚得多。</p>
+    <pre class="code"><span class="c"># 在 PowerShell 里编译并运行</span>
+cd D:\course\week06
+gcc hello.c -o hello.exe
+.\hello.exe
+
+<span class="c"># 输出</span>
+Hello, maker. 2 + 3 = 5</pre>
+    <p class="txt">第一次运行直接报错："无法将 gcc 项识别为 cmdlet"。查了半天才明白，编译器装了但没加进系统环境变量，PowerShell 根本不知道去哪找它。加完 Path 重启终端，同样的命令就通了。</p>
+    <p class="txt">后面按顺序学了变量与类型、<code>if</code>/<code>for</code>、函数，再到指针。指针那节课是用交换两个变量的值来讲的：值传递换不了，传地址才能换——这也是我第一次意识到，函数拿到的是"地址"而不是"东西本身"。</p>
+    <p class="txt">用命令行的好处是整条链没有隐藏：源代码 → 编译 → 可执行文件 → 运行。哪一步错了，报错信息就直接摆在眼前。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p7">
+    <h3><span class="no">07</span><span>嵌入式计算</span></h3>
+    <p class="hint">MCU 的最小系统、GPIO 与定时器、传感器数据采集与串口通信。</p>
+    <p class="txt">板子用的是 ESP32 Lolin Mini，插在面包板上。第一次拿到面包板我以为整块是通的，其实规则只有两条：中间凹槽两侧，<b>每一列五个孔相连</b>，凹槽左右互不相通；上下两条带颜色的电源轨整排连通。搞懂这两条，接线就不会莫名其妙短路。</p>
+    <p class="txt">第一个实验是点亮一颗小灯。从 GPIO 引出一根线，串一个 220 Ω 电阻，再接到 LED 的长脚，短脚回 GND——电阻不能省，否则那颗灯亮一次就废了。</p>
+    <pre class="code"><span class="c">// 让板载/外接 LED 每 500 ms 闪一次</span>
+<span class="k">#define</span> LED 2
+
+<span class="k">void</span> setup() {
+  pinMode(LED, OUTPUT);
+}
+
+<span class="k">void</span> loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}</pre>
+    <p class="txt">烧录卡了两次：一次是开发板型号和端口没选对，一次是串口监视器开着占用了端口，上传一直失败。都是很小的事，但新人第一时间很难想到——这也是我开始习惯<b>先看报错，再动手</b>的起点。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p8">
+    <h3><span class="no">08</span><span>电机项目</span></h3>
+    <p class="hint">步进电机与驱动模块的配合，脉冲/方向控制、细分设置与限位保护。</p>
+    <p class="txt">项目做的是步进电机的驱动控制：一片驱动模块加一颗步进电机，由单片机给出脉冲和方向信号，程序里调转速、调圈数、换转向。</p>
+    <p class="txt">真正卡住我的不是代码，是<b>电压</b>。一开始按手册给了 5 V，电机能转，但软绵绵的，手指轻轻一按就丢步、原地嗡嗡响。老师提示把驱动电压加上去，我调到 12 V，扭矩一下就够用了——可紧接着驱动芯片烫得不敢碰。</p>
+    <p class="txt">这才明白电压和电流是两件事，需要一起管：电压决定电机能不能"有力气"，而电流上限是驱动模块用一个小电位器设定的。调那个电位器要一边用万用表量参考电压、一边慢慢拧，拧过头芯片直接过热保护，电机停转。</p>
+    <p class="txt">最后稳定下来的方案是：12 V 供电、加散热片、把限流调到电机额定值以内、细分设成 1/16 让转动更平顺。教训很直接——<b>电机不转不一定是程序错，先量电压和电流</b>。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p9">
+    <h3><span class="no">09</span><span>中期创客项目</span></h3>
+    <p class="hint">从需求拆解到原型验证的完整小项目，包含分工、时间线与遇到的问题。</p>
+    <p class="txt">中期项目做的是一个棉花娃娃的<b>互动配件</b>：娃娃坐在底座上，左右手各埋一颗压力传感器，摸哪只手，底座就带着娃娃转向哪一侧——像在回应你。</p>
+    <dl class="facts">
+      <dt>输入</dt><dd>FSR402 压力传感器 ×2（左右手）</dd>
+      <dt>控制</dt><dd>ESP32 Lolin Mini</dd>
+      <dt>执行</dt><dd>DRV8825 驱动 + 步进电机</dd>
+      <dt>云端</dt><dd>火山引擎大模型，负责"回一句话"</dd>
+      <dt>结构</dt><dd>底座与娃娃支架，3D 建模 + 打印</dd>
+    </dl>
+    <p class="txt">分工是两个人各管一段，交界处最容易出问题：</p>
+    <ul class="clean">
+      <li><b>我</b>：步进电机接线、材料采购、方案设计、建模设计、AI 连接（火山引擎接口调通）。</li>
+      <li><b>队友</b>：建模设计、电机调试、电机代码、3D 打印。</li>
+    </ul>
+    <p class="txt">整条链路是：手被按下的力度 → FSR402 阻值变化 → ESP32 采到电压差并判断左/右 → 通过串口给出方向与步数 → DRV8825 驱动电机转到位 → 同时把这次触摸发给云端模型，返回一句话由屏幕/语音播出来。</p>
+    <div class="grid2">
+      <figure class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SyjWbSup6o5q3pxjLpJczgiynWg" alt="中期项目合作调试现场" loading="lazy" />
+        <figcaption>调试现场：娃娃坐在 3D 打印的绿色支架上，两人在面包板与杜邦线上对接压力传感器和步进电机驱动</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeIXbkfgUoOk0bxAhPXcAqksnQf" alt="中期项目成品合影" loading="lazy" />
+        <figcaption>展示现场：两人和娃娃成品在电脑前合影，桌上摆着接线与驱动板（2026.12.19 · 成都）</figcaption>
+      </figure>
+    </div>
+    <p class="txt">最大的坑在分工的缝里：电机代码在我这儿跑得通，接上队友的接线却是反的；建模这边我改了一版尺寸，他的打印文件没有同步，打出来的底座装不进电机。中期答辩前一天我们才把版本对齐——后来所有文件都进了同一个仓库，改完就提交。</p>
+    <p class="txt">复盘：这次项目真正做成的不是"会转向的娃娃"，而是学会了<b>把两个人的接口写下来</b>——谁给谁什么信号、尺寸基准在哪、什么时候冻结图纸。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p10">
+    <h3><span class="no">10</span><span>PCB设计</span></h3>
+    <p class="hint">原理图绘制、封装选择、布局布线与打样文件的输出。</p>
+    <p class="txt">这一节用嘉立创 EDA 画了一块<b>电子徽章</b>。流程和软件无关，顺序是固定的：<b>原理图 → 封装 → 布局 → 布线 → DRC → 导出打样</b>。</p>
+    <p class="txt">电路本身不复杂：四颗贴片 LED、两颗限流电阻、一颗 SOT-23 的小芯片、一个 Type-C 口、一片纽扣电池座，加上正负极测试焊盘。真正费时间的是<b>版面的画</b>——把整块板当成一张画布，用走线和铜皮填出一个长发的侧影，再让 LED 落在画面的四角当作"点缀"。</p>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D7tObKLzYoZUDtx9MeAc5e3Nnlc" alt="嘉立创 EDA 中的电子徽章 PCB 版图" loading="lazy" />
+      <figcaption>嘉立创 EDA 中的电子徽章版图：矩形板框内是插画式的铺铜，四周排布 LED、电阻与电池座</figcaption>
+    </figure>
+    <p class="txt">画的过程中学到两件事。第一，好看的版图不好生产：线条太细会被蚀刻吃掉、密度太高过不了 DRC，只能一边画一边看报错，把图形一点点加粗、断开、合并。第二，电源和地的走线得先定，因为后面所有图形都要绕开它们——先画图再布线，一定会推倒重来。</p>
+    <p class="txt">布局的思路还是按电流分区：左边电池座和电源入口，右边信号与 LED 限流电阻，四颗 LED 尽量靠近板边让光散得开。最后整板铺铜、跑 DRC 清到零，才敢导出 Gerber 去打样。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p11">
+    <h3><span class="no">11</span><span>半导体制造工艺讲座和企业参观</span></h3>
+    <p class="hint">光刻、刻蚀、薄膜沉积、掺杂等主要工序，以及产线的洁净度与设备逻辑。</p>
+    <p class="txt">讲座里讲得最细的是<b>芯片封装</b>，也是我以前完全没考虑过的一环。晶圆上切下来的裸片只有几毫米见方，脆弱、怕湿、引脚密到无法直接焊——封装要同时解决四件事：机械保护、散热、电气互连、尺寸标准化。</p>
+    <p class="txt">工艺上大致两条路：传统的是<b>引线键合</b>，用极细的金线或铜线把裸片的焊盘一根根打到引线框架上，再塑封；先进一些的是<b>倒装</b>，把芯片正面朝下，用凸点阵列直接贴到基板，互连更短、寄生电感和电阻更小，适合高频高密度的场景。</p>
+    <p class="txt">封装形式也各有取舍：DIP 好插好焊、适合教学；SOP/QFN 体积小、适合贴片；BGA 引脚在底部，密度最高但返修困难。同样的制程，换成不同封装，散热和电气性能就能差出一截——这解释了为什么 datasheet 上同一颗芯片会有那么多型号后缀。</p>
+    <p class="txt">听完再看自己焊过的那些贴片元件，感觉变了：它们不是"零件"，而是被封装保护起来的硅。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p12">
+    <h3><span class="no">12</span><span>激光切割</span></h3>
+    <p class="hint">矢量图纸准备、功率与速度配比、切割与雕刻的差异、板材与公差。</p>
+    <p class="txt">这一节我只做到了"图纸"，没真正上机。流程是先在 Fusion 里把想做的零件画成二维轮廓，再用草图导出 DXF，交给激光切割机的软件排版、设参数。</p>
+    <p class="txt">几个关键概念是讲座里补上的：激光切割是<b>切透</b>，割缝会吃掉材料，所以零件的实际尺寸永远比图纸小一个割缝宽度（常见 0.1–0.3 mm）；同一个外形，功率高速度快是切，功率低速度慢就是<b>雕刻</b>，只在表面烧出痕迹，不切透。同一块板上两种都要做时，必须排成两次加工，先切后雕。</p>
+    <p class="txt">没上手的那部分，我在笔记里留了 checklist：开机先测焦距、先拿边角料试切一个方框确认割缝、板材要压平否则会翘、亚克力切完边缘发黄说明功率过高。</p>
+    <p class="txt">图纸能画出来、参数能算明白，和机器真的跑起来是两回事。这次的短板很清楚：<b>我缺一次从图纸到实物的完整闭环</b>。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <section class="log" id="p13">
+    <h3><span class="no">13</span><span>期末创新项目</span></h3>
+    <p class="hint">自主选题的完整作品：创意来源、技术方案、迭代记录与最终演示。</p>
+    <p class="txt">期末项目是小组「神也要组队」做的<b>半导体产线晶圆/芯片姿态监控与对准模拟装置</b>：MPU6050 采集载台倾角，ESP32 经 I²C 读取数据、算出偏差，OLED 实时显示并由蜂鸣器报警。我在其中的工作分三块：</p>
+    <ul class="clean">
+      <li><b>硬件接线与调试</b>：完成 ESP32、MPU6050 和 OLED 等设备间互联，理清总线并联的接法，调试传感器通信，排查接线问题，保证装置可以正常采集载台姿态数据。</li>
+      <li><b>3D 打印监视</b>：跟进打印过程，保证 3D 打印正常进行。</li>
+      <li><b>项目资料与排期</b>：填写组内项目卡片，整理队员的任务内容，规划项目工作时间分配，厘清项目开发材料与过程。</li>
+    </ul>
+    <div class="grid2">
+      <figure class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JUL4b31yqosPo2xghG7cjwg1nmE" alt="期末项目调试现场" loading="lazy" />
+        <figcaption>调试现场：组员围在桌前接线、核对传感器与 ESP32 上的数据</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FGZcbAKEzoeVRqxGlOMc6z64nNg" alt="Hackthon 项目设计卡" loading="lazy" />
+        <figcaption>项目设计卡（BF-9）：记录用户场景、核心方案、MVP 器件清单、两天目标与五人分工</figcaption>
+      </figure>
+    </div>
+    <p class="ph">代码仓库与演示视频后续补充在这里。</p>
+    <a class="back" href="#toc">RETURN TO INDEX ↑</a>
+  </section>
+
+  <footer>
+    <span>DIY SEMICONDUCTOR DEVICES · COURSE LOG</span>
+    <span>© 2026</span>
+  </footer>
+</div>
+
+<button id="totop" aria-label="回到顶部">↑</button>
+
+<script>
+  (function () {
+    var btn = document.getElementById('totop');
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 480) { btn.classList.add('on'); }
+      else { btn.classList.remove('on'); }
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+</script>
+</body>
+</html>

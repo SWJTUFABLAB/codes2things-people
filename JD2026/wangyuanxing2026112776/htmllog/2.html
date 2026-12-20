@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2：Git 项目管理 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="模块 02：Git 项目管理——用 Git 管理课程日志与代码，用 GitHub Pages 发布 HTMLLog，记录常见报错与解决办法。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="2">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 02</span></nav>
+      <p class="kicker">Module 02 · Git Workflow</p>
+      <h1>Git 项目管理</h1>
+      <p class="lead">这份日志本身就是一个 Git 项目：源码托管在 GitHub，每次更新都有提交记录，页面用 GitHub Pages 直接发布。这一页记录我的仓库结构、常用命令和踩过的坑。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.09.xx</span></b></span>
+        <span class="chip">关键词 <b>Git / GitHub / Pages</b></span>
+        <span class="chip">工具 <b>Git 2.x · VS Code</b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">02</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+      <h2>为什么用 Git 管理 HTMLLog</h2>
+      <p>课程要求 HTMLLog 放在一个可以持续更新的 Git 仓库里，并提交仓库链接。对我自己来说，用 Git 有三个很实际的好处：</p>
+      <ul class="clean">
+        <li><strong>不怕改坏：</strong>每次提交都是一个存档点，改乱了可以对比差异、回退到上一版。</li>
+        <li><strong>过程可见：</strong>提交记录本身就是时间线，能看出哪一周补了哪一页、解决了什么问题。</li>
+        <li><strong>随时发布：</strong>推到 GitHub 之后，GitHub Pages 会自动把仓库里的 <code>index.html</code> 变成网站，别人点开链接就能看。</li>
+      </ul>
+
+      <h2>四个核心概念</h2>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>仓库 Repository</strong><span>项目的文件夹 + 全部历史记录。本地的一份叫本地仓库，GitHub 上的叫远程仓库。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>提交 Commit</strong><span>一次有说明的快照。写完一页日志、换完一组图片，就提交一次，说明写清楚做了什么。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>分支 Branch</strong><span>从主线分出去的平行版本。个人日志一般只用一个 <code>main</code> 分支就够了。</span></div>
+        <div class="kp"><span class="k-icon">04</span><strong>远程 Remote</strong><span>GitHub 上的那个仓库。推送（push）把本地提交传上去，拉取（pull）把别人的改动拿下来。</span></div>
+      </div>
+
+      <h2>我的操作记录</h2>
+      <p>仓库初始化与日常更新的完整命令如下（把尖括号里的内容换成自己的）：</p>
+      <div class="code">
+        <div class="code__bar"><span><i></i>bash · 初始化与首次提交</span><span>terminal</span></div>
+<pre><code><span class="c"># 1. 在 HTMLLog 文件夹里初始化仓库</span>
+git init
+git add .
+git commit -m <span class="s">"init: HTMLLog 框架与首页"</span>
+
+<span class="c"># 2. 关联 GitHub 上新建的空仓库（不要勾选 README）</span>
+git branch -M main
+git remote add origin https://github.com/&lt;你的用户名&gt;/&lt;仓库名&gt;.git
+git push -u origin main
+
+<span class="c"># 3. 之后的每一次更新</span>
+git add .
+git commit -m <span class="s">"log: 补充模块 05 电子焊接记录"</span>
+git push
+
+<span class="c"># 4. 查看状态与历史（出问题时先看这两条）</span>
+git status
+git log --oneline -8</code></pre>
+      </div>
+
+      <h2>发布上线：GitHub Pages</h2>
+      <ol class="clean">
+        <li>把仓库设为 <strong>Public</strong>（私有仓库的 Pages 需要付费方案）。</li>
+        <li>进入仓库 <strong>Settings → Pages</strong>，Source 选择 <strong>Deploy from a branch</strong>，分支选 <code>main</code>、目录选 <code>/(root)</code>，保存。</li>
+        <li>等 1–2 分钟，页面顶部会出现访问地址：<code>https://&lt;用户名&gt;.github.io/&lt;仓库名&gt;/</code>。</li>
+        <li>之后每次 <code>git push</code>，Pages 会自动重新构建，无需手动上传。</li>
+      </ol>
+      <div class="callout">
+        <span class="callout__tag">TIP</span>
+        <p>仓库根目录的 <code>index.html</code> 就是网站首页；所有页面之间的链接、图片都使用<strong>相对路径</strong>（如 <code>assets/img/avatar.svg</code>），这样本地双击打开和线上访问都能正常显示，放在子路径下也不会失效。</p>
+      </div>
+
+      <h2>仓库结构</h2>
+      <div class="code">
+        <div class="code__bar"><span><i></i>tree · htmllog/</span><span>目录</span></div>
+<pre><code>htmllog/
+├── index.html          <span class="c"># 首页：个人名片 + 12 个模块入口 + 中期/期末项目</span>
+├── 0.html ~ 11.html    <span class="c"># 12 个模块页，编号与课程示例一致</span>
+├── style.css           <span class="c"># 全站样式（含深色模式、响应式、打印）</span>
+├── main.js             <span class="c"># 主题切换、目录高亮、图片灯箱</span>
+├── assets/
+│   └── img/            <span class="c"># 所有图片（占位 SVG + 你的真实照片）</span>
+├── .nojekyll           <span class="c"># 让 Pages 不做 Jekyll 处理</span>
+└── README.md           <span class="c"># 使用说明与提交检查清单</span></code></pre>
+      </div>
+
+      <h2>遇到的问题与解决</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>push 被拒绝：远程仓库有本地没有的提交</strong><p>建仓库时顺手勾了 README，远程比本地多一个提交。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>先拉再推</strong><p>执行 <code>git pull --rebase origin main</code> 把远程提交接到本地历史前面，再 <code>git push</code> 即可。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>推送成功，但线上页面没有变化</strong><p>Pages 重新构建需要几十秒到两分钟，有时是浏览器缓存。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>看 Actions 状态 + 强制刷新</strong><p>在仓库 <strong>Actions</strong> 里确认 <code>pages build and deployment</code> 变绿，再用 <code>Ctrl+F5</code> 强制刷新页面。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>本地图片显示正常，线上裂图</strong><p>文件名里带中文或空格，换到 Linux 的 Pages 环境后路径对不上。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>统一英文小写文件名</strong><p>图片全部重命名为英文小写加连字符（如 <code>midterm-team.svg</code>），引用路径与文件名大小写完全一致。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>一次提交里混进了临时文件</strong><p>把编辑器缓存、系统缩略图也 <code>git add .</code> 进去了。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>用 .gitignore 挡住 + 取消暂存</strong><p>在 <code>.gitignore</code> 里写上 <code>.DS_Store</code>、<code>Thumbs.db</code>、<code>*.tmp</code>；已经误加的文件用 <code>git rm --cached &lt;文件&gt;</code> 移出暂存区再提交。</p></div></div>
+      </div>
+
+      <h2>心得</h2>
+      <div class="quote">
+        <p>以前交作业是“最后一晚打包一个压缩包”，文件叫<code>最终版_改3_真的最终版</code>。用 Git 之后，每次改动都有迹可循，也不怕把做好的部分改坏——<span class="fill">【补一句你自己的体会】</span></p>
+        <cite>王袁杏 · 2026 秋</cite>
+      </div>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="1.html"><span>上一条</span><strong>1：什么是创客</strong></a>
+    <a class="pager__link pager__link--next" href="3.html"><span>下一条</span><strong>3：3D 设计</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末创新项目：机械臂模拟晶圆搬运 · 创客日志</title>
+<style>
+body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:860px;margin:0 auto;padding:32px 20px;line-height:1.8;color:#222;background:#fafafa;}
+h1{font-size:28px;margin-bottom:8px;}
+.sub{color:#888;font-size:14px;margin-bottom:32px;}
+h2{font-size:20px;margin-top:32px;border-left:4px solid #4a90d9;padding-left:10px;}
+h3{font-size:17px;margin-top:24px;}
+p{margin:10px 0;}
+table{border-collapse:collapse;width:100%;margin:12px 0;}
+th,td{border:1px solid #e5e5e5;padding:10px;text-align:left;}
+th{background:#f0f4f9;}
+code{background:#f2f4f7;padding:2px 5px;border-radius:4px;font-size:13px;}
+.flow{background:#f0f4f9;border-radius:8px;padding:14px 16px;font-size:14px;margin:12px 0;line-height:2;}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:12px 0;}
+.gallery figure{margin:0;}
+.gallery img{width:100%;border-radius:8px;display:block;}
+.gallery figcaption{font-size:13px;color:#888;text-align:center;margin-top:6px;}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:40px;}
+.nav a{display:block;padding:16px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#222;border:1px solid #e5e5e5;transition:.2s;}
+.nav a:hover{border-color:#4a90d9;box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px);}
+.nav .num{color:#4a90d9;font-weight:700;font-size:13px;}
+.nav .t{font-size:16px;font-weight:600;margin-top:4px;}
+.nav .d{font-size:13px;color:#888;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<h1>期末创新项目：机械臂模拟晶圆搬运</h1>
+<p class="sub">课程：《从代码到实物：造你所想》（2026 秋）</p>
+
+<h2>一、项目创意与半导体工艺原理</h2>
+<p>本项目模拟半导体产线中的<strong>晶圆搬运机器人</strong>。真实半导体工厂内，薄而脆的硅晶圆需要在晶圆盒（FOUP）、光刻、刻蚀、测试各个工位之间自动转运；晶圆怕磕碰、怕污染，搬运的定位精度直接影响芯片良率。</p>
+<p>我们复用另一小组期中完成的四轴机械臂硬件载体，在此基础上进行二次升级改造，增加传感器、显示屏与自制 3D 打印工位配件，并接入语音控制方案，模拟完成“取晶圆‑转运‑旋转‑放置‑状态检测”完整流程，复现半导体生产中的自动化传输环节。</p>
+
+<h2>二、团队介绍</h2>
+<p>本项目为五人小组协作完成。【待补充：5 位成员姓名与分工】</p>
+<table>
+<tr><th>成员</th><th>分工</th></tr>
+<tr><td>【成员1】</td><td>【待填写】</td></tr>
+<tr><td>【成员2】</td><td>【待填写】</td></tr>
+<tr><td>【成员3】</td><td>【待填写】</td></tr>
+<tr><td>【成员4】</td><td>【待填写】</td></tr>
+<tr><td>【成员5】</td><td>【待填写】</td></tr>
+</table>
+<p>说明：四轴机械臂本体、小智语音硬件分别来自其他小组的期中项目；本组的核心工作为：新增外设选型接线、设计打印晶圆工位扩展结构、固件二次开发、网页上位机开发、语音 MCP 桥程序部署与链路打通、整机联调与问题排查。</p>
+
+<h2>三、硬件清单（BOM）</h2>
+<table>
+<tr><th>元件</th><th>数量</th><th>说明</th></tr>
+<tr><td>LOLIN ESP32‑S2 Mini（机械臂主控）</td><td>1</td><td>四轴舵机控制、读取传感器、I2C 驱动 LCD、WiFi 网页服务</td></tr>
+<tr><td>SG90 舵机</td><td>4</td><td>四轴机械臂：底座、大臂、小臂、夹爪</td></tr>
+<tr><td>HC‑SR04 超声波模块</td><td>2</td><td>分别布置在取片、放片工位下方，用于工位检测与流程异常判断</td></tr>
+<tr><td>Grove 16×2 RGB LCD（I2C）</td><td>1</td><td>显示当前搬运步骤、距离，RGB 背光反馈设备工作状态</td></tr>
+<tr><td>ESP32‑S3‑DevKitC‑1（小智语音本体）</td><td>1</td><td>语音主控，16M Flash + 8M PSRAM；接入 INMP441 数字麦、I2S 功放喇叭、0.96 寸 SSD1306 OLED</td></tr>
+<tr><td>3D 打印机械本体（来自其他组中期）</td><td>1 套</td><td>HomeGenie 四轴臂：底座、大臂、小臂、夹爪，PLA 材料</td></tr>
+<tr><td>期末自制 3D 打印扩展件</td><td>一套共 30 件</td><td>叉爪、琴键式晶圆座、定位环、摩擦轮、垫高座；模拟晶圆盒与工艺工位</td></tr>
+<tr><td>5V/3A 降压模块</td><td>1</td><td>给 4 路舵机、超声波、LCD 提供大电流供电</td></tr>
+<tr><td>12V 锂电池</td><td>1</td><td>降压模块输入电源</td></tr>
+<tr><td>面包板、杜邦线、螺丝舵盘</td><td>若干</td><td>接线装配</td></tr>
+<tr><td>模拟晶圆小圆片</td><td>若干</td><td>被搬运的模拟工件</td></tr>
+</table>
+
+<h2>四、接线与引脚分配</h2>
+<p>【待后续确定第二个超声波引脚后补齐表格】</p>
+<table>
+<tr><th>模块</th><th>引脚</th><th>接到 ESP32‑S2 Mini / 电源</th></tr>
+<tr><td>底座舵机</td><td>信号</td><td>GPIO1；舵机电源接外部 5V 与 GND</td></tr>
+<tr><td>大臂舵机</td><td>信号</td><td>GPIO7；舵机电源接外部 5V 与 GND</td></tr>
+<tr><td>小臂舵机</td><td>信号</td><td>GPIO2；舵机电源接外部 5V 与 GND</td></tr>
+<tr><td>夹爪舵机</td><td>信号</td><td>GPIO4；舵机电源接外部 5V 与 GND</td></tr>
+<tr><td>工位 1（取片）HC‑SR04</td><td>TRIG / ECHO</td><td>GPIO5 / GPIO6；模块 VCC 接外部 5V，必须全部共地</td></tr>
+<tr><td>工位 2（放片）HC‑SR04</td><td>TRIG / ECHO</td><td>【待确定引脚】</td></tr>
+<tr><td>Grove RGB‑LCD</td><td>SDA / SCL</td><td>GPIO8 / GPIO9；VCC 接外部 5V</td></tr>
+<tr><td>板载状态 LED</td><td>信号</td><td>GPIO18</td></tr>
+<tr><td>小智 OLED（SDA / SCL）</td><td>GPIO41 / GPIO42</td><td>ESP32‑S3 侧，I2C 显示，已点亮正常</td></tr>
+</table>
+<p><strong>供电与共地要点：</strong>舵机、超声波、LCD 统一由外部 5V 降压供电；ESP32‑S2、舵机、传感器所有 GND 必须连在一起，否则会出现舵机抖动、乱动作。严禁 12V 直接接入 ESP32 引脚。烧录固件时拔掉外部 5V，仅保留 USB。</p>
+
+<h2>五、工作原理</h2>
+
+<h3>5.1 机械臂自动搬运流程</h3>
+<p>设备上电后先执行舵机夹爪自检，之后进入自动演示模式，整套搬运分为 8 个步骤，完整流程约 9 秒，循环运行：取片 → 传输抬臂 → 旋转 90° → 放片 → 工位检测。</p>
+
+<h3>5.2 双超声波工位检测（本期新增思路）</h3>
+<p>两个超声波模块布置在晶圆模型下方，分别对应取片工位、放片工位。用来判断流程运行是否正常：确认晶圆是否到位、是否被成功抓取或者放下；一旦检测结果不符合预期，判定流程异常并自动停止运行，防止空抓、机械碰撞。超声波采用非阻塞状态机读取，避免 <code>pulseIn()</code> 阻塞整个程序。</p>
+
+<h3>5.3 语音控制（小智 AI + MCP 桥接，复用别组方案升级整合）</h3>
+<p>语音控制链路如下：</p>
+<div class="flow">
+你说话 → 小智麦克风收音 → 小智云端 ASR 语音识别 + 大模型理解语义 → 大模型判断调用哪个 MCP 工具 → WebSocket 发给电脑 Python 桥程序 → 桥程序通过 HTTP 局域网请求机械臂 ESP32‑S2（192.168.4.1）→ ESP32 收到指令 → 改写对应舵机 PWM 脉宽 → 舵机转动。
+</div>
+<p>舵机只认 50Hz 的 PWM 信号（0.5~2.5ms 脉宽对应 0~180°）：ESP32 收到指令后把目标关节和目标角度换算成脉宽（500~2500µs），写入对应 LEDC 通道，舵机内部比较 PWM 并转到目标角度。</p>
+<p>桥程序（<code>xiaozhi-arm-bridge</code>，Python3.12）对外提供以下可被语音调用的工具：</p>
+<table>
+<tr><th>工具</th><th>作用</th></tr>
+<tr><td><code>arm_status()</code></td><td>查询机械臂全部状态</td></tr>
+<tr><td><code>home</code></td><td>回中预设点位</td></tr>
+<tr><td><code>pick</code></td><td>取片预设点位</td></tr>
+<tr><td><code>drop</code></td><td>放片预设点位</td></tr>
+<tr><td><code>arm_demo()</code></td><td>一键运行搬运演示</td></tr>
+<tr><td><code>arm_stop()</code></td><td>软件急停（释放舵机力矩）</td></tr>
+<tr><td><code>arm_engage()</code></td><td>恢复舵机出力</td></tr>
+<tr><td><code>arm_set_joint()</code></td><td>单独控制每个关节角度</td></tr>
+</table>
+<p>方案特点：不修改小智固件，依靠电脑做中间桥接；不预设死指令，口语化表达即可由大模型解析后调用工具。作为备选，离线语音模块（如 SU‑03T / LD3320）可在断网时识别固定词条、经串口直接控制舵机。</p>
+
+<h3>5.4 安全机制</h3>
+<ul>
+<li>夹爪到位静止 1.2 秒自动泄力 PWM 输出，防止 SG90 舵机堵转发烫；</li>
+<li>网页端提供急停、恢复出力功能；所有舵机设置限位与安全脉宽区间 500‑2500µs，防止超行程损坏机械结构；</li>
+<li>WiFi 网页端提供滑杆手动控制、一键启动演示、急停，可通过 JSON 接口获取机械臂角度、距离、运行状态；配套 <code>vision.html</code> 实现浏览器简易 AOI 外观检测，模拟晶圆划痕污点检测。</li>
+</ul>
+
+<h2>六、制作过程</h2>
+<ol>
+<li><strong>方案确定</strong>：决定复用其他小组的四轴机械臂硬件，改造升级做半导体晶圆搬运模拟原型；新增双超声波监测取片、放片两个工位，实现流程校验和异常停机保护；并接入别组已完成的小智语音 AI + MCP 桥接方案，用语音控制整套搬运流程。</li>
+<li><strong>机械准备</strong>：整理原有四轴臂底座、大臂、小臂、夹爪；导入期末扩展件 3MF 模型，切片准备打印，包含叉爪、晶圆座、定位环等一共 30 件。</li>
+<li><strong>硬件接线</strong>：按照引脚表接好舵机、超声波、LCD；检查全部模块共地，确认外部 5V 供电正常；核对小智 OLED 的 I2C 引脚。</li>
+<li><strong>固件开发</strong>：基于原有机械臂代码开发 <code>arm_final.ino</code>；实现上电自检、8 步自动搬运演示、非阻塞超声波测距、LCD 状态缓存刷写、夹爪防堵转泄力、WiFi 网页服务。</li>
+<li><strong>语音桥接部署</strong>：小智本体已成功上电运行，OLED 正常进入监听状态；继续部署电脑端 MCP 桥程序，配置网络与接入令牌，打通“语音指令 → 云端智能体 → 桥程序 → 机械臂”链路。</li>
+<li><strong>网页上位机</strong>：编写滑杆控制面板、演示/急停接口、status JSON 状态接口，以及 AOI 视觉检测页面。</li>
+<li><strong>装配与联调【待完成】</strong>：重新编译烧录固件；装配 3D 打印晶圆座、叉爪；测试整套自动搬运与语音控制流程，排查机械干涉、舵机发热、传感器读数异常等问题。</li>
+<li><strong>效果验证与素材采集【待完成】</strong>：拍摄实物照片，录制完整演示视频。</li>
+</ol>
+
+<h3>项目实拍相册</h3>
+<div class="gallery">
+<figure>
+<img src="assets/期末项目-1.jpg" alt="小智语音设备运行">
+<figcaption>图 1：小智语音设备上电运行，OLED 显示监听状态（ESP32‑S3 + 麦克风 + 喇叭）</figcaption>
+</figure>
+<figure>
+<img src="assets/final-arm-2.jpg" alt="3D 打印扩展工位件">
+<figcaption>图 2：自制 3D 打印晶圆座、叉爪配件【待补图】</figcaption>
+</figure>
+<figure>
+<img src="assets/final-arm-3.jpg" alt="LCD 运行界面">
+<figcaption>图 3：LCD 显示搬运步骤状态【待补图】</figcaption>
+</figure>
+<figure>
+<img src="assets/final-arm-4.jpg" alt="机械臂整机与网页控制面板">
+<figcaption>图 4：机械臂整机 / 浏览器网页控制界面【待补图】</figcaption>
+</figure>
+</div>
+
+<h2>七、遇到的问题与当前风险</h2>
+
+<h3>7.1 已解决 / 已规避的问题</h3>
+<ul>
+<li><strong>舵机抖动、发热乱转</strong>：多半是模块之间没有共地；所有 GND 互相连通，舵机不能从板子 3.3V 取电，必须使用外部 5V 电源。</li>
+<li><strong>夹爪堵转发烫</strong>：早期版本脉宽范围设置过大导致超行程；固件中增加安全脉宽限制，加入空闲 1.2s 自动泄力逻辑，不再持续给堵转位置输出 PWM。</li>
+<li><strong>超声波读数一直 -1</strong>：误接为单线模式，HC‑SR04 必须 TRIG、ECHO 双线，模块 VCC 需要接 5V 供电。</li>
+<li><strong>使用 pulseIn 阻塞函数，整套演示运行非常慢</strong>：改用基于 <code>micros()</code> 非阻塞状态机做超声波测距，主循环不会被传感器读取卡住。</li>
+<li><strong>LCD 只显示方块乱码</strong>：Grove RGB‑LCD 需要特殊双字节 I2C 命令协议，且 VCC 必须给 5V，3.3V 供电会无法正常工作。</li>
+<li><strong>急停之后，部分舵机不再响应操作</strong>：急停会全部关闭 PWM 输出；增加 <code>wakeAll()</code> 恢复函数，触发演示、设置、恢复指令时，全部轴重新输出 PWM。</li>
+<li><strong>小智 OLED 黑屏</strong>：此前 I2C 初始化报错，核对 SDA=GPIO41 / SCL=GPIO42 后已解决，OLED 正常点亮进入监听状态。</li>
+</ul>
+
+<h3>7.2 当前待解决问题与风险</h3>
+<p><strong>机械臂本体：</strong></p>
+<ul>
+<li>最新固件编译曾被中途打断，尚未确认编译成功、也未烧录；需重新编译烧录后实测：夹爪 1.2s 空闲泄力、急停后 4 轴恢复出力、网页拖滑杆不被轮询拉回。</li>
+<li>夹爪物理夹持力度未实测，SG90 是否有历史堵转损伤未知；电源带载电压需保证 ≥4.8V。</li>
+<li>三盘 30 件扩展件只验证了打印文件水密，尚未实际装配，有无碰撞干涉未知。</li>
+</ul>
+<p><strong>双超声波工位检测：</strong></p>
+<ul>
+<li>第二个探头的 TRIG/ECHO 引脚未定；两路非阻塞测距、到位判断、异常停机逻辑还没写进固件；原单路探头去留待定。</li>
+</ul>
+<p><strong>小智语音 + MCP 桥接：</strong></p>
+<ul>
+<li>小智本体已成功上电运行、OLED 进入监听状态；完整语音对话闭环、设备绑定仍需确认。</li>
+<li>3D 打印外壳模型完整但从未打印装配，实物姿态与模型假设不一致，打印前需修改开孔。</li>
+<li>桥程序单元自测通过，但 <code>.env</code> 的 MCP 接入令牌、机械臂地址未填，从未真实端到端联调（语音 → 机械臂整条链路没跑过）。</li>
+<li><strong>网络硬难点：</strong>电脑需双网络——一边互联网连小智云端，一边 WiFi 连机械臂热点 <code>ArmBot(192.168.4.1)</code>；单网卡 Windows 难同时满足，需解决双网卡/路由问题。</li>
+<li><strong>安全提醒：</strong>机械臂 HTTP 接口无鉴权，禁止暴露公网；<code>arm_stop</code> 只是软件卸力，受重力会下坠，不能当作硬件断电急停，调试须空载并保留物理断电手段。</li>
+</ul>
+
+<h2>八、成果演示【待补充】</h2>
+<p>【待填写运行现象描述；B 站视频链接：<a href="">【粘贴 B 站链接】</a>】</p>
+
+<h2>九、小结与团队合作思考</h2>
+<p>本次期末项目在已有机械臂、语音助手硬件基础上做二次开发，不需要从零制作完整机械本体，但依然需要完成外设添加、自制扩展结构、固件改造、网页开发、语音桥接部署、整机调试大量工作。</p>
+<p>模拟晶圆搬运让我们直观理解半导体工厂自动化传输设备的意义：硅晶圆十分脆弱，机械臂运动精度、状态检测、安全保护都直接影响工件安全。硬件、3D 打印机械结构、嵌入式固件、网页上位机、语音智能体需要互相配合，任何一环出错整机就无法正常运行。</p>
+<p>五人小组分工协作，体会到跨模块协作的难点：机械干涉会卡死电气动作，代码逻辑 bug 会损坏硬件，语音链路还受网络环境影响，调试过程需要互相配合定位问题。</p>
+
+<div class="nav">
+<a href="08-pcb.html"><div class="num">上一页</div><div class="t">PCB 设计</div><div class="d">双 LED 灯板原理图、布线与 3D 预览</div></a>
+<a href="#"><div class="num">下一页</div><div class="t">——</div><div class="d">日志到此结束</div></a>
+</div>
+
+</body>
+</html>

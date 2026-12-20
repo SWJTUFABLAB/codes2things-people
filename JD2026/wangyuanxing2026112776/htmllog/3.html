@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3：3D 设计 · 王袁杏的 HTMLLog</title>
+<meta name="description" content="模块 03：3D 设计——参数化建模的草图、约束、特征与装配，记录我的建模过程、作品与踩坑。">
+<script>(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('htmllog-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fdfaf3'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="3">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__text"><strong>HTMLLog</strong><small>王袁杏 · 2026112776</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="index.html#about">关于我</a>
+      <a href="index.html#modules">学习模块</a>
+      <a href="index.html#midterm">中期项目</a>
+      <a href="index.html#final">期末项目</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.4 8.4 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="subhero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">模块 03</span></nav>
+      <p class="kicker">Module 03 · 3D Design</p>
+      <h1>3D 设计</h1>
+      <p class="lead">建模是把想法翻译成“机器看得懂”的语言：先画草图、给它约束，再用拉伸、旋转、阵列这些特征把它变成实体，最后装配起来检查能不能装得上。</p>
+      <div class="meta">
+        <span class="chip">日期 <b><span class="fill">2026.10.xx</span></b></span>
+        <span class="chip">关键词 <b>参数化建模 / 草图约束 / 装配</b></span>
+        <span class="chip">工具 <b><span class="fill">【Fusion 360 / SolidWorks / FreeCAD】</span></b></span>
+      </div>
+    </div>
+    <span class="subhero__no" aria-hidden="true">03</span>
+  </section>
+
+  <div class="wrap article-layout">
+    <article class="prose reveal">
+      <h2>本周要点</h2>
+      <div class="keypoints">
+        <div class="kp"><span class="k-icon">01</span><strong>草图与约束</strong><span>先定基准面和原点，再画轮廓；用尺寸、平行、垂直、相切把自由度“锁死”，草图变黑才算完全定义。</span></div>
+        <div class="kp"><span class="k-icon">02</span><strong>特征建模</strong><span>拉伸、旋转、扫掠做加法，切除、打孔做减法；圆角、倒角、抽壳放在最后做。</span></div>
+        <div class="kp"><span class="k-icon">03</span><strong>参数与阵列</strong><span>把关键尺寸写成参数（如壁厚、孔径），改一个数全模型跟着变；重复结构用矩形/环形阵列。</span></div>
+        <div class="kp"><span class="k-icon">04</span><strong>装配与导出</strong><span>用配合关系把零件装到一起，检查干涉；导出 STL（打印）或 DXF（切割）。</span></div>
+      </div>
+
+      <h2>我的设计过程</h2>
+      <p>这次练习我做的对象是 <span class="fill">【作品名，例如：桌面手机支架 / 中期项目的底座】</span>。整个过程按下面的顺序推进：</p>
+      <ol class="clean">
+        <li><strong>量尺寸：</strong>先用卡尺量清楚要适配的物件——<span class="fill">【关键尺寸，如：电机外形 42×42×40 mm、娃娃坐高 120 mm】</span>，把基准定在底面中心。</li>
+        <li><strong>画草图：</strong>先画外轮廓，再补孔位和槽；每画一笔就补约束，避免“看起来对齐、其实没约束”。</li>
+        <li><strong>出特征：</strong>拉伸主体 → 切除内腔 → 打安装孔 → 加圆角。圆角一定放最后，不然改尺寸时特征容易崩。</li>
+        <li><strong>改参数：</strong>把 <span class="fill">【壁厚 2.5 mm、孔径 3.2 mm】</span> 写成用户参数，试装不合适时只改这几个数。</li>
+        <li><strong>出图与导出：</strong>导出 STL 给切片软件；需要激光切割的板件另存 DXF。</li>
+      </ol>
+
+      <h2>作品展示</h2>
+      <div class="gallery">
+        <figure><img src="assets/img/cad-model.svg" alt="3D 模型截图占位图" loading="lazy"><figcaption>建模界面截图（替换为你的模型预览）</figcaption></figure>
+        <figure><img src="assets/img/placeholder.svg" alt="爆炸图或三视图占位图" loading="lazy"><figcaption>爆炸图 / 三视图 / 装配关系（可选）</figcaption></figure>
+      </div>
+
+      <h2>遇到的问题与解决</h2>
+      <div class="qa">
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>草图一拖就变形，尺寸全乱了</strong><p>只靠鼠标“对到差不多”，没有加几何约束。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>先约束、再标尺寸</strong><p>每条线尽量和原点或已有边建立水平/垂直/对称关系，最后标尺寸，直到草图线条全部变黑（完全定义）。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>改了一个尺寸，另一处没跟着变</strong><p>两个尺寸是各标各的，没有引用关系。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>用参数或公式联动</strong><p>把总长设为参数 <code>L</code>，其余位置写成 <code>L/2</code>、<code>L-2*壁厚</code>，改一处就整体更新。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>圆角加上去就报错，特征重建失败</strong><p>圆角半径比相邻的壁厚还大，或者放在了会随参数变化的小边上。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>圆角后置、半径留余量</strong><p>把圆角挪到特征树最后一步，半径取壁厚的 1/3 左右；容易崩的边干脆不导圆。</p></div></div>
+
+        <div class="qa__item qa__item--q"><span class="qa__badge">Q</span><div class="qa__body"><strong>导出的 STL 打印出来棱角分明</strong><p>导出时网格精度设成了“粗糙”。</p></div></div>
+        <div class="qa__item qa__item--a"><span class="qa__badge">A</span><div class="qa__body"><strong>调高网格精度</strong><p>导出 STL 时把弦高/角度公差调细（自定义 → 精度调高），曲面才圆滑。</p></div></div>
+      </div>
+
+      <div class="callout">
+        <span class="callout__tag">NOTE</span>
+        <p>中期项目里的底座、支架和传感器槽，也是用这一套方法建出来的——当时吃过“改了尺寸没同步给队友”的亏，详细经过写在 <a href="7.html">模块 07：中期创客项目</a>。</p>
+      </div>
+
+      <h2>心得</h2>
+      <div class="quote">
+        <p>建模软件最难的其实不是命令，而是<strong>克制</strong>：先想清楚结构再动手，草图要约束干净，特征顺序要经得起回头改。前面偷的懒，后面都会在“改一版”的时候加倍还回来。</p>
+        <cite>王袁杏 · 2026 秋</cite>
+      </div>
+    </article>
+    <aside class="toc" id="toc" aria-label="本页目录"></aside>
+  </div>
+
+  <nav class="pager wrap" aria-label="日志翻页">
+    <a class="pager__link pager__link--prev" href="2.html"><span>上一条</span><strong>2：Git 项目管理</strong></a>
+    <a class="pager__link pager__link--next" href="4.html"><span>下一条</span><strong>4：3D 打印</strong></a>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>从代码到实物：造你所想</strong> · 2026 秋 · 课程个人日志（HTMLLog）</p>
+    <p>王袁杏 · 2026112776 · JD2026（半导体）　|　<a href="index.html">返回首页</a></p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

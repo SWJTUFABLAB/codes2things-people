@@ -7,6 +7,7 @@
  * 接线（点对点硬接线，不用面包板；详见 handle_latch_wiring.svg / handle_latch_guide.md）：
  *   键盘行 R1~R4 -> GPIO 1, 2, 3, 4
  *   键盘列 C1~C4 -> GPIO 5, 6, 7, 8   (内部上拉，无需外接电阻)
+ *   ★ 实物列线接反：C1↔C2、C3↔C4 交叉，代码已用 COL_PINS 对调补偿，无需重接线
  *   绿灯         -> GPIO17 经 220R 到 LED 正极，负极接 GND
  *   蜂鸣器       -> 正极接 3V3，负极接 GPIO21  (低电平响)
  *   SG90 舵机    -> 信号(橙/黄) GPIO33；V+(红) 接板子 VBUS；GND(棕) 接板子 GND
@@ -84,7 +85,9 @@ enum LockState {
 };
 
 const uint8_t ROW_PINS[4] = {PIN_ROW1, PIN_ROW2, PIN_ROW3, PIN_ROW4};
-const uint8_t COL_PINS[4] = {PIN_COL1, PIN_COL2, PIN_COL3, PIN_COL4};
+// ★ 实物接线补偿：键盘列线 C1↔C2、C3↔C4 两两接反，这里把列序对调回来，无需重新接线
+//   （现象：按2得1、按1得2、按3得A、按A得3、按5得4、按9得C —— 正是这两对列交叉的表现）
+const uint8_t COL_PINS[4] = {PIN_COL2, PIN_COL1, PIN_COL4, PIN_COL3};
 const char KEY_MAP[4][4] = {
   {'1', '2', '3', 'A'},
   {'4', '5', '6', 'B'},

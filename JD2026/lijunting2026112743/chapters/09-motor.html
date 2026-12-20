@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAPTER 09 | 电机项目与控制技术</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    background: #f2f5f9;
+    color: #263445;
+    line-height: 1.8;
+}
+
+/* 顶部导航 */
+nav {
+    height: 65px;
+    background: #102b4c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+    color: white;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.nav-text {
+    font-size: 13px;
+    color: #c6d7e9;
+}
+
+/* 顶部横幅 */
+.hero {
+    height: 420px;
+    background:
+        linear-gradient(rgba(7, 25, 48, .58),
+                        rgba(7, 25, 48, .72)),
+        url("../images/banner-09-motor.jpg");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 10%;
+    color: white;
+}
+
+.hero h3 {
+    font-size: 18px;
+    letter-spacing: 5px;
+    color: #69baff;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #e0eaf5;
+}
+
+/* 主体 */
+.container {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+.section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 18px rgba(20, 50, 80, .06);
+}
+
+.section-title {
+    font-size: 23px;
+    color: #173c63;
+    border-left: 5px solid #2785d8;
+    padding-left: 14px;
+    margin-bottom: 22px;
+}
+
+.section p {
+    margin-bottom: 14px;
+    color: #4c5b6b;
+}
+
+.section h3 {
+    color: #244d73;
+    margin: 20px 0 10px;
+    font-size: 18px;
+}
+
+/* 图片 */
+.content-image {
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    display: block;
+    margin: 20px auto;
+    border-radius: 9px;
+    background: #f4f7fa;
+}
+
+.image-caption {
+    text-align: center;
+    font-size: 13px;
+    color: #8291a1;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+/* 双图 */
+.image-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.image-grid img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: #f4f7fa;
+}
+
+/* 信息块 */
+.info-box {
+    background: #edf5fc;
+    border-left: 4px solid #2785d8;
+    padding: 18px 22px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+.info-box strong {
+    color: #174d7b;
+}
+
+/* 表格 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #dce5ee;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #eaf2fa;
+    color: #214d75;
+}
+
+/* 视频 */
+.video-box {
+    width: 100%;
+    margin: 20px auto;
+    background: #071a2d;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.video-box video {
+    width: 100%;
+    display: block;
+    max-height: 560px;
+}
+
+/* 总结 */
+.summary {
+    background: #102b4c;
+    color: white;
+    border-radius: 12px;
+    padding: 30px;
+}
+
+.summary h2 {
+    margin-bottom: 15px;
+}
+
+.summary p {
+    color: #d8e5f2;
+}
+
+/* 底部导航 */
+.chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 35px 0;
+}
+
+.chapter-nav a {
+    text-decoration: none;
+    color: #24577f;
+    background: white;
+    border: 1px solid #dce5ee;
+    padding: 12px 22px;
+    border-radius: 7px;
+    transition: .2s;
+}
+
+.chapter-nav a:hover {
+    background: #102b4c;
+    color: white;
+}
+
+footer {
+    background: #102b4c;
+    color: #b9cadd;
+    text-align: center;
+    padding: 25px;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .hero {
+        height: 330px;
+        padding: 0 7%;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .section {
+        padding: 22px;
+    }
+
+    .image-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .image-grid img {
+        height: auto;
+    }
+
+    .chapter-nav {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">MY MAKER LOG</div>
+    <div class="nav-text">2026 AUTUMN · MAKER COURSE</div>
+</nav>
+
+<header class="hero">
+    <h3>CHAPTER 09</h3>
+    <h1>电机项目与控制技术</h1>
+    <p>从认识电机到掌握控制，让程序驱动机械运动</p>
+</header>
+
+<main class="container">
+
+    <!-- 第一部分 -->
+    <section class="section">
+        <h2 class="section-title">01 · 初识电机</h2>
+
+        <p>
+            电机是一种能够实现电能与机械能相互转换的装置，
+            是现代自动化设备和智能硬件中十分重要的组成部分。
+        </p>
+
+        <p>
+            在日常生活中，风扇、电动玩具、机器人、智能家居设备
+            都可以看到电机的应用。
+        </p>
+
+        <h3>常见电机类型</h3>
+
+        <table>
+            <tr>
+                <th>类型</th>
+                <th>主要特点</th>
+                <th>典型应用</th>
+            </tr>
+            <tr>
+                <td>直流电机</td>
+                <td>连续旋转，控制方式相对简单</td>
+                <td>风扇、玩具车</td>
+            </tr>
+            <tr>
+                <td>步进电机</td>
+                <td>按照步距角进行运动</td>
+                <td>3D打印机、数控设备</td>
+            </tr>
+            <tr>
+                <td>舵机</td>
+                <td>能够控制输出轴转动到指定角度</td>
+                <td>机械结构、机器人</td>
+            </tr>
+        </table>
+
+        <div class="info-box">
+            <strong>本章学习重点：</strong>
+            认识舵机的结构和工作方式，并学习如何通过
+            ESP32-S2 Mini 控制舵机运动。
+        </div>
+    </section>
+
+    <!-- 第二部分 -->
+    <section class="section">
+        <h2 class="section-title">02 · 认识 SG90 舵机</h2>
+
+        <p>
+            本次项目使用的是 SG90 微型舵机。
+            它体积小、重量轻，常用于小型机器人、
+            模型制作以及电子创客项目。
+        </p>
+
+        <p>
+            SG90 通常由电机、减速齿轮组、位置反馈电路
+            和控制电路等部分组成。
+            它能够根据控制信号调整输出轴的位置。
+        </p>
+
+        <div class="image-grid">
+            <img src="../images/servo-01.jpg"
+                 alt="SG90舵机实物">
+            <img src="../images/servo-02.jpg"
+                 alt="舵机相关硬件照片">
+        </div>
+
+        <p class="image-caption">
+            SG90舵机及项目硬件实物记录
+        </p>
+
+        <h3>舵机的三根连接线</h3>
+
+        <table>
+            <tr>
+                <th>线材颜色</th>
+                <th>接口作用</th>
+            </tr>
+            <tr>
+                <td>棕色</td>
+                <td>GND，电源负极</td>
+            </tr>
+            <tr>
+                <td>红色</td>
+                <td>VCC，电源正极</td>
+            </tr>
+            <tr>
+                <td>橙色</td>
+                <td>信号线，接收控制信号</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- 第三部分 -->
+    <section class="section">
+        <h2 class="section-title">03 · 舵机控制原理</h2>
+
+        <p>
+            舵机通常通过 PWM（脉冲宽度调制）信号进行控制。
+            控制器向舵机发送周期性的脉冲信号，
+            舵机根据脉冲宽度调整输出轴的位置。
+        </p>
+
+        <h3>PWM 控制的基本概念</h3>
+
+        <p>
+            PWM 是一种通过改变脉冲宽度来控制信号的技术。
+            在舵机控制中，常见的控制周期约为 20ms，
+            具体的脉冲宽度范围需要根据舵机型号和实际情况确定。
+        </p>
+
+        <div class="info-box">
+            <strong>理解重点：</strong>
+            控制器输出 PWM 信号，舵机内部控制电路
+            根据接收到的信号调整输出轴位置。
+        </div>
+
+        <h3>舵机与普通直流电机的区别</h3>
+
+        <p>
+            普通直流电机主要用于连续旋转，
+            而舵机更适合需要控制转动位置的场景。
+            因此，在桌面超声波雷达项目中，
+            舵机可以带动超声波传感器改变朝向，
+            实现不同方向的距离扫描。
+        </p>
+    </section>
+
+    <!-- 第四部分 -->
+    <section class="section">
+        <h2 class="section-title">04 · ESP32-S2 Mini 硬件连接</h2>
+
+        <p>
+            在本次桌面超声波雷达项目中，
+            使用 ESP32-S2 Mini 作为主控，
+            通过 GPIO 输出控制信号来驱动 SG90 舵机。
+        </p>
+
+        <table>
+            <tr>
+                <th>SG90舵机</th>
+                <th>ESP32-S2 Mini / 电源</th>
+                <th>功能</th>
+            </tr>
+            <tr>
+                <td>棕色线</td>
+                <td>GND</td>
+                <td>公共地</td>
+            </tr>
+            <tr>
+                <td>红色线</td>
+                <td>合适的5V电源</td>
+                <td>舵机供电</td>
+            </tr>
+            <tr>
+                <td>橙色线</td>
+                <td>GPIO9</td>
+                <td>PWM控制信号</td>
+            </tr>
+        </table>
+
+        <div class="info-box">
+            <strong>硬件连接注意：</strong>
+            如果舵机使用独立的5V电源供电，
+            必须将外部电源GND与ESP32-S2 Mini的GND连接在一起。
+            不要让舵机电流直接经过主控板的3.3V引脚。
+        </div>
+    </section>
+
+    <!-- 第五部分 -->
+    <section class="section">
+        <h2 class="section-title">05 · 项目实践：桌面超声波雷达</h2>
+
+        <p>
+            在桌面超声波雷达项目中，SG90舵机承担着
+            改变超声波传感器朝向的任务。
+            ESP32-S2 Mini 输出控制信号，
+            让舵机按照程序设定的角度进行扫描。
+        </p>
+
+        <p>
+            当舵机带动超声波传感器改变方向时，
+            主控可以配合传感器采集不同方向的距离数据，
+            为后续的雷达显示提供数据基础。
+        </p>
+
+        <h3>舵机运动测试视频</h3>
+
+        <div class="video-box">
+            <video controls preload="metadata">
+                <source src="../images/servo-video.mp4"
+                        type="video/mp4">
+                当前浏览器不支持视频播放，请更换浏览器查看。
+            </video>
+        </div>
+
+        <p class="image-caption">
+            SG90舵机运动过程记录
+        </p>
+
+        <div class="info-box">
+            <strong>项目实践记录：</strong>
+            通过舵机运动测试，观察控制信号与机械运动之间的关系，
+            加深对 PWM 控制和嵌入式硬件控制的理解。
+        </div>
+    </section>
+
+    <!-- 第六部分 -->
+    <section class="section">
+        <h2 class="section-title">06 · 学习总结与思考</h2>
+
+        <p>
+            通过本章学习，我进一步认识了电机在电子设备中的作用，
+            了解了直流电机、步进电机和舵机之间的区别，
+            并学习了 SG90 舵机的基本结构与 PWM 控制原理。
+        </p>
+
+        <p>
+            在桌面超声波雷达项目中，
+            舵机不仅是一个独立的执行器，
+            也是连接程序控制与机械运动的重要组成部分。
+        </p>
+
+        <p>
+            通过 ESP32-S2 Mini 对舵机进行控制，
+            我对嵌入式系统中主控、执行器和传感器之间的协作关系
+            有了更加直观的认识。
+        </p>
+    </section>
+
+    <!-- 总结 -->
+    <section class="summary">
+        <h2>CHAPTER 09 · 本章总结</h2>
+        <p>
+            从电机基础知识到 SG90 舵机控制，
+            本章将程序控制与实际机械运动联系起来。
+            这也为后续更加复杂的智能硬件和机电系统设计
+            积累了基础知识与实践经验。
+        </p>
+    </section>
+
+    <!-- 章节导航 -->
+    <div class="chapter-nav">
+        <a href="08-embedded.html">← 上一章：嵌入式计算</a>
+        <a href="../index.html">返回课程首页</a>
+        <a href="10-midterm.html">下一章：中期创客项目 →</a>
+    </div>
+
+</main>
+
+<footer>
+    MY MAKER LOG · 2026 AUTUMN
+    <br>
+    从代码到实物，记录每一次创造
+</footer>
+
+</body>
+</html>
