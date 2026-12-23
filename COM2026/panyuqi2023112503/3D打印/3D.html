@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D打印</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --paper: #FAF9F5;
+    --paper-deep: #F2EFE7;
+    --ink: #232A33;
+    --ink-soft: #55606C;
+    --ink-faint: #8A93A0;
+    --accent: #B7791F;
+    --accent-deep: #96621A;
+    --line: #DCD6C8;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Courier New", monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: .01em;
+  }
+  .page{
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ===== 页眉 ===== */
+  .masthead{
+    padding: 72px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .course-name{
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: .14em;
+    margin-bottom: 18px;
+  }
+  .masthead h1{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 900;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.3;
+    letter-spacing: .02em;
+  }
+  .meta{
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  /* ===== 章节 ===== */
+  section{ padding: 46px 0 8px; }
+  .sec-head{
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .sec-no{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .sec-head h2{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  /* ===== 作品展示 ===== */
+  .gallery{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .gallery.one{ grid-template-columns: 1fr; }
+  .work{
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    padding: 12px;
+  }
+  .work .frame{
+    background: #E7E3D8;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .work .frame img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .work .caption{
+    padding: 12px 4px 4px;
+  }
+  .work .caption .name{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 17px;
+    margin-bottom: 2px;
+  }
+  .work .caption .file{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    word-break: break-all;
+  }
+
+  /* ===== 时间轴 ===== */
+  .timeline{ position: relative; margin-top: 8px; }
+  .timeline::before{
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--line);
+  }
+  .tl-item{
+    position: relative;
+    padding: 0 0 26px 50px;
+  }
+  .tl-item:last-child{ padding-bottom: 6px; }
+  .tl-node{
+    position: absolute;
+    left: 13px;
+    top: 4px;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    z-index: 1;
+  }
+  .tl-title{
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  .tl-desc{
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 38em;
+  }
+
+  footer{
+    margin-top: 40px;
+    padding: 26px 0 60px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  footer a{
+    color: var(--ink-faint);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  footer a:hover{ color: var(--accent); }
+
+  @media (max-width: 640px){
+    .page{ padding: 0 18px; }
+    .masthead{ padding-top: 48px; }
+    .gallery{ grid-template-columns: 1fr; }
+    section{ padding-top: 38px; }
+    .sec-head{ gap: 10px; }
+    .sec-no{ font-size: 16px; }
+    .sec-head h2{ font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <div class="course-name">从代码到实物</div>
+    <h1>3D打印</h1>
+    <div class="meta">
+      <span>课程：从代码到实物</span>
+      <span>学号：2023112503</span>
+      <span>姓名：潘禹奇</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">一</span>
+      <h2>3D模型</h2>
+    </div>
+    <div class="gallery">
+      <figure class="work">
+        <div class="frame">
+          <img src="水杯.png" alt="水杯">
+        </div>
+        <figcaption class="caption">
+          <div class="name">水杯</div>
+          <div class="file">水杯.png</div>
+        </figcaption>
+      </figure>
+      <figure class="work">
+        <div class="frame">
+          <img src="戒指.png" alt="戒指">
+        </div>
+        <figcaption class="caption">
+          <div class="name">戒指</div>
+          <div class="file">戒指.png</div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">二</span>
+      <h2>实物</h2>
+    </div>
+    <div class="gallery one">
+      <figure class="work">
+        <div class="frame">
+          <img src="打印效果.jpg" alt="打印效果">
+        </div>
+        <figcaption class="caption">
+          <div class="name">打印效果</div>
+          <div class="file">打印效果.jpg</div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">三</span>
+      <h2>过程</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-node">1</div>
+        <div class="tl-title">建模导出</div>
+        <div class="tl-desc">Fusion完成建模，导出STL文件</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node">2</div>
+        <div class="tl-title">切片处理</div>
+        <div class="tl-desc">将STL导入相应的软件，生成G代码，通过网络上传到设备</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node">3</div>
+        <div class="tl-title">装入打印材料</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node">4</div>
+        <div class="tl-title">打印前打印机自动校准</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node">5</div>
+        <div class="tl-title">预热打印</div>
+        <div class="tl-desc">打印机按照G代码轨迹挤出熔融耗材，叠层堆叠，逐步打印</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node">6</div>
+        <div class="tl-title">打印收尾</div>
+        <div class="tl-desc">打印完成待降温后，取下打印板，剥离模型，擦掉多余材料</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>3D打印</span>
+    <span><a href="../index.html">返回课程总览</a></span>
+  </footer>
+
+</main>
+</body>
+</html>

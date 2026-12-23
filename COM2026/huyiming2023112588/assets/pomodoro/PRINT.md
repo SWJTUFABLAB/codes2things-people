@@ -27,7 +27,7 @@
 | 总高 | 65 | **71** | 台座 50 + 盒体 21 |
 | 盒子水平位置 | 居中 | **右移：出轴面 X=50 = 底座右缘** | 关键：旗子在外侧平面摆动 |
 
-⚠️ 下单前再量一次舵机。若含耳那条边超过 38mm，改 `generate_stl.py` 参数区 `IN_X / IN_Y / IN_Z` 重跑；要改出轴孔改 `AXIS_W / AXIS_H`，改走线孔改 `WIRE_W / WIRE_H`（孔在前壁，X 位置由 `WIRE_CX` 控制），改台座改 `PED_W / PED_D / PED_H`。改完执行 `python generate_stl.py`。
+⚠️ 下单前再量一次舵机。若含耳那条边超过 38mm，需相应放大舵机槽和出轴孔。
 
 ## 四、旗子为什么不卡了（原理）
 
@@ -43,8 +43,6 @@
 | 文件 | 用途 |
 |---|---|
 | `pomodoro-box.stl` | **唯一需要打印的单件** |
-| `generate_stl.py` | 参数化生成脚本（改尺寸用） |
-| `render_preview.py` | 预览图脚本 |
 | `../images/3d-print-preview.png` | 等轴测预览图 + 俯视方位图 + 前壁正视图 |
 
 ## 六、切片参数（Bambu Studio / 任意切片软件）

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>环境哨兵 · 实时监测 · 效果预览</title>
+<style>
+:root{--ac:#00e5c0;--ac2:#00b8ff;--gl:rgba(0,229,192,.16);--bg1:#060a12;--bg2:#0c1422;--sp:3s;--txt:#eaf2ff;--mut:#8b9bb4}
+body[data-s="warning"]{--ac:#ffb020;--ac2:#ff7a45;--gl:rgba(255,176,32,.2);--sp:1.5s}
+body[data-s="alert"]{--ac:#ff3b5c;--ac2:#ff6a3d;--gl:rgba(255,59,92,.26);--sp:.6s}
+body[data-s="sensor_error"]{--ac:#a855f7;--ac2:#6366f1;--gl:rgba(168,85,247,.2);--sp:2s}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,var(--gl),transparent 70%),linear-gradient(165deg,var(--bg1),var(--bg2));color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:background .8s}
+.bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.bar button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--mut);padding:8px 16px;border-radius:18px;font-size:12px;cursor:pointer;transition:.3s}
+.bar button:hover{color:var(--txt);border-color:var(--ac)}
+.bar button.on{color:var(--bg1);background:var(--ac);border-color:var(--ac)}
+.wrap{width:100%;max-width:460px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ttl{font-size:12px;letter-spacing:3px;color:var(--mut)}
+.badge{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--ac);font-size:12px;color:var(--ac);box-shadow:0 0 18px var(--gl)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac);animation:pulse var(--sp) infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}
+.card{position:relative;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:26px;backdrop-filter:blur(14px);overflow:hidden}
+.card:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);box-shadow:0 0 20px var(--ac)}
+.dials{display:flex;gap:14px;justify-content:center;margin:6px 0 22px}
+.dial{flex:1;text-align:center}
+.ring{position:relative;width:124px;height:124px;margin:0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.bg{stroke:rgba(255,255,255,.07)}
+.fg{stroke:var(--ac);stroke-dasharray:295;stroke-dashoffset:295;transition:stroke-dashoffset 1s ease,stroke .6s;filter:drop-shadow(0 0 6px var(--ac))}
+.val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.num{font-size:32px;font-weight:600;color:var(--txt);text-shadow:0 0 20px var(--gl)}
+.unit{font-size:11px;color:var(--mut);margin-top:2px}
+.lab{font-size:11px;color:var(--mut);letter-spacing:2px;margin-top:8px}
+.comfort{margin:20px 0}
+.cbar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;position:relative}
+.cfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .8s;box-shadow:0 0 12px var(--gl)}
+.zone{position:absolute;top:-4px;width:2px;height:16px;background:rgba(255,255,255,.3)}
+.cmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:8px}
+.msg{text-align:center;font-size:13px;color:var(--ac);margin:18px 0 4px;min-height:20px;letter-spacing:.5px}
+.wave{height:36px;margin-top:14px;width:100%}
+.wave path{fill:none;stroke:var(--ac);stroke-width:1.5;stroke-dasharray:9 7;animation:flow 2s linear infinite;opacity:.6}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.ft{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
+@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+body[data-s="alert"] .card:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(255,59,92,.1),transparent);animation:scan 1.6s linear infinite;pointer-events:none}
+.note{font-size:11px;color:var(--mut);margin-top:16px;text-align:center}
+</style>
+</head>
+<body data-s="comfort">
+<div class="bar">
+  <button class="on" onclick="pick('comfort',24,58)">舒适</button>
+  <button onclick="pick('warning',28,30)">注意 · 偏热偏干</button>
+  <button onclick="pick('alert',33,80)">警报 · 高温高湿</button>
+  <button onclick="pick('sensor_error',null,null)">离线 · 读取失败</button>
+</div>
+<div class="wrap">
+  <div class="hd"><div class="ttl">ENV SENTINEL · LIVE</div><div class="badge"><span class="dot"></span><span id="st">舒适</span></div></div>
+  <div class="card">
+    <div class="dials">
+      <div class="dial"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47"/><circle class="fg" id="rt" cx="50" cy="50" r="47"/></svg><div class="val"><span class="num" id="t">--</span><span class="unit">°C</span></div></div><div class="lab">温度</div></div>
+      <div class="dial"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47"/><circle class="fg" id="rh" cx="50" cy="50" r="47"/></svg><div class="val"><span class="num" id="h">--</span><span class="unit">%</span></div></div><div class="lab">湿度</div></div>
+    </div>
+    <div class="comfort"><div class="cbar"><div class="cfill" id="cf" style="width:50%"></div><div class="zone" style="left:35%"></div><div class="zone" style="left:75%"></div></div><div class="cmeta"><span>干燥</span><span>舒适区 35–75%</span><span>潮湿</span></div></div>
+    <div class="msg" id="msg">环境舒适，一切正常</div>
+    <svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 20 Q 25 5 50 20 T 100 20 T 150 20 T 200 20 T 250 20 T 300 20 T 350 20 T 400 20"/></svg>
+    <div class="ft"><span id="ip">192.168.4.1</span><span id="tm">--:--:--</span></div>
+  </div>
+  <div class="note">点击上方按钮切换状态，预览四种视觉效果</div>
+</div>
+<script>
+var C={comfort:['舒适','环境舒适，一切正常'],warning:['注意','偏热或偏干，请注意调节'],alert:['警报','高温高湿，请立即处理'],sensor_error:['离线','传感器读取失败，检查接线']};
+function desc(s,t,h){
+  if(s==='sensor_error')return '传感器读取失败，检查接线';
+  if(s==='alert'){if(t>=30&&h>=75)return '高温高湿双重警报！';if(t>=30)return '温度过高，请降温';return '湿度过高，请除湿';}
+  if(s==='warning'){if(t>=26&&h<=35)return '偏热偏干，注意补水通风';if(t>=26)return '温度偏高，注意通风';if(h<=35)return '空气干燥，注意加湿';return '环境略有偏差';}
+  return '环境舒适，一切正常';
+}
+function set(s,t,h){
+  document.body.dataset.s=s;
+  document.getElementById('st').textContent=C[s][0];
+  document.getElementById('msg').textContent=desc(s,t,h);
+  if(t!==null&&!isNaN(t)){document.getElementById('t').textContent=t.toFixed(1);document.getElementById('rt').style.strokeDashoffset=295-295*Math.min(1,Math.max(0,(t+10)/60));}
+  else{document.getElementById('t').textContent='--';document.getElementById('rt').style.strokeDashoffset=295;}
+  if(h!==null&&!isNaN(h)){document.getElementById('h').textContent=h.toFixed(1);document.getElementById('rh').style.strokeDashoffset=295-295*Math.min(1,Math.max(0,h/100));document.getElementById('cf').style.width=Math.min(100,Math.max(0,h))+'%';}
+  else{document.getElementById('h').textContent='--';document.getElementById('rh').style.strokeDashoffset=295;document.getElementById('cf').style.width='0%';}
+}
+function pick(s,t,h){
+  document.querySelectorAll('.bar button').forEach(function(b){b.classList.remove('on')});
+  event.target.classList.add('on');
+  set(s,t,h);
+}
+set('comfort',24,58);
+document.getElementById('tm').textContent=new Date().toLocaleTimeString();
+</script>
+</body>
+</html>

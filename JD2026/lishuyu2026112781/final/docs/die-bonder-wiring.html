@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Die Bonder 最终接线图（定稿）</title>
+<style>
+  :root{
+    --v12:#e53935; --v5:#1e88e5; --v33:#8e24aa; --gnd:#222;
+    --sig:#fb8c00; --i2c:#43a047; --br:#6d4c41;
+    --bg:#fafbfc; --card:#ffffff; --ink:#1a1a1a; --muted:#666;
+    --border:#dde1e6; --warn:#ff9800; --ok:#2e7d32;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  h1{font-size:24px;margin:0 0 6px}
+  h2{font-size:17px;margin:26px 0 10px;color:#333;border-left:4px solid var(--v12);padding-left:10px}
+  .sub{color:var(--muted);margin-bottom:14px;font-size:13px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;font-size:12px}
+  .legend .dot{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:middle;margin-right:5px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:14px}
+  .warn{background:#fff3e0;border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;font-size:13px;margin:8px 0}
+  .ok{background:#e8f5e9;border-left:4px solid var(--ok);padding:10px 14px;border-radius:4px;font-size:13px;margin:8px 0}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{border:1px solid var(--border);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:#f5f7fa}
+  code{background:#f0f2f5;padding:1px 6px;border-radius:3px;font-family:Consolas,Menlo,monospace;font-size:12px}
+  .mono{font-family:Consolas,Menlo,monospace}
+  .num{color:#c62828;font-weight:700}
+  @media print{body{padding:0;background:#fff}}
+</style>
+</head>
+<body>
+
+<h1>Die Bonder 电控接线图 · 定稿</h1>
+<div class="sub">ESP32-C3 · 3×单路光耦继电器 · 已按实物核对（单路继电器板、限位微动开关、真空泵、TX/RX 丝印）· 本页为唯一事实来源</div>
+
+<div class="legend">
+  <span><span class="dot" style="background:var(--v12)"></span>12V</span>
+  <span><span class="dot" style="background:var(--v5)"></span>5V</span>
+  <span><span class="dot" style="background:var(--v33)"></span>3.3V</span>
+  <span><span class="dot" style="background:var(--gnd)"></span>GND 共地</span>
+  <span><span class="dot" style="background:var(--sig)"></span>GPIO 信号</span>
+  <span><span class="dot" style="background:var(--i2c)"></span>I²C</span>
+  <span><span class="dot" style="background:var(--br)"></span>电阻/保险丝</span>
+</div>
+
+<div class="warn">
+  <b>实物核对结论（与早期版本的差异）：</b><br>
+  ① 继电器是 <b>3 块单路板</b>（不是 2 路×2）：每块一边 DC+/DC−/IN 螺丝端子，另一边 NC/COM/NO，跳线帽必须拨到 <b>H（高电平触发）</b><br>
+  ② 板上 <b>GPIO20 丝印是 RX、GPIO21 丝印是 TX</b>：光电 2 → RX，蜂鸣器 → TX<br>
+  ③ 限位开关：COM→GPIO7、<b>NC→GND</b>、NO 悬空；正常=低电平，触发/断线=高电平（安全设计）<br>
+  ④ 真空泵两个焊片<b>无出厂正负之分</b>：接 5V 试转，确认哪个嘴吸气，吸气口接管到吸盘
+</div>
+
+<!-- ================= SVG 主图 ================= -->
+<div class="card">
+<svg viewBox="0 0 1320 1010" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="1320" height="1010" fill="#fafbfc"/>
+
+  <!-- ===== 电源轨 ===== -->
+  <g>
+    <rect x="20" y="26" width="1280" height="96" fill="#fff3e0" stroke="#ffcc80" rx="8"/>
+    <text x="34" y="46" font-size="13" font-weight="700" fill="#e65100">① 电源系统</text>
+
+    <rect x="40" y="56" width="140" height="46" fill="#e53935" rx="5"/>
+    <text x="110" y="76" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">12V 5A 适配器</text>
+    <text x="110" y="92" font-size="8.5" text-anchor="middle" fill="#fff">DC5.5×2.5 · 60W</text>
+
+    <line x1="200" y1="76" x2="1280" y2="76" stroke="var(--v12)" stroke-width="4"/>
+    <text x="210" y="70" font-size="10" fill="#c62828" font-weight="700">12V BUS（适配器正极）</text>
+
+    <rect x="240" y="98" width="130" height="34" fill="#1e88e5" rx="5"/>
+    <text x="305" y="119" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">xl1509 降压 12→5V</text>
+    <line x1="305" y1="98" x2="305" y2="76" stroke="#333" stroke-width="2"/>
+
+    <line x1="390" y1="115" x2="1280" y2="115" stroke="var(--v5)" stroke-width="4"/>
+    <text x="400" y="110" font-size="10" fill="#1565c0" font-weight="700">5V BUS（降压输出 → 分配节点/面包板红轨）</text>
+
+    <line x1="200" y1="98" x2="1280" y2="98" stroke="var(--gnd)" stroke-width="4"/>
+    <text x="640" y="94" font-size="10" fill="#333" font-weight="700">GND 共地母线（一点汇接：适配器负 + 降压负 + 所有模块 GND）</text>
+    <text x="34" y="118" font-size="9" fill="#c62828">上电前空载调好 5.0V；3.3V 由 ESP32 板载 LDO 产生</text>
+  </g>
+
+  <!-- ===== ESP32-C3 主控 ===== -->
+  <g transform="translate(480,150)">
+    <rect x="0" y="0" width="340" height="470" fill="#1565c0" stroke="#0d47a1" stroke-width="2" rx="6"/>
+    <rect x="140" y="10" width="60" height="12" fill="#90a4ae" rx="2"/>
+    <text x="170" y="38" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">ESP32-C3 SuperMini（USB 朝上）</text>
+
+    <!-- 左排 -->
+    <g font-size="9.5" font-weight="700" fill="#fff">
+      <text x="34" y="66" text-anchor="middle" fill="#4caf50">5V</text>
+      <text x="34" y="90" text-anchor="middle" fill="#bbb">G</text>
+      <text x="34" y="114" text-anchor="middle" fill="#ffcc80">3V3</text>
+      <rect x="6" y="124" width="56" height="17" rx="2" fill="#42a5f5"/><text x="34" y="136" text-anchor="middle">4 泵继电器</text>
+      <rect x="6" y="149" width="56" height="17" rx="2" fill="#42a5f5"/><text x="34" y="161" text-anchor="middle">3 加热继电</text>
+      <rect x="6" y="174" width="56" height="17" rx="2" fill="#ff9800"/><text x="34" y="186" text-anchor="middle">2 阀继电⚠</text>
+      <rect x="6" y="199" width="56" height="17" rx="2" fill="#ab47bc"/><text x="34" y="211" text-anchor="middle">1 双键ADC</text>
+      <rect x="6" y="224" width="56" height="17" rx="2" fill="#42a5f5"/><text x="34" y="236" text-anchor="middle">0 NTC</text>
+      <text x="34" y="272" font-size="8.5" fill="#e3f2fd">EN 不接板</text>
+      <text x="34" y="288" font-size="8.5" fill="#ffcc80">（TMC EN→GND）</text>
+      <text x="34" y="330" font-size="8" fill="#90caf9" text-anchor="middle">— 左排到底 —</text>
+      <text x="34" y="360" font-size="8" fill="#ffcc80">⚠=strapping 脚</text>
+      <text x="34" y="376" font-size="8" fill="#ffcc80">2/8/9 上电不被拉低</text>
+    </g>
+
+    <!-- 右排 -->
+    <g font-size="9.5" font-weight="700" fill="#fff">
+      <rect x="278" y="124" width="56" height="17" rx="2" fill="#42a5f5"/><text x="306" y="136" text-anchor="middle">5 STEP</text>
+      <rect x="278" y="149" width="56" height="17" rx="2" fill="#42a5f5"/><text x="306" y="161" text-anchor="middle">6 DIR</text>
+      <rect x="278" y="174" width="56" height="17" rx="2" fill="#42a5f5"/><text x="306" y="186" text-anchor="middle">7 限位</text>
+      <rect x="278" y="199" width="56" height="17" rx="2" fill="#2e7d32"/><text x="306" y="211" text-anchor="middle">8 SDA</text>
+      <rect x="278" y="224" width="56" height="17" rx="2" fill="#2e7d32"/><text x="306" y="236" text-anchor="middle">9 SCL</text>
+      <rect x="278" y="249" width="56" height="17" rx="2" fill="#42a5f5"/><text x="306" y="261" text-anchor="middle">10 光电1</text>
+      <rect x="278" y="274" width="56" height="17" rx="2" fill="#42a5f5"/><text x="306" y="286" text-anchor="middle">RX=20 光电2</text>
+      <rect x="278" y="299" width="56" height="17" rx="2" fill="#42a5f5"/><text x="306" y="311" text-anchor="middle">TX=21 蜂鸣</text>
+      <text x="306" y="340" font-size="8" fill="#90caf9" text-anchor="middle">— 右排到底 —</text>
+      <text x="306" y="366" font-size="8.5" fill="#ffcc80">丝印 RX=GPIO20</text>
+      <text x="306" y="380" font-size="8.5" fill="#ffcc80">丝印 TX=GPIO21</text>
+    </g>
+
+    <text x="170" y="440" font-size="9.5" text-anchor="middle" fill="#fff">禁用：GPIO11–17（Flash）· GPIO18/19（USB 烧录+日志）</text>
+    <text x="170" y="456" font-size="9.5" text-anchor="middle" fill="#ffcc80">烧录：ESP32C3 Dev Module + USB CDC On Boot=Enabled</text>
+  </g>
+
+  <!-- ===== 左列：传感器 ===== -->
+  <g>
+    <rect x="20" y="150" width="440" height="600" fill="#e8f5e9" stroke="#a5d6a7" stroke-dasharray="4,3" rx="8"/>
+    <text x="36" y="172" font-size="12.5" font-weight="700" fill="#2e7d32">② 传感器 + 按键</text>
+
+    <!-- NTC -->
+    <g transform="translate(38,186)">
+      <rect x="0" y="0" width="404" height="74" fill="#fff" stroke="#c8e6c9" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">NTC 热台温度 · GPIO0</text>
+      <circle cx="26" cy="48" r="4" fill="#8e24aa"/><text x="26" y="66" font-size="8" fill="#6a1b9a" text-anchor="middle">3V3</text>
+      <line x1="30" y1="48" x2="88" y2="48" stroke="#6d4c41" stroke-width="2"/>
+      <rect x="88" y="38" width="44" height="20" fill="#d7ccc8" stroke="#6d4c41"/><text x="110" y="52" text-anchor="middle" font-size="9.5">100kΩ</text>
+      <line x1="132" y1="48" x2="190" y2="48" stroke="#6d4c41" stroke-width="2"/>
+      <circle cx="196" cy="48" r="5" fill="#fb8c00"/><text x="196" y="38" font-size="8.5" fill="#e65100" text-anchor="middle">GPIO0</text>
+      <line x1="201" y1="48" x2="252" y2="48" stroke="#6d4c41" stroke-width="2"/>
+      <rect x="252" y="38" width="40" height="20" fill="#d7ccc8" stroke="#6d4c41"/><text x="272" y="52" text-anchor="middle" font-size="9.5">NTC</text>
+      <line x1="292" y1="48" x2="330" y2="48" stroke="#333" stroke-width="2"/><text x="336" y="52" font-size="8.5" fill="#333">GND</text>
+      <text x="12" y="70" font-size="8.5" fill="#555">三线节点：电阻下端+NTC红线+跳线→GPIO0；NTC黑线→GND；探头压板贴铝板</text>
+    </g>
+
+    <!-- 梯形双键 -->
+    <g transform="translate(38,272)">
+      <rect x="0" y="0" width="404" height="108" fill="#fff8e1" stroke="#ffe082" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700" fill="#e65100">启动+中止 梯形双键 · GPIO1（必须外部 10kΩ 上拉）</text>
+      <circle cx="26" cy="44" r="4" fill="#8e24aa"/><text x="26" y="60" font-size="8" fill="#6a1b9a" text-anchor="middle">3V3</text>
+      <line x1="30" y1="44" x2="82" y2="44" stroke="#6d4c41" stroke-width="2"/>
+      <rect x="82" y="34" width="40" height="20" fill="#d7ccc8" stroke="#6d4c41"/><text x="102" y="48" text-anchor="middle" font-size="9">10kΩ</text>
+      <line x1="122" y1="44" x2="170" y2="44" stroke="#6d4c41" stroke-width="2"/>
+      <circle cx="176" cy="44" r="5" fill="#fb8c00"/><text x="176" y="34" font-size="8.5" fill="#e65100" text-anchor="middle">GPIO1</text>
+      <line x1="176" y1="49" x2="176" y2="70" stroke="#6d4c41" stroke-width="2"/>
+      <rect x="156" y="70" width="40" height="18" fill="#d7ccc8" stroke="#6d4c41"/><text x="176" y="83" text-anchor="middle" font-size="9">10kΩ</text>
+      <text x="205" y="83" font-size="9" fill="#333">START(对角腿)→GND</text>
+      <line x1="181" y1="44" x2="230" y2="44" stroke="#c62828" stroke-width="2"/>
+      <text x="235" y="48" font-size="9" fill="#c62828" font-weight="700">ABORT(对角腿)直连→GND</text>
+      <text x="12" y="102" font-size="8.5" fill="#e65100">电压验收：不按3.3V / 按START≈1.65V / 按ABORT≈0V；双按=中止优先</text>
+    </g>
+
+    <!-- I2C -->
+    <g transform="translate(38,392)">
+      <rect x="0" y="0" width="404" height="78" fill="#fff" stroke="#c8e6c9" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">I²C 总线 · SDA=GPIO8 · SCL=GPIO9（两器件并联）</text>
+      <text x="12" y="36" font-size="9.5" fill="#555">BMP280：VCC→3V3 · GND→GND · SDA→GPIO8 · SCL→GPIO9</text>
+      <text x="12" y="52" font-size="9.5" fill="#555">OLED ：VCC→3V3 · GND→GND · SDA→GPIO8 · SCL→GPIO9</text>
+      <text x="12" y="70" font-size="8.5" fill="#2e7d32">GPIO9=板上BOOT键，运行中别按；I2C 模块自带的上拉电阻保留</text>
+    </g>
+
+    <!-- 光电1 -->
+    <g transform="translate(38,482)">
+      <rect x="0" y="0" width="404" height="72" fill="#fff" stroke="#c8e6c9" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">光电 1（有片·吸嘴处） · GPIO10</text>
+      <text x="12" y="34" font-size="9" fill="#c62828">5V 供电：VCC(棕)→5V · GND(蓝)→GND</text>
+      <text x="12" y="50" font-size="9" fill="#555">信号：OUT(黑)→1kΩ→中点→GPIO10；中点→2kΩ→GND</text>
+      <text x="12" y="66" font-size="8.5" fill="#c62828">⚠ 5V 输出必须分压，直接进 GPIO 会烧脚</text>
+    </g>
+
+    <!-- 光电2 -->
+    <g transform="translate(38,566)">
+      <rect x="0" y="0" width="404" height="66" fill="#fff" stroke="#c8e6c9" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">光电 2（PBI·贴装位） · GPIO20（板上丝印 <tspan fill="#c62828">RX</tspan>）</text>
+      <text x="12" y="34" font-size="9" fill="#555">接法与光电 1 完全相同，中点接丝印 RX 的那根针</text>
+      <text x="12" y="52" font-size="8.5" fill="#555">UART0 已让给此脚+蜂鸣器，日志走 USB（CDC）</text>
+    </g>
+
+    <!-- 限位 -->
+    <g transform="translate(38,644)">
+      <rect x="0" y="0" width="404" height="92" fill="#fff" stroke="#c8e6c9" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">机械限位（Z 触底·带拨杆微动开关） · GPIO7</text>
+      <text x="12" y="36" font-size="9.5" fill="#555">COM → GPIO7 ｜ <tspan fill="#c62828" font-weight="700">NC → GND</tspan> ｜ NO → 悬空</text>
+      <text x="12" y="52" font-size="9.5" fill="#555">引脚认法：万用表蜂鸣档，不压拨杆响的一对=COM+NC</text>
+      <text x="12" y="70" font-size="9.5" fill="#2e7d32">逻辑：正常=低 · 触底=高 · 断线=高（=触发，安全设计）</text>
+      <text x="12" y="86" font-size="8.5" fill="#888">安装：Z 滑座下降压到拨杆，留 2~3mm 压入行程</text>
+    </g>
+  </g>
+
+  <!-- ===== 右列：执行器 ===== -->
+  <g>
+    <rect x="860" y="150" width="440" height="600" fill="#fce4ec" stroke="#f48fb1" stroke-dasharray="4,3" rx="8"/>
+    <text x="876" y="172" font-size="12.5" font-weight="700" fill="#c2185b">③ 执行器 + 界面</text>
+
+    <!-- TMC2208 -->
+    <g transform="translate(878,186)">
+      <rect x="0" y="0" width="404" height="96" fill="#fff" stroke="#f48fb1" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">TMC2208 + 42 步进（Z 轴）</text>
+      <text x="12" y="35" font-size="9.5" fill="#555">控制侧：STEP→GPIO5 · DIR→GPIO6 · <tspan fill="#c62828" font-weight="700">EN→GND（常使能）</tspan> · VDD→3V3</text>
+      <text x="12" y="51" font-size="9.5" fill="#555">功率侧：VM→12V · GND→GND · A1A2B1B2→电机四线（转反就对调一相）</text>
+      <text x="12" y="67" font-size="9.5" fill="#e65100">8 微步 · T8 导程2mm → 800 步/mm · 速度 8mm/s · 断电自锁</text>
+      <text x="12" y="85" font-size="8.5" fill="#888">EN 想手动开关使能，可在 EN 与 GND 间串个拨动开关</text>
+    </g>
+
+    <!-- 继电器1 泵 -->
+    <g transform="translate(878,294)">
+      <rect x="0" y="0" width="404" height="108" fill="#fff" stroke="#f48fb1" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">继电器① 真空泵 · IN←GPIO4</text>
+      <rect x="12" y="26" width="180" height="44" fill="#e3f2fd" stroke="#90caf9" rx="4"/>
+      <text x="22" y="42" font-size="9" fill="#1565c0" font-weight="700">控制侧（螺丝端子）</text>
+      <text x="22" y="56" font-size="8.5" fill="#1565c0">DC+→5V · DC−→GND · IN→GPIO4</text>
+      <rect x="204" y="26" width="188" height="44" fill="#e3f2fd" stroke="#90caf9" rx="4"/>
+      <text x="214" y="42" font-size="9" fill="#c62828" font-weight="700">负载侧（NO/COM/NC）</text>
+      <text x="214" y="56" font-size="8.5" fill="#c62828">COM→5V · NO→泵A线 · NC空</text>
+      <text x="12" y="84" font-size="9" fill="#555">泵：两线随便接（A→NO，B→GND），5–6V 隔膜泵</text>
+      <text x="12" y="100" font-size="9" fill="#c62828">⚠ 跳线帽=H；泵禁接12V；上电试出<b>吸气口</b>再接管</text>
+    </g>
+
+    <!-- 继电器2 阀 -->
+    <g transform="translate(878,414)">
+      <rect x="0" y="0" width="404" height="92" fill="#fff" stroke="#f48fb1" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">继电器② 电磁阀 · IN←GPIO2 ⚠strapping</text>
+      <text x="12" y="35" font-size="9.5" fill="#555">控制侧：DC+→5V · DC−→GND · IN→GPIO2</text>
+      <text x="12" y="51" font-size="9.5" fill="#555">负载侧：COM→<tspan fill="#c62828" font-weight="700">12V</tspan> · NO→电磁阀（阀线圈不分正负）</text>
+      <text x="12" y="67" font-size="9.5" fill="#555">另一端→GND · NC 空</text>
+      <text x="12" y="86" font-size="8.5" fill="#888">2V025-08 DC12V 常闭 · 破真空用；跳线帽=H</text>
+    </g>
+
+    <!-- 继电器3 加热 -->
+    <g transform="translate(878,518)">
+      <rect x="0" y="0" width="404" height="108" fill="#fff" stroke="#f48fb1" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">继电器③ PTC 加热 · IN←GPIO3</text>
+      <text x="12" y="35" font-size="9.5" fill="#555">控制侧：DC+→5V · DC−→GND · IN→GPIO3</text>
+      <text x="12" y="53" font-size="9.5" fill="#c62828" font-weight="700">负载：COM→12V · NO→KSD9700 130°C→PTC→GND</text>
+      <rect x="120" y="62" width="90" height="18" fill="#ffe0b2" stroke="#e65100"/><text x="165" y="75" text-anchor="middle" font-size="8.5" fill="#bf360c" font-weight="700">KSD9700 130°C</text>
+      <line x1="80" y1="71" x2="120" y2="71" stroke="#333" stroke-width="2"/>
+      <line x1="210" y1="71" x2="250" y2="71" stroke="#333" stroke-width="2"/><text x="255" y="75" font-size="9" fill="#c62828" font-weight="700">→ PTC</text>
+      <text x="12" y="100" font-size="8.5" fill="#888">保险丝必须串入回路；铝板架空10mm+铝箔；演示完立即断电；跳线帽=H</text>
+    </g>
+
+    <!-- 蜂鸣器 -->
+    <g transform="translate(878,638)">
+      <rect x="0" y="0" width="404" height="56" fill="#fff" stroke="#90caf9" rx="6"/>
+      <text x="12" y="17" font-size="11.5" font-weight="700">有源蜂鸣器 · GPIO21（板上丝印 <tspan fill="#c62828">TX</tspan>）</text>
+      <text x="12" y="35" font-size="9.5" fill="#555">正极(长脚)→TX 针 · 负极→GND · 高电平响（联锁报警）</text>
+      <text x="12" y="50" font-size="8.5" fill="#888">若声音小：换 3.3V 有源蜂鸣器，或加 NPN 三极管驱动</text>
+    </g>
+  </g>
+
+  <!-- ===== 底部：验收速测 ===== -->
+  <g transform="translate(20,770)">
+    <rect x="0" y="0" width="1280" height="222" fill="#ede7f6" stroke="#b39ddb" rx="8"/>
+    <text x="16" y="24" font-size="13" font-weight="700" fill="#4527a0">④ 分模块验收速测（每装完一块，立刻测，别攒到最后）</text>
+    <g font-size="10" fill="#333">
+      <text x="16" y="50" font-weight="700" fill="#4527a0">继电器（3块各测）：</text>
+      <text x="180" y="50">只接 DC+/DC−，IN 碰 5V→咔哒 · 碰 GND→不动 · 碰 3V3→咔哒。反了=跳线帽换到 H 侧再测</text>
+      <text x="16" y="72" font-weight="700" fill="#4527a0">梯形双键：</text>
+      <text x="180" y="72">万用表量 GPIO1-GND：不按 3.3V / START 1.65V / ABORT 0V（用外部10k上拉，别用内部）</text>
+      <text x="16" y="94" font-weight="700" fill="#4527a0">限位开关：</text>
+      <text x="180" y="94">压拨杆前 COM-NC 导通、压下断开 → 接好后 GPIO7：不压=低，压下/拔线=高</text>
+      <text x="16" y="116" font-weight="700" fill="#4527a0">NTC：</text>
+      <text x="180" y="116">GPIO0-GND 室温约 1.5~1.7V；手捏探头电压下降</text>
+      <text x="16" y="138" font-weight="700" fill="#4527a0">真空泵：</text>
+      <text x="180" y="138">接 5V 试转，手指堵两个嘴找吸气口 → 接硅胶管到吸盘；空载负压目标 ≥ −40kPa</text>
+      <text x="16" y="160" font-weight="700" fill="#4527a0">I²C：</text>
+      <text x="180" y="160">OLED 显示 + BMP280 读数 ≈101kPa（环境气压）</text>
+      <text x="16" y="182" font-weight="700" fill="#4527a0">步进：</text>
+      <text x="180" y="182">固件单轴点动：DIR 翻转方向对调；触发限位立即停</text>
+    </g>
+    <text x="16" y="208" font-size="10.5" fill="#c62828" font-weight="700">排查顺序永远是：电压 → 共地 → 接线 → 信号 → 代码。卡 40 分钟喊组长。</text>
+  </g>
+</svg>
+</div>
+
+<!-- ================= 逐线总表 ================= -->
+<h2>逐线接线总表（装配时照抄）</h2>
+<div class="card">
+<table>
+  <thead><tr><th>组</th><th>#</th><th>从</th><th>到</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="4"><b>电源</b></td><td>1</td><td>12V 适配器 DC 头中心针</td><td>xl1509 <b>IN+</b></td></tr>
+    <tr><td>2</td><td>12V 适配器 DC 头外壳</td><td>xl1509 <b>IN−</b> + 共地母线</td></tr>
+    <tr><td>3</td><td>xl1509 <b>OUT+</b>（调好 5.0V）</td><td>5V 分配节点（面包板红轨/端子排）</td></tr>
+    <tr><td>4</td><td>xl1509 <b>OUT−</b></td><td>共地母线</td></tr>
+
+    <tr><td rowspan="4"><b>ESP32 供电</b></td><td>5</td><td>5V 节点</td><td>ESP32 <b>5V</b> 脚</td></tr>
+    <tr><td>6</td><td>共地母线</td><td>ESP32 <b>G</b> 脚</td></tr>
+    <tr><td>7</td><td colspan="2">5V 节点另分出：3× 继电器 DC+、继电器① COM（泵）、光电1 VCC、光电2 VCC</td></tr>
+    <tr><td>8</td><td colspan="2">12V（适配器正）另分出：TMC2208 VM、继电器② COM（阀）、继电器③ COM（加热）</td></tr>
+
+    <tr><td rowspan="4"><b>NTC</b></td><td>9</td><td>ESP32 3V3</td><td>100kΩ 定值电阻一端</td></tr>
+    <tr><td>10</td><td>100kΩ 另一端</td><td><b>节点</b>（3 根焊一起）</td></tr>
+    <tr><td>11</td><td>节点</td><td>跳线 → ESP32 <b>GPIO0</b></td></tr>
+    <tr><td>12</td><td>节点 + NTC 红线 / NTC 黑线</td><td>NTC 红线也进节点；NTC 黑线 → GND</td></tr>
+
+    <tr><td rowspan="6"><b>梯形双键</b></td><td>13</td><td>ESP32 3V3</td><td>10kΩ 上拉电阻一端</td></tr>
+    <tr><td>14</td><td>上拉电阻另一端</td><td><b>节点</b> + 跳线 → <b>GPIO1</b></td></tr>
+    <tr><td>15</td><td>节点</td><td>10kΩ 串联电阻 → START 键（对角腿之一）</td></tr>
+    <tr><td>16</td><td>START 键另一腿</td><td>GND</td></tr>
+    <tr><td>17</td><td>节点</td><td>ABORT 键一腿（<b>直连，不串电阻</b>）</td></tr>
+    <tr><td>18</td><td>ABORT 键另一腿</td><td>GND</td></tr>
+
+    <tr><td rowspan="4"><b>I²C ×2 器件</b></td><td>19</td><td>BMP280 VCC/GND</td><td>3V3 / GND</td></tr>
+    <tr><td>20</td><td>BMP280 SDA/SCL</td><td><b>GPIO8 / GPIO9</b></td></tr>
+    <tr><td>21</td><td>OLED VCC/GND</td><td>3V3 / GND</td></tr>
+    <tr><td>22</td><td>OLED SDA/SCL</td><td>与 BMP280 并联到 <b>GPIO8 / GPIO9</b></td></tr>
+
+    <tr><td rowspan="6"><b>光电 ×2</b></td><td>23</td><td>光电1 VCC(棕) / GND(蓝)</td><td>5V / GND</td></tr>
+    <tr><td>24</td><td>光电1 OUT(黑)</td><td>1kΩ → 中点 → <b>GPIO10</b>；中点再经 2kΩ → GND</td></tr>
+    <tr><td>25</td><td>光电2 VCC / GND</td><td>5V / GND</td></tr>
+    <tr><td>26</td><td>光电2 OUT</td><td>1kΩ → 中点 → <b>GPIO20（丝印RX）</b>；中点再经 2kΩ → GND</td></tr>
+    <tr><td>27</td><td colspan="2">若光电是 3.3V 版本（量 OUT 空载=3.3V）→ 免分压直进 GPIO</td></tr>
+
+    <tr><td rowspan="2"><b>限位</b></td><td>28</td><td>限位 COM</td><td><b>GPIO7</b></td></tr>
+    <tr><td>29</td><td>限位 NC</td><td>GND（NO 悬空）</td></tr>
+
+    <tr><td rowspan="4"><b>TMC2208</b></td><td>30</td><td>STEP / DIR</td><td><b>GPIO5 / GPIO6</b></td></tr>
+    <tr><td>31</td><td>EN</td><td><b>GND</b>（常使能）</td></tr>
+    <tr><td>32</td><td>VDD / 逻辑GND</td><td>3V3 / GND</td></tr>
+    <tr><td>33</td><td>VM / 功率GND / A1A2B1B2</td><td>12V / GND / 步进电机四线</td></tr>
+
+    <tr><td rowspan="4"><b>继电器① 泵</b></td><td>34</td><td>DC+ / DC− / IN</td><td>5V / GND / <b>GPIO4</b></td></tr>
+    <tr><td>35</td><td>COM / NO</td><td>5V / 泵 A 线</td></tr>
+    <tr><td>36</td><td>泵 B 线</td><td>GND</td></tr>
+    <tr><td>37</td><td>跳线帽</td><td><b>H 侧</b></td></tr>
+
+    <tr><td rowspan="4"><b>继电器② 阀</b></td><td>38</td><td>DC+ / DC− / IN</td><td>5V / GND / <b>GPIO2</b></td></tr>
+    <tr><td>39</td><td>COM / NO</td><td><b>12V</b> / 电磁阀一线</td></tr>
+    <tr><td>40</td><td>电磁阀另一线</td><td>GND</td></tr>
+    <tr><td>41</td><td>跳线帽</td><td><b>H 侧</b></td></tr>
+
+    <tr><td rowspan="5"><b>继电器③ 加热</b></td><td>42</td><td>DC+ / DC− / IN</td><td>5V / GND / <b>GPIO3</b></td></tr>
+    <tr><td>43</td><td>COM</td><td><b>12V</b></td></tr>
+    <tr><td>44</td><td>NO</td><td>KSD9700 130°C 保险丝一端</td></tr>
+    <tr><td>45</td><td>保险丝另一端 → PTC 一线；PTC 另一线</td><td>PTC 红线方向；PTC 另一线 → GND</td></tr>
+    <tr><td>46</td><td>跳线帽</td><td><b>H 侧</b></td></tr>
+
+    <tr><td><b>蜂鸣器</b></td><td>47</td><td>正极(长脚) / 负极</td><td><b>GPIO21（丝印TX）</b> / GND</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ================= 引脚速查 ================= -->
+<h2>引脚速查表（打印贴机器）</h2>
+<div class="card">
+<table>
+  <thead><tr><th>功能</th><th>C3 引脚</th><th>丝印提示</th></tr></thead>
+  <tbody>
+    <tr><td>NTC 热台温度（ADC）</td><td class="mono"><b>GPIO0</b></td><td>左排最后一个</td></tr>
+    <tr><td>启动+中止 梯形双键（ADC）</td><td class="mono"><b>GPIO1</b></td><td>左排</td></tr>
+    <tr><td>继电器② 电磁阀</td><td class="mono"><b>GPIO2</b></td><td>⚠ strapping</td></tr>
+    <tr><td>继电器③ PTC 加热</td><td class="mono"><b>GPIO3</b></td><td>—</td></tr>
+    <tr><td>继电器① 真空泵</td><td class="mono"><b>GPIO4</b></td><td>—</td></tr>
+    <tr><td>TMC2208 STEP</td><td class="mono"><b>GPIO5</b></td><td>—</td></tr>
+    <tr><td>TMC2208 DIR</td><td class="mono"><b>GPIO6</b></td><td>—</td></tr>
+    <tr><td>Z 轴限位</td><td class="mono"><b>GPIO7</b></td><td>—</td></tr>
+    <tr><td>I²C SDA</td><td class="mono"><b>GPIO8</b></td><td>⚠ strapping</td></tr>
+    <tr><td>I²C SCL</td><td class="mono"><b>GPIO9</b></td><td>⚠ strapping（=BOOT键）</td></tr>
+    <tr><td>光电 1（有片）</td><td class="mono"><b>GPIO10</b></td><td>—</td></tr>
+    <tr><td>光电 2（PBI）</td><td class="mono"><b>GPIO20</b></td><td><span class="num">丝印 RX</span></td></tr>
+    <tr><td>蜂鸣器</td><td class="mono"><b>GPIO21</b></td><td><span class="num">丝印 TX</span></td></tr>
+    <tr><td>TMC2208 EN</td><td class="mono"><b>GND</b></td><td>不是 GPIO！</td></tr>
+    <tr><td>禁止接线</td><td class="mono">GPIO11–17 / 18 / 19</td><td>Flash + USB</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ================= 固件判读 ================= -->
+<h2>固件判读约定（给代码）</h2>
+<div class="card">
+<table>
+  <thead><tr><th>信号</th><th>判读规则</th></tr></thead>
+  <tbody>
+    <tr><td>限位 GPIO7</td><td>INPUT_PULLUP；<b>高=触发或断线（立即停）</b>，低=正常</td></tr>
+    <tr><td>双键 GPIO1</td><td>analogRead(1)：&gt;3000 空闲 · 1200–2900 START · &lt;600 ABORT（连采5次消抖）</td></tr>
+    <tr><td>三路继电器</td><td>高=吸合（跳线帽H）；泵=4 · 阀=2 · 加热=3</td></tr>
+    <tr><td>NTC GPIO0</td><td>analogRead(0) + Beta 3950 换算；回差 115通/125断，130 硬断+蜂鸣</td></tr>
+    <tr><td>I²C</td><td>Wire.begin(8,9)；OLED 与 BMP280 共总线</td></tr>
+    <tr><td>IDE 设置</td><td>ESP32C3 Dev Module · <b>USB CDC On Boot: Enabled</b>（日志走USB）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ================= 上电顺序 ================= -->
+<h2>上电顺序</h2>
+<div class="card">
+<table>
+  <thead><tr><th>步</th><th>动作</th><th>测什么</th><th>预期</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>只接适配器+降压，不接负载</td><td>xl1509 输出</td><td class="mono">调到 5.0V±0.1V</td></tr>
+    <tr><td>2</td><td>接 ESP32（5V+G）</td><td>板上 3V3 对 G</td><td class="mono">3.3V</td></tr>
+    <tr><td>3</td><td>验证共地</td><td>各模块 GND 对母线</td><td class="mono">全导通</td></tr>
+    <tr><td>4</td><td>USB 烧录</td><td>串口(OLED)</td><td>日志正常 · 显示 READY</td></tr>
+    <tr><td>5</td><td>逐个接传感器</td><td>各读数</td><td>NTC≈室温 · BMP≈101kPa · 光电随遮挡变 · 按键三态</td></tr>
+    <tr><td>6</td><td>继电器逐路（泵→阀→加热）</td><td>咔哒声+负载</td><td>泵转(找吸气口) · 阀响 · PTC 微热</td></tr>
+    <tr><td>7</td><td>最后接热台</td><td>保险丝两端</td><td>常温导通；升温曲线记录</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ================= 红线 ================= -->
+<h2>最终红线检查（全勾才能联调）</h2>
+<div class="card">
+<ol>
+  <li>✅ 所有 GND 一点汇接（12V地/5V地/ESP32 G/各模块 DC−）</li>
+  <li>✅ 3 块继电器跳线帽在 <b>H</b>，且过"碰5V响/碰GND不响/碰3V3响"测试</li>
+  <li>✅ 光电 5V 输出经 1k+2k 分压进 GPIO10 / RX</li>
+  <li>✅ 双键用外部 10kΩ 上拉，三态电压 3.3/1.65/0 验过</li>
+  <li>✅ 限位 COM→GPIO7、NC→GND、NO 空；压拨杆/拔线都读高</li>
+  <li>✅ KSD9700 130°C 串入 PTC 回路</li>
+  <li>✅ 泵走 5V（继电器①COM=5V）；阀和加热走 12V</li>
+  <li>✅ TMC2208 EN 接的是 <b>GND</b>（不是 GPIO）</li>
+  <li>✅ 泵吸气口已确认并接管到吸盘</li>
+  <li>✅ GPIO11–17、18、19 上没有任何线；strapping 2/8/9 无外部拉低</li>
+</ol>
+</div>
+
+<div class="warn"><b>排查口诀：电压 → 共地 → 接线 → 信号 → 代码。同一问题卡 40 分钟，立即喊组长。</b></div>
+
+</body>
+</html>

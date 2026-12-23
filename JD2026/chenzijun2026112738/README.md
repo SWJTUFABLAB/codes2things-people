@@ -12,3 +12,5 @@
 
 - 日志目录：https://gitee.com/fresh93/czj_log/blob/master/index/html
 - 中期创客项目：https://gitee.com/fresh93/czj_log/blob/master/index/midterm/html
+- 期末创新项目：https://gitee.com/fresh93/czj_log/blob/master/index/finalterm/html
+- 期末演示视频：https://gitee.com/fresh93/czj_log/blob/master/index/finalterm/finalterm-demo.mp4

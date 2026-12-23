@@ -2,7 +2,7 @@
 
 Personal development log of Yin Wenzhe (尹文哲), majoring in integrated circuits.
 
-## Course HTMLLog (updated 2026-12-19)
+## Course HTMLLog (updated 2026-12-20)
 
 - [Course log home page (index.html)](index.html) — a 14-page HTMLLog following the course 0–13 framework, with index cards, previous/next navigation and topic fields.
 - Topic pages: `0.html` (profile) through `13.html` (final project).
@@ -10,7 +10,7 @@ Personal development log of Yin Wenzhe (尹文哲), majoring in integrated circu
 - [Appendix](appendix.html) — related Xiaozhi project, downloads and sources.
 - Static assets are local: `style.css`, `assets/img/`, `assets/fonts/`, `assets/site.js`. No external CDN is required.
 
-> Update 2026-12-20: the appendix now includes the full-size Xiaozhi hardware workbench photo (ESP32-S3 breadboard, speaker and two SG90 servos).
+> Update 2026-12-20: the appendix now records the verified ESP32-S3 four-servo Xiaozhi arm (four servos, voice control, LAN web UI, ultrasonic prompts, OLED, microphone and speaker), its pin map and the items that still need pin-by-pin confirmation. The earlier full-size workbench photo remains. Page 13 now includes the five-person final-project team photo; names and roles are still pending.
 
 ## Projects
 
@@ -34,7 +34,7 @@ ESP32-S2 Mini crane with two SG90 servos, 40 ms ramps, a self-hosted WiFi AP and
 
 ## Related project
 
-- **Xiaozhi AI voice assistant (ESP32-S3)**: [F-N2H4-B/diy-xiaozhi-ai-chatbot](https://gitee.com/F-N2H4-B/diy-xiaozhi-ai-chatbot). Enclosure modeling, SolidWorks assembly, Bambu print layout and a PC-side MCP bridge; the enclosure has not been printed and the voice-to-arm path has not been tested end-to-end on real hardware.
+- **Xiaozhi four-servo arm (ESP32-S3)**: [F-N2H4-B/diy-xiaozhi-ai-chatbot](https://gitee.com/F-N2H4-B/diy-xiaozhi-ai-chatbot) holds the enclosure and earlier material. On 2026-12-20 the ESP32-S3 local four-servo route passed physical tests for voice control, LAN web control, ultrasonic prompts, OLED, microphone and speaker. The older PC-side MCP bridge route is no longer the current wiring; the enclosure is still unprinted, and some pin-level details remain unverified.
 
 ## License
 

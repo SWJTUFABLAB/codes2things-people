@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E5 · 模拟输入 · 光敏电阻感光</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --paper: #FAF9F5;
+    --paper-deep: #F2EFE7;
+    --ink: #232A33;
+    --ink-soft: #55606C;
+    --ink-faint: #8A93A0;
+    --accent: #B7791F;
+    --line: #DCD6C8;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Courier New", monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: .01em;
+  }
+  .page{ max-width: 860px; margin: 0 auto; padding: 0 28px; }
+
+  .masthead{
+    padding: 72px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .course-name{
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: .14em;
+    margin-bottom: 18px;
+  }
+  .masthead h1{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 900;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.3;
+    letter-spacing: .02em;
+  }
+  .meta{
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  section{ padding: 40px 0 8px; }
+  .sec-head{
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .sec-no{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .sec-head h2{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  pre{
+    background: #20262E;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.7;
+    padding: 20px 22px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  pre .cm{ color: #7E8A9B; }
+  pre .kw{ color: #E8A33D; }
+  pre .fn{ color: #7FB3D9; }
+  pre .str{ color: #9FC98F; }
+  pre .num{ color: #C9A0DC; }
+
+  .gallery{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .gallery.one{ grid-template-columns: 1fr; }
+  .work{
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    padding: 10px;
+  }
+  .work .frame{
+    background: #E7E3D8;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .work .frame img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .work .cap{
+    padding: 10px 4px 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    word-break: break-all;
+  }
+
+  footer{
+    margin-top: 44px;
+    padding: 26px 0 60px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  footer a{
+    color: var(--ink-faint);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  footer a:hover{ color: var(--accent); }
+
+  @media (max-width: 640px){
+    .page{ padding: 0 18px; }
+    .masthead{ padding-top: 48px; }
+    section{ padding-top: 34px; }
+    .gallery{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <div class="course-name">从代码到实物 · 实验</div>
+    <h1>E5 · 模拟输入 · 光敏电阻感光</h1>
+    <div class="meta">
+      <span>课程：从代码到实物</span>
+      <span>学号：2023112503</span>
+      <span>姓名：潘禹奇</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">码</span>
+      <h2>代码</h2>
+    </div>
+    <pre><span class="cm">/*
+ * 程序名称：ESP32-S2 GL5516光敏电阻光照测量程序
+ * 硬件平台：LOLIN S2 Mini (ESP32-S2)
+ * 传感器：GL5516光敏电阻 + 10kΩ分压电阻
+ * 测量引脚：GPIO4 (对应ESP32-S2的ADC1_CH3)
+ * 功能：读取环境光照强度，输出原始ADC值、电压值和光照等级
+ */</span>
+<span class="cm">// ==================== 宏定义区域 ====================</span>
+<span class="cm">// 定义光敏电阻连接的GPIO引脚编号为4</span>
+<span class="cm">// LOLIN S2 Mini开发板上，GPIO4位于板子右侧，标记为"4"的引脚</span>
+<span class="cm">// 该引脚对应ESP32-S2内部的ADC1通道3 (ADC1_CH3)</span>
+#define LDR_PIN <span class="num">4</span>
+<span class="cm">// 定义采样平均次数为16次</span>
+<span class="cm">//  purpose: 对16次采样取平均，抑制随机噪声，提高数据稳定性</span>
+<span class="cm">//  次数越多数据越平滑，但响应速度越慢；16次是精度与速度的折中</span>
+#define SAMPLES <span class="num">16</span>
+<span class="cm">// ==================== 全局变量区域 ====================</span>
+<span class="cm">// 本程序未使用全局变量，所有变量均在函数内部定义</span>
+<span class="cm">// ==================== 初始化函数 setup() ====================</span>
+<span class="cm">// 该函数在电源启动或复位后只执行一次，用于硬件初始化配置</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  
+  <span class="cm">// 1. 初始化串口通信，波特率设置为115200 bps</span>
+  <span class="cm">//  作用：建立开发板与电脑之间的数据传输通道</span>
+  <span class="cm">//  115200是常用的标准波特率，速度快且稳定性好</span>
+  <span class="cm">//  串口监视器必须设置为相同波特率才能正常显示</span>
+  Serial.<span class="fn">begin</span>(<span class="num">115200</span>);
+  
+  <span class="cm">// 2. 设置ADC衰减系数为11dB（最关键的配置）</span>
+  <span class="cm">//  作用：扩展ADC输入电压量程至0-3.3V全范围</span>
+  <span class="cm">//</span>
+  <span class="cm">//  背景知识：ESP32-S2的ADC默认衰减为0dB，量程仅0-1.0V</span>
+  <span class="cm">//  你的分压电路输出电压范围是0-3.3V，若不设置11dB衰减，</span>
+  <span class="cm">//  当电压超过1V时，ADC读数会固定在4095（饱和），数据完全错误</span>
+  <span class="cm">//</span>
+  <span class="cm">//  可选衰减模式：</span>
+  <span class="cm">//    ADC_0db   -&gt; 0-1.0V  (默认，不适用)</span>
+  <span class="cm">//    ADC_2_5db -&gt; 0-1.5V  (不适用)</span>
+  <span class="cm">//    ADC_6db   -&gt; 0-2.2V  (强光下仍可能饱和)</span>
+  <span class="cm">//    ADC_11db  -&gt; 0-3.3V  (✓ 完美匹配你的电路)</span>
+  <span class="fn">analogSetAttenuation</span>(ADC_11db);
+  
+  <span class="cm">// 3. 设置ADC分辨率为12位</span>
+  <span class="cm">//  作用：将模拟电压转换为数字量的精度设置为12位二进制</span>
+  <span class="cm">//  12位分辨率 = 2^12 = 4096个等级，实际输出范围是0-4095</span>
+  <span class="cm">//  最小分辨电压 = 3.3V / 4095 ≈ 0.8mV</span>
+  <span class="cm">//  ESP32-S2还支持13位(0-8191)，但12位是速度与精度的最佳平衡</span>
+  <span class="fn">analogReadResolution</span>(<span class="num">12</span>);
+  
+  <span class="cm">// 4. 发送启动提示信息到串口监视器</span>
+  <span class="cm">//  作用：确认程序已正常运行，显示基本配置信息</span>
+  <span class="cm">//  \n 是换行符，让输出格式更清晰</span>
+  Serial.<span class="fn">println</span>(<span class="str">"================================"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"GL5516 光照传感器系统启动成功"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"硬件: LOLIN S2 Mini + GL5516"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"引脚: GPIO4 (ADC1_CH3)"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"量程: 0-3.3V (11dB衰减)"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"精度: 12位 (0-4095)"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"================================"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"输出格式: 原始值 | 电压(V) | 光照等级"</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"--------------------------------"</span>);
+}
+<span class="cm">// ==================== 主循环函数 loop() ====================</span>
+<span class="cm">// 该函数在setup()执行完毕后无限循环运行，实现持续测量</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  
+  <span class="cm">// -------------------- 步骤1：多次采样取平均 --------------------</span>
+  
+  <span class="cm">// 定义长整型变量sum，用于累加16次采样值</span>
+  <span class="cm">// 使用long类型而非int，防止16个4095相加后溢出（最大65535）</span>
+  <span class="kw">long</span> sum = <span class="num">0</span>;
+  
+  <span class="cm">// for循环：重复执行16次采样</span>
+  <span class="cm">//  i从0开始，每次循环+1，直到i=15（共16次）后退出</span>
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; SAMPLES; i++) {
+    
+    <span class="cm">// 读取GPIO4的模拟电压值，转换为数字量（0-4095）</span>
+    <span class="cm">//  内部过程：ESP32-S2的ADC模块对输入电压进行采样和量化</span>
+    <span class="cm">//  返回结果：int类型整数，范围0（0V）到4095（约3.3V）</span>
+    <span class="kw">int</span> rawValue = <span class="fn">analogRead</span>(LDR_PIN);
+    
+    <span class="cm">// 将本次采样值累加到总和sum中</span>
+    sum += rawValue;  <span class="cm">// 等价于 sum = sum + rawValue;</span>
+    
+    <span class="cm">// 延时100微秒，短暂间隔让ADC电路稳定</span>
+    <span class="cm">//  作用：避免连续采样过快导致内部电容充放电不充分</span>
+    <span class="cm">//  100微秒 = 0.1毫秒，对16次采样总耗时仅1.6ms，可忽略</span>
+    <span class="fn">delayMicroseconds</span>(<span class="num">100</span>);
+  }
+  
+  <span class="cm">// 计算平均值：总和除以采样次数</span>
+  <span class="cm">//  原理：算术平均滤波，有效抑制随机噪声（如电磁干扰、电源纹波）</span>
+  <span class="cm">//  结果：raw变量存储0-4095之间的稳定数值</span>
+  <span class="kw">int</span> raw = sum / SAMPLES;
+  
+  <span class="cm">// -------------------- 步骤2：电压值换算 --------------------</span>
+  
+  <span class="cm">// 将ADC原始值转换为实际电压值（单位：伏特V）</span>
+  <span class="cm">//  计算公式：电压 = (原始值 / 最大值) × 参考电压</span>
+  <span class="cm">//        = (raw / 4095) × 3.3</span>
+  <span class="cm">//</span>
+  <span class="cm">//  示例：若raw=2048（中间值），则电压=1.65V</span>
+  <span class="cm">//  注意：4095.0中的.0强制浮点数运算，避免整数除法精度丢失</span>
+  <span class="kw">float</span> voltage = raw * <span class="num">3.3</span> / <span class="num">4095.0</span>;
+  
+  <span class="cm">// -------------------- 步骤3：光照等级判断 --------------------</span>
+  
+  <span class="cm">// 定义字符串变量level，存储光照等级描述</span>
+  <span class="cm">//  String是Arduino的字符串类，支持动态长度和文本操作</span>
+  <span class="kw">String</span> level;
+  
+  <span class="cm">// 使用if-else if结构，根据原始值raw判断光照强度</span>
+  <span class="cm">//  阈值设定依据：GL5516 + 10kΩ分压电路的特性</span>
+  <span class="cm">//</span>
+  <span class="cm">//  电路原理回顾：</span>
+  <span class="cm">//    - 强光时：GL5516阻值小（约5kΩ），分压输出电压低，raw值小</span>
+  <span class="cm">//    - 黑暗时：GL5516阻值大（约1MΩ），分压输出电压高，raw值大</span>
+
+  <span class="kw">if</span> (raw &gt; <span class="num">4000</span>) {
+    <span class="cm">// 原始值接近最大值4095，说明电压接近3.3V</span>
+    <span class="cm">//  对应状态：GL5516阻值极大（&gt;200kΩ），环境极暗或被遮挡</span>
+    level = <span class="str">"极暗/遮挡"</span>;
+  } 
+  <span class="kw">else</span> <span class="kw">if</span> (raw &gt; <span class="num">3000</span>) {
+    <span class="cm">// 电压约2.4V-3.3V，GL5516阻值较大（50kΩ-200kΩ）</span>
+    <span class="cm">//  对应状态：夜晚室内、封闭抽屉等昏暗环境</span>
+    level = <span class="str">"昏暗"</span>;
+  } 
+  <span class="kw">else</span> <span class="kw">if</span> (raw &gt; <span class="num">2000</span>) {
+    <span class="cm">// 电压约1.6V-2.4V，GL5516阻值中等（15kΩ-50kΩ）</span>
+    <span class="cm">//  对应状态：普通室内照明、阴天室内等</span>
+    <span class="cm">//  对应状态：普通室内照明、阴天室内等</span>
+    level = <span class="str">"室内光"</span>;
+  } 
+  <span class="kw">else</span> <span class="kw">if</span> (raw &gt; <span class="num">1000</span>) {
+    <span class="cm">// 电压约0.8V-1.6V，GL5516阻值较小（5kΩ-15kΩ）</span>
+    <span class="cm">//  对应状态：明亮的室内、靠近窗户等</span>
+    level = <span class="str">"明亮"</span>;
+  } 
+  <span class="kw">else</span> {
+    <span class="cm">// 原始值小于1000，电压低于0.8V，GL5516阻值很小（&lt;5kΩ）</span>
+    <span class="cm">//  对应状态：阳光直射、强光手电照射等</span>
+    level = <span class="str">"强光"</span>;
+  }
+  
+  <span class="cm">// -------------------- 步骤4：串口输出结果 --------------------</span>
+  
+  <span class="cm">// 使用Serial.printf格式化输出，类似C语言的printf函数</span>
+  <span class="cm">//  格式说明符：</span>
+  <span class="cm">//    %4d  -&gt; 整数，占4个字符宽度，右对齐（如" 512"或"4095"）</span>
+  <span class="cm">//    %.2f -&gt; 浮点数，保留2位小数（如"1.65"）</span>
+  <span class="cm">//    %s   -&gt; 字符串（光照等级描述）</span>
+  <span class="cm">//  \n   -&gt; 换行符，每次输出后换行，便于阅读</span>
+  Serial.<span class="fn">printf</span>(<span class="str">"%4d | %.2fV | %s\n"</span>, raw, voltage, level.<span class="fn">c_str</span>());
+  
+  <span class="cm">// 注意：level是String类型，printf需要.c_str()转换为C风格字符串</span>
+  
+  <span class="cm">// -------------------- 步骤5：延时等待 --------------------</span>
+  
+  <span class="cm">// 延时800毫秒（0.8秒）后进行下一次测量</span>
+  <span class="cm">//  作用：控制采样频率，避免串口输出刷屏，便于人工观察</span>
+  <span class="cm">//  800ms意味着每秒约1.25次更新，既实时又易读</span>
+  <span class="cm">//  如需更快响应，可减小此值；如需更省电，可增大到1000ms以上</span>
+  <span class="fn">delay</span>(<span class="num">800</span>);
+  
+  <span class="cm">// 循环结束，自动跳回loop()函数开头，重复执行上述步骤</span>
+}</pre>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">果</span>
+      <h2>结果</h2>
+    </div>
+    <div class="gallery">
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E5串口输出.png" alt="E5串口输出.png">
+        </div>
+        <figcaption class="cap">E5串口输出.png</figcaption>
+      </figure>
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E5光敏电阻接线图.jpg" alt="E5光敏电阻接线图.jpg">
+        </div>
+        <figcaption class="cap">E5光敏电阻接线图.jpg</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="index.html">返回实验汇总</a></span>
+  </footer>
+
+</main>
+</body>
+</html>

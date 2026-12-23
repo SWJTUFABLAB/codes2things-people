@@ -17,6 +17,15 @@
  *   1/16 microstep, 1 ms/step -> 1000 microsteps/s = 18.75 rpm
  *
  * DRV8825: SLP=HIGH, RST=HIGH, VDD=3.3V, VMOT=12V, common GND.
+ *
+ * 调试备注（2026-12-19/20）:
+ *   - 第一颗电机不转：SLP/RST/M0/M1/M2 要给固定电平、EN 拉低，按
+ *     "使能 -> 供电 -> 电流(Vref) -> 脉冲(STEP/DIR) -> 线圈" 顺序排查.
+ *   - 原地摆动：6 线单极只取两组端线 (4/6, 3/1)，2、5 中心抽头悬空.
+ *   - 第二颗卡顿：比较 2ms / 1.5ms / 1ms，最后 1ms/步最顺；X/Y 同频.
+ *   - 调速：改下面的 X_STEP_INTERVAL_US / Y_STEP_INTERVAL_US（单位 us），
+ *     两轴一起改才能保持同频.
+ *   - 两颗 DRV8825 的 STEP/DIR 都由同一块 ESP32-S2 Mini 发出.
  */
 
 #include <Arduino.h>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#031013">
+  <title>模块 05 · 控制与显示 · 芯分台</title>
+  <meta name="description" content="整机的“大脑”是 ESP32-S3：它从光电开关读取信号，按节拍驱动步进电机，并把检测结果和人机状态显示出来。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+</head>
+<body class="module-page">
+<div class="topline topline--final">
+  <div class="wrap">
+    <div class="topline-main"><span class="pulse-dot"></span><span><strong>江智翔，集成电路二班，期末DIY项目芯分台制作流程与原理讲解</strong></span></div>
+    <span class="topline-right">MODULE 05 / 08</span>
+  </div>
+</div>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">江</span>
+      <span class="brand-text">江智翔<small>集成电路二班 · HTMLLOG</small></span>
+    </a>
+    <nav class="nav" aria-label="站点导航">
+      <a href="../index.html" class="">目录</a>
+      <a href="../9.html" class="">中期项目</a>
+      <a href="../13.html" class="active">期末项目</a>
+      <a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="module-hero">
+    <p class="kicker">FINAL PROJECT / B2712 / CONTROL / ESP32-S3</p>
+    <h1><span>MODULE 05 / 08</span>控制与显示</h1>
+    <p class="lead">整机的“大脑”是 ESP32-S3：它从光电开关读取信号，按节拍驱动步进电机，并把检测结果和人机状态显示出来。</p>
+    <div class="tags"><span>ESP32-S3</span><span>步进驱动</span><span>OLED</span><span>按键</span></div>
+  </section>
+  <div class="module-layout">
+    <div class="module-main">
+      <section class="panel detail-card">
+        <span class="kicker">原理 / PRINCIPLE</span>
+        <h2>这个模块在做什么</h2>
+        <p>整机的“大脑”是 ESP32-S3。它从槽型光电开关读取 OUT 信号，按节拍输出步进电机的 STEP/DIR/EN 控制，同时驱动 OLED 显示当前状态与统计结果。</p><p>控制程序按“初始化—回零—待机—检测—分选—计数”的顺序运行。主循环和检测任务要有清楚的时间边界，关键输入加上消抖和超时判断，避免读到一个毛刺就当成样片。</p>
+      </section>
+      <div class="panel detail-card">
+  <span class="kicker">CONTROL / 信号流</span>
+  <h2>从传感器到显示</h2>
+  <div class="flow-track">
+    <span class="flow-step">U 型槽光电开关</span><span class="flow-sep">→</span><span class="flow-step">ESP32-S3</span><span class="flow-sep">→</span><span class="flow-step">步进驱动</span><span class="flow-sep">→</span><span class="flow-step">转盘</span>
+  </div>
+  <div class="flow-track">
+    <span class="flow-step">按键</span><span class="flow-sep">→</span><span class="flow-step">ESP32-S3</span><span class="flow-sep">→</span><span class="flow-step">OLED</span>
+  </div>
+  <p class="flow-note">STEP / DIR / EN 控制步进；OUT / VCC / GND 读取槽型光电开关。</p>
+</div>
+      <section class="panel detail-card">
+        <span class="kicker">运行模式 / RUN MODE</span>
+        <h2>一次运行怎么走</h2>
+        <ol class="run-list"><li>上电自检：检查传感器、显示和按键状态，记录初始计数。</li><li>回零：让转盘找到基准位置，确认 06 点与托盘位置对应。</li><li>运行：按节拍把样片送到 09 点，采集 P/Q 信号并判定。</li><li>显示：在 OLED 上显示当前状态、OK/NG 数量和累计计数。</li><li>异常：传感器无信号、连续误触发或电机未回位时，停在安全状态并提示。</li></ol>
+        <div class="callout">本模块验收条件：接线前先确认电源共地；传感器信号和电机驱动电源分开检查，首次上电先用小电流、低占空比测试。</div>
+      </section>
+      
+    </div>
+    <aside class="chapter-side module-side">
+      <div class="panel side-card">
+        <span class="label">关键参数 / PARAMS</span>
+        <div class="param-grid"><div class="param"><span>主控</span><b>ESP32-S3</b></div><div class="param"><span>传感器</span><b>槽型光电开关 OUT</b></div><div class="param"><span>执行</span><b>步进电机 + 驱动器</b></div><div class="param"><span>显示</span><b>OLED</b></div><div class="param"><span>控制信号</span><b>STEP / DIR / EN</b></div><div class="param"><span>交互</span><b>启动 / 停止 / 确认</b></div></div>
+      </div>
+      <div class="panel side-card">
+        <span class="label">设计提醒 / NOTE</span>
+        <p>接线前先确认电源共地；传感器信号和电机驱动电源分开检查，首次上电先用小电流、低占空比测试。</p>
+      </div>
+      <div class="panel side-card">
+        <span class="label">模块目录 / INDEX</span>
+        <div class="side-links"><a href="01-turntable.html">01 · 四工位转盘</a><a href="02-pq-sensor.html">02 · P/Q 双脉冲检测</a><a href="03-logic.html">03 · 检测逻辑</a><a href="04-sorting.html">04 · 分选与料盒</a><a href="05-control.html">05 · 控制与显示</a><a href="06-build.html">06 · 制作流程</a><a href="07-samples.html">07 · 样片与验收</a><a href="08-iteration.html">08 · 方案迭代</a></div>
+      </div>
+    </aside>
+  </div>
+  <nav class="module-pager" aria-label="模块导航">
+    <a href="04-sorting.html">← 模块 04 · 分选与料盒</a>
+    <a class="center" href="../13.html">返回芯分台总览</a>
+    <a href="06-build.html">模块 06 · 制作流程 →</a>
+  </nav>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>江智翔 · 集成电路二班 · 从代码到实物 · 2026 秋</p>
+    <p><a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee 仓库</a> · <a href="../index.html">返回目录</a> · 更新于 2026.12.20</p>
+  </div>
+</footer>
+</body>
+</html>

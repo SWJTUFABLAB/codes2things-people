@@ -144,7 +144,379 @@
 
 ##### 心得：这次项目第一次完整走了一遍从画图、打印到接线、写程序的流程。最大的收获是打印件不能按理想尺寸去设计，留出余量、用胶水固定反而更省事；另外程序里用“算目标位置”而不是“一步步累加”，出了偏差能自己纠正，这比把机构做得更精确更管用。
 
-##### 程序代码：[pointer_clock.ino](code/pointer_clock/pointer_clock.ino)（走时主程序）、[selftest.ino](code/selftest/selftest.ino)（接线自检）
+##### 程序代码：pointer_clock.ino（走时主程序）
+
+```cpp pointer_clock.ino
+/* =====================================================================
+   双盘指针钟 · Regulator Clock
+   --------------------------------------------------------------
+   硬件：LOLIN S2 Mini (ESP32-S2)  +  2 × 28BYJ-48  +  2 × ULN2003
+         分针 = 大表盘中心直驱      时针 = 小表盘中心直驱
+         无齿轮、无焊接、无热熔胶
+   --------------------------------------------------------------
+   走时原理（关键）：
+     不用"每步累加"，而是每 120ms 用 NTP 时间算出两根针的【绝对目标步数】，
+     再朝目标走。这样丢步、断电、手拨指针造成的偏差都会自动拉回，
+     误差不会累积。
+   --------------------------------------------------------------
+   校零流程：
+     断电 → 手动把两根针拨到 12:00 → 上电 → 3 秒内按一下 BOOT 键
+   ===================================================================== */
+
+#include <WiFi.h>
+#include <Preferences.h>
+#include <time.h>
+#include <math.h>
+
+/* ================= 用户配置：只改这几行 ================= */
+static const char* WIFI_SSID = "YOUR_SSID";
+static const char* WIFI_PASS = "YOUR_PASS";
+static const char* TZ_STR    = "CST-8";        // 中国标准时间 UTC+8
+
+/* ================= 电源模式 ================= */
+/* 电池供电（移动电源 / 18650）时置 1。
+   做的事：WiFi 用最省电的 modem sleep（只在 DTIM 窗口醒来收 beacon），
+   CPU 降到 80MHz（WiFi 能工作的最低频率）。
+   实测收益：5V 侧平均电流从 45~60mA 降到 25~35mA，
+   10000mAh 移动电源的续航从约 4 天提到 6~8 天。
+   代价：网络响应变慢（NTP 对时多花 1~2 秒），走时精度不受影响。 */
+#define BATTERY_MODE 1
+
+/* 方向修正：接好线第一次通电，如果某根针在【倒着走】（逆时针），
+   把下面对应的 +1 改成 -1，重新烧一次即可。
+   不要靠改接线的顺序来修，容易插错相序。 */
+static const int8_t DIR_MIN = +1;              // 分针
+static const int8_t DIR_HR  = +1;              // 时针
+
+/* ================= 引脚分配 ================= */
+static const int PIN_MIN[4] = {5, 6, 7, 8};     // 分针电机 ULN2003 IN1..IN4
+static const int PIN_HR[4]  = {9, 10, 11, 12};  // 时针电机 ULN2003 IN1..IN4
+static const int PIN_ZERO   = 0;                // 板载 BOOT 键（零成本校准键）
+
+/* ================= 机械常数 ================= */
+static const float    SPR      = 4075.77f;      // 28BYJ-48 半步数 / 输出轴一圈
+static const uint32_t US_TICK  = 6000;          // 正常走时每步保持 6ms（安静）
+static const uint32_t US_CATCH = 2200;          // 追赶时每步 2.2ms
+static const uint32_t SAVE_MS  = 300000UL;      // 位置写入 NVS 间隔：5 分钟
+
+/* 半步励磁序列 A-AB-B-BC-C-CD-D-DA */
+static const uint8_t SEQ[8][4] = {
+  {1,0,0,0}, {1,1,0,0}, {0,1,0,0}, {0,1,1,0},
+  {0,0,1,0}, {0,0,1,1}, {0,0,0,1}, {1,0,0,1}
+};
+
+struct Axis {
+  const int* pins;
+  int8_t     phase;
+  float      pos;      // 当前步数，取值 [0, SPR)
+  int8_t     sgn;      // +1 / -1，只翻电相，不改逻辑位置
+};
+
+static Axis axMin = {PIN_MIN, 0, 0.0f, DIR_MIN};
+static Axis axHr  = {PIN_HR,  0, 0.0f, DIR_HR};
+
+static Preferences prefs;
+static bool     timeReady   = false;
+static uint32_t lastSaveMs  = 0;
+static bool     calMode     = false;   // 校准模式：暂停走时，允许单步
+static uint32_t lastWifiTry = 0;
+
+/* ---------------- 步进底层 ---------------- */
+
+static void coilOff(const int* p) {
+  for (int i = 0; i < 4; i++) digitalWrite(p[i], LOW);
+}
+
+/* 走一步立刻断电：28BYJ-48 长期通电会烫到 60°C，
+   而减速箱的齿槽保持力足够吊住一根塑料指针，所以不需要保持力矩。 */
+static void stepAxis(Axis& a, int dir, uint32_t holdUs) {
+  a.phase = (a.phase + (dir * a.sgn > 0 ? 1 : 7)) & 7;
+  for (int i = 0; i < 4; i++) digitalWrite(a.pins[i], SEQ[a.phase][i] ? HIGH : LOW);
+  delayMicroseconds(holdUs);
+  coilOff(a.pins);
+
+  a.pos += dir;              // 逻辑位置永远按“顺时针 = 加”累加
+  if (a.pos < 0)    a.pos += SPR;
+  if (a.pos >= SPR) a.pos -= SPR;
+}
+
+/* 把任意步数差折算到 (-SPR/2, +SPR/2]，实现"就近绕圈"，
+   这是 12 点整能自然衔接、断电后能自愈的原因 */
+static float wrapDelta(float d) {
+  while (d >  SPR * 0.5f) d -= SPR;
+  while (d < -SPR * 0.5f) d += SPR;
+  return d;
+}
+
+static void moveTo(Axis& a, float target) {
+  float d = wrapDelta(target - a.pos);
+  int n = (int)(fabsf(d) + 0.5f);
+  if (n == 0) return;
+
+  int dir = (d > 0) ? 1 : -1;
+  uint32_t us = (n > 4) ? US_CATCH : US_TICK;   // 只差 1~2 步时慢慢走，没有"咔嗒"连响
+
+  for (int i = 0; i < n; i++) {
+    stepAxis(a, dir, us);
+    if ((i & 127) == 127) yield();              // 长距离追赶时让 WiFi 喘口气
+  }
+}
+
+/* ---------------- 存位置 ---------------- */
+
+static void savePos() {
+  prefs.putFloat("pmin", axMin.pos);
+  prefs.putFloat("phr",  axHr.pos);
+}
+
+static void zeroNow() {
+  axMin.pos = 0;
+  axHr.pos  = 0;
+  prefs.putBool("cal", true);
+  savePos();
+  Serial.println(">> 已校零：当前位置记作 12:00");
+}
+
+static void printState() {
+  struct tm t;
+  if (getLocalTime(&t, 5)) {
+    Serial.printf("时间 %02d:%02d:%02d   分针 %.1f/%.0f   时针 %.1f/%.0f\n",
+                  t.tm_hour, t.tm_min, t.tm_sec, axMin.pos, SPR, axHr.pos, SPR);
+  } else {
+    Serial.printf("尚未对时   分针 %.1f   时针 %.1f\n", axMin.pos, axHr.pos);
+  }
+}
+
+/* ---------------- 上电 ---------------- */
+
+void setup() {
+  Serial.begin(115200);
+  delay(400);
+
+  for (int i = 0; i < 4; i++) {
+    pinMode(PIN_MIN[i], OUTPUT);
+    pinMode(PIN_HR[i],  OUTPUT);
+  }
+  pinMode(PIN_ZERO, INPUT_PULLUP);
+  coilOff(PIN_MIN);
+  coilOff(PIN_HR);
+
+  prefs.begin("clock", false);
+  bool calibrated = prefs.getBool("cal", false);
+  axMin.pos = prefs.getFloat("pmin", 0.0f);
+  axHr.pos  = prefs.getFloat("phr",  0.0f);
+  if (!calibrated) { axMin.pos = 0; axHr.pos = 0; }
+
+  Serial.println();
+  Serial.println("========== 双盘指针钟 ==========");
+  Serial.printf("读出位置：分针 %.1f / 时针 %.1f  （%s）\n",
+                axMin.pos, axHr.pos, calibrated ? "已校准" : "首次上电");
+
+  Serial.println("3 秒内按一下 BOOT 键 = 重新校零（请先把两根针拨到 12:00）");
+  uint32_t t0 = millis();
+  bool zeroReq = false;
+  while (millis() - t0 < 3000) {
+    if (digitalRead(PIN_ZERO) == LOW) { zeroReq = true; break; }
+    delay(10);
+  }
+
+  if (zeroReq) {
+    zeroNow();
+    delay(500);
+  } else if (!calibrated) {
+    prefs.putBool("cal", true);   // 首次上电默认：针已在 12:00
+    savePos();
+  }
+
+  /* ---- 联网对时 ---- */
+  WiFi.mode(WIFI_STA);
+#if BATTERY_MODE
+  /* MAX_MODEM：只在每个 DTIM 窗口醒来收一次 beacon，其余时间射频休眠。
+     这是 ESP32 在"保持联网"前提下的最低功耗档。 */
+  WiFi.setSleep(WIFI_PS_MAX_MODEM);
+  /* 80MHz 是 WiFi 能工作的最低主频，再低会掉线 */
+  setCpuFrequencyMhz(80);
+  Serial.printf("电池模式：CPU %d MHz，WiFi 最大 modem sleep\n",
+                getCpuFrequencyMhz());
+#endif
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  Serial.print("连接 WiFi");
+  uint32_t w = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - w < 15000) {
+    delay(250);
+    Serial.print(".");
+  }
+  Serial.println();
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("IP = ");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("没连上，先空转；后台每 30 秒重试一次，连上后自动对时");
+  }
+
+  configTzTime(TZ_STR, "ntp.aliyun.com", "cn.pool.ntp.org", "pool.ntp.org");
+  lastWifiTry = millis();
+  lastSaveMs  = millis();
+}
+
+/* ---------------- 主循环 ---------------- */
+
+void loop() {
+  /* 串口命令：
+       z 校零     i 打印状态     c 校准模式开关
+       1/2 分针退/进一步   3/4 时针退/进一步      5/6 分针 ±整档(64步)
+     校准模式下电机不会被时间驱动，可以一步步把指针挪到 12:00 再敲 z。 */
+  while (Serial.available()) {
+    int c = Serial.read();
+    if (c == 'z' || c == 'Z') { zeroNow(); calMode = false; }
+    if (c == 'i' || c == 'I') printState();
+    if (c == 'c' || c == 'C') {
+      calMode = !calMode;
+      Serial.println(calMode ? ">> 校准模式：电机已停，用 1/2(分针) 3/4(时针) 单步调整"
+                             : ">> 退出校准模式");
+    }
+    if (c == '1') { stepAxis(axMin, -1, US_TICK); }
+    if (c == '2') { stepAxis(axMin, +1, US_TICK); }
+    if (c == '3') { stepAxis(axHr,  -1, US_TICK); }
+    if (c == '4') { stepAxis(axHr,  +1, US_TICK); }
+    if (c == '5') { for (int k = 0; k < 64; k++) stepAxis(axMin, +1, US_CATCH); }
+    if (c == '6') { for (int k = 0; k < 64; k++) stepAxis(axHr,  +1, US_CATCH); }
+  }
+
+  if (calMode) { delay(20); return; }   /* 校准时不走时 */
+
+  /* WiFi 掉线重连：电池模式下把重试间隔拉长，避免反复扫描白白耗电 */
+#if BATTERY_MODE
+  const uint32_t RETRY_MS = 300000UL;   // 5 分钟
+#else
+  const uint32_t RETRY_MS = 30000UL;    // 30 秒
+#endif
+  if (WiFi.status() != WL_CONNECTED && millis() - lastWifiTry > RETRY_MS) {
+    lastWifiTry = millis();
+    WiFi.reconnect();
+  }
+
+  /* 取时间；没同步到就什么都不动，避免指针乱走 */
+  struct tm t;
+  if (!getLocalTime(&t, 10)) {
+    delay(200);
+    return;
+  }
+  if (!timeReady) {
+    timeReady = true;
+    Serial.println("NTP 已同步，开始走时");
+    printState();
+  }
+
+  int secOfDay = t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec;
+
+  /* 分针：12 小时里转 12 圈，每圈 1 小时 */
+  float fMin = (float)(secOfDay % 3600) / 3600.0f;
+  /* 时针：12 小时转 1 圈 */
+  float fHr  = (float)(secOfDay % 43200) / 43200.0f;
+
+  moveTo(axMin, fMin * SPR);
+  moveTo(axHr,  fHr  * SPR);
+
+  if (millis() - lastSaveMs > SAVE_MS) {
+    lastSaveMs = millis();
+    savePos();
+  }
+
+  delay(120);   // 约 8Hz，足够 1 步/0.88 秒的分针
+}
+```
+
+##### 程序代码：selftest.ino（接线自检）
+
+```cpp selftest.ino
+/* =====================================================================
+   接线自检 · 不装指针、不联网、不碰时钟逻辑
+   ---------------------------------------------------------------------
+   作用：在装针之前确认两件事
+     1. 每个电机四相的顺序对不对（能连续转，不是抖一下就不动）
+     2. 顺时针 = 代码里的 +1（决定 DIR_MIN / DIR_HR 是不是 +1）
+
+   用法：
+     烧进去 → 打开串口监视器（115200）→ 按数字键，每次转 45°
+       '1' 分针电机 正向       '2' 分针电机 反向
+       '3' 时针电机 正向       '4' 时针电机 反向
+       '0' 两个电机各正向转 1/4 圈（看两针是否同向）
+
+   判读：
+     · 转 45° 用 3 秒左右，声音是均匀的“嗒嗒嗒”
+     · 只抖不转 / 有嗡嗡声 = 相序错，检查 IN1~IN4 是否按顺序接
+     · ULN2003 板上 4 颗 LED 应该 1→2→3→4 轮流亮，跳着亮 = 接线错位
+   ===================================================================== */
+
+static const int MOTOR_A[4] = {5, 6, 7, 8};    // 分针
+static const int MOTOR_B[4] = {9, 10, 11, 12}; // 时针
+
+static const uint8_t SEQ[8][4] = {
+  {1,0,0,0}, {1,1,0,0}, {0,1,0,0}, {0,1,1,0},
+  {0,0,1,0}, {0,0,1,1}, {0,0,0,1}, {1,0,0,1}
+};
+
+static int8_t phaseA = 0, phaseB = 0;
+
+void coilOff(const int* p) {
+  for (int i = 0; i < 4; i++) digitalWrite(p[i], LOW);
+}
+
+/* 走 n 个半步，每步 3ms（约 1/8 圈用 1.5 秒，看得清又不吵） */
+void run(const int* pins, int8_t& phase, int dir, int n) {
+  for (int k = 0; k < n; k++) {
+    phase = (phase + (dir > 0 ? 1 : 7)) & 7;
+    for (int i = 0; i < 4; i++)
+      digitalWrite(pins[i], SEQ[phase][i] ? HIGH : LOW);
+    delayMicroseconds(3000);
+    coilOff(pins);           // 走一步就断电，电机不会发烫
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(400);
+  for (int i = 0; i < 4; i++) {
+    pinMode(MOTOR_A[i], OUTPUT);
+    pinMode(MOTOR_B[i], OUTPUT);
+  }
+  coilOff(MOTOR_A);
+  coilOff(MOTOR_B);
+
+  Serial.println();
+  Serial.println("===== 接线自检 =====");
+  Serial.println("1 分针正转   2 分针反转");
+  Serial.println("3 时针正转   4 时针反转   0 两个一起");
+  Serial.println("每次 45 度（509 半步）");
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  char c = Serial.read();
+
+  switch (c) {
+    case '1': Serial.println("分针 正向 45 度");  run(MOTOR_A, phaseA, +1, 509); break;
+    case '2': Serial.println("分针 反向 45 度");  run(MOTOR_A, phaseA, -1, 509); break;
+    case '3': Serial.println("时针 正向 45 度");  run(MOTOR_B, phaseB, +1, 509); break;
+    case '4': Serial.println("时针 反向 45 度");  run(MOTOR_B, phaseB, -1, 509); break;
+    case '0':
+      Serial.println("两个电机同时正向 90 度");
+      for (int k = 0; k < 1018; k++) {
+        phaseA = (phaseA + 1) & 7;
+        phaseB = (phaseB + 1) & 7;
+        for (int i = 0; i < 4; i++) {
+          digitalWrite(MOTOR_A[i], SEQ[phaseA][i] ? HIGH : LOW);
+          digitalWrite(MOTOR_B[i], SEQ[phaseB][i] ? HIGH : LOW);
+        }
+        delayMicroseconds(3000);
+        coilOff(MOTOR_A);
+        coilOff(MOTOR_B);
+      }
+      break;
+  }
+}
+```
 
 ### 10：PCB设计
 
@@ -196,7 +568,92 @@
 
 ![期末项目第二天小组合照](assets/final-project-group-day2.jpg)
 
-##### 程序代码：[tray_guard.ino](code/tray_guard/tray_guard.ino)（芯片料盘方向智能防错检测台控制程序）
+##### 程序代码：tray_guard.ino（芯片料盘方向智能防错检测台控制程序）
+
+```cpp tray_guard.ino
+// V4.1 | LOLIN S2 Mini. DRY CONTACTS ONLY. No 5V signal on a GPIO.
+// GPIO5 -> right switch NO. GPIO7 -> relay NO. Both COM -> GND.
+// Optional SSD1306 I2C (128 x 64) SDA 33, SCL 35. No external library.
+#include <Arduino.h>
+#include <Wire.h>
+#define OLED_ON 1
+constexpr int SEAT=5, METAL=7, LEDPIN=15;
+uint8_t addr=0;
+int sample=-1, lastShown=-1, drawn=-1;
+uint32_t changed=0,lastLog=0,lastDraw=0;
+bool ready=false;
+const char* label[]={"RESET","WAIT","METAL ONLY","CHECK","STOP","PASS"};
+// A-Z then 0 and 1, column data.
+const uint8_t glyph[][5]={
+{126,9,9,9,126},{127,73,73,73,54},{62,65,65,65,34},{127,65,65,34,28},
+{127,73,73,73,65},{127,9,9,9,1},{62,65,73,73,122},{127,8,8,8,127},
+{0,65,127,65,0},{32,64,65,63,1},{127,8,20,34,65},{127,64,64,64,64},
+{127,2,4,2,127},{127,4,8,16,127},{62,65,65,65,62},{127,9,9,9,6},
+{62,65,81,33,94},{127,9,25,41,70},{38,73,73,73,50},{1,1,127,1,1},
+{63,64,64,64,63},{31,32,64,32,31},{63,64,56,64,63},{99,20,8,20,99},
+{7,8,112,8,7},{97,81,73,69,67},{62,81,73,69,62},{0,66,127,64,0}};
+bool cmd(const uint8_t *d,size_t n){
+ Wire.beginTransmission(addr); Wire.write((uint8_t)0);Wire.write(d,n);
+ return Wire.endTransmission()==0;
+}
+void initScreen(){
+#if OLED_ON
+ Wire.begin(33,35,100000);Wire.setTimeOut(30);
+ for(int a=60;a<=61;++a){Wire.beginTransmission(a);if(Wire.endTransmission()==0){addr=a;break;}}
+ if(!addr)return;
+ const uint8_t init[]={0xae,0xd5,0x80,0xa8,63,0xd3,0,0x40,0x8d,0x14,0x20,0,0xa1,0xc8,0xda,0x12,0x81,0x7f,0xd9,0xf1,0xdb,0x40,0xa4,0xa6,0xaf};
+ if(!cmd(init,sizeof(init)))addr=0;
+#endif
+}
+uint8_t frame[1024];
+void words(int x,int y,const char* p,int scale){
+ while(*p){
+ char ch=*p++;int k=ch>='A'&&ch<='Z'?ch-'A':(ch=='0'||ch=='1'?26+ch-'0':-1);
+ if(k>=0)for(int i=0;i<5*scale;i++)for(int j=0;j<7*scale;j++)
+ if(x+i<128&&y+j<64&&(glyph[k][i/scale]&(1<<(j/scale))))
+   frame[(y+j)/8*128+x+i]|=1<<((y+j)%8);
+ x+=6*scale;
+ }
+}
+void showScreen(int s,int bits){
+ if(!addr)return;
+ memset(frame,0,sizeof(frame));
+ words(1,1,"TRAY GUARD",1);words(1,17,label[s],2);
+ words(1,43,bits&1?"SEAT  1":"SEAT  0",1);
+ words(1,55,bits&2?"METAL 1":"METAL 0",1);
+ const uint8_t window[]={0x21,0,127,0x22,0,7};
+ if(!cmd(window,6)){addr=0;return;}
+ for(int i=0;i<1024;i+=16){Wire.beginTransmission(addr);Wire.write((uint8_t)0x40);
+ Wire.write(frame+i,16);if(Wire.endTransmission()!=0){addr=0;return;}}
+}
+int decide(int b,uint32_t age){
+ if(b==0&&age>=300)ready=true;
+ if(!ready)return 0;
+ if(age<40)return 3;
+ if(!(b&1))return b==0?1:2;
+ if(age<350)return 3;
+ return b==3?5:4;
+}
+void setup(){
+ pinMode(SEAT,INPUT_PULLUP);pinMode(METAL,INPUT_PULLUP);
+ pinMode(LEDPIN,OUTPUT); digitalWrite(LEDPIN,LOW);
+ Serial.begin(115200);delay(150);initScreen();
+}
+void loop(){
+ uint32_t now=millis();
+ int b=(digitalRead(SEAT)==LOW?1:0)|(digitalRead(METAL)==LOW?2:0);
+ if(b!=sample){sample=b;changed=now;}
+ int s=decide(b,now-changed);
+ digitalWrite(LEDPIN,(s==5 || (s==4 && ((now/250)%2)==1)) ? HIGH : LOW);
+ if(s!=lastShown||now-lastLog>=600){
+ Serial.printf("SEAT=%d METAL=%d %s OLED=0x%02X\n",b&1,(b>>1)&1,label[s],addr);lastLog=now;
+ }
+ if(addr&&((s*4+b!=drawn&&now-changed>=40)||now-lastDraw>=800)){
+ showScreen(s,b);drawn=s*4+b;lastDraw=now;
+ }
+ lastShown=s;delay(5);
+}
+```
 
 ##### 设计文件：下面是芯片料盘方向智能防错检测台的零件三维模型渲染图，展示底板、限位支架与固定块等打印零件（绿色为 A1 mini 实际打印件）。
 
@@ -205,6 +662,8 @@
 ##### 遇到的问题和解决过程：在本次项目制作与调试过程中，我们遇到了多项实际问题，并逐一完成整改优化。首先是微动开关安装位置不够精准，料盘放置角度稍有偏差就无法准确按压开关，出现到位检测不准确、方向识别误判的情况，导致设备判断不稳定。其次，微动开关按压行程有限，料盘摆放轻重、位置不同会造成按压不到位、信号时有时无，设备识别灵敏度较差。同时，初期程序判断逻辑较为简单，无法区分轻微放置偏差和反向放置，偶尔会出现误报警或漏报警的现象，防错联锁功能不够可靠。针对以上问题，我们开展了针对性的优化调试。我们重新微调微动开关的安装位置与高度，利用3D打印结构精准限位，保证料盘正向、反向放置时能准确触发或避开对应的微动开关，保证机械触发稳定可靠。其次优化接线方式，加固线路接点，避免接触不良导致的信号异常。同时修改程序判断逻辑，优化开关信号的读取和判定条件，过滤轻微抖动信号。经过多次反复放置测试、调试整改，设备最终能够稳定识别料盘是否放置到位、是否方向放反，预警提示与设备联锁防错功能运行准确、灵敏，圆满达到项目设计目标。
 
 ##### 成果演示：演示时将芯片料盘放置在3D打印检测台的限位底座上。料盘放到位且方向正确时，微动开关与电感开关按预定逻辑触发，ESP32采集信号，屏幕显示PASS，绿灯亮起，允许模拟设备启动。若料盘放反或者没有放到位，两个开关的信号组合发生变化，系统判定异常，屏幕显示STOP，联锁保护生效，禁止模拟设备运行。经过多次重复测试，设备识别稳定，实现料盘上料方向防错的目标。
+
+[![期末项目成果演示视频：将芯片料盘放到检测台限位底座上测试，OLED 屏幕显示 PASS](assets/final-project-demo-poster.jpg)](assets/final-project-demo.mp4)
 
 ![期末项目成果实物图](assets/final-project-result.jpg)
 

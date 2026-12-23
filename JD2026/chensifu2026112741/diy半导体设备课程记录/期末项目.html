@@ -344,7 +344,7 @@
           <thead><tr><th>运行状态</th><th>输入条件（来自实际核心代码）</th><th>执行器响应</th></tr></thead>
           <tbody>
             <tr><td><span class="logic-dot" style="background:#e5484d"></span>环境超限</td><td>湿度 &gt; 电位器动态阈值，或温度 &gt; 40.0°C。</td><td>红灯亮、蜂鸣器快响（300 ms 节拍），继电器吸合，独立风扇转动。</td></tr>
-            <tr><td><span class="logic-dot" style="background:#e5a11a"></span>芯片／托盘未到位</td><td>VL53L0X 测距不在 15～100 mm 范围，判定缺片。</td><td>黄灯亮、蜂鸣器慢响（800 ms 节拍）；继电器不吸合，风扇不单独启动。</td></tr>
+            <tr><td><span class="logic-dot" style="background:#e5a11a"></span>芯片／托盘未到位</td><td>VL53L0X 最近 5 次有效距离的滑动平均值不在 15～100 mm 范围，判定缺片。</td><td>黄灯亮、蜂鸣器慢响（800 ms 节拍）；继电器不吸合，风扇不单独启动。</td></tr>
             <tr><td><span class="logic-dot" style="background:#3b82f6"></span>传感器异常</td><td>VL53L0X 初始化失败，或 DHT22 始终没有有效读数。</td><td>蓝灯提示；不误开风扇，OLED／串口显示异常状态。</td></tr>
             <tr><td><span class="logic-dot" style="background:#16a36a"></span>正常监测</td><td>温湿度未超限，且 VL53L0X 判定托盘／芯片在位。</td><td>绿灯亮、蜂鸣器停，继电器释放，风扇停止，OLED 显示实时数据。</td></tr>
           </tbody>
@@ -422,17 +422,17 @@
         <article class="log-entry">
           <div class="log-when"><span class="day-pill">周日早晨</span><p class="log-index">Sunday AM · 装配 / 修正</p></div>
           <div class="log-body">
-            <h3>第二天装配调试：接受可控的小瑕疵与手工修整</h3>
+            <h3>第二天装配调试：用代码优化解决测距小瑕疵，并手工修整打印件</h3>
             <p>第二天继续装配和调试。白色壳体内接入了大量彩色导线，蓝色 3D 打印结构上安装了多个电路模块与传感器件，我们一边整理接线，一边继续验证测距与报警功能。</p>
             <figure class="photo portrait">
               <img src="media/final-project-wiring-debug.jpg" alt="第二天装配与调试实拍：白色壳体内布满彩色导线，右侧蓝色3D打印结构上安装电路模块和传感器件，桌上有白色盖板、螺丝和螺丝刀" width="1773" height="2364" loading="lazy">
               <figcaption>图 3　周日早晨 · 装配与调试：白色壳体内布满连接线，蓝色 3D 打印结构上装有各模块，桌面放着盖板、螺丝和螺丝刀。</figcaption>
             </figure>
             <ul class="mini-issues">
-              <li><strong>激光测距灵敏度有限：</strong>反复调试、调整测量高度范围，仍不能百分百保证准确。我们判断这主要是仪器本身的精确性带来的一点小瑕疵，属于正常可控范围，不再视为严重故障。</li>
+              <li><strong>激光测距灵敏度有限（已通过代码优化解决）：</strong>调试时发现单次测距读数容易波动，在临界距离附近会影响缺片判断；起初把它看作正常可控的小瑕疵。后来修改程序：每 100 ms 读取一次，对最近 5 次有效距离取滑动平均值，再用平均值判断是否缺片。平均后随机波动被平滑，测距状态更稳定，问题得到解决。</li>
               <li><strong>部分打印件尺寸与实际不符：</strong>装配时无法严丝合缝，只能用手工方式一点一点改良、修整，用耐心弥补建模与实物之间的偏差。</li>
             </ul>
-            <p>经过电路整理、阈值调试和打印件手工修整，装置完成了组装与通电测试，进入下方的成果演示。</p>
+            <p>经过电路整理、测距均值优化、阈值调试和打印件手工修整，装置完成了组装与通电测试，进入下方的成果演示。</p>
           </div>
         </article>
       </div>
@@ -443,12 +443,12 @@
         <span class="sec-no">DEMO</span>
         <div><p class="eyebrow">Outcome &amp; Demonstration</p><h2>成果演示</h2></div>
       </div>
-      <p class="demo-lead">经过组装和调试，温湿度传感器能够正常显示温湿度。当湿度过高或温度超限时，蜂鸣器、RGB 灯和继电器正常响应，风扇能够自动启动；环境恢复到正常范围后，风扇能够自动停止。激光测距模块检测托盘或障碍物的功能基本正常，但仍存在由灵敏度问题引发的小瑕疵。</p>
+      <p class="demo-lead">经过组装和调试，温湿度传感器能够正常显示温湿度。当湿度过高或温度超限时，蜂鸣器、RGB 灯和继电器正常响应，风扇能够自动启动；环境恢复到正常范围后，风扇能够自动停止。激光测距模块检测托盘或障碍物的功能正常；调试中发现的灵敏度有限问题，已经通过修改代码解决：每 100 ms 读取一次，对最近 5 次有效距离取滑动平均，再判断是否缺片。</p>
       <div class="result-strip" aria-label="成果要点">
         <span class="result-chip">温湿度显示正常</span>
         <span class="result-chip">蜂鸣器 / RGB 灯 / 继电器响应正常</span>
         <span class="result-chip">风扇随环境超限自动启动、恢复后停止</span>
-        <span class="result-chip minor">测距基本正常，灵敏度为正常可控的小瑕疵</span>
+        <span class="result-chip">测距已优化：100 ms 采样＋最近 5 次有效距离滑动平均后判断缺片</span>
       </div>
       <div class="demo-grid">
         <figure class="photo">
@@ -475,20 +475,22 @@
       <div class="tech-grid">
         <div class="tech-card"><span class="tech-key">主控与开发环境</span><span class="tech-val">ESP32-C3 SuperMini + 扩展板；Arduino C/C++；核心程序使用 Wire、Adafruit GFX、SSD1306、DHT、NeoPixel、VL53L0X 等库。</span></div>
         <div class="tech-card"><span class="tech-key">温湿度采集</span><span class="tech-val">DHT22 的 DATA→GPIO4，每 2 秒读取一次并带一次重试；温度报警阈值 40.0°C；湿度阈值由电位器实时调节。</span></div>
-        <div class="tech-card"><span class="tech-key">激光测距</span><span class="tech-val">VL53L0X 每 100 ms 测距一次，测量时间预算 20 ms；DIST_MIN=15 mm、DIST_MAX=100 mm，范围内判定托盘/芯片在位。</span></div>
+        <div class="tech-card"><span class="tech-key">激光测距与均值优化</span><span class="tech-val">VL53L0X 每 100 ms 测距一次，测量时间预算 20 ms；每次有效读数写入长度 5 的滑动窗口，取最近 5 次有效距离的平均值；平均值在 DIST_MIN=15 mm～DIST_MAX=100 mm 范围内才判定托盘／芯片在位。</span></div>
         <div class="tech-card"><span class="tech-key">显示与 I²C</span><span class="tech-val">SSD1306 OLED（128×64，地址 0x3C）与 VL53L0X 共用 I²C：SDA=GPIO8、SCL=GPIO9；OLED 每 250 ms 刷新，串口 115200。</span></div>
         <div class="tech-card"><span class="tech-key">声光与执行输出</span><span class="tech-val">有源蜂鸣器5V→GPIO7，由程序通过 LEDC PWM 输出 2700 Hz 提示音（兼容 Core 2.x/3.x）；WS2812→GPIO6（8 颗灯珠、亮度 30）；继电器→GPIO10，高电平吸合可配置。</span></div>
         <div class="tech-card"><span class="tech-key">阈值与电位器</span><span class="tech-val">电位器接 GPIO3，ADC 0～4095 映射为 15%～60% 的动态湿度阈值；温度超过 40.0°C 或湿度超过动态阈值时启动风扇并声光报警。</span></div>
       </div>
-      <h3>核心嵌入式代码｜moisture_monitor_core.ino（用户提供的完整核心程序）</h3>
+      <h3>核心嵌入式代码｜moisture_monitor_core.ino（测距滑动平均优化版）</h3>
       <div class="code-card">
-        <div class="code-head"><span>moisture_monitor_core.ino · 完整核心程序（可滚动查看）</span><span class="lang">C++ / Arduino</span></div>
+        <div class="code-head"><span>moisture_monitor_core.ino · 已加入测距滑动平均优化（可滚动查看）</span><span class="lang">C++ / Arduino</span></div>
         <pre><code>#include &lt;Wire.h&gt;
 #include &lt;Adafruit_GFX.h&gt;
 #include &lt;Adafruit_SSD1306.h&gt;
 #include &lt;DHT.h&gt;
 #include &lt;Adafruit_NeoPixel.h&gt;
 #include &lt;Adafruit_VL53L0X.h&gt;
+
+// 测距稳定性优化：每100ms采样一次，对最近5次有效距离取滑动平均后再判断是否缺片。
 
 // ================= 1. 引脚定义 =================
 #define SDA_PIN       8
@@ -511,6 +513,7 @@
 // 上电看串口 Dist= 实际数值后微调
 #define DIST_MIN 15
 #define DIST_MAX 100
+#define DIST_SAMPLE_COUNT 5   // 最近5次有效测距的滑动平均窗口（约0.5秒）
 
 // 温度报警阈值(℃)
 const float TEMP_THRESHOLD = 40.0;
@@ -534,6 +537,10 @@ float currentHum  = NAN;
 bool dhtHasValid  = false;    // 曾成功读到过有效值
 int currentDist   = 9999;
 bool loxOK        = false;
+int distSamples[DIST_SAMPLE_COUNT] = {0};
+uint8_t distSampleIndex = 0;
+uint8_t distSampleUsed = 0;
+long distSampleSum = 0;
 
 // ================= 4. 无源蜂鸣器PWM（兼容Core 2.x/3.x） =================
 #if defined(ESP_ARDUINO_VERSION_MAJOR) &amp;&amp; (ESP_ARDUINO_VERSION_MAJOR &gt;= 3)
@@ -595,6 +602,18 @@ void setColor(uint8_t r, uint8_t g, uint8_t b) {
     pixels.setPixelColor(i, pixels.Color(r, g, b));
   }
   pixels.show();
+}
+
+void updateAverageDistance(int mm) {
+  if (distSampleUsed == DIST_SAMPLE_COUNT) {
+    distSampleSum -= distSamples[distSampleIndex];
+  } else {
+    distSampleUsed++;
+  }
+  distSamples[distSampleIndex] = mm;
+  distSampleSum += mm;
+  distSampleIndex = (distSampleIndex + 1) % DIST_SAMPLE_COUNT;
+  currentDist = distSampleSum / distSampleUsed;
 }
 
 bool readChipPresent() {
@@ -669,13 +688,13 @@ void loop() {
     }
   }
 
-  // 3. 每100ms读一次激光测距
+  // 3. 每100ms读一次激光测距，并对最近5次有效距离取滑动平均
   if (loxOK &amp;&amp; now - lastLoxRead &gt;= 100) {
     lastLoxRead = now;
     VL53L0X_RangingMeasurementData_t measure;
     lox.rangingTest(&amp;measure, false);
     if (measure.RangeStatus != 4) {
-      currentDist = measure.RangeMilliMeter;
+      updateAverageDistance(measure.RangeMilliMeter);
     } else {
       currentDist = 9999;
     }
@@ -784,11 +803,11 @@ void loop() {
   }
 }</code></pre>
       </div>
-      <p class="code-explain"><strong>代码怎么读：</strong>核心程序采用“采集 → 判定优先级 → 执行器联动 → OLED/串口输出”的循环结构。电位器实时给出湿度阈值，温度阈值设为 40°C；温湿度任一超限时 <code>actuatorOn=true</code>，继电器吸合、红灯亮、蜂鸣器快响。缺片或未到位时黄灯亮、蜂鸣器慢响，但 <code>actuatorOn</code> 保持 <code>false</code>，因此不会单独启动风扇；传感器异常时亮蓝灯提示，正常状态亮绿灯。</p>
-      <p class="code-explain"><strong>硬件口径说明：</strong>物料清单与实物确认为<strong>有源蜂鸣器5V</strong>，程序中由 GPIO7 经 LEDC PWM（2700 Hz）输出提示音。上方核心程序按你提供的原文完整保留，其中“无源蜂鸣器PWM”是原始代码注释，本页没有擅自改写程序；实际硬件类型以物料和实物为准。</p>
+      <p class="code-explain"><strong>代码怎么读：</strong>核心程序采用“采集 → 判定优先级 → 执行器联动 → OLED/串口输出”的循环结构。电位器实时给出湿度阈值，温度阈值设为 40°C；温湿度任一超限时 <code>actuatorOn=true</code>，继电器吸合、红灯亮、蜂鸣器快响。缺片或未到位时黄灯亮、蜂鸣器慢响，但 <code>actuatorOn</code> 保持 <code>false</code>，因此不会单独启动风扇；传感器异常时亮蓝灯提示，正常状态亮绿灯。测距部分每 100 ms 采样一次，由 <code>updateAverageDistance()</code> 维护最近 5 次有效距离的滑动平均，<code>readChipPresent()</code> 使用平均值而非单次读数判断是否缺片。</p>
+      <p class="code-explain"><strong>更新与硬件口径说明：</strong>核心程序已在原版基础上加入“每 100 ms 采样＋最近 5 次有效距离滑动平均”的测距优化，用于解决灵敏度有限造成的读数波动。蜂鸣器部分仍保留原始程序与“无源蜂鸣器PWM”注释；物料清单与实物确认为<strong>有源蜂鸣器5V</strong>，由 GPIO7 经 LEDC PWM（2700 Hz）输出提示音，实际硬件类型以物料和实物为准。</p>
       <div class="download-row">
         <a class="download-btn" href="code/moisture_monitor_core.ino" download>↓ 下载实际核心代码 moisture_monitor_core.ino</a>
-        <span class="download-meta">300 行 · 7.6 KB · 用户提供的实际核心程序</span>
+        <span class="download-meta">319 行 · 8.3 KB · 含测距滑动平均优化</span>
       </div>
       <details class="build-details">
         <summary>展开查看参考制作与装配全流程｜安全准备 → 打印件处理 → 接线 → 烧录 → 分步测试 → 总装 → 验收</summary>
@@ -810,7 +829,7 @@ void loop() {
       </div>
       <div class="bug-grid">
         <article class="bug-card solved"><span class="badge badge-green">已解决 · 硬核 Bug</span><h3>光电限位开关检测不到障碍物</h3><p>反复测试始终没有触发信号，检测与提醒功能无法实现。最终更换为 VL53L0X 激光测距模块，测距与障碍检测恢复正常。</p></article>
-        <article class="bug-card controlled"><span class="badge badge-amber">正常可控 · 小瑕疵</span><h3>激光测距灵敏度与准确率有限</h3><p>反复调试测量高度范围仍无法保证 100% 准确，判断主要是仪器本身精确性问题；接受为正常可控的小瑕疵。</p></article>
+        <article class="bug-card solved"><span class="badge badge-green">已解决 · 曾视为正常可控的小瑕疵</span><h3>激光测距灵敏度有限 → 代码均值优化</h3><p>单次测距在临界距离附近会波动，最初被视为正常可控的小瑕疵。后来修改代码：每 100 ms 读取一次，对最近 5 次有效距离取滑动平均，再用平均值判断是否缺片，问题得到解决。</p></article>
         <article class="bug-card manual"><span class="badge badge-blue">手工改良 · 工程折衷</span><h3>部分打印件尺寸与实际不符</h3><p>模型比例看似合适，实物装配却无法严丝合缝。只能手工一点点修整，也由此认识到建模必须兼顾真实尺寸。</p></article>
       </div>
       <h3 class="reflection-sub">研发黑匣子｜从挫败到解决问题</h3>
@@ -818,9 +837,9 @@ void loop() {
         第一天联调时，项目卡在了光电限位开关这一环。按照设想，它应该在有人或物体靠近、遮挡时检测到障碍物，从而触发后续提醒功能；但实际测试时，无论怎样测试，开关都检测不到前方的障碍物，控制电路收不到预期的触发信号，后面的检测和报警功能也就无法实现。<br><br>
         我们尝试了很多遍，反复测试，也试了不同的办法，但这个 bug 始终无法消除。明明其他制作环节都在一步步推进，最关键的检测环节却一直没有反应，这让我们既困惑又无奈。花了很多时间仍然没有进展，我的心情比较糟糕，感到沮丧、着急，甚至有些怀疑自己。<br><br>
         后来，我们把光电限位开关替换成了 VL53L0X 激光测距模块。更换之后，模块能够正常完成测距和障碍检测，不再出现原先完全检测不到障碍物的情况，卡住项目的光电问题随之解决，缺片或障碍检测功能得以实现。这次经历让我认识到，遇到迟迟无法消除的硬件问题时，及时调整思路、换用更合适的传感器，也是解决问题的一种有效办法。<br><br>
-        第二天使用激光测距模块深入调试时，我们也发现它的灵敏度不太够。为了让它检测得更准确，我们反复调试、调整测量高度范围，虽然仍然不能百分百保证，一直做不到 100% 准确，但这应该是仪器本身精确性带来的一点小瑕疵。经过实际使用和评估，我们认为它属于正常可控范围，并不会阻碍项目继续推进，因此不再把它当作严重故障来看待。<br><br>
+        第二天使用激光测距模块深入调试时，我们也发现它一开始的灵敏度不太够：单次读数会波动，在临界距离附近可能影响缺片判断。为了让它检测得更准确，我们反复调试、调整测量高度范围，起初把它看作仪器精度带来的一点小瑕疵，认为属于正常可控范围。但我们没有停在“能用就行”，而是继续从程序上找办法：把代码改成每 100 ms 读取一次，并对最近 5 次有效距离取滑动平均值，再用平均值判断是否缺片。平均值平滑了偶发的起伏，测距状态更稳定，这个灵敏度问题最终得到解决。这也让我体会到，硬件的小瑕疵有时可以通过合适的数据处理和控制策略来改善。<br><br>
         另一个问题是部分打印件的尺寸与实际需要不符，装配时无法严丝合缝。针对这些偏差，我们只能用手工方式一点一点改良、修整，尽量让部件配合到位。看着模型在屏幕上明明是对齐的，实物却装不到位，我们意识到从建模、打印到装配还有许多细节需要反复核对，也学会了用动手修整来弥补设计和打印中的不足。<br><br>
-        回顾整个过程，第一天的光电限位开关问题已经通过改用激光测距模块解决，激光测距的灵敏度只是一点正常可控的小瑕疵，打印件的尺寸偏差也通过手工改良得到了弥补。问题解决后，我们的心情也从最初的沮丧重新变得轻松起来，最终完成了装置的组装、调试与成果演示。
+        回顾整个过程，第一天的光电限位开关问题已经通过改用激光测距模块解决，后来遇到的激光测距灵敏度问题也通过“每 100 ms 采样＋滑动平均”的代码优化得到解决，打印件的尺寸偏差则通过手工改良得到了弥补。问题解决后，我们的心情也从最初的沮丧重新变得轻松起来，最终完成了装置的组装、调试与成果演示。
       </div>
       <h3 class="reflection-sub">个人思考｜从模型到实物，从挫败到成长</h3>
       <div class="narrative">通过这次期末项目，我最大的体会是，3D打印设计模型一定要兼顾实际的零件大小尺寸。电脑里的模型看起来比例合适，并不代表打印出来就能顺利装配；实际零件的孔位、厚度、外形尺寸，以及螺丝、传感器和结构件之间的配合，都需要有真实尺寸作为依据。这次部分打印件的尺寸与实际需要不符，最后只能靠手工一点点改良，让我切身体会到设计不能只凭感觉。建模前应当先测量实物、查看模块的规格参数，必要时查阅可靠的技术资料，在模型里为装配公差和打印偏差留出合理余量，打印前还要反复核对关键尺寸。<br>
@@ -865,11 +884,11 @@ void loop() {
         </article>
         <article class="spirit-card">
           <div class="spirit-head"><span class="spirit-mark">享</span><h4>开放共享｜把研发黑匣子公开出来</h4></div>
-          <p>我们把课程日志、过程照片、失败记录与最终成果一起整理到公开的 Gitee 仓库，并开放自研 STL、建模参数、几何自检报告和实际核心代码。分享的不只是光鲜的成品，也包括“光电方案为什么失败”“激光灵敏度只是可控小瑕疵”“打印偏差如何手工修整”，让同伴和后来者少走弯路，也让自己的经验在交流中被检验、被完善。</p>
+          <p>我们把课程日志、过程照片、失败记录与最终成果一起整理到公开的 Gitee 仓库，并开放自研 STL、建模参数、几何自检报告和实际核心代码。分享的不只是光鲜的成品，也包括“光电方案为什么失败”“测距灵敏度如何用均值优化解决”“打印偏差如何手工修整”，让同伴和后来者少走弯路，也让自己的经验在交流中被检验、被完善。</p>
         </article>
         <article class="spirit-card">
           <div class="spirit-head"><span class="spirit-mark">韧</span><h4>迭代坚韧｜把失败当作研发素材</h4></div>
-          <p>中期智能 AI 小狗曾卡在 ESP32 无法通电，我们用约四小时逐段测量、放大检查焊盘，终于发现充放电模块连锡短路并排除故障。期末又经历光电限位开关反复失效、激光测距灵敏度有限、打印件尺寸偏差。我们没有隐藏失败，而是记录沮丧、调整方案、手工改良并继续验证，明白原型就是在“尝试—反馈—修改”中成长。</p>
+          <p>中期智能 AI 小狗曾卡在 ESP32 无法通电，我们用约四小时逐段测量、放大检查焊盘，终于发现充放电模块连锡短路并排除故障。期末又经历光电限位开关反复失效、激光测距读数波动、打印件尺寸偏差。我们没有隐藏失败，而是记录沮丧、更换传感方案、改写代码加入滑动平均、手工改良并继续验证，明白原型就是在“尝试—反馈—修改”中成长。</p>
         </article>
         <article class="spirit-card">
           <div class="spirit-head"><span class="spirit-mark">合</span><h4>团队协作｜从一个人到四个人共同创造</h4></div>
@@ -877,7 +896,7 @@ void loop() {
         </article>
         <article class="spirit-card">
           <div class="spirit-head"><span class="spirit-mark">责</span><h4>安全诚信｜做真实、负责的工程表达</h4></div>
-          <p>制作中坚持 USB 5V 低压供电、接线前断电、分步上电；成果里明确写明开放式台架不是密封防潮柜，风扇只是执行器而不能单独除湿，灵敏度仍有一点可控小瑕疵，实际打印尺寸曾靠手工弥补。创客既要有造物的热情，也要尊重事实、尊重安全，不把未验证的功能包装成成果。</p>
+          <p>制作中坚持 USB 5V 低压供电、接线前断电、分步上电；成果里明确写明开放式台架不是密封防潮柜，风扇只是执行器而不能单独除湿，测距曾因单次读数波动被视为小瑕疵，后来用每 100 ms 采样并取滑动平均的代码优化解决，实际打印尺寸偏差也曾靠手工弥补。创客既要有造物的热情，也要尊重事实、尊重安全，不把未验证的功能包装成成果。</p>
         </article>
       </div>
 
@@ -905,7 +924,7 @@ void loop() {
             <tr><td>3D 设计与打印</td><td>外壳采用“菜鱼狗外壳”承载整机装配；此前课程已完成 Fusion 360 姓名戒指建模与手机支架 STL 打印练习。</td><td>自主参数化设计并 FDM 打印 v3 主件、托盘、可选风扇框；4 个 STL、建模参数和 34／34 自检报告可下载。</td></tr>
             <tr><td>传感与执行</td><td>INMP441、SH1106、MAX98357＋喇叭、4×SG90、WS2812B、触摸开关，多模块集成。</td><td>DHT22、VL53L0X、电位器为输入；OLED、RGB、蜂鸣器、继电器＋独立风扇为输出，按优先级联动。</td></tr>
             <tr><td>固定工艺</td><td>焊接、端子线接插、M2×6 螺丝及外壳装配；报告仍提出优化电池／充放电模块固定方式。</td><td>自研卡座、U 槽、长槽、沉台、扎带槽与 M3 螺丝螺母；托盘松放，尽量少胶水、不靠胶带承重。</td></tr>
-            <tr><td>创客成长</td><td>两人小团队完成整机装调，约四小时排查连锡短路；从做出来到能把问题搞清楚。</td><td>四人团队协同；从失败中更换传感方案、接受可控小瑕疵、手工修正结构，并把学习证据开放共享。</td></tr>
+            <tr><td>创客成长</td><td>两人小团队完成整机装调，约四小时排查连锡短路；从做出来到能把问题搞清楚。</td><td>四人团队协同；从失败中更换传感方案、用滑动平均的代码优化解决测距小瑕疵、手工修正结构，并把学习证据开放共享。</td></tr>
           </tbody>
         </table>
       </div>

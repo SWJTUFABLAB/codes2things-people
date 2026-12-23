@@ -12,7 +12,7 @@ XLSX = ROOT / '2026秋从代码到实物Git仓库链接.xlsx'
 OUT = ROOT / 'data' / 'roster.json'
 
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
-GROUPS = {'交通天下': 'COM2026', '软件班': 'COM2026', '半导体': 'JD2026', '集成': 'JD2026'}
+GROUPS = {'交通天下': 'COM2026', '通识选修': 'COM2026', '软件班': 'COM2026', '半导体': 'JD2026', '集成': 'JD2026'}
 COURSE = {'COM2026': '从代码到实物：造你所想', 'JD2026': '从代码到实物：DIY半导体设备'}
 
 
@@ -74,7 +74,7 @@ def name_to_pinyin(name: str) -> str:
 
 def norm_url(raw: str):
     """返回 (kind, url)。kind: 'git' | 'external' | None"""
-    u = re.sub(r'\s+', '', raw or '')
+    u = re.sub(r'[\s\u200b\u200c\u200d\ufeff]+', '', raw or '')
     if not u:
         return None, None
     if not re.match(r'^https?://', u):

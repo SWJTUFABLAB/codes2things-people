@@ -5,6 +5,8 @@
 #include <Adafruit_NeoPixel.h>
 #include <Adafruit_VL53L0X.h>
 
+// 测距稳定性优化：每100ms采样一次，对最近5次有效距离取滑动平均后再判断是否缺片。
+
 // ================= 1. 引脚定义 =================
 #define SDA_PIN       8
 #define SCL_PIN       9
@@ -26,6 +28,7 @@
 // 上电看串口 Dist= 实际数值后微调
 #define DIST_MIN 15
 #define DIST_MAX 100
+#define DIST_SAMPLE_COUNT 5   // 最近5次有效测距的滑动平均窗口（约0.5秒）
 
 // 温度报警阈值(℃)
 const float TEMP_THRESHOLD = 40.0;
@@ -49,6 +52,10 @@ float currentHum  = NAN;
 bool dhtHasValid  = false;    // 曾成功读到过有效值
 int currentDist   = 9999;
 bool loxOK        = false;
+int distSamples[DIST_SAMPLE_COUNT] = {0};
+uint8_t distSampleIndex = 0;
+uint8_t distSampleUsed = 0;
+long distSampleSum = 0;
 
 // ================= 4. 无源蜂鸣器PWM（兼容Core 2.x/3.x） =================
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
@@ -110,6 +117,18 @@ void setColor(uint8_t r, uint8_t g, uint8_t b) {
     pixels.setPixelColor(i, pixels.Color(r, g, b));
   }
   pixels.show();
+}
+
+void updateAverageDistance(int mm) {
+  if (distSampleUsed == DIST_SAMPLE_COUNT) {
+    distSampleSum -= distSamples[distSampleIndex];
+  } else {
+    distSampleUsed++;
+  }
+  distSamples[distSampleIndex] = mm;
+  distSampleSum += mm;
+  distSampleIndex = (distSampleIndex + 1) % DIST_SAMPLE_COUNT;
+  currentDist = distSampleSum / distSampleUsed;
 }
 
 bool readChipPresent() {
@@ -184,13 +203,13 @@ void loop() {
     }
   }
 
-  // 3. 每100ms读一次激光测距
+  // 3. 每100ms读一次激光测距，并对最近5次有效距离取滑动平均
   if (loxOK && now - lastLoxRead >= 100) {
     lastLoxRead = now;
     VL53L0X_RangingMeasurementData_t measure;
     lox.rangingTest(&measure, false);
     if (measure.RangeStatus != 4) {
-      currentDist = measure.RangeMilliMeter;
+      updateAverageDistance(measure.RangeMilliMeter);
     } else {
       currentDist = 9999;
     }

@@ -171,6 +171,7 @@
   /* ===== 图片 ===== */
   figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
   figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);}
+  figure video{display:block;width:100%;height:auto;background:#14171a;}
   .bom-shot{max-height:560px;overflow:auto;background:#fbf9f6;}
   .bom-shot img{border-bottom:none;}
   figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);}
@@ -298,6 +299,22 @@
   }
   .download:hover{background:var(--copper-soft);}
 
+  /* ===== 代码块 ===== */
+  .codeblock{
+    background:#14171a;border-radius:var(--radius);padding:16px 18px;margin-top:14px;
+    overflow-x:auto;
+  }
+  .codeblock pre{margin:0;}
+  .codeblock code{
+    font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#e6e2d9;
+  }
+  .codeblock .cm{color:#7c8794;}
+  .codeblock .kw{color:#e8a36b;}
+  code.inline{
+    font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--copper);
+    background:var(--copper-soft);border-radius:4px;padding:1px 5px;
+  }
+
   /* ===== 总结 ===== */
   .summary{
     background:linear-gradient(135deg,#fffdfa,#f7efe6);
@@ -345,7 +362,7 @@
   <h1>芯片定位<span>吸附转运器</span></h1>
   <p class="sub">把芯片从一个位置吸起来，水平搬到另一个位置再放下去。要让机器「每次都一样」，需要机械、电气、气动、软件四件事同时成立：机构走得准、电路供得上、气路吸得住、程序按顺序跑。</p>
   <ul class="meta">
-    <li><span>状态</span><span class="status-tag">进行中 · 调试完善中</span></li>
+    <li><span>状态</span><span class="status-tag">半成品 · 结构成型，执行件待调试</span></li>
     <li><span>团队</span>唐鹏峰 · 从宇宸 · 韩培豪 · 杨胜宇</li>
     <li><span>主控</span>ESP32-S2 Mini</li>
     <li><span>地点</span>成都 · 2026.12</li>
@@ -362,7 +379,9 @@
     <a href="#model">结构建模与草图</a>
     <a href="#wiring">接线与气路</a>
     <a href="#driver">驱动与执行件</a>
-    <a href="#process">建模打印与调试过程</a>
+    <a href="#code">代码与固件</a>
+    <a href="#process">设计时间轴与调试过程</a>
+    <a href="#demo">演示视频</a>
     <a href="#progress">进度与待办</a>
     <a href="#review">调试问题与下一步</a>
     <a href="#notes">心路历程</a>
@@ -402,6 +421,9 @@
     <section id="intro">
       <h2><em>02</em>项目需求与参数</h2>
       <p class="lead">项目目标是做一台桌面级芯片搬运机构：吸头把芯片从取料位吸起，水平转运到放料位，再泄压落下。机构由底板立柱、回转水平臂、升降滑台、真空吸头和气泵组成，主控按固定状态机依次驱动步进电机、舵机、气泵与泄压阀。</p>
+      <div class="note" style="margin-top:14px;">
+        <b>一句话产品定义（POV）：</b>用真空吸附代替人手取放，让一片芯片在取料位被吸起、水平搬到放料位后自动落下，每次动作都走同一套固定流程。
+      </div>
       <ul class="chips">
         <li><b>吸头回转半径</b>约 100 mm</li>
         <li><b>垂直有效行程</b>约 40 mm</li>
@@ -438,7 +460,7 @@
           <tr><td>可选</td><td>0.96" OLED</td><td>SSD1306，I²C</td><td>1</td></tr>
         </tbody>
       </table>
-      <p class="note">清单截图右缘有裁切，被截到的型号、尺寸标注均以实际采购实物为准；步进电机与 A4988 驱动板按实物配置补充。</p>
+      <p class="note">清单截图右缘有裁切，被截到的型号、尺寸标注均以实际采购实物为准；步进电机与 TB6600 驱动板按实物配置补充。</p>
       <figure style="margin-top:14px;">
         <div class="bom-shot"><img src="assets/bom.jpg" alt="物料清单 BOM 原始手机截图：类别、物料、规格建议三列"></div>
         <figcaption><b>物料清单原始截图</b>　按类别、物料、规格建议整理；右侧规格列在截图中被裁切，以实际采购实物为准；图过长可在框内上下滚动查看。</figcaption>
@@ -538,23 +560,22 @@
     <section id="wiring">
       <h2><em>06</em>接线与气路</h2>
       <figure>
-        <img src="assets/wiring.png" alt="芯片搬运机构接线图（LOLIN S2 Mini）：OLED、红外、A4988、步进电机、SG90 舵机、继电器气泵的引脚分配">
-        <figcaption><b>图 3 · 接线图（LOLIN S2 Mini）</b>　主控与 OLED、红外测距、A4988 步进驱动、SG90 舵机、继电器 + 气泵的引脚分配与供电共地关系。</figcaption>
+        <img src="assets/wiring-tb6600.png" alt="芯片搬运机构 TB6600 接线图（LOLIN S2 Mini）：OLED、红外分压、TB6600 步进驱动、SG90 舵机、继电器气泵的引脚分配与供电共地">
+        <figcaption><b>图 3 · 接线图（LOLIN S2 Mini + TB6600）</b>　主控与 OLED、红外测距、TB6600 步进驱动、SG90 舵机、继电器 + 气泵的引脚分配与供电共地关系。</figcaption>
       </figure>
       <div class="pins" style="margin-top:14px;">
         <div class="pin"><b>GPIO 33 / 35</b><span>OLED SDA / SCL（I²C，0x3C，VCC 3V3）</span></div>
-        <div class="pin"><b>GPIO 4</b><span>红外 Vo（10k / 20k 分压后输入 ADC）</span></div>
-        <div class="pin"><b>GPIO 12</b><span>A4988 STEP</span></div>
-        <div class="pin"><b>GPIO 14</b><span>A4988 DIR</span></div>
-        <div class="pin"><b>GPIO 16</b><span>A4988 ENABLE（低电平使能）</span></div>
-        <div class="pin"><b>GPIO 18</b><span>SG90 舵机信号线</span></div>
+        <div class="pin"><b>GPIO 4</b><span>红外 Vo（10kΩ → GPIO4 节点 → 20kΩ → GND 分压输入 ADC）</span></div>
+        <div class="pin"><b>GPIO 3</b><span>TB6600 PUL+（STEP 脉冲），PUL− 接 GND</span></div>
+        <div class="pin"><b>GPIO 2</b><span>TB6600 DIR+（方向），DIR− 接 GND；ENA 悬空不接</span></div>
+        <div class="pin"><b>GPIO 18</b><span>SG90 舵机 PWM 信号线</span></div>
         <div class="pin"><b>GPIO 21</b><span>经 1 kΩ → S8050 基极（继电器 / 气泵）</span></div>
       </div>
       <div class="note">
-        <b>电气注意：</b>供电分两路——舵机、继电器、红外等走 5 V / ≥2 A；A4988 的 VMOT 走 12 V，旁并 100 µF / 25 V 电容；气泵电源按铭牌 5 V 或 12 V。所有 GND 单点共地，<b>禁止用 S2 的 3V3 给舵机或气泵供电</b>。上电顺序：先共地 → 逻辑电 → 动力电；上电前先把机械臂放到取料位 0°。泵与继电器属于感性负载，两端反并联 1N4007 续流二极管，色环朝 + 端。
+        <b>电气注意：</b>供电分三路——电脑 USB 只给 S2 Mini；舵机、红外、继电器走外部 5 V / ≥2 A；TB6600 走 12 V（经原有保护与断电开关）；气泵电源按铭牌 5 V 或 12 V。TB6600 拨码设为 400 脉冲/圈、0.5 A 保守限流，ENA 悬空不接。所有 GND 单点共地，<b>禁止用 S2 的 3V3 给舵机、继电器线圈或气泵供电</b>。上电顺序：先共地 → 逻辑电 / USB 与外部 5 V → 最后加 12 V；上电前先把机构放到 0° 抬起位。泵与继电器属于感性负载，两端反并联 1N4007 续流二极管，色环 / 阴极朝泵 + 端。
       </div>
       <div class="note">
-        <b>气路走向：</b>真空泵 → 过滤器 → 三通 → 吸盘；三通另一路接常闭泄压阀。释放芯片时先停泵，泄压阀打开约 200 ms 通大气；只关泵会残留负压，芯片容易粘在吸盘上不落料。
+        <b>气路走向：</b>真空泵 → 过滤器 → 三通 → 吸盘；三通另一路接常闭泄压阀。释放芯片时先停泵，泄压阀打开约 1.5 s 通大气破真空；只关泵会残留负压，芯片容易粘在吸盘上不落料。
       </div>
     </section>
 
@@ -563,68 +584,183 @@
       <h2><em>07</em>驱动与执行件</h2>
       <div class="figure-pair">
         <figure>
-          <img src="assets/driver.jpg" alt="A4988 步进驱动板正反面商品图">
-          <figcaption><b>图 4 · A4988 步进驱动板</b>　Microstep Driver，驱动 42 步进电机，板上可调限流与细分。</figcaption>
-        </figure>
-        <figure>
           <img src="assets/motor-wire.jpg" alt="手持 42 步进电机与彩色排线，两组线圈分组">
-          <figcaption><b>图 5 · 42 步进电机（NEMA17，4 线）</b>　先用万用表量出两组线圈，有电阻的两根为一组，分别接 1A/1B 与 2A/2B。</figcaption>
+          <figcaption><b>图 4 · 42 步进电机（NEMA17，4 线）</b>　先用万用表量出两组线圈，有电阻的两根为一组，分别接 TB6600 的 A+/A− 与 B+/B−。</figcaption>
         </figure>
       </div>
       <ul class="point-list" style="margin-top:14px;">
         <li>
-          <b>A4988 步进驱动</b>
-          <p>RESET 与 SLEEP 相连后接 3V3；MS1 / MS2 / MS3 全接 3V3，设为 1/16 细分；VMOT 12 V 旁并 100 µF 电容。通电前先调小限流，防止电机过热；转向反了在程序里把 DIR 取反即可。</p>
+          <b>TB6600 步进驱动</b>
+          <p>PUL+ 接 GPIO3、DIR+ 接 GPIO2，PUL− / DIR− 共接 S2 GND，ENA+ / ENA− 悬空不接；12 V 经保护开关供电，电机 A± / B± 接两组线圈。拨码设为 400 脉冲/圈（2/A）、0.5 A 保守限流；曾误设 3.5 A 大档导致电机过热并出现轻微焦味，现已降流，不要再调回大电流档。转向相反时在程序里取反方向即可。</p>
         </li>
         <li>
           <b>SG90 升降舵机</b>
-          <p>信号线接 GPIO18，红线接外部 5 V（不接 S2 的 3V3），棕 / 黑线接公共地；先小角度试机，防止顶死机构。</p>
+          <p>信号线接 GPIO18，红线接外部 5 V ≥2 A（不接 S2 的 3V3），棕 / 黑线接公共地，50 Hz PWM；标定保存抬起 U=105°、下降 D=90°。先小角度试机，防止顶死机械限位。</p>
         </li>
         <li>
-          <b>HW-803 继电器 + 气泵</b>
-          <p>S8050 基极经 1 kΩ 接 GPIO21，集电极接继电器 IN，发射极接 GND；继电器 COM 接气泵 +，NO 接气泵 +；1N4007 并在气泵两端做续流。</p>
+          <b>HW-803 继电器 + S8050 + 气泵</b>
+          <p>GPIO21 经 1 kΩ 接 S8050 基极，发射极接 GND，集电极接继电器 IN；建议基极与 GND 之间并 10 kΩ 下拉，防止复位 / 高阻态误导通。继电器选低电平触发（H/L 跳线置 L），COM 接气泵电源 +，NO 接气泵 +；1N4007 反并联在气泵两端，阴极朝泵 +。</p>
         </li>
       </ul>
     </section>
 
-    <!-- ===== 建模打印与调试过程 ===== -->
+    <!-- ===== 代码与固件 ===== -->
+    <section id="code">
+      <h2><em>08</em>代码与固件</h2>
+      <p class="lead">固件基于 LOLIN S2 Mini（ESP32-S2），Arduino ESP32 Core 3.3.12 编译。步进驱动采用现有 TB6600：PUL+ 接 GPIO3、DIR+ 接 GPIO2，ENA 悬空，12 V 供电，拨码设为 400 脉冲/圈、0.5 A 保守限流。代码包内分最终运行固件与分项测试固件两部分。</p>
+      <ul class="point-list">
+        <li>
+          <b>最终运行固件 · TB6600Transfer</b>
+          <p>上电自动布防、红外检测、约 20 秒真空保持、步进 180° 往返搬运、OLED 状态页与急停；标定值保存在 NVS。Arduino IDE 打开 <code>TB6600Transfer/TB6600Transfer.ino</code> 上传。</p>
+        </li>
+        <li>
+          <b>分项测试固件 · TB6600BringupTest</b>
+          <p>台架逐项排查用：OLED、红外 <code>i</code>、继电器 / 泵点动 <code>p</code>、舵机 <code>c/+/-</code>、步进 <code>m/n</code>；不自动跑搬运流程，与最终固件使用相同引脚，上传会互相覆盖。</p>
+        </li>
+        <li>
+          <b>配套资料</b>
+          <p>最新接线示意图 PNG、接线与操作说明、测试使用说明、接线图生成脚本（Pillow），以及历史试转程序（仅作基线参考，勿与最终固件混用）。</p>
+        </li>
+      </ul>
+      <p class="lead" style="margin:18px 0 0;font-size:14px;">核心固件片段（摘自 <code class="inline">TB6600Transfer/TB6600Transfer.ino</code>）：</p>
+      <div class="codeblock">
+        <pre><code><span class="cm">// 现有 TB6600 接线：GPIO3=PUL+，GPIO2=DIR+，ENA 悬空不接</span>
+<span class="kw">constexpr</span> uint8_t STEP_PIN  = 3;
+<span class="kw">constexpr</span> uint8_t DIR_PIN   = 2;
+<span class="kw">constexpr</span> uint8_t IR_PIN    = 4;
+<span class="kw">constexpr</span> uint8_t SERVO_PIN = 18;
+<span class="kw">constexpr</span> uint8_t PUMP_PIN  = 21;
+
+<span class="kw">constexpr</span> uint32_t PULSES_PER_REV   = 400;                  <span class="cm">// 400 脉冲/圈</span>
+<span class="kw">constexpr</span> uint32_t HALF_TURN_PULSES = PULSES_PER_REV / 2;  <span class="cm">// 200 脉冲 = 180°</span>
+<span class="kw">constexpr</span> uint32_t CHIP_HOLD_MS = 20000;                   <span class="cm">// 真空保持约 20 s</span>
+<span class="kw">constexpr</span> uint32_t VENT_MS      = 1500;                    <span class="cm">// 泄压约 1.5 s</span>
+
+<span class="cm">// 精确转半圈：先定方向，再按梯形速度发脉冲</span>
+<span class="kw">bool</span> moveHalfTurn(<span class="kw">bool</span> towardChip) {
+  setDirection(towardChip);
+  <span class="kw">for</span> (uint32_t i = 0; i &lt; HALF_TURN_PULSES; ++i) {
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(STEP_PULSE_US);
+    digitalWrite(STEP_PIN, LOW);
+    <span class="cm">// 启停段加减速，其余保持巡航频率</span>
+  }
+  <span class="kw">return</span> <span class="kw">true</span>;
+}</code></pre>
+      </div>
+      <div class="downloads">
+        <a class="download" href="code/TB6600_ChipTransfer_v1.0_2026-12-20.zip" download>⬇ 下载完整代码包（zip，含源码与说明）</a>
+      </div>
+      <div class="note">
+        <b>接线口径：</b>最终方案保留现有 TB6600 步进接线；早期 A4988 改线方案（VMOT 限流、ENABLE、1/16 细分）未采用，请勿照接。
+      </div>
+    </section>
+
+    <!-- ===== 设计时间轴与调试过程 ===== -->
     <section id="process">
-      <h2><em>08</em>建模打印与调试过程</h2>
+      <h2><em>09</em>设计时间轴与调试过程</h2>
+      <p class="lead">按两天半的现场节奏记录迭代：周六上午定方案、搭初代模型，周六下午首版底座打印受挫，周日早晨返工打印并把结构成型。</p>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>周六上午 · 立项与初代建模</h3>
+          <p>纸上草图确定立柱、水平臂、吸头与泵体的相对位置后，在 Fusion 里搭出初代装配体，把顶板、立柱、水平臂、升降滑块、底座、限位件和吸头座逐个编号排布；当时最初的设想是只靠一个电机转动机械臂完成整段搬运。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>周六下午 · 首版底座打印失败</h3>
+          <p>底座长条件第一次上平台就出现翘边、脱层和拉丝，首层粘不住、局部刮到平台。现场判断是平台粘附、首层挤出量和零件自身刚度都不足，于是清理平台、调整首层参数并加厚底板筋位，安排返工重打。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>周日早晨 · 返工打印与结构成型</h3>
+          <p>周日早晨重新打印底座、立柱与夹块，守在打印机旁观察成型情况，逐件核对配合尺寸，赶在软硬件联调之前把结构件装到一起。</p>
+        </li>
+      </ol>
+      <div class="figure-pair" style="margin-top:14px;">
+        <figure>
+          <img src="assets/early-model.jpg" alt="Fusion 初代装配模型，1 到 8 编号标注顶板、立柱、水平臂、滑块、底座、限位件与吸头座">
+          <figcaption><b>图 5 · 初代装配模型（周六上午）</b>　早期方案的等轴测模型，各零件按编号初步排布；此时仍是单电机转臂的设想。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/failed-base-1.jpg" alt="打印机平台上首版底座长条件翘边、脱层、拉丝，首层粘不住">
+          <figcaption><b>图 6 · 首版失败底座打印（周六下午）</b>　长条底座翘边脱层、拉丝严重，局部刮到平台，首层粘附失效。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/failed-base-2.jpg" alt="Bambu Lab 打印机上返工打印的米色底座结构件，边缘仍在观察调整">
+          <figcaption><b>图 7 · 返工打印的底座结构件（周日早晨）</b>　清理平台、调整首层与筋位后重新打印，现场观察成型并核对配合。</figcaption>
+        </figure>
+      </div>
       <div class="figure-pair">
         <figure>
           <img src="assets/team-work.jpg" alt="项目组三人在教室工位协作调试，桌上摆着驱动板、电机、线束与气泵">
-          <figcaption><b>图 6 · 工位协作调试</b>　项目组三人在教室工位一起调试，桌上摆着驱动板、步进电机、线束与气泵。</figcaption>
+          <figcaption><b>图 8 · 工位协作调试</b>　项目组三人在教室工位一起调试，桌上摆着驱动板、步进电机、线束与气泵。</figcaption>
         </figure>
         <figure>
-          <img src="assets/wiring-desk.jpg" alt="桌面接线：面包板、A4988 驱动板、继电器模块与主控板，杜邦线分色连接">
-          <figcaption><b>图 7 · 桌面接线</b>　面包板、A4988 驱动板、继电器模块与主控板分色走线，逐路核对引脚与共地。</figcaption>
+          <img src="assets/wiring-desk.jpg" alt="桌面接线：面包板、步进驱动板、继电器模块与主控板，杜邦线分色连接">
+          <figcaption><b>图 9 · 桌面接线</b>　面包板、步进驱动板、继电器模块与主控板分色走线，逐路核对引脚与共地。</figcaption>
         </figure>
         <figure>
           <img src="assets/model-printed.jpg" alt="屏幕上是 Fusion 零件排布，桌面放着已打印的蓝、粉色结构件">
-          <figcaption><b>图 8 · 模型与打印件对照</b>　电脑屏幕上是 Fusion 零件排布，桌面放着已打印的蓝、粉色结构件，逐一核对配合尺寸。</figcaption>
+          <figcaption><b>图 10 · 模型与打印件对照</b>　电脑屏幕上是 Fusion 零件排布，桌面放着已打印的蓝、粉色结构件，逐一核对配合尺寸。</figcaption>
         </figure>
         <figure>
           <img src="assets/printer-pink.jpg" alt="在 3D 打印机旁观察粉色耗材打印件">
-          <figcaption><b>图 9 · 打印观察</b>　在 3D 打印机旁观察粉色耗材打印件的成型情况。</figcaption>
+          <figcaption><b>图 11 · 打印观察</b>　在 3D 打印机旁观察粉色耗材打印件的成型情况。</figcaption>
         </figure>
         <figure>
           <img src="assets/printer-blue.jpg" alt="Bambu Lab A1 打印蓝色结构件：电机座、夹块、法兰等">
-          <figcaption><b>图 10 · 蓝色结构件打印</b>　Bambu Lab A1 打出电机座、夹块、法兰等蓝色结构件。</figcaption>
+          <figcaption><b>图 12 · 蓝色结构件打印</b>　Bambu Lab A1 打出电机座、夹块、法兰等蓝色结构件。</figcaption>
         </figure>
         <figure>
           <img src="assets/soldering.jpg" alt="焊接与接线特写：在主控板上焊线，SG90 舵机三色线置于一旁">
-          <figcaption><b>图 11 · 焊接与接线特写</b>　在主控板上焊线整理，SG90 舵机橙、黄、白三色线置于一旁待接。</figcaption>
+          <figcaption><b>图 13 · 焊接与接线特写</b>　在主控板上焊线整理，SG90 舵机橙、黄、白三色线置于一旁待接。</figcaption>
         </figure>
         <figure>
           <img src="assets/assembly-bench.jpg" alt="工作台总成：底板、回转臂、立柱与微型真空泵已就位，气管与线束整理中">
-          <figcaption><b>图 12 · 工作台总成</b>　底板、回转臂、立柱与微型真空泵已就位，气管与线束还在整理、联调阶段。</figcaption>
+          <figcaption><b>图 14 · 工作台总成</b>　底板、回转臂、立柱与微型真空泵已就位，气管与线束还在整理、联调阶段。</figcaption>
         </figure>
+        <figure>
+          <img src="assets/printer-base-plate.jpg" alt="Bambu Lab 打印机上正在打印米色底板与立柱结构件">
+          <figcaption><b>图 15 · 底板与立柱打印</b>　Bambu Lab 打印机打出米色底板、立柱与夹块等结构件，等待后续装配。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/servo-debug.jpg" alt="同学坐在工位前，对照笔记本上的代码与串口界面调试 SG90 舵机">
+          <figcaption><b>图 16 · 舵机单独调试</b>　对照笔记本上的代码与串口界面，单独调试 SG90 舵机的转动角度与信号线连接。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/wiring-harness.jpg" alt="整机接线全貌：多色线束汇集，主控板、OLED、继电器与舵机电机就位，手持热熔胶枪固定线束">
+          <figcaption><b>图 17 · 整机线束总成</b>　多色线束汇集到主控板、OLED、继电器与舵机电机，手持热熔胶枪对线束做固定与整理。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== 演示视频 ===== -->
+    <section id="demo">
+      <h2><em>10</em>演示视频</h2>
+      <p class="lead">下面两段分别是三维仿真模拟与真机实拍：仿真片按状态机跑通了完整的取料 → 搬运 → 放料流程；实拍片记录当前整机的装配与手动调试状态。受舵机转轴卡顿影响，齿轮升降暂未实现自动动作，目前靠手动拧螺丝带动齿轮上下移动；整机仍是半成品，但结构方案本身没有大问题。</p>
+      <div class="figure-pair">
+        <figure>
+          <video controls preload="metadata" src="assets/demo-simulation.mp4">
+            您的浏览器不支持视频播放，可下载 demo-simulation.mp4 查看仿真演示。
+          </video>
+          <figcaption><b>演示 1 · 三维仿真模拟（约 10 秒）</b>　软件三维模型按状态机走完一遍：红外确认 → 齿条带动吸盘下降 → 真空吸取 → 抬升 → 步进电机转 180° → 下降到放料台 → 泄压释放 → 复位。</figcaption>
+        </figure>
+        <figure>
+          <video controls preload="metadata" src="assets/demo-real.mp4">
+            您的浏览器不支持视频播放，可下载 demo-real.mp4 查看真机实拍。
+          </video>
+          <figcaption><b>演示 2 · 真机实拍（约 28 秒）</b>　木质底板上的自制装置、接线、舵机与 3D 打印件；末端完成抓取 / 放置动作，齿轮升降由手动拧螺丝带动，结构在调试中。</figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <b>当前局限：</b>舵机转轴卡顿导致升降无法自动完成；电机发烫已通过降低驱动板限流与功率解决。仿真片展示的是目标流程，真机尚未达到同等自动化程度，后续调试进展会补充到本页。
       </div>
     </section>
 
     <!-- ===== 进度与待办 ===== -->
     <section id="progress">
-      <h2><em>09</em>进度与待办</h2>
+      <h2><em>11</em>进度与待办</h2>
       <p class="lead">项目目前仍在调试完善中，下面如实记录已经完成的部分、正在推进的部分和接下来要做的方向。</p>
       <div class="boards">
         <div class="board done">
@@ -634,6 +770,8 @@
             <li>结构件 3D 打印：底板支座、水平臂、升降滑台夹块、电机座、回转托盘等</li>
             <li>主控、驱动板、舵机、步进电机、气泵与吸盘的接线与焊接</li>
             <li>状态机动作流程梳理，引脚分配与接线图整理</li>
+            <li>三维仿真演示跑通完整搬运流程；真机结构件装配成型</li>
+            <li>电机发烫经 TB6600 降限流（3.5 A → 0.5 A）、减小驱动板功率解决，电机不再发热</li>
           </ul>
         </div>
         <div class="board doing">
@@ -642,8 +780,7 @@
             <li>整机装配联调，验证取料 → 搬运 → 放料动作连贯</li>
             <li>传感器测距与吸头位置配合标定</li>
             <li>气路密封性与泄压释放效果检查</li>
-            <li>舵机转轴卡顿排查（判断为舵机本体卡顿）</li>
-            <li>电机发烫排查（判断为驱动板持续供电电流所致）</li>
+            <li>舵机转轴卡顿排查（判断为舵机本体卡顿）；齿轮升降暂由手动拧螺丝带动，待实现自动升降</li>
           </ul>
         </div>
         <div class="board todo">
@@ -660,7 +797,7 @@
 
     <!-- ===== 调试中遇到的问题 ===== -->
     <section id="review">
-      <h2><em>10</em>调试中遇到的问题</h2>
+      <h2><em>12</em>调试中遇到的问题</h2>
       <div class="problems">
         <div class="problem">
           <small>BUG 01 · 组装</small>
@@ -680,12 +817,12 @@
         <div class="problem">
           <small>BUG 04 · 执行件</small>
           <b>舵机转轴卡顿</b>
-          <p>真空泵吸取调试成功后，舵机动作不顺；判断为舵机本身转轴卡顿，待进一步排查或更换。</p>
+          <p>真空泵吸取调试成功后，舵机动作不顺；判断为舵机本身转轴卡顿，待进一步排查或更换。当前升降只能手动拧螺丝带动齿轮上下，暂未实现舵机自动升降。</p>
         </div>
         <div class="problem">
-          <small>BUG 05 · 执行件</small>
-          <b>电机发烫</b>
-          <p>后续调试中电机出现发烫，判断为驱动板持续供电产生的电流所致；目前正在排查解决。</p>
+          <small>BUG 05 · 执行件 · 已解决</small>
+          <b>电机发烫（降流降功率）</b>
+          <p>调试中电机明显发烫，还闻到轻微焦味。原因是 TB6600 拨码误设在 3.5 A 大电流档，驱动板持续输出电流过大。最终把限流降到 0.5 A 保守档、减小驱动板输出功率与电流后，电机不再发热；代价是出力余量变小，需要在结构上尽量减轻移动件自重，属于在发热与带载能力之间做的妥协。</p>
         </div>
       </div>
       <div class="note" style="margin-top:14px;">
@@ -695,7 +832,7 @@
 
     <!-- ===== 心路历程 ===== -->
     <section id="notes">
-      <h2><em>11</em>心路历程</h2>
+      <h2><em>13</em>心路历程</h2>
       <ol class="steps">
         <li>
           <span class="dot">1</span>
@@ -725,18 +862,30 @@
         <li>
           <span class="dot">6</span>
           <h3>联合调试：气泵成功，两个问题待解</h3>
-          <p>最后大家一起做硬件调试，真空吸取泵调试成功；随后发现舵机存在转轴卡顿问题（判断为舵机本体），电机也有发烫问题（判断为驱动板持续供电电流所致），目前正在解决。</p>
+          <p>最后大家一起做硬件调试，真空吸取泵调试成功；随后发现舵机存在转轴卡顿问题（判断为舵机本体），电机也出现发烫，后来通过降低驱动板限流和功率解决，舵机卡顿仍在处理。</p>
+        </li>
+        <li>
+          <span class="dot">7</span>
+          <h3>走到现在：虽然还是半成品，但我们非常激动</h3>
+          <p>看着自己建模、打印、接线、一点点调试出来的整机摆在桌上，仿真流程跑通了，真机也能完成抓取和放置动作。昨晚才开始打印，到现在已经实现成这样，大家都很高兴。电机发烫已经通过降低驱动板限流和功率解决，只剩舵机卡顿还在处理，目前仍是半成品，但心里都非常激动——这是我们第一次完整地把一个想法从图纸做到实物，这份成就感比预想的更强烈。</p>
         </li>
       </ol>
     </section>
 
+    <!-- ===== 团队合影（收尾） ===== -->
+    <figure style="margin-bottom:34px;">
+      <img src="assets/team-photo.jpg" alt="项目组四人在实验室工位窗边合影，背景为红砖教学楼">
+      <figcaption><b>图 18 · 项目组合影</b>　2026.12.20 11:58 · 成都 · 9203 教室；唐鹏峰、从宇宸、韩培豪、杨胜宇在教室窗边合影。</figcaption>
+    </figure>
+
     <!-- ===== 总结 ===== -->
     <section id="summary">
-      <h2><em>12</em>总结</h2>
+      <h2><em>14</em>总结</h2>
       <div class="summary">
         <ul>
           <li>结构、电气、气路、软件四路配合，每一路的问题都会在整机上暴露，团队分工把各自部分拼到一起。</li>
-          <li>真空吸取泵已调试成功；舵机转轴卡顿、电机发烫两个问题仍在排查，整机联调与标定继续推进，后续进展会补充到本页。</li>
+          <li>整机目前为半成品：结构装配成型、三维仿真流程跑通，真空吸取泵调试成功，电机发烫已通过降流降功率解决；受舵机转轴卡顿影响，升降暂靠手动拧螺丝带动齿轮上下，舵机自动升降仍待排查，整机联调与标定继续推进，后续进展会补充到本页。</li>
+          <li>个人体会：硬件问题往往不是改代码能兜住的——电流大小、平台粘附、机械配合这些物理层面的问题，只能靠一次次打印、接线、测量去排除；先把每个模块单独调通再整体联调，比整机一起试错高效得多，也更容易定位到底是机械、电路还是程序的问题。</li>
         </ul>
         <div class="quote">「这台机器不快，精度也只是『治具级』。但它完整地走了一遍从需求、建模、打印、焊接到固件调试的闭环。对我来说，这比做出一个漂亮的东西更重要。」</div>
       </div>

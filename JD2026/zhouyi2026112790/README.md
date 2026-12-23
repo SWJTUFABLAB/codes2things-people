@@ -3,6 +3,12 @@
 **2026 秋「从代码到实物：造你所想」**  中期项目 → 期末 Hackathon  
 周易 · 2026112790　｜　胡子超 · 2026112786
 
+> ## 🏆 期末 Hackathon · 半自动固晶工作站（Mini Die Bonder）
+>
+> **在线渲染版（完整交付页）**：<https://die-bonder-htmllog.app.workbuddy.host/?sharecode=JLLOV75JTF&v=3>
+>
+> 七章：方案设计与关键决策 · 3D 交互演示 · 我的工作全景 · 团队分工与协调 · 联调与交付（设计层）· **失败复盘·心情·Bug·反思** · 团队合影（含五人姓名标注）。源码见 [`final/index.html`](final/index.html)。
+
 [![SPIN-01 开发日志预览](assets/preview.jpg)](https://37na0jgfu51k29xvzil.traesite.cn)
 
 **在线渲染版**：<https://37na0jgfu51k29xvzil.traesite.cn>  
@@ -47,6 +53,7 @@
 | `hardware/spin_parts.scad` | 参数化结构件：底座 / 台面 / 轮毂 / 转盘 |
 | `hardware/SPIN-01_打印件.3mf` | A1 mini 打印工程，3 盘 4 个水密实体 |
 | `assets/` | 页面预览图、电机与调试照片 |
+- 期末 Hackathon：[半自动固晶工作站 HtmlLog](final/index.html)
 
 ## 每周学习记录（中期前）
 

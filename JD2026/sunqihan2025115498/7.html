@@ -33,9 +33,10 @@
       <ul class="meta"><li><b>日期</b>2026-12</li><li><b>关键词</b>PlatformIO / TFT_eSPI / CST816S / WiFi</li><li><b>状态</b><span class="badge wip">进行中</span></li></ul>
     </header>
     <div data-toc></div>
-<div class="callout tip"><span class="t">本节状态：已跑通两个 demo</span>
-<p>这一节记录我在这块 ESP32-C3 板子上写的两段固件：<strong>一个图像滑动浏览的触摸屏 demo</strong>，
-<strong>一个 WiFi 扫描 / 连接测试</strong>。代码在仓库里，引脚表是从代码里读出来的（不是猜的）。</p>
+<div class="callout tip"><span class="t">本节状态：已在实物板上跑通</span>
+<p>这一节记录我在这块 ESP32-C3 圆屏板子上做的固件：<strong>点屏 + 触摸滑动</strong>、<strong>WiFi 时钟（NTP 对时 + 和风天气）</strong>、
+<strong>眼睛动画</strong>、<strong>LVGL 手表界面</strong>。下面既有代码结构，也有<strong>在实物板上逐项验证</strong>的记录
+（引脚、Flash、分区表都是踩过坑之后才对齐的）。</p>
 </div>
 
 <h2>平台与工具链</h2>
@@ -69,18 +70,20 @@ board_build.flash_mode = dio
 board_upload.flash_size = 4MB
 board_build.arduino.partitions = huge_app.csv</code></pre>
 
-<h2>两个工程分别验证什么</h2>
+<h2>四个工程分别验证什么</h2>
 <div class="table-wrap">
 <table>
-<thead><tr><th>工程</th><th>验证的东西</th><th>用到的库</th></tr></thead>
+<thead><tr><th>工程</th><th>做什么</th><th>用到的库</th><th>验证结果</th></tr></thead>
 <tbody>
-<tr><td><code>esp32c3-display-128</code></td><td>屏幕能不能点亮、能不能刷整屏图、触摸手势能不能被识别 →
-四张图左右滑动切换</td><td>TFT_eSPI（显示）+ CST816S（触摸）</td></tr>
-<tr><td><code>esp32c3-wifi-test</code></td><td>Wi-Fi 能不能扫描、能不能连上、能不能拿到 IP</td><td><code>WiFi.h</code>（Arduino 自带）</td></tr>
+<tr><td><code>esp32c3_demo</code></td><td>屏幕自检（文字 / 字号 / 颜色）+ 四张图左右滑动</td><td>TFT_eSPI + CST816S</td><td>✅ 屏亮、滑动切图通过</td></tr>
+<tr><td><code>esp32c3_colck</code></td><td>WiFi 联网 → NTP 对时 → 和风天气 → 显示时间 / 日期 / 天气</td><td>WiFi、HTTPClient、TJpg_Decoder、ArduinoJson、CST816S</td><td>✅ 时间、日期、天气正常</td></tr>
+<tr><td><code>esp32c3_UncannyEyes</code></td><td>会眨眼、会追着你看的眼睛动画</td><td>TFT_eSPI</td><td>✅ 动画正常</td></tr>
+<tr><td><code>esp32-c3-mini</code></td><td>LVGL 智能手表：多表盘、应用、游戏、BLE 通知</td><td>LVGL 8.3、ChronosESP32、CST816D</td><td>进行中</td></tr>
 </tbody>
 </table>
 </div>
-<p>拆成两个工程是刻意的：<strong>屏幕和触摸是一组、无线是另一组</strong>，出问题时能立刻判断是显示链路还是网络链路，
+<p>另有一个 <code>esp32c3-wifi-test</code> 工程专门验证 WiFi 扫描 / 连接（只打印，不显示）。
+拆成几个工程是刻意的：<strong>屏幕和触摸一组、无线一组、动画一组</strong>，出问题时能立刻判断是哪条链路，
 不用在一个 <code>main.cpp</code> 里同时怀疑五个东西。</p>
 
 <h2>引脚分配（从代码与配置里读出来的）</h2>
@@ -89,7 +92,7 @@ board_build.arduino.partitions = huge_app.csv</code></pre>
 <table>
 <thead><tr><th>功能</th><th>GPIO</th><th>来源</th><th>备注</th></tr></thead>
 <tbody>
-<tr><td>TFT SCLK（时钟）</td><td><strong>GPIO2</strong></td><td><code>TFT_SCLK 2</code></td><td>硬件 SPI，40 MHz</td></tr>
+<tr><td>TFT SCLK（时钟）</td><td><strong>GPIO2</strong></td><td><code>TFT_SCLK 2</code></td><td>SPI，27 MHz（实测稳定）</td></tr>
 <tr><td>TFT MOSI（数据）</td><td><strong>GPIO3</strong></td><td><code>TFT_MOSI 3</code></td><td></td></tr>
 <tr><td>TFT DC（命令/数据）</td><td><strong>GPIO8</strong></td><td><code>TFT_DC 8</code></td><td>普通 GPIO</td></tr>
 <tr><td>TFT RST（复位）</td><td><strong>GPIO12</strong></td><td><code>TFT_RST 12</code></td><td>普通 GPIO</td></tr>
@@ -159,6 +162,49 @@ pio run -t upload          # 编译 + 烧录
 pio device monitor         # 打开串口（115200）</code></pre>
 <p>第一次烧录如果提示找不到串口：按住板上的 <strong>BOOT</strong> 键再插 USB，进入下载模式后重试。
 烧完之后串口会打印触摸芯片的版本号，滑动屏幕时打印手势、坐标和事件类型。</p>
+
+<h2>板上实测：三个坑（2026-12-18）</h2>
+<p>代码编译通过 ≠ 板上能跑。下面这三条是插上板子之后真正卡住我的，每一条都记了现象和定位方法。</p>
+
+<h3>坑 1：预编译固件是 8MB Flash 的，这块板是 4MB</h3>
+<pre><code>esptool flash_id:
+  Chip type: ESP32-C3 (QFN32) (revision v0.4)
+  Features:  Wi-Fi, BT 5 (LE), Single Core, 160MHz, Embedded Flash 4MB (XMC)
+  Detected flash size: 4MB</code></pre>
+<p>而四个工程的 <code>platformio.ini</code> 都写着 <code>flash_size = 8MB</code> + <code>default_8MB.csv</code>。
+直接把预编译的 <code>firmware.bin</code> 刷进 4MB 板子，串口里会看到 ROM 反复重启（<code>rst:0x3 RTC_SW_SYS_RST</code>），
+屏幕全黑。改法：<strong>按 4MB 重新编译</strong>：</p>
+<pre><code>board_upload.flash_size = 4MB
+board_build.arduino.partitions = huge_app.csv   ; 3MB 应用分区，时钟固件 1.35MB 放得下
+board_build.flash_mode = dio</code></pre>
+<div class="callout warn"><span class="t">教训</span>
+<p>别人给的 <code>.pio/build</code> 里的 bin 只能当"能跑"的参考，<strong>不能直接刷到自己的板子上</strong> ——
+Flash 容量、分区表、引脚任何一项不对，都表现为"黑屏或重启"，而且不会告诉你原因。</p></div>
+
+<h3>坑 2：文档给的引脚，和原理图上画的不一样</h3>
+<p>1.28" 那四份工程的 <code>User_Setup.h</code> 写的是：TFT_RST=<strong>6</strong>、TFT_BL=<strong>11</strong>、触摸 RST=<strong>7</strong>。
+按这个刷进去的结果是：<strong>满屏灰白噪声</strong>（屏没被正确复位，初始化命令进不去）、
+串口打印的触摸芯片版本是 <code>0 0-0-0</code>（I²C 读不到）。</p>
+<p>对照原理图 V2 的网络表逐脚核对，改成 <strong>TFT_RST=12、TFT_BL=7、触摸 RST=13</strong> 之后：</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>现象</th><th>改之前</th><th>改之后</th></tr></thead>
+<tbody>
+<tr><td>屏幕</td><td>满屏灰白噪声</td><td>显示文字测试 → 四张图，左右滑动切图 ✅</td></tr>
+<tr><td>触摸版本（串口）</td><td><code>0 0-0-0</code></td><td><code>180-0-3</code> ✅</td></tr>
+<tr><td>显示驱动</td><td>GC9A01 不生效</td><td>GC9A01 + 27MHz 正常 ✅</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout tip"><span class="t">判断技巧</span>
+<p>"满屏噪声"通常 = 屏收到了时钟但初始化没成功（复位脚/DC 脚不对）；"全黑"通常 = 背光或根本没跑起来；
+"有内容但颜色反"= 颜色顺序/反转设置。这三种现象能直接把排查范围缩到 1～2 个引脚。</p></div>
+
+<h3>坑 3：WiFi 名写死，连不上就进配网二维码</h3>
+<p>时钟固件里 SSID/密码是写死的。连不上时，它会等约 39 秒（<code>loadNum</code> 每 200ms 加 1，到 194 进 SmartConfig），
+然后显示一张 <code>wx.ai-thinker.com</code> 的配网二维码 —— 那是老服务，基本用不了。
+把 <code>SmallDesktopDisplay.ino</code> 第 32–33 行改成自己热点的 SSID / 密码后重新编译，就能连上：
+NTP 对时成功、和风天气拿到数据、城市显示改为成都（<code>location_id = 101270101</code>）。</p>
 
 <h2>复查代码时发现的四个问题</h2>
 <p>代码能跑，不代表没问题。写完隔一天回头逐行读，找出下面这几处：</p>

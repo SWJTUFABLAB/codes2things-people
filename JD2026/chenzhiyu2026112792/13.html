@@ -87,7 +87,91 @@
 <figure class="log-figure"><img src="assets/final-project-group.jpg" alt="期末项目小组合照" loading="lazy"><figcaption>期末项目小组合照</figcaption></figure>
 <figure class="log-figure"><img src="assets/final-project-group-day2.jpg" alt="期末项目第二天小组合照" loading="lazy"><figcaption>期末项目第二天小组合照</figcaption></figure>
 <div class="log-list">
-<section class="log-item"><h2 class="log-label">程序代码</h2><div class="log-body"><a href="code/tray_guard/tray_guard.ino">tray_guard.ino</a>（芯片料盘方向智能防错检测台控制程序）</div></section>
+<section class="log-item"><h2 class="log-label">程序代码</h2><div class="log-body">tray_guard.ino（芯片料盘方向智能防错检测台控制程序）</div></section>
+</div>
+<figure class="code-card"><figcaption class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-file">tray_guard.ino</span><span class="code-lang">C++ / Arduino</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></figcaption><pre class="code-pre" tabindex="0"><code><span class="tok-com">// V4.1 | LOLIN S2 Mini. DRY CONTACTS ONLY. No 5V signal on a GPIO.</span>
+<span class="tok-com">// GPIO5 -&gt; right switch NO. GPIO7 -&gt; relay NO. Both COM -&gt; GND.</span>
+<span class="tok-com">// Optional SSD1306 I2C (128 x 64) SDA 33, SCL 35. No external library.</span>
+<span class="tok-pp">#include &lt;Arduino.h&gt;</span>
+<span class="tok-pp">#include &lt;Wire.h&gt;</span>
+<span class="tok-pp">#define OLED_ON 1</span>
+constexpr <span class="tok-type">int</span> SEAT=<span class="tok-num">5</span>, METAL=<span class="tok-num">7</span>, LEDPIN=<span class="tok-num">15</span>;
+<span class="tok-type">uint8_t</span> addr=<span class="tok-num">0</span>;
+<span class="tok-type">int</span> sample=-<span class="tok-num">1</span>, lastShown=-<span class="tok-num">1</span>, drawn=-<span class="tok-num">1</span>;
+<span class="tok-type">uint32_t</span> changed=<span class="tok-num">0</span>,lastLog=<span class="tok-num">0</span>,lastDraw=<span class="tok-num">0</span>;
+<span class="tok-type">bool</span> ready=<span class="tok-kw">false</span>;
+<span class="tok-kw">const</span> <span class="tok-type">char</span>* label[]={<span class="tok-str">&quot;RESET&quot;</span>,<span class="tok-str">&quot;WAIT&quot;</span>,<span class="tok-str">&quot;METAL ONLY&quot;</span>,<span class="tok-str">&quot;CHECK&quot;</span>,<span class="tok-str">&quot;STOP&quot;</span>,<span class="tok-str">&quot;PASS&quot;</span>};
+<span class="tok-com">// A-Z then 0 and 1, column data.</span>
+<span class="tok-kw">const</span> <span class="tok-type">uint8_t</span> glyph[][<span class="tok-num">5</span>]={
+{<span class="tok-num">126</span>,<span class="tok-num">9</span>,<span class="tok-num">9</span>,<span class="tok-num">9</span>,<span class="tok-num">126</span>},{<span class="tok-num">127</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">54</span>},{<span class="tok-num">62</span>,<span class="tok-num">65</span>,<span class="tok-num">65</span>,<span class="tok-num">65</span>,<span class="tok-num">34</span>},{<span class="tok-num">127</span>,<span class="tok-num">65</span>,<span class="tok-num">65</span>,<span class="tok-num">34</span>,<span class="tok-num">28</span>},
+{<span class="tok-num">127</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">65</span>},{<span class="tok-num">127</span>,<span class="tok-num">9</span>,<span class="tok-num">9</span>,<span class="tok-num">9</span>,<span class="tok-num">1</span>},{<span class="tok-num">62</span>,<span class="tok-num">65</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">122</span>},{<span class="tok-num">127</span>,<span class="tok-num">8</span>,<span class="tok-num">8</span>,<span class="tok-num">8</span>,<span class="tok-num">127</span>},
+{<span class="tok-num">0</span>,<span class="tok-num">65</span>,<span class="tok-num">127</span>,<span class="tok-num">65</span>,<span class="tok-num">0</span>},{<span class="tok-num">32</span>,<span class="tok-num">64</span>,<span class="tok-num">65</span>,<span class="tok-num">63</span>,<span class="tok-num">1</span>},{<span class="tok-num">127</span>,<span class="tok-num">8</span>,<span class="tok-num">20</span>,<span class="tok-num">34</span>,<span class="tok-num">65</span>},{<span class="tok-num">127</span>,<span class="tok-num">64</span>,<span class="tok-num">64</span>,<span class="tok-num">64</span>,<span class="tok-num">64</span>},
+{<span class="tok-num">127</span>,<span class="tok-num">2</span>,<span class="tok-num">4</span>,<span class="tok-num">2</span>,<span class="tok-num">127</span>},{<span class="tok-num">127</span>,<span class="tok-num">4</span>,<span class="tok-num">8</span>,<span class="tok-num">16</span>,<span class="tok-num">127</span>},{<span class="tok-num">62</span>,<span class="tok-num">65</span>,<span class="tok-num">65</span>,<span class="tok-num">65</span>,<span class="tok-num">62</span>},{<span class="tok-num">127</span>,<span class="tok-num">9</span>,<span class="tok-num">9</span>,<span class="tok-num">9</span>,<span class="tok-num">6</span>},
+{<span class="tok-num">62</span>,<span class="tok-num">65</span>,<span class="tok-num">81</span>,<span class="tok-num">33</span>,<span class="tok-num">94</span>},{<span class="tok-num">127</span>,<span class="tok-num">9</span>,<span class="tok-num">25</span>,<span class="tok-num">41</span>,<span class="tok-num">70</span>},{<span class="tok-num">38</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">73</span>,<span class="tok-num">50</span>},{<span class="tok-num">1</span>,<span class="tok-num">1</span>,<span class="tok-num">127</span>,<span class="tok-num">1</span>,<span class="tok-num">1</span>},
+{<span class="tok-num">63</span>,<span class="tok-num">64</span>,<span class="tok-num">64</span>,<span class="tok-num">64</span>,<span class="tok-num">63</span>},{<span class="tok-num">31</span>,<span class="tok-num">32</span>,<span class="tok-num">64</span>,<span class="tok-num">32</span>,<span class="tok-num">31</span>},{<span class="tok-num">63</span>,<span class="tok-num">64</span>,<span class="tok-num">56</span>,<span class="tok-num">64</span>,<span class="tok-num">63</span>},{<span class="tok-num">99</span>,<span class="tok-num">20</span>,<span class="tok-num">8</span>,<span class="tok-num">20</span>,<span class="tok-num">99</span>},
+{<span class="tok-num">7</span>,<span class="tok-num">8</span>,<span class="tok-num">112</span>,<span class="tok-num">8</span>,<span class="tok-num">7</span>},{<span class="tok-num">97</span>,<span class="tok-num">81</span>,<span class="tok-num">73</span>,<span class="tok-num">69</span>,<span class="tok-num">67</span>},{<span class="tok-num">62</span>,<span class="tok-num">81</span>,<span class="tok-num">73</span>,<span class="tok-num">69</span>,<span class="tok-num">62</span>},{<span class="tok-num">0</span>,<span class="tok-num">66</span>,<span class="tok-num">127</span>,<span class="tok-num">64</span>,<span class="tok-num">0</span>}};
+<span class="tok-type">bool</span> <span class="tok-fn">cmd</span>(<span class="tok-kw">const</span> <span class="tok-type">uint8_t</span> *d,<span class="tok-type">size_t</span> n){
+ Wire.<span class="tok-fn">beginTransmission</span>(addr); Wire.<span class="tok-fn">write</span>((<span class="tok-type">uint8_t</span>)<span class="tok-num">0</span>);Wire.<span class="tok-fn">write</span>(d,n);
+ <span class="tok-kw">return</span> Wire.<span class="tok-fn">endTransmission</span>()==<span class="tok-num">0</span>;
+}
+<span class="tok-type">void</span> <span class="tok-fn">initScreen</span>(){
+<span class="tok-pp">#if OLED_ON</span>
+ Wire.<span class="tok-fn">begin</span>(<span class="tok-num">33</span>,<span class="tok-num">35</span>,<span class="tok-num">100000</span>);Wire.<span class="tok-fn">setTimeOut</span>(<span class="tok-num">30</span>);
+ <span class="tok-kw">for</span>(<span class="tok-type">int</span> a=<span class="tok-num">60</span>;a&lt;=<span class="tok-num">61</span>;++a){Wire.<span class="tok-fn">beginTransmission</span>(a);<span class="tok-kw">if</span>(Wire.<span class="tok-fn">endTransmission</span>()==<span class="tok-num">0</span>){addr=a;<span class="tok-kw">break</span>;}}
+ <span class="tok-kw">if</span>(!addr)<span class="tok-kw">return</span>;
+ <span class="tok-kw">const</span> <span class="tok-type">uint8_t</span> init[]={<span class="tok-num">0xae</span>,<span class="tok-num">0xd5</span>,<span class="tok-num">0x80</span>,<span class="tok-num">0xa8</span>,<span class="tok-num">63</span>,<span class="tok-num">0xd3</span>,<span class="tok-num">0</span>,<span class="tok-num">0x40</span>,<span class="tok-num">0x8d</span>,<span class="tok-num">0x14</span>,<span class="tok-num">0x20</span>,<span class="tok-num">0</span>,<span class="tok-num">0xa1</span>,<span class="tok-num">0xc8</span>,<span class="tok-num">0xda</span>,<span class="tok-num">0x12</span>,<span class="tok-num">0x81</span>,<span class="tok-num">0x7f</span>,<span class="tok-num">0xd9</span>,<span class="tok-num">0xf1</span>,<span class="tok-num">0xdb</span>,<span class="tok-num">0x40</span>,<span class="tok-num">0xa4</span>,<span class="tok-num">0xa6</span>,<span class="tok-num">0xaf</span>};
+ <span class="tok-kw">if</span>(!<span class="tok-fn">cmd</span>(init,<span class="tok-kw">sizeof</span>(init)))addr=<span class="tok-num">0</span>;
+<span class="tok-pp">#endif</span>
+}
+<span class="tok-type">uint8_t</span> frame[<span class="tok-num">1024</span>];
+<span class="tok-type">void</span> <span class="tok-fn">words</span>(<span class="tok-type">int</span> x,<span class="tok-type">int</span> y,<span class="tok-kw">const</span> <span class="tok-type">char</span>* p,<span class="tok-type">int</span> scale){
+ <span class="tok-kw">while</span>(*p){
+ <span class="tok-type">char</span> ch=*p++;<span class="tok-type">int</span> k=ch&gt;=<span class="tok-str">&#x27;A&#x27;</span>&amp;&amp;ch&lt;=<span class="tok-str">&#x27;Z&#x27;</span>?ch-<span class="tok-str">&#x27;A&#x27;</span>:(ch==<span class="tok-str">&#x27;0&#x27;</span>||ch==<span class="tok-str">&#x27;1&#x27;</span>?<span class="tok-num">26</span>+ch-<span class="tok-str">&#x27;0&#x27;</span>:-<span class="tok-num">1</span>);
+ <span class="tok-kw">if</span>(k&gt;=<span class="tok-num">0</span>)<span class="tok-kw">for</span>(<span class="tok-type">int</span> i=<span class="tok-num">0</span>;i&lt;<span class="tok-num">5</span>*scale;i++)<span class="tok-kw">for</span>(<span class="tok-type">int</span> j=<span class="tok-num">0</span>;j&lt;<span class="tok-num">7</span>*scale;j++)
+ <span class="tok-kw">if</span>(x+i&lt;<span class="tok-num">128</span>&amp;&amp;y+j&lt;<span class="tok-num">64</span>&amp;&amp;(glyph[k][i/scale]&amp;(<span class="tok-num">1</span>&lt;&lt;(j/scale))))
+   frame[(y+j)/<span class="tok-num">8</span>*<span class="tok-num">128</span>+x+i]|=<span class="tok-num">1</span>&lt;&lt;((y+j)%<span class="tok-num">8</span>);
+ x+=<span class="tok-num">6</span>*scale;
+ }
+}
+<span class="tok-type">void</span> <span class="tok-fn">showScreen</span>(<span class="tok-type">int</span> s,<span class="tok-type">int</span> bits){
+ <span class="tok-kw">if</span>(!addr)<span class="tok-kw">return</span>;
+ <span class="tok-fn">memset</span>(frame,<span class="tok-num">0</span>,<span class="tok-kw">sizeof</span>(frame));
+ <span class="tok-fn">words</span>(<span class="tok-num">1</span>,<span class="tok-num">1</span>,<span class="tok-str">&quot;TRAY GUARD&quot;</span>,<span class="tok-num">1</span>);<span class="tok-fn">words</span>(<span class="tok-num">1</span>,<span class="tok-num">17</span>,label[s],<span class="tok-num">2</span>);
+ <span class="tok-fn">words</span>(<span class="tok-num">1</span>,<span class="tok-num">43</span>,bits&amp;<span class="tok-num">1</span>?<span class="tok-str">&quot;SEAT  1&quot;</span>:<span class="tok-str">&quot;SEAT  0&quot;</span>,<span class="tok-num">1</span>);
+ <span class="tok-fn">words</span>(<span class="tok-num">1</span>,<span class="tok-num">55</span>,bits&amp;<span class="tok-num">2</span>?<span class="tok-str">&quot;METAL 1&quot;</span>:<span class="tok-str">&quot;METAL 0&quot;</span>,<span class="tok-num">1</span>);
+ <span class="tok-kw">const</span> <span class="tok-type">uint8_t</span> window[]={<span class="tok-num">0x21</span>,<span class="tok-num">0</span>,<span class="tok-num">127</span>,<span class="tok-num">0x22</span>,<span class="tok-num">0</span>,<span class="tok-num">7</span>};
+ <span class="tok-kw">if</span>(!<span class="tok-fn">cmd</span>(window,<span class="tok-num">6</span>)){addr=<span class="tok-num">0</span>;<span class="tok-kw">return</span>;}
+ <span class="tok-kw">for</span>(<span class="tok-type">int</span> i=<span class="tok-num">0</span>;i&lt;<span class="tok-num">1024</span>;i+=<span class="tok-num">16</span>){Wire.<span class="tok-fn">beginTransmission</span>(addr);Wire.<span class="tok-fn">write</span>((<span class="tok-type">uint8_t</span>)<span class="tok-num">0x40</span>);
+ Wire.<span class="tok-fn">write</span>(frame+i,<span class="tok-num">16</span>);<span class="tok-kw">if</span>(Wire.<span class="tok-fn">endTransmission</span>()!=<span class="tok-num">0</span>){addr=<span class="tok-num">0</span>;<span class="tok-kw">return</span>;}}
+}
+<span class="tok-type">int</span> <span class="tok-fn">decide</span>(<span class="tok-type">int</span> b,<span class="tok-type">uint32_t</span> age){
+ <span class="tok-kw">if</span>(b==<span class="tok-num">0</span>&amp;&amp;age&gt;=<span class="tok-num">300</span>)ready=<span class="tok-kw">true</span>;
+ <span class="tok-kw">if</span>(!ready)<span class="tok-kw">return</span> <span class="tok-num">0</span>;
+ <span class="tok-kw">if</span>(age&lt;<span class="tok-num">40</span>)<span class="tok-kw">return</span> <span class="tok-num">3</span>;
+ <span class="tok-kw">if</span>(!(b&amp;<span class="tok-num">1</span>))<span class="tok-kw">return</span> b==<span class="tok-num">0</span>?<span class="tok-num">1</span>:<span class="tok-num">2</span>;
+ <span class="tok-kw">if</span>(age&lt;<span class="tok-num">350</span>)<span class="tok-kw">return</span> <span class="tok-num">3</span>;
+ <span class="tok-kw">return</span> b==<span class="tok-num">3</span>?<span class="tok-num">5</span>:<span class="tok-num">4</span>;
+}
+<span class="tok-type">void</span> <span class="tok-fn">setup</span>(){
+ <span class="tok-fn">pinMode</span>(SEAT,<span class="tok-type">INPUT_PULLUP</span>);<span class="tok-fn">pinMode</span>(METAL,<span class="tok-type">INPUT_PULLUP</span>);
+ <span class="tok-fn">pinMode</span>(LEDPIN,<span class="tok-type">OUTPUT</span>); <span class="tok-fn">digitalWrite</span>(LEDPIN,<span class="tok-type">LOW</span>);
+ Serial.<span class="tok-fn">begin</span>(<span class="tok-num">115200</span>);<span class="tok-fn">delay</span>(<span class="tok-num">150</span>);<span class="tok-fn">initScreen</span>();
+}
+<span class="tok-type">void</span> <span class="tok-fn">loop</span>(){
+ <span class="tok-type">uint32_t</span> now=<span class="tok-fn">millis</span>();
+ <span class="tok-type">int</span> b=(<span class="tok-fn">digitalRead</span>(SEAT)==<span class="tok-type">LOW</span>?<span class="tok-num">1</span>:<span class="tok-num">0</span>)|(<span class="tok-fn">digitalRead</span>(METAL)==<span class="tok-type">LOW</span>?<span class="tok-num">2</span>:<span class="tok-num">0</span>);
+ <span class="tok-kw">if</span>(b!=sample){sample=b;changed=now;}
+ <span class="tok-type">int</span> s=<span class="tok-fn">decide</span>(b,now-changed);
+ <span class="tok-fn">digitalWrite</span>(LEDPIN,(s==<span class="tok-num">5</span> || (s==<span class="tok-num">4</span> &amp;&amp; ((now/<span class="tok-num">250</span>)%<span class="tok-num">2</span>)==<span class="tok-num">1</span>)) ? <span class="tok-type">HIGH</span> : <span class="tok-type">LOW</span>);
+ <span class="tok-kw">if</span>(s!=lastShown||now-lastLog&gt;=<span class="tok-num">600</span>){
+ Serial.<span class="tok-fn">printf</span>(<span class="tok-str">&quot;SEAT=%d METAL=%d %s OLED=0x%02X\n&quot;</span>,b&amp;<span class="tok-num">1</span>,(b&gt;&gt;<span class="tok-num">1</span>)&amp;<span class="tok-num">1</span>,label[s],addr);lastLog=now;
+ }
+ <span class="tok-kw">if</span>(addr&amp;&amp;((s*<span class="tok-num">4</span>+b!=drawn&amp;&amp;now-changed&gt;=<span class="tok-num">40</span>)||now-lastDraw&gt;=<span class="tok-num">800</span>)){
+ <span class="tok-fn">showScreen</span>(s,b);drawn=s*<span class="tok-num">4</span>+b;lastDraw=now;
+ }
+ lastShown=s;<span class="tok-fn">delay</span>(<span class="tok-num">5</span>);
+}</code></pre></figure>
+<div class="log-list">
 <section class="log-item"><h2 class="log-label">设计文件</h2><div class="log-body">下面是芯片料盘方向智能防错检测台的零件三维模型渲染图，展示底板、限位支架与固定块等打印零件（绿色为 A1 mini 实际打印件）。</div></section>
 </div>
 <figure class="log-figure"><img src="assets/tray_guard-model.png" alt="期末项目零件三维模型渲染图" loading="lazy"><figcaption>期末项目零件三维模型渲染图</figcaption></figure>
@@ -95,6 +179,7 @@
 <section class="log-item"><h2 class="log-label">遇到的问题和解决过程</h2><div class="log-body">在本次项目制作与调试过程中，我们遇到了多项实际问题，并逐一完成整改优化。首先是微动开关安装位置不够精准，料盘放置角度稍有偏差就无法准确按压开关，出现到位检测不准确、方向识别误判的情况，导致设备判断不稳定。其次，微动开关按压行程有限，料盘摆放轻重、位置不同会造成按压不到位、信号时有时无，设备识别灵敏度较差。同时，初期程序判断逻辑较为简单，无法区分轻微放置偏差和反向放置，偶尔会出现误报警或漏报警的现象，防错联锁功能不够可靠。针对以上问题，我们开展了针对性的优化调试。我们重新微调微动开关的安装位置与高度，利用3D打印结构精准限位，保证料盘正向、反向放置时能准确触发或避开对应的微动开关，保证机械触发稳定可靠。其次优化接线方式，加固线路接点，避免接触不良导致的信号异常。同时修改程序判断逻辑，优化开关信号的读取和判定条件，过滤轻微抖动信号。经过多次反复放置测试、调试整改，设备最终能够稳定识别料盘是否放置到位、是否方向放反，预警提示与设备联锁防错功能运行准确、灵敏，圆满达到项目设计目标。</div></section>
 <section class="log-item"><h2 class="log-label">成果演示</h2><div class="log-body">演示时将芯片料盘放置在3D打印检测台的限位底座上。料盘放到位且方向正确时，微动开关与电感开关按预定逻辑触发，ESP32采集信号，屏幕显示PASS，绿灯亮起，允许模拟设备启动。若料盘放反或者没有放到位，两个开关的信号组合发生变化，系统判定异常，屏幕显示STOP，联锁保护生效，禁止模拟设备运行。经过多次重复测试，设备识别稳定，实现料盘上料方向防错的目标。</div></section>
 </div>
+<figure class="log-figure log-video"><video controls preload="metadata" playsinline poster="assets/final-project-demo-poster.jpg"><source src="assets/final-project-demo.mp4" type="video/mp4">您的浏览器不支持视频播放，<a href="assets/final-project-demo.mp4">点此下载观看</a>。</video><figcaption>期末项目成果演示视频：将芯片料盘放到检测台限位底座上测试，OLED 屏幕显示 PASS</figcaption></figure>
 <figure class="log-figure"><img src="assets/final-project-result.jpg" alt="期末项目成果实物图" loading="lazy"><figcaption>期末项目成果实物图</figcaption></figure>
 <div class="log-list">
 <section class="log-item"><h2 class="log-label">对项目和学习的思考</h2><div class="log-body">通过参与本次芯片料盘智能防错检测台项目，我系统学习了ESP32单片机控制、自动化联锁控制等相关知识，熟练掌握了设备组装、接线调试与功能测试的完整流程。在项目制作过程中，我从最初的理论认知逐步过渡到实际动手操作，提升了硬件安装、故障排查和团队协作的能力。同时我深刻认识到，半导体生产对精度和容错率要求极高，人工操作容易出现疏忽失误，而简单的智能检测装置就能有效规避生产隐患、减少物料损耗、提升生产良率。本次项目让我切实体会到自动化技术在工业提质增效中的重要作用，也让我明白了严谨、细致的工程思维对产品质量和生产安全的重要意义，为今后学习智能控制和工业自动化相关内容积累了宝贵经验。</div></section>

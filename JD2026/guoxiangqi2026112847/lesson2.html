@@ -3,37 +3,439 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>第2课：3D设计与3D打印</title>
+    <title>第1课：Git 与 Gitee</title>
+    <style>
+        /* ========== 基础与配色（与主页保持统一） ========== */
+        :root {
+            --bg-cream: #fff8f0;
+            --card: #ffffff;
+            --pink: #ffb6c9;
+            --pink-soft: #ffe4ec;
+            --purple: #c3b1f5;
+            --purple-soft: #ece5ff;
+            --blue: #9ecdf7;
+            --blue-soft: #e3f2ff;
+            --green: #a8ddb5;
+            --green-soft: #e6f6ea;
+            --yellow: #ffd98a;
+            --yellow-soft: #fff3d9;
+            --orange: #ffb98a;
+            --orange-soft: #ffe9dc;
+            --text: #5a4a52;
+            --text-soft: #8a7580;
+            --radius-lg: 26px;
+            --radius-md: 18px;
+            --shadow: 0 10px 24px rgba(196, 150, 170, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                "Noto Sans SC", "Source Han Sans SC", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 18%, #ffe4ec 0, transparent 28%),
+                radial-gradient(circle at 88% 12%, #e3f2ff 0, transparent 26%),
+                radial-gradient(circle at 82% 82%, #ece5ff 0, transparent 30%),
+                radial-gradient(circle at 10% 86%, #fff3d9 0, transparent 26%),
+                var(--bg-cream);
+            background-attachment: fixed;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* ========== 顶部 Hero ========== */
+        .hero {
+            position: relative;
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 40px 32px 32px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "✨";
+            position: absolute;
+            font-size: 22px;
+            opacity: 0.7;
+        }
+
+        .hero::before { top: 18px; left: 26px; }
+        .hero::after { bottom: 16px; right: 28px; }
+
+        .hero .badge {
+            display: inline-block;
+            background: var(--purple-soft);
+            color: #8a6bbf;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 .emoji {
+            display: inline-block;
+            animation: bounce 2.4s ease-in-out infinite;
+        }
+
+        .hero .subtitle {
+            color: var(--text-soft);
+            font-size: 15px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* ========== 通用区块 ========== */
+        section {
+            margin-top: 32px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .section-title .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px 30px;
+        }
+
+        .card p {
+            margin-bottom: 12px;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ========== 命令卡片列表 ========== */
+        .cmd-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cmd-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-cream);
+            border: 2px dashed var(--purple);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+        }
+
+        .cmd-item code {
+            font-family: "Consolas", "Menlo", "Courier New", monospace;
+            background: var(--purple-soft);
+            color: #7a55b5;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .cmd-item .cmd-desc {
+            flex: 1;
+            min-width: 200px;
+            color: var(--text);
+        }
+
+        /* ========== 流程步骤 ========== */
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .flow-step {
+            background: var(--purple-soft);
+            border-radius: var(--radius-md);
+            padding: 16px 12px;
+            text-align: center;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .flow-step .step-num {
+            display: inline-flex;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--purple);
+            color: #fff;
+            font-weight: 700;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        /* ========== 心得 / 踩坑 ========== */
+        .note-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-list li {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .note-list li::before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 15px;
+        }
+
+        .t-green h3 { color: #4c9a63; }
+        .t-purple h3 { color: #8a6bbf; }
+        .t-orange h3 { color: #d97a3f; }
+
+        .card h3 {
+            font-size: 19px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 999px;
+        }
+
+        .t-green .tag { background: var(--green-soft); }
+        .t-purple .tag { background: var(--purple-soft); }
+        .t-orange .tag { background: var(--orange-soft); }
+
+        /* ========== 返回按钮 ========== */
+        .back-bar {
+            margin-top: 36px;
+            text-align: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--pink-soft);
+            color: #d4648a;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 12px 26px;
+            border-radius: 999px;
+            border: 2px solid transparent;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--pink);
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .wrap { padding: 20px 14px 40px; }
+            .hero { padding: 30px 20px 26px; }
+            .hero h1 { font-size: 24px; }
+            .card { padding: 22px 20px; }
+            .flow { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
 </head>
 <body>
-    <h1>第2课：3D设计与3D打印</h1>
+    <div class="wrap">
 
-    <h2>学习内容</h2>
-    <p>学习使用三维建模软件完成零件设计，了解 3D 打印机的工作原理、切片参数设置，完成模型的打印与后处理。</p>
+        <!-- ===== 顶部标题 ===== -->
+        <header class="hero">
+            <span class="badge">LESSON 01 · 版本控制</span>
+            <h1><span class="emoji">🐙</span> 第1课：Git 与 Gitee <span class="emoji">📝</span></h1>
+            <p class="subtitle">学会用 Git 管理本地版本，把作品同步推送到 Gitee 远程仓库</p>
+        </header>
 
-    <h2>主要知识点</h2>
-    <ul>
-        <li>三维建模基本操作：草图绘制、拉伸、旋转、倒角</li>
-        <li>模型导出为 STL 文件格式</li>
-        <li>切片软件设置：层高、填充率、支撑、打印温度</li>
-        <li>3D 打印机操作与打印件清理</li>
-    </ul>
+        <!-- ===== 学习内容 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--blue-soft);">📖</span>
+                学习内容
+            </div>
+            <div class="card">
+                <p>学习 Git 的基础命令，学会在本地创建、克隆仓库，把文件提交、推送到 Gitee 远程仓库，完成版本管理。</p>
+                <p>这一课的核心是理解「本地仓库」和「远程仓库」之间的同步关系：先在本地修改和记录版本，再通过推送把更新上传到 Gitee；需要在别的电脑上继续时，则可以把远程仓库克隆到本地。每一次提交都会留下备注记录，方便回溯自己改了什么、什么时候改的。</p>
+            </div>
+        </section>
 
-   <h2>个人练习心得</h2>
-<p>本次练习从三维草图开始，先在建模软件中绘制零件轮廓，再通过拉伸、倒角等命令完成整体结构设计。初次建模时，我只关注了外观形状，没有考虑 3D 打印的实际成型条件，导致模型出现了较大的悬空面，需要添加较多支撑，打印后支撑很难清理，表面也留下了痕迹。</p>
-<p>后来在切片软件中反复调整参数，包括层高、填充率和支撑角度，重新导出 STL 文件并打印，成品的稳固程度和表面质量都有了明显改善。通过这节课我认识到，建模不只是把形状画出来，还要结合制造工艺去思考结构是否合理；同时也体会到耐心调试参数、对比不同打印效果的重要性，对增材制造的流程有了更直观的理解。</p>
-<h2>配图</h2>
-<img src="img/model1.JPG" alt="筒身模型">
-<br>
-<img src="img/model2.JPG" alt="防尘盖模型">
-<br>
-<img src="img/model3.JPG" alt="底座模型">
-<br>
-<img src="img/print1.JPG" alt="笔筒打印成品1">
-<br>
-<img src="img/print2.JPG" alt="笔筒打印成品2">
+        <!-- ===== 用到的命令 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--purple-soft);">⌨️</span>
+                用到的命令
+            </div>
+            <div class="card">
+                <div class="cmd-list">
+                    <div class="cmd-item">
+                        <code>git config</code>
+                        <span class="cmd-desc">配置用户名和邮箱，让每一次提交都能记录是谁完成的，一般在第一次使用 Git 时设置。</span>
+                    </div>
+                    <div class="cmd-item">
+                        <code>git clone</code>
+                        <span class="cmd-desc">把线上仓库克隆到自己电脑，远程仓库的文件和历史记录会一并下载下来。</span>
+                    </div>
+                    <div class="cmd-item">
+                        <code>git add .</code>
+                        <span class="cmd-desc">把改动加入暂存区，「.」表示当前目录下所有修改过的文件，提交前先把要记录的改动收集起来。</span>
+                    </div>
+                    <div class="cmd-item">
+                        <code>git commit -m "备注"</code>
+                        <span class="cmd-desc">生成本地版本记录，引号里写清楚本次改动的内容，方便以后查看版本历史。</span>
+                    </div>
+                    <div class="cmd-item">
+                        <code>git push</code>
+                        <span class="cmd-desc">上传到 Gitee，把本地已经提交好的版本记录推送到远程仓库，完成两边同步。</span>
+                    </div>
+                    <div class="cmd-item">
+                        <code>git status</code>
+                        <span class="cmd-desc">补充命令：查看当前文件的状态，哪些文件已修改、哪些还没加入暂存区，提交前用来检查。</span>
+                    </div>
+                    <div class="cmd-item">
+                        <code>git log</code>
+                        <span class="cmd-desc">补充命令：查看历史提交记录，包括提交备注、时间和提交人，方便回溯版本。</span>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <br>
-    <a href="index.html">← 返回主页</a>
+        <!-- ===== 一次完整的提交流程 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--green-soft);">🔄</span>
+                一次完整的提交流程
+            </div>
+            <div class="card">
+                <div class="flow">
+                    <div class="flow-step">
+                        <span class="step-num">1</span><br>克隆仓库
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">2</span><br>新建 / 修改文件
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">3</span><br>加入暂存区
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">4</span><br>本地提交
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">5</span><br>推送到 Gitee
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 个人练习心得 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--pink-soft);">✨</span>
+                个人练习心得
+            </div>
+            <div class="card t-green">
+                <h3><span class="tag">🌱 练习收获</span></h3>
+                <p>本次练习完成仓库克隆、新建网页文件、提交推送，理解本地仓库和远程仓库同步的逻辑。</p>
+                <p>亲手走完整条流程后，我逐渐明白 Git 并不是「点一下保存」那么简单：文件改动先要进入暂存区，再形成一次本地版本，最后才推送上传到远程。备注写得清楚，以后翻看历史记录时才能快速找到对应版本。</p>
+                <ul class="note-list">
+                    <li>学会了在终端里用命令查看文件状态、确认改动是否已经被记录。</li>
+                    <li>理解了克隆、提交、推送分别对应流程中的哪一步，不再把几个命令混在一起。</li>
+                    <li>养成了「改完就提交、写清备注」的习惯，方便后续持续维护课程日志网站。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 小提示 / 容易踩的坑 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--orange-soft);">⚠️</span>
+                容易踩的小坑
+            </div>
+            <div class="card t-orange">
+                <ul class="note-list">
+                    <li>第一次使用要先配置好用户名和邮箱，否则提交记录里无法显示提交人信息。</li>
+                    <li>忘记 <code style="font-family: Consolas, Menlo, monospace;">git add</code> 就直接提交，新文件不会被记录，推送前可以先用 <code style="font-family: Consolas, Menlo, monospace;">git status</code> 检查。</li>
+                    <li>提交备注尽量写具体内容，避免只写「更新一下」，日后不方便回溯。</li>
+                    <li>推送失败时先检查网络连接和远程仓库地址是否正确，再确认是否有未拉取的他人更新。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 返回主页 ===== -->
+        <div class="back-bar">
+            <a class="back-btn" href="index.html">← 返回主页</a>
+        </div>
+
+        <footer>
+            用 ❤ 记录每一次试错与成长 · 第1课：Git 与 Gitee
+        </footer>
+
+    </div>
 </body>
 </html>
+

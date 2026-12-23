@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#031013">
+  <title>模块 03 · 检测逻辑 · 芯分台</title>
+  <meta name="description" content="检测逻辑可以看成一个很小的状态机：等待样片、确认 P、确认 Q、输出结果；空窗和异常都不能混进 OK/NG 的计数。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+</head>
+<body class="module-page">
+<div class="topline topline--final">
+  <div class="wrap">
+    <div class="topline-main"><span class="pulse-dot"></span><span><strong>江智翔，集成电路二班，期末DIY项目芯分台制作流程与原理讲解</strong></span></div>
+    <span class="topline-right">MODULE 03 / 08</span>
+  </div>
+</div>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">江</span>
+      <span class="brand-text">江智翔<small>集成电路二班 · HTMLLOG</small></span>
+    </a>
+    <nav class="nav" aria-label="站点导航">
+      <a href="../index.html" class="">目录</a>
+      <a href="../9.html" class="">中期项目</a>
+      <a href="../13.html" class="active">期末项目</a>
+      <a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="module-hero">
+    <p class="kicker">FINAL PROJECT / B2712 / LOGIC / STATE JUDGEMENT</p>
+    <h1><span>MODULE 03 / 08</span>检测逻辑</h1>
+    <p class="lead">检测逻辑可以看成一个很小的状态机：等待样片、确认 P、确认 Q、输出结果；空窗和异常都不能混进 OK/NG 的计数。</p>
+    <div class="tags"><span>状态机</span><span>P→Q 顺序</span><span>异常保护</span></div>
+  </section>
+  <div class="module-layout">
+    <div class="module-main">
+      <section class="panel detail-card">
+        <span class="kicker">原理 / PRINCIPLE</span>
+        <h2>这个模块在做什么</h2>
+        <p>检测逻辑可以看成一个很小的状态机：等待样片、确认 P、确认 Q、输出结果。每个样片在 09 点只允许被判定一次，空窗和异常都不能混进 OK/NG 的计数。</p><p>顺序判断比单纯计数更可靠。只出现 Q 而没有 P，可能是传感器误触发或样片方向错误；P 不出现则可能是没有样片或读数不稳定。遇到这些情况，程序应该停在安全状态，不继续落料。</p>
+      </section>
+      <figure class="panel-image">
+  <img src="../images/final/logic-panel.webp" alt="OK、NG、EMPTY 三种检测波形与判定逻辑">
+  <figcaption><b>LOGIC / WAVEFORM</b> · OK 两次挡光，NG 一次挡光，EMPTY 零次挡光</figcaption>
+</figure>
+      <section class="panel detail-card">
+        <span class="kicker">运行模式 / RUN MODE</span>
+        <h2>一次运行怎么走</h2>
+        <ol class="run-list"><li>检测到 P 挡光：记录一次“样片存在”，开始等待 Q。</li><li>在有效窗口内检测到 Q：判定 OK，记录两段脉冲。</li><li>只有 P 而没有 Q：判定 NG，说明 Q 位置缺片。</li><li>既没有 P 也没有 Q：按空窗处理，不计数、不分选。</li><li>P 未出现、只出现 Q 或脉冲抖动：停机并提示，等待人工检查。</li></ol>
+        <div class="callout">本模块验收条件：只按脉冲数量判断，会把只有 Q 的异常误判成 NG；必须坚持 P 先 Q 后的顺序。</div>
+      </section>
+      <div class="panel detail-card">
+  <span class="kicker">状态表 / STATE TABLE</span>
+  <h2>P、Q 的四种组合</h2>
+  <table class="state-table">
+    <thead><tr><th>P</th><th>Q</th><th>判定</th><th>动作</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td class="ok">OK 合格</td><td>送 12 点，绿色料盒</td></tr>
+      <tr><td>1</td><td>0</td><td class="ng">NG 缺片</td><td>送 03 点，红色料盒</td></tr>
+      <tr><td>0</td><td>0</td><td class="empty">EMPTY 空窗</td><td>不计数，不落料</td></tr>
+      <tr><td>0</td><td>1</td><td class="ng">时序异常</td><td>停机提示，不计数</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">1 = 挡光，0 = 透光。检测窗口内要记录先后顺序，而不是只看脉冲数量。</div>
+</div>
+    </div>
+    <aside class="chapter-side module-side">
+      <div class="panel side-card">
+        <span class="label">关键参数 / PARAMS</span>
+        <div class="param-grid"><div class="param"><span>判定条件</span><b>P→Q = OK</b></div><div class="param"><span>缺片</span><b>P 单独 = NG</b></div><div class="param"><span>空窗</span><b>P、Q 都无</b></div><div class="param"><span>异常</span><b>只有 Q / 抖动</b></div><div class="param"><span>计数</span><b>每片一次</b></div><div class="param"><span>安全策略</span><b>异常不落料</b></div></div>
+      </div>
+      <div class="panel side-card">
+        <span class="label">设计提醒 / NOTE</span>
+        <p>只按脉冲数量判断，会把只有 Q 的异常误判成 NG；必须坚持 P 先 Q 后的顺序。</p>
+      </div>
+      <div class="panel side-card">
+        <span class="label">模块目录 / INDEX</span>
+        <div class="side-links"><a href="01-turntable.html">01 · 四工位转盘</a><a href="02-pq-sensor.html">02 · P/Q 双脉冲检测</a><a href="03-logic.html">03 · 检测逻辑</a><a href="04-sorting.html">04 · 分选与料盒</a><a href="05-control.html">05 · 控制与显示</a><a href="06-build.html">06 · 制作流程</a><a href="07-samples.html">07 · 样片与验收</a><a href="08-iteration.html">08 · 方案迭代</a></div>
+      </div>
+    </aside>
+  </div>
+  <nav class="module-pager" aria-label="模块导航">
+    <a href="02-pq-sensor.html">← 模块 02 · P/Q 双脉冲检测</a>
+    <a class="center" href="../13.html">返回芯分台总览</a>
+    <a href="04-sorting.html">模块 04 · 分选与料盒 →</a>
+  </nav>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>江智翔 · 集成电路二班 · 从代码到实物 · 2026 秋</p>
+    <p><a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee 仓库</a> · <a href="../index.html">返回目录</a> · 更新于 2026.12.20</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,2 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-我是谁：大功率半导体 陈健涛<br>我为什么选这门课：提升自己代码编写能力，逐步联系实物<br>这学期我想造出什么：一个能动的，具有一定结构的实物即可（我个人跟偏向于造个遥控车）
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从代码到实物：DIY半导体设备 · 个人日志</title>
+<style>
+:root{
+  --ink:#1b2a32; --muted:#5c6d76; --line:#e3eaec; --accent:#0e8f74;
+  --accent-soft:#eaf6f2; --bg:#f7faf9; --card:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  line-height:1.75; font-size:16px;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.hero{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+h1{font-size:30px;margin:0 0 10px;color:#0b3b33}
+.lede{color:var(--muted);margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:4px 12px;font-size:14px;color:var(--muted)
+}
+.chip b{color:var(--ink)}
+.chip.is-accent{background:var(--accent-soft);color:#0a6b58;border-color:#cfe9e1}
+nav.toc{margin:28px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+nav.toc h2{font-size:15px;margin:0 0 8px;color:var(--muted);letter-spacing:.08em}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
+nav.toc li{margin:3px 0}
+a{color:#0a6b58}
+a:hover{color:var(--accent)}
+section.block{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:24px 26px;margin:22px 0;
+}
+h2.sec{font-size:21px;margin:0 0 14px;color:#0b3b33;border-left:4px solid var(--accent);padding-left:12px}
+h3.sub{font-size:17px;margin:22px 0 8px;color:#146b5c}
+p{margin:10px 0}
+ul,ol{padding-left:1.5em;margin:10px 0}
+li{margin:5px 0}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;color:#245a4d}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f3f7f6;color:#2b4a44;font-weight:600}
+code{background:#eef3f2;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:#12211d;color:#d7e8e2;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.info-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfd}
+.info-card .label{display:block;font-size:13px;color:var(--muted)}
+.info-card .value{font-weight:600;color:#124b41}
+footer{padding:34px 0 48px;color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:640px){
+  nav.toc ol{columns:1}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>从代码到实物：DIY半导体设备 · 个人日志</h1>
+  <p class="lede">按课程 HTMLLog 要求记录 0–13 周的学习与实践：每一周做了什么、怎么做的、踩过哪些坑。中期项目做了 ESP32 桌面环境监测仪，期末项目做了 ESP32 晶圆探针测试台。</p>
+  <div class="chips">
+    <span class="chip"><b>姓名</b> 陈健涛</span>
+    <span class="chip"><b>学号</b> 2026112731</span>
+    <span class="chip"><b>专业班级</b> 2026 级半导体 2 班</span>
+    <span class="chip is-accent">JD2026 · 造物日志</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>日志目录</h2>
+  <ol>
+    <li><a href="#c0">0：个人简介</a></li>
+    <li><a href="#c1">1：什么是创客</a></li>
+    <li><a href="#c2">2：Git 项目管理</a></li>
+    <li><a href="#c3">3：3D 设计</a></li>
+    <li><a href="#c4">4：3D 打印</a></li>
+    <li><a href="#c5">5：电子焊接</a></li>
+    <li><a href="#c6">6：C 语言入门</a></li>
+    <li><a href="#c7">7：嵌入式计算</a></li>
+    <li><a href="#c8">8：电机项目</a></li>
+    <li><a href="#c9">9：中期创客项目</a></li>
+    <li><a href="#c10">10：PCB 设计</a></li>
+    <li><a href="#c11">11：半导体制造工艺讲座和企业参观</a></li>
+    <li><a href="#c12">12：激光切割</a></li>
+    <li><a href="#c13">13：期末创新项目</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="block" id="c0">
+  <h2 class="sec">0：个人简介</h2>
+  <div class="info-grid">
+    <div class="info-card"><span class="label">姓名</span><span class="value">陈健涛</span></div>
+    <div class="info-card"><span class="label">学号</span><span class="value">2026112731</span></div>
+    <div class="info-card"><span class="label">专业班级</span><span class="value">2026 级半导体 2 班</span></div>
+    <div class="info-card"><span class="label">方向</span><span class="value">大功率半导体</span></div>
+  </div>
+  <ul>
+    <li><strong>我是谁：</strong>大功率半导体方向，陈健涛。在此之前主要接触的是书本和仿真，很少真正把东西做出来。</li>
+    <li><strong>为什么选这门课：</strong>想把代码一步步对应到实物上——从写一行程序，到焊一块板子，再到装出一个能演示的作品。</li>
+    <li><strong>这学期想造出什么：</strong>一个能动的、具有一定结构的实物（一开始偏向做一台遥控车，后来转向了半导体设备的复刻）。</li>
+    <li><strong>学习目标：</strong>走完 3D 建模、打印、焊接、PCB、嵌入式这一整条链路，最后独立完成一个能讲的期末作品。</li>
+  </ul>
+</section>
+
+<section class="block" id="c1">
+  <h2 class="sec">1：什么是创客</h2>
+  <p><strong>日期：</strong>2026.09</p>
+  <ul>
+    <li><strong>要点：</strong>创客运动强调「自己动手、开源共享」，把想法通过数字工具（3D 打印、激光切割、PCB）变成实物；FabLab 提供设备与社群，让个人也能完成小批量制造。</li>
+    <li><strong>参观见闻：</strong>创客空间里最打动我的不是设备多高级，而是墙上挂的一排「失败品」——每个都标着失败原因。原来造物是一个不断试错的循环，而不是一次成功。</li>
+    <li><strong>课程能力链条：</strong>设计（3D / PCB）→ 制作（打印 / 切割 / 焊接）→ 编程（C 与嵌入式）→ 集成（项目），这四段正好对应后面的 12 周。</li>
+    <li><strong>心得：</strong>创客的门槛是「敢开始」，不是「有天赋」。先做出一个很丑但能用的东西，比在纸上设计一个完美的方案更重要。</li>
+  </ul>
+</section>
+
+<section class="block" id="c2">
+  <h2 class="sec">2：Git 项目管理</h2>
+  <p><strong>日期：</strong>2026.09</p>
+  <ul>
+    <li><strong>要点：</strong>版本控制解决「改坏了怎么回去」和「多台设备怎么同步」两个问题；核心命令是 <code>add</code> → <code>commit</code> → <code>push</code>，远程仓库用 Gitee。</li>
+    <li><strong>实践：</strong>在 Gitee 建了个人日志仓库 <code>wscjt5/cjt</code>，把 HTMLLog 的页面文件放进去，每次改完提交一次，提交信息写清楚改了什么。</li>
+    <li><strong>遇到的问题与解决：</strong>第一次推送卡在认证上，命令行一直要求输入账号密码。后来改用私人令牌作为密码才推上去；另外 Gitee Pages 需要实名认证才能开启，所以预览先在本地做。</li>
+    <li><strong>心得：</strong>提交信息就是写给未来的自己看的。写「更新」和写「第 9 周中期项目补上 BOM 表」，几天后回头看的体验完全不同。</li>
+  </ul>
+</section>
+
+<section class="block" id="c3">
+  <h2 class="sec">3：3D 设计</h2>
+  <p><strong>日期：</strong>2026.10</p>
+  <ul>
+    <li><strong>要点：</strong>建模的基本顺序是「画草图 → 拉伸成体 → 打孔/倒角 → 装配检查 → 导出」。尺寸靠约束控制，不靠眼睛估。</li>
+    <li><strong>使用的软件：</strong>Fusion 360</li>
+    <li><strong>练习记录：</strong>为期末的晶圆探针测试台设计底座与探头支架：底板上开四个 M3 安装孔，中间留出焊盘区，立柱顶端做一个可上下微调的夹持口。</li>
+    <li><strong>遇到的问题与解决：</strong>第一版立柱孔位按「名义尺寸」画，装上 PCB 后偏了 1.5mm。原因是忽略了 3D 打印收缩和孔径公差，改成孔径放大 0.3mm、并在装配体里先用虚拟零件核对才对齐。</li>
+    <li><strong>心得：</strong>建模时想的是「装配关系」，而不是「单个体积」。先把配合的零件放进去比划，能省掉一半返工。</li>
+  </ul>
+</section>
+
+<section class="block" id="c4">
+  <h2 class="sec">4：3D 打印</h2>
+  <p><strong>日期：</strong>2026.10</p>
+  <ul>
+    <li><strong>要点：</strong>切片决定成败：层高影响精度与时间，填充率影响强度，支撑决定悬空结构能不能打出来。</li>
+    <li><strong>参数：</strong>层高 0.2mm、填充 20%、外壳 3 层、材料 PLA（后续支架改用 PETG，韧性更好）。</li>
+    <li><strong>练习记录：</strong>打印第 3 周设计的底座与支架，试装 PCB 与探头。</li>
+    <li><strong>遇到的问题与解决：</strong>第一次打印首层翘边、边角卷起。排查是热床不干净且平台没调平，用酒精擦洗平台、重新调平并把首层温度提高 5℃ 后解决。</li>
+    <li><strong>心得：</strong>打印失败大多不是模型问题，而是首层问题。首层贴牢了，后面基本就顺了。</li>
+  </ul>
+</section>
+
+<section class="block" id="c5">
+  <h2 class="sec">5：电子焊接</h2>
+  <p><strong>日期：</strong>2026.11</p>
+  <ul>
+    <li><strong>要点：</strong>烙铁温度控制在 330℃ 左右，焊点呈圆锥形、表面发亮才算合格；虚焊看起来连上了，实际一拔就掉。</li>
+    <li><strong>练习记录：</strong>先在洞洞板上焊了一组 LED 与限流电阻的电路，练通孔元件；随后为期末项目的晶圆焊盘做焊接练习。</li>
+    <li><strong>遇到的问题与解决：</strong>给焊盘堆锡时一开始用铜箔胶带做基底，探针扎几次就脱落、接触不稳。改成直接用烙铁在铜板上堆出锡坨做焊盘，耐反复扎且不用额外买材料。</li>
+    <li><strong>心得：</strong>焊锡丝比想象中万能——很多「需要买零件」的地方，其实是没想清楚能不能用手边材料代替。</li>
+  </ul>
+</section>
+
+<section class="block" id="c6">
+  <h2 class="sec">6：C 语言入门</h2>
+  <p><strong>日期：</strong>2026.11</p>
+  <ul>
+    <li><strong>要点：</strong>变量与数据类型、分支与循环、函数、数组；嵌入式里还要习惯 <code>millis()</code> 这种「不用 delay 也能等」的写法。</li>
+    <li><strong>练习记录：</strong>在 Arduino IDE 里写串口打印、按键计数、LED 闪烁三个小程序，用串口监视器确认变量值变化。</li>
+    <li><strong>遇到的问题与解决：</strong>用 <code>delay()</code> 做按键消抖，结果按键响应很迟钝。改成记录时间戳做非阻塞判断，长按、短按才分得清。</li>
+    <li><strong>心得：</strong>单片机程序的核心不是语法，而是「时间」——什么时候读、隔多久读、读几次才算数。</li>
+  </ul>
+</section>
+
+<section class="block" id="c7">
+  <h2 class="sec">7：嵌入式计算</h2>
+  <p><strong>日期：</strong>2026.11</p>
+  <ul>
+    <li><strong>要点：</strong>单片机最小系统、GPIO 输入输出、ADC 模拟采样、I²C 外设、PWM 输出。</li>
+    <li><strong>开发板：</strong>ESP32 DevKit V1，3.3V 逻辑电平，ADC 为 12 位（0–4095）。</li>
+    <li><strong>实验记录：</strong>点灯 → 按键读状态 → ADC 读电位器电压并在串口打印 → I²C 驱动 SSD1306 OLED 显示文字与图形 → PWM 调 LED 亮度。</li>
+    <li><strong>遇到的问题与解决：</strong>OLED 一直不亮，最后发现是 I²C 地址写成了 0x3D（实际是 0x3C），用扫描程序确认后才通。另外 ADC 读数抖动厉害，加了多次采样取中位数才稳定。</li>
+    <li><strong>心得：</strong>「读到的数不能用」通常不是芯片坏了，而是没做滤波。这一点在期末项目的判定逻辑里派上了大用场。</li>
+  </ul>
+</section>
+
+<section class="block" id="c8">
+  <h2 class="sec">8：电机项目</h2>
+  <p><strong>日期：</strong>2026.11</p>
+  <ul>
+    <li><strong>要点：</strong>直流电机不能直接接 GPIO（电流不够、还会反冲），必须经过驱动模块；调速用 PWM，换向靠 H 桥。</li>
+    <li><strong>使用的器件：</strong>直流减速电机、L298N 驱动模块、外部电池供电。</li>
+    <li><strong>实验记录：</strong>实现正转、反转、停止，以及用 map 函数把 0–100 的「速度百分比」映射到 PWM 占空比。</li>
+    <li><strong>遇到的问题与解决：</strong>电机一转单片机就重启。原因是电机和开发板共用一路电源，启动瞬间把电压拉低。改成电机单独供电、两块板共地后正常。</li>
+    <li><strong>心得：</strong>「共地不共电源」是电机类项目的铁律，也是后面做设备类项目的基础。</li>
+  </ul>
+</section>
+
+<section class="block" id="c9">
+  <h2 class="sec">9：中期创客项目 —— ESP32 桌面环境监测仪</h2>
+  <div class="chips" style="margin-bottom:14px">
+    <span class="chip"><b>阶段</b> 中期项目</span>
+    <span class="chip"><b>主控</b> ESP32 DevKit V1</span>
+    <span class="chip"><b>工具</b> Arduino IDE / Fusion 360 / 3D 打印</span>
+    <span class="chip is-accent">记录日期：2026.11</span>
+  </div>
+
+  <h3 class="sub">01 项目目标与要求对照</h3>
+  <p>中期项目要求：参观创客社群之后，自己 DIY 一个有趣的项目。我选了「ESP32 桌面环境监测仪」——一块屏幕实时显示温度、湿度和光照，外壳用 3D 打印。逐条对照要求：</p>
+  <ul>
+    <li><strong>必须用 ESP 系列开发板：</strong>主控用 ESP32 DevKit V1，自带 Wi-Fi 和 12 位 ADC，引脚够用。</li>
+    <li><strong>必须选一个或多个部件：</strong>选了显示屏——0.96 英寸 SSD1306 OLED，I²C 接口，两根信号线就能驱动。</li>
+    <li><strong>必须包含结构设计：</strong>3D 打印一个立式外壳，前面开屏窗、侧面开散热孔、背面留 USB 口。</li>
+    <li><strong>开发流程记录在 HTMLLog：</strong>选题、方案、结构、制作、固件、演示全部记在本页。</li>
+  </ul>
+
+  <h3 class="sub">02 学习与制作过程</h3>
+  <p><strong>2.1 选题思路：</strong>想让做出来的东西「每天都用得上」。桌面小屏是最容易长期摆着不吃的灰的形态，而且它把课程里的几件事串了起来：模拟量采样（传感器）、I²C 通信（屏幕）、结构设计（外壳）、供电（USB 取电）。成本也低，传感器和屏都是现成的模块。</p>
+  <p><strong>2.2 方案设计：</strong>整机分四块——<strong>采集</strong>（DHT22 读温湿度、光敏电阻读光照）、<strong>处理</strong>（ESP32 定时采样、滤波、换算）、<strong>显示</strong>（OLED 分三行排版，数值变化时局部刷新）、<strong>供电与结构</strong>（USB 5V 供电，3D 打印外壳立放）。</p>
+  <p><strong>2.3 结构设计：</strong>外壳做成前倾 15° 的斜面，方便坐着看屏幕；屏窗比可视区大 0.5mm 留装配余量；底板开两个 M3 孔固定开发板；背面留出 USB 插口和 DHT22 的走线缺口。先在 Fusion 360 里把开发板和屏幕按实际尺寸建成虚拟零件，装配一遍再打印。</p>
+  <p><strong>2.4 制作过程：</strong>① 面包板先验证电路：OLED 接 GPIO21/22，DHT22 接 GPIO4，光敏电阻分压后接 GPIO34；② 确认读数正常后画接线图；③ 打印外壳，试装屏幕与开发板；④ 把模块用排针和杜邦线固定进壳内，热熔胶点固定位；⑤ 上电连续运行 24 小时观察稳定性。</p>
+  <p><strong>2.5 固件思路：</strong>主循环不用 <code>delay()</code>，每 2 秒采一次数据；温湿度连续 3 次读取失败才显示 <code>--</code>，避免偶尔一次失败就闪屏；光照值按 0–4095 线性换算成百分比，并用中位数滤波去掉跳变。</p>
+  <p><strong>2.6 演示：</strong>上电后 2 秒内出数，手挡住光敏电阻时百分比下降、屏幕对应行刷新，用吹气让湿度上升也能看到数值变化——整个链路是通的。</p>
+
+  <h3 class="sub">03 遇到的问题与解决</h3>
+  <ul>
+    <li><strong>OLED 全黑：</strong>串口有数据但屏不亮。量了 VCC 是 3.3V，最后用 I²C 扫描确认地址是 0x3C 而非 0x3D，改初始化参数后正常。</li>
+    <li><strong>温湿度偶尔读成 NaN：</strong>DHT22 时序比较敏感，读得太快会失败。改成 2 秒一次、失败计数 3 次才判故障，并加一次重读。</li>
+    <li><strong>光照值乱跳：</strong>ADC 本身有噪声。用连续 5 次采样排序后取中位数，跳变消失。</li>
+    <li><strong>外壳装不进去：</strong>第一版屏窗按 OLED 模块外形开孔，忽略了排针高度，屏幕被顶住。把屏窗位置整体前移 2mm、内部增加避让槽后解决。</li>
+  </ul>
+
+  <h3 class="sub">04 心得与反思</h3>
+  <p>这次最大的收获是第一次走完「需求 → 电路 → 结构 → 固件 → 装配」的完整链条。以前觉得写代码就是全部，做完这个才明白：屏装不进去，代码写得再好也没法演示。</p>
+  <p>另一个体会是「滤波」这件事的普遍性——无论是 ADC、温湿度还是按键，原始数据都不能直接用，必须自己定义「什么才算有效」。这个思路直接影响了期末项目的判定逻辑。</p>
+  <p>不足之处：外壳只考虑了一次装配，没有做可拆结构，后面想调线要重新打印。下一次会把螺丝固定和走线槽设计进去。</p>
+
+  <h3 class="sub">05 成果与物料</h3>
+  <table>
+    <thead><tr><th>类别</th><th>物料</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>主控</td><td>ESP32 DevKit V1</td><td>采样、换算、驱动屏幕</td></tr>
+      <tr><td>显示</td><td>0.96 英寸 OLED（SSD1306，I²C）</td><td>显示温湿度与光照</td></tr>
+      <tr><td>传感器</td><td>DHT22 温湿度模块</td><td>温度、湿度采集</td></tr>
+      <tr><td>传感器</td><td>光敏电阻 + 10kΩ 电阻</td><td>分压后接 ADC 测光照</td></tr>
+      <tr><td>结构</td><td>3D 打印外壳（PLA）</td><td>固定模块、立式摆放</td></tr>
+      <tr><td>连接</td><td>杜邦线、排针、USB 线</td><td>接线与供电</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="block" id="c10">
+  <h2 class="sec">10：PCB 设计</h2>
+  <p><strong>日期：</strong>2026.12</p>
+  <ul>
+    <li><strong>要点：</strong>流程是「原理图 → 封装核对 → 布局 → 布线 → DRC → 导出 Gerber」。布局决定走线难度，先摆接口和电源，再放小元件。</li>
+    <li><strong>使用的软件：</strong>嘉立创 EDA</li>
+    <li><strong>练习记录：</strong>画了一块 ESP32 最小系统板：USB 供电 + AMS1117-3.3 降压、复位与下载按键、OLED 的 I²C 接口、探针输入的两路 ADC 排针。</li>
+    <li><strong>遇到的问题与解决：</strong>DRC 一直报「走线间距不足」。原因是 3.3V 电源线按信号线宽度画，且贴得太近。把电源线加粗到 0.5mm、重新拉线后通过。还踩过一次封装选错的坑——原理图里的排针是 2.54mm，封装却选了 2.0mm，布局时才发现对不上。</li>
+    <li><strong>心得：</strong>PCB 是「先想清楚再动手」的活。布线乱了不是手的问题，是布局没想好。</li>
+  </ul>
+</section>
+
+<section class="block" id="c11">
+  <h2 class="sec">11：半导体制造工艺讲座和企业参观</h2>
+  <p><strong>日期：</strong>2026.12</p>
+  <ul>
+    <li><strong>讲座要点：</strong>一颗芯片的诞生要经过晶圆制备 → 光刻 → 刻蚀 → 掺杂 → 薄膜沉积 → 化学机械抛光 → 封装 → 测试。其中光刻决定特征尺寸，是全流程里最贵也最难的一环。</li>
+    <li><strong>关键概念：</strong>晶圆（Wafer）、裸片（Die）、良率（Yield）、探针测试（CP，Chip Probing）——测试是在封装之前就把坏 die 挑出来，避免后续封装成本浪费。</li>
+    <li><strong>参观记录：</strong>参观了洁净车间外的参观走廊，隔着玻璃看到黄光区（光刻区用黄光是因为光刻胶对短波长敏感）。印象最深的是「静电防护」的要求：进车间前要穿防静电服、戴腕带，任何一个小动作都可能带进颗粒。</li>
+    <li><strong>与课程实践的联系：</strong>讲座里讲的 CP 测试，正是我期末项目要复刻的环节——用探针接触 die 上的焊盘，测通断与电参数来判断良品与否。</li>
+    <li><strong>心得：</strong>以前觉得「半导体」是抽象的课本名词，看到产线才明白它是无数道工序的叠加。也理解了为什么良率每提升一个百分点都值得投入。</li>
+  </ul>
+</section>
+
+<section class="block" id="c12">
+  <h2 class="sec">12：激光切割</h2>
+  <p><strong>日期：</strong>2026.12</p>
+  <ul>
+    <li><strong>要点：</strong>激光切割吃的是矢量图（DXF / SVG），切缝有宽度（一般 0.1–0.2mm），设计时要按切缝补偿尺寸。</li>
+    <li><strong>练习记录：</strong>设计并切割了一块 3mm 亚克力底板，用于固定期末项目的测试台；板上开四个安装孔和一个探头避让槽。</li>
+    <li><strong>遇到的问题与解决：</strong>第一次直接切亚克力，孔位偏了导致装不上。后来改用卡纸先试切、确认孔距和公差后再切亚克力，避免废板。</li>
+    <li><strong>心得：</strong>先用便宜材料试切，是性价比最高的一步。省下的不只是板材，还有排队等机器的时间。</li>
+  </ul>
+</section>
+
+<section class="block" id="c13">
+  <h2 class="sec">13：期末创新项目 —— ESP32 晶圆探针测试台</h2>
+  <div class="chips" style="margin-bottom:14px">
+    <span class="chip"><b>主控</b> ESP32 DevKit V1</span>
+    <span class="chip"><b>显示</b> SSD1306 OLED</span>
+    <span class="chip"><b>判定</b> ADC 四态中位数采样</span>
+    <span class="chip is-accent">2026 秋 · 期末项目</span>
+  </div>
+
+  <h3 class="sub">项目概览</h3>
+  <p>晶圆在封装前要做 CP 测试：探针逐个接触 die 上的焊盘，测通断和电参数，把坏的 die 先挑出来，避免继续进入封装环节浪费成本。这个期末项目用 ESP32、SSD1306 OLED 和自制焊盘，做了一台<strong>桌面级晶圆探针测试台原型</strong>：6 颗 die 排成晶圆地图，探针扎到哪颗就测哪颗，屏幕实时显示结果，并区分「未接触 / 良品 / 不良品」三种状态。</p>
+  <div class="info-grid">
+    <div class="info-card"><span class="label">主控</span><span class="value">ESP32 DevKit V1</span></div>
+    <div class="info-card"><span class="label">显示</span><span class="value">SSD1306 OLED · 6 die 地图</span></div>
+    <div class="info-card"><span class="label">采样</span><span class="value">ADC 多次采样取中位数</span></div>
+    <div class="info-card"><span class="label">操作</span><span class="value">单键三态：单击 / 双击 / 长按</span></div>
+    <div class="info-card"><span class="label">晶圆焊盘</span><span class="value">烙铁堆锡坨自制</span></div>
+    <div class="info-card"><span class="label">结构</span><span class="value">亚克力底板 + 探头支架</span></div>
+  </div>
+  <p class="note">设计原则：用最少的物料复刻真实的 CP 工序。每个部件都对应产线上的一个环节，而不是为了「看起来像设备」而堆零件。</p>
+
+  <h3 class="sub">创意过程</h3>
+  <p>讲座里讲到 CP 测试之后，我意识到这是整门课里唯一能「把半导体」和「自己焊的电路」真正连起来的东西。于是把原本想做遥控车的方向换掉了：与其做一个玩具，不如复刻一道真实工序。</p>
+  <ul>
+    <li><strong>做减法：</strong>不做自动移动探针、不做多路并行测试，只保留「手动扎针 + 自动判定 + 地图显示」三件事。</li>
+    <li><strong>判定要抗干扰：</strong>真实的探针接触有接触电阻，如果只做通断判断，探针没接触也会被当成不良品。这是整个项目最关键的设计点。</li>
+    <li><strong>界面要能讲：</strong>用 6 个 die 的晶圆地图代替纯计数器，观众一眼能看出「哪颗测过、测出来是什么」。</li>
+    <li><strong>物料复用：</strong>探针用现成的表笔，晶圆焊盘用铜板和锡坨自制，外壳用激光切割的亚克力边角料。</li>
+  </ul>
+
+  <h3 class="sub">主要物料</h3>
+  <table>
+    <thead><tr><th>类别</th><th>物料</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>主控</td><td>ESP32 DevKit V1</td><td>采样、判定、驱动屏幕</td></tr>
+      <tr><td>显示</td><td>0.96 英寸 OLED（SSD1306，I²C）</td><td>显示晶圆地图与判定结果</td></tr>
+      <tr><td>被测对象</td><td>铜板 + 锡坨焊盘，6 颗 die</td><td>模拟晶圆上的 die 焊盘</td></tr>
+      <tr><td>探针</td><td>万用表表笔</td><td>接触焊盘，施加测试信号</td></tr>
+      <tr><td>输入</td><td>轻触按键 ×1</td><td>单击测试、双击切换、长按清零</td></tr>
+      <tr><td>结构</td><td>亚克力底板、3D 打印探头支架</td><td>固定晶圆与探头位置</td></tr>
+      <tr><td>连接</td><td>杜邦线、导线、USB 供电</td><td>接线与供电</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">硬件接线</h3>
+  <table>
+    <thead><tr><th>ESP32 引脚</th><th>连接对象</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>GPIO34</td><td>探针信号输入</td><td>ADC1 通道，只输入不能输出</td></tr>
+      <tr><td>GPIO21</td><td>OLED SDA</td><td>I²C 数据</td></tr>
+      <tr><td>GPIO22</td><td>OLED SCL</td><td>I²C 时钟</td></tr>
+      <tr><td>GPIO4</td><td>轻触按键</td><td>内部上拉，按下拉低</td></tr>
+      <tr><td>3V3 / GND</td><td>OLED、按键、晶圆焊盘参考地</td><td>所有模块共地</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">工作原理与程序</h3>
+  <p>判定逻辑是整个项目的核心。探针接触焊盘时，接触电阻会让分压点落在一个中间值；探针悬空时，输入几乎被上拉到满量程；焊盘短路或漏电时则接近地。单一一次 ADC 读数噪声很大，所以每次判定要<strong>连续采多次、排序后取中位数</strong>，再按阈值分三档。</p>
+  <pre><code>#define PIN_PROBE    34
+#define TH_OPEN      3900   // 高于此值：探针没接触
+#define TH_GOOD      1500   // 高于此值：良品，低于此值：不良品
+
+// 多次采样 + 排序取中位数，滤掉接触抖动
+int readProbeMv() {
+  int v[5];
+  for (int i = 0; i &lt; 5; i++) {
+    v[i] = analogRead(PIN_PROBE);
+    delay(2);
+  }
+  for (int i = 0; i &lt; 4; i++)
+    for (int j = i + 1; j &lt; 5; j++)
+      if (v[j] &lt; v[i]) { int t = v[i]; v[i] = v[j]; v[j] = t; }
+  return v[2];
+}
+
+int judge() {
+  int mv = readProbeMv();
+  if (mv &gt; TH_OPEN) return ST_OPEN;   // 未接触
+  if (mv &gt; TH_GOOD) return ST_GOOD;   // 良品
+  return ST_BAD;                      // 不良品
+}</code></pre>
+  <p>按键用一个键实现三种操作，靠时间区分：按下后 800ms 内松开算单击（测试当前 die）；400ms 内连按两次算双击（切到下一颗 die）；按住超过 800ms 算长按（全部清零）。</p>
+  <pre><code>void handleKey() {
+  if (keyPressed()) {
+    pressMs = millis();
+    while (keyPressed());                 // 等松开，避免重复触发
+    uint32_t held = millis() - pressMs;
+    if (held &gt; 800) { resetAll(); return; }        // 长按：清零
+    if (millis() - lastClickMs &lt; 400) {           // 双击：切换 die
+      nextDie();
+      lastClickMs = 0;
+    } else {
+      lastClickMs = millis();
+      testCurrentDie();                            // 单击：测试
+    }
+  }
+}</code></pre>
+  <p>界面部分把 6 个 die 按 2×3 排布成晶圆地图，每颗用一个方块表示：灰色＝未测、绿色＝良品、红色＝不良品、闪烁＝当前选中。屏幕底部显示选中编号与已完成数量，测试完成 6 颗后可看到整体良率。</p>
+
+  <h3 class="sub">遇到的问题与解决</h3>
+  <ul>
+    <li><strong>焊盘反复脱落：</strong>最初用铜箔胶带做 die 焊盘，探针扎十几次就翘边、接触不稳，读数乱跳。改用铜板打底、直接用烙铁堆出锡坨做焊盘，耐反复扎且不用另买材料。</li>
+    <li><strong>未接触被误判成不良品：</strong>最早只做通断判断，探针悬空时读数被当成「开路＝坏」。改成四态阈值判定，把「高于满量程附近」单独判为未接触，不良率数据才真实。</li>
+    <li><strong>长按清零后误触发单击：</strong>松手瞬间被下一轮循环当成新的按下，导致清零后立刻测了一个空 die。解决方法是在长按分支里等待按键释放，并加一个 200ms 的锁定窗口。</li>
+    <li><strong>阈值不通用：</strong>换了接触压力后读数整体偏移。改为开机时先做一次良品/不良品标定，把两个参考值存下来再算差值，比写死阈值稳。</li>
+    <li><strong>探头固定不稳：</strong>手扎时角度变化会让接触电阻差异很大。加了 3D 打印的探头支架，把探针约束在垂直方向微调，重复性明显变好。</li>
+  </ul>
+
+  <h3 class="sub">演示与总结</h3>
+  <p>演示流程：上电 → OLED 显示 6 颗 die 均为未测状态 → 双击选中第 1 颗 → 探针扎下，单击测试，屏幕显示「良品 · 2380mV」并对应方块变绿 → 故意扎在一颗做了短路的 die 上，判定为「不良品」并变红 → 长按清零，地图恢复初始状态。整个过程不需要连电脑，插上 USB 就能独立运行。</p>
+  <p><strong>总结：</strong>这个项目让我第一次把「半导体工艺」和「自己写的代码、自己焊的板子」接上了。最难的不是写判定逻辑，而是想清楚「什么数据才算数」——中位数采样、四态判定、双击与长按的区分，本质上都是在和噪声、和误触发作斗争。</p>
+  <p><strong>后续改进方向：</strong>把探针改成双针测真实电参数（而不只是通断）、用继电器切换多路信号、把结果通过串口打到电脑做良率统计，甚至接一块小屏或网页做数据看板。</p>
+</section>
+
+</main>
+
+<footer>
+  <div>记录人：陈健涛 · 学号 2026112731 · 2026 级半导体 2 班</div>
+  <div>从代码到实物：DIY半导体设备 · 2026 秋</div>
+</footer>
+
+</div>
+</body>
+</html>

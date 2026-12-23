@@ -12,4 +12,4 @@
 
 ## 开发日志
 
-点击这里查看我的在线开发日志：https://gitee.com/nie-fang/gulingge/tree/master/HTML%20LOG
+点击这里查看我的在线开发日志：https://gitee.com/nie-fang/gulingge/tree/master/HTML-LOG

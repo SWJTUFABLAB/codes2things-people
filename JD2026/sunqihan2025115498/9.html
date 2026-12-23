@@ -33,10 +33,11 @@
       <ul class="meta"><li><b>日期</b>2026-11 ～ 2026-12</li><li><b>关键词</b>ESP32-C3 / 原理图 / 触摸屏主控板</li><li><b>状态</b><span class="badge wip">进行中</span></li></ul>
     </header>
     <div data-toc></div>
-<div class="callout tip"><span class="t">本节状态：原理图 V2 完成 + 固件跑通 + 实物已装好外壳</span>
+<div class="callout tip"><span class="t">本节状态：2026-12-19 上午已验收通过</span>
 <p>这一章记录我设计中期的硬件作品：一个<strong>ESP32-C3 圆形触摸屏装置</strong>。
 原理图已画到 V2 并完成自查；同一套引脚定义下的固件（点屏 + 触摸手势、WiFi 扫描）已经跑通；
-实物板 + 3D 打印外壳也装好了，屏幕能显示像素画并支持滑动切图（照片在下面「实物」一节）。</p>
+实物板 + 3D 打印外壳也装好了，屏幕能显示像素画并支持滑动切图（照片在下面「实物」一节）。
+<strong>2026-12-19 上午，期中项目验收完毕。</strong></p>
 </div>
 
 <h2>项目介绍</h2>
@@ -258,7 +259,7 @@ Wi-Fi + BLE 5 · <strong>USB Serial/JTAG 一根线烧录</strong> · QFN32 仅 5
 <tr><td>IO9_BOOT</td><td>下载模式</td><td>GPIO9</td><td>上电为低进下载模式；R2 10K 上拉</td></tr>
 <tr><td>ESP_RESET</td><td>芯片复位</td><td>CHIP_EN(7)</td><td>R14 10K + C29 104</td></tr>
 <tr><td>ESP32_TX / ESP32_RX</td><td>UART0 调试串口</td><td>U0TXD(28) / U0RXD(27)</td><td>备用调试通道</td></tr>
-<tr><td>LCD-SCK</td><td>SPI 时钟</td><td><strong>GPIO2</strong></td><td>硬件 SPI，40 MHz</td></tr>
+<tr><td>LCD-SCK</td><td>SPI 时钟</td><td><strong>GPIO2</strong></td><td>SPI，27 MHz（实测稳定）</td></tr>
 <tr><td>LCD-MOSI</td><td>SPI 数据</td><td><strong>GPIO3</strong></td><td></td></tr>
 <tr><td>LCD-DC</td><td>命令 / 数据选择</td><td><strong>GPIO8</strong></td><td></td></tr>
 <tr><td>LCD-RST</td><td>屏复位</td><td><strong>GPIO12</strong></td><td></td></tr>
@@ -326,18 +327,27 @@ Wi-Fi + BLE 5 · <strong>USB Serial/JTAG 一根线烧录</strong> · QFN32 仅 5
 </div>
 
 <h2>板子上跑的固件</h2>
-<p>硬件之外，我在同一套引脚定义下写了两段固件，用来验证这块板子的两条主链路：</p>
+<p>硬件之外，我在同一套引脚定义下写了四段固件，逐条验证这块板子的链路：</p>
 <div class="table-wrap">
 <table>
 <thead><tr><th>工程</th><th>验证的链路</th><th>结果</th></tr></thead>
 <tbody>
-<tr><td><code>esp32c3-display-128</code></td><td>SPI 点屏 + I²C 读触摸手势 → 左右滑动切换四张图</td><td>屏幕能刷整屏、手势能识别</td></tr>
-<tr><td><code>esp32c3-wifi-test</code></td><td>Wi-Fi 扫描、连接、拿 IP</td><td>能扫描到周边网络并成功连接</td></tr>
+<tr><td><code>esp32c3_demo</code></td><td>SPI 点屏（GC9A01 240×240）+ I²C 触摸手势 → 左右滑动切换四张图</td><td>✅ 屏幕点亮、滑动切图通过</td></tr>
+<tr><td><code>esp32c3_colck</code></td><td>WiFi 联网 → NTP 对时 → 和风天气 → 显示时间 / 日期 / 天气</td><td>✅ 时间、日期、天气正常（城市：成都）</td></tr>
+<tr><td><code>esp32c3_UncannyEyes</code></td><td>会眨眼、会追视的眼睛动画</td><td>✅ 动画正常</td></tr>
+<tr><td><code>esp32-c3-mini</code></td><td>LVGL 智能手表：多表盘、应用、游戏、BLE 通知</td><td>进行中</td></tr>
 </tbody>
 </table>
 </div>
 <p>工具链是 <strong>PlatformIO + Arduino</strong>（<code>espressif32@5.3.0</code>，板型 <code>esp32-c3-devkitm-1</code>），
 打开 <code>ARDUINO_USB_MODE</code> / <code>ARDUINO_USB_CDC_ON_BOOT</code>，所以烧录和串口都走同一根 Type-C。</p>
+<div class="callout warn"><span class="t">这一版是踩过三个坑才跑起来的</span>
+<p>① 预编译固件按 <strong>8MB Flash</strong> 编的，这块板实际是 <strong>4MB</strong> —— 必须改 <code>flash_size=4MB</code> +
+<code>huge_app.csv</code> + <code>dio</code> 重新编译，否则一上电就反复重启；<br>
+② 文档给的引脚和原理图不一样（TFT_RST 6→<strong>12</strong>、TFT_BL 11→<strong>7</strong>、触摸 RST 7→<strong>13</strong>），
+按实际改对之前，屏幕是满屏灰白噪声、触摸读出来全是 0；<br>
+③ WiFi 名写死在源码里，连不上就等 39 秒跳配网二维码 —— 改成自己的热点后 NTP 和天气才通。</p>
+<p>三条的排查过程写在第 <a href="7.html">7 章</a>「板上实测」一节。</p></div>
 <ul>
   <li>源码：<a href="projects/esp32c3-display-128/src/main.cpp">projects/esp32c3-display-128/</a> ·
   <a href="projects/esp32c3-wifi-test/src/main.cpp">projects/esp32c3-wifi-test/</a></li>
@@ -400,6 +410,18 @@ Wi-Fi + BLE 5 · <strong>USB Serial/JTAG 一根线烧录</strong> · QFN32 仅 5
   验证了 SPI 屏、I²C 触摸、USB Serial/JTAG 三条链路可用。等 PCB 回来把这套固件移植到自制板上即可。</p>
   <p class="muted">待补：实板上的编译日志与运行截图。</p></li>
 </ol>
+
+<h3>现场调试记录</h3>
+<div class="gallery">
+  <figure>
+    <img src="assets/img/midterm-process-01.jpg" alt="中期项目制作现场：两人在教室桌前调试圆屏设备" loading="lazy">
+    <figcaption>制作 / 调试现场：把圆屏设备接到电脑，边看屏幕边确认固件</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/midterm-process-02.jpg" alt="圆屏显示天气预报界面，SAT / SUN 的温度列表" loading="lazy">
+    <figcaption>现场调试中：屏幕显示天气预报界面（SAT / SUN 的温度列表）</figcaption>
+  </figure>
+</div>
 
 <h2>自查发现的问题</h2>
 <p>原理图画完之后我按清单逐项过了一遍，下面这几条是从图里直接能看出来的风险点：</p>

@@ -26,11 +26,17 @@
 │   │   ├── README.md           设计说明、建模流程、打印参数
 │   │   ├── phone-box-body.stl  盒体模型
 │   │   └── phone-box-lifter.stl 抬升块模型
-│   └── 3d-ring/                3D 作业二：素圈戒指
-│       ├── README.md           设计说明、切片参数
-│       ├── ring.stl            戒指模型
-│       ├── ring-bambu-a1mini.3mf  Bambu Studio 工程文件
-│       └── img/                渲染图与打印板预览
+│   ├── 3d-ring/                3D 作业二：素圈戒指
+│   │   ├── README.md           设计说明、切片参数
+│   │   ├── ring.stl            戒指模型
+│   │   ├── ring-bambu-a1mini.3mf  Bambu Studio 工程文件
+│   │   └── img/                渲染图与打印板预览
+│   └── laser-bookmark/         激光切割作业：书签 2D 图纸（40×100 mm）
+│       ├── 2026112788-唐渺淼-极简书签.dxf  提交版（极简长槽）
+│       ├── bookmark-leaf-40x100.dxf        备选叶纹款
+│       ├── bookmark-leaf-print-a4.png      A4 1:1 打印校核稿
+│       ├── bookmark_leaf_40x100.png / bookmark_min_40x100.png  预览图
+│       └── make_bookmark.py                生成脚本
 ├── .gitignore
 ├── README.en.md
 └── LICENSE
@@ -49,13 +55,13 @@
 | 3 3D设计 | [3.html](JD2026/tangmiaomiao2026112788/3.html) | 已填 |
 | 4 3D打印 | [4.html](JD2026/tangmiaomiao2026112788/4.html) | 已填 |
 | 5 电子焊接 | [5.html](JD2026/tangmiaomiao2026112788/5.html) | 待补充 |
-| 6 C语言入门 | [6.html](JD2026/tangmiaomiao2026112788/6.html) | 待补充 |
-| 7 嵌入式计算 | [7.html](JD2026/tangmiaomiao2026112788/7.html) | 待补充 |
-| 8 电机项目 | [8.html](JD2026/tangmiaomiao2026112788/8.html) | 待补充 |
+| 6 C语言入门 | [6.html](JD2026/tangmiaomiao2026112788/6.html) | 已填（K&R《C 编程语言》教材要点与练习程序） |
+| 7 嵌入式计算 | [7.html](JD2026/tangmiaomiao2026112788/7.html) | 已填（ESP32-S2：E0~E8 九项任务与排错） |
+| 8 电机项目 | [8.html](JD2026/tangmiaomiao2026112788/8.html) | 已填（DRV8825 步进电机：两个程序已跑，电机未转，附排查清单） |
 | 9 中期创客项目 | [9.html](JD2026/tangmiaomiao2026112788/9.html) | 已填（桌面小机器人） |
 | 10 PCB设计 | [10.html](JD2026/tangmiaomiao2026112788/10.html) | 已填（LED 徽章板打样） |
 | 11 半导体制造工艺讲座和企业参观 | [11.html](JD2026/tangmiaomiao2026112788/11.html) | 参观已填，讲座待补充 |
-| 12 激光切割 | [12.html](JD2026/tangmiaomiao2026112788/12.html) | 待补充 |
+| 12 激光切割 | [12.html](JD2026/tangmiaomiao2026112788/12.html) | 已填设计稿（书签 DXF 40×100，待切割成品） |
 | 13 期末创新项目 | [13.html](JD2026/tangmiaomiao2026112788/13.html) | 已填（湿法清洗槽 Wet Bench） |
 
 ## 期末创新项目：湿法清洗槽（Wet Bench）
@@ -72,6 +78,9 @@
 - **供电**：12V 给水泵（经继电器 COM/NO），XL1509 从 12V 降压到 5V 给控制侧，12V 与 5V 分开且全部 GND 共地
 - **固件**：`homework/final-wet-bench/firmware/wet_bench.ino`，非阻塞状态机 + 注水超时保护 + 串口实时读数（`LEVEL=`、`TD=`）用于现场标定；干态 4095/4095，遇水下降，清水联调读数正常
 - **团队分工**：A 盒子与试水、B 建模打印、C 水电接线、D 程序标定、E 讲解记录；设 1:00 / 2:20 / 2:45 三个交接检查点
+- **最终结果**：2026-12-21 期末展示，成品装置 + BF-14 展板获得 **A 等级**
+
+![湿法清洗槽最终成品与 BF-14 展板](homework/final-wet-bench/img/wet-final.jpg)
 
 方案全文、BOM、接线表、标定步骤和 5 人分工时间线见 [`homework/final-wet-bench/README.md`](homework/final-wet-bench/README.md)，原始文档、[《详细组装手册》](homework/final-wet-bench/docs/湿法清洗槽_详细组装手册.md)与[《原理讲解稿》](homework/final-wet-bench/docs/湿法清洗槽_原理讲解稿.md)在 [`docs/`](homework/final-wet-bench/docs/)；晶圆圆片模型、联调视频分别在 `models/`、`video/`。
 

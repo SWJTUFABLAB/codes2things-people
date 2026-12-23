@@ -1,7 +1,7 @@
-# KOMMISATO midproject
+# my project
 
 #### 介绍
-中期项目，一个可爱的小坦克
+A small project for SWJTUer
 
 #### 软件架构
 软件架构说明

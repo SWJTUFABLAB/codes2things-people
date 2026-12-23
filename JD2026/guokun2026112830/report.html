@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0910">
+<meta name="description" content="期末项目汇报：机械臂模拟晶圆搬运 —— 从四舵机语音臂到晶圆传输设备 v2 的完整设计、分工、接线、问题与成果。">
+<title>期末项目汇报 · 机械臂模拟晶圆搬运 | 从代码到实物</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<div id="rp"></div>
+<div class="wrap">
+
+<nav class="top">
+  <div class="brand"><a href="index.html">~/waferhand</a> · <span>report</span></div>
+  <div class="links">
+    <a href="#overview">概述</a>
+    <a href="#idea">创意与原理</a>
+    <a href="#team">团队</a>
+    <a href="#bom">BOM</a>
+    <a href="#wiring">接线</a>
+    <a href="#process">制作</a>
+    <a href="#problem">问题</a>
+    <a href="#principle">原理</a>
+    <a href="#upgrade">v2 升级</a>
+    <a href="#demo">成果</a>
+    <a href="#gallery">相册</a>
+    <a href="#log">日志</a>
+    <a href="final.html">技术日志</a>
+    <a href="contest.html">TRAE 冲刺</a>
+    <a href="https://guokun-dev.eu.cc/" target="_blank" rel="noopener">主站 ↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="statusbar">
+    <span class="pill"><i></i>PROJECT COMPLETE</span>
+    <span class="pill"><i></i>5 人团队</span>
+    <span class="pill"><i></i>ESP32-S3 单主控</span>
+    <span class="pill violet"><i></i>v2 晶圆传输升级</span>
+    <span class="pill warn"><i></i>2026 秋 · 期末</span>
+    <span class="pill violet" style="border-color:#3ddc84;color:#a6f2c8"><i style="background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.16)"></i>一等奖 · 嘉宾评审</span>
+  </div>
+  <h1>期末项目：机械臂模拟晶圆搬运</h1>
+  <div class="sub">《从代码到实物：造你所想》· 半导体晶圆传输设备原型 · 2026 秋</div>
+  <p class="lead">一台四舵机机械臂，从「语音控制台」起步，最终升级成带叉爪、晶圆座、边缘摩擦轮的晶圆传输设备。这一页是完整的项目汇报：创意、分工、BOM、接线、踩坑、原理与成果；想看设计推导与几何迭代，请进 <a href="final.html">技术日志</a>。</p>
+  <div style="margin-top:12px">
+    <span class="tag">ESP32-S3 单主控</span>
+    <span class="tag">四舵机语音控制</span>
+    <span class="tag">超声波到位检测</span>
+    <span class="tag">局域网网页控制台</span>
+    <span class="tag blue">Ø50 打印晶圆</span>
+    <span class="tag blue">50 mm 叉爪</span>
+    <span class="tag ok">12 步 3D 装配动画</span>
+  </div>
+</header>
+
+<!-- ===== 一、项目概述 ===== -->
+<section id="overview">
+  <h2>一、项目概述</h2>
+  <div class="entry">
+    <p>本项目自主搭建一台四舵机机械臂，模拟半导体产线上晶圆在取片工位与工艺工位之间的自动搬运流转，对应真实晶圆传输机器人（Wafer Transfer Robot）的工作逻辑：晶圆薄脆、怕磕碰与污染，设备需要在到位确认、平稳抓取、转运、安全放下等环节严格按流程执行。</p>
+    <p>基础平台只用一块 <strong>ESP32-S3-DevKitC-1</strong>（S3-WROOM-1 N16R8，16M Flash + 8M OPI PSRAM）作为唯一主控：4 路舵机、显示屏、超声波、麦克风与功放全部由这同一块 S3 直接驱动。S3 识别语音指令后直接输出 PWM 驱动舵机，显示屏实时显示语音与动作状态；同时提供局域网网页控制面板手动操作。</p>
+    <div class="note">两个阶段：<strong>基础平台</strong>＝四舵机臂 + 语音 + OLED + Grove 超声波（第一至十一周）；<strong>期末升级 v2</strong>＝把它改造成真正的晶圆传输设备，新增叉爪、琴键式晶圆座、Ø50 打印晶圆、边缘摩擦轮与驱动塔（第十二周）。本页两阶段都讲，升级细节见 <a href="#upgrade">第九节</a> 与 <a href="final.html">技术日志</a>。</div>
+  </div>
+</section>
+
+<!-- ===== 二、创意与工艺原理 ===== -->
+<section id="idea">
+  <h2>二、项目创意与半导体工艺原理</h2>
+  <div class="entry">
+    <h3>真实产线背景</h3>
+    <p>晶圆在制造过程中需要在 FOUP 晶圆盒、刻蚀/沉积/检测等工艺工位之间反复转运。真实晶圆直径大、厚度仅约 0.7 mm，表面对颗粒、磕碰、静电极其敏感，因此传输设备必须做到：取片前确认晶圆在位、抓取平稳不掉片、转运路径避开干涉、放片到位后再松爪，任何一步异常都要停机，避免空抓、碰撞或碎片。</p>
+    <h3>本项目的模拟方式</h3>
+    <ul>
+      <li>用 3D 打印件模拟晶圆盒取片工位与工艺工位，圆盘模型模拟晶圆（v2 为 Ø50×3 mm 打印晶圆）；</li>
+      <li>四舵机复现取片、抬臂、旋转、放片的搬运动作序列；</li>
+      <li>超声波在取片位确认晶圆是否在位，状态稳定切换后本地语音播报；</li>
+      <li>语音、网页两种人机交互方式，分别对应现场指令下达与调试操作。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 三、团队分工 ===== -->
+<section id="team">
+  <h2>三、团队介绍与分工</h2>
+  <div class="entry">
+    <p class="dim">团队共 5 人，按「结构 / 硬件 / 固件 / 上位机 / 联调文档」五块拆分，每人主责一块、互相补位联调。</p>
+    <table>
+      <thead><tr><th>成员</th><th>负责模块</th></tr></thead>
+      <tbody>
+        <tr><td>阮一晗</td><td>机械结构：四轴臂本体建模、晶圆盒与工位扩展件设计、3D 打印切片与装配</td></tr>
+        <tr><td>郭坤</td><td>硬件接线与供电：舵机独立 5V + 共地、超声波与显示屏走线、麦克风/功放接口、故障排查</td></tr>
+        <tr><td>胡锦鹏</td><td>S3 固件：四舵机 LEDC PWM 平滑限位、超声波到位判断、语音唤醒与指令解析</td></tr>
+        <tr><td>尹文哲</td><td>局域网网页上位机：四轴滑杆面板、<code>/api/state</code> 实时回读、语音与网页目标值统一</td></tr>
+        <tr><td>曹志凯</td><td>方案统筹与联调测试、日志文档与演示视频整理、页面维护</td></tr>
+      </tbody>
+    </table>
+    <div class="shots">
+      <figure>
+        <img src="assets/photo_team_final.jpg" alt="团队五人合影：桌上摆着机械臂与两台笔记本，屏幕显示控制台与代码，有人手持打印叉爪与蓝色晶圆" loading="lazy">
+        <figcaption>交付日合影（2026-12-20 15:38，成都郫都）：五人、一台机械臂、两台笔记本，桌上是从打印件到控制台的完整链路。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/photo_web_tuning.jpg" alt="联调现场：笔记本屏幕显示四轴机械臂网页控制台，四个舵机滑块均为 90 度，周围是面包板、超声波与线束" loading="lazy">
+        <figcaption>联调现场：笔记本上运行「四轴机械臂 · 一页掌控」控制台，四个舵机滑块回中到 90°，桌面是面包板、超声波模块与线束。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 四、硬件清单 ===== -->
+<section id="bom">
+  <h2>四、硬件清单（BOM）</h2>
+  <div class="entry">
+    <h3>基础平台</h3>
+    <table>
+      <thead><tr><th>类别</th><th>元器件</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>主控（唯一）</td><td>ESP32-S3-DevKitC-1（S3-WROOM-1 N16R8，16M Flash + 8M OPI PSRAM）</td><td>直接驱动舵机、显示屏、超声波、语音麦克风与功放喇叭</td></tr>
+        <tr><td>执行器</td><td>4 路舵机（1 大臂 / 2 小臂 / 3 底座 / 4 夹爪）</td><td>50Hz、14 位 LEDC，S3 直接输出 PWM，45–135° 限位</td></tr>
+        <tr><td>传感器</td><td>Grove Ultrasonic Ranger ×1</td><td>取片工位晶圆到位检测，SIG=GPIO10</td></tr>
+        <tr><td>语音输入</td><td>INMP441 数字麦克风（I2S）</td><td>WS=GPIO4，SCK=GPIO5，SD=GPIO6，16kHz 左声道</td></tr>
+        <tr><td>语音输出</td><td>I2S 功放模块 + 腔体喇叭</td><td>DIN=GPIO7，BCLK=GPIO15，LRC=GPIO16</td></tr>
+        <tr><td>显示</td><td>0.96 寸 SSD1306 OLED（I2C）×1</td><td>基础平台显示屏，SDA=GPIO41，SCL=GPIO42，地址 0x3C</td></tr>
+        <tr><td>指示</td><td>板载 RGB 状态灯 GPIO48</td><td>开发板自带，WiFi/配网状态指示，不外接</td></tr>
+        <tr><td>结构件</td><td>3D 打印 PLA 件</td><td>四轴臂本体、晶圆盒/工位扩展件（自制）</td></tr>
+        <tr><td>供电</td><td>舵机独立 5V 电源 + 共地；S3 走 USB/FTDI</td><td>舵机红线接独立 5V+，棕/黑线接 GND 并与 S3 共地</td></tr>
+      </tbody>
+    </table>
+    <h3>期末升级 v2 新增件</h3>
+    <table>
+      <thead><tr><th>新增件</th><th>规格 / 数量</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>叉爪 wafer_fork</td><td>116×50×10.5 mm，1 件</td><td>两叉轨最外侧 50 mm，正好抱住 Ø50 晶圆；含 1 mm 硅胶垫 ×2</td></tr>
+        <tr><td>琴键式晶圆座半件</td><td>L / R 成对，共 3 对 6 件</td><td>取片位 A、驱动位 T、放片位 B；缺口腔体托住晶圆边缘</td></tr>
+        <tr><td>打印晶圆 wafer_disc</td><td>Ø50×3 mm，2 件（A/T 位各一）</td><td>模拟晶圆，带 12 mm 平边与刻度缺口</td></tr>
+        <tr><td>驱动塔（垫高座 + 42 步进 + 摩擦轮）</td><td>各 1 件</td><td>边缘摩擦轮轻压晶圆约 0.5 mm，驱动距晶圆心 37 mm</td></tr>
+        <tr><td>定位环 + 亚克力底板</td><td>600×300×3 mm 底板 ×1</td><td>五工位刻字定位，统一承托所有结构件</td></tr>
+      </tbody>
+    </table>
+    <div class="meta">完整 STL / 3MF / STEP 交付：四盘 31 件，见 <a href="final.html#print">期末技术日志 · 打印装盘</a>。</div>
+  </div>
+</section>
+
+<!-- ===== 五、接线表 ===== -->
+<section id="wiring">
+  <h2>五、引脚与接线表（全部接在 S3）</h2>
+  <div class="entry">
+    <table>
+      <thead><tr><th>模块</th><th>信号脚</th><th>供电 / 备注</th></tr></thead>
+      <tbody>
+        <tr><td>1 号 大臂舵机</td><td>GPIO1</td><td>红线独立 5V+，棕/黑线 GND，与 S3 共地</td></tr>
+        <tr><td>2 号 小臂舵机</td><td>GPIO2</td><td>同上</td></tr>
+        <tr><td>3 号 底座舵机</td><td>GPIO8</td><td>同上</td></tr>
+        <tr><td>4 号 夹爪舵机</td><td>GPIO9</td><td>同上</td></tr>
+        <tr><td>Grove 超声波（取片位，单总线）</td><td>SIG=GPIO10</td><td>VCC=3.3V，GND=GND，NC 悬空；单总线触发+回波，非 TRIG/ECHO 两线</td></tr>
+        <tr><td>0.96 寸 SSD1306 OLED</td><td>SDA=GPIO41，SCL=GPIO42</td><td>I2C 0x3C，3.3V</td></tr>
+        <tr><td>INMP441 麦克风</td><td>WS=GPIO4，SCK=GPIO5，SD=GPIO6</td><td>3.3V，左声道，语音拾音</td></tr>
+        <tr><td>I2S 功放 → 喇叭</td><td>DIN=GPIO7，BCLK=GPIO15，LRC=GPIO16</td><td>功放型号/电压需核对，不盲接 5V</td></tr>
+        <tr><td>板载 BOOT 键</td><td>GPIO0</td><td>开发板自带，下载/按键</td></tr>
+        <tr><td>板载 RGB 状态灯</td><td>GPIO48</td><td>开发板自带，不外接</td></tr>
+      </tbody>
+    </table>
+    <div class="warnbox">接线规范：所有模块<strong>共地</strong>；舵机独立 5V，逻辑 3.3V；GPIO8/9 已被底座/夹爪舵机占用，不要再当显示接口；避开 Flash/PSRAM 占用脚与 USB 脚。</div>
+    <div class="note">期末 v2 在基础平台上做了传感器/显示替换：超声波改为 HC-SR04 双线（TRIG=GPIO5、ECHO=GPIO6），显示改为 Grove 16×2 LCD（SDA=GPIO8、SCL=GPIO9）。升级后的完整接口表见 <a href="final.html#firmware">技术日志 · 固件接口</a>；两套配置不要同时接。</div>
+  </div>
+</section>
+
+<!-- ===== 六、制作过程 ===== -->
+<section id="process">
+  <h2>六、制作过程</h2>
+  <div class="entry">
+    <div class="tl">
+      <div class="step"><div class="t">STEP 01</div><div class="h">方案构思</div><p>确定以四舵机机械臂模拟晶圆搬运，梳理取片→抬臂→旋转→放片动作序列，确定超声波取片位检测、语音控制、局域网网页面板三条链路，全部由一块 S3 承担。</p></div>
+      <div class="step"><div class="t">STEP 02</div><div class="h">结构设计与 3D 打印</div><p>设计四轴臂本体与晶圆盒/工位扩展件，切片打印 PLA 件并装配；期末再把晶圆座、叉爪、驱动塔作为升级件补上。</p></div>
+      <div class="step"><div class="t">STEP 03</div><div class="h">硬件接线</div><p>4 路舵机接独立 5V 并共地，Grove 超声波接 SIG=GPIO10，S3 接显示屏、INMP441 麦克风与 I2S 功放喇叭。</p></div>
+      <div class="step"><div class="t">STEP 04</div><div class="h">固件开发</div><p>在 S3 上实现四舵机 50Hz PWM 平滑控制、超声波到位检测与本地语音播报、语音识别驱动舵机、局域网网页四轴滑杆控制面板。</p></div>
+      <div class="step"><div class="t">STEP 05</div><div class="h">语音链路</div><p>S3 直接完成拾音、识别与舵机驱动，无需外部桥接或中转。</p></div>
+      <div class="step"><div class="t">STEP 06</div><div class="h">装配联调与升级交付</div><p>完成舵机与机械臂结构组装，先后跑通超声波判断、语音联调、网页控制，端到端验证；最后按 v2 几何完成晶圆传输升级与四盘打印包交付。</p></div>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="assets/photo_build_desk.jpg" alt="桌面搭建现场：四轴机械臂、面包板、降压模块与万用表" loading="lazy">
+        <figcaption>桌面搭建：四轴臂立在底座上，面包板、5V 降压、万用表与锂电摆满一桌。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/photo_arm_servo.jpg" alt="四轴机械臂近景：舵机与 3D 打印结构件" loading="lazy">
+        <figcaption>四轴臂近景：蓝色 SG90 舵机嵌进白色 3D 打印结构件。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/photo_wiring_arm.jpg" alt="接线调试：把舵机线和超声波线束整理到主控一侧" loading="lazy">
+        <figcaption>穿线接线：把舵机与传感器线束整理到主控一侧。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/photo_team_laptop.jpg" alt="联调现场：对着笔记本查看串口数据" loading="lazy">
+        <figcaption>联调现场：对着笔记本核对串口输出与网页控制。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 七、问题与解决 ===== -->
+<section id="problem">
+  <h2>七、遇到的问题与解决</h2>
+  <div class="entry">
+    <ul>
+      <li><b>舵机抖动 / 发热：</b>4 舵机同时动作电流大，必须独立 5V 供电并与 S3 共地，不能靠 USB 5V 带四个舵机，否则掉压、重启或抖动。</li>
+      <li><b>显示屏黑屏：</b>早期面包板行/列错位导致 I2C 不通，核对 SDA=GPIO41、SCL=GPIO42 后正常点亮；GPIO8/9 已被舵机占用，不要再当显示接口。</li>
+      <li><b>超声波接法：</b>Grove 是单总线，只有一根 SIG（GPIO10）触发+回波，不是 HC-SR04 的 TRIG/ECHO 两线；10cm 阈值、连续 3 次一致才播报，避免误报。</li>
+      <li><b>功放 / 麦克风：</b>紫色 I2S 功放模块型号与供电电压需核对，不盲接 5V；麦克风按 WS=4、SCK=5、SD=6 接左声道。</li>
+      <li><b>舵机行程：</b>舵机发烫不是电源问题，而是软件行程开太宽顶到机械限位；把安全范围收到 45–135° 后温升正常。</li>
+      <li><b>安全：</b>网页控制接口仅局域网、无鉴权，禁止暴露公网；调试须空载并保留物理断电手段。</li>
+    </ul>
+    <div class="note">机械侧（抽面、空层、STEP 体积对不上、M2 手感）等问题与逐项修法，见 <a href="final.html">技术日志 · Design Log</a>。</div>
+  </div>
+</section>
+
+<!-- ===== 八、工作原理 ===== -->
+<section id="principle">
+  <h2>八、工作原理</h2>
+  <div class="entry">
+    <p><span class="tag">单主控驱动</span>全项目只用一块 ESP32-S3，舵机、显示屏、超声波、语音全部挂在同一颗芯片上，识别与动作在片内闭环完成。</p>
+    <p><span class="tag">多舵机协同</span>S3 用 LEDC 输出 50Hz PWM，脉宽 500–2500µs 对应 0–180°，中位 90°=1500µs，软件安全范围 45–135°，约 18°/s 平滑斜坡；四路名称：1 大臂、2 小臂、3 底座、4 夹爪。</p>
+    <p><span class="tag">超声波到位检测</span>Grove 单总线接 GPIO10，每 200ms 测一次，10cm 阈值，连续 3 次一致才切换「有/无晶圆」，空闲稳定切换后本地语音播报。</p>
+    <p><span class="tag">语音控制</span>INMP441 拾音 → S3 识别指令（如「大臂转到 60 度」「四个舵机都到 60 度」）→ 直接改舵机 PWM 脉宽驱动动作；显示屏实时显示监听/指令状态。</p>
+    <p><span class="tag">网页控制</span>S3 开启局域网 WiFi，浏览器访问设备 80 端口，拖动四轴滑杆、回中、停止，<code>/api/state</code> 实时返回四路状态；语音与网页共用同一组目标值，不会各说各话。</p>
+    <p class="dim">满足课程「≥2 个传感器/执行器联动」要求：超声波（传感器）检测晶圆在位 → 触发语音播报与机械臂（执行器）动作。</p>
+  </div>
+</section>
+
+<!-- ===== 九、v2 升级 ===== -->
+<section id="upgrade">
+  <h2>九、期末升级：从机械臂到晶圆传输设备 <span class="kp">v2 几何</span></h2>
+  <div class="entry">
+    <p>基础臂证明「能动」，期末要解决的是「像半导体设备一样搬晶圆」。这一版不换主控、不换舵机，只做结构升级：把夹爪换成叉爪、把桌面换成带刻字工位的底板、加入晶圆座与边缘摩擦轮，并用一块打印 Ø50 晶圆走完整流程。</p>
+    <div class="grid">
+      <div class="card"><b>01 · 叉爪</b><div class="v">两叉轨最外侧 <strong>50.0 mm</strong>，正好抱住 Ø50 晶圆；杆身长 116 mm，含挡弧防摔。</div></div>
+      <div class="card"><b>02 · 琴键式晶圆座</b><div class="v">左右半件对拼成带缺口腔体，A / T / B 三工位各一对，托住晶圆边缘不刮片。</div></div>
+      <div class="card"><b>03 · 打印晶圆</b><div class="v">Ø50×3 mm，带 12 mm 平边与刻度缺口，模拟真实晶圆的定向边。</div></div>
+      <div class="card"><b>04 · 边缘摩擦轮</b><div class="v">驱动距晶圆心 37 mm，轻压约 0.5 mm，靠摩擦带动晶圆旋转；turnPct=200 即 2:1 传动。</div></div>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="assets/assembly_iso.png" alt="整机装配等轴测渲染：底板上三工位晶圆座、叉爪、驱动塔与 Ø50 晶圆" loading="lazy">
+        <figcaption>整机等轴测：底板三工位、叉爪抱住 Ø50 晶圆、驱动塔就位。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/wafer_fork_iso.png" alt="叉爪与晶圆配合渲染：叉轨卡住晶圆边缘、硅胶垫朝上" loading="lazy">
+        <figcaption>叉爪 × 晶圆：两轨卡住晶圆边缘，硅胶垫防滑。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/fork_wafer_fit.png" alt="叉爪与 Ø50 晶圆尺寸配合正视图" loading="lazy">
+        <figcaption>尺寸配合：叉轨外侧 50 mm 与晶圆 Ø50 对齐。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/plate4_fork_arm_large.png" alt="第四盘打印排版：叉爪与臂壳大件" loading="lazy">
+        <figcaption>第四盘：叉爪与臂壳大件的打印排版。</figcaption>
+      </figure>
+    </div>
+    <h3>四盘 31 件，一次交付</h3>
+    <table>
+      <thead><tr><th>盘</th><th>内容</th><th>件数</th></tr></thead>
+      <tbody>
+        <tr><td>盘 1</td><td>晶圆座半件 A 组 + 定位件</td><td>8</td></tr>
+        <tr><td>盘 2</td><td>晶圆座半件 B 组 + 小件</td><td>8</td></tr>
+        <tr><td>盘 3</td><td>定位环 / 垫高座 / 摩擦轮 / 打印晶圆</td><td>8</td></tr>
+        <tr><td>盘 4</td><td>叉爪 + 机械臂壳大件</td><td>7</td></tr>
+      </tbody>
+    </table>
+    <div class="note">打印包、单件 STL、完整 STEP 与无损精简 STEP（195 MB → 39 MB）均已在技术日志列明路径；另附 <strong>H2D 单盘</strong>合并版（31 件排进 300×320 公共区）。</div>
+    <div class="cta">
+      <div><b>12 步 3D 傻瓜装配动画</b><span>自动播放 · 每步标注「本步要拿」零件与工具 · 可拖动旋转 / 滚轮缩放</span></div>
+      <a class="go" href="upgrade.html">▶ 打开装配动画</a>
+    </div>
+    <div class="shots">
+      <figure><img src="assets/upgrade_step0.jpg" alt="装配动画第 1 步：认件" loading="lazy"><figcaption>Step 01 · 认件：中期臂 + 期末新增件。</figcaption></figure>
+      <figure><img src="assets/upgrade_step6.jpg" alt="装配动画第 7 步：叉爪抱住 Ø50 晶圆" loading="lazy"><figcaption>Step 07 · 叉爪抱住 Ø50 晶圆。</figcaption></figure>
+      <figure><img src="assets/upgrade_step10.jpg" alt="装配动画第 11 步：自动演示" loading="lazy"><figcaption>Step 11 · 自动流转演示。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 十、成果演示 ===== -->
+<section id="demo">
+  <h2>十、成果演示</h2>
+  <div class="entry">
+    <h3>语音 / 网页联调舵机</h3>
+    <p class="dim">S3 语音识别后直接驱动四舵机动作，网页控制台实时回读四路角度，端到端联调成功。四路独立自测、同时说四个角度控制四路舵机、超声波靠近/离开播报、网页实时读状态均已验收。</p>
+    <div class="shots">
+      <figure>
+        <img src="assets/photo_web_tuning.jpg" alt="四轴机械臂网页控制台：四个舵机滑块均为 90 度" loading="lazy">
+        <figcaption>「四轴机械臂 · 一页掌控」控制台：四个滑杆回中 90°，右侧开关为语音/演示使能。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/photo_team_final.jpg" alt="团队与成品合影" loading="lazy">
+        <figcaption>成品与团队：机械臂立在工位底板上，笔记本分别显示控制台与固件代码。</figcaption>
+      </figure>
+    </div>
+    <div class="cta">
+      <div><b>可交互的 3D 演示</b><span>比视频更直观：逐步看每件怎么装、整机怎么动</span></div>
+      <a class="go" href="upgrade.html">▶ 打开 3D 演示</a>
+    </div>
+    <h3>实机演示视频（94 秒 · 现场录制）</h3>
+    <div class="note" style="border-color:#3ddc84;background:linear-gradient(90deg,rgba(61,220,132,.12),rgba(61,220,132,.02));color:#c9f5dd">
+      <strong>🏆 一等奖：</strong>嘉宾评审表格中本组获评「一等奖」（A 级）。下面这段现场视频记录了取片位检测、语音/网页联调与晶圆搬运的完整链路。
+    </div>
+    <video controls preload="metadata" poster="assets/demo_video_poster.jpg"
+           style="width:100%;border-radius:12px;border:1px solid var(--line-2);background:#08070d;display:block;margin:14px 0">
+      <source src="assets/demo_video.mp4" type="video/mp4">
+      你的浏览器不支持 HTML5 视频，请<a href="assets/demo_video.mp4">下载观看</a>。
+    </video>
+    <div class="meta">现场实拍 · 1280×720 · 93.8 s · 原始素材已压缩至 17.8 MB（无损画质档）。</div>
+  </div>
+</section>
+
+<!-- ===== 十一、过程相册 ===== -->
+<section id="gallery">
+  <h2>十一、过程相册</h2>
+  <div class="entry">
+    <div class="shots">
+      <figure><img src="assets/photo_build_desk.jpg" alt="桌面搭建" loading="lazy"><figcaption>桌面搭建：供电与信号逐路核对。</figcaption></figure>
+      <figure><img src="assets/photo_arm_servo.jpg" alt="舵机近景" loading="lazy"><figcaption>四轴臂近景：舵机嵌进打印件。</figcaption></figure>
+      <figure><img src="assets/photo_wiring_arm.jpg" alt="接线调试" loading="lazy"><figcaption>穿线接线：线束整理到主控一侧。</figcaption></figure>
+      <figure><img src="assets/photo_team_laptop.jpg" alt="串口联调" loading="lazy"><figcaption>联调现场：核对串口与网页控制。</figcaption></figure>
+      <figure><img src="assets/photo_web_tuning.jpg" alt="网页控制台" loading="lazy"><figcaption>网页控制台：四轴滑杆实物界面。</figcaption></figure>
+      <figure><img src="assets/photo_team_final.jpg" alt="团队合影" loading="lazy"><figcaption>交付日：团队与成品合影。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 十二、进度日志 ===== -->
+<section id="log">
+  <h2>十二、进度日志</h2>
+  <div class="entry">
+    <div class="tl">
+      <div class="step"><div class="t">2026-12-19</div><div class="h">选题与上电</div>
+        <p>确定期末选题：机械臂模拟晶圆搬运，自主搭建四舵机机械臂并做升级改造；确定取片位 Grove 单总线超声波到位检测，语音由同一块 S3 直接识别并驱动舵机。</p>
+        <p>晚：S3 硬件成功运行，面包板上电，OLED 点亮显示「听中… 小心」，配 I2S 喇叭、INMP441 麦克风，配网、固件启动、语音监听跑通。</p>
+      </div>
+      <div class="step"><div class="t">2026-12-20 上午</div><div class="h">阶段性大进展</div>
+        <p><strong>超声波判断程序完成：</strong>单总线取片位到位判断与语音播报逻辑写好。</p>
+        <p><strong>机械臂结构组装完成：</strong>四舵机臂本体 + 3D 打印扩展件装配到位。</p>
+        <p><strong>语音控制打通：</strong>同一块 S3 识别后直接驱动舵机，可控制单路与四路动作。</p>
+        <p><strong>网页控制程序完成：</strong>局域网控制台可用，实时读四舵机状态。</p>
+      </div>
+      <div class="step"><div class="t">2026-12-20 下午</div><div class="h">v2 晶圆传输升级与交付</div>
+        <p>按试打反馈修正几何（M2 1.8 自攻 / 2.2 过孔、Ø50 打印晶圆、50 mm 叉爪、驱动距 37），完成四盘 31 件 3MF/STL/STEP 与 H2D 单盘合并；产出 12 步 3D 装配动画；整机联调与团队合影归档。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Azathothex · 期末项目汇报 · Last update: 2026-12-20</div>
+  <div><a href="index.html">首页</a> · <a href="final.html">技术日志</a> · <a href="contest.html">TRAE 冲刺手册</a> · <a href="midterm.html">中期日志</a> · <a href="upgrade.html">3D 装配动画</a> · <a href="vision.html">视觉检测</a> · <a href="https://guokun-dev.eu.cc/" target="_blank" rel="noopener">主站 ↗</a></div>
+</footer>
+
+</div>
+<button class="to-top" aria-label="返回顶部">↑</button>
+</body>
+</html>

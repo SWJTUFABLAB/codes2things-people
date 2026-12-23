@@ -1,20 +1,1304 @@
-/*
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="陈梓俊">
+    <meta name="description" content="陈梓俊的期末创新项目：晶圆干燥柜（Wafer Dry Cabinet）。用 ESP32-S3、DHT22、AT8236、OLED 与 WS2812 实现自动除湿控制，并附演示视频与 Arduino 控制程序。">
+    <title>晶圆干燥柜 · 自动除湿｜期末创新项目</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ea5a25'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Arial' font-size='38' font-weight='700' fill='%23142f2b'%3ECZ%3C/text%3E%3C/svg%3E">
+    <style>
+        /* ============================================================
+           期末创新项目专页 · 晶圆干燥柜
+           图片与视频均放在本文件同级目录。
+           ============================================================ */
+
+        :root {
+            --paper: #f4efe3;
+            --card: #fbf8ef;
+            --ink: #14211e;
+            --muted: #5f6d67;
+            --line: #dcd4c3;
+            --line-strong: #c8bca7;
+            --accent: #ea5a25;
+            --accent-ink: #b33c17;
+            --teal: #0f6f68;
+            --deep: #112f2b;
+            --yellow: #f1d68b;
+            --sans: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+            --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 84px;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--paper);
+            background-image: radial-gradient(rgba(20, 33, 30, .08) .7px, transparent .8px);
+            background-size: 20px 20px;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--yellow);
+            color: var(--ink);
+        }
+
+        img, video { display: block; max-width: 100%; height: auto; }
+        a { color: var(--teal); }
+        a:hover { color: var(--accent-ink); }
+
+        :focus-visible {
+            outline: 2px solid var(--teal);
+            outline-offset: 3px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1224px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -70px;
+            left: 16px;
+            z-index: 110;
+            padding: 10px 14px;
+            border-radius: 4px;
+            background: var(--accent);
+            color: var(--ink);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: 12px; }
+
+        .scroll-progress {
+            position: fixed;
+            inset: 0 0 auto 0;
+            z-index: 120;
+            height: 3px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: 0 50%;
+            pointer-events: none;
+        }
+
+        /* ---------- 顶栏 ---------- */
+
+        .site-header {
+            background: var(--deep);
+            color: #f7f1e4;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding-top: 16px;
+            padding-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--accent);
+            color: var(--deep);
+            font: 800 14px/1 var(--mono);
+            letter-spacing: .04em;
+        }
+
+        .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+        .brand-text strong { font-size: 15px; }
+        .brand-text small { color: rgba(247, 241, 228, .62); font: 600 10px/1.4 var(--mono); letter-spacing: .08em; }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 13px;
+            color: rgba(247, 241, 228, .72);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border: 1px solid rgba(247, 241, 228, .28);
+            border-radius: 999px;
+            color: #f7f1e4;
+            font-size: 13px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .back-link:hover { color: #fff; border-color: var(--accent); }
+
+        /* ---------- Hero ---------- */
+
+        .hero { padding: 64px 0 48px; }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+            gap: 48px;
+            align-items: center;
+        }
+
+        .eyebrow, .kicker {
+            margin: 0 0 8px;
+            color: var(--accent-ink);
+            font: 700 11px/1.4 var(--mono);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(44px, 6vw, 78px);
+            line-height: 1.05;
+            letter-spacing: -.03em;
+        }
+        .hero h1 em { color: var(--accent); font-style: normal; }
+
+        .hero-sub {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: clamp(18px, 2vw, 24px);
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+
+        .hero-lead {
+            max-width: 620px;
+            margin: 20px 0 0;
+            color: #33443f;
+            font-size: 16px;
+        }
+
+        .hero-facts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1px;
+            margin: 28px 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--line);
+        }
+
+        .fact { padding: 13px 16px; background: rgba(251, 248, 239, .86); }
+        .fact dt {
+            color: var(--muted);
+            font: 700 10px/1.4 var(--mono);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .fact dd { margin: 4px 0 0; font-size: 14px; font-weight: 700; line-height: 1.45; }
+
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-decoration: none;
+            transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-ink); color: #fff; }
+        .btn-ghost { border-color: var(--line-strong); color: var(--ink); background: rgba(251, 248, 239, .6); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent-ink); }
+        .btn-light { background: var(--card); color: var(--ink); }
+        .btn-light:hover { background: #fff; color: var(--ink); }
+
+        .hero-visual { position: relative; }
+
+        .photo-card {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--card);
+            box-shadow: 0 24px 60px -36px rgba(17, 47, 43, .65);
+            transform: rotate(1.2deg);
+        }
+
+        .project-photo { margin: 0; }
+        .project-photo img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        figcaption {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 8px 12px;
+            padding: 12px 4px 2px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .fig-no {
+            color: var(--accent-ink);
+            font: 700 10px/1.4 var(--mono);
+            letter-spacing: .08em;
+        }
+
+        .visual-tag {
+            position: absolute;
+            z-index: 2;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: var(--deep);
+            color: #f7f1e4;
+            box-shadow: 0 8px 20px -10px rgba(17, 47, 43, .9);
+            font: 700 10px/1 var(--mono);
+            letter-spacing: .06em;
+        }
+        .visual-tag-1 { top: -13px; right: 8px; transform: rotate(3deg); }
+        .visual-tag-2 { bottom: 40px; left: -20px; background: var(--accent); color: #fff; transform: rotate(-3deg); }
+
+        /* ---------- 亮点条 ---------- */
+
+        .req-bar { padding: 18px 0; background: var(--deep); color: #f7f1e4; }
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .req-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-left: 14px;
+            border-left: 2px solid rgba(234, 90, 37, .68);
+        }
+        .req-no { color: var(--accent); font: 700 10px/1 var(--mono); letter-spacing: .08em; }
+        .req-item strong { font-size: 14px; line-height: 1.45; }
+        .req-item small { color: rgba(247, 241, 228, .62); font-size: 12px; line-height: 1.45; }
+
+        /* ---------- 目录 ---------- */
+
+        .toc {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid var(--line);
+            background: rgba(244, 239, 227, .94);
+            backdrop-filter: blur(8px);
+        }
+        .toc-inner {
+            display: flex;
+            gap: 22px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            overflow-x: auto;
+        }
+        .toc a {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .toc a:hover, .toc a.is-active { color: var(--accent-ink); }
+
+        /* ---------- 通用区块 ---------- */
+
+        .section { padding: 68px 0; }
+        .section + .section { border-top: 1px solid var(--line); }
+
+        .section-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+        .section-index {
+            padding-top: 5px;
+            color: var(--accent);
+            font: 700 12px/1 var(--mono);
+        }
+        .section-head h2 {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.18;
+            letter-spacing: -.02em;
+        }
+        .section-lead { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+        .panel {
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--card);
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .panel-head h3 { margin: 0; font-size: 18px; line-height: 1.35; }
+        .panel-tag {
+            padding: 6px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            font: 700 10px/1 var(--mono);
+            letter-spacing: .08em;
+            white-space: nowrap;
+        }
+
+        /* ---------- 项目介绍 ---------- */
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .info-card {
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--card);
+        }
+        .info-meta {
+            margin-bottom: 7px;
+            color: var(--accent-ink);
+            font: 700 10px/1.4 var(--mono);
+            letter-spacing: .1em;
+        }
+        .info-card h3 { margin: 0; font-size: 20px; }
+        .info-card p { margin: 10px 0 0; color: #33443f; }
+        .feature-list { margin: 10px 0 0; padding-left: 1.1em; color: #33443f; }
+        .feature-list li { margin: 7px 0; }
+
+        /* ---------- 演示视频 ---------- */
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.72fr) minmax(260px, .68fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .video-panel {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--card);
+        }
+        .video-shell {
+            overflow: hidden;
+            border-radius: 12px;
+            background: #0b1412;
+        }
+        .video-shell video { width: 100%; height: auto; }
+        .video-caption { margin: 12px 6px 4px; color: var(--muted); font-size: 13px; }
+
+        .meta-list { margin: 0; padding: 0; list-style: none; }
+        .meta-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 11px 0;
+            border-bottom: 1px dashed var(--line);
+            font-size: 13px;
+        }
+        .meta-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+        .meta-list span { color: var(--muted); }
+        .meta-list strong { text-align: right; }
+
+        /* ---------- 系统方案 ---------- */
+
+        .system-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(270px, .65fr);
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .flow-node {
+            flex: 1 1 145px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--paper);
+            text-align: center;
+        }
+        .flow-node.core {
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+        .node-role {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--accent-ink);
+            font: 700 9px/1.3 var(--mono);
+            letter-spacing: .1em;
+        }
+        .flow-node strong { display: block; font-size: 14px; line-height: 1.4; }
+        .flow-node small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        .flow-arrow { color: var(--accent); font-size: 20px; font-weight: 700; }
+        .flow-stack { display: grid; flex: 1 1 145px; gap: 10px; }
+        .flow-foot {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--line);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .check-list { display: grid; gap: 12px; margin-top: 12px; }
+        .check-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.55; }
+        .check-mark {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            margin-top: 3px;
+            border: 1px solid var(--teal);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, var(--teal) 0 3px, transparent 3.5px);
+        }
+        .check-item strong { display: block; color: var(--ink); }
+        .check-item span { color: var(--muted); }
+
+        .bom-panel { margin-top: 0; }
+        .table-wrap { overflow-x: auto; }
+        .bom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .bom-table th {
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--line-strong);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .bom-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+        .bom-table tr:last-child td { border-bottom: 0; }
+        .cat {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(15, 111, 104, .1);
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* ---------- 制作与装配 ---------- */
+
+        .timeline { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+        .timeline-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 16px; }
+        .timeline-dot {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--deep);
+            color: #f7f1e4;
+            font: 700 11px/1 var(--mono);
+            box-shadow: 0 0 0 4px rgba(17, 47, 43, .08);
+        }
+        .timeline-card {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--card);
+        }
+        .timeline-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 5px;
+            color: var(--accent-ink);
+            font: 700 10px/1.4 var(--mono);
+            letter-spacing: .08em;
+        }
+        .timeline-date { color: var(--muted); }
+        .timeline-card h3 { margin: 0 0 5px; font-size: 18px; line-height: 1.4; }
+        .timeline-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+        .showcase-photo {
+            margin: 26px 0 0;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--card);
+        }
+        .showcase-photo img {
+            width: 100%;
+            max-height: 560px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        /* ---------- 控制程序 ---------- */
+
+        .code-notes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .code-note {
+            padding: 18px 20px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+        }
+        .code-note h3 { margin: 0 0 4px; font-size: 15px; }
+        .code-note p { margin: 0; color: var(--muted); font-size: 13px; }
+
+        .code-panel {
+            overflow: hidden;
+            border: 1px solid #1f3a34;
+            border-radius: 18px;
+            background: #0f1c19;
+            color: #e8f1ec;
+            box-shadow: 0 24px 50px -40px rgba(17, 47, 43, .9);
+        }
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px 18px;
+            border-bottom: 1px solid #1f3a34;
+            background: #0b1513;
+            color: #9fb4aa;
+            font: 600 11px/1.4 var(--mono);
+            letter-spacing: .06em;
+        }
+        .code-topbar-left { display: flex; align-items: center; gap: 14px; }
+        .code-dots { display: flex; gap: 6px; }
+        .code-dots span { width: 9px; height: 9px; border-radius: 50%; background: #2c4740; }
+        .copy-btn {
+            padding: 7px 12px;
+            border: 1px solid #36564d;
+            border-radius: 999px;
+            background: transparent;
+            color: #d5e3dc;
+            font: 600 11px/1 var(--mono);
+            cursor: pointer;
+        }
+        .copy-btn:hover { border-color: var(--accent); color: #fff; }
+
+        .code-block {
+            max-height: 560px;
+            margin: 0;
+            padding: 20px 22px;
+            overflow: auto;
+            background: transparent;
+            color: #dcebe4;
+            font: 13px/1.65 var(--mono);
+            tab-size: 2;
+            white-space: pre;
+        }
+        .code-block code { font-family: inherit; }
+
+        .source-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+        .source-note code { color: var(--teal); }
+
+        /* ---------- 复盘总结 ---------- */
+
+        .reflect-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .reflect-card {
+            position: relative;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--card);
+        }
+        .reflect-num {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font: 700 11px/1 var(--mono);
+            letter-spacing: .08em;
+        }
+        .reflect-card h3 { margin: 0 0 6px; font-size: 18px; }
+        .reflect-card p { margin: 0; color: #33443f; font-size: 14px; }
+
+        .closing-band {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-top: 26px;
+            padding: 32px 34px;
+            border-radius: 20px;
+            background: var(--deep);
+            color: #f7f1e4;
+        }
+        .closing-band .kicker { color: rgba(234, 90, 37, .92); margin: 0 0 8px; }
+        .closing-band h2 { margin: 0; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.25; letter-spacing: -.02em; }
+
+        /* ---------- 页脚 ---------- */
+
+        .site-footer {
+            padding: 26px 0 34px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .footer-inner {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .footer-name { margin: 0; color: var(--ink); font-weight: 700; }
+        .footer-course { margin: 2px 0 0; }
+        .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+        .footer-links a { color: var(--muted); text-decoration: none; }
+        .footer-links a:hover { color: var(--accent-ink); }
+
+        /* ---------- 响应式 ---------- */
+
+        @media (max-width: 960px) {
+            .hero-grid, .system-layout, .demo-grid { grid-template-columns: 1fr; }
+            .hero-visual { max-width: 680px; }
+            .req-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .header-meta .header-course { display: none; }
+        }
+
+        @media (max-width: 720px) {
+            .wrap { padding: 0 18px; }
+            .header-inner { gap: 12px; }
+            .brand-text small { display: none; }
+            .hero { padding-top: 38px; }
+            .hero-facts { grid-template-columns: 1fr; }
+            .intro-grid, .code-notes, .reflect-grid { grid-template-columns: 1fr; }
+            .closing-band, .footer-inner { align-items: flex-start; flex-direction: column; }
+            .closing-band { padding: 26px 22px; }
+            .section { padding: 48px 0; }
+            .panel, .info-card, .reflect-card { padding: 20px; }
+            .timeline-item { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
+            .timeline-dot { width: 30px; height: 30px; font-size: 10px; }
+            .timeline-card { padding: 16px; }
+            .req-grid { grid-template-columns: 1fr; }
+            .visual-tag-2 { left: 8px; }
+
+            .bom-table thead { display: none; }
+            .bom-table, .bom-table tbody, .bom-table tr, .bom-table td { display: block; width: 100%; }
+            .bom-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+            .bom-table tr:last-child { border-bottom: 0; }
+            .bom-table td { display: flex; gap: 12px; padding: 4px 0; border: 0; }
+            .bom-table td::before {
+                content: attr(data-label);
+                flex: 0 0 84px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .btn { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="../html">
+                <span class="brand-mark" aria-hidden="true">CZ</span>
+                <span class="brand-text">
+                    <strong>我的创客日志</strong>
+                    <small>MAKER LOG / 2026</small>
+                </span>
+            </a>
+            <div class="header-meta">
+                <span class="header-course">从代码到实物：DIY半导体设备</span>
+                <a class="back-link" href="../html"><span aria-hidden="true">←</span> 返回日志首页</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- ==================== Hero ==================== -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="wrap hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">JD2026 / FINAL PROJECT</p>
+                    <h1 id="hero-title">晶圆<em>干燥柜</em></h1>
+                    <p class="hero-sub">自动除湿 · ESP32-S3 控制</p>
+                    <p class="hero-lead">
+                        一个会自己“看湿度”的小柜子：DHT22 每 2 秒读取柜内温湿度，湿度升到 60% 自动开风扇，降到 50% 自动停；OLED 实时显示数据，WS2812 灯带用颜色提示状态，整机装进 3D 打印外壳，用 USB 5V 移动电源供电。
+                    </p>
+
+                    <dl class="hero-facts">
+                        <div class="fact">
+                            <dt>主控</dt>
+                            <dd>ESP32-S3 DevKitC-1</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>温湿度</dt>
+                            <dd>DHT22</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>执行</dt>
+                            <dd>AT8236 + 5V 风扇</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>显示</dt>
+                            <dd>SSD1306 OLED · 128×64</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>状态灯</dt>
+                            <dd>WS2812 × 8</dd>
+                        </div>
+                        <div class="fact">
+                            <dt>供电</dt>
+                            <dd>USB 5V 移动电源</dd>
+                        </div>
+                    </dl>
+
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#demo">观看演示视频 <span aria-hidden="true">↓</span></a>
+                        <a class="btn btn-ghost" href="#code">查看控制程序</a>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="photo-card">
+                        <figure class="project-photo">
+                            <img src="finalterm-device.jpg" width="1280" height="720" alt="白色 3D 打印晶圆干燥柜上电演示：顶部 OLED 显示温湿度，侧面绿色灯带点亮，右侧连接移动电源。">
+                            <figcaption><span class="fig-no">FINAL BUILD</span><span>上电后的晶圆干燥柜，绿色灯带表示干燥状态。</span></figcaption>
+                        </figure>
+                    </div>
+                    <span class="visual-tag visual-tag-1">JD2026</span>
+                    <span class="visual-tag visual-tag-2">ESP32-S3 · DHT22</span>
+                </div>
+            </div>
+
+            <div class="wrap" style="margin-top: 36px;">
+                <div class="panel" style="display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;">
+                    <div>
+                        <p class="kicker" style="margin-bottom:6px;">DEMO VIDEO / 现场演示</p>
+                        <p style="margin:0;font-weight:700;font-size:17px;">34 秒视频记录：上电显示、状态灯与开盖查看内部结构。</p>
+                    </div>
+                    <a class="btn btn-primary" href="#demo">播放视频 <span aria-hidden="true">▶</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 项目亮点 -->
+        <div class="req-bar" role="group" aria-label="项目亮点">
+            <div class="wrap req-grid">
+                <div class="req-item">
+                    <span class="req-no">01</span>
+                    <strong>60% / 50% 回差控制</strong>
+                    <small>湿度高了开风扇，降到阈值自动停</small>
+                </div>
+                <div class="req-item">
+                    <span class="req-no">02</span>
+                    <strong>2 秒采样</strong>
+                    <small>DHT22 持续读取温度与湿度</small>
+                </div>
+                <div class="req-item">
+                    <span class="req-no">03</span>
+                    <strong>OLED + 灯带</strong>
+                    <small>数据看得见，状态一眼识别</small>
+                </div>
+                <div class="req-item">
+                    <span class="req-no">04</span>
+                    <strong>3D 打印外壳</strong>
+                    <small>风扇、控制板与接线收进柜体</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 目录 -->
+        <nav class="toc" aria-label="本页目录">
+            <div class="wrap toc-inner">
+                <a href="#intro" class="is-active">01 项目介绍</a>
+                <a href="#demo">02 演示视频</a>
+                <a href="#system">03 系统方案</a>
+                <a href="#build">04 制作与装配</a>
+                <a href="#code">05 控制程序</a>
+                <a href="#reflection">06 复盘总结</a>
+            </div>
+        </nav>
+
+        <!-- ==================== 01 项目介绍 ==================== -->
+        <section class="section" id="intro">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">01</span>
+                    <div>
+                        <p class="kicker">ABOUT THE PROJECT</p>
+                        <h2>项目介绍</h2>
+                        <p class="section-lead">让柜内湿度保持在自己的舒适区。</p>
+                    </div>
+                </header>
+
+                <div class="intro-grid">
+                    <article class="info-card">
+                        <div class="info-meta">PROJECT BRIEF</div>
+                        <h3>项目简介</h3>
+                        <p>晶圆干燥柜是一个以 ESP32-S3 为主控的自动除湿装置。柜内 DHT22 每 2 秒采集温湿度，湿度达到阈值后由 AT8236 驱动风扇除湿；OLED 显示实时数据，WS2812 灯带用颜色提示状态。整机装在 3D 打印外壳内，用 USB 5V 移动电源供电。</p>
+                    </article>
+                    <article class="info-card">
+                        <div class="info-meta">KEY FEATURES</div>
+                        <h3>核心功能</h3>
+                        <ul class="feature-list">
+                            <li><strong>自动除湿</strong>：湿度 ≥ 60% 启动风扇，≤ 50% 停止，回差避免频繁启停。</li>
+                            <li><strong>状态可见</strong>：OLED 显示湿度、温度与风扇状态，灯带用绿 / 黄 / 红 / 蓝提示。</li>
+                            <li><strong>故障保护</strong>：连续 3 次读取失败判定传感器故障，停风扇并亮红灯。</li>
+                            <li><strong>软启动</strong>：风扇 800 ms 渐变升速，降低 USB 供电瞬间冲击。</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 02 演示视频 ==================== -->
+        <section class="section" id="demo">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">02</span>
+                    <div>
+                        <p class="kicker">DEMO VIDEO</p>
+                        <h2>演示视频</h2>
+                        <p class="section-lead">从通电显示到开盖查看内部结构。</p>
+                    </div>
+                </header>
+
+                <div class="demo-grid">
+                    <div class="video-panel">
+                        <div class="video-shell">
+                            <video controls playsinline preload="metadata" poster="finalterm-device.jpg" width="1280" height="720">
+                                <source src="finalterm-demo.mp4" type="video/mp4">
+                                您的浏览器不支持视频播放，请<a href="finalterm-demo.mp4">下载观看</a>。
+                            </video>
+                        </div>
+                        <p class="video-caption">通电后 OLED 显示温湿度与风扇状态，灯带指示当前状态；打开柜盖可以看到内部的风扇、控制板和接线。为方便网页公开播放，页面使用压缩后的版本，原始视频也保存在同目录。</p>
+                    </div>
+
+                    <aside class="panel">
+                        <div class="panel-head">
+                            <h3>视频信息</h3>
+                            <span class="panel-tag">DEMO VIDEO</span>
+                        </div>
+                        <ul class="meta-list">
+                            <li><span>时长</span><strong>00:34</strong></li>
+                            <li><span>分辨率</span><strong>1280 × 720</strong></li>
+                            <li><span>格式</span><strong>MP4 · H.264</strong></li>
+                            <li><span>录制时间</span><strong>2026.12.20</strong></li>
+                            <li><span>公开播放版</span><strong><a href="finalterm-demo.mp4">finalterm-demo.mp4</a> · 约 8 MB</strong></li>
+                            <li><span>原始文件</span><strong><a href="af0cab0e8af317ec78f4c9ef4506d8dd.mp4">下载原始视频</a> · 约 12 MB</strong></li>
+                        </ul>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 03 系统方案 ==================== -->
+        <section class="section" id="system">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">03</span>
+                    <div>
+                        <p class="kicker">SYSTEM &amp; COMPONENTS</p>
+                        <h2>系统方案</h2>
+                        <p class="section-lead">传感器采集、主控判断、风扇执行，数据同时送到屏幕和灯带。</p>
+                    </div>
+                </header>
+
+                <div class="system-layout">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h3>系统框图</h3>
+                            <span class="panel-tag">BLOCK DIAGRAM</span>
+                        </div>
+                        <div class="flow">
+                            <div class="flow-node">
+                                <span class="node-role">INPUT</span>
+                                <strong>DHT22</strong>
+                                <small>温度 / 湿度采集</small>
+                            </div>
+                            <div class="flow-arrow" aria-hidden="true">→</div>
+                            <div class="flow-node core">
+                                <span class="node-role">MCU</span>
+                                <strong>ESP32-S3</strong>
+                                <small>采样 · 判断 · 控制</small>
+                            </div>
+                            <div class="flow-arrow" aria-hidden="true">→</div>
+                            <div class="flow-node">
+                                <span class="node-role">DRIVER</span>
+                                <strong>AT8236</strong>
+                                <small>PWM 驱动风扇</small>
+                            </div>
+                            <div class="flow-arrow" aria-hidden="true">→</div>
+                            <div class="flow-node">
+                                <span class="node-role">OUTPUT</span>
+                                <strong>5V 风扇</strong>
+                                <small>柜内空气循环</small>
+                            </div>
+                        </div>
+                        <div class="flow-stack" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr));">
+                            <div class="flow-node">
+                                <span class="node-role">DISPLAY</span>
+                                <strong>SSD1306 OLED</strong>
+                                <small>湿度 · 温度 · 风扇状态</small>
+                            </div>
+                            <div class="flow-node">
+                                <span class="node-role">INDICATOR</span>
+                                <strong>WS2812 × 8</strong>
+                                <small>绿 / 黄 / 红 / 蓝状态灯</small>
+                            </div>
+                        </div>
+                        <div class="flow-foot">
+                            <span>采样周期：2 s</span>
+                            <span>开启阈值：RH ≥ 60%</span>
+                            <span>关闭阈值：RH ≤ 50%</span>
+                            <span>软启动：800 ms</span>
+                            <span>供电：USB 5V</span>
+                        </div>
+                    </div>
+
+                    <aside class="panel">
+                        <div class="panel-head">
+                            <h3>控制逻辑</h3>
+                            <span class="panel-tag">CONTROL LOGIC</span>
+                        </div>
+                        <div class="check-list">
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>湿度控制</strong>
+                                    <span>湿度 ≥ 60% 开风扇；≤ 50% 停风扇，用回差避免抖动。</span>
+                                </span>
+                            </div>
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>软启动</strong>
+                                    <span>风扇在 800 ms 内从 0 逐渐升到设定 PWM。</span>
+                                </span>
+                            </div>
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>故障保护</strong>
+                                    <span>连续 3 次读取失败，停风扇并亮红灯。</span>
+                                </span>
+                            </div>
+                            <div class="check-item">
+                                <span class="check-mark" aria-hidden="true"></span>
+                                <span>
+                                    <strong>状态显示</strong>
+                                    <span>OLED 每 100 ms 刷新；灯带按状态变色。</span>
+                                </span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="panel bom-panel">
+                    <div class="panel-head">
+                        <h3>物料清单</h3>
+                        <span class="panel-tag">BILL OF MATERIALS</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="bom-table">
+                            <caption class="sr-only">晶圆干燥柜物料清单</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">类别</th>
+                                    <th scope="col">名称 / 型号</th>
+                                    <th scope="col">数量</th>
+                                    <th scope="col">在项目中的作用</th>
+                                    <th scope="col">备注</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">主控</span></td>
+                                    <td data-label="名称 / 型号">ESP32-S3 DevKitC-1</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">读取传感器、控制风扇与显示</td>
+                                    <td data-label="备注">Arduino 框架</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">传感</span></td>
+                                    <td data-label="名称 / 型号">DHT22 温湿度传感器</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">采集柜内温度与湿度</td>
+                                    <td data-label="备注">GPIO4</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">驱动</span></td>
+                                    <td data-label="名称 / 型号">AT8236 电机驱动模块</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">驱动 5V 风扇</td>
+                                    <td data-label="备注">PWM 调速</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">执行</span></td>
+                                    <td data-label="名称 / 型号">5V 直流风扇</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">推动柜内空气循环除湿</td>
+                                    <td data-label="备注">由 AT8236 驱动</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">显示</span></td>
+                                    <td data-label="名称 / 型号">SSD1306 OLED · 128×64</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">显示湿度、温度与风扇状态</td>
+                                    <td data-label="备注">I2C · 0x3C</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">指示</span></td>
+                                    <td data-label="名称 / 型号">WS2812 RGB 灯带</td>
+                                    <td data-label="数量">8 颗</td>
+                                    <td data-label="作用">用颜色提示当前状态</td>
+                                    <td data-label="备注">GPIO12</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">结构</span></td>
+                                    <td data-label="名称 / 型号">3D 打印外壳</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">容纳风扇、控制板与走线</td>
+                                    <td data-label="备注">白色外壳</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">供电</span></td>
+                                    <td data-label="名称 / 型号">USB 5V 移动电源</td>
+                                    <td data-label="数量">1</td>
+                                    <td data-label="作用">整机供电</td>
+                                    <td data-label="备注">演示时使用</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="类别"><span class="cat">连接</span></td>
+                                    <td data-label="名称 / 型号">面包板 / 洞洞板、杜邦线</td>
+                                    <td data-label="数量">1 套</td>
+                                    <td data-label="作用">搭建电路与内部走线</td>
+                                    <td data-label="备注">调试使用</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="source-note">引脚分配：DHT22 → GPIO4；风扇 PWM → GPIO5；OLED SDA / SCL → GPIO8 / GPIO9；WS2812 → GPIO12。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 04 制作与装配 ==================== -->
+        <section class="section" id="build">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">04</span>
+                    <div>
+                        <p class="kicker">BUILD &amp; ASSEMBLY</p>
+                        <h2>制作与装配</h2>
+                        <p class="section-lead">把传感器、风扇、显示和灯带装进同一个柜体。</p>
+                    </div>
+                </header>
+
+                <ol class="timeline">
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">01</div>
+                        <article class="timeline-card">
+                            <div class="timeline-meta">
+                                <span class="timeline-stage">STEP 01</span>
+                                <span class="timeline-date">2026.12</span>
+                            </div>
+                            <h3>方案确定</h3>
+                            <p>明确“自动除湿”的目标，确定 DHT22 + ESP32-S3 + 风扇 + OLED + 灯带的方案，并设计白色 3D 打印外壳。</p>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">02</div>
+                        <article class="timeline-card">
+                            <div class="timeline-meta">
+                                <span class="timeline-stage">STEP 02</span>
+                                <span class="timeline-date">2026.12</span>
+                            </div>
+                            <h3>电路连接</h3>
+                            <p>按引脚表连接 DHT22、AT8236、OLED 与 WS2812；风扇通过 AT8236 由 ESP32 的 PWM 信号控制。</p>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">03</div>
+                        <article class="timeline-card">
+                            <div class="timeline-meta">
+                                <span class="timeline-stage">STEP 03</span>
+                                <span class="timeline-date">2026.12</span>
+                            </div>
+                            <h3>程序编写</h3>
+                            <p>用 Arduino 框架编写控制程序：2 秒采样、60% / 50% 回差、800 ms 软启动、连续 3 次失败判定传感器故障，并在 OLED 与灯带上显示状态。</p>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">04</div>
+                        <article class="timeline-card">
+                            <div class="timeline-meta">
+                                <span class="timeline-stage">STEP 04</span>
+                                <span class="timeline-date">2026.12</span>
+                            </div>
+                            <h3>总装与调试</h3>
+                            <p>将控制板、风扇、灯带和 OLED 装入外壳，接通 USB 5V 供电，检查读数、灯带颜色与风扇启停。</p>
+                        </article>
+                    </li>
+                    <li class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true">05</div>
+                        <article class="timeline-card">
+                            <div class="timeline-meta">
+                                <span class="timeline-stage">STEP 05</span>
+                                <span class="timeline-date">2026.12.20</span>
+                            </div>
+                            <h3>成果展示</h3>
+                            <p>拍摄演示视频，记录上电显示、灯带状态与开盖后的内部结构，并完成期末项目现场展示。</p>
+                        </article>
+                    </li>
+                </ol>
+
+                <figure class="showcase-photo">
+                    <img src="e61a6899f5efc492cdbac89b2eaa63ab.jpg" width="1920" height="1440" loading="lazy" alt="期末项目展示现场合影，桌面上摆放着白色晶圆干燥柜与项目展示材料。">
+                    <figcaption>
+                        <span class="fig-no">SHOWCASE / 展示现场</span>
+                        期末项目展示现场：桌面上的白色柜体与项目展示材料。
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- ==================== 05 控制程序 ==================== -->
+        <section class="section" id="code">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">05</span>
+                    <div>
+                        <p class="kicker">FIRMWARE &amp; CODE</p>
+                        <h2>控制程序</h2>
+                        <p class="section-lead">ESP32-S3 · Arduino 框架 · U8g2 / Adafruit NeoPixel / DHT。</p>
+                    </div>
+                </header>
+
+                <div class="code-notes">
+                    <article class="code-note">
+                        <h3>采样与回差</h3>
+                        <p>每 2 秒读取一次 DHT22；湿度 ≥ 60% 启动风扇，≤ 50% 停止，回差区间避免风扇频繁启停。</p>
+                    </article>
+                    <article class="code-note">
+                        <h3>故障与显示</h3>
+                        <p>连续 3 次读取失败判定传感器故障，风扇停止并亮红灯；OLED 每 100 ms 刷新温湿度与风扇状态。</p>
+                    </article>
+                    <article class="code-note">
+                        <h3>软启动</h3>
+                        <p>风扇启动时在 800 ms 内从 0 渐变到设定 PWM，降低 USB 供电的瞬间冲击。</p>
+                    </article>
+                    <article class="code-note">
+                        <h3>依赖库</h3>
+                        <p>U8g2（oliver）、Adafruit NeoPixel、DHT sensor library（Adafruit），在 Arduino IDE 中安装后编译。</p>
+                    </article>
+                </div>
+
+                <div class="code-panel">
+                    <div class="code-topbar">
+                        <div class="code-topbar-left">
+                            <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span>SOURCE / wafer_dry_cabinet.ino</span>
+                        </div>
+                        <button class="copy-btn" type="button" id="copy-code">复制代码</button>
+                    </div>
+                    <pre class="code-block" id="code-block"><code>/*
  * 晶圆干燥柜 / 自动除湿柜（Wafer Dry Cabinet）控制程序
  * 主控：ESP32-S3 DevKitC-1（Arduino 框架）
  * 依赖库：U8g2（oliver）、Adafruit NeoPixel、DHT sensor library（Adafruit）
  *
  * 功能：
  *  - DHT22 每 2 秒读取柜内温度、湿度
- *  - 湿度 >= RH_ON_PCT：自动开风扇除湿；湿度 <= RH_OFF_PCT：自动停风扇（回差控制）
+ *  - 湿度 &gt;= RH_ON_PCT：自动开风扇除湿；湿度 &lt;= RH_OFF_PCT：自动停风扇（回差控制）
  *  - OLED 显示湿度、温度、风扇状态；WS2812 指示绿（干燥）/ 黄（除湿中）/ 红（传感器故障）
  *  - 连续读取失败 3 次判传感器故障，停风扇并红灯提示
  */
 
-#include <Arduino.h>
-#include <Wire.h>
-#include <U8g2lib.h>
-#include <Adafruit_NeoPixel.h>
-#include <DHT.h>
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+#include &lt;DHT.h&gt;
 
 // ==================== 引脚定义（ESP32-S3） ====================
 #define PIN_DHT        4    // DHT22 DATA（选带 PCB 的模块，板载上拉）
@@ -64,17 +1348,17 @@ void fanWrite(int duty) {
 void updateFan() {
   if (!fanOn) return;
   uint32_t t = millis() - fanRampStartMs;
-  int duty = (t >= FAN_RAMP_MS) ? FAN_PWM_ON : (int)((uint32_t)FAN_PWM_ON * t / FAN_RAMP_MS);
+  int duty = (t &gt;= FAN_RAMP_MS) ? FAN_PWM_ON : (int)((uint32_t)FAN_PWM_ON * t / FAN_RAMP_MS);
   fanWrite(duty);
 }
 
 // ==================== WS2812 ====================
 void setLed(uint8_t r, uint8_t g, uint8_t b) {
-  if (r == ledR && g == ledG && b == ledB) return;
+  if (r == ledR &amp;&amp; g == ledG &amp;&amp; b == ledB) return;
   ledR = r;
   ledG = g;
   ledB = b;
-  for (int i = 0; i < WS2812_COUNT; i++) {
+  for (int i = 0; i &lt; WS2812_COUNT; i++) {
     strip.setPixelColor(i, strip.Color(r, g, b));
   }
   strip.show();
@@ -95,20 +1379,20 @@ void updateLed() {
 // ==================== DHT22 读取与风扇回差控制 ====================
 void updateDht() {
   uint32_t now = millis();
-  if (now - lastDhtReadMs < DHT_READ_INTERVAL_MS) return;
+  if (now - lastDhtReadMs &lt; DHT_READ_INTERVAL_MS) return;
   lastDhtReadMs = now;
 
   float h = dht.readHumidity();
   float t = dht.readTemperature();
 
-  if (isnan(h) || isnan(t) || h < 0.0f || h > 100.0f) {
+  if (isnan(h) || isnan(t) || h &lt; 0.0f || h &gt; 100.0f) {
     dhtErrCount++;
-    if (dhtErrCount >= DHT_ERR_LIMIT) {
+    if (dhtErrCount &gt;= DHT_ERR_LIMIT) {
       sensorError = true;
       if (fanOn) {
         fanOn = false;
         fanWrite(0);
-        Serial.println("[FAN] OFF (sensor error)");
+        Serial.println(&quot;[FAN] OFF (sensor error)&quot;);
       }
     }
     return;
@@ -120,15 +1404,15 @@ void updateDht() {
   humidity = h;
   tempC = t;
 
-  if (humidity >= RH_ON_PCT && !fanOn) {
+  if (humidity &gt;= RH_ON_PCT &amp;&amp; !fanOn) {
     fanOn = true;
     fanRampStartMs = millis();
     fanWrite(0);
-    Serial.printf("[FAN] ON  RH=%.1f%%\n", humidity);
-  } else if (humidity <= RH_OFF_PCT && fanOn) {
+    Serial.printf(&quot;[FAN] ON  RH=%.1f%%\n&quot;, humidity);
+  } else if (humidity &lt;= RH_OFF_PCT &amp;&amp; fanOn) {
     fanOn = false;
     fanWrite(0);
-    Serial.printf("[FAN] OFF RH=%.1f%%\n", humidity);
+    Serial.printf(&quot;[FAN] OFF RH=%.1f%%\n&quot;, humidity);
   }
 }
 
@@ -138,40 +1422,40 @@ void drawUi() {
 
   u8g2.clearBuffer();
   u8g2.setFont(u8g2_font_6x10_tf);
-  u8g2.drawStr(0, 9, "WAFER DRY CABINET");
+  u8g2.drawStr(0, 9, &quot;WAFER DRY CABINET&quot;);
 
   // 湿度大字
-  if (dhtValid && !isnan(humidity)) {
+  if (dhtValid &amp;&amp; !isnan(humidity)) {
     int h = (int)(humidity + 0.5f);
-    if (h < 0) h = 0;
-    if (h > 100) h = 100;
-    snprintf(buf, sizeof(buf), "%3d", h);
+    if (h &lt; 0) h = 0;
+    if (h &gt; 100) h = 100;
+    snprintf(buf, sizeof(buf), &quot;%3d&quot;, h);
   } else {
-    snprintf(buf, sizeof(buf), " --");
+    snprintf(buf, sizeof(buf), &quot; --&quot;);
   }
   u8g2.setFont(u8g2_font_logisoso20_tn);
   u8g2.drawStr(0, 34, buf);
   u8g2.setFont(u8g2_font_6x10_tf);
-  u8g2.drawStr(58, 34, "%RH");
+  u8g2.drawStr(58, 34, &quot;%RH&quot;);
 
   // 温度与风扇状态
-  if (dhtValid && !isnan(tempC)) {
-    snprintf(buf, sizeof(buf), "T:%4.1fC  FAN:%s", tempC, fanOn ? "ON " : "OFF");
+  if (dhtValid &amp;&amp; !isnan(tempC)) {
+    snprintf(buf, sizeof(buf), &quot;T:%4.1fC  FAN:%s&quot;, tempC, fanOn ? &quot;ON &quot; : &quot;OFF&quot;);
   } else {
-    snprintf(buf, sizeof(buf), "T: --.-C  FAN:%s", fanOn ? "ON " : "OFF");
+    snprintf(buf, sizeof(buf), &quot;T: --.-C  FAN:%s&quot;, fanOn ? &quot;ON &quot; : &quot;OFF&quot;);
   }
   u8g2.drawStr(0, 47, buf);
 
   // 状态提示
-  const char* msg = "";
+  const char* msg = &quot;&quot;;
   if (sensorError) {
-    msg = "DHT ERR - CHECK";
+    msg = &quot;DHT ERR - CHECK&quot;;
   } else if (!dhtValid) {
-    msg = "READING...";
+    msg = &quot;READING...&quot;;
   } else if (fanOn) {
-    msg = "DEHUMIDIFYING";
+    msg = &quot;DEHUMIDIFYING&quot;;
   } else {
-    msg = "DRY OK";
+    msg = &quot;DRY OK&quot;;
   }
   u8g2.drawStr(0, 59, msg);
 
@@ -188,7 +1472,7 @@ void setup() {
 
   Wire.begin(PIN_OLED_SDA, PIN_OLED_SCL);
   Wire.setClock(400000);
-  u8g2.setI2CAddress(0x3C << 1);
+  u8g2.setI2CAddress(0x3C &lt;&lt; 1);
   u8g2.begin();
   u8g2.setBusClock(400000);
 
@@ -203,7 +1487,7 @@ void setup() {
   lastUiMs = millis();
   drawUi();
 
-  Serial.println("Wafer dry cabinet ready.");
+  Serial.println(&quot;Wafer dry cabinet ready.&quot;);
 }
 
 void loop() {
@@ -212,8 +1496,140 @@ void loop() {
   updateLed();
 
   uint32_t now = millis();
-  if (now - lastUiMs >= UI_PERIOD_MS) {
+  if (now - lastUiMs &gt;= UI_PERIOD_MS) {
     lastUiMs = now;
     drawUi();
   }
-}
+}</code></pre>
+                </div>
+                <p class="source-note">完整控制程序已保存在本页，可直接复制到 Arduino IDE。相关文件：<code>晶圆干燥柜 / ESP32-S3</code>。</p>
+            </div>
+        </section>
+
+        <!-- ==================== 06 复盘总结 ==================== -->
+        <section class="section" id="reflection">
+            <div class="wrap">
+                <header class="section-head">
+                    <span class="section-index">06</span>
+                    <div>
+                        <p class="kicker">REFLECTION</p>
+                        <h2>复盘总结</h2>
+                        <p class="section-lead">从“能亮”到“会判断”，把代码变成看得见、摸得着的装置。</p>
+                    </div>
+                </header>
+
+                <div class="reflect-grid">
+                    <article class="reflect-card">
+                        <span class="reflect-num">01</span>
+                        <h3>做成了什么</h3>
+                        <p>完成了从硬件选型、电路连接、控制程序到 3D 打印外壳装配的完整流程，把温湿度传感、风扇控制、OLED 显示和灯带状态提示集成到一台可以独立运行的晶圆干燥柜中。</p>
+                    </article>
+                    <article class="reflect-card">
+                        <span class="reflect-num">02</span>
+                        <h3>还能怎么改进</h3>
+                        <p>后续可以对 DHT22 做更细的湿度标定，改善风道与柜体密封，记录温湿度变化曲线；同时整理内部走线，增加按键或蜂鸣器，让交互和故障提示更完整。</p>
+                    </article>
+                </div>
+
+                <div class="closing-band">
+                    <div class="closing-copy">
+                        <p class="kicker">FROM CODE TO OBJECT</p>
+                        <h2>从代码到实物，<br>让湿度自己说话。</h2>
+                    </div>
+                    <a class="btn btn-light" href="../html"><span aria-hidden="true">←</span> 返回日志首页</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <div>
+                <p class="footer-name">陈梓俊 · 2026112738 · 2026级半导体2班</p>
+                <p class="footer-course">从代码到实物：DIY半导体设备 · JD2026</p>
+            </div>
+            <div class="footer-links">
+                <a href="../html">日志首页</a>
+                <a href="https://gitee.com/fresh93/czj_log" target="_blank" rel="noopener">Gitee 仓库</a>
+                <span class="last-updated">更新于 2026.12.20</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var progress = document.querySelector('.scroll-progress');
+            var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+            var sections = tocLinks
+                .map(function (link) {
+                    return document.querySelector(link.getAttribute('href'));
+                })
+                .filter(Boolean);
+            var ticking = false;
+
+            function setActive(id) {
+                tocLinks.forEach(function (link) {
+                    link.classList.toggle('is-active', link.getAttribute('href') === '#' + id);
+                });
+            }
+
+            function updatePageState() {
+                var doc = document.documentElement;
+                var max = doc.scrollHeight - window.innerHeight;
+                var ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+                if (progress) {
+                    progress.style.transform = 'scaleX(' + ratio + ')';
+                }
+
+                var current = sections[0];
+                sections.forEach(function (section) {
+                    if (section.getBoundingClientRect().top <= 130) {
+                        current = section;
+                    }
+                });
+                if (current) {
+                    setActive(current.id);
+                }
+            }
+
+            function requestUpdate() {
+                if (ticking) { return; }
+                ticking = true;
+                window.requestAnimationFrame(function () {
+                    updatePageState();
+                    ticking = false;
+                });
+            }
+
+            window.addEventListener('scroll', requestUpdate, { passive: true });
+            window.addEventListener('resize', requestUpdate);
+            updatePageState();
+
+            var copyButton = document.getElementById('copy-code');
+            var codeBlock = document.getElementById('code-block');
+            if (copyButton && codeBlock) {
+                copyButton.addEventListener('click', function () {
+                    var text = codeBlock.innerText;
+                    function done() {
+                        var original = copyButton.textContent;
+                        copyButton.textContent = '已复制';
+                        window.setTimeout(function () {
+                            copyButton.textContent = original;
+                        }, 1600);
+                    }
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(done, function () { });
+                    } else {
+                        var range = document.createRange();
+                        range.selectNodeContents(codeBlock);
+                        var selection = window.getSelection();
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                        try { document.execCommand('copy'); done(); } catch (error) { }
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

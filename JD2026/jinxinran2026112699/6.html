@@ -9,16 +9,74 @@
 <h1>从代码到实物：DIY半导体设备 课程个人日志（HTMLLog）</h1>
 <ul>
     <li><a href="index.html">返回首页</a></li>
-  <li><a href="5.html">上一条：5：电子焊接</a></li>
-  <li><a href="7.html">下一条：7：嵌入式计算</a></li>
+    <li><a href="5.html">上一条：5：电子焊接</a></li>
+    <li><a href="7.html">下一条：7：嵌入式计算</a></li>
 </ul>
 <h2>6：C语言入门</h2>
 <ul>
-  <li>日期：</li>
-  <li>要点：变量、分支循环、函数与指针的基础。</li>
-  <li>练习程序：</li>
-  <li>遇到的问题与解决：</li>
-  <li>心得：</li>
+  <li>日期：2026.11.11</li>
+  <li>要点：WSL + VSCode 搭建 C 语言开发环境，掌握源码编写、保存、gcc 编译、程序运行完整流程，理解 Linux 命令行基础，为后续嵌入式开发铺垫。</li>
+  <li>遇到的问题与解决：
+    <ul>
+      <li>
+        问题1：打开终端默认是 Windows PowerShell / CMD，提示符为 `C:\xxx>`，无法执行 Linux 命令。
+        <figure>
+          <img src="images/17.png" alt="区分PowerShell和WSL终端">
+          <figcaption>截图：Windows PowerShell 界面，还没有进入 WSL Debian</figcaption>
+        </figure>
+        <br>解决：使用 Windows Terminal，顶部下拉选择 Debian；或者在 PowerShell 内输入 `wsl` 回车进入 Linux 环境，进入后提示符以 `$` 结尾。
+      </li>
+      <li>
+        问题2：执行 `cd ~/cp1/ch01` 报错：No such file or directory，提示目录不存在。
+        <figure>
+          <img src="images/18.png" alt="cd切换目录报错">
+          <figcaption>截图：cd 命令提示找不到文件夹</figcaption>
+        </figure>
+        <br>原因：文档里的目录结构只是规范模板，不会自动生成。解决：使用 `mkdir -p ~/cp1/ch01` 一次性创建多级文件夹，再执行 cd 进入。
+      </li>
+      <li>
+        问题3：VSCode 提示 Restricted Mode（受限模式），部分功能被锁定。
+        <figure>
+          <img src="assets/03-restricted.png" alt="受限模式提示">
+          <figcaption>截图：VSCode 受限模式提示框</figcaption>
+        </figure>
+        <br>解决：点击提示里的 Trust this folder，信任当前 ch01 工作目录，解锁全部编辑器功能。
+      </li>
+      <li>
+        问题4：编译命令执行失败，找不到 hello.c，或者 gcc 未安装。
+        <figure>
+          <figcaption>截图：gcc 编译报错信息</figcaption>
+        </figure>
+        <br>排查顺序：①确认终端当前路径是 ch01；②确认文件已经保存；③Debian 内没有 gcc 时执行 `sudo apt install gcc` 安装。编译使用规范命令：`gcc -std=c17 -Wall -Wextra hello.c -o hello`。
+      </li>
+    </ul>
+  </li>
+  <li>心得：
+    <ul>
+      <li>Windows 原生环境和 WSL 是两套完全独立的环境，路径、命令都不一样，这是嵌入式开发经常踩坑的起点。</li>
+      <li>开发顺序是固定链路：写代码 → 保存 → 编译 → 运行，保存是非常容易忽略、但必不可少的环节。</li>
+      <li>使用 `-Wall -Wextra` 开启警告，能提前发现代码隐患，养成规范的 C 语言编码习惯，对后续嵌入式项目调试很有帮助。</li>
+      <li>学会看报错信息，从报错文字定位问题，而不是盲目试错，是调试最重要的能力。</li>
+    </ul>
+  </li>
+  <li>示例代码 hello.c：
+<pre>
+#include <stdio.h>
+int main(void) {
+    printf("Hello, C!\n");
+    return 0;
+}
+</pre>
+  </li>
+  <li>用到的命令汇总：
+<pre>
+mkdir -p ~/cp1/ch01
+cd ~/cp1/ch01
+gcc -std=c17 -Wall -Wextra hello.c -o hello
+./hello
+</pre>
+  </li>
 </ul>
 </body>
 </html>
+

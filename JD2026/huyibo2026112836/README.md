@@ -85,7 +85,7 @@ build/ — 4 个零件的 STL
 #  **ESP32超声波雷达云台（Ultrasonic Radar Scanner)期末项目** 
 ![输入图片说明](images/mmexport1797685352641.jpg)
 
-一个基于 **ESP32-S2期末项目** 的自制超声波雷达扫描系统。舵机搭载 HC-SR04 传感器在 0°~180° 范围来回扫描，实时测距并通过串口发送角度和距离，Python 客户端用极坐标图可视化障碍物分布。
+一个基于 **ESP32-S2期末项目** 的自制超声波雷达扫描系统。舵机搭载 HC-SR04 传感器在 0°~180° 范围来回扫描，实时测距并通过串口发送角度和距离，Python 客户端用极坐标图可视化障碍物分布。.
 
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 ![Board](https://img.shields.io/badge/Board-LOLIN_S2_Mini-blue)
@@ -94,7 +94,7 @@ build/ — 4 个零件的 STL
 
 ---
   
-## 📂 目录结构
+## 📂 目录结构![输入图片说明](images/mmexport1797755160807.jpg)
 
 ```
 esp32-radar/

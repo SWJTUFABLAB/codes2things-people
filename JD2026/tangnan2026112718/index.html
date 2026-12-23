@@ -44,7 +44,7 @@
           <span>学期进行中</span>
           <span>3 篇工作日志</span>
           <span>1 个中期项目</span>
-          <span>期末项目：OLED 天气时钟</span>
+          <span>期末项目：MCP 智能硬件</span>
         </p>
       </div>
 
@@ -59,7 +59,7 @@
         </div>
         <div class="status-row">
           <span class="status-k">期末项目</span>
-          <span class="status-v">OLED 天气时钟（小组）</span>
+          <span class="status-v">MCP 智能硬件（小组）</span>
         </div>
         <div class="status-row">
           <span class="status-k">档案状态</span>
@@ -85,7 +85,7 @@
           <h3>想提高对电脑的掌控力</h3>
           <p>我对半导体芯片的制作一直很感兴趣，但以前只停留在「看」。选这门课，主要想把这种兴趣落到手上：学会器件仿真，也学会把东西真的做出来 —— 从建模、打印、画板、焊接，到写程序让它动起来。</p>
           <h3>这学期想做一块会看天的表</h3>
-          <p>目标听起来有点大，所以我把它拆成了两段。中期先做「机械小手」，用一个规模可控的项目把<strong>建模 → 3D 打印 → 电路 → 控制</strong>这条完整链路跑通；下半学期和组员一起做了「OLED 天气时钟」：主控联网对时、请求天气接口，再把日期、时间与天气刷到屏上。这份档案会随着进度不断变长。</p>
+          <p>目标听起来有点大，所以我把它拆成了两段。中期先做「机械小手」，用一个规模可控的项目把<strong>建模 → 3D 打印 → 电路 → 控制</strong>这条完整链路跑通；下半学期和组员一起做了一套能被 AI 直接调用的智能硬件：设备把功能注册成工具交给模型调用，屏幕上再显示联网对时的时间与天气。这份档案会随着进度不断变长。</p>
         </div>
 
         <dl class="skill-list reveal">
@@ -205,7 +205,7 @@
         <a class="chapter-card reveal" href="#ch-13" data-state="done">
           <span class="chapter-no">13</span>
           <h3>期末创新项目</h3>
-          <p>小组项目：一台会联网对时的 OLED 天气时钟。</p>
+          <p>小组项目：一套能被 AI 直接调用的 MCP 智能硬件。</p>
           <span class="chapter-state">已记录</span>
         </a>
       </div>
@@ -399,10 +399,15 @@ int main()
           <div class="chapter-head"><span class="chapter-num">10</span><h3>PCB 设计</h3></div>
           <p class="prose-lead">第一块自己画的板子从原理图开始：一颗电池经开关分成两路，每一路串一颗 100Ω 电阻限流后再点亮 LED —— 结构简单，但把「画原理图 → 转 PCB → 摆元件 → 连走线」这条流程走完了一整遍。</p>
           <p class="prose-lead">布局时想把板子做得不那么像一块练习板，于是在丝印层上画了图案。这让我意识到 PCB 的丝印层除了标元件，本身也是一块可以用来说话的地方。</p>
+          <p class="prose-lead">走线阶段把飞线一根根换成真的铜线：电源从电池座出来先过开关，再分成两路各自串电阻到 LED，信号线尽量短、尽量不走回头路。板框也在这个阶段从矩形改成了徽章的外形轮廓。最后跑 DRC，状态栏显示「检查通过 · 未连接网络 0」，这块板才算可以拿去打样。</p>
         </div>
         <figure class="project-figure">
           <img src="./assets/img/pcb-2.jpg" alt="立创 EDA 中的 PCB 布局，丝印层画有图案" width="1600" height="900" loading="lazy">
           <figcaption>立创 EDA · 丝印层上的图案</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="./assets/img/pcb-layout.jpg" alt="立创 EDA 布线完成状态：绿色走线全部布通，深黄轮廓为电子勋章外形，底部显示 DRC 检查通过、未连接网络 0" width="1600" height="875" loading="lazy">
+          <figcaption>布线完成：绿色是已布通的铜线，深黄线是勋章的外形轮廓，底部状态栏显示 DRC 检查通过、未连接网络 0</figcaption>
         </figure>
       </article>
 
@@ -468,16 +473,19 @@ int main()
       <!-- 13 -->
       <article class="chapter-block reveal" id="ch-13">
         <div>
-          <div class="chapter-head"><span class="chapter-num">13</span><h3>期末创客项目：OLED 天气时钟</h3></div>
-          <p class="prose-lead">期末我们组做了一台桌面 OLED 天气时钟：ESP-01S 通过 WiFi 连上热点，用 NTP 同步网络时间，再请求心知天气的接口拿到当地天气与温度，最后把日期、星期、时间与天气信息一起刷到 0.96 寸的 OLED 屏上。</p>
-          <p class="prose-lead">硬件是从一块 HU-061 电源底板起步的 —— 先焊稳压芯片、电容、排针和 USB 母座，把供电与连接部分做出来，再把屏和主控装上去。软件分成两块：主程序负责串口、OLED、WiFi 的初始化与 NTP 对时，天气部分单独放在 <code>weather.h</code> 里，封装接口地址、城市代码和天气信息结构体。</p>
+          <div class="chapter-head"><span class="chapter-num">13</span><h3>期末创客项目：能被 AI 调用的智能硬件</h3></div>
+          <p class="prose-lead">期末我们组做的不是一台单纯的时钟，而是「让设备能被 AI 直接操作」这件事。固件主体是一个 MCP 客户端（Model Context Protocol）：设备通过 WebSocket 连上 MCP 服务器，把自己会做的事注册成工具 —— 开关板载 LED、上报芯片型号与网络状态、做简单算术 —— 之后模型就能像调用函数一样调用这台设备。屏幕上的时间与天气，是这个工程里的显示部分。</p>
+          <p class="prose-lead">显示部分由 ESP-01S 承担：连上 WiFi 后用 NTP 同步网络时间，再请求心知天气的接口拿到当地天气与温度，最后把日期、星期、时间与天气一起刷到 0.96 寸的 OLED 屏上。天气相关的内容封装在 <code>weather.h</code> 里，包括接口地址、城市代码和天气信息结构体。</p>
+          <p class="prose-lead">硬件是从一块 HU-061 电源底板起步的 —— 先焊稳压芯片、电容、排针和 USB 母座，把供电与连接部分做出来，再把屏和主控装上去。固件一侧的分工也很清楚：主程序负责串口、OLED、WiFi 的初始化与 NTP 对时，工具注册集中在 <code>registerMcpTools()</code> 里，<code>loop()</code> 里同时跑 MCP 客户端、串口命令和状态灯三件事。</p>
           <p class="prose-lead">这是小组共同完成的项目，组长把整份记录整理成一个仓库，组员各自复刻进自己的仓库，所以这份记录也出现在每个组员的档案里。</p>
-          <p class="prose-lead">立项时我们填了一张 Hackathon 项目设计卡：组名「扎啤队」，项目「电子时钟」，使用场景是放在宿舍书桌上当常驻桌面时钟。卡上把最大技术风险写成「焊接被烫」，备选方案是离线时改用 RTC 本地时钟兜底；迭代方向留了温湿度传感器、多城市天气切换、闹钟与自定义表盘。</p>
+          <p class="prose-lead">立项时我们填了一张 Hackathon 项目设计卡：组名「扎啤队」，项目「电子时钟」，使用场景是放在宿舍书桌上当常驻桌面时钟。卡上把最大技术风险写成「焊接被烫」，备选方案是离线时改用 RTC 本地时钟兜底；迭代方向留了温湿度传感器、多城市天气切换、闹钟与自定义表盘。设计卡描述的是显示那一层；固件主体后来扩展成了可被外部调用的工具集。</p>
           <p class="callout"><strong>遇到的问题：</strong>通电后隔一会儿就黑屏，而且无法开机，只能重新断电再上电才能亮。检查后判断为接触不良，重新插拔、轻磕复位之后恢复正常。</p>
           <p class="prose-note">原始文本另存于 <code>docs/13-final-project.txt</code>，照片在 <code>assets/img/final/</code>。</p>
         </div>
         <div>
           <dl class="spec-list">
+            <div class="spec"><dt>固件主体</dt><dd>MCP 客户端，WebSocket 连接服务器</dd></div>
+            <div class="spec"><dt>注册工具</dt><dd>led_blink · 系统信息 · calculator</dd></div>
             <div class="spec"><dt>主控</dt><dd>ESP-01S（ESP8266），WiFi 联网</dd></div>
             <div class="spec"><dt>显示</dt><dd>0.96 寸 SSD1306 · 128×64 · I2C</dd></div>
             <div class="spec"><dt>供电</dt><dd>HU-061 底板 + AMS1117-3.3 稳压</dd></div>
@@ -547,6 +555,67 @@ int main()
             <figcaption>成果：OLED 屏显示日期、时间与天气</figcaption>
           </figure>
         </div>
+
+        <div class="design-card">
+          <h4>小组合照</h4>
+          <figure>
+            <img src="./assets/img/final/group-photo.jpg" alt="期末项目小组成员合影" width="1280" height="536" loading="lazy">
+            <figcaption>「扎啤队」成员合影 —— 从设计卡、备料、焊接到整机调试，是五个人一起做出来的。</figcaption>
+          </figure>
+        </div>
+
+        <div class="design-card">
+          <h4>主体固件 · MCP 工具注册</h4>
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-name">code/XiaozhiEsp32MCP.ino</span>
+            </div>
+            <div class="code-body">
+              <pre class="code-pre"><code>  // 注册LED控制工具
+  mcpClient.registerTool(
+    "led_blink",                                // 工具名称
+    "控制ESP32 LED状态",                        // 工具描述
+    "{\"properties\":{\"state\":{\"title\":\"LED状态\",\"type\":\"string\",\"enum\":[\"on\",\"off\",\"Blink\"]}},\"required\":[\"state\"],\"title\":\"LedControlArguments\",\"type\":\"object\"}",
+    [](const String& args) {
+      // 解析参数
+      DEBUG_SERIAL.println("[工具] LED控制: " + args);
+      DynamicJsonDocument doc(256);
+      DeserializationError error = deserializeJson(doc, args);
+
+      if (error) {
+        // 返回错误响应
+        WebSocketMCP::ToolResponse response("{\"success\":false,\"error\":\"无效的参数格式\"}", true);
+        return response;
+      }
+
+      String state = doc["state"].as&lt;String&gt;();
+      DEBUG_SERIAL.println("[工具] LED控制: " + state);
+
+      // 控制LED
+      if (state == "on") {
+        digitalWrite(LED_PIN, HIGH);
+      } else if (state == "off") {
+        digitalWrite(LED_PIN, LOW);
+      } else if (state == "Blink") {
+        // 为简单起见，我们只切换几次LED状态
+        for (int i = 0; i &lt; 5; i++) {
+          digitalWrite(LED_PIN, HIGH);
+          delay(200);
+          digitalWrite(LED_PIN, LOW);
+          delay(200);
+        }
+      }
+
+      // 返回成功响应
+      String resultJson = "{\"success\":true,\"state\":\"" + state + "\"}";
+      return WebSocketMCP::ToolResponse(resultJson);
+    }
+  );</code></pre>
+            </div>
+          </div>
+          <p class="prose-lead">这段是 ESP32 侧注册 MCP 工具的部分：每个工具由名称、描述、参数 JSON Schema 和一个回调组成。以 <code>led_blink</code> 为例，回调先反序列化参数，再按 <code>state</code> 分支控制引脚 —— on / off 直接写电平，Blink 循环五次亮灭；返回值统一包成 <code>ToolResponse</code>，由 WebSocket 回给调用方。</p>
+          <p class="prose-note">完整节选另见仓库文件 <code>code/XiaozhiEsp32MCP.ino</code>，里面还包括系统信息工具（上报芯片型号、Flash 容量、剩余内存、WiFi 状态与 IP）、计算器工具，以及 setup 尾部与 loop 的状态灯逻辑。原文来自三张截图，被截断的行已在文件中标注。</p>
+        </div>
       </article>
     </div>
   </section>
@@ -584,11 +653,73 @@ int main()
       </div>
 
       <div class="design-card reveal">
+        <h4>小组合照</h4>
+        <figure>
+          <img src="./assets/img/midterm-duo.jpg" alt="中期项目两人小组与组装好的装置合影" width="1000" height="1333" loading="lazy">
+          <figcaption>两人小组与做好的样机：橙色的是 3D 打印底座，上面架着 NEMA17 步进电机，另一只手托着驱动板和一束接线。</figcaption>
+        </figure>
+      </div>
+
+      <div class="design-card reveal">
         <h4>中期项目卡片（B-10）</h4>
         <figure>
           <img src="./assets/img/midterm-card.jpg" alt="中期项目卡片 B-10：选题基于 ESP-32 的灯光开关" width="1600" height="1200" loading="lazy">
           <figcaption>选题「基于 ESP-32 的灯光开关」，成员唐楠、李昊阳；简介写的是「一个可以通过 WiFi 控制、用来按开关的机械小手，远程控制宿舍灯的开关，用 3D 打印技术打印底座与机械摆臂」。</figcaption>
         </figure>
+      </div>
+
+      <div class="design-card reveal">
+        <h4>中期阶段另一块固件：芯片环境监控</h4>
+        <p class="prose-lead">和机械小手并行的另一份代码，管的是芯片存放环境：DHT22 采集温湿度，限位信号判断芯片在不在位，电位器把湿度阈值在 40%–80% 之间连续可调；一旦超限，继电器开风扇、蜂鸣器间歇报警、WS2812 灯条转红，OLED 同步显示状态。</p>
+        <p class="prose-lead">这段代码里有几处值得记的地方：蜂鸣器用 LEDC 输出方波，而 Arduino-ESP32 3.x 换了 API，所以用 <code>ESP_ARDUINO_VERSION_MAJOR</code> 做了新旧兼容层，同一份代码在 2.x 和 3.x 上都能编；WS2812 亮度压到 30，避免 USB 供电掉压导致板子反复重启；限位与继电器的有效电平写成宏，跳线是 NPN 还是 PNP、是 H 还是 L，改一个数字就行。</p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-name">code/midterm_env_monitor.ino</span>
+          </div>
+          <div class="code-body">
+            <pre class="code-pre"><code>// 引脚（ESP32 GPIO 编号）
+#define SDA_PIN       8
+#define SCL_PIN       9
+#define DHT_PIN       4
+#define LIMIT_PIN     5
+#define WS2812_PIN    6
+#define BUZZER_PIN    7
+#define RELAY_PIN     10
+#define POT_PIN       3
+
+// 电位器调湿度阈值 40~80%
+int potRaw = analogRead(POT_PIN);
+HUM_THRESHOLD = 40.0 + (potRaw / 4095.0) * 40.0;
+
+// 优先级：温湿度报警 &gt; 缺片 &gt; 传感器异常 &gt; 正常
+if (humAlarm || tempAlarm) {
+  fanOn = true;
+  stateStr = humAlarm ? "ALARM: HUMID" : "ALARM: TEMP";
+  r = 255; g = 0; b = 0;
+  buzzerEnable = true;
+  buzzerPeriod = 300;
+} else if (chipMissing) {
+  fanOn = false;
+  stateStr = "NG: NO CHIP";
+  r = 255; g = 180; b = 0;
+  buzzerEnable = true;
+  buzzerPeriod = 800;
+} else if (!dhtValid) {
+  stateStr = "ERR: DHT SENSOR";
+  r = 0; g = 0; b = 255;      // 蓝灯：传感器异常
+} else {
+  stateStr = "STATUS: OK";
+  r = 0; g = 255; b = 0;      // 绿灯：一切正常
+}
+
+setFan(fanOn);                              // 继电器
+setColor(r, g, b);                          // WS2812
+updateBuzzer(buzzerEnable, buzzerPeriod);   // 间歇蜂鸣</code></pre>
+          </div>
+        </div>
+
+        <p class="prose-note">完整文件见仓库 <code>code/midterm_env_monitor.ino</code>，除上面的判断逻辑外，还包含蜂鸣器 PWM 兼容层、<code>readChipPresent()</code> / <code>setFan()</code> / <code>setColor()</code> 三个辅助函数、setup 的初始化流程，以及 OLED 每 500 ms 刷一屏（状态行 + 温度 + 湿度 + 双阈值 + 芯片在位）与每 2 秒一条的串口日志。</p>
       </div>
     </div>
   </section>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E3 · 数字输入 · 按键</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --paper: #FAF9F5;
+    --paper-deep: #F2EFE7;
+    --ink: #232A33;
+    --ink-soft: #55606C;
+    --ink-faint: #8A93A0;
+    --accent: #B7791F;
+    --line: #DCD6C8;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Courier New", monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: .01em;
+  }
+  .page{ max-width: 860px; margin: 0 auto; padding: 0 28px; }
+
+  .masthead{
+    padding: 72px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .course-name{
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: .14em;
+    margin-bottom: 18px;
+  }
+  .masthead h1{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 900;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.3;
+    letter-spacing: .02em;
+  }
+  .meta{
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  section{ padding: 40px 0 8px; }
+  .sec-head{
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .sec-no{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .sec-head h2{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  pre{
+    background: #20262E;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.7;
+    padding: 20px 22px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  pre .cm{ color: #7E8A9B; }
+  pre .kw{ color: #E8A33D; }
+  pre .fn{ color: #7FB3D9; }
+  pre .str{ color: #9FC98F; }
+  pre .num{ color: #C9A0DC; }
+
+  .gallery{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .gallery.one{ grid-template-columns: 1fr; }
+  .work{
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    padding: 10px;
+  }
+  .work .frame{
+    background: #E7E3D8;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .work .frame img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .work .cap{
+    padding: 10px 4px 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    word-break: break-all;
+  }
+
+  footer{
+    margin-top: 44px;
+    padding: 26px 0 60px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  footer a{
+    color: var(--ink-faint);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  footer a:hover{ color: var(--accent); }
+
+  @media (max-width: 640px){
+    .page{ padding: 0 18px; }
+    .masthead{ padding-top: 48px; }
+    section{ padding-top: 34px; }
+    .gallery{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <div class="course-name">从代码到实物 · 实验</div>
+    <h1>E3 · 数字输入 · 按键</h1>
+    <div class="meta">
+      <span>课程：从代码到实物</span>
+      <span>学号：2023112503</span>
+      <span>姓名：潘禹奇</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">码</span>
+      <h2>代码</h2>
+    </div>
+    <pre><span class="cm">/*esp32 数字输入
+ * 本例用来演示digitalRead()，也就是数字读的使用方法。esp32中的数字读与arduino uno是类似的。
+ * 数字读，也叫数字输入，数字采样。用来检测一个电路中，某一个点相对于地的电平高低。
+ * 使用ESP32C3开发板，也适合ESP32S3、ESP32S2、ESP32等。
+ * 电路连接方式是使用一个自恢复按键开关（pushbutton)和一个3.3K电阻（其它阻值也可以，建议1K以上）串联形成一个电路。电路的一端接入GND，也就是0V。另一端接入VCC，ESP开发板上是3.3V。
+ * 然后从开关和电阻连接的点，引出一个导线，接入端口2（其它端口也可以）。
+ * GND ------- button ------ 电阻 ------- 3.3V
+ *                      |
+ *                      |
+ *                   GPIO 2
+ * 
+ * 效果：打开串口查看器，观察数据。默认显示0或者1（如上图连接，就是1，如果互换GND和3.3V，就是0），按下按钮，数字变为0。
+ * 1代表检测到电路此处电平为高电平，0代表检测到此处为低电平。
+ * 
+ * by bloomlj ， codes2things team ,2022.9.9
+*/</span>
+<span class="cm">//定义一个测量用的端口</span>
+#define BUTTONPIN <span class="num">40</span>
+<span class="cm">//初始化一个全局变量，用来存储按钮的状态。</span>
+<span class="kw">int</span> in;
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cm">// put your setup code here, to run once:</span>
+  <span class="cm">//设置端口为输入。</span>
+  <span class="fn">pinMode</span>(BUTTONPIN,INPUT);
+  <span class="cm">//以9600波特率，打开串口</span>
+  Serial.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// put your main code here, to run repeatedly:</span>
+  <span class="cm">//数字读设置好的端口，存到in。</span>
+  in = <span class="fn">digitalRead</span>(BUTTONPIN);
+  <span class="cm">//串口输出in（也就是发送给电脑），这样在电脑上的Arduino IDE上可以看到in的结果了。</span>
+  Serial.<span class="fn">println</span>(in);
+  <span class="cm">//延迟以下，等待硬件执行</span>
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">果</span>
+      <h2>结果</h2>
+    </div>
+    <div class="gallery">
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E3按键0.png" alt="E3按键0.png">
+        </div>
+        <figcaption class="cap">E3按键0.png</figcaption>
+      </figure>
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E3按键1.png" alt="E3按键1.png">
+        </div>
+        <figcaption class="cap">E3按键1.png</figcaption>
+      </figure>
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E3按键接线图.jpg" alt="E3按键接线图.jpg">
+        </div>
+        <figcaption class="cap">E3按键接线图.jpg</figcaption>
+      </figure>
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E3波形 (1).png" alt="E3波形 (1).png">
+        </div>
+        <figcaption class="cap">E3波形 (1).png</figcaption>
+      </figure>
+      <figure class="work">
+        <div class="frame">
+          <img src="嵌入式图片/E3波形 (2).png" alt="E3波形 (2).png">
+        </div>
+        <figcaption class="cap">E3波形 (2).png</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="index.html">返回实验汇总</a></span>
+  </footer>
+
+</main>
+</body>
+</html>

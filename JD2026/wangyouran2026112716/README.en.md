@@ -1,7 +1,7 @@
-# KOMMISATO midproject
+# my project
 
 #### Description
-中期项目，一个可爱的小坦克
+A small project for SWJTUer
 
 #### Software Architecture
 Software architecture description

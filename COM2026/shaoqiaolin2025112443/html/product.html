@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验室化学品转运安全提示器 · 产品展示 · 从代码到实物</title>
+  <meta name="description" content="实验室化学品转运安全提示器（组号 TF-2）：用 ESP32-S2 读 LIS3DH、HX711、G11，做倾倒 / 超载 / 减重 / 开盖四项检测。产品视角的说明页。">
+  <meta name="author" content="邵巧琳">
+  <meta name="theme-color" content="#e9effc">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">C2R</span>
+        <span class="brand-text">
+          <strong>从代码到实物</strong>
+          <small>HTML Log / 邵巧琳</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="站点导航">
+        <a href="index.html">首页</a>
+        <a href="final.html">期末项目日志</a>
+        <a class="ext" href="https://gitee.com/xs_star/from-code-to-reality" target="_blank" rel="noopener">仓库</a>
+      </nav>
+    </div>
+    <div class="progress" aria-hidden="true"><span></span></div>
+  </header>
+
+  <div class="shell">
+    <main id="main" class="main main--wide">
+      <header class="pagehead">
+        <p class="kicker">TF-2 · Product Sheet</p>
+        <h1>实验室化学品转运安全提示器</h1>
+        <p class="lede">放在试剂转运托盘上的提示器：搬运过程中盯着倾倒、超载、减重（或被拿走）、开盖这四件事，出问题就亮红灯、屏幕上写出是哪一类。</p>
+
+        <dl class="meta">
+          <div><dt>组号</dt><dd>TF-2</dd></div>
+          <div><dt>形态</dt><dd>桌面原型</dd></div>
+          <div><dt>主控</dt><dd>ESP32-S2</dd></div>
+          <div><dt>检测项</dt><dd>4 项</dd></div>
+          <div><dt>状态</dt><dd>原型已装好</dd></div>
+        </dl>
+        <p class="head-link"><a href="final.html">← 回到期末项目日志，看制作过程与演示</a></p>
+      </header>
+
+      <section class="block">
+        <p class="block-title" data-index="01">What it is</p>
+        <h2>这是什么</h2>
+
+        <div class="prose">
+          <p>它是我期末项目做的一个原型，装在一个蓝色塑料周转箱里：箱底垫一块底板，中间圆形木托盘压在 HX711 称重模块上，右侧一根黄色立柱立起来，立柱上伸出粉色横臂，横臂末端朝下装着 G11 红外测距。面包板和主控装在一个打印的黄盒子里，线都从箱子边上引出来。</p>
+          <p>给谁用：实验室或化工仓库做试剂转运的人、实验员。场景是实验室内或者楼层之间用小推车运试剂、样本盒，以及试剂耗材的交接。</p>
+          <p>它要解决的是转运过程里的四类问题：试剂瓶倾倒、跌落破损或漏液；试剂盒敞开；误拿误放、缺件；以及一次放太多压到超载。</p>
+        </div>
+
+        <div class="figs">
+          <figure class="shot shot--tall">
+            <img src="assets/img/final/product-01.jpg" alt="实物照片：蓝色塑料周转箱，箱内木底板上放着圆形称重托盘，右侧黄色立柱和粉色横臂，横臂末端装着黑色红外测距模块，箱边一堆杜邦线" loading="lazy">
+            <figcaption>实物 · 蓝色周转箱 + 圆形托盘 + 黄色立柱 + 粉色横臂，横臂末端朝下的是 G11 红外测距</figcaption>
+          </figure>
+          <figure class="shot shot--tall">
+            <img src="assets/img/final/product-02.jpg" alt="实物照片（另一角度）：面包板装在前面的黄色盒子里，蓝色周转箱内是圆形木托盘，左后方是黄色立柱和粉色横臂" loading="lazy">
+            <figcaption>实物 · 另一角度：面包板装在前面的黄盒子里，蓝箱子里是圆形托盘，左后是立柱和横臂</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="block-title" data-index="02">Detection</p>
+        <h2>四项检测</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>检测项</th><th>用什么测</th><th>判定条件</th><th>触发后</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>倾倒</td><td>LIS3DH 加速度计</td><td>与竖直方向的夹角 ≥ 15°</td><td>屏幕显示 <code>TILT!</code></td></tr>
+              <tr><td>超载</td><td>HX711 + 托盘</td><td>重量 ≥ 2000 g</td><td>屏幕显示 <code>OVERLOAD!</code></td></tr>
+              <tr><td>减重 / 被拿走</td><td>HX711 + 托盘</td><td>基准重量 &gt; 50 g 时，比基准少 ≥ 120 g</td><td>屏幕显示 <code>DROP/LEAK!</code></td></tr>
+              <tr><td>开盖</td><td>G11 红外测距</td><td>读数与合盖基准相差 ≥ 600（8 次采样取平均）</td><td>屏幕显示 <code>LID OPEN!</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose">四项同时命中时只报一个：按倾倒 &gt; 超载 &gt; 减重/泄漏 &gt; 开盖的顺序取最高的那个。</p>
+      </section>
+
+      <section class="block">
+        <p class="block-title" data-index="03">Hardware</p>
+        <h2>硬件与引脚</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>模块</th><th>型号 / 规格</th><th>接到哪</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>主控</td><td>LOLIN S2 Mini（ESP32-S2）</td><td>—</td></tr>
+              <tr><td>显示屏</td><td>SSD1306 OLED，128×64，I2C 地址 0x3C</td><td>SDA 8 / SCL 9</td></tr>
+              <tr><td>加速度计</td><td>LIS3DH，I2C 地址 0x18（程序里再试 0x19），量程 ±2 G</td><td>SDA 8 / SCL 9</td></tr>
+              <tr><td>称重</td><td>HX711 模块 + 圆形托盘</td><td>DT 11 / SCK 12</td></tr>
+              <tr><td>红外测距</td><td>G11，模拟输出（OUT/AO），12 位采样</td><td>ADC 引脚 1</td></tr>
+              <tr><td>灯带</td><td>WS2812，8 颗，亮度 80/255</td><td>数据 5</td></tr>
+              <tr><td>继电器</td><td>HW-803 模块，低电平触发</td><td>IN 10</td></tr>
+              <tr><td>按键</td><td>摇杆的 SW 键，上拉输入</td><td>4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout--issue">
+          <h4>关于蜂鸣器</h4>
+          <p>设计卡上「输出」写的是蜂鸣器提醒，但实物上蜂鸣器一直不响，我把它拆掉了。现在继电器那一路的输出端没有接负载，声光报警只剩 WS2812 灯。程序里驱动继电器的那几行还留着，没删。</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="block-title" data-index="04">Logic</p>
+        <h2>状态与报警逻辑</h2>
+
+        <div class="prose">
+          <p>上电先标定一次：读一遍红外当合盖基准，HX711 归零。之后每 150 ms 采一次样，先读倾角和红外，再读重量，然后按优先级判一次，最后刷屏幕和灯。</p>
+          <p>正常状态屏幕第一行是 <code>SAFE</code>，灯带绿色。报警时灯带红色，250 ms 亮灭一次，屏幕第一行换成对应的报警词。屏幕四行分别是：状态、重量（g）、倾角（°）、红外读数与合盖基准。</p>
+          <p>按键在摇杆上：短按静音 30 秒，静音期间处在报警中，屏幕状态后面会多一个 <code>[MUTE]</code>；长按 2 秒重新标定，同时蓝灯闪一下。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>操作 / 状态</th><th>表现</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>正常</td><td>屏幕 SAFE，灯带绿色</td></tr>
+              <tr><td>任意一项超限</td><td>屏幕显示报警词，灯带红色闪烁</td></tr>
+              <tr><td>短按（&gt; 40 ms，不到 2 秒）</td><td>静音 30 秒，灯继续闪，屏幕加 [MUTE]</td></tr>
+              <tr><td>长按 2 秒</td><td>重新标定红外基准并给称重归零，蓝灯闪一下</td></tr>
+              <tr><td>继电器输出</td><td>报警时跟着灯一起翻转；输出端现在没有接负载</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="block-title" data-index="05">Specs</p>
+        <h2>参数</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>参数</th><th>取值</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>倾斜阈值</td><td>15.0°</td><td>程序里 <code>TILT_WARN_DEG</code></td></tr>
+              <tr><td>超载阈值</td><td>2000 g</td><td>程序里 <code>OVERLOAD_G</code></td></tr>
+              <tr><td>减重阈值</td><td>120 g</td><td>基准重量要大于 50 g 才判，程序里 <code>LEAK_DROP_G</code></td></tr>
+              <tr><td>开盖阈值</td><td>ADC 跳变 600</td><td>相对合盖基准，程序里 <code>LID_OPEN_DELTA_ADC</code></td></tr>
+              <tr><td>采样间隔</td><td>150 ms</td><td>程序里 <code>SAMPLE_INTERVAL_MS</code></td></tr>
+              <tr><td>静音时长</td><td>30 秒</td><td>短按触发</td></tr>
+              <tr><td>标定长按</td><td>2 秒</td><td>长按触发</td></tr>
+              <tr><td>称重系数</td><td>420.0</td><td>程序里的占位值，要用已知砝码校准后替换</td></tr>
+              <tr><td>灯珠数量</td><td>8 颗</td><td>按实际灯带改 <code>LED_COUNT</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout--note">
+          <h4>没写的</h4>
+          <p>整机尺寸、重量、成本、外壳定型方案这些没有量过也没有定，所以这里不写。</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="block-title" data-index="06">Concept</p>
+        <h2>目标产品概念效果图</h2>
+
+        <div class="figs figs--single">
+          <figure class="shot shot--tall">
+            <img src="assets/img/product/concept-01.jpg" alt="AI 生成的概念效果图，非实物照片：设想中的产品外观，浅灰托盘、圆形金属称重盘、立柱上的小屏与朝下的传感器、托盘边缘一圈绿色灯带" loading="lazy">
+            <figcaption>AI 生成的概念效果图，非实物照片。想法是把现在箱子加立柱的样子收成一个整体外壳，托盘边缘一圈灯带，屏幕和传感器装在立柱上。【仅为外观设想，尺寸与结构未做】</figcaption>
+          </figure>
+        </div>
+        <div class="callout callout--note">
+          <h4>说明</h4>
+          <p>这张图是用图像生成工具按实物特征画的，只表示「以后想做成什么样」，不是拍摄的照片，也不是已经做出来的东西。真实样子看上面的实物图。</p>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="页面翻页">
+        <a class="prev" href="final.html">
+          <span class="p-label">← 期末项目日志</span>
+          <span class="p-title">制作过程与演示</span>
+        </a>
+        <a class="next" href="index.html">
+          <span class="p-label">返回 →</span>
+          <span class="p-title">首页 / 概览</span>
+        </a>
+      </nav>
+
+      <footer class="foot">
+        <span>实验室化学品转运安全提示器 · 组号 TF-2<br>参数照主程序里的取值填，没测过的地方空着</span>
+        <span><a href="#top">回到顶部</a> · <a href="https://gitee.com/xs_star/from-code-to-reality" target="_blank" rel="noopener">Gitee 仓库 ↗</a><br>最后更新：2026-12-20</span>
+      </footer>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

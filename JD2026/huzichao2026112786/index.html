@@ -1,15 +1,16 @@
 <!DOCTYPE html>
+<!-- 胡子超个人 HTMLLog · 2026 秋「从代码到实物」：Part I 中期 SPIN-01（保留）+ Part II 期末 DB-01（2026-12-20 增补，结构复盘 / 12.19-12.20 日志 / C3 电控与代码 / 3D 可动模型）。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPIN-01 · 把代码写进一块电机｜2026 秋「从代码到实物」HTMLLog</title>
-<meta name="description" content="SPIN-01 多模式旋转玩物：一块 ESP32-S2、一块 DRV8825、一个 42 步进电机，零采购件、六种玩法。周易 × 胡子超的 2026 秋「从代码到实物」HTMLLog，包含团队协作、制作过程、问题解决、实机演示与 12.19 期末制作日志。">
-<meta name="author" content="周易、胡子超">
+<title>从代码到实物 · 个人 HTMLLog｜中期 SPIN-01 × 期末 DB-01 半自动固晶工作站</title>
+<meta name="description" content="胡子超 2026 秋「从代码到实物」个人 HTMLLog：Part I 中期 SPIN-01 多模式旋转玩物（周易 × 胡子超）；Part II 期末 DB-01 半自动固晶工作站（锦舟遇晨潮 5 人）——结构岗 17 件、14 个迭代、12.19/12.20 日志、ESP32-C3 电控/代码与 3D 可动模型。">
+<meta name="author" content="胡子超（中期与周易合作）">
 <meta name="theme-color" content="#070a0e">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SPIN-01 · 把代码写进一块电机，让它转出六种手感">
-<meta property="og:description" content="零采购件、六种玩法、1095 行固件的桌面旋转玩物。记录两个人从 3D 模型、打印排队到实机联调的完整过程。">
+<meta property="og:title" content="从代码到实物 · 个人 HTMLLog｜SPIN-01 × DB-01">
+<meta property="og:description" content="中期 SPIN-01 六种手感的旋转玩物 + 期末 DB-01 半自动固晶工作站：17 件结构、14 个迭代、C3 固件与 3D 可动演示。">
 <meta property="og:image" content="assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -781,6 +782,216 @@ body.lb-open{overflow:hidden}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .shot:hover img{transform:none}
 }
+/* ============================================================
+   PART II · 期末项目 DB-01 — 2026.12.20 增补样式
+   ============================================================ */
+/* 顶部项目切换：先明确“本页有两个项目”，再给两张并排入口 */
+.both-strip{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin:22px 0 0;padding:10px 15px;border:1px solid rgba(43,213,232,.22);border-radius:11px;background:linear-gradient(90deg,rgba(8,24,33,.82),rgba(13,19,25,.82) 55%,rgba(30,23,14,.8));font-size:12.2px;line-height:1.6;color:var(--tx2)}
+.both-strip .bl{font:700 9px/1 var(--mo);letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;padding-right:2px}
+.both-strip b{color:#fff;font-weight:720}
+.both-strip .p1 b{color:var(--cy)}
+.both-strip .p2 b{color:var(--am)}
+.both-strip .arrow{color:var(--tx3);font-family:var(--mo)}
+.parts-switch{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 0}
+.pcard{display:flex;flex-direction:column;gap:8px;min-height:132px;padding:21px 25px 22px;border:1px solid rgba(43,213,232,.3);border-radius:19px;background:linear-gradient(135deg,rgba(15,32,43,.96),rgba(10,16,23,.96));text-decoration:none;color:var(--tx2);position:relative;overflow:hidden;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cy);opacity:.95}
+.pcard::after{content:"↗";position:absolute;right:20px;top:18px;font:700 19px/1 var(--mo);color:var(--tx3);opacity:.8;transition:color .18s,transform .18s}
+.pcard.p2{border-color:rgba(242,171,79,.34);background:linear-gradient(135deg,rgba(43,32,18,.94),rgba(11,15,20,.96))}
+.pcard.p2::before{background:var(--am)}
+.pcard:hover{border-color:var(--ln3);background:rgba(15,25,36,.9);transform:translateY(-2px);color:var(--tx2);box-shadow:0 20px 44px rgba(0,0,0,.36)}
+.pcard.p2:hover{border-color:rgba(242,171,79,.58);background:linear-gradient(135deg,rgba(52,38,20,.96),rgba(12,16,21,.97))}
+.pcard:hover::after{color:#fff;transform:translate(2px,-2px)}
+.pcard em{font:700 10px/1.4 var(--mo);letter-spacing:1.9px;color:var(--tx3);font-style:normal;padding-right:28px}
+.pcard.p1 em{color:rgba(43,213,232,.82)}
+.pcard.p2 em{color:rgba(242,171,79,.9)}
+.pcard b{font-size:clamp(20px,2.05vw,25px);line-height:1.3;color:#fff;font-weight:780;letter-spacing:-.4px;padding-right:14px}
+.pcard span{font-size:12.8px;line-height:1.65;color:var(--tx2);opacity:.88}
+.pcard.p2 b{color:#ffe2ba}
+/* 期末 Part 标题区 */
+.s-fin{--acc:var(--am)}
+.s-fin.s-3d,.s-fin.s-elec{--acc:var(--cy)}
+.fpart-banner{position:relative;margin:0 0 30px;padding:30px 30px 26px;border:1px solid rgba(242,171,79,.25);border-radius:20px;overflow:hidden;background:
+  radial-gradient(520px 260px at 92% 0%,rgba(242,171,79,.16),transparent 65%),
+  radial-gradient(420px 260px at 0% 100%,rgba(43,213,232,.07),transparent 65%),
+  linear-gradient(145deg,rgba(24,20,16,.86),rgba(9,14,20,.94))}
+.fpart-banner::after{content:"DB-01";position:absolute;right:18px;bottom:-24px;font:900 clamp(68px,10vw,132px)/1 var(--mo);letter-spacing:-6px;color:rgba(242,171,79,.055);pointer-events:none;white-space:nowrap}
+.fpb-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 9px/1.4 var(--mo);letter-spacing:1.8px;color:var(--tx3);text-transform:uppercase;margin-bottom:16px;position:relative;z-index:1}
+.fpb-top .tag{color:var(--am)}
+.fpart-banner h2{position:relative;z-index:1;font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-1.2px;font-weight:780;color:#fff;margin:0 0 10px}
+.fpart-banner h2 span{font-family:var(--mo);color:var(--am);font-weight:700;letter-spacing:-2px;margin-left:6px}
+.fpart-banner p{position:relative;z-index:1;max-width:760px;font-size:14px;line-height:1.85;color:var(--tx2);margin:0}
+.fpart-banner .fpb-line{position:relative;z-index:1;margin-top:15px;font:600 10px/1.7 var(--mo);letter-spacing:.45px;color:var(--tx3)}
+.fpart-banner .fpb-line b{color:var(--am)}
+.foverview{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:14px;margin:16px 0 8px}
+.foverview .card{margin:0}
+.foverview h3,.fin-sub{font-size:16px;font-weight:750;color:#fff;letter-spacing:-.2px;margin:24px 0 10px}
+.foverview p{font-size:13.4px;line-height:1.85;margin:8px 0}
+.foverview ul{margin:8px 0 0 19px;font-size:13px}
+.team5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.mcard{position:relative;padding:14px 13px 13px;border:1px solid var(--ln);border-radius:13px;background:linear-gradient(180deg,rgba(14,23,33,.92),rgba(9,15,22,.92));min-width:0}
+.mcard.me{border-color:rgba(242,171,79,.45);background:linear-gradient(180deg,rgba(37,28,16,.82),rgba(11,16,20,.94))}
+.mcard .mr{font:600 8.5px/1 var(--mo);letter-spacing:1.3px;color:var(--tx3);text-transform:uppercase}
+.mcard.me .mr{color:var(--am)}
+.mcard h4{font-size:16px;line-height:1.3;margin:8px 0 3px;color:#fff}
+.mcard .mrole{display:inline-block;font:700 10px/1.4 var(--mo);letter-spacing:.3px;color:var(--cy);margin-bottom:6px}
+.mcard.me .mrole{color:var(--am)}
+.mcard p{font-size:11.5px;line-height:1.68;color:var(--tx3);margin:0}
+.final-team-fig{margin:14px 0 10px;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:#070b10}
+.final-team-fig .shot{display:block;width:100%;border:0;background:#070b10;padding:0}
+.final-team-fig img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;margin:0 auto}
+.final-team-fig figcaption{padding:10px 14px 12px;font-size:11.5px;line-height:1.7;color:var(--tx3);border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.final-team-fig figcaption b{color:var(--tx2)}
+.truth-box{border:1px solid rgba(255,98,87,.28);background:rgba(255,98,87,.06);border-radius:13px;padding:15px 17px;margin:14px 0;font-size:13px;line-height:1.8;color:#e3bdb8}
+.truth-box b{color:#ffd3cd}
+.truth-box .tt{font:700 9px/1 var(--mo);letter-spacing:1.3px;color:var(--red);display:block;margin-bottom:7px}
+/* 结构复盘 */
+.retro-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 8px}
+.rs{position:relative;padding:15px 15px 13px;border:1px solid var(--ln);border-radius:13px;background:rgba(11,18,25,.74)}
+.rs .rv{font:800 25px/1.1 var(--mo);letter-spacing:-1px;color:#fff}
+.rs .rv small{font-size:11px;letter-spacing:0;color:var(--tx3);font-weight:600;margin-left:2px}
+.rs .rl{margin-top:6px;font-size:11px;line-height:1.55;color:var(--tx3)}
+.rs.am .rv{color:var(--am)} .rs.cy .rv{color:var(--cy)} .rs.gn .rv{color:var(--gn)}
+.retro-quote{margin:16px 0 4px;padding:15px 18px;border-left:2px solid var(--am);background:rgba(242,171,79,.055);border-radius:0 12px 12px 0;font-size:13.6px;line-height:1.9;color:#e8dac8}
+.retro-quote b{color:#fff}
+.scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.sc{position:relative;padding:15px 15px 13px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(180deg,rgba(14,23,33,.86),rgba(9,15,22,.86))}
+.sc .sn{font:800 10px/1 var(--mo);letter-spacing:1px;color:var(--am);display:block;margin-bottom:8px}
+.sc h4{font-size:14.5px;line-height:1.45;color:#fff;margin:0 0 5px}
+.sc p{font-size:12px;line-height:1.75;color:var(--tx3);margin:0}
+.parts-table td:first-child{font-family:var(--mo);font-size:11.5px;color:var(--am);white-space:nowrap}
+.parts-table td:nth-child(2){color:var(--tx);font-weight:600}
+.parts-table tr.dim td{color:var(--tx3)}
+.phase{margin:28px 0 0}
+.phase-top{display:flex;align-items:center;gap:10px;margin:0 0 3px;flex-wrap:wrap}
+.phase-tag{font:700 9px/1 var(--mo);letter-spacing:1.3px;padding:5px 8px;border-radius:5px;background:rgba(242,171,79,.12);color:var(--am);border:1px solid rgba(242,171,79,.22)}
+.phase-top h3{font-size:17px;line-height:1.4;color:#fff;font-weight:750;letter-spacing:-.1px}
+.phase-top .ph-sub{font-size:11.5px;color:var(--tx3);margin-left:2px}
+.iter{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:17px 0 16px;border-top:1px solid var(--ln);margin-top:13px}
+.iter-no{font:800 26px/1.05 var(--mo);color:rgba(242,171,79,.68);letter-spacing:-1px}
+.iter h4{font-size:15.5px;line-height:1.5;color:#fff;margin:0 0 2px;font-weight:720}
+.iter .iter-meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin:5px 0 8px}
+.iter .iter-meta span{font:600 9px/1.4 var(--mo);letter-spacing:.25px;color:var(--tx3);border:1px solid var(--ln);border-radius:5px;padding:4px 6px;background:rgba(9,15,21,.6)}
+.iter .il{font-size:12.9px;line-height:1.82;color:var(--tx2);margin:5px 0}
+.iter .il b{display:inline-block;font:700 10px/1.4 var(--mo);letter-spacing:.2px;color:var(--cy);margin-right:6px}
+.iter .il.res b{color:var(--gn)}
+.iter .il b.warn{color:var(--am)}
+.corr-head{margin-top:30px}
+.corr-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0 4px}
+.corr{padding:11px 13px 10px;border:1px solid var(--ln);border-radius:10px;background:rgba(10,16,23,.7)}
+.corr b{display:block;font-size:12.4px;color:#fff;font-weight:650;line-height:1.5;margin-bottom:3px}
+.corr b i{font:700 9px/1 var(--mo);color:var(--red);font-style:normal;margin-right:5px}
+.corr span{display:block;font-size:11.4px;line-height:1.68;color:var(--tx3)}
+/* 制作日志 */
+.day-head{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:24px 0 4px}
+.day-badge{display:inline-flex;align-items:center;gap:7px;font:800 11px/1 var(--mo);letter-spacing:.5px;padding:8px 10px;border-radius:8px;background:rgba(242,171,79,.12);color:var(--am);border:1px solid rgba(242,171,79,.25)}
+.day-badge i{width:6px;height:6px;border-radius:50%;background:var(--am);display:inline-block}
+.day-head h3{font-size:18px;line-height:1.35;color:#fff;font-weight:750}
+.day-head .dh-meta{font:600 10px/1.5 var(--mo);color:var(--tx3);letter-spacing:.25px}
+.day-head + .fgrid{margin-top:10px}
+.fgrid figcaption .ft{white-space:nowrap}
+.fgrid figcaption small{color:var(--tx3);font-size:10px}
+.fgrid .shot{cursor:zoom-in}
+.fgrid.phototag .shot img{max-height:560px;object-fit:cover}
+.fgrid .fig-wide{grid-column:1/-1}
+.fgrid .fig-wide .shot img{max-height:620px;object-fit:contain}
+.fgrid .fig-tall .shot img{max-height:520px;object-fit:contain;margin:0 auto}
+/* 状态 */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px}
+.st-card{border:1px solid var(--ln);border-radius:13px;padding:16px 17px;background:linear-gradient(180deg,rgba(14,23,33,.86),rgba(9,15,22,.86))}
+.st-card.done{border-color:rgba(73,221,157,.24)} .st-card.todo{border-color:rgba(255,98,87,.22)}
+.st-card h4{font-size:14px;color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.st-card.done h4::before{content:"✓";color:var(--gn);font-family:var(--mo);font-weight:800}
+.st-card.todo h4::before{content:"×";color:var(--red);font-family:var(--mo);font-weight:800}
+.st-card ul{margin:0 0 0 17px;font-size:12.2px;line-height:1.78;color:var(--tx2)}
+.st-card li{margin:3px 0}
+.st-card p{font-size:12.2px;line-height:1.78;margin:5px 0}
+.st-card .kbd{font-family:var(--mo);font-size:11px;color:var(--am)}
+.big-status{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:15px 17px;border:1px solid rgba(242,171,79,.28);border-radius:14px;background:rgba(242,171,79,.055);margin:14px 0 4px}
+.big-status .bs-main{font:800 19px/1.35 var(--mo);color:var(--am);letter-spacing:-.3px}
+.big-status .bs-note{font-size:12px;color:var(--tx2);line-height:1.6}
+/* 3D 可动模型 */
+.model-shell{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(270px,.58fr);gap:13px;margin:16px 0 10px;align-items:stretch}
+.model-stage{position:relative;min-height:540px;border:1px solid rgba(43,213,232,.22);border-radius:16px;overflow:hidden;background:
+  radial-gradient(ellipse at 50% 36%,#12283a 0%,#0a141e 58%,#060b11 100%)}
+#db3d{display:block;width:100%;height:100%;min-height:540px;touch-action:none;cursor:grab}
+#db3d:active{cursor:grabbing}
+.model-badge{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;font:700 8.5px/1.4 var(--mo);letter-spacing:1.2px;padding:6px 9px;border-radius:6px;background:rgba(6,11,16,.78);border:1px solid rgba(43,213,232,.26);color:var(--cy);pointer-events:none}
+.model-badge i{width:5px;height:5px;border-radius:50%;background:var(--gn);box-shadow:0 0 8px var(--gn)}
+.model-tip{position:absolute;right:12px;bottom:10px;font:600 9px/1.4 var(--mo);letter-spacing:.25px;color:var(--tx3);background:rgba(6,11,16,.7);padding:5px 8px;border-radius:5px;pointer-events:none}
+.model-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11px/1.5 var(--mo);letter-spacing:.5px;color:var(--tx3);background:rgba(6,11,16,.55);backdrop-filter:blur(3px);z-index:3;text-align:center;padding:20px}
+.model-loading.err{color:var(--am);cursor:pointer}
+.model-panel{border:1px solid var(--ln);border-radius:16px;padding:16px 15px 14px;background:linear-gradient(180deg,rgba(12,21,30,.94),rgba(7,12,18,.94));display:flex;flex-direction:column;min-width:0}
+.mp-kicker{font:700 8.5px/1.4 var(--mo);letter-spacing:1.5px;color:var(--tx3)}
+.mp-state{font:800 21px/1.25 var(--mo);letter-spacing:-.5px;color:#fff;margin:7px 0 5px}
+.mp-desc{font-size:12px;line-height:1.75;color:var(--tx2);margin:0 0 10px;min-height:58px}
+.mp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 11px}
+.mp-metrics span{font:600 9px/1.4 var(--mo);letter-spacing:.2px;color:var(--tx3);border:1px solid var(--ln);border-radius:6px;padding:6px 7px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.mp-metrics b{color:var(--tx);font-weight:700;font-size:10px}
+.mp-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px}
+.mstep{appearance:none;border:1px solid var(--ln);background:rgba(10,17,25,.7);color:var(--tx2);border-radius:8px;padding:8px 8px 7px;text-align:left;font:600 10.5px/1.35 var(--sa);transition:border-color .15s,background .15s,color .15s}
+.mstep em{display:block;font:700 8px/1 var(--mo);letter-spacing:.7px;color:var(--tx3);font-style:normal;margin-bottom:3px}
+.mstep:hover{border-color:var(--ln3);color:#fff}
+.mstep.on{border-color:rgba(43,213,232,.5);background:rgba(43,213,232,.1);color:#fff}
+.mstep.on em{color:var(--cy)}
+.mp-actions{display:flex;gap:6px;margin:0 0 8px}
+.mp-actions button{flex:1;border-radius:8px;padding:9px 8px;font:700 10.5px/1.2 var(--sa);border:1px solid var(--ln2);background:rgba(14,23,33,.9);color:var(--tx)}
+.mp-actions button.primary{border-color:rgba(242,171,79,.45);background:rgba(242,171,79,.14);color:#ffe3bd}
+.mp-actions button:hover{border-color:var(--ln3)}
+.mp-actions button:disabled{opacity:.5;cursor:default}
+.mp-note{font-size:10.5px;line-height:1.7;color:var(--tx3);margin:auto 0 0;padding-top:8px;border-top:1px solid var(--ln)}
+.model-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:9px 0 0;font-size:10.8px;color:var(--tx3)}
+.model-legend span{display:inline-flex;align-items:center;gap:5px}
+.model-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+/* 电控与代码 */
+.pin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:11px 0}
+.pin-card{border:1px solid var(--ln);border-radius:11px;padding:12px 14px;background:rgba(10,16,23,.7)}
+.pin-card h4{font-size:12.5px;color:#fff;margin-bottom:4px;display:flex;gap:7px;align-items:center}
+.pin-card h4 i{width:6px;height:6px;border-radius:50%;background:var(--cy);display:inline-block}
+.pin-card p{font:500 11px/1.75 var(--mo);color:var(--tx2);margin:0;overflow-wrap:anywhere}
+.pin-card p b{color:var(--am);font-weight:700}
+.code-ref{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.code-ref span{font:600 10px/1.4 var(--mo);color:var(--tx2);border:1px solid var(--ln);border-radius:7px;padding:6px 9px;background:rgba(10,16,23,.7)}
+.code-ref span b{color:var(--cy)}
+.src-fold summary .sf-tag{background:rgba(43,213,232,.1);color:var(--cy);border:1px solid rgba(43,213,232,.2);border-radius:4px;padding:3px 6px;font:700 8px/1.2 var(--mo);letter-spacing:.5px}
+.final-code-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 3px}
+.final-code-meta span{font:600 10px/1.4 var(--mo);color:var(--tx3);border:1px solid var(--ln);border-radius:6px;padding:5px 8px;background:rgba(10,16,23,.7)}
+.final-code-meta b{color:var(--tx2)}
+/* 响应式 */
+@media(max-width:1080px){
+  .team5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .retro-stats{grid-template-columns:repeat(2,1fr)}
+  .foverview{grid-template-columns:1fr}
+  .model-shell{grid-template-columns:1fr}
+  .model-stage{min-height:460px}
+  #db3d{min-height:460px}
+}
+@media(max-width:760px){
+  .both-strip{margin-top:14px;padding:9px 12px;font-size:11.4px;gap:5px 7px}
+  .parts-switch{grid-template-columns:1fr;padding-top:16px}
+  .pcard{min-height:0;padding:16px 17px 16px;border-radius:16px;gap:6px}
+  .pcard b{font-size:20px}
+  .pcard span{font-size:12px}
+  .pcard::after{right:14px;top:14px}
+  .fpart-banner{padding:22px 18px 20px;border-radius:16px}
+  .fpart-banner::after{font-size:76px;right:8px;bottom:-14px}
+  .team5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scope-grid{grid-template-columns:1fr}
+  .corr-grid{grid-template-columns:1fr}
+  .status-grid{grid-template-columns:1fr}
+  .pin-grid{grid-template-columns:1fr}
+  .iter{grid-template-columns:38px minmax(0,1fr);gap:9px}
+  .iter-no{font-size:21px}
+  .model-stage,#db3d{min-height:390px}
+  .mp-steps{grid-template-columns:1fr 1fr}
+  .model-panel{padding:14px 13px}
+}
+@media(max-width:420px){
+  .team5{grid-template-columns:1fr}
+  .retro-stats{grid-template-columns:1fr 1fr}
+}
+/* 打印样式：3D 区保持简洁 */
+@media print{.model-shell{display:block}.model-stage{min-height:360px}#db3d{min-height:360px}.parts-switch{display:none}}
+
 </style>
 </head>
 <body>
@@ -788,9 +999,9 @@ body.lb-open{overflow:hidden}
 <div id="prog" aria-hidden="true"></div>
 
 <div class="topbar">
-<a class="brand" href="#top" aria-label="SPIN-01 HTMLLog，回到顶部">
+<a class="brand" href="#top" aria-label="胡子超个人 HTMLLog，回到顶部">
     <span class="brand-mark" aria-hidden="true"></span>
-    <span><b>SPIN-01</b><span>HTMLLOG</span></span>
+    <span><b>HTMLLOG</b><span>FROM CODE TO THING</span></span>
   </a>
   <button class="menu-btn" type="button" id="menuBtn" aria-controls="sideNav" aria-expanded="false">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
@@ -803,11 +1014,10 @@ body.lb-open{overflow:hidden}
   <button class="side-close" type="button" id="sideClose" aria-label="关闭目录">×</button>
   <a class="brand" href="#top">
     <span class="brand-mark" aria-hidden="true"></span>
-        <span><b>SPIN-01</b><span>HTMLLOG</span></span>
+        <span><b>HTMLLOG</b><span>FROM CODE TO THING</span></span>
   </a>
-  <div class="brand-sub">多模式旋转玩物 · 2026 秋</div>
-  <div class="nav-group">HTMLLog / 正文</div>
-  <a class="nav" href="#final"><em>12</em>期末制作日志 12.19</a>
+  <div class="brand-sub">从代码到实物 · 2026 秋 · 中期 × 期末</div>
+  <div class="nav-group">I · 中期项目 / SPIN-01</div>
   <a class="nav" href="#team"><em>01</em>团队档案</a>
   <a class="nav" href="#project"><em>02</em>项目介绍</a>
   <a class="nav" href="#bom"><em>03</em>物料清单</a>
@@ -815,38 +1025,55 @@ body.lb-open{overflow:hidden}
   <a class="nav" href="#debug"><em>05</em>问题与解决</a>
   <a class="nav" href="#demo"><em>06</em>成果演示</a>
   <a class="nav" href="#reflection"><em>07</em>复盘</a>
-  <div class="nav-group">Appendix / 技术档案</div>
+  <div class="nav-group">I · 技术档案 / SPIN-01</div>
   <a class="nav" href="#tech"><em>08</em>系统与代码</a>
   <a class="nav" href="#hardware"><em>09</em>硬件与结构</a>
   <a class="nav" href="#print"><em>10</em>打印与验证</a>
   <a class="nav" href="#source"><em>11</em>完整源码</a>
+  <div class="nav-group">II · 期末项目 / DB-01</div>
+  <a class="nav" href="#final-overview"><em>12</em>项目概览 · 团队</a>
+  <a class="nav" href="#final-structure"><em>13</em>我的结构工作</a>
+  <a class="nav" href="#final-log"><em>14</em>制作日志 12.19/20</a>
+  <a class="nav" href="#final-status"><em>15</em>当前状态 A1–A2</a>
+  <a class="nav" href="#final-3d"><em>16</em>3D 可动模型</a>
+  <a class="nav" href="#final-electronics"><em>17</em>电控与固件 C3</a>
+  <a class="nav" href="#final-code"><em>18</em>期末代码附录</a>
   <div class="side-foot">
     <div class="sf-team">
-      <img src="assets/avatar-zhouyi.jpg" alt="周易头像" width="26" height="26" loading="lazy">
       <img src="assets/avatar-huzichao.jpg" alt="胡子超头像" width="26" height="26" loading="lazy">
-      <b>周易 × 胡子超</b>
+      <b>胡子超</b>
     </div>
-    2026 秋「从代码到实物」<br>中期 + 期末记录 · 2026.12.09—12.19
-    <div class="sf-rule">ESP32-S2 · DRV8825 · NEMA17<br>6400 steps/rev · 直驱 · 零采购</div>
+    2026 秋「从代码到实物」<br>中期 SPIN-01 + 期末 DB-01
+    <div class="sf-rule">SPIN-01：ESP32-S2 · DRV8825 · NEMA17<br>DB-01：ESP32-C3 · MGN9 · T8 · 固晶工作站</div>
   </div>
 </aside>
 
 <main id="main">
+<div class="both-strip" aria-label="本页同时包含中期与期末两个项目">
+  <span class="bl">本页 / 两个项目</span>
+  <span class="p1"><b>Part I · 中期</b> SPIN-01 多模式旋转玩物（周易 × 胡子超）</span>
+  <span class="arrow" aria-hidden="true">→</span>
+  <span class="p2"><b>Part II · 期末</b> DB-01 半自动固晶工作站（锦舟遇晨潮 × 5 人）</span>
+</div>
+<div class="parts-switch" aria-label="本页两个项目">
+  <a class="pcard p1" href="#top"><em>PART I · MIDTERM · 2026.12.09—12.14</em><b>中期 · SPIN-01 多模式旋转玩物</b><span>周易 × 胡子超 · 六种手感 · 1095 行固件 · 实机演示</span></a>
+  <a class="pcard p2" href="#final-overview"><em>PART II · FINAL · 2026.12.19—12.20</em><b>期末 · DB-01 半自动固晶工作站</b><span>锦舟遇晨潮 × 5 人 · 结构复盘 · C3 电控/代码 · 3D 可动模型</span></a>
+</div>
 <header class="hero" id="top">
   <div class="hero-copy">
     <div class="eyebrow">2026 秋 · 从代码到实物 · 中期项目</div>
     <div class="project-tag"><i aria-hidden="true"></i>SPIN-01 — 多模式旋转玩物</div>
     <h1>把代码写进一块电机，<br>让它转出<i>六种手感</i>。</h1>
-      <p class="lead">一块 ESP32-S2、一块 DRV8825、一个 42 步进电机。没有屏幕、没有传感器、没有编码器、没有一个需要现买的零件——<b>六种玩法全部由固件里的时间与位置产生</b>。这是我们用三天打印、三轮推倒重来和一段 32 秒现场视频，写下的中期答卷；12.19 的期末制作日志放在最前面。</p>
+      <p class="lead">一块 ESP32-S2、一块 DRV8825、一个 42 步进电机。没有屏幕、没有传感器、没有编码器、没有一个需要现买的零件——<b>六种玩法全部由固件里的时间与位置产生</b>。这是我们用三天打印、三轮推倒重来和一段 32 秒现场视频，写下的中期答卷。期末项目 DB-01 的完整记录放在页面后半（Part II）。</p>
     <div class="hero-meta">
-      <div class="hm"><span class="k">Team</span><span class="v">周易 × 胡子超</span></div>
-      <div class="hm"><span class="k">Period</span><span class="v">2026.12.09 — 12.19</span></div>
+      <div class="hm"><span class="k">Team · 中期</span><span class="v">周易 × 胡子超</span></div>
+      <div class="hm"><span class="k">Period</span><span class="v">2026.12.09 — 12.20</span></div>
       <div class="hm"><span class="k">Course</span><span class="v">从代码到实物：造你所想</span></div>
     </div>
     <div class="hero-actions">
       <a class="btn primary" href="#demo">▶ 看 32 秒实机演示</a>
-      <a class="btn ghost" href="#making">读制作过程 <span aria-hidden="true">↓</span></a>
-      <a class="btn text" href="https://gitee.com/zhou_yi_personal_space/my-project" target="_blank" rel="noopener noreferrer">Gitee 仓库 <span aria-hidden="true">↗</span></a>
+      <a class="btn ghost" href="#final-overview">期末 DB-01 <span aria-hidden="true">↓</span></a>
+      <a class="btn text" href="https://gitee.com/lapsedplan/taptostart" target="_blank" rel="noopener noreferrer">本页仓库 <span aria-hidden="true">↗</span></a>
     </div>
     <div class="chips" aria-label="项目关键数字">
       <span class="chip red"><i></i><b>6</b> 种模式</span>
@@ -873,7 +1100,7 @@ body.lb-open{overflow:hidden}
 </header>
 
 <nav class="rubric" aria-label="本页对应的课程 HTMLLog 内容">
-  <span class="rlabel"><b>✓</b> HTMLLog / 课程要求对照</span>
+  <span class="rlabel"><b>✓</b> Part I · 中期课程要求对照</span>
   <a href="#team">团队介绍 · 协作过程</a>
   <a href="#project">项目介绍</a>
   <a href="#bom">物料清单</a>
@@ -881,67 +1108,8 @@ body.lb-open{overflow:hidden}
   <a href="#debug">问题与解决</a>
   <a href="#demo">成果演示</a>
   <a href="#reflection">复盘</a>
+  <a href="#final-overview" style="color:var(--am)">Part II · 期末 DB-01 ↓</a>
 </nav>
-
-<section id="final" class="s-final" aria-labelledby="final-title">
-  <div class="sec-head">
-    <span class="idx">12</span>
-    <div class="sh-copy"><span class="kicker">Final Project · Making Log · 12.19</span><h2 id="final-title">期末项目制作日志 · 12.19</h2></div>
-    <span class="rule"></span>
-    <span class="sec-meta">9318 · 15:37 — 21:00</span>
-  </div>
-  <div class="journal-meta">
-    <span><b>日期</b> 2026.12.19</span>
-    <span><b>地点</b> 9318</span>
-    <span><b>记录</b> 胡子超</span>
-    <span><b>阶段</b> 期末项目 · 制作日志</span>
-  </div>
-  <p class="sec-lead">这是 12.19 期末项目制作当天的记录。下方「今天的感想」按原话照录，只做分段排版；5 张照片按提供顺序排列，说明使用原话。中期项目 SPIN-01 的完整档案继续保留在下方。</p>
-
-  <div class="journal-quote">
-    <div class="jq-label">今天的感想 · 原话</div>
-    <div class="journal-text" id="journalText">
-        <p>今天白天刚开始就在忙忙碌碌，跑来跑去确定电脑电源该插哪，在9318坐下之后就开始打印，结果材料不知道为什么一直有焦黄，褐色的部分，我换了好几种方法都没把它解决，最后询问了老师，老师告诉我对功能影响不大的话这样其实没问题，白白耽误了一两个小时多。。。</p>
-        <p>到下午三点多的时候，发现ai的建模里出现好几个错误，不得不反复修改每次输出修改都要等好几分钟，甚至十几分钟，感觉真是有好多工作应该提前完成的........而且打印机显示的打印时间，ai告诉我的打印时间，和实际打印时间差距很显著，严重影响了我对时间的计算，现在马上九点了，还有很多东西没搞完。。。。</p>
-        <p>好在我也锻炼到了随机应变的能力，之后就不会看到一点小问题就把整个事情推倒重来了，那样实在严重打乱我的节奏。小问题是一定会有很多的，我要做的就是最快解决它们。</p>
-        <p>而且我发现叫组员帮一些小忙能节省我很多很多时间，大概这也是合作的一种优点吧。但相对的，沟通的时候又感觉会花费很多时间。</p>
-    </div>
-  </div>
-
-  <div class="fgrid" aria-label="12.19 制作过程照片">
-      <figure class="f1">
-        <button class="shot" type="button" data-lightbox="gallery" data-caption="变色凸起的3d打印材料 · 15:37">
-          <img src="assets/final-01.jpg" alt="变色凸起的3d打印材料" width="675" height="1200" loading="lazy">
-        </button>
-        <figcaption><b>变色凸起的3d打印材料</b><span class="ft">15:37</span></figcaption>
-      </figure>
-      <figure class="f2">
-        <button class="shot" type="button" data-lightbox="gallery" data-caption="打印失败的材料 · 15:45">
-          <img src="assets/final-02.jpg" alt="打印失败的材料" width="675" height="1200" loading="lazy">
-        </button>
-        <figcaption><b>打印失败的材料</b><span class="ft">15:45</span></figcaption>
-      </figure>
-      <figure class="f3">
-        <button class="shot" type="button" data-lightbox="gallery" data-caption="材料和尺寸不匹配">
-          <img src="assets/final-03.jpg" alt="材料和尺寸不匹配" width="900" height="1200" loading="lazy">
-        </button>
-        <figcaption><b>材料和尺寸不匹配</b></figcaption>
-      </figure>
-      <figure class="f4">
-        <button class="shot" type="button" data-lightbox="gallery" data-caption="材料和尺寸不匹配">
-          <img src="assets/final-04.jpg" alt="材料和尺寸不匹配" width="900" height="1200" loading="lazy">
-        </button>
-        <figcaption><b>材料和尺寸不匹配</b></figcaption>
-      </figure>
-      <figure class="f5 wide">
-        <button class="shot" type="button" data-lightbox="gallery" data-caption="成功调整好打印参数，正在打印的材料 · 18:07">
-          <img src="assets/final-05.jpg" alt="成功调整好打印参数，正在打印的材料" width="1500" height="844" loading="lazy">
-        </button>
-        <figcaption><b>成功调整好打印参数，正在打印的材料</b><span class="ft">18:07</span></figcaption>
-      </figure>
-  </div>
-  <p class="tp-note" style="margin-top:10px"><b>照片说明：</b>按提供顺序排列；前两张与最后一张左下角保留原拍摄时间水印（15:37 / 15:45 / 18:07）。</p>
-</section>
 
 <section id="team" class="s-team" aria-labelledby="team-title">
   <div class="sec-head">
@@ -3544,25 +3712,1318 @@ if (part == &quot;assembly&quot;) {
   <div class="note ok"><b>代码归属与使用：</b>固件 7 个文件由周易编写/整理（借助 AI 辅助），结构建模 <code class="i">spin_parts.scad</code> 与 3MF 打印文件由胡子超负责；完整项目仓库见 <a href="https://gitee.com/zhou_yi_personal_space/my-project" target="_blank" rel="noopener noreferrer">zhou_yi_personal_space/my-project</a>。本页内嵌完整源码仅用于课程中期项目的展示与查验，未改动原文；如仓库更新，以仓库 master 为准。</div>
 </section>
 
+<!-- ===================== PART II · 期末项目 DB-01 ===================== -->
+<section id="final-overview" class="s-fin s-fover" aria-labelledby="f12-title">
+  <div class="fpart-banner">
+    <div class="fpb-top"><span class="tag">PART II · FINAL PROJECT · 2026.12.19—12.20</span><span>B2712 半导体 · 2026 期末 Hackathon</span></div>
+    <h2>半自动固晶工作站 <span>DB-01</span></h2>
+    <p>Mini Die Bonder · 桌面级贴片机教具。把 Die Attach 的「取片 → 对位 → 贴装 → 固化 → PBI 检测」做成看得见的教学实物——这是锦舟遇晨潮 5 人组在 12.19—12.20 两天里交出的期末作品。</p>
+    <div class="fpb-line"><b>队名</b> 锦舟遇晨潮　·　<b>成员</b> 周易 / 胡子超 / 徐晨瑞 / 李舒钰 / 杨锦程　·　<b>我的角色</b> 结构（胡子超）</div>
+  </div>
+
+  <div class="sec-head">
+    <span class="idx">12</span>
+    <div class="sh-copy"><span class="kicker">Final Project / Overview &amp; Team</span><h2 id="f12-title">期末项目 · 半自动固晶工作站</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">DB-01 · 2026.12.19—12.20</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>日期</b> 2026.12.19—12.20</span>
+    <span><b>场地</b> 9318 / 成都市郫都区</span>
+    <span><b>记录</b> 胡子超（结构）</span>
+    <span><b>队伍</b> 锦舟遇晨潮 × 5 人</span>
+  </div>
+  <p class="sec-lead">中期项目 SPIN-01 的档案在上一部分；从这一节开始是<b>期末项目 DB-01</b>。中期是我和周易两个人的旋转玩物；期末是一支 5 人小队、另一套从零开始的半导体封装设备原型。项目整体内容我会交代清楚，但<b>重点写我负责的结构工作</b>：17 件打印件从建模、排产到装配文档、切单和接口对齐。</p>
+
+  <div class="foverview">
+    <div class="card">
+      <h4>这个项目在做什么</h4>
+      <p>面向半导体封装里的 <b>Die Attach（固晶 / 贴片）</b> 环节，对标 ASMPT 的 Die Attach 贴片机，做一台桌面级、能讲清原理的教学原型。演示链路：手工上料 / 点胶 → <b>真空取片</b> → <b>手推 XY 对位</b> → <b>Z 轴下压贴装</b> → <b>热台固化</b> → <b>PBI 贴后检测</b>。</p>
+      <ul>
+        <li><b>最终控制</b>：ESP32-C3（Arduino ESP32C3，USB CDC）＋ TMC2208 ＋ 42 步进电机 + 3 路单路继电器。</li>
+        <li><b>结构</b>：DB-01 v3，17 件 01–17；2020 铝型材底框 200×220、立柱 300；T8 导程 2、Z 行程 40mm、800 步/mm；载具 60×60，基板定为 50×50×3。</li>
+        <li><b>散热 / 热台</b>：PTC + 铝板 + NTC 100K + KSD9700 130°C 保护；目标 120°C（回差 115–125°C）。</li>
+        <li><b>检测</b>：两路光电（吸嘴 TIP / 贴装位 SITE）＋ 限位 + NTC + BMP280 真空压力。</li>
+      </ul>
+      <p class="tp-note" style="font-size:10.5px;margin-top:6px">口径：项目整体是团队成果；我的职责是结构。电控 / 代码由李舒钰、徐晨瑞负责，产品讲解与记录由杨锦程负责，周易任组长。</p>
+    </div>
+    <div class="card red">
+      <h4>先说清楚：实机做到哪一步</h4>
+      <p><b>实机装配停在 A1–A2，并在此结算。</b>17 件打印件已全部完成（01–17，另 00/00c 试装片与压片小件），A1 底框、A2 线夹完成；<b>A3–A11、B1–B4 没有继续装</b>。所以本页不会写“整机已装好 / 已联调 / 已实测 / P0 通过”。</p>
+      <p>最终控制与接线按 2026-12-20 的 C3 版文件交付；C3 联调文档中的「D 实机交付记录」要求的连续三轮假片记录<b>没有填写</b>。按老师建议，本页在第 16 节加入<b>可旋转、可点按的 3D 可动模型</b>，在没有整机的情况下把结构关系与固晶流程演示出来；它是<b>设计 / 原理演示，不是实机录屏，也不代替实测</b>。</p>
+    </div>
+  </div>
+
+  <div class="chips" aria-label="期末项目关键数字">
+    <span class="chip am"><i></i><b>17</b> 件打印件（01–17）全部完成</span>
+    <span class="chip"><i></i><b>14</b> 个结构关键迭代</span>
+    <span class="chip"><i></i><b>A1–A2</b> 实机装配 / 结算</span>
+    <span class="chip"><i></i><b>1.06 m</b> 铝材切单</span>
+    <span class="chip red"><i></i><b>3D</b> 可动模型（无实机演示）</span>
+  </div>
+
+  <h3 class="fin-sub">锦舟遇晨潮 · 五个人</h3>
+  <div class="team5" aria-label="锦舟遇晨潮成员与角色">
+    <div class="mcard">
+      <div class="mr">LEAD / 组长</div>
+      <h4>周易</h4>
+      <div class="mrole">组长</div>
+      <p>统筹进度与分工、采购和接口对齐；把各角色的冻结项收口到同一套方案。</p>
+      <p style="color:#526b7e;margin-top:6px">2026112790</p>
+    </div>
+    <div class="mcard me">
+      <div class="mr">ME / 结构</div>
+      <h4>胡子超</h4>
+      <div class="mrole">结构 · 本页作者</div>
+      <p>17 件打印件建模、Bambu 排产、装配文档、铝材切单、激光件图纸与结构接口对齐；还负责本页的记录与整理。</p>
+      <p style="color:#8a7558;margin-top:6px">2026112786</p>
+    </div>
+    <div class="mcard">
+      <div class="mr">ELECTRICAL / 电控</div>
+      <h4>李舒钰</h4>
+      <div class="mrole">电控</div>
+      <p>最终 C3 版接线表、三路继电器、热台 PTC/NTC/KSD、真空与光电接口；电控岗位职责梳理。</p>
+      <p style="color:#526b7e;margin-top:6px">2026112781</p>
+    </div>
+    <div class="mcard">
+      <div class="mr">FIRMWARE / 代码</div>
+      <h4>徐晨瑞</h4>
+      <div class="mrole">代码</div>
+      <p>C3 联调测试草图与交付固件的状态机、联锁、标定参数和三组串口日志；从电控转向代码。</p>
+      <p style="color:#526b7e;margin-top:6px">2026112795</p>
+    </div>
+    <div class="mcard">
+      <div class="mr">PRODUCT / 产品</div>
+      <h4>杨锦程</h4>
+      <div class="mrole">产品经理</div>
+      <p>讲解词、现场拍照与首件记录、材料领取与采购/邮路协调，把技术内容翻译成评委听得懂的演示。</p>
+      <p style="color:#526b7e;margin-top:6px">2026112784</p>
+    </div>
+  </div>
+  <p class="tp-note" style="margin-top:4px">角色为 2026-12-20 本人确认：组长周易、结构胡子超、电控李舒钰、代码徐晨瑞、产品经理杨锦程。期末组由 BF-8 的周易、徐晨瑞、李舒钰、杨锦程与 BF-24 的胡子超跨班组成，群内报到用「BF8」；对外队名用「锦舟遇晨潮」。</p>
+
+  <figure class="final-team-fig">
+    <button class="shot" type="button" data-lightbox="gallery" data-caption="锦舟遇晨潮 · 五人合照 · 2026.12.20 15:08 · 成都市郫都区">
+      <img src="assets/final-20-03-team.jpg" alt="锦舟遇晨潮五人合照，2026年12月20日15:08摄于成都市郫都区" width="2167" height="1934" loading="lazy">
+    </button>
+    <figcaption><b>锦舟遇晨潮 · 五人合照</b><span>2026.12.20 15:08 · 成都市郫都区</span><span>原图水印：HONOR 600</span><span>图注不逐一对应人名</span></figcaption>
+  </figure>
+
+  <div class="truth-box"><span class="tt">READ THIS FIRST · 本部分的真实边界</span>
+    期末实机最终只做到 <b>A1–A2</b>，不是一台能开机跑完流程的整机；<b>热台 120°C 闭环、取放测试、连续三轮实机记录都没有做</b>。下面所有“120°C / 25 kPa / 800 步/mm”等数字，除非明确写成“实测”，都是<b>设计 / 固件参数或文档要求</b>。3D 模型是用来补上“没有实机时怎么演示”的那一块，不改变这个事实。
+  </div>
+</section>
+
+<section id="final-structure" class="s-fin" aria-labelledby="f13-title">
+  <div class="sec-head">
+    <span class="idx">13</span>
+    <div class="sh-copy"><span class="kicker">Structure / 17 Parts / 14 Iterations</span><h2 id="f13-title">我的结构工作 · DB-01</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">结构：胡子超 · 2026.12.20</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>角色</b> 结构岗</span>
+    <span><b>版本</b> DB-01_打印件 v3</span>
+    <span><b>复盘</b> 结构岗工作复盘 v3.11</span>
+    <span><b>状态</b> 打印完成 / 装配 A1–A2</span>
+  </div>
+  <p class="sec-lead">这一节是我 12.19—12.20 的结构岗复盘。它不按聊天逐条罗列，而是按「问题 → 判断与修改 → 结果」整理成 14 个迭代；所有尺寸/验证结论以 v3 校验报告、装配文档和铝材确认单为准，<b>不把估算写成实测</b>。原始复盘页面见文末链接；这里按个人 HTMLLog 重新排版。</p>
+
+  <div class="retro-stats" aria-label="结构岗位关键数字">
+    <div class="rs am"><div class="rv">17<small> / 17</small></div><div class="rl">01–17 打印件全部打印完成；00/00c 试装片是量具、不装机</div></div>
+    <div class="rs cy"><div class="rv">14</div><div class="rl">关键迭代：配合、干涉、热台方案与资源约束</div></div>
+    <div class="rs"><div class="rv">1.06<small> m</small></div><div class="rl">铝材切单：220×2 + 160×2 + 300×1；全部只切不钻孔</div></div>
+    <div class="rs gn"><div class="rv">A1–A2</div><div class="rl">实际装配到 A1 底框 / A2 线夹；下一步 A3 立柱与 Z 轴</div></div>
+  </div>
+
+  <div class="retro-quote"><b>一句话：</b>先把量具和接口定准，再让每一件都能打出来、装得上，最后把装配顺序和切单交到别人手里也能照着做。<br><span style="font-size:11.5px;color:var(--tx3)">口径：本复盘只讲结构岗的工作与判断；电控、代码、产品的冻结项不展开。</span></div>
+
+  <h3 class="fin-sub">结构岗负责什么 · 六块工作</h3>
+  <div class="scope-grid">
+    <div class="sc"><span class="sn">01 / MODEL</span><h4>17 件打印件建模</h4><p>01–17 的孔径匹配、扣合与免胶水连接；传动只由 MGN9 导轨、轴承和铜螺母承担，打印件不靠胶水固定。</p></div>
+    <div class="sc"><span class="sn">02 / SLICE</span><h4>Bambu Studio 分盘排产</h4><p>按 A1 mini 180 床重排盘面，确定姿态、Brim、支撑和材料分盘；PLA 与 PETG 不混打，给出估时与先后顺序。</p></div>
+    <div class="sc"><span class="sn">03 / ASSEMBLY</span><h4>装配顺序文档</h4><p>详细文字版 A1–A11 / B1–B4：每一步写清“装什么、同时放什么电器件、完成判据”，并标出三个“最后机会”。</p></div>
+    <div class="sc"><span class="sn">04 / CUT LIST</span><h4>铝型材切单</h4><p>2020 底框 + 立柱：外廓 200×220；长边 220×2、短边 160×2、立柱 300×1；全部只切不钻孔，连接走 T 型螺母。</p></div>
+    <div class="sc"><span class="sn">05 / LASER</span><h4>激光切割件图纸</h4><p>3 mm 亚克力基板、模拟芯片、供片座叠片，以及 1 mm 硅胶片 40×40 开窗；配套 DXF/SVG 与切割预览。</p></div>
+    <div class="sc"><span class="sn">06 / INTERFACE</span><h4>接口对齐</h4><p>与组长确认铝板、角码和切单；与电控对齐热台温度链、限位/光电、真空三通与走线，避免装到一半才发现对不上。</p></div>
+  </div>
+
+  <h3 class="fin-sub">17 件清单 · v3 编号 01–17</h3>
+  <p>编号沿用到 v3；<b>00 / 00c 是试装量具</b>，NTC / 保险丝压片是随盘配套小件，均不计入 01–17。01 打印角件已改用金属角码、不装机；11/12 暂不装；15 为备用轴套。</p>
+  <div class="table-wrap">
+    <table class="parts-table">
+      <thead><tr><th>分组</th><th>编号 / 件名</th><th>作用与状态</th></tr></thead>
+      <tbody>
+        <tr><td>机架与走线</td><td>01 机架角件 ×4</td><td>改用金属角码 6 个（底框 4 + 柱底 2）；打印件不装机；<b>待老师确认</b>。</td></tr>
+        <tr><td>机架与走线</td><td>02 线夹 ×6</td><td>底框 4 + 立柱 2；小孔 φ4.3 走气管、大孔 φ5.4 走电线；A2 已到位。</td></tr>
+        <tr><td>载具与热台</td><td>03 载具托盘（浅盒）</td><td>PETG；保留 60.4 载具腔、100.4 底面让位腔、前缘取片缺口；定位销一体化。</td></tr>
+        <tr><td>Z 轴</td><td>04 Z 滑座</td><td>核心重做件：内嵌 34×30×30 方块；外形 76.4×81.2×60。</td></tr>
+        <tr><td>Z 轴</td><td>05 铜螺母压板</td><td>44×40×12.1；中心留窗、4×M3 固定；凸台 5→8。</td></tr>
+        <tr><td>载具与热台</td><td>06 热台外圈</td><td>PETG；100.4 沉台定位 100×100×3 铝板；NTC / KSD 压片固定在后角。</td></tr>
+        <tr><td>XY 平台</td><td>07 X 转接板</td><td>X 向转接；四腔空置以省 M3 螺母；板上 20 / 25 长圆孔兼容滑块孔距。</td></tr>
+        <tr><td>XY 平台</td><td>08 Y 转接板</td><td>160×110×17.7；45° 斜坡实现免支撑；长圆槽兼容 20/25 孔距。</td></tr>
+        <tr><td>吸嘴与光电</td><td>09 吸嘴上座</td><td>压 2 个 625ZZ 轴承与 2 根 φ5 光轴；4×M4×20 从 04 顶部下拧。</td></tr>
+        <tr><td>吸嘴与光电</td><td>10 吸嘴压头</td><td>与 09 / 弹簧 / 轴环组成吸嘴组件；下接真空管。</td></tr>
+        <tr><td>气路与辅助</td><td>11 顶针座</td><td>可选，暂不装（缺第 4 根 MGN9；待老师确认）。</td></tr>
+        <tr><td>气路与辅助</td><td>12 顶针滑块</td><td>可选，暂不装（与 11 配套）。</td></tr>
+        <tr><td>吸嘴与光电</td><td>13 PBI 光电支架</td><td>顶部缺 4 层，仅顶部非配合面；刀修毛边后继续使用。</td></tr>
+        <tr><td>Z 轴</td><td>14 电机座</td><td>48×65×44；2×M5 改沿 X 进立柱右槽 y=115、z=270/290；r3.9 让位。</td></tr>
+        <tr><td>气路与辅助</td><td>15 轴套（备用）</td><td>备用件，不装机。</td></tr>
+        <tr><td>载具与热台</td><td>16 隔柱 ×4</td><td>10 mm PETG，把 06 热台外圈与 07 架空；M3×25 仍缺 4 颗。</td></tr>
+        <tr><td>气路与辅助</td><td>17 真空三通</td><td>36×24×26，单 shell；补 BMP280 取压柱 + Ø2.4 导孔；2 件随盘下机。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="fin-sub">14 个关键迭代 · 问题 → 判断与修改 → 结果</h3>
+  <p>下面按三个阶段整理。每一步都写“当时遇到什么、依据什么判断、改了什么、验证到什么程度”。</p>
+
+  <div class="phase">
+    <div class="phase-top"><span class="phase-tag">PHASE 1</span><h3>试装与 Z 轴重做</h3><span class="ph-sub">先把量具、孔配合和 Z 轴核心件定下来，后面的件才有稳定接口基准。</span></div>
+
+    <div class="iter">
+      <div class="iter-no">01</div>
+      <div><h4>00 试装片误用 PETG：补偿值怎么定</h4>
+        <div class="iter-meta"><span>00 / 00b</span><span>X-Y 内轮廓补偿</span><span>PLA / PETG</span></div>
+        <p class="il"><b>遇到</b>00 试装片本应是 PLA，实际用 PETG 打了；PETG 收缩与 PLA 不同，直接拿它的压配读数定 PLA 大件会偏。</p>
+        <p class="il"><b>判断 / 修改</b>先分清两类结论：孔距、外形、件能不能装进去仍然有效；三个压配读数（00b 实测 15.7 / 5.6 / 3.3）只作参考，压配以 PLA 的 00b 为准。后续 PLA 件统一把 X-Y 内轮廓补偿设 +0.15（只改内孔，不改外形），PETG 件不套用。</p>
+        <p class="il res"><b>结果</b>补偿口径固定；00 / 00b 留作量具，不装机。后续大件按同一套参数打，不再每次换料重新试错。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">02</div>
+      <div><h4>T8 螺母不是 16×16 方螺母：04 / 05 全部重做</h4>
+        <div class="iter-meta"><span>04 Z 滑座</span><span>05 铜螺母压板</span><span>30.3 方螺母座 + 18.5 法兰螺母</span></div>
+        <p class="il"><b>遇到</b>按 16×16 方铜螺母建了 04 的 16.4 方腔和 05 的压板，实物却是 30.3 方螺母座 + 18.5 法兰螺母，旧腔根本装不进。</p>
+        <p class="il"><b>判断 / 修改</b>以实物为准重定接口：04 改成内嵌 34×30×30 方块（含 30.3 螺母座）的块腔 34.4×30.4，单边留 0.2；4×M4×20 从 04 外侧锁方块；05 改成 44×40 的压板，中心留窗，4×M3 固定。00b 的 16.4 腔结论同步作废。</p>
+        <p class="il res"><b>结果</b>04 外形 76.4×81.2×60、05 为 44×40×12.1；v3.1 复检均为 1 个实体、水密，方块 / 05 / 09 / 导轨 / 滑块 / 立柱 / 丝杆干涉均为 0。Z 行程 40 与贴装面高度链保持不变。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">03</div>
+      <div><h4>04 下排 M4 沉头被悬臂顶面切掉：方块座上移 3 mm</h4>
+        <div class="iter-meta"><span>04 Z 滑座</span><span>05 铜螺母压板</span><span>沉头 / 凸台</span></div>
+        <p class="il"><b>遇到</b>剖面复核发现，04 下排 2 个 M4 沉头孔与悬臂顶面重叠，孔没有真正切出来，螺丝头没有落座空间。</p>
+        <p class="il"><b>判断 / 修改</b>把方块座整体上移 3 mm（块底 138.5 → 141.5），05 凸台从 5 mm 加高到 8 mm，补回让掉的支撑高度；05 底面仍停在 129.4，不动 Z 行程下限。</p>
+        <p class="il res"><b>结果</b>v3.1 孔位扫描：4 个 Ø4.6 孔贯通、4 个沉头干净、沉头下方与外侧留厚均 OK；04 / 05 与方块干涉 0，行程末端离热台仍有 15.9 mm。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">04</div>
+      <div><h4>04 螺母腔与 Ø7.2 孔打架：到边不足 2 mm</h4>
+        <div class="iter-meta"><span>04 Z 滑座</span><span>到边距离</span><span>剖面校核</span></div>
+        <p class="il"><b>遇到</b>螺母腔和 Ø7.2 孔重叠，孔壁到腔边的距离不足 2 mm，打印后容易破边、压不稳。</p>
+        <p class="il"><b>判断 / 修改</b>调整悬臂前沿位置，把孔位往有料的一侧挪，保证孔边到腔边留够 2 mm；同时复核沉头外壁和孔口剖面。</p>
+        <p class="il res"><b>结果</b>剖面校核通过：沉头下方留厚、外壁留厚都为 OK；04 与 05 / 方块 / 09 的干涉仍为 0。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-top"><span class="phase-tag">PHASE 2</span><h3>分件修正：从 14 到压片</h3><span class="ph-sub">用剖面和干涉检查，把“装不上”和“打不出”的逐个改掉；能保留的设计意图不推倒重来。</span></div>
+
+    <div class="iter">
+      <div class="iter-no">05</div>
+      <div><h4>14 电机座：2×M5 对不上立柱，4×M3 被筋挡住</h4>
+        <div class="iter-meta"><span>14 电机座</span><span>立柱右槽</span><span>r3.9 让位</span></div>
+        <p class="il"><b>遇到</b>14 的两个 M5 孔原来朝 +Y、在立柱外侧上方，拧出去是空气；4 个 M3 孔又被立筋遮住，螺丝刀进不去。</p>
+        <p class="il"><b>判断 / 修改</b>改外形：左立筋沿 +Y 延长贴住立柱右侧，2×M5 改成沿 X、在 y=115、z=270 / 290 进立柱右槽；在筋上开 r3.9 让位，给 4 个 M3 留出操作空间。电机中心 (34,84) 和联轴器让位不动。</p>
+        <p class="il res"><b>结果</b>14 尺寸 48×65×44，1 个实体、水密，46.92 cm³；14 真正固定在立柱上，电机与 T8 丝杆仍同轴。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">06</div>
+      <div><h4>08 长圆槽末端被定位台阶盖住：保留台阶，改 45° 斜坡</h4>
+        <div class="iter-meta"><span>08 Y 转接板</span><span>免支撑</span><span>导轨定位台阶</span></div>
+        <p class="il"><b>遇到</b>08 的长圆槽末端被导轨定位台阶盖住，第一反应是模型冲突；但台阶本身是给导轨定位用的，不能简单删掉。</p>
+        <p class="il"><b>判断 / 修改</b>判定台阶是设计意图，保留；把槽末端和下方悬空改成 45° 斜坡，让每一层都有下层材料托住，不需要支撑。</p>
+        <p class="il res"><b>结果</b>v3.9 免支撑复核通过：斜坡区有料 / 无料边界符合预期；螺母腔与通孔保持畅通；08 按 160×110×17.7 直接打印，省去拆支撑和清腔。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">07</div>
+      <div><h4>13 顶部缺 4 层：可用，刀修毛边</h4>
+        <div class="iter-meta"><span>13 PBI 光电支架</span><span>耗材耗尽</span><span>不重打</span></div>
+        <p class="il"><b>遇到</b>13 PBI 光电支架打印到顶部时耗材耗尽，顶部缺了 4 层。</p>
+        <p class="il"><b>判断 / 修改</b>检查缺层只在顶部，不影响光电夹持和侧耳安装；不重打，用美工刀修掉毛边。</p>
+        <p class="il res"><b>结果</b>13 继续使用；把打印时间留给后面的 03、压片和 07 / 08。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">08</div>
+      <div><h4>盘 5 压片：4 个对象、悬空 → 单 shell、侧放</h4>
+        <div class="iter-meta"><span>NTC 压片</span><span>保险丝压片</span><span>PETG</span></div>
+        <p class="il"><b>遇到</b>NTC 和保险丝压片原本是 4 个独立对象，放在盘上悬空，既不好打也容易压不实。</p>
+        <p class="il"><b>判断 / 修改</b>修成单 shell 零件（20×6.8×6），侧放打印、PETG；底部 φ5.6 凸台插进 06 的 φ6 孔定位，M3 螺丝压紧。</p>
+        <p class="il res"><b>结果</b>v3.10 复核：两件都是 1 shell、水密；与 06、03 干涉 0，与铝板压点 0.9 mm³（设计接触），压点 z=62.4。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">09</div>
+      <div><h4>03 浅盒定位销是独立 shell、与压片干涉</h4>
+        <div class="iter-meta"><span>03 载具托盘</span><span>4×φ3.0 定位销</span><span>平放 / PETG</span></div>
+        <p class="il"><b>遇到</b>03 浅盒的 4 根定位销原来是独立 shell，和压片位置干涉；需要改成一体结构并调整打印姿态。</p>
+        <p class="il"><b>判断 / 修改</b>把定位销与盒体做成一体（单 shell），改平放打印、PETG；保留 60.4 载具腔、100.4 底面让位腔和前缘取片缺口。</p>
+        <p class="il res"><b>结果</b>v3.10 复核：1 个实体、水密，104×104×10.5；4 / 4 销在位，载具腔与让位腔无实心；03 与 NTC / 保险丝压片干涉 0，与铝板单边间隙 0.2。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-top"><span class="phase-tag">PHASE 3</span><h3>热台、打印机与整机接口</h3><span class="ph-sub">把热、机、料、切单之间的接口一次对齐；缺料和缺时间的地方，用改设计而不是硬凑。</span></div>
+
+    <div class="iter">
+      <div class="iter-no">10</div>
+      <div><h4>热台方案改道：不要硅胶垫，也不要尼龙柱</h4>
+        <div class="iter-meta"><span>06 热台外圈</span><span>16 隔柱 ×4</span><span>铝板不钻孔</span></div>
+        <p class="il"><b>遇到</b>原方案是 1 mm 硅胶垫 + 尼龙柱，铝板四角还要钻孔。但硅胶垫热阻 1.09 K/W，30 W 加热会掉约 30°C，稳不住 120°C；铝板钻孔还会在接触面留屑。</p>
+        <p class="il"><b>判断 / 修改</b>改成：06 热台外圈做 100.4 沉台定位铝板，4 个 10 mm PETG 隔柱（16）架空，PTC 与铝板之间只薄涂导热硅脂（信越 7921），铝板不钻孔；NTC / KSD9700 改用打印压片固定在 06 后角。</p>
+        <p class="il res"><b>结果</b>铝板只要求 100×100×3、平面度 ≤0.2、四边不倒大角；落进 06 沉台后由 03 浅盒压住。高度链：06 顶 64、铝板顶 67、03 顶 73、<b>贴装面 76（3 mm 基板）</b>。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">11</div>
+      <div><h4>打印机从 A1 mini 换 A1 256：重排四盘，最后仍回 mini</h4>
+        <div class="iter-meta"><span>排产</span><span>A1 256</span><span>A1 mini A–G</span></div>
+        <p class="il"><b>遇到</b>A1 mini 只有 180×180，07 / 08 / 03 等大件要分盘，总时长度过了时间窗；于是按 256×256 的 A1 重排了四盘，想并件省时。</p>
+        <p class="il"><b>判断 / 修改</b>重排了 07+09+15、08、03、压片 / 三通等盘面（A1 256 版文件保留）；但换机要重新调平、换料、重切片，剩余时间窗不够，最终维持 A1 mini 的 A–G 七盘方案。</p>
+        <p class="il res"><b>结果</b>最终按 A1 mini 执行：大件分盘、材料分盘（PLA / PETG 不混打），避免临场换机延误；A1 256 版留作备用。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">12</div>
+      <div><h4>真空三通：加 BMP280 取压柱与 Ø2.4 导孔</h4>
+        <div class="iter-meta"><span>17 真空三通</span><span>BMP280</span><span>Ø2.4 导孔</span></div>
+        <p class="il"><b>遇到</b>真空泵和 BMP280 压力传感器要接到同一路真空，原来没有合适的取压口，临时接管容易漏气。</p>
+        <p class="il"><b>判断 / 修改</b>在真空三通上增加 BMP280 取压柱和 Ø2.4 导孔，把取压口做进三通本体；三通尺寸 36×24×26，单 shell，按 2 件一盘打印。</p>
+        <p class="il res"><b>结果</b>17 三通 5.23 cm³、1 shell、水密；盘 6 打 2 件，A6 装 09 / 10 时把 4 mm 气管从泵经三通引到吸嘴。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">13</div>
+      <div><h4>铝材切单：从 320–340 立柱、150 短边纠正到 300 / 220 / 160</h4>
+        <div class="iter-meta"><span>2020 铝型材</span><span>外廓 200×220</span><span>只切不钻孔</span></div>
+        <p class="il"><b>遇到</b>早期切单出现过立柱 320–340、短边 150 等版本，还把 Y 向导轨长度当成了 X 向依据，尺寸链对不上。</p>
+        <p class="il"><b>判断 / 修改</b>回到基准重算：底框上表面 z=0；Y 向导轨 200 + 立柱 20 = 220（长边 ×2）；X 外廓 200；08 板宽 160 = 两纵梁净空（短边 ×2）；立柱 300。全部只切不钻孔，靠 T 型螺母连接。</p>
+        <p class="il res"><b>结果</b>切单冻结：<b>220×2 + 160×2 + 300×1 = 1.06 m</b>，外廓 200(X)×220(Y)；切割前先量三根 MGN9 全长，任一根不是 200 就暂停 220 长边，按“导轨长 + 20”改。M5 T 型螺母名义备 20 颗，金属角码方案下实际用 12 颗。</p>
+      </div>
+    </div>
+    <div class="iter">
+      <div class="iter-no">14</div>
+      <div><h4>螺丝紧缺下的替代：不改功能，改连接方式</h4>
+        <div class="iter-meta"><span>01 / 13 / 14</span><span>09 / 04</span><span>标准件替代</span></div>
+        <p class="il"><b>遇到</b>M3×30、M3×25 和部分 M5 螺丝不够，按原装配文档会卡在 01 角件、13 / 14 和 09 / 04 连接上。</p>
+        <p class="il"><b>判断 / 修改</b>① 01 打印角件改用学校现成的金属角码（6 个：底框 4 + 柱底 2），TM5 由 20 降到 12；② 13 / 14 改用 M4×20 + TM4 + M5 平垫，靠平垫压住 φ5.4 大孔；③ 09 / 04 改成 4 颗 M4×20 从 04 顶部往下拧进 09（04 孔扩 φ4.3、09 攻 M4），取消 M3×30；④ 07 四腔空置，省下 4 颗 M3 螺母。</p>
+        <p class="il res"><b>结果</b>装配可以继续推进；代价是 01 打印件不装机（改用金属角码）、M3×25 仍缺 4 颗（A8 的 06 → 16 隔柱 → 07 要用），需要补料。</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="fin-sub corr-head">关键纠偏 · 10 个真正改变设计方向的判断</h3>
+  <p>这些不是“翻车合集”，而是值得下次提前问清楚的地方。</p>
+  <div class="corr-grid">
+    <div class="corr"><b><i>01</i>T8 螺母的型号</b><span>原按 16×16 方铜螺母设计 04 的 16.4 方腔；实物是 30.3 方螺母座 + 18.5 法兰螺母 → 04/05 重做，00b 的 16.4 腔结论作废。</span></div>
+    <div class="corr"><b><i>02</i>沉头孔“看起来切出来了”</b><span>原以为 04 下排 M4 沉头按坐标做进模型就能落座；剖面显示被悬臂顶面切掉 → 方块座上移 3 mm、05 凸台 5→8。</span></div>
+    <div class="corr"><b><i>03</i>把 Y 向导轨长度当成 X 向依据</b><span>原按导轨 200 排 X 向、短边按 150 估；实际 Y 向后梁上还要放 20 mm 立柱 → 底框 200×220，立柱 300、长边 220×2、短边 160×2。</span></div>
+    <div class="corr"><b><i>04</i>基板 0.5 → 3 mm，高度链整条跟着变</b><span>贴装面从 73.5 改为 76（载具顶 73 + 3）；Z 零点与软限位跟着改，09/10 高度链重新复核。</span></div>
+    <div class="corr"><b><i>05</i>00 用 PETG 打的，读数能不能直接用</b><span>PETG 收缩与 PLA 不同，三个压配读数不能迁移；压配以 PLA 00b 为准，PLA 件统一 +0.15 内轮廓补偿。</span></div>
+    <div class="corr"><b><i>06</i>热台必须“硅胶垫 + 尼龙柱 + 铝板钻孔”</b><span>硅胶垫 1.09 K/W，30 W 加热会掉约 30°C；改 06 沉台 + 10 mm 隔柱 + 薄涂导热硅脂，铝板一孔不钻。</span></div>
+    <div class="corr"><b><i>07</i>08 长圆槽末端被台阶盖住是模型错</b><span>台阶是导轨定位面，不能删；保留台阶，改 45° 斜坡让悬空自支撑，v3.9 复核免支撑。</span></div>
+    <div class="corr"><b><i>08</i>13 缺 4 层是不是要重打</b><span>缺层在顶端非配合面，不影响光电夹持和侧耳安装；不重打、刀修毛边，把时间留给 03 / 压片 / 07 / 08。</span></div>
+    <div class="corr"><b><i>09</i>孔和腔“差不多就行”</b><span>04 螺母腔与 Ø7.2 孔重叠且到边不足 2 mm；调整悬臂前沿与孔位，把“到边 ≥2 mm”当硬规则。</span></div>
+    <div class="corr"><b><i>10</i>09 / 04 只能按原文档用 M3×30</b><span>04 顶部有操作空间，改成 4×M4×20 从上往下拧进 09；04 扩 φ4.3、09 攻 M4，取消 M3×30。</span></div>
+  </div>
+
+  <h3 class="fin-sub">装配顺序 · A1–A11 / B1–B4（文档已出，实际只做到 A1–A2）</h3>
+  <p>详细文字版《DB-01 装配指南》把每一步写成“装什么、同时放什么电器件、完成判据”，并标出三个“最后机会”。<b>下面只是顺序摘要，不是已完成清单。</b>基板按最终 3 mm 口径（贴装面 76）；详细文档里个别 0.5 mm / 73.5 的旧数字以本页与结构复盘为准。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>步骤</th><th>装配内容（摘要）</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>A1</td><td>两根 220 长梁 + 两根 160 横梁拼底框；4 个金属角码 + TM5；调方（对角线差 &lt;1 mm）。</td><td style="color:var(--gn)">已做</td></tr>
+        <tr><td>A2</td><td>6 个 02 线夹到底框 4 + 立柱 2；只占位、不穿线。</td><td style="color:var(--gn)">已做</td></tr>
+        <tr><td>A3</td><td>立柱 + 14 电机座 + 42 电机 + 5×8 联轴器；4 根电机线沿立柱后槽到底框。</td><td>未做</td></tr>
+        <tr><td>A4</td><td>Z 导轨 + 04 Z 滑座 + Z 限位；滑块长圆孔兼容 20/25 孔距。</td><td>未做</td></tr>
+        <tr><td>A5</td><td>T8 丝杆 + 方螺母块 + 05 铜螺母压板；锁联轴器并试转。</td><td>未做</td></tr>
+        <tr><td>A6</td><td>09 上座 + 10 压头 + 625ZZ 轴承 + 光轴 + 弹簧/轴环 + 4 mm 真空管（接 17 三通）。</td><td>未做</td></tr>
+        <tr><td>A7</td><td>Y 导轨 + 08 Y 板 + X 导轨 + 07 X 板；装前先穿光电线和 XY 预留线。</td><td>未做</td></tr>
+        <tr><td>A8</td><td>06 热台外圈 + 16 隔柱 + PTC/NTC/KSD 走线；06 顶部 z=64。</td><td>未做</td></tr>
+        <tr><td>A9</td><td>PTC 薄涂导热硅脂 + 100×100×3 铝板落进 06 的 100.4 沉台；铝板不钻孔。</td><td>未做</td></tr>
+        <tr><td>A10</td><td>13 PBI 支架 + 2 个光电；接光电线并调光斑。</td><td>未做</td></tr>
+        <tr><td>A11</td><td>余线、气管用扎带收好；全行程推 XY/Z 检查不碰线。</td><td>未做</td></tr>
+        <tr><td>B1</td><td>03 浅盒（盘 4）+ 载具（60×60×3）：4 个孔套住 4 根定位销，做成“03 + 载具”整体。</td><td>未做</td></tr>
+        <tr><td>B2</td><td>“03 + 载具”扣到 06 的 100.4 沉台上，套住铝板；底面贴 06 顶面（z=64）。</td><td>未做</td></tr>
+        <tr><td>B3</td><td>接 Z 限位和光电，标定 Z 零点 / 软限位；最终贴装面按 <b>76</b>（载具顶 73 + 3 mm 基板），不是旧稿 73.5。</td><td>未做</td></tr>
+        <tr><td>B4</td><td>接 NTC / KSD9700 / PTC，热台升到 120°C 稳定并做 3 次取放测试；取载具前降到 60°C 以下。</td><td>未做</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tp-note">复盘原文：<a href="https://37qwmgbwimn9x3d266p.traesite.cn/" target="_blank" rel="noopener noreferrer">《DB-01 结构岗工作复盘 · Mini Die Bonder》↗</a>　·　依据：DB-01_打印件_v3：STL、盘面 A–G 与 1–6、校验报告 v3.0–v3.11、装配指南（详细版 / 简版）、铝材切割确认单、铝板加工单、A2 示意图。DB-01_打印件_v2 为早期版本，不用于本页当前口径。</p>
+</section>
+
+<section id="final-log" class="s-fin" aria-labelledby="f14-title">
+  <div class="sec-head">
+    <span class="idx">14</span>
+    <div class="sh-copy"><span class="kicker">Making Log / 12.19 &amp; 12.20</span><h2 id="f14-title">制作日志 · 12.19 / 12.20</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">9318 → 成都市郫都区 · 12.19—12.20</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>记录</b> 胡子超</span>
+    <span><b>12.19</b> 打印问题与调参（保留）</span>
+    <span><b>12.20</b> 电控现场 + 五人合照</span>
+    <span><b>感想</b> 原话照录，只做分段</span>
+  </div>
+  <p class="sec-lead">12.19 的五张打印问题照片与当天的感想<b>保留</b>，并标明拍摄时间；12.20 的内容另起一段、标 12.20。感想都按原话照录，只做分段排版，不改字。照片说明使用本人提供的原话；时间以照片水印为准。</p>
+
+  <div class="day-head">
+    <span class="day-badge"><i></i>2026.12.19</span>
+    <h3>Day 0 · 打印、排错与调参</h3>
+    <span class="dh-meta">9318 · 15:37 / 15:45 / 18:07</span>
+  </div>
+  <div class="journal-quote">
+    <div class="jq-label">12.19 感想 · 原话（2026-12-19）</div>
+    <div class="journal-text" id="journalText1219">
+        <p>今天白天刚开始就在忙忙碌碌，跑来跑去确定电脑电源该插哪，在9318坐下之后就开始打印，结果材料不知道为什么一直有焦黄，褐色的部分，我换了好几种方法都没把它解决，最后询问了老师，老师告诉我对功能影响不大的话这样其实没问题，白白耽误了一两个小时多。。。</p>
+        <p>到下午三点多的时候，发现ai的建模里出现好几个错误，不得不反复修改每次输出修改都要等好几分钟，甚至十几分钟，感觉真是有好多工作应该提前完成的........而且打印机显示的打印时间，ai告诉我的打印时间，和实际打印时间差距很显著，严重影响了我对时间的计算，现在马上九点了，还有很多东西没搞完。。。。</p>
+        <p>好在我也锻炼到了随机应变的能力，之后就不会看到一点小问题就把整个事情推倒重来了，那样实在严重打乱我的节奏。小问题是一定会有很多的，我要做的就是最快解决它们。</p>
+        <p>而且我发现叫组员帮一些小忙能节省我很多很多时间，大概这也是合作的一种优点吧。但相对的，沟通的时候又感觉会花费很多时间。</p>
+    </div>
+  </div>
+  <div class="fgrid" aria-label="12.19 制作过程照片">
+    <figure class="f1">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="变色凸起的3d打印材料 · 2026.12.19 15:37">
+        <img src="assets/final-01.jpg" alt="变色凸起的3d打印材料，拍摄于2026年12月19日15:37" width="675" height="1200" loading="lazy">
+      </button>
+      <figcaption><b>变色凸起的3d打印材料</b><span class="ft">2026.12.19 · 15:37</span></figcaption>
+    </figure>
+    <figure class="f2">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="打印失败的材料 · 2026.12.19 15:45">
+        <img src="assets/final-02.jpg" alt="打印失败的材料，拍摄于2026年12月19日15:45" width="675" height="1200" loading="lazy">
+      </button>
+      <figcaption><b>打印失败的材料</b><span class="ft">2026.12.19 · 15:45</span></figcaption>
+    </figure>
+    <figure class="f3">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="材料和尺寸不匹配 · 2026.12.19">
+        <img src="assets/final-03.jpg" alt="材料和尺寸不匹配，2026年12月19日拍摄" width="900" height="1200" loading="lazy">
+      </button>
+      <figcaption><b>材料和尺寸不匹配</b><span class="ft">2026.12.19</span></figcaption>
+    </figure>
+    <figure class="f4">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="材料和尺寸不匹配 · 2026.12.19">
+        <img src="assets/final-04.jpg" alt="材料和尺寸不匹配，2026年12月19日拍摄" width="900" height="1200" loading="lazy">
+      </button>
+      <figcaption><b>材料和尺寸不匹配</b><span class="ft">2026.12.19</span></figcaption>
+    </figure>
+    <figure class="f5 wide">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="成功调整好打印参数，正在打印的材料 · 2026.12.19 18:07">
+        <img src="assets/final-05.jpg" alt="成功调整好打印参数，正在打印的材料，拍摄于2026年12月19日18:07" width="1500" height="844" loading="lazy">
+      </button>
+      <figcaption><b>成功调整好打印参数，正在打印的材料</b><span class="ft">2026.12.19 · 18:07</span></figcaption>
+    </figure>
+  </div>
+  <p class="tp-note"><b>12.19 照片说明：</b>按本人提供顺序排列；说明使用原话；时间取自照片水印（15:37 / 15:45 / 18:07；中间两张无时间水印，标 2026.12.19）。</p>
+
+  <div class="day-head">
+    <span class="day-badge"><i></i>2026.12.20</span>
+    <h3>Day 1 · 电控现场与五人合照</h3>
+    <span class="dh-meta">11:50 / 12:25 / 15:08 · 成都市郫都区</span>
+  </div>
+  <p style="font-size:13px;line-height:1.85;margin:4px 0 12px">12.20 当天，电控同学在桌前接线、排查；下面两张是电控工作记录，第三张是下午的锦舟遇晨潮五人合照。照片说明使用本人提供的话，不额外指认人物。</p>
+  <div class="fgrid" aria-label="12.20 现场照片">
+    <figure class="f1 fig-cover">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="电控的工作 · 2026.12.20 12:25">
+        <img src="assets/final-20-01.jpg" alt="电控工作台，桌上摆着电机、继电器、线束、面包板与接线工具，照片水印2026年12月20日12:25" width="1920" height="1440" loading="lazy">
+      </button>
+      <figcaption><b>电控的工作</b><span class="ft">2026.12.20 · 12:25</span></figcaption>
+    </figure>
+    <figure class="f2 fig-tall">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="负责电控的同学在研究 · 2026.12.20 11:50">
+        <img src="assets/final-20-02.jpg" alt="负责电控的同学在桌前接线研究，手机显示引脚图，照片水印2026年12月20日11:50" width="1080" height="1920" loading="lazy">
+      </button>
+      <figcaption><b>负责电控的同学在研究</b><span class="ft">2026.12.20 · 11:50</span></figcaption>
+    </figure>
+    <figure class="f3 fig-wide">
+      <button class="shot" type="button" data-lightbox="gallery" data-caption="我们五人的合照 · 2026.12.20 15:08 · 成都市郫都区">
+        <img src="assets/final-20-03-team.jpg" alt="锦舟遇晨潮五人合照，2026年12月20日15:08摄于成都市郫都区" width="2167" height="1934" loading="lazy">
+      </button>
+      <figcaption><b>我们五人的合照</b><span class="ft">2026.12.20 · 15:08 · 成都市郫都区</span></figcaption>
+    </figure>
+  </div>
+  <p class="tp-note"><b>12.20 照片说明：</b>时间取自照片水印（11:50 / 12:25 / 15:08）；合照水印地点为成都市郫都区，设备 HONOR 600。合影仅标队名与时间地点，不逐一对应人名。</p>
+
+  <div class="journal-quote" id="journal1220">
+    <div class="jq-label">12.20 感想 · 原话（2026-12-20）</div>
+    <div class="journal-text" id="journalText1220">
+        <p>这次期末项目的确是一次戛然而止的没有给出完整成果的项目！但是，我仍然从中获益良多。我这两天基本都在9318，9303和k8来回跑，现在对打印流程和常见打印问题有一些了解了。最重要的是经过实践探索了合适的·项目规划应该是怎么样的一个流程。</p>
+        <p>本次期末项目我踩坑特别多。在开始项目之前，我们组对项目难度的判断出了较大偏差，错估完成时间。我就从我作为结构负责成员的角度讲讲吧。</p>
+        <p>我在调试拓竹打印机设置和修改打印件细节上花了太多时间了，导致装配部分的时间严重不足。我没有提前搞明白在有多个打印项目时该如何统一设置耗材相关设置，而且打印件孔径核对的不够严密了。</p>
+        <p>ai虽然可以给出结果，但统筹和核实还是得靠人自己完成，而我却没有及时把对应件分类好，也没有给出一份详细的组装计划书。</p>
+        <p>现在看来，设计物品应该是从整体到局部模块，多考虑模块间的协调，提前处理好打印细节，而且不要设置太多浪费时间的沟通机制，更不能纯粹地依赖ai。</p>
+        <p>老师说我们应该有个3d可动理论演示模型，确实也是我疏忽了，补在html里吧。我相信我下次可以表现更好滴。</p>
+    </div>
+  </div>
+</section>
+
+<section id="final-status" class="s-fin" aria-labelledby="f15-title">
+  <div class="sec-head">
+    <span class="idx">15</span>
+    <div class="sh-copy"><span class="kicker">Status / Stopped at A1–A2</span><h2 id="f15-title">当前状态 · 做到 A1–A2</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">截至 2026.12.20 结算</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>状态</b> 已结算</span>
+    <span><b>装配</b> A1–A2</span>
+    <span><b>打印</b> 01–17 全部完成</span>
+    <span><b>记录</b> 胡子超</span>
+  </div>
+  <p class="sec-lead">这一节把“已经落地的、没继续做的、还缺什么”分开列，方便交接，也不让读者误以为这是一台已经跑通整机的设备。<b>本人确认：打印全部结束后，装配做到 A1–A2 就结算了；后续没有继续。</b></p>
+
+  <div class="big-status">
+    <div class="bs-main">实机最终状态：A1–A2 / 已结算</div>
+    <div class="bs-note">17 件打印件 01–17 全部完成；A1 底框、A2 线夹完成；A3–A11、B1–B4 没有继续装。整机没有联调，热台 120°C 闭环、取放、PBI 等整机动作没有实机记录。</div>
+  </div>
+
+  <div class="status-grid">
+    <div class="st-card done">
+      <h4>已完成 / 已落地</h4>
+      <ul>
+        <li><b>17 件（01–17）全部打印完成</b>；00 / 00c 试装片作为量具保留、不装机。</li>
+        <li><b>NTC / 保险丝压片、17 真空三通（2 件）</b>随盘下机；A1–A2 用到的部件已打印。</li>
+        <li><b>A1</b>：2020 底框 + 金属角码 + M5×8 拧进 TM5；对角线差 &lt;1 mm，四边贴桌不翘。</li>
+        <li><b>A2</b>：02 线夹 ×6 到位（底框 4 + 立柱 2），空夹不穿线、不挡角件。</li>
+        <li><b>铝材切单冻结</b>：220×2、160×2、300×1，总长 1.06 m；全部只切不钻孔。</li>
+        <li><b>装配顺序（简版 / 详细版）、铝板加工单、铝材切割确认单</b>已出；结构岗复盘 14 个迭代 / 10 条纠偏已整理。</li>
+        <li><b>模拟芯片已做</b>（本人确认）；其余同批激光件的实际完成情况没有确认。</li>
+      </ul>
+    </div>
+    <div class="st-card todo">
+      <h4>未做 / 未确认（不要写成完成）</h4>
+      <ul>
+        <li><b>A3–A11、B1–B4 未继续装配</b>：立柱 / Z 轴 / XY / 热台 / 载具 / 标定均未执行到。</li>
+        <li><b>B4 热台 120°C 闭环、3 次取放测试未做</b>；没有任何实机温度 / 真空 / 位移实测记录。</li>
+        <li><b>整机联调、P0 验收、连续三轮假片记录均未完成</b>；C3_整机联调与交付.md 的「D 实机交付记录」没有填写。</li>
+        <li><b>M3×25 仍缺 4 颗</b>（A8 的 06 → 16 隔柱 → 07 要用，M3×15 够不到）。</li>
+        <li><b>三根 MGN9 全长、滑块 C/H、5×8 联轴器外径/长度</b>待实测；5×8 联轴器 OD &gt;24 需改 14 让位。</li>
+        <li><b>待老师确认</b>：金属角码 6 个替代 01打印件、底框不加中梁、11 顶针站不装——三项都还没弄。</li>
+        <li><b>同批激光件</b>（供片座叠片 / 基板 / 1 mm 硅胶片 40×40 开窗）实际完成情况未确认；只确认模拟芯片做了。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note warn"><b>“结算”是什么意思：</b>期末实机在 A1–A2 收口，没有继续做到能上电跑完整流程的整机。因此本页把“结构工作的完成度”作为重点：17 件建模/打印、14 个迭代、装配文档、切单和接口都已落地；<b>整机演示则用按老师建议制作的 3D 可动模型补位</b>（见下一节）。这不是把没做的事写成做完，而是明确区分“已完成的零件与文档”与“未完成的整机”。</div>
+
+  <h3 class="fin-sub">如果以后还要接着装 · 交接时最该先做的四件事</h3>
+  <ol>
+    <li><b>先量再锯</b>：量三根 MGN9 全长与滑块 C / H，再确认 220 长边是否开锯；不要先锯后量。</li>
+    <li><b>补料与高度链</b>：补 M3×25 ×4；A8 之前把 06 的沉台、铝板、03 浅盒这条高度链再对一遍（3 mm 基板 → 贴装面 76）。</li>
+    <li><b>先穿线再锁板</b>：A3–A7 每一步都先穿线再锁板；A7 之前确认光电线和 XY 预留线已到底框 / 立柱。</li>
+    <li><b>热台第一次上电只做低温点动</b>：确认 NTC / KSD9700 / PTC 接线和压片位置，再升 120°C；取载具前必须降到 60°C 以下。</li>
+  </ol>
+  <p class="tp-note">特别注意：铝板不钻孔、不拧螺丝，只靠 06 沉台定位和 03 浅盒压住；热态取载具会移位并蹭 PTC，必须等降到 60°C 以下。03 后角两个让位槽要对准 06 后角的 NTC / 保险丝压片和出线，避免压线。</p>
+
+  <div class="note cy"><b>3D 演示的定位：</b>老师建议做 3D 可动模型，在没有实机的情况下演示。下面第 16 节的模型是<b>按 DB-01 v3 结构关系与 C3 固件六步流程制作的计算机演示</b>：能旋转、放大、点按 REF → PICK → ALIGN → BOND → CURE → PBI；它不是实机录屏，不代表实机已装到那一步或已通过测试。</div>
+</section>
+
+<section id="final-3d" class="s-fin s-3d" aria-labelledby="f16-title">
+  <div class="sec-head">
+    <span class="idx">16</span>
+    <div class="sh-copy"><span class="kicker">Acceptance Demo / Interactive 3D</span><h2 id="f16-title">3D 可动模型 · 验收演示</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">Three.js r128 · 离线内联 · 非实机录屏</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>依据</b> DB-01 v3 结构关系 + C3 固件六步流程</span>
+    <span><b>演示</b> REF → PICK → ALIGN → BOND → CURE → PBI</span>
+    <span><b>性质</b> 计算机原理演示 · 非实测</span>
+    <span><b>记录</b> 胡子超</span>
+  </div>
+  <p class="sec-lead">实机装配停在 A1–A2，没法用整机运行来演示。老师建议做一个 <b>3D 可动模型</b>，在没有实机的情况下把结构和工艺流程展示出来——于是有了下面这个可以在浏览器里<b>拖拽旋转、滚轮缩放、点按步骤、自动演示</b>的 DB-01 模型。它按 DB-01 v3 的结构关系与 C3 固件状态机制作，<b>是设计与原理演示，不是实机画面，也不代表实机已联调或实测通过</b>。</p>
+
+  <div class="model-shell">
+    <div class="model-stage">
+      <canvas id="db3d" aria-label="DB-01 半自动固晶工作站三维可动模型：底框、立柱、Z 轴吸嘴、XY 推台、热台与载具"></canvas>
+      <div class="model-badge"><i></i>3D · 计算机演示（非实机）</div>
+      <div class="model-tip">拖拽旋转 · 滚轮缩放 · 方向键也可旋转</div>
+      <div class="model-loading" id="modelLoading">正在加载 3D 模型…<br><span style="font-size:10px;opacity:.8">如持续不显示，请刷新或换一个支持 WebGL 的浏览器</span></div>
+    </div>
+    <aside class="model-panel" aria-label="3D 演示控制面板">
+      <div class="mp-kicker">DB-01 / DEMO SEQUENCE</div>
+      <div class="mp-state" id="mState">REF UPPER</div>
+      <p class="mp-desc" id="mDesc">正在准备…</p>
+      <div class="mp-metrics" aria-label="演示联动指标">
+        <span>Z 抬升 <b id="mZ">+40 mm</b></span>
+        <span>热台 <b id="mTemp">25 °C</b></span>
+        <span>真空 <b id="mVac">0 kPa</b></span>
+        <span>PBI <b id="mPbi">—</b></span>
+      </div>
+      <div class="mp-steps" aria-label="六步工艺演示">
+        <button class="mstep on" type="button" data-step="ref"><em>01 / REF</em>上位基准</button>
+        <button class="mstep" type="button" data-step="pick"><em>02 / PICK</em>真空取片</button>
+        <button class="mstep" type="button" data-step="align"><em>03 / ALIGN</em>推台对位</button>
+        <button class="mstep" type="button" data-step="bond"><em>04 / BOND</em>下压贴装</button>
+        <button class="mstep" type="button" data-step="cure"><em>05 / CURE</em>热台固化</button>
+        <button class="mstep" type="button" data-step="pbi"><em>06 / PBI</em>贴后检测</button>
+      </div>
+      <div class="mp-actions">
+        <button class="primary" type="button" id="mPlay">▶ 自动演示</button>
+        <button type="button" id="mReset">↺ 重置</button>
+      </div>
+      <p class="mp-note">演示参数取自 C3 固件设计：取片真空 25 kPa（保持 15 kPa）、关泵后破真空 1 s、热台目标 120°C、Z 行程 40 mm、800 步/mm。<b>动画的 Z 高度、温度与真空是联动示意，不是实测曲线</b>；实机没有走到整机联调。</p>
+    </aside>
+  </div>
+  <div class="model-legend" aria-label="模型颜色图例">
+    <span><i style="background:#2e7fb8"></i>PLA 打印件（蓝）</span>
+    <span><i style="background:#e89a45"></i>PETG 打印件（橙）</span>
+    <span><i style="background:#c8d0d7"></i>铝板 / 导轨 / 丝杆（银）</span>
+    <span><i style="background:#25313b"></i>2020 铝型材 / 电机（深灰）</span>
+    <span><i style="background:#8ee8ff"></i>10×10×3 模拟芯片（半透明）</span>
+    <span><i style="background:#2bd5e8"></i>C3 电控板示意</span>
+  </div>
+  <p class="tp-note" style="margin-top:10px"><b>模型说明：</b>按 DB-01 v3 的总装关系、17 件清单与 C3 固件状态机制作的<b>示意模型</b>：外廓、运动行程、零件形状做了比例简化，不是 CAD / STL 的精确复刻；供片区与供片座在实机上仍在“待确认”状态，模型用托盘与 3 个假芯片示意。模型只用于说明“如果整机继续装下去，结构如何配合六步流程”，<b>不添加任何实机未取得的性能或实测结论</b>。Three.js r128（MIT）离线内联，无外部请求。</p>
+</section>
+
+<section id="final-electronics" class="s-fin s-elec" aria-labelledby="f17-title">
+  <div class="sec-head">
+    <span class="idx">17</span>
+    <div class="sh-copy"><span class="kicker">Electronics &amp; Firmware / Team C3</span><h2 id="f17-title">电控与固件 · ESP32-C3</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">李舒钰（电控）· 徐晨瑞（代码）</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>归属</b> 团队电控 / 代码，非本人成果</span>
+    <span><b>最终版</b> ESP32-C3 · 2026-12-20</span>
+    <span><b>文档</b> 接线表 / 联调交付 / C3 固件</span>
+    <span><b>我的接口</b> 结构 / 热台 / 走线 / 三通</span>
+  </div>
+  <p class="sec-lead">这一节是队友完成的电控与固件，放在这里是为了让期末项目完整、也说明我负责的结构和哪些接口对接。最终方案以 <b>2026-12-20 的 C3 版</b>接线表、联调交付文档和两份 Arduino 草图为准：<b>ESP32-C3</b>（Arduino ESP32C3，USB CDC），不是早期讨论稿里的 ESP32-S3 / LuatOS 那套引脚。本文只做摘要，完整固件原文见下一节。</p>
+
+  <div class="scope-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="sc"><span class="sn">CONTROLLER</span><h4>ESP32-C3 + 两段式固件</h4><p>先烧 <code class="i">C3_AssemblyTest.ino</code> 做模块联调与标定，再烧 <code class="i">C3_DieBonder.ino</code> 做六步交付。两份是独立草图，不放进同一个 Arduino 草图目录。</p></div>
+    <div class="sc"><span class="sn">SENSORS / ACTUATORS</span><h4>5 路输入 + 4 路输出</h4><p>输入：NTC 100K、BMP280 绝压、两路光电（吸嘴 TIP / 贴装位 SITE）、限位 + 梯形双键；输出：真空泵、破真空阀、PTC 加热（3 路继电器）与 42 步进电机（TMC2208）。</p></div>
+    <div class="sc"><span class="sn">HUMAN INTERFACE</span><h4>双键 + OLED + 蜂鸣器</h4><p>SSD1306 128×64 显示状态 / 温度趋势 / 参数；START / ABORT 双键走外部 10kΩ 上拉；蜂鸣器做开始短鸣与故障提示。</p></div>
+  </div>
+
+  <h3 class="fin-sub">C3 接线摘要 · 逐线总表 47 条</h3>
+  <p>完整逐线表见团队 PDF《Die Bonder 逐线接线总表（装配照抄版）》（2 页，47 条）；下表只列我核对结构接口时最常看的引脚。</p>
+  <div class="pin-grid">
+    <div class="pin-card"><h4><i></i>模拟 / 按键 / 限位</h4><p><b>GPIO0</b> NTC 分压输入　<b>GPIO1</b> 梯形双键（START / ABORT）<br><b>GPIO7</b> 常闭下限位（COM→GPIO7，NC→GND；NO 悬空）<br>NTC：3V3–100kΩ–节点–NTC–GND；节点→GPIO0</p></div>
+    <div class="pin-card"><h4><i></i>I²C 与两路光电</h4><p><b>GPIO8 / GPIO9</b> I²C SDA / SCL（BMP280 与 OLED 并联）<br><b>GPIO10</b> 吸嘴 TIP 光电（1kΩ→中点→GPIO10，2kΩ→GND）<br><b>GPIO20</b>（丝印 RX）贴装位 SITE 光电，同样 1k/2k 分压</p></div>
+    <div class="pin-card"><h4><i></i>三路继电器（跳线 H）</h4><p><b>GPIO4</b> 真空泵（5V 侧）　<b>GPIO2</b> 电磁阀（12V 侧）<br><b>GPIO3</b> PTC 加热（12V 侧，KSD9700 130°C 串在回路里）<br>三路均为单路光耦继电器；上电前先做碰线测试</p></div>
+    <div class="pin-card"><h4><i></i>Z 轴步进与蜂鸣器</h4><p><b>GPIO5 / GPIO6</b> STEP / DIR → TMC2208<br>TMC2208：EN <b>硬接 GND</b>（常使能，不是 GPIO）；VDD 3V3、VM 12V<br><b>GPIO21</b>（丝印 TX）蜂鸣器正极；GPIO11–19 不接任何线</p></div>
+  </div>
+  <p class="tp-note">上电前红线（团队接线表）：所有 GND 一点汇接；继电器跳线 H 且过碰线测试；光电 5V 输出已分压；双键外部 10kΩ 上拉并验过 3.3 / 1.65 / 0V；限位压拨杆 / 拔线都读高；KSD9700 已串入加热回路；泵 5V、阀与加热 12V；TMC EN 接 GND；GPIO11–17/18/19 无任何线。</p>
+
+  <h3 class="fin-sub">交付固件在做什么 · 状态机与参数</h3>
+  <p><code class="i">C3_DieBonder.ino</code>（333 行）是交付固件：上电为 <b>CONFIG → REFERENCE → READY</b>；短按 START 开始一轮，按 <b>PICK → ALIGN → BOND → RELEASE → CURE → INSPECT → PASS</b> 走完六步；异常进入 FAULT，关泵 / 阀 / 加热、停步进、蜂鸣并锁定。核心设计常量：</p>
+  <div class="code-ref">
+    <span><b>STEPS_PER_MM</b> 800（导程 2 mm、200 全步/转、8 微步）</span>
+    <span><b>TRAVEL</b> 40 mm</span>
+    <span><b>PICK_KPA</b> 25 kPa</span>
+    <span><b>LOSS_KPA</b> 15 kPa</span>
+    <span><b>RELEASE_KPA</b> 5 kPa</span>
+    <span><b>HEAT_ON / TARGET / OFF / MAX</b> 115 / 120 / 125 / 130 °C</span>
+    <span><b>HOLD_SECONDS</b> 1–600 s（演示保温）</span>
+  </div>
+  <p>首次上电需通过串口 <code class="i">set</code> 写入 7 个机械标定参数：<b>DOWN_HIGH、PICK_STEPS、MIN_CONTACT、MAX_CONTACT、TIP_ACTIVE、SITE_ACTIVE、HOLD_SECONDS</b>；写入后 C3 非易失存储保存，断电保留。机械参数没有通用安全值，<b>必须从实机标定</b>——而实机没有走到这一步，所以本页不写任何“已标定”的数值。交付文档要求同一套接线用假片连续完成三轮并保存串口日志；<b>该实机记录还没有填写</b>。</p>
+
+  <div class="note"><b>联调测试（设计，不是完成记录）：</b><code class="i">C3_AssemblyTest.ino</code>（306 行）提供 <code class="i">scan</code>（全部接线静态检查）、<code class="i">ui</code>（双键+OLED+蜂鸣器）、<code class="i">vac</code>（真空取放，含 zero / empty / run）、<code class="i">z</code>（步进+限位+中止点动）、<code class="i">pbi</code>（贴后检测）、<code class="i">temp</code>（热台与 simopen / simshort / simhot 故障注入）。这些是文档里的测试方法；没有实机联调结果。<b>温度模拟只验证温度换算与锁断逻辑，不验证真实探头开路/短路与硬件热保护器</b>。</div>
+
+  <div class="note cy"><b>与结构接口：</b>热台（06 / 铝板 / NTC / KSD / PTC 压片）、Z 限位与两路光电的安装位置、吸嘴与 17 真空三通（含 BMP280 取压柱）、走线路径都由结构件留位。C3 文档中“3 mm 基板 / 贴装面 76 / 载具 60×60”与结构复盘一致；装配指南的 0.5 mm / 73.5 是未同步旧稿，本页不把它当当前参数。</div>
+
+  <p class="tp-note">队友原始资料：<b>die-bonder-wire-table.pdf</b>（逐线接线总表）、<b>C3_整机联调与交付.md</b>（联调/标定/交付）、<b>C3_DieBonder.ino</b> / <b>C3_AssemblyTest.ino</b>。这些文件由李舒钰、徐晨瑞提供；页面由胡子超整理，未改动原文；完整代码见下一节。</p>
+</section>
+
+<section id="final-code" class="s-fin" aria-labelledby="f18-title">
+  <div class="sec-head">
+    <span class="idx">18</span>
+    <div class="sh-copy"><span class="kicker">Appendix / Final Firmware Source</span><h2 id="f18-title">期末代码附录 · C3</h2></div>
+    <span class="rule"></span>
+    <span class="sec-meta">徐晨瑞（代码）· 李舒钰（电控）</span>
+  </div>
+  <div class="journal-meta">
+    <span><b>归属</b> 团队代码（非本人成果）</span>
+    <span><b>文件</b> C3_DieBonder.ino / C3_AssemblyTest.ino</span>
+    <span><b>合计</b> 639 行 · 30.2 KB</span>
+    <span><b>原样</b> 未改动，全文内嵌</span>
+  </div>
+  <p class="sec-lead">下面是队友提供的 <b>ESP32-C3 期末固件原文</b>，全文内嵌供老师 / 助教查验，也方便复现。代码由<b>徐晨瑞（代码）、李舒钰（电控）</b>负责，<b>不是我写的</b>；我负责的是结构部分。放在个人 HTMLLog 里，是为了让期末项目从结构、电控到代码完整可查，不代表把队友成果据为己有。</p>
+  <div class="final-code-meta"><span><b>烧录</b> 先 C3_AssemblyTest，再 C3_DieBonder</span><span><b>板卡</b> ESP32C3 Dev Module · USB CDC On Boot: Enabled</span><span><b>串口</b> 115200</span><span><b>依赖</b> Adafruit BMP280 / SSD1306</span></div>
+  <div class="note"><b>使用顺序：</b>两份是<b>独立草图</b>，不要放进同一个 Arduino 草图目录；先上传 <code class="i">C3_AssemblyTest.ino</code>，在同一串口切到「联调版」做 <code class="i">scan / ui / vac / z / pbi / temp</code> 模块测试与标定；完成标定后再上传 <code class="i">C3_DieBonder.ino</code>（交付版）并用 <code class="i">set</code> 写入 7 个实测参数。完整说明见《C3_整机联调与交付.md》。<b>实机没有走到这一步；这里提供的是代码原文与使用说明，不是“已烧录 / 已标定 / 已通过”的证明。</b></div>
+  <details class="src-fold" open>
+    <summary><span class="sf-tag">期末固件原文</span><span>2 个文件 · 共 639 行 · 30.2 KB</span><span class="sf-hint">框内上下滚动 · 每块可复制 · 可收起</span></summary>
+    <div class="src-body">
+      <div class="src-tools"><b>来源：</b>队友提供的 2026-12-20 C3 固件文件（`C3_DieBonder.ino`、`C3_AssemblyTest.ino`）· <span>原文未改动 · 本页只做 HTML 转义</span></div>
+      <div class="src-scroll" role="region" aria-label="期末 C3 固件完整源码，可上下滚动查看" tabindex="0">
+<h3 id="src-c3-bond">C3_DieBonder.ino · 交付固件 <span class="h3-en">333 行 · C3_DieBonder.ino</span></h3>
+<div class="code"><div class="code-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">C3_DieBonder.ino · 完整源码</span><button class="copybtn" type="button">复制</button></div><pre><code>// 半自动固晶工作站交付固件，接口版本 2026-12-20。ESP32-C3 原生 USB CDC。
+// 首次标定用串口 set；之后可脱离电脑，用双键和 OLED 独立完成六步工艺。
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Preferences.h&gt;
+#include &lt;Adafruit_BMP280.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;math.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+
+#if !defined(CONFIG_IDF_TARGET_ESP32C3) || !ARDUINO_USB_CDC_ON_BOOT
+#error Select ESP32C3 Dev Module with USB CDC On Boot enabled
+#endif
+constexpr int NTC=0, KEY=1, VALVE=2, HEAT=3, PUMP=4, STEP_PIN=5, DIR_PIN=6;
+constexpr int LIMIT_PIN=7, SDA_PIN=8, SCL_PIN=9, TIP=10, SITE=20, BUZZ=21;
+constexpr long STEPS_PER_MM=800, TRAVEL=40*STEPS_PER_MM;
+constexpr float MAX_RATE=8*STEPS_PER_MM, ACCEL=4*STEPS_PER_MM;
+constexpr float PICK_KPA=25, LOSS_KPA=15, RELEASE_KPA=5;
+constexpr float HEAT_ON=115, TARGET_C=120, HEAT_OFF=125, MAX_C=130;
+constexpr unsigned long MOTION_TIMEOUT=30000, WARMUP_MARGIN=300000;
+
+// 上位=0，向下的位置为正。下面的机械参数没有通用安全值，首次须从实机录入。
+struct Settings {
+  int32_t version, downHigh, pick, firstContact, lastContact, tipActive, siteActive, holdSeconds;
+};
+Settings cfg={};
+Preferences nv;
+Adafruit_BMP280 bmp;
+Adafruit_SSD1306 oled(128,64,&amp;Wire,-1);
+enum State { CONFIG, REFERENCE, READY, PICK_DOWN, PICK_WAIT, PICK_LIFT, ALIGN,
+             BOND_DOWN, BOND_HOLD, RELEASE, RELEASE_CHECK, RETURN_UP, CURE, INSPECT, PASS, FAULT };
+enum Key { K_NONE, K_START, K_ABORT, K_INVALID };
+void change(State next);
+bool validConfig(const Settings&amp; s);
+bool moving(State s);
+Key decodeKey(unsigned mv);
+void moveTo(long destination,State next);
+State state=CONFIG;
+const char* names[]={&quot;SETUP&quot;,&quot;REF UPPER&quot;,&quot;READY&quot;,&quot;PICK approach&quot;,&quot;PICK vacuum&quot;,&quot;PICK lift&quot;,&quot;ALIGN&quot;,
+  &quot;BOND down&quot;,&quot;BOND dwell&quot;,&quot;RELEASE&quot;,&quot;RELEASE check&quot;,&quot;RELEASE up&quot;,&quot;CURE&quot;,&quot;PBI&quot;,&quot;PBI PASS&quot;,&quot;FAULT&quot;};
+const char* why=&quot;&quot;;
+int bmpAddress=0, screenAddress=0;
+bool nvOK=false, heating=false, holding=false, referenceValid=false, switchReleased=false;
+bool displayDirty=true, resetReady=false, resetPressed=false, buttonArmed=false;
+unsigned long entered, lastSample, lastFrame, lastLog, holdAt, lastKey, rawSince;
+unsigned long pressSince, pressLength, vacuumSince, presentSince, lastGraph, lastDevice;
+unsigned long lastPulse, stepInterval;
+unsigned long bondMs=2000;
+bool timingVacuum=false, timingPresent=false, insidePress=false;
+long pos=0, origin=0, target=0, contact=0;
+Key rawKey=K_INVALID, stableKey=K_INVALID;
+float temp=NAN, pAbs=NAN, ambient=NAN, vac=NAN;
+int graph[55]={}, graphHead=0, graphLen=0;
+char commandLine[110];
+size_t charsUsed=0;
+bool skipLine=false;
+
+bool validConfig(const Settings&amp; s) {
+  return s.version==1 &amp;&amp; (s.downHigh==0 || s.downHigh==1) &amp;&amp;
+    s.pick&gt;0 &amp;&amp; s.pick&lt;=TRAVEL &amp;&amp; s.firstContact&gt;0 &amp;&amp; s.firstContact&lt;s.lastContact &amp;&amp;
+    s.lastContact&lt;=TRAVEL &amp;&amp; (s.tipActive==0 || s.tipActive==1) &amp;&amp;
+    (s.siteActive==0 || s.siteActive==1) &amp;&amp; s.holdSeconds&gt;=1 &amp;&amp; s.holdSeconds&lt;=600;
+}
+bool moving(State s) { return s==PICK_DOWN || s==PICK_LIFT || s==BOND_DOWN || s==RETURN_UP; }
+bool limitOpen() { return digitalRead(LIMIT_PIN)==HIGH; }
+bool onTip() { return digitalRead(TIP)==cfg.tipActive; }
+bool onSite() { return digitalRead(SITE)==cfg.siteActive; }
+void heat(bool on) { heating=on; digitalWrite(HEAT,on); }
+void allOff() {
+  heat(false); digitalWrite(PUMP,LOW); digitalWrite(VALVE,LOW); digitalWrite(STEP_PIN,LOW);
+  // EN 常接地。所有故障均停止发脉冲；软件不能切断驱动器保持电流。
+}
+void change(State next) {
+  state=next; entered=millis(); displayDirty=true;
+  buttonArmed=false; insidePress=false; pressLength=0;
+  Serial.printf(&quot;%lu,%s,z=%ld,T=%.1f,vac=%.2f,%s\n&quot;,entered,names[state],pos,temp,vac,why);
+}
+void fault(const char* cause) {
+  if (state==FAULT) return;
+  allOff(); referenceValid=false; why=cause;
+  resetReady=false; resetPressed=false; digitalWrite(BUZZ,HIGH); change(FAULT);
+}
+bool ack(int addr) {
+  if (!addr) return false;
+  Wire.beginTransmission(addr); return Wire.endTransmission()==0;
+}
+void sample() {
+  unsigned mv=analogReadMilliVolts(NTC);
+  // 固定 100k 在上臂，25°C/100k B3950 NTC 在下臂。C3 高端可能先于 3.3V 饱和。
+  temp=NAN;
+  if (mv&gt;=15 &amp;&amp; mv&lt;=2300) {
+    float r=100000.0f*mv/(3300.0f-mv);
+    temp=1.0f/(1.0f/298.15f+logf(r/100000.0f)/3950.0f)-273.15f;
+  }
+  pAbs=ack(bmpAddress)?bmp.readPressure()/1000.0f:NAN;
+  if (pAbs&lt;30 || pAbs&gt;110) pAbs=NAN;
+  vac=ambient-pAbs;
+}
+Key decodeKey(unsigned mv) {
+  if (mv&lt;250) return K_ABORT;
+  if (mv&gt;=1250 &amp;&amp; mv&lt;=1950) return K_START;
+  if (mv&gt;=2150) return K_NONE;
+  return K_INVALID;
+}
+void readKey() {
+  Key now=decodeKey(analogReadMilliVolts(KEY));
+  if (now!=rawKey) { rawKey=now; rawSince=millis(); }
+  if (millis()-rawSince&gt;=35) stableKey=now;
+  // ABORT 直接接地，优先处理。模糊电压持续存在也要停止。
+  if (rawKey==K_ABORT || (rawKey==K_INVALID &amp;&amp; millis()-rawSince&gt;=35))
+    fault(rawKey==K_ABORT?&quot;Operator abort&quot;:&quot;Key voltage invalid&quot;);
+  if (stableKey==K_NONE &amp;&amp; rawKey==K_NONE) {
+    buttonArmed=true;
+    if (insidePress) { pressLength=millis()-pressSince; insidePress=false; }
+  } else if (buttonArmed &amp;&amp; stableKey==K_START &amp;&amp; rawKey==K_START &amp;&amp; !insidePress) {
+    insidePress=true; pressSince=millis(); buttonArmed=false;
+  }
+}
+void printSettings() {
+  Serial.printf(&quot;cfg valid=%d down=%ld pick=%ld min=%ld max=%ld tip=%ld site=%ld hold_s=%ld\n&quot;,
+    validConfig(cfg),(long)cfg.downHigh,(long)cfg.pick,(long)cfg.firstContact,(long)cfg.lastContact,
+    (long)cfg.tipActive,(long)cfg.siteActive,(long)cfg.holdSeconds);
+  Serial.println(&quot;set DOWN_HIGH PICK_STEPS MIN_CONTACT MAX_CONTACT TIP_ACTIVE SITE_ACTIVE HOLD_SECONDS&quot;);
+}
+void command(char* line) {
+  if (!strcmp(line,&quot;stop&quot;)) { fault(&quot;USB stop&quot;); return; }
+  if (!strcmp(line,&quot;show&quot;)) { printSettings(); return; }
+  if (strncmp(line,&quot;set &quot;,4)) { Serial.println(&quot;Commands: show / set ... / stop&quot;); return; }
+  if (state!=CONFIG &amp;&amp; state!=REFERENCE &amp;&amp; state!=READY) { Serial.println(&quot;Settings locked during cycle&quot;); return; }
+  // 保存一份完整结构，掉电或输入错误时不会留下半套参数。
+  long values[7]; char* p=line+4;
+  for (unsigned i=0;i&lt;7;i++) {
+    errno=0; char* end=nullptr; values[i]=strtol(p,&amp;end,10);
+    if (end==p || errno || (*end &amp;&amp; *end!=&#x27; &#x27;)) { Serial.println(&quot;Invalid number&quot;); return; }
+    p=end;
+  }
+  while (*p==&#x27; &#x27;) ++p;
+  Settings proposed={1,(int32_t)values[0],(int32_t)values[1],(int32_t)values[2],(int32_t)values[3],
+    (int32_t)values[4],(int32_t)values[5],(int32_t)values[6]};
+  if (*p || !validConfig(proposed)) { Serial.println(&quot;Rejected: check all seven fields&quot;); return; }
+  if (!nvOK || nv.putBytes(&quot;profile&quot;,&amp;proposed,sizeof(proposed))!=sizeof(proposed)) { fault(&quot;NVS write error&quot;); return; }
+  cfg=proposed; referenceValid=false; ambient=NAN; why=&quot;&quot;; change(REFERENCE); printSettings();
+}
+void pollSerial() {
+  if (!Serial.available()) return;
+  int c=Serial.read();
+  if (c==&#x27;\r&#x27; || c==&#x27;\n&#x27;) {
+    if (!skipLine &amp;&amp; charsUsed) { commandLine[charsUsed]=0; command(commandLine); }
+    charsUsed=0; skipLine=false;
+  } else if (c&gt;=32 &amp;&amp; !skipLine) {
+    if (charsUsed+1&lt;sizeof(commandLine)) commandLine[charsUsed++]=char(c);
+    else skipLine=true;
+  }
+}
+void moveTo(long destination,State next) {
+  if (!referenceValid || destination&lt;0 || destination&gt;TRAVEL) { fault(&quot;Z reference/range&quot;); return; }
+  target=destination; origin=pos;
+  digitalWrite(DIR_PIN,(destination&gt;pos)==bool(cfg.downHigh)?HIGH:LOW);
+  stepInterval=1000000UL/(unsigned)sqrtf(2*ACCEL); lastPulse=micros(); change(next);
+}
+void tickMotion() {
+  // 对称加减速，距终点越近速度越低。每次只发一个脉冲；遇到阻塞不会补发脉冲串。
+  if (pos==target || micros()-lastPulse&lt;stepInterval) return;
+  lastPulse=micros(); digitalWrite(STEP_PIN,HIGH); delayMicroseconds(4); digitalWrite(STEP_PIN,LOW);
+  pos+=(target&gt;pos)?1:-1;
+  long ramp=min(labs(pos-origin)+1,labs(target-pos));
+  float rate=min(MAX_RATE,sqrtf(2.0f*ACCEL*max(1L,ramp)));
+  stepInterval=(unsigned long)(1000000.0f/rate);
+}
+const char* prompt() {
+  switch(state) {
+    case CONFIG: return &quot;USB: set profile&quot;;
+    case REFERENCE: return &quot;Upper+vent: hold 2s&quot;;
+    case READY: return &quot;Tap GO / hold SET&quot;;
+    case ALIGN: return &quot;Align XY; tap START&quot;;
+    case PASS: return &quot;Remove die; tap&quot;;
+    case FAULT: return why;
+    default: return &quot;&quot;;
+  }
+}
+void displayFrame() {
+  oled.clearDisplay(); oled.setTextColor(SSD1306_WHITE); oled.setTextSize(1); oled.setCursor(0,0);
+  oled.println(names[state]); oled.println(prompt());
+  oled.printf(&quot;T %.1fC H%d\nVac %.1fkPa\nBond %.1fs\nZ %ld\n&quot;,temp,heating,vac,bondMs/1000.0,pos);
+  if (state==CURE) {
+    // 右下角最近约 27 秒的台温趋势，纵向量程 0–140°C。
+    for (int i=1;i&lt;graphLen;i++) {
+      int start=(graphHead-graphLen+55)%55;
+      oled.drawLine(71+i-1,63-graph[(start+i-1)%55],71+i,63-graph[(start+i)%55],SSD1306_WHITE);
+    }
+  }
+  oled.display();
+}
+void runCycle(unsigned long press) {
+  unsigned long age=millis()-entered;
+  bool open=limitOpen();
+  if (moving(state) &amp;&amp; age&gt;=MOTION_TIMEOUT) { fault(&quot;Z timeout&quot;); return; }
+  // 从取片抬升开始到贴装停留结束，持续检查吸嘴光电和管路压力。
+  if ((state==PICK_LIFT || state==ALIGN || state==BOND_DOWN || state==BOND_HOLD) &amp;&amp;
+      (!onTip() || !isfinite(vac) || vac&lt;LOSS_KPA)) { fault(&quot;Lost die/vacuum&quot;); return; }
+  if (open &amp;&amp; (state==READY || state==PICK_DOWN || state==PICK_WAIT || state==PICK_LIFT ||
+      state==ALIGN || state==CURE || state==INSPECT)) { fault(&quot;Unexpected limit&quot;); return; }
+  switch(state) {
+    case CONFIG: break;
+    case REFERENCE:
+      // 操作者将 Z 对准真实上位标记，管路通大气。每次开机/故障/新一轮均重新确认。
+      if (press&gt;=2000 &amp;&amp; !open &amp;&amp; isfinite(pAbs)) {
+        pos=0; ambient=pAbs; vac=0; referenceValid=true; change(READY);
+      }
+      break;
+    case READY:
+      if (press&gt;=1200) {
+        bondMs=bondMs&gt;=5000?500:bondMs+500; displayDirty=true;
+      } else if (press) {
+        if (!referenceValid || !isfinite(vac) || fabsf(vac)&gt;2) { fault(&quot;Recheck upper/vent&quot;); break; }
+        if (onSite()) { fault(&quot;PBI site not empty&quot;); break; }
+        moveTo(cfg.pick,PICK_DOWN);
+      }
+      break;
+    case PICK_DOWN:
+      if (pos!=target) tickMotion();
+      else { digitalWrite(PUMP,HIGH); timingVacuum=false; change(PICK_WAIT); }
+      break;
+    case PICK_WAIT:
+      if (age&gt;=10000) { fault(&quot;Pickup timeout&quot;); break; }
+      if (vac&gt;=PICK_KPA &amp;&amp; onTip()) {
+        if (!timingVacuum) { timingVacuum=true; vacuumSince=millis(); }
+        if (millis()-vacuumSince&gt;=150) moveTo(0,PICK_LIFT);
+      } else timingVacuum=false;
+      break;
+    case PICK_LIFT:
+      if (pos!=target) tickMotion(); else change(ALIGN);
+      break;
+    case ALIGN:
+      if (press) moveTo(cfg.lastContact,BOND_DOWN);
+      break;
+    case BOND_DOWN:
+      if (open) {
+        if (pos&lt;cfg.firstContact) fault(&quot;Limit too early&quot;);
+        else { contact=pos; change(BOND_HOLD); }
+      } else if (pos==target) fault(&quot;No contact in range&quot;);
+      else tickMotion();
+      break;
+    case BOND_HOLD:
+      if (!open) fault(&quot;Contact lost&quot;);
+      else if (age&gt;=bondMs) { digitalWrite(PUMP,LOW); digitalWrite(VALVE,HIGH); change(RELEASE); }
+      break;
+    case RELEASE:
+      if (age&gt;=1000) { digitalWrite(VALVE,LOW); change(RELEASE_CHECK); }
+      break;
+    case RELEASE_CHECK:
+      if (fabsf(vac)&lt;=RELEASE_KPA) { switchReleased=!open; moveTo(0,RETURN_UP); }
+      else if (age&gt;=2000) fault(&quot;Vent failed&quot;);
+      break;
+    case RETURN_UP:
+      if (!open) switchReleased=true;
+      if (open &amp;&amp; (switchReleased || contact-pos&gt;=2*STEPS_PER_MM)) fault(&quot;Limit stuck/reopened&quot;);
+      else if (pos!=target) tickMotion();
+      else if (open) fault(&quot;Limit stuck&quot;);
+      else { holding=false; graphLen=0; graphHead=0; change(CURE); }
+      break;
+    case CURE: {
+      unsigned long holdMs=(unsigned long)cfg.holdSeconds*1000UL;
+      if (age&gt;=WARMUP_MARGIN+holdMs) { fault(&quot;Cure timeout&quot;); break; }
+      if (temp&gt;=HEAT_OFF) heat(false);
+      else if (temp&lt;=HEAT_ON || (!holding &amp;&amp; temp&lt;TARGET_C)) heat(true);
+      if (temp&lt;HEAT_ON) holding=false;
+      if (!holding &amp;&amp; temp&gt;=TARGET_C) { holding=true; holdAt=millis(); }
+      if (millis()-lastGraph&gt;=500) {
+        lastGraph=millis(); graph[graphHead]=constrain((int)(temp/5),0,28);
+        graphHead=(graphHead+1)%55; graphLen=min(graphLen+1,55);
+      }
+      if (holding &amp;&amp; millis()-holdAt&gt;=holdMs) { heat(false); timingPresent=false; change(INSPECT); }
+      break;
+    }
+    case INSPECT:
+      if (onSite()) {
+        if (!timingPresent) { timingPresent=true; presentSince=millis(); }
+        if (millis()-presentSince&gt;=200) { allOff(); change(PASS); }
+      } else timingPresent=false;
+      if (state==INSPECT &amp;&amp; age&gt;=1000) fault(&quot;PBI missing/unstable&quot;);
+      break;
+    case PASS:
+      if (press) { referenceValid=false; ambient=NAN; change(REFERENCE); }
+      break;
+    case FAULT: break;
+  }
+}
+void setup() {
+  const int lowPins[]={VALVE,HEAT,PUMP,STEP_PIN,DIR_PIN,BUZZ};
+  for (int pin:lowPins) { pinMode(pin,OUTPUT); digitalWrite(pin,LOW); }
+  pinMode(LIMIT_PIN,INPUT_PULLUP); pinMode(TIP,INPUT); pinMode(SITE,INPUT); pinMode(KEY,INPUT);
+  analogReadResolution(12); analogSetPinAttenuation(KEY,ADC_11db); analogSetPinAttenuation(NTC,ADC_11db);
+  Serial.begin(115200); Wire.begin(SDA_PIN,SCL_PIN); Wire.setTimeOut(20);
+  for(int a=0x3C;a&lt;=0x3D;a++) if(ack(a) &amp;&amp; oled.begin(SSD1306_SWITCHCAPVCC,a,true,false)) {screenAddress=a; break;}
+  for(int a=0x76;a&lt;=0x77;a++) if(ack(a) &amp;&amp; bmp.begin(a)) {bmpAddress=a; break;}
+  nvOK=nv.begin(&quot;diebonder&quot;,false);
+  if (nvOK &amp;&amp; nv.getBytesLength(&quot;profile&quot;)==sizeof(cfg)) nv.getBytes(&quot;profile&quot;,&amp;cfg,sizeof(cfg));
+  sample(); change(validConfig(cfg)?REFERENCE:CONFIG);
+  if (!screenAddress || !bmpAddress || !nvOK) fault(&quot;Device init failed&quot;);
+  printSettings();
+}
+void loop() {
+  if (millis()-lastKey&gt;=2) { lastKey=millis(); readKey(); }
+  pollSerial();
+  if (millis()-lastSample&gt;=50) { lastSample=millis(); sample(); }
+  if (!isfinite(temp)) fault(&quot;NTC invalid&quot;);
+  else if (temp&gt;=MAX_C) fault(&quot;Overtemperature&quot;);
+  else if (!isfinite(pAbs)) fault(&quot;Pressure invalid&quot;);
+  if (millis()-lastDevice&gt;=250) {
+    lastDevice=millis(); if (!ack(screenAddress)) fault(&quot;OLED offline&quot;);
+  }
+  unsigned long press=pressLength; pressLength=0;
+  if (state==FAULT) {
+    // 先松键，再按一次 ABORT 并松开；原中止按压不能直接清故障。
+    if (stableKey==K_NONE &amp;&amp; rawKey==K_NONE) {
+      if (resetPressed &amp;&amp; isfinite(temp) &amp;&amp; temp&lt;125 &amp;&amp; isfinite(pAbs) &amp;&amp; !limitOpen() &amp;&amp;
+          ack(screenAddress) &amp;&amp; bmpAddress &amp;&amp; nvOK) {
+        digitalWrite(BUZZ,LOW); why=&quot;&quot;; ambient=NAN; change(validConfig(cfg)?REFERENCE:CONFIG);
+      }
+      resetReady=true;
+    } else if (resetReady &amp;&amp; stableKey==K_ABORT &amp;&amp; rawKey==K_ABORT) resetPressed=true;
+  } else runCycle(press);
+  if (screenAddress &amp;&amp; (displayDirty || (!moving(state) &amp;&amp; millis()-lastFrame&gt;=300))) {
+    displayDirty=false; lastFrame=millis(); displayFrame();
+  }
+  if (!moving(state) &amp;&amp; millis()-lastLog&gt;=500) {
+    lastLog=millis();
+    Serial.printf(&quot;%lu,%s,z=%ld,T=%.1f,vac=%.2f,tip=%d,site=%d,limit=%d,heat=%d,%s\n&quot;,
+      millis(),names[state],pos,temp,vac,digitalRead(TIP),digitalRead(SITE),limitOpen(),heating,why);
+  }
+}
+</code></pre></div>
+<h3 id="src-c3-test">C3_AssemblyTest.ino · 整机联调测试 <span class="h3-en">306 行 · C3_AssemblyTest.ino</span></h3>
+<div class="code"><div class="code-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">C3_AssemblyTest.ino · 完整源码</span><button class="copybtn" type="button">复制</button></div><pre><code>// 固晶工作站 · 完整模块联调（ESP32-C3，2026-12-20 接线表）
+// 烧录一次；115200 串口，行结束符选“换行”或“NL &amp; CR”。输入 help 查看命令。
+// 全机接线保持不动：scan 先读输入，切换各模块时不必重新烧录。上电默认无动作。
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_BMP280.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;ctype.h&gt;
+#include &lt;math.h&gt;
+#if !defined(CONFIG_IDF_TARGET_ESP32C3) || !ARDUINO_USB_CDC_ON_BOOT
+#error Select ESP32C3 Dev Module and enable USB CDC On Boot
+#endif
+
+constexpr int NTC=0, KEYS=1, VALVE=2, HEAT=3, PUMP=4, STEP_PIN=5, DIR_PIN=6;
+constexpr int LIMIT_PIN=7, SDA_PIN=8, SCL_PIN=9, TIP=10, SITE=20, BUZZ=21;
+constexpr float PICK_KPA=25, HOLD_KPA=15, RELEASE_KPA=5;
+constexpr unsigned HOLD_MS=10000; // 热台模块测试保温 10 秒，生产配方另定。
+constexpr unsigned JOG_STEPS=80;  // 800 步/mm 时单次约 0.1 mm，开环位移须实测。
+enum Module { MENU, UI, VAC, ZAXIS, THERMAL, PBI };
+enum Phase { IDLE, BEEP, SUCTION, GRIP, VENT, SETTLE, ARMED, JOG, LAMP, HEATING, FAULT };
+void enter(Phase next);
+void selectModule(Module next);
+void runHeat();
+Module module=MENU;
+Phase phase=IDLE;
+const char* moduleNames[]={&quot;MENU&quot;,&quot;UI&quot;,&quot;VAC&quot;,&quot;Z&quot;,&quot;TEMP&quot;,&quot;PBI&quot;};
+Adafruit_BMP280 bmp;
+Adafruit_SSD1306 screen(128,64,&amp;Wire,-1);
+int bmpAddr=0, oledAddr=0, emptyTip=-1, emptySite=-1, presentSite=-1;
+int opticalRaw=-1;
+unsigned long opticalSince, since, lastSample, lastLog, holdSince, pressSince, lastPulse;
+unsigned pulses;
+long signedSteps=0;  // 以 mark 为原点，DIR=HIGH 为正；仅记录发出的脉冲。
+bool holding=false, confirming=false, uiReleased=false, heaterOn=false;
+float baseline=NAN, pressure=NAN, degrees=NAN;
+unsigned keyMv, ntcMv;
+char line[32];
+unsigned used=0;
+bool discardLine=false;
+
+void heat(bool on) { digitalWrite(HEAT,on); heaterOn=on; }
+void outputsOff() {
+  digitalWrite(PUMP,LOW); digitalWrite(VALVE,LOW); heat(false);
+  digitalWrite(STEP_PIN,LOW); digitalWrite(BUZZ,LOW);
+  // EN 按接口表硬接 GND。停止 STEP 不会切断电机保持电流。
+}
+void enter(Phase next) { phase=next; since=millis(); }
+void finish(const char* message) {
+  outputsOff(); enter(IDLE); Serial.println(message);
+}
+void fail(const char* message) {
+  outputsOff(); enter(FAULT);
+  Serial.printf(&quot;FAULT %s: %s. Inspect, release keys, then type reset.\n&quot;,moduleNames[module],message);
+}
+const char* keyState() {
+  // 梯形双键：10k 外部上拉；START 经 10k 接地，ABORT 直接接地。
+  if (keyMv&lt;250) return &quot;ABORT&quot;;
+  if (keyMv&gt;=1250 &amp;&amp; keyMv&lt;=1950) return &quot;START&quot;;
+  if (keyMv&gt;=2150) return &quot;IDLE&quot;;  // C3 ADC 高端饱和，实际空闲电压用表确认。
+  return &quot;INVALID&quot;;
+}
+float temperatureFromMv(unsigned mv) {
+  // 3V3 → 固定100k → GPIO0 → 100k B3950 NTC → GND。
+  if (mv&lt;15 || mv&gt;2300) return NAN;
+  float resistance=100000.0f*mv/(3300.0f-mv);
+  return 1.0f/(1.0f/298.15f+logf(resistance/100000.0f)/3950.0f)-273.15f;
+}
+float readTemperature() {
+  ntcMv=analogReadMilliVolts(NTC);
+  return temperatureFromMv(ntcMv);
+}
+bool responds(int addr) {
+  Wire.beginTransmission(addr);
+  return Wire.endTransmission()==0;
+}
+float readPressure() {
+  if (!bmpAddr || !responds(bmpAddr)) return NAN;
+  float p=bmp.readPressure()/1000.0f;
+  return isfinite(p) &amp;&amp; p&gt;=30 &amp;&amp; p&lt;=110 ? p : NAN;
+}
+void observeOptical() {
+  int value=digitalRead(module==PBI ? SITE : TIP);
+  if (value!=opticalRaw) { opticalRaw=value; opticalSince=millis(); }
+}
+bool opticalStable() { return opticalRaw&gt;=0 &amp;&amp; millis()-opticalSince&gt;=200; }
+void showMenu() {
+  Serial.println(&quot;scan: read all inputs without driving loads. temp: simopen/simshort/simhot (software only).&quot;);
+  Serial.println(&quot;MODULE: ui | vac | z | temp | pbi.  menu = leave; stop = stop; reset = clear fault.&quot;);
+  Serial.println(&quot;UI: press START / ABORT. VAC: zero, empty, run. Z: f or r + hold START.&quot;);
+  Serial.println(&quot;TEMP: lamp (dummy load), heatc:\Users\xcr\Desktop\die-bonder-selftest.ino (actual heater). PBI: empty, present, check.&quot;);
+}
+void scanAll() {
+  // 不吸合继电器、不发步进脉冲。局部对象避免改变当前模块的标定状态。
+  Adafruit_BMP280 sensor;
+  float absolute=NAN;
+  for (int a=0x76; a&lt;=0x77; a++) if (responds(a) &amp;&amp; sensor.begin(a)) {
+    absolute=sensor.readPressure()/1000.0f; break;
+  }
+  Serial.printf(&quot;SCAN OLED_ack=%d Pabs=%.2fkPa T=%.1fC key=%s LIMIT=%d TIP=%d SITE=%d\n&quot;,
+    responds(0x3C)||responds(0x3D),absolute,readTemperature(),keyState(),digitalRead(LIMIT_PIN),digitalRead(TIP),digitalRead(SITE));
+}
+void selectModule(Module next) {
+  outputsOff(); enter(IDLE); module=next;
+  opticalRaw=-1; emptyTip=-1; emptySite=-1; presentSite=-1;
+  baseline=NAN; pressure=NAN; degrees=NAN; oledAddr=0; bmpAddr=0; uiReleased=false;
+  lastLog=millis()-500;
+  // 仅探测所选模块的 I2C 器件。缺少屏幕不会阻塞其他模块。
+  if (module==UI) {
+    for (int a=0x3C; a&lt;=0x3D; ++a) {
+      if (responds(a) &amp;&amp; screen.begin(SSD1306_SWITCHCAPVCC,a,true,false)) { oledAddr=a; break; }
+    }
+    Serial.println(oledAddr?&quot;UI: OLED detected; release, then press START&quot;:&quot;UI: OLED missing; check screen then reselect ui&quot;);
+  } else if (module==VAC) {
+    for (int a=0x76; a&lt;=0x77; ++a) if (bmp.begin(a)) { bmpAddr=a; break; }
+    Serial.println(bmpAddr?&quot;VAC: vent to atmosphere -&gt; zero; empty nozzle -&gt; empty; position dummy -&gt; run&quot;:&quot;VAC: BMP280 missing; check wiring then reselect vac&quot;);
+  } else if (module==ZAXIS) Serial.println(&quot;Z: mark at upper reference; f/r then hold START. DIR HIGH = positive steps.&quot;);
+  else if (module==THERMAL) Serial.println(&quot;TEMP: observe NTC; lamp=dummy load only; heat=120C test&quot;);
+  else if (module==PBI) Serial.println(&quot;PBI: calibrate empty, then centred sample present; check an unknown sample&quot;);
+  else showMenu();
+}
+void serialCommand(const char* cmd) {
+  if (!strcmp(cmd,&quot;help&quot;)) { showMenu(); return; }
+  if (!strcmp(cmd,&quot;stop&quot;)) {
+    if (phase!=FAULT) fail(&quot;serial STOP&quot;);
+    return;
+  }
+  if (module==THERMAL &amp;&amp; (phase==IDLE || phase==HEATING || phase==LAMP) &amp;&amp;
+      (!strcmp(cmd,&quot;simopen&quot;) || !strcmp(cmd,&quot;simshort&quot;) || !strcmp(cmd,&quot;simhot&quot;))) {
+    // 合成读数直接进入当前热台判定。待机时保持实际输出关闭；
+    // 加热过程中收到命令则验证已吸合的继电器能被同一故障路径释放。
+    if (phase==IDLE) enter(LAMP);
+    Serial.printf(&quot;SIMULATED %s\n&quot;,cmd);
+    unsigned simulatedMv=!strcmp(cmd,&quot;simhot&quot;)?80U:!strcmp(cmd,&quot;simopen&quot;)?2500U:0U;
+    degrees=temperatureFromMv(simulatedMv);
+    runHeat(); return;
+  }
+  if (phase==FAULT) {
+    if (!strcmp(cmd,&quot;reset&quot;) &amp;&amp; (module==MENU || module==PBI || !strcmp(keyState(),&quot;IDLE&quot;))) {
+      selectModule(MENU); // 清除所有标定和动作；不自动续跑。
+    } else Serial.println(&quot;LOCKED: release keys and type reset&quot;);
+    return;
+  }
+  if (phase!=IDLE) { Serial.println(&quot;BUSY: stop first&quot;); return; }
+  if (!strcmp(cmd,&quot;scan&quot;)) { scanAll(); return; }
+  if (!strcmp(cmd,&quot;menu&quot;)) { selectModule(MENU); return; }
+  if (!strcmp(cmd,&quot;ui&quot;))   { selectModule(UI); return; }
+  if (!strcmp(cmd,&quot;vac&quot;))  { selectModule(VAC); return; }
+  if (!strcmp(cmd,&quot;z&quot;))    { selectModule(ZAXIS); return; }
+  if (!strcmp(cmd,&quot;temp&quot;)) { selectModule(THERMAL); return; }
+  if (!strcmp(cmd,&quot;pbi&quot;))  { selectModule(PBI); return; }
+  if (module==ZAXIS &amp;&amp; !strcmp(cmd,&quot;mark&quot;)) { signedSteps=0; Serial.println(&quot;Reference counter zeroed&quot;); return; }
+  if (module==VAC &amp;&amp; !strcmp(cmd,&quot;zero&quot;)) {
+    baseline=readPressure(); Serial.printf(&quot;Vented baseline %.2f kPa\n&quot;,baseline); return;
+  }
+  if ((module==VAC || module==PBI) &amp;&amp; !strcmp(cmd,&quot;empty&quot;)) {
+    observeOptical();
+    if (!opticalStable()) { Serial.println(&quot;Wait for stable optical input&quot;); return; }
+    if (module==VAC) emptyTip=opticalRaw;
+    else { emptySite=opticalRaw; presentSite=-1; }
+    Serial.printf(&quot;EMPTY level=%d\n&quot;,opticalRaw); return;
+  }
+  if (module==PBI &amp;&amp; (!strcmp(cmd,&quot;present&quot;) || !strcmp(cmd,&quot;check&quot;))) {
+    observeOptical();
+    if (!opticalStable() || emptySite&lt;0) { Serial.println(&quot;Need stable sample and empty calibration&quot;); return; }
+    if (!strcmp(cmd,&quot;present&quot;)) {
+      presentSite=opticalRaw!=emptySite ? opticalRaw : -1;
+      Serial.println(presentSite&lt;0?&quot;FAIL: centred sample indistinguishable from empty&quot;:&quot;Centred sample calibrated&quot;);
+    } else if (presentSite&lt;0) Serial.println(&quot;Calibrate present first&quot;);
+    else Serial.println(opticalRaw==presentSite?&quot;SITE OCCUPIED&quot;:&quot;SITE EMPTY&quot;);
+    return;
+  }
+  if (strcmp(keyState(),&quot;IDLE&quot;)) { Serial.println(&quot;Release both keys; check GPIO1&quot;); return; }
+  if (module==VAC &amp;&amp; !strcmp(cmd,&quot;run&quot;)) {
+    pressure=readPressure();
+    if (!isfinite(baseline) || !isfinite(pressure) || fabsf(baseline-pressure)&gt;2 || emptyTip&lt;0) {
+      Serial.println(&quot;Need valid vented baseline (+/-2 kPa) and empty calibration&quot;); return;
+    }
+    digitalWrite(PUMP,HIGH); enter(SUCTION); Serial.println(&quot;PICK: pump on&quot;); return;
+  }
+  if (module==ZAXIS &amp;&amp; (!strcmp(cmd,&quot;f&quot;) || !strcmp(cmd,&quot;r&quot;))) {
+    if (digitalRead(LIMIT_PIN)) { fail(&quot;limit OPEN&quot;); return; }
+    digitalWrite(DIR_PIN,!strcmp(cmd,&quot;f&quot;)?HIGH:LOW);
+    pulses=0; confirming=false; enter(ARMED); Serial.println(&quot;ARMED: hold START&quot;); return;
+  }
+  if (module==THERMAL &amp;&amp; (!strcmp(cmd,&quot;lamp&quot;) || !strcmp(cmd,&quot;heat&quot;))) {
+    degrees=readTemperature();
+    if (!isfinite(degrees) || degrees&gt;=115) { fail(&quot;invalid/cold-start temperature&quot;); return; }
+    holding=false; enter(!strcmp(cmd,&quot;lamp&quot;)?LAMP:HEATING); heat(true);
+    Serial.println(&quot;GPIO3 heat output ON&quot;); return;
+  }
+  Serial.println(&quot;Unknown command for this module; type help&quot;);
+}
+void pollSerial() {
+  // 完整的一行才执行；长行整行丢弃。动作期间仍能识别串口 stop。
+  if (!Serial.available()) return;
+  int ch=Serial.read();
+  if (ch==&#x27;\r&#x27; || ch==&#x27;\n&#x27;) {
+    if (!discardLine &amp;&amp; used) { line[used]=&#x27;\0&#x27;; serialCommand(line); }
+    used=0; discardLine=false;
+  } else if (!discardLine &amp;&amp; ch&gt;=0) {
+    if (used+1&lt;sizeof(line)) line[used++]=char(tolower((unsigned char)ch));
+    else discardLine=true;
+  }
+}
+void runVacuum() {
+  float vacuum=baseline-pressure;
+  if (!isfinite(vacuum)) { fail(&quot;BMP pressure invalid&quot;); return; }
+  unsigned long age=millis()-since;
+  if (phase==SUCTION) {
+    if (vacuum&gt;=PICK_KPA &amp;&amp; opticalStable() &amp;&amp; opticalRaw!=emptyTip) {
+      enter(GRIP); Serial.println(&quot;GRIP: pressure and optical confirmed&quot;);
+    } else if (age&gt;=5000) fail(&quot;pickup timeout: pressure or tip signal&quot;);
+  } else if (phase==GRIP) {
+    if (vacuum&lt;HOLD_KPA || opticalRaw==emptyTip) { fail(&quot;lost grip&quot;); return; }
+    if (age&gt;=1000) {
+      digitalWrite(PUMP,LOW); digitalWrite(VALVE,HIGH); enter(VENT);
+      Serial.println(&quot;RELEASE: pump off, valve on&quot;);
+    }
+  } else if (phase==VENT &amp;&amp; age&gt;=1000) {
+    digitalWrite(VALVE,LOW); enter(SETTLE);
+  } else if (phase==SETTLE) {
+    if (fabsf(vacuum)&lt;=RELEASE_KPA) finish(&quot;PASS pressure + pickup signal + vent; visually confirm release&quot;);
+    else if (age&gt;=2000) fail(&quot;vacuum did not return near baseline&quot;);
+  }
+}
+void runMotion() {
+  if (digitalRead(LIMIT_PIN)) { fail(&quot;limit OPEN: switch or wire&quot;); return; }
+  bool pressed=!strcmp(keyState(),&quot;START&quot;);
+  if (phase==ARMED) {
+    if (millis()-since&gt;=5000) { finish(&quot;Arm expired&quot;); return; }
+    if (!pressed) confirming=false;
+    else if (!confirming) { confirming=true; pressSince=millis(); }
+    else if (millis()-pressSince&gt;=40) { enter(JOG); lastPulse=micros(); }
+  } else if (!pressed) finish(&quot;STOP: START released&quot;);
+  else if (micros()-lastPulse&gt;=4000) {
+    lastPulse=micros(); digitalWrite(STEP_PIN,HIGH); delayMicroseconds(4); digitalWrite(STEP_PIN,LOW);
+    signedSteps += digitalRead(DIR_PIN)==HIGH ? 1 : -1;
+    if (++pulses&gt;=JOG_STEPS) finish(&quot;DONE 80 commanded steps; verify direction and travel&quot;);
+  }
+}
+void runHeat() {
+  if (!isfinite(degrees) || degrees&gt;=130) { fail(&quot;NTC invalid or overtemperature&quot;); return; }
+  if (phase==LAMP) {
+    if (degrees&gt;=125 || millis()-since&gt;=5000) finish(&quot;Lamp test ended: output off&quot;);
+    return;
+  }
+  if (millis()-since&gt;=300000) { fail(&quot;heat cycle timeout&quot;); return; }
+  if (degrees&gt;=125) heat(false);
+  if (degrees&lt;=115) heat(true);
+  if (degrees&lt;115) holding=false;
+  if (degrees&gt;=120 &amp;&amp; !holding) { holding=true; holdSince=millis(); Serial.println(&quot;HOLD started&quot;); }
+  if (holding &amp;&amp; millis()-holdSince&gt;=HOLD_MS) finish(&quot;DONE measured hold; verify plate temperature independently&quot;);
+}
+void runPanel() {
+  const char* key=keyState();
+  if (!strcmp(key,&quot;ABORT&quot;) || !strcmp(key,&quot;INVALID&quot;)) { fail(&quot;UI ABORT/invalid key&quot;); return; }
+  if (phase==BEEP &amp;&amp; millis()-since&gt;=250) finish(&quot;BEEP ended&quot;);
+  if (!strcmp(key,&quot;IDLE&quot;)) uiReleased=true;
+  if (phase==IDLE &amp;&amp; !strcmp(key,&quot;START&quot;) &amp;&amp; uiReleased) {
+    uiReleased=false; digitalWrite(BUZZ,HIGH); enter(BEEP); Serial.println(&quot;START -&gt; BEEP&quot;);
+  }
+}
+void report() {
+  if (module==MENU || phase==JOG || phase==ARMED || millis()-lastLog&lt;300) return;
+  lastLog=millis();
+  if (module==VAC) Serial.printf(&quot;Pabs=%.2f vac=%.2f kPa TIP=%d pump=%d valve=%d\n&quot;,pressure,baseline-pressure,opticalRaw,digitalRead(PUMP),digitalRead(VALVE));
+  if (module==THERMAL) Serial.printf(&quot;NTC=%u mV T=%.1fC heat=%d\n&quot;,ntcMv,degrees,heaterOn);
+  if (module==PBI) Serial.printf(&quot;SITE GPIO20=%d\n&quot;,opticalRaw);
+  if (module==ZAXIS) Serial.printf(&quot;LIMIT7=%d key=%s pulses=%u signedSteps=%ld\n&quot;,digitalRead(LIMIT_PIN),keyState(),pulses,signedSteps);
+  if (module==UI) {
+    Serial.printf(&quot;KEY=%s %u mV buzzer=%d\n&quot;,keyState(),keyMv,digitalRead(BUZZ));
+    if (oledAddr &amp;&amp; phase!=BEEP) {
+      screen.clearDisplay(); screen.setTextColor(SSD1306_WHITE); screen.setTextSize(1); screen.setCursor(0,0);
+      screen.printf(&quot;UI TEST  %lus\nKey %s\n%u mV\n%s&quot;,millis()/1000,keyState(),keyMv,phase==FAULT?&quot;FAULT&quot;:&quot;READY&quot;);
+      screen.display();
+    }
+  }
+}
+void setup() {
+  const int lowPins[]={VALVE,HEAT,PUMP,STEP_PIN,DIR_PIN,BUZZ};
+  for (int pin:lowPins) { pinMode(pin,OUTPUT); digitalWrite(pin,LOW); }
+  pinMode(KEYS,INPUT); pinMode(LIMIT_PIN,INPUT_PULLUP); pinMode(TIP,INPUT); pinMode(SITE,INPUT);
+  analogReadResolution(12); analogSetPinAttenuation(KEYS,ADC_11db); analogSetPinAttenuation(NTC,ADC_11db);
+  Wire.begin(SDA_PIN,SCL_PIN); Wire.setTimeOut(20);
+  Serial.begin(115200); showMenu();
+}
+void loop() {
+  keyMv=analogReadMilliVolts(KEYS);
+  if (phase!=IDLE &amp;&amp; phase!=FAULT &amp;&amp; (keyMv&lt;1250 || (keyMv&gt;1950 &amp;&amp; keyMv&lt;2150))) fail(&quot;ABORT / key invalid&quot;);
+  pollSerial();
+  if (module==VAC || module==PBI) observeOptical();
+  if (millis()-lastSample&gt;=50) {
+    lastSample=millis();
+    if (module==VAC) pressure=readPressure();
+    if (module==THERMAL) degrees=readTemperature();
+  }
+  if (phase!=FAULT) {
+    if (module==UI) runPanel();
+    else if (phase!=IDLE) {
+      if (module==VAC) runVacuum();
+      if (module==ZAXIS) runMotion();
+      if (module==THERMAL) runHeat();
+    }
+  }
+  report();
+}
+</code></pre></div>
+      </div>
+    </div>
+  </details>
+  <p class="tp-note">完整接线见团队 PDF《Die Bonder 逐线接线总表（装配照抄版）》（47 条，2 页）；联调/标定/交付步骤见《C3_整机联调与交付.md》。两份资料均为队友提供的团队文档；本页只做摘要，不改原文。若后续需要，可在仓库内附原始文件。</p>
+</section>
+
 <footer>
   <div class="foot-top">
-    <div class="foot-brand">SPIN-01<span>HTMLLOG / 2026 秋「从代码到实物」</span></div>
+    <div class="foot-brand">HTMLLOG<span>从代码到实物 · 2026 秋 · 中期 × 期末</span></div>
     <div class="foot-links">
-      <a href="https://gitee.com/zhou_yi_personal_space/my-project" target="_blank" rel="noopener noreferrer">Gitee 项目仓库 ↗</a>
-      <a href="https://37na0jgfu51k29xvzil.traesite.cn/" target="_blank" rel="noopener noreferrer">初版设计页 ↗</a>
-      <a href="#team">团队档案</a>
-      <a href="#demo">实机演示</a>
-      <a href="#source">完整源码</a>
+      <a href="https://gitee.com/lapsedplan/taptostart" target="_blank" rel="noopener noreferrer">本页 Gitee 仓库 ↗</a>
+      <a href="https://gitee.com/zhou_yi_personal_space/my-project" target="_blank" rel="noopener noreferrer">SPIN-01 项目仓库 ↗</a>
+      <a href="#final-overview">期末 DB-01</a>
+      <a href="#final-3d">3D 可动模型</a>
+      <a href="#final-code">期末代码</a>
       <a href="#top">回到顶部 ↑</a>
     </div>
   </div>
   <div class="foot-meta">
-    <span>周易 · 2026112790（代码 / 固件 / 控制网页）</span>
-    <span>胡子超 · 2026112786（3D 建模 / 灵感取材 / 打印联调）</span>
-    <span>中期 2026.12.09—12.14 · 期末更新 2026.12.19</span>
-    <span>页面整理 胡子超 · 更新 2026.12.19</span>
+    <span>中期 · SPIN-01：周易（代码 / 固件 / 控制网页）× 胡子超（3D 建模 / 打印 / 结构）</span>
+    <span>期末 · 锦舟遇晨潮：周易（组长）· 胡子超（结构）· 李舒钰（电控）· 徐晨瑞（代码）· 杨锦程（产品经理）</span>
+    <span>中期 2026.12.09—12.14 · 期末 2026.12.19—12.20 · 页面更新 2026.12.20</span>
+    <span>本页整理 胡子超</span>
   </div>
-  <p style="margin:11px 0 0;max-width:860px;font-size:10.5px;line-height:1.8;color:#5d7285">本页为个人 HTMLLog：保留 12.09—12.14 中期项目档案，并在最前面加入 12.19 期末项目制作日志（感想按原话照录，只做分段排版；5 张过程照片按提供顺序排列）。项目资料、代码与结构来自团队共同记录：控制网页与固件由周易负责（借助 AI 辅助完成），初版文字与代码由周易整理；3D 建模、灵感取材与打印件设计由胡子超负责，最终作品由两人共同决定；本页整理、打印、装配与联调记录由胡子超负责。聊天截图来自团队微信记录，仅用于课程过程留档。页面不依赖任何外部字体、CDN 或追踪脚本。</p>
+  <p style="margin:11px 0 0;max-width:900px;font-size:10.5px;line-height:1.8;color:#5d7285">本页为胡子超个人 HTMLLog：Part I 保留 12.09—12.14 中期 SPIN-01 的完整档案；Part II 记录 12.19—12.20 期末 DB-01（结构复盘、制作日志、C3 电控 / 固件摘要与完整代码、3D 可动模型）。期末团队为锦舟遇晨潮（周易、胡子超、徐晨瑞、李舒钰、杨锦程）；期末结构、17 件打印、切单、装配文档与结构复盘由胡子超负责；C3 电控与固件由李舒钰、徐晨瑞负责，代码原文仅供查验，不代表本人成果。<b>实机只装配到 A1–A2 并结算；C3 整机联调与三轮实机记录未完成，热台 / 真空 / 位移等均无实机实测数据。</b>第 16 节 3D 模型是依据 DB-01 v3 与 C3 固件制作的计算机原理演示（Three.js r128 MIT，本地 / 内联，无外部请求），不是实机录屏，也不代表实机已通过测试。感想原话按本人提供逐字照录、只分段；照片说明使用原话；12.19 照片与感想保留并标注时间，12.20 另标日期。</p>
 </footer>
 </main>
 
@@ -3911,6 +5372,540 @@ if (part == &quot;assembly&quot;) {
     });
   });
 })();
+</script>
+
+<script src="assets/vendor/three.min.js"></script>
+<script>
+/* ============================================================
+   DB-01 · 3D 可动模型（Three.js r128，离线内联）
+   —— 依据 DB-01 v3 结构关系 + C3 固件六步流程做的原理演示
+   —— 不是实机录屏；结构比例、零件细节为示意简化；不代表实机已联调/实测
+   ============================================================ */
+(function(){
+  'use strict';
+  var canvas = document.getElementById('db3d');
+  var stage = canvas && canvas.parentElement;
+  var loading = document.getElementById('modelLoading');
+  if(!canvas || !stage) return;
+  function fail(msg){
+    if(!loading) return;
+    loading.classList.add('err');
+    loading.textContent = msg;
+    loading.style.display = 'flex';
+  }
+  if(!window.THREE){ fail('3D 库未加载：请刷新页面；本项目页离线可用。'); return; }
+  var T = window.THREE;
+  var ready = false;
+  try { boot(); } catch(err){ fail('3D 模型初始化失败：' + (err && err.message ? err.message : err)); }
+
+  function boot(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W = function(){ return Math.max(300, stage.clientWidth || 600); };
+    var H = function(){ return Math.max(360, stage.clientHeight || 540); };
+    var renderer = new T.WebGLRenderer({canvas:canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    if(T.sRGBEncoding) renderer.outputEncoding = T.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    var scene = new T.Scene();
+    scene.fog = new T.FogExp2(0x071018, 0.0095);
+    var camera = new T.PerspectiveCamera(35, W()/H(), .1, 260);
+    var target = new T.Vector3(0, 15.3, 0);
+    var cam = { az:0.62, el:0.29, dist:70 };
+    function updateCam(){
+      var ce = Math.cos(cam.el), se = Math.sin(cam.el);
+      camera.position.set(target.x + cam.dist * ce * Math.sin(cam.az), target.y + cam.dist * se, target.z + cam.dist * ce * Math.cos(cam.az));
+      camera.lookAt(target);
+    }
+    updateCam();
+
+    /* ---------- 灯光 ---------- */
+    scene.add(new T.HemisphereLight(0xbfdcff, 0x0b1118, 0.62));
+    var key = new T.DirectionalLight(0xffffff, 0.95);
+    key.position.set(18, 34, 26);
+    key.castShadow = true;
+    key.shadow.mapSize.width = 1024; key.shadow.mapSize.height = 1024;
+    key.shadow.camera.left = -24; key.shadow.camera.right = 24;
+    key.shadow.camera.top = 32; key.shadow.camera.bottom = -14;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 90;
+    key.shadow.bias = -0.0008;
+    scene.add(key);
+    var fill = new T.DirectionalLight(0x77b6e8, 0.38); fill.position.set(-22, 14, 16); scene.add(fill);
+    var rim = new T.DirectionalLight(0xffa45c, 0.36); rim.position.set(-8, 24, -26); scene.add(rim);
+
+    /* ---------- 材质 ---------- */
+    function M(color, rough, metal, extra){
+      var o = {color:color, roughness:(rough === undefined ? .62 : rough), metalness:(metal === undefined ? .2 : metal)};
+      if(extra) for(var k in extra) o[k] = extra[k];
+      return new T.MeshStandardMaterial(o);
+    }
+    var C = {
+      pla:0x2e7fb8, pla2:0x235f8c, pla3:0x1b4a6c,
+      petg:0xe89a45, petg2:0xbf7425,
+      alu:0xc8d0d7, steel:0xaeb8c1, frame:0x25313b, frame2:0x344451,
+      dark:0x11171d, black:0x0d1217, brass:0xc79b58,
+      chip:0x8ee8ff, carrier:0x568fa8, sub:0x8dc1d1, pcb:0x123e30
+    };
+    var matFrame = M(C.frame, .45, .72);
+    var matFrame2 = M(C.frame2, .5, .6);
+    var matSteel = M(C.steel, .32, .86);
+    var matAlu = M(C.alu, .3, .82);
+    var matPla = M(C.pla, .62, .12);
+    var matPla2 = M(C.pla2, .62, .12);
+    var matPla3 = M(C.pla3, .7, .08);
+    var matPetg = M(C.petg, .55, .1, {emissive:0x000000});
+    var matPetg2 = M(C.petg2, .56, .1);
+    var matBlack = M(C.black, .55, .25);
+    var matRubber = M(0x22282e, .92, .02);
+    var matBrass = M(C.brass, .4, .75);
+    var matPcb = M(C.pcb, .65, .15);
+    var matChip = new T.MeshStandardMaterial({color:C.chip, roughness:.22, metalness:.05, emissive:0x1c6078, emissiveIntensity:.55, transparent:true, opacity:.93});
+    var matCarrier = new T.MeshStandardMaterial({color:C.carrier, roughness:.3, metalness:.1, transparent:true, opacity:.62});
+    var matSub = new T.MeshStandardMaterial({color:C.sub, roughness:.3, metalness:.08, transparent:true, opacity:.86});
+    var matScrew = M(C.steel, .3, .9);
+
+    /* ---------- 工具 ---------- */
+    function addBox(parent, w, h, d, mat, x, y, z, opts){
+      opts = opts || {};
+      var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      if(opts.rot) m.rotation.set(opts.rot[0] || 0, opts.rot[1] || 0, opts.rot[2] || 0);
+      m.castShadow = opts.shadow !== false; m.receiveShadow = opts.receive !== false;
+      parent.add(m); return m;
+    }
+    function addCyl(parent, rt, rb, h, mat, x, y, z, opts){
+      opts = opts || {};
+      var m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, opts.seg || 20), mat);
+      m.position.set(x, y, z);
+      if(opts.rot) m.rotation.set(opts.rot[0] || 0, opts.rot[1] || 0, opts.rot[2] || 0);
+      m.castShadow = opts.shadow !== false; m.receiveShadow = opts.receive !== false;
+      parent.add(m); return m;
+    }
+    function addSphere(parent, r, mat, x, y, z){
+      var m = new T.Mesh(new T.SphereGeometry(r, 16, 12), mat);
+      m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
+    }
+    function addEdges(parent, mesh, color, opacity){
+      var e = new T.LineSegments(new T.EdgesGeometry(mesh.geometry), new T.LineBasicMaterial({color:color || 0x9edfff, transparent:true, opacity:(opacity === undefined ? .16 : opacity)}));
+      e.position.copy(mesh.position); e.rotation.copy(mesh.rotation); parent.add(e); return e;
+    }
+    function bolt(parent, x, y, z, r, axis){
+      var m = addCyl(parent, r || .16, r || .16, .18, matScrew, x, y, z, {seg:10});
+      if(axis === 'x') m.rotation.z = Math.PI/2;
+      if(axis === 'z') m.rotation.x = Math.PI/2;
+      return m;
+    }
+
+    /* ---------- 地面 / 展台 ---------- */
+    var floor = new T.Mesh(new T.CircleGeometry(31, 64), new T.MeshStandardMaterial({color:0x07111a, roughness:.95, metalness:.05}));
+    floor.rotation.x = -Math.PI/2; floor.position.y = -.32; floor.receiveShadow = true; scene.add(floor);
+    var grid = new T.GridHelper(58, 29, 0x1d3c50, 0x122838);
+    grid.position.y = -.29; grid.material.transparent = true; grid.material.opacity = .42; scene.add(grid);
+    var halo = new T.Mesh(new T.RingGeometry(21, 21.25, 72), new T.MeshBasicMaterial({color:0x2bd5e8, transparent:true, opacity:.18, side:T.DoubleSide}));
+    halo.rotation.x = -Math.PI/2; halo.position.y = -.27; scene.add(halo);
+
+    /* ---------- 底框 2020 ---------- */
+    var base = new T.Group(); scene.add(base);
+    // 外廓 24(X) × 22(Z)，示意（实际切单 200×220；模型略加宽以容纳推台行程）
+    addBox(base, 2.2, 2.2, 22, matFrame, -10.9, 1.55, 0);
+    addBox(base, 2.2, 2.2, 22, matFrame,  10.9, 1.55, 0);
+    addBox(base, 19.6, 2.2, 2.2, matFrame, 0, 1.55, -9.9);
+    addBox(base, 19.6, 2.2, 2.2, matFrame, 0, 1.55,  9.9);
+    // 槽线（让 2020 更像型材）
+    [-10.9, 10.9].forEach(function(x){
+      addBox(base, .32, 1.55, 21.9, matFrame2, x, 1.55, 0, {shadow:false});
+    });
+    // 金属角码（底框 4 + 柱底 2）
+    function bracket(x, z, rotY){
+      var g = new T.Group();
+      addBox(g, 2.5, .32, 1.0, matSteel, 0, 2.95, 0);
+      addBox(g, 2.5, 2.0, .32, matSteel, 2.1, 2.0, 0);
+      g.position.set(x, 0, z); g.rotation.y = rotY; base.add(g);
+      return g;
+    }
+    bracket(-9.4, -8.4, 0); bracket(9.4, -8.4, Math.PI); bracket(-9.4, 8.4, 0); bracket(9.4, 8.4, Math.PI);
+    // 底框脚垫
+    [[-10.9,-9.9],[10.9,-9.9],[-10.9,9.9],[10.9,9.9]].forEach(function(p){
+      addCyl(base, .7, .8, .35, matRubber, p[0], .2, p[1]);
+    });
+    // 固定 X 导轨（推台导轨）
+    addBox(base, 23.2, .5, .8, matSteel, 0, 2.86, -3.0);
+    addBox(base, 23.2, .5, .8, matSteel, 0, 2.86, 9.0);
+
+    /* ---------- 立柱 + Z 导轨 + T8 + 电机 ---------- */
+    var col = new T.Group(); scene.add(col);
+    addBox(col, 2.2, 30, 2.2, matFrame, 0, 17.4, -8.8);
+    addBox(col, .34, 29.8, 1.2, matFrame2, 0, 17.4, -9.93, {shadow:false});
+    addBox(col, .34, 29.8, 1.2, matFrame2, 0, 17.4, -7.67, {shadow:false});
+    // 柱底线夹 2 个（02）
+    addBox(col, 2.9, .85, 1.3, matPla2, -1.25, 8.0, -7.55);
+    addBox(col, 2.9, .85, 1.3, matPla2,  1.25, 11.2, -7.55);
+    // Z 导轨（银色，约 200mm=20）
+    addBox(col, 1.25, 20.5, .75, matSteel, 0, 18.4, -7.42);
+    addBox(col, .35, 19.4, .85, matScrew, 0, 18.4, -7.42, {shadow:false});
+    // Z 限位（绿/黑小开关）在立柱侧面
+    addBox(col, 1.3, .8, .9, matBlack, 1.55, 10.2, -7.1);
+    addBox(col, .55, .38, .25, M(0x3fdc9a, .4, .2, {emissive:0x0d4d36, emissiveIntensity:.7}), 2.24, 10.2, -7.05);
+    // T8 丝杆 + 联轴器 + 42 电机 + 14 电机座
+    var screwMat = M(0xd6dde2, .25, .95);
+    addCyl(col, .32, .32, 22.6, screwMat, 2.35, 18.0, -7.25, {seg:16});
+    for(var si=0; si<16; si++){
+      var ring = addCyl(col, .47, .47, .12, screwMat, 2.35, 8.2 + si*1.35, -7.25, {seg:16});
+      ring.rotation.x = 0;
+    }
+    addCyl(col, .72, .72, 1.5, matSteel, 2.35, 29.55, -7.25, {seg:20});
+    addCyl(col, .58, .58, .24, matBlack, 2.35, 30.35, -7.25, {seg:20});
+    // 14 电机座（蓝）与后部支撑
+    addBox(col, 4.3, .8, 4.6, matPla, 2.2, 30.9, -7.55);
+    addBox(col, .8, 3.7, 2.0, matPla2, 3.85, 29.2, -7.65);
+    // 42 步进电机
+    addBox(col, 4.2, 4.2, 4.2, matBlack, 2.35, 33.4, -7.25, {shadow:true});
+    addBox(col, 4.32, .35, 4.32, matSteel, 2.35, 35.56, -7.25);
+    addCyl(col, 1.45, 1.45, .2, matSteel, 2.35, 35.8, -7.25);
+    addBox(col, 1.1, .8, .7, matBlack, 2.35, 35.45, -4.95);
+    // 立柱上端灰色端盖
+    addBox(col, 2.25, .35, 2.25, matFrame2, 0, 32.48, -8.8);
+    // 13 PBI 支架（蓝）+ 光电
+    addBox(col, 3.2, 1.2, .5, matPla, -2.55, 8.6, -7.15);
+    addBox(col, 1.5, 1.7, 1.1, matBlack, -3.25, 9.2, -6.55);
+    var pbiLedMat = new T.MeshStandardMaterial({color:0x33dd88, roughness:.35, metalness:.1, emissive:0x0e5a35, emissiveIntensity:.3});
+    var pbiLed = addSphere(col, .28, pbiLedMat, -3.25, 9.35, -5.9);
+
+    /* ---------- Z 滑座 / 悬臂 / 吸嘴（可上下动） ---------- */
+    var zAsm = new T.Group(); scene.add(zAsm);
+    var Z_UP = 4.75, Z_PICK = 0.72, Z_BOND = 0.75;
+    zAsm.position.y = Z_UP;
+    // 04 滑座方块
+    addBox(zAsm, 4.9, 4.8, 2.6, matPla, 0, 13.4, -6.8);
+    addEdges(zAsm, zAsm.children[zAsm.children.length-1], 0xa9e2ff, .22);
+    addBox(zAsm, 1.9, 2.6, .55, matPla2, 0, 13.4, -5.4);
+    // T8 方螺母块（示意 34×30×30 → 34.4×30.4 腔）
+    addBox(zAsm, 2.9, 2.6, 2.9, matBrass, 2.35, 13.35, -7.25);
+    // 05 压板（蓝）在底部
+    addBox(zAsm, 4.6, .7, 4.2, matPla2, 0, 12.1, -4.75);
+    // 悬臂（04 长臂朝前）
+    var arm = addBox(zAsm, 2.7, 1.9, 10.6, matPla, 0, 12.9, -.1);
+    addEdges(zAsm, arm, 0xa9e2ff, .18);
+    // 臂端轴承座 09 / 压头 10 / 弹簧 / 光轴
+    addBox(zAsm, 3.2, 1.4, 3.4, matPla2, 0, 12.25, 3.2);
+    addEdges(zAsm, zAsm.children[zAsm.children.length-1], 0xa9e2ff, .2);
+    addCyl(zAsm, .34, .34, 7.0, matSteel, -1.05, 8.9, 3.2, {seg:14});
+    addCyl(zAsm, .34, .34, 7.0, matSteel,  1.05, 8.9, 3.2, {seg:14});
+    // 弹簧：几个环
+    for(var k=0; k<7; k++){
+      var spring = new T.Mesh(new T.TorusGeometry(.58, .075, 8, 18), matSteel);
+      spring.rotation.x = Math.PI/2; spring.position.set(0, 8.25 + k*.44, 3.2); spring.castShadow = true; zAsm.add(spring);
+    }
+    // 轴环 / 法兰
+    addCyl(zAsm, 1.35, 1.35, .55, matSteel, 0, 12.0, 3.2, {seg:22});
+    addCyl(zAsm, .72, .72, 1.4, matSteel, 0, 8.55, 3.2, {seg:18});
+    // 10 吸嘴压头（蓝色圆柱 + 吸嘴尖）
+    addCyl(zAsm, 1.12, 1.0, 1.15, matPla, 0, 8.0, 3.2, {seg:22});
+    addCyl(zAsm, .78, .55, .55, matSteel, 0, 7.27, 3.2, {seg:20});
+    addCyl(zAsm, .52, .34, .3, matBlack, 0, 7.0, 3.2, {seg:18});
+    // 4mm 真空管（沿悬臂上方走，示意）
+    addCyl(zAsm, .14, .14, 10.4, M(0x2bd5e8, .5, .1, {emissive:0x0c3d47, emissiveIntensity:.5}), 1.0, 13.92, -.2, {rot:[Math.PI/2,0,0], seg:10});
+    // 吸嘴上的芯片（取片后显示）
+    var chipNoz = addBox(zAsm, 1.0, .3, 1.0, matChip, 0, 7.0, 3.2, {shadow:true});
+    chipNoz.visible = false;
+    // 取片后给吸嘴一点“真空”指示环
+    var vacRing = new T.Mesh(new T.TorusGeometry(.86, .075, 8, 24), new T.MeshBasicMaterial({color:0x2bd5e8, transparent:true, opacity:0}));
+    vacRing.rotation.x = Math.PI/2; vacRing.position.set(0, 7.35, 3.2); zAsm.add(vacRing);
+
+    /* ---------- XY 推台（可横向移动） ---------- */
+    var PICK_X = 6.4;
+    var stageG = new T.Group(); scene.add(stageG);
+    var matY = matPla2, matX = matPla;
+    // 08 Y 板（下层） 与 07 X 板（上层）
+    addBox(stageG, 15.6, 1.0, 10.8, matY, 0, 3.8, 3.1);
+    addBox(stageG, 15.9, .28, 11.1, matFrame2, 0, 3.35, 3.1, {shadow:false});
+    addBox(stageG, 15.2, .85, 10.2, matX, 0, 4.62, 3.3);
+    addEdges(stageG, stageG.children[stageG.children.length-1], 0xa9e2ff, .2);
+    // X 向滑块 / 导轨（上层）
+    addBox(stageG, 15.0, .36, .6, matSteel, 0, 4.25, -.2);
+    addBox(stageG, 15.0, .36, .6, matSteel, 0, 4.25, 6.8);
+    // 07 上的四角/四腔示意小孔位（深色凹点）
+    [[-5.8,1.0],[5.8,1.0],[-5.8,5.7],[5.8,5.7]].forEach(function(p){
+      addCyl(stageG, .34, .34, .2, matPla3, p[0], 5.08, p[1], {seg:12});
+    });
+
+    // 06 热台外圈（PETG 橙）—— 4 条边框
+    var hx = 0, hz = 3.45;
+    addBox(stageG, 10.9, 1.0, .95, matPetg, hx, 6.05, hz-4.9);
+    addBox(stageG, 10.9, 1.0, .95, matPetg, hx, 6.05, hz+4.9);
+    addBox(stageG, .95, 1.0, 8.85, matPetg, hx-4.97, 6.05, hz);
+    addBox(stageG, .95, 1.0, 8.85, matPetg, hx+4.97, 6.05, hz);
+    // 16 隔柱（4 根，橙 PETG 10mm）
+    [[-5.05,-1.15],[5.05,-1.15],[-5.05,8.05],[5.05,8.05]].forEach(function(p){
+      addCyl(stageG, .32, .32, 1.0, matPetg2, p[0], 5.72, p[1], {seg:12});
+    });
+    // 铝板 100×100×3（银色）与 PTC 示意（底下的发热片）
+    var aluPlate = addBox(stageG, 10.0, .34, 10.0, matAlu, hx, 6.58, hz);
+    addBox(stageG, 4.4, .16, 2.4, M(0xd97935, .6, .2, {emissive:0x2a1004, emissiveIntensity:.4}), hx, 6.33, hz);
+    // 03 浅盒：橙色托盘边框（中间留 60.4 载具腔），用 4 条边表示
+    var trayY = 7.02;
+    addBox(stageG, 10.45, .36, 1.5, matPetg, hx, trayY, hz-4.45);
+    addBox(stageG, 10.45, .36, 1.5, matPetg, hx, trayY, hz+4.45);
+    addBox(stageG, 1.5, .36, 7.4, matPetg, hx-4.47, trayY, hz);
+    addBox(stageG, 1.5, .36, 7.4, matPetg, hx+4.47, trayY, hz);
+    // 60×60 载具（半透明蓝）与 50×50×3 基板（浅青）
+    var carrier = addBox(stageG, 6.0, .34, 6.0, matCarrier, hx, 7.26, hz);
+    var substrate = addBox(stageG, 5.0, .3, 5.0, matSub, hx, 7.58, hz);
+    addEdges(stageG, substrate, 0xd1f3ff, .3);
+    // 已贴装芯片（贴装后显示）
+    var chipPlaced = addBox(stageG, 1.0, .3, 1.0, matChip, hx, 7.88, hz);
+    chipPlaced.visible = false;
+    // 供片区（示意，供片座模型尚未出）：托盘 + 3 片假芯片（10×10×3）
+    var trayBase = addBox(stageG, 2.6, .9, 3.4, matPla3, -6.4, 6.75, hz);
+    addBox(stageG, 2.8, .24, 3.6, matPetg2, -6.4, 7.26, hz);
+    var trayChips = [];
+    [[-6.4, hz-.85],[-6.4, hz+.05],[-6.4, hz+.95]].forEach(function(p){
+      var c = addBox(stageG, 1.0, .3, 1.0, matChip, p[0], 7.41, p[1]);
+      trayChips.push(c);
+    });
+    // 取片后从供片区“拿走”的那片（隐藏第一片）
+    var chipTray = trayChips[0];
+
+    // 热台暖光
+    var heatLight = new T.PointLight(0xff6a2a, 0, 13);
+    heatLight.position.set(0, 7.9, 3.45); scene.add(heatLight);
+    // PBI 指示光
+    var pbiLight = new T.PointLight(0x37ff99, 0, 7);
+    pbiLight.position.set(-3.25, 9.1, -5.5); scene.add(pbiLight);
+
+    /* ---------- 电控小板（ESP32-C3 示意，放在底框右前） ---------- */
+    var pcb = new T.Group(); scene.add(pcb);
+    addBox(pcb, 4.6, .14, 3.0, matPcb, 7.6, 2.84, 8.1);
+    addBox(pcb, 2.2, .35, 1.4, matSteel, 8.2, 3.08, 8.2);
+    addBox(pcb, .9, .45, .9, matBlack, 6.6, 3.15, 8.2);
+    var espLedMat = new T.MeshStandardMaterial({color:0x2bd5e8, roughness:.3, metalness:.1, emissive:0x0f4b56, emissiveIntensity:.8});
+    var espLed = addSphere(pcb, .2, espLedMat, 9.1, 3.02, 7.3);
+    // 小继电器/驱动模块示意
+    addBox(pcb, 2.7, .75, 2.2, M(0x274f64, .6, .25), 7.0, 3.17, 5.6);
+    addBox(pcb, 1.4, .2, 1.1, matBrass, 7.0, 3.62, 5.6);
+
+    /* ---------- 装配顶点（无实机时，3D 模型即演示主体） ---------- */
+    // 柱底 2 个金属角码
+    addBox(col, 2.4, .3, 1.0, matSteel, -1.55, 2.97, -8.2);
+    addBox(col, .3, 1.9, 2.0, matSteel, -2.6, 3.8, -8.7);
+    addBox(col, 2.4, .3, 1.0, matSteel, 1.55, 2.97, -8.2);
+    addBox(col, .3, 1.9, 2.0, matSteel, 2.6, 3.8, -8.7);
+
+    /* ---------- 演示状态 ---------- */
+    var STEPS = [
+      {k:'ref', en:'REF UPPER', cn:'上位基准', d:'Z 抬起、真空关闭、热台常温；把假片放在取片区，载具留空。'},
+      {k:'pick', en:'PICK', cn:'取片', d:'Z 下到取片高度，开泵；真空度与吸嘴光电同时达标后，带片抬回上位。'},
+      {k:'align', en:'ALIGN', cn:'对位', d:'手推 XY 台，把载具送到吸嘴正下方；持片期间持续监测真空。'},
+      {k:'bond', en:'BOND / RELEASE', cn:'贴装 · 释压', d:'Z 下压进接触窗口并停留；关泵开阀 1 秒释压，再回上位。'},
+      {k:'cure', en:'CURE', cn:'固化', d:'热台升到 120°C 保温；C3 固件的温控目标是 120°C、回差 115–125°C。'},
+      {k:'pbi', en:'PBI · PASS', cn:'贴后检测', d:'检测位稳定有片后 PBI PASS；取成品，回上位准备下一轮。'}
+    ];
+    var DESC_EXTRA = {
+      ref:'演示从“上位基准”开始；实机在装配 A1–A2 时并没有走到这一步。',
+      pick:'取片高度/真空判定来自 C3 固件设计；动画是动作示意，不是实测曲线。',
+      align:'对位在实机上由手推 XY 完成；动画把推台平移画成一步。',
+      bond:'接触窗口、停留 2 秒默认值/释压 1 秒来自 C3 固件设计；本页没有实机接触力/位移实测。',
+      cure:'120°C 是设计目标；没有实机升温实测数据，动画不代表真实达到过 120°C。',
+      pbi:'PBI 为设计流程；实机未做到 B4。3D 仅演示“有片 → PASS”的逻辑。'
+    };
+    var state = { phase:'ref', z:Z_UP, stageX:PICK_X, temp:25, vac:0, heat:0, pbi:0, pump:0, valve:0,
+                  tray:true, noz:false, placed:false };
+    var targetSim = { z:Z_UP, stageX:PICK_X, temp:25, vac:0, heat:0, pbi:0, pump:0, valve:0 };
+    var token = 0, playing = false;
+    var elState = document.getElementById('mState');
+    var elDesc = document.getElementById('mDesc');
+    var elZ = document.getElementById('mZ'), elT = document.getElementById('mTemp'), elV = document.getElementById('mVac'), elP = document.getElementById('mPbi');
+    var stepBtns = Array.prototype.slice.call(document.querySelectorAll('.mstep'));
+    var btnPlay = document.getElementById('mPlay'), btnReset = document.getElementById('mReset');
+
+    function setChips(tray, noz, placed){
+      targetSim.tray = tray; targetSim.noz = noz; targetSim.placed = placed;
+    }
+    function applyTargets(p, snap){
+      targetSim.z = snap.z; targetSim.stageX = snap.stageX; targetSim.temp = snap.temp; targetSim.vac = snap.vac;
+      targetSim.heat = snap.heat; targetSim.pbi = snap.pbi; targetSim.pump = snap.pump; targetSim.valve = snap.valve;
+      setChips(snap.tray, snap.noz, snap.placed);
+    }
+    var LOW = {
+      ref:   {z:Z_UP, stageX:PICK_X, temp:25, vac:0, heat:0, pbi:0, pump:0, valve:0, tray:true, noz:false, placed:false},
+      pick:  {z:Z_UP, stageX:PICK_X, temp:25, vac:20, heat:0, pbi:0, pump:1, valve:0, tray:false, noz:true, placed:false},
+      align: {z:Z_UP, stageX:0, temp:25, vac:20, heat:0, pbi:0, pump:1, valve:0, tray:false, noz:true, placed:false},
+      bond:  {z:Z_UP, stageX:0, temp:25, vac:0, heat:0, pbi:0, pump:0, valve:0, tray:false, noz:false, placed:true},
+      cure:  {z:Z_UP, stageX:0, temp:120, vac:0, heat:1, pbi:0, pump:0, valve:0, tray:false, noz:false, placed:true},
+      pbi:   {z:Z_UP, stageX:0, temp:120, vac:0, heat:1, pbi:1, pump:0, valve:0, tray:false, noz:false, placed:true}
+    };
+    function beginPhase(k, label, desc){
+      state.phase = k;
+      stepBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-step') === k); });
+      if(elState) elState.textContent = label || (STEPS.filter(function(s){return s.k===k;})[0] || {}).en || k;
+      if(elDesc) elDesc.textContent = (desc || (STEPS.filter(function(s){return s.k===k;})[0] || {}).d || '') + (DESC_EXTRA[k] ? ' ' + DESC_EXTRA[k] : '');
+    }
+    function jump(k){
+      token++; playing = false; syncPlayBtn();
+      var s = LOW[k]; applyTargets(k, s);
+      state.tray = s.tray; state.noz = s.noz; state.placed = s.placed;
+      beginPhase(k);
+    }
+    function syncPlayBtn(){ if(btnPlay){ btnPlay.textContent = playing ? '■ 停止演示' : '▶ 自动演示'; btnPlay.classList.toggle('primary', !playing); } }
+    function sleep(ms, tk){
+      return new Promise(function(res){ setTimeout(res, ms); });
+    }
+    function wait(ms, tk){ return new Promise(function(res){ setTimeout(function(){ res(tk === token); }, ms); }); }
+    async function autoRun(){
+      var tk = ++token; playing = true; syncPlayBtn();
+      // 1 上位 / 回零
+      applyTargets('ref', LOW.ref); state.tray = true; state.noz = false; state.placed = false;
+      beginPhase('ref', 'REF UPPER', STEPS[0].d);
+      if(!(await wait(1250, tk))) return;
+      // 2 取片：下 → 开泵 → 吸住 → 抬
+      beginPhase('pick', 'PICK ↓', 'Z 下到取片高度，泵启动，真空建立。');
+      targetSim.z = Z_PICK; targetSim.pump = 1; targetSim.vac = 7;
+      if(!(await wait(1000, tk))) return;
+      targetSim.vac = 20; targetSim.pump = 1;
+      if(!(await wait(550, tk))) return;
+      state.tray = false; state.noz = true; targetSim.tray = false; targetSim.noz = true;
+      if(!(await wait(450, tk))) return;
+      beginPhase('pick', 'PICK ↑', '吸嘴吸住 10×10 假芯片，抬回上位。');
+      targetSim.z = Z_UP;
+      if(!(await wait(1100, tk))) return;
+      // 3 对位：推台把载具送到吸嘴下
+      beginPhase('align', 'ALIGN ← 推台', '手推 XY：供片区 → 载具位；持片真空保持。');
+      targetSim.stageX = 0;
+      if(!(await wait(1550, tk))) return;
+      if(!(await wait(450, tk))) return;
+      // 4 贴装：下压 → 释压 → 放片 → 回升
+      beginPhase('bond', 'BOND ↓', 'Z 下压到接触窗口，保持真空吸住假片。');
+      targetSim.z = Z_BOND;
+      if(!(await wait(1150, tk))) return;
+      if(!(await wait(500, tk))) return;
+      targetSim.pump = 0; targetSim.valve = 1; targetSim.vac = 0; targetSim.pbi = 0;
+      state.noz = false; state.placed = true; targetSim.noz = false; targetSim.placed = true;
+      beginPhase('bond', 'RELEASE · 放片', '关泵、开阀 1 秒释压；假片落到 3 mm 基板上。');
+      if(!(await wait(650, tk))) return;
+      targetSim.valve = 0;
+      targetSim.z = Z_UP;
+      beginPhase('bond', 'RETURN ↑', 'Z 回上位；确认限位复位。');
+      if(!(await wait(1050, tk))) return;
+      // 5 固化：热台升到 120
+      beginPhase('cure', 'CURE · 升温', 'PTC 加热，热台朝 120°C 升温（设计目标）。');
+      targetSim.heat = 1; targetSim.temp = 120;
+      if(!(await wait(2600, tk))) return;
+      beginPhase('cure', 'CURE · 120°C 保温', '热台到达 120°C 演示状态并保温；无实机温度记录。');
+      if(!(await wait(750, tk))) return;
+      // 6 PBI
+      beginPhase('pbi', 'PBI · 检测', '贴装位光电检测到假片，PBI PASS。');
+      targetSim.pbi = 1;
+      if(!(await wait(1500, tk))) return;
+      playing = false; syncPlayBtn();
+      beginPhase('pbi', 'PASS', '演示完成：取走成品，短按 START 回到上位基准。');
+    }
+    stepBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){ jump(btn.getAttribute('data-step')); });
+    });
+    if(btnPlay) btnPlay.addEventListener('click', function(){
+      if(playing){ token++; playing = false; syncPlayBtn(); return; }
+      autoRun();
+    });
+    if(btnReset) btnReset.addEventListener('click', function(){ jump('ref'); });
+    // 初始
+    jump('ref');
+    // 减少动态偏好：不自动播放；用户仍可点按
+    if(reduce) { /* no auto */ }
+
+    /* ---------- 渲染循环 ---------- */
+    var lastT = performance.now();
+    function frame(now){
+      requestAnimationFrame(frame);
+      if(document.hidden) { lastT = now; return; }
+      var dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+      var k = 1 - Math.exp(-dt * 7.5);
+      state.z += (targetSim.z - state.z) * k;
+      // 取片/贴装下压较快，回程自然缓入
+      state.stageX += (targetSim.stageX - state.stageX) * (1 - Math.exp(-dt * 3.4));
+      state.temp += (targetSim.temp - state.temp) * (1 - Math.exp(-dt * 1.25));
+      state.vac += (targetSim.vac - state.vac) * (1 - Math.exp(-dt * 2.6));
+      state.heat += (targetSim.heat - state.heat) * (1 - Math.exp(-dt * 1.6));
+      state.pbi += (targetSim.pbi - state.pbi) * (1 - Math.exp(-dt * 4));
+      state.pump += (targetSim.pump - state.pump) * k; state.valve += (targetSim.valve - state.valve) * k;
+      // 应用位置
+      zAsm.position.y = state.z;
+      vacRing.material.opacity = Math.max(0, Math.min(.8, (state.vac - 2) / 24));
+      // 芯片显隐：保持自动过程中即时切换；jump 时同步
+      if(targetSim.tray !== undefined){
+        if(chipTray) chipTray.visible = targetSim.tray;
+        if(chipNoz) chipNoz.visible = targetSim.noz;
+        if(chipPlaced) chipPlaced.visible = targetSim.placed;
+      }
+      stageG.position.x = state.stageX;
+      // 热台颜色与灯
+      var hh = Math.max(0, Math.min(1, state.heat));
+      var baseCol = new T.Color(0xe89a45), hotCol = new T.Color(0xff7330);
+      matPetg.emissive.copy(baseCol).lerp(hotCol, hh * .65);
+      matPetg.emissiveIntensity = hh * .75;
+      heatLight.intensity = hh * 2.4;
+      // PBI 灯
+      pbiLedMat.emissive.setHex(0x0e5a35); pbiLedMat.emissiveIntensity = .3 + state.pbi * 2.2;
+      pbiLight.intensity = state.pbi * 1.1;
+      // ESP 指示灯：泵开=青；加热=橙；空闲=青暗
+      if(state.pump > .5) espLedMat.emissive.setHex(0x1fe0ef);
+      else if(state.heat > .5) espLedMat.emissive.setHex(0xff8a36);
+      else espLedMat.emissive.setHex(0x0f4b56);
+      espLedMat.emissiveIntensity = .7 + .55 * Math.abs(Math.sin(now / 520));
+      // 指标
+      var zmm = Math.max(0, Math.round((state.z - Z_BOND) * 10));
+      if(elZ) elZ.textContent = '+' + zmm + ' mm';
+      if(elT) elT.textContent = Math.round(state.temp) + ' °C';
+      if(elV) elV.textContent = Math.round(state.vac) + ' kPa';
+      if(elP) elP.textContent = state.pbi > .55 ? 'PASS' : (state.heat > .5 ? 'WAIT' : '—');
+      renderer.render(scene, camera);
+    }
+
+    /* ---------- 尺寸 / 交互 ---------- */
+    function resize(){
+      var w = W(), h = H();
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    resize();
+    if(window.ResizeObserver){ new ResizeObserver(resize).observe(stage); }
+    window.addEventListener('resize', resize);
+
+    var drag = false, px = 0, py = 0;
+    canvas.addEventListener('pointerdown', function(e){
+      drag = true; px = e.clientX; py = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+    });
+    canvas.addEventListener('pointermove', function(e){
+      if(!drag) return;
+      var dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
+      cam.az -= dx * .0065;
+      cam.el = Math.max(.05, Math.min(1.15, cam.el + dy * .0048));
+      updateCam();
+    });
+    function endDrag(e){ drag = false; try { if(e && e.pointerId !== undefined) canvas.releasePointerCapture(e.pointerId); } catch(err){} }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerleave', function(){ if(!drag) return; });
+    canvas.addEventListener('wheel', function(e){
+      e.preventDefault();
+      cam.dist = Math.max(34, Math.min(108, cam.dist * (1 + (e.deltaY > 0 ? .08 : -.08))));
+      updateCam();
+    }, {passive:false});
+    // 键盘可达：canvas tabindex=0；左右旋转
+    canvas.setAttribute('tabindex', '0');
+    canvas.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowLeft'){ cam.az -= .12; updateCam(); e.preventDefault(); }
+      if(e.key === 'ArrowRight'){ cam.az += .12; updateCam(); e.preventDefault(); }
+      if(e.key === 'ArrowUp'){ cam.el = Math.min(1.15, cam.el + .08); updateCam(); e.preventDefault(); }
+      if(e.key === 'ArrowDown'){ cam.el = Math.max(.05, cam.el - .08); updateCam(); e.preventDefault(); }
+    });
+    // 加载完成
+    ready = true;
+    if(loading){ loading.style.display = 'none'; }
+    requestAnimationFrame(frame);
+  }
+})();
+
 </script>
 </body>
 </html>

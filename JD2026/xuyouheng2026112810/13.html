@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>13 · 期末创新项目｜徐有恒的 HTMLLog</title>
-  <meta name="description" content="匀膜台 SpinCoat Mini：把晶圆光刻前的匀胶工序缩微到桌面，ESP32-S2 Mini 控速，目标 500 → 1200 rpm 两段旋涂。">
+  <meta name="description" content="匀膜台 SpinCoat Mini 完成：任务 4 六套程序编译通过、最终接线定稿；更换 XL1509 / 5V 电源模块后故障解决，成果演示成功。">
   <meta name="author" content="徐有恒">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
@@ -55,59 +55,45 @@
             <div>
               <p class="eyebrow">ENTRY 13 / Final Project</p>
               <h1>期末创新项目</h1>
-              <p class="entry-deck">匀膜台 SpinCoat Mini：把晶圆光刻前的匀胶工序缩微到桌面，ESP32-S2 Mini 控速，目标 500 → 1200 rpm 两段旋涂。</p>
+              <p class="entry-deck">匀膜台 SpinCoat Mini 完成：任务 4 六套程序编译通过、最终接线定稿；更换 XL1509 / 5V 电源模块后故障解决，成果演示成功。</p>
             </div>
           </div>
           <ul class="entry-meta">
-            <li><span class="meta-label">日期</span>2026-12-19</li>
-            <li><span class="meta-label">关键词</span>SpinCoat Mini / 旋涂机 / ESP32-S2 Mini</li>
-            <li><span class="meta-label">阅读</span>约 12 分钟</li>
+            <li><span class="meta-label">日期</span>2026-12-20</li>
+            <li><span class="meta-label">关键词</span>SpinCoat Mini / 成果演示 / 任务4</li>
+            <li><span class="meta-label">阅读</span>约 15 分钟</li>
           </ul>
         </div>
       </header>
       <div class="wrap entry-layout">
         <div class="entry-body">
-          <p class="lead">期末项目做的是“匀膜台 SpinCoat Mini”：把晶圆光刻前的匀胶工序缩微成一台桌面旋涂机。基片放在卡盘上，手动滴上胶液，主轴按两段速度旋转，把液膜甩匀。我们组要在 12 月 20 日的 Hackathon 验收前做出一台能演示的样机。</p>
-          <p><span class="status-chip">开发中 · 固件已编译，硬件联调待完成</span></p>
+          <p class="lead">期末项目做的是“匀膜台 SpinCoat Mini”：把晶圆光刻前的匀胶工序缩微成一台桌面旋涂机。基片放到卡盘上，手动滴胶，主轴按目标速度旋转，把液膜甩匀。我们组在 12 月 20 日完成了整机装配；第一次上电时遇到了供电故障，后来通过更换 XL1509 / 5V 电源模块解决，最终成果演示成功。</p>
+          <p><span class="status-chip">已完成 · 故障已解决，成果演示成功</span></p>
           <div class="callout">
-            <span class="callout-title">先看结论</span>
-            <p>截至 <strong>12 月 19 日下午</strong>的最新开发记录，我负责的编程部分已经完成 S2 Mini 版主固件、硬件自检、TFT 测试程序、接线表和验收文档，多个编译目标均已通过。但当时电脑仍未识别到 ESP32-S2 Mini 的串口，所以<strong>烧录、TFT 点亮、电机转动和两段速实测都还没有发生</strong>。下面我把“已验证”和“待实测”分开写。</p>
+            <span class="callout-title">最终结果 · 2026-12-20 下午</span>
+            <p>供电故障通过更换 <strong>XL1509 / 5V 电源模块</strong>解决。最终演示中，<strong>TFT 显示、五键与电位器交互、500 → 1200 rpm 两段速运行、电机启停 / 调速 / 蜂鸣器反馈，以及从启动到 DONE 的完整整机流程均成功运行</strong>。此前记录的“S2 Mini 被击穿”是当时上电冒烟后的初步判断；最终解决的问题是 XL1509 / 5V 电源模块。急停 / 断电保护没有列入本次确认成功的演示项。</p>
           </div>
 
           <h2 id="overview">项目是什么</h2>
-          <p>旋涂是光刻前把光刻胶均匀铺在基片上的关键工序。我们把这条工艺缩微到桌面：基片放到主轴卡盘上，滴胶后按 <strong>500 rpm × 5 s → 1200 rpm × 15 s</strong> 两段速度旋转，让液膜在离心力下铺开。膜厚大约与转速的平方根成反比（<code>t ∝ ω^(−1/2)</code>），所以把转速测准、控稳，是这个演示最核心的目标。</p>
-          <div class="mini-grid">
-            <div class="mini-card">
-              <h3>主控</h3>
-              <p>ESP32-S2 Mini（Wemos / LOLIN S2 Mini），原生 USB CDC；板载 3.3 V 给屏幕、摇杆、电位器和可选编码器供电。</p>
-            </div>
-            <div class="mini-card">
-              <h3>主轴与测速</h3>
-              <p>B3040M 无刷电机，5 线内置驱动：PWM 调速、DIR 方向、FG 测速。目标两段速；FG 的 PPR 需要上电后标定。</p>
-            </div>
-            <div class="mini-card">
-              <h3>交互</h3>
-              <p>1.8 英寸 TFT（128 × 160，SPI）显示状态与参数；摇杆、10 kΩ 电位器、START / STOP 按键和 5 V 蜂鸣器。</p>
-            </div>
-          </div>
+          <p>旋涂是光刻前把光刻胶均匀铺在基片上的关键工序。我们把这条工艺缩微到桌面：基片放到主轴卡盘上，滴胶后按 <strong>500 rpm × 5 s → 1200 rpm × 15 s</strong> 两段速度旋转，让液膜在离心力下铺开。膜厚大约与转速的平方根成反比（<code>t ∝ ω^(−1/2)</code>）；转速与时间能否稳定，是这个演示最核心的目标。</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>目标</th><th>指标</th></tr></thead>
+              <thead><tr><th>目标</th><th>最初的设计指标</th></tr></thead>
               <tbody>
                 <tr><td>演示转速</td><td>500 rpm × 5 s → 1200 rpm × 15 s；目标误差 ±5%。</td></tr>
-                <tr><td>调速</td><td>自动两段速，或切到 MANUAL 用电位器连续调速；STOP 随时停。</td></tr>
-                <tr><td>供电</td><td>12 V，限流 4 A；XL1509 降到 5 V；控制侧在急停之前取电。</td></tr>
-                <tr><td>安全</td><td>急停 NC 只硬切电机 +12 V；控制侧不断电，TFT 保持显示。</td></tr>
+                <tr><td>调速</td><td>AUTO 两段速，或 MANUAL 用电位器调速；OK 键启动 / 停止。</td></tr>
+                <tr><td>供电</td><td>12 V / 2 A 适配器；XL1509 降压到 5 V；S2 Mini 板载 3.3 V。</td></tr>
+                <tr><td>最终接线</td><td>5 个轻触键（上 / 下 / 左 / 右 / OK）、1.8 英寸 TFT、继电器蜂鸣器、一个红色急停帽同时压两个串联的急停微动。</td></tr>
               </tbody>
             </table>
           </div>
           <figure class="figure">
             <img src="assets/img/spincot-enclosure.webp" alt="SpinCoat Mini 桌面旋涂机的结构设计预览：亚克力箱体、圆筒与圆盖" width="1200" height="900" class="zoomable">
-            <figcaption><strong>图 11-1</strong>　组内 3D 结构设计预览（团队模型效果图，不是实物照片）。最终外壳、圆盖与面板由结构与机械组根据最新方案调整。</figcaption>
+            <figcaption><strong>图 13-1</strong>　组内 3D 结构设计预览（团队模型效果图，不是实物照片）。外壳、圆盖与面板由结构与机械组根据实际方案调整。</figcaption>
           </figure>
 
           <h2 id="team">团队与我的分工</h2>
-          <p>这是集成电路1班期末小组的作品。下面是我在组内分工文档里看到的分工；12 月 19 日硬件简化后，我仍然负责编程组，并协助电控组做核对、接线和测试记录。</p>
+          <p>这是集成电路1班期末小组的作品。下面的角色分工来自组内分工文档；12 月 19 日之后硬件又经历了几次简化，我仍然负责编程组，并在最后阶段协助电源与开关接线。</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>成员</th><th>主要分工</th></tr></thead>
@@ -115,206 +101,192 @@
                 <tr><td>陈峪弘</td><td>统筹、集成、文档与路演。</td></tr>
                 <tr><td>曾一峰</td><td>3D 建模与制造：SCAD / STL、激光切割图、打印件。</td></tr>
                 <tr><td>荆垚</td><td>机械：尺寸核对、总装干涉、卡盘与门盖等结构验证。</td></tr>
-                <tr><td>黄铭轩</td><td>电控：电源树、急停、接线与排障。</td></tr>
-                <tr><td><strong>徐有恒（我）</strong></td><td><strong>编程组：任务 4（编程 + 电控联调）主责；任务 2（电控核对、部件讲解、接线 / 测试记录）协助。</strong></td></tr>
+                <tr><td>黄铭轩</td><td>电控：电源树、最终接线方案、接线与排障。</td></tr>
+                <tr><td><strong>徐有恒（我）</strong></td><td><strong>编程组：任务 4（编程 + 电控联调）主责；任务 2（电控核对、部件讲解、接线 / 测试记录）协助。后期也参与电源与开关的连接讨论。</strong></td></tr>
               </tbody>
             </table>
           </div>
 
-          <h2 id="idea">从旋涂工艺到 S2 Mini 简版</h2>
-          <p>选题来自我们对半导体工艺的一次“缩微”尝试：实验室里的匀胶机体积大、流程复杂。我们组把期末课题定为做一台能演示、能讲清原理的桌面旋涂机，把“滴胶 → 两段提速 → 甩匀”这条流程装进一台桌面样机，让转速和程序都能被看见、被测量。</p>
-          <p>方案在 12 月 19 日中午发生了一次大改：组里发来最新的 <code>S2Mini_简版_电源与信号接线</code>，主控从 ESP32-S3 改成 ESP32-S2 Mini，屏幕从 2.4 英寸改成 1.8 英寸，自动滴胶臂、限位、急停 NO 检测和外部 1117 都被删除。这不是只改几个引脚——引脚表、显示驱动、测速方式、状态机、烧录脚本和文档都要一起更新。</p>
+          <h2 id="idea">从旋涂工艺到最终方案</h2>
+          <p>我们在前期把方案从大型匀胶机缩微到桌面：保留最核心的主轴旋转、两段速度、显示与按键交互，把自动滴胶臂、N20、限位、真空泵等高风险部件逐步去掉。硬件方案在 12 月 19 日至 20 日凌晨定稿：主控为 ESP32-S2 Mini（Wemos / LOLIN S2 Mini），显示为 1.8 英寸 ST7735 TFT，输入由摇杆改为五个轻触键，主驱动用 B3040M 的 PWM / DIR，蜂鸣器换成由继电器控制的 5 V 有源蜂鸣器。</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>功能</th><th>12/18 初始方案</th><th>12/19 最终 S2 Mini 简版</th></tr></thead>
+              <thead><tr><th>阶段</th><th>主控 / 显示</th><th>输入与输出</th><th>测速与急停</th></tr></thead>
               <tbody>
-                <tr><td>主控</td><td>ESP32-S3 DevKit</td><td>ESP32-S2 Mini（Wemos / LOLIN S2 Mini）</td></tr>
-                <tr><td>显示</td><td>2.4 英寸 TFT，240 × 320</td><td>1.8 英寸 TFT，128 × 160，SPI</td></tr>
-                <tr><td>滴胶</td><td>N20 + AT8236 + 两个机械限位</td><td>取消，改为手动滴胶</td></tr>
-                <tr><td>急停</td><td>NC 断 12 V，NO 接 GPIO17，软件可显示 FAULT</td><td>只保留 NC 硬切电机 +12 V；NO 不接，无软件 FAULT</td></tr>
-                <tr><td>3.3 V 电源</td><td>外部 1117 LDO</td><td>S2 Mini 板载 3.3 V</td></tr>
-                <tr><td>测速</td><td>MT6701A 编码器 A / B 为主</td><td>B3040M 的 FG（GPIO7）为主；编码器改为可选</td></tr>
+                <tr><td>最开始的 S3 方案</td><td>ESP32-S3 + 2.4 英寸 TFT</td><td>N20 滴胶臂、AT8236、摇杆、两个限位</td><td>编码器 A/B 为主；急停 NC + NO + 软件 FAULT</td></tr>
+                <tr><td>12/19 13:00 简版</td><td>ESP32-S2 Mini + 1.8 英寸 TFT 128×160</td><td>摇杆 + 两个按钮 + 电位器</td><td>B3040M FG 测速；急停只保留 NC 硬切电机</td></tr>
+                <tr><td><strong>12/20 00:03 最终版</strong></td><td>S2 Mini + 1.8 英寸 ST7735</td><td>5 个键（上 / 下 / 左 / 右 / OK）+ 电位器 + 继电器蜂鸣器</td><td>最终方案取消 FG，只保留 PWM / DIR；急停用双微动串联，NC 硬切电机 +12 V，另有 100k / 33k 分压到 GPIO14</td></tr>
               </tbody>
             </table>
           </div>
           <div class="callout">
-            <span class="callout-title">为什么这样取舍</span>
-            <p>时间只剩两天，组里优先保留最核心的“主轴两段速 + 急停安全 + 显示与交互”。自动滴胶臂、限位和真空泵被删掉，是为了先把一台能转、能测速、能演示的机器跑通。这个取舍也是我这次写代码时最重要的边界：固件只做新版接线要求的事，旧 S3 的引脚、脚本和文档全部标记作废。</p>
+            <span class="callout-title">为什么最后停在 5 键、没有测速</span>
+            <p>时间只剩最后一天，组里把可靠、能装上、能演示放在第一位：去掉自动滴胶、N20、真空泵和需要额外调试的测速反馈，让控制简化为“单片机输出 PWM / DIR → B3040M 驱动 → 电机”。转速按占空比开环设定，能显示与调节电位器的目标值，但<strong>没有实测 rpm 的 FG 闭环</strong>。最终演示中两段速按设定切换成功，但没有实际 rpm 数值，不能据此声称达到 ±5% 的误差指标。</p>
           </div>
 
-          <h2 id="bom">物料清单</h2>
-          <p>下面是最终 S2 Mini 简版的电控物料；结构件由组内其他同学负责，这里一并列出以便看懂整机。</p>
+          <h2 id="bom">最终物料清单</h2>
+          <p>这是 12 月 20 日 00:03《最终接线方案》里的电控物料；结构件由组内其他同学负责，这里一并列出。</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>部件</th><th>规格 / 作用</th><th>数量</th></tr></thead>
               <tbody>
-                <tr><td>ESP32-S2 Mini</td><td>Wemos / LOLIN S2 Mini，原生 USB CDC；板载 3.3 V。</td><td>1</td></tr>
-                <tr><td>1.8 英寸 TFT</td><td>128 × 160，SPI，3.3 V；驱动 IC 待用 TFTTest_S2 确认。</td><td>1</td></tr>
-                <tr><td>B3040M 无刷电机</td><td>5 线内置驱动：红 +12 V、黑 GND、蓝 PWM、黄 DIR、绿 FG；S0x 具体型号待确认。</td><td>1</td></tr>
-                <tr><td>XL1509 降压模块</td><td>12 V → 5 V；IN 必须从急停之前的 12 V 主节点取电。</td><td>1</td></tr>
-                <tr><td>12 V 电源</td><td>12 V、至少 4 A（UTP1306-II 限流 4 A 或 12 V / 5 A 适配器）。</td><td>1</td></tr>
-                <tr><td>急停按钮</td><td>TB38-11ZS，1NO + 1NC；本版只用 NC 串联电机 +12 V。</td><td>1</td></tr>
-                <tr><td>摇杆</td><td>双轴 + 按下：X→GPIO1、Y→GPIO2、SW→GPIO3。</td><td>1</td></tr>
-                <tr><td>电位器</td><td>10 kΩ，中心脚→GPIO4；手动连续调速。</td><td>1</td></tr>
-                <tr><td>START / STOP 按键</td><td>6 × 6 mm 轻触开关，GPIO8 / GPIO13 对 GND。</td><td>2</td></tr>
-                <tr><td>蜂鸣器与驱动</td><td>5 V 有源蜂鸣器 + S8050 三极管 + 1 kΩ 电阻，GPIO21 控制。</td><td>1 套</td></tr>
-                <tr><td>滤波电容</td><td>1000 µF / 25 V（12 V 母线）、100 µF / 16 V（5 V 输出）。</td><td>各 1</td></tr>
-                <tr><td>编码器（可选）</td><td>MT6701A，A→GPIO17、B→GPIO18；本版先用 FG 测速。</td><td>1（选装）</td></tr>
-                <tr><td>接线材料</td><td>AWG22 电源线、杜邦线、接线端子、洞洞板 / 排针。</td><td>若干</td></tr>
-                <tr><td>结构件</td><td>3D 打印卡盘、压爪、电机座、外壳等 + 3 mm 亚克力激光切割面板；由结构与机械组制作。</td><td>1 套</td></tr>
+                <tr><td>ESP32-S2 Mini</td><td>LOLIN / Wemos S2 Mini（ESP32-S2FN4R2），原生 USB CDC，板载 3.3 V。</td><td>1</td></tr>
+                <tr><td>1.8 英寸 TFT</td><td>ST7735，8 脚，128 × 160，SPI，3.3 V。</td><td>1</td></tr>
+                <tr><td>B3040M 驱动</td><td>带 PWM / DIR；本次机台没有 FG 输出，也不再接 GPIO7 的测速。</td><td>1</td></tr>
+                <tr><td>XL1509 降压模块</td><td>12 V → 固定 5 V；输入从急停之前的 X1 取电。</td><td>1</td></tr>
+                <tr><td>12 V / 2 A 适配器</td><td>DC 5.5 × 2.1，整机供电。</td><td>1</td></tr>
+                <tr><td>船型开关 KCD1</td><td>串在适配器 +12 V 之后，作为总开关。</td><td>1</td></tr>
+                <tr><td>长柄微动开关</td><td>急停用，NC 常闭；两个串联，由同一个红色急停帽压住。</td><td>2</td></tr>
+                <tr><td>轻触按键</td><td>6 × 6 × 5 mm；上 / 下 / 左 / 右 / OK，分别接 GPIO1 / 2 / 3 / 17 / 18。</td><td>5</td></tr>
+                <tr><td>电位器</td><td>10 kΩ，中间滑臂接 GPIO4，两端接 3.3 V / GND。</td><td>1</td></tr>
+                <tr><td>继电器模块</td><td>JQC3F-05VDC-C，5 V 供电，跳线选 <strong>L（低电平触发）</strong>，由 GPIO21 控制。</td><td>1</td></tr>
+                <tr><td>有源蜂鸣器</td><td>5 V，正极经继电器 NO 接 5 V，负极回信号地。</td><td>1</td></tr>
+                <tr><td>急停分压电阻</td><td>100 kΩ + 33 kΩ；X2 → 100k → GPIO14 → 33k → GND，约 2.98 V / 0 V。可选，未接时软件要把 <code>HAS_ESTOP</code> 设为 0。</td><td>各 1</td></tr>
+                <tr><td>接线端子 / 洞洞板 / 线材</td><td>信号地汇合点；12 V 与电机回路用 22 AWG 粗线，信号用杜邦线。</td><td>若干</td></tr>
+                <tr><td>结构件</td><td>3D 打印卡盘、压爪、电机座等 + 3 mm 亚克力激光切割面板；由结构与机械组制作。</td><td>1 套</td></tr>
               </tbody>
             </table>
           </div>
-          <p>简版已经去掉：N20、AT8236、两个机械限位、急停 NO 触点、1117 3.3 V 模块，以及继电器 / 真空泵。旧方案的材料不再列入本页。</p>
+          <p class="small muted">最终方案已经不再使用：旧版的 12 V / 4 A 限流方案、1000 µF / 100 µF 电容、摇杆、START / STOP 两个独立按钮、N20、AT8236、限位、1117、MT6701A 编码器和 FG 测速引脚。它们属于过程稿，不作为最终接线。</p>
 
-          <h2 id="wiring">电源与引脚</h2>
-          <p>新版接线的核心是“<strong>控制侧在急停之前取电，急停只断电机</strong>”。这样急停按下后电机立刻失电，而 S2 Mini 和屏幕仍能工作。下面是电源树：</p>
+          <h2 id="wiring">最终接线与引脚</h2>
+          <p>最终方案的核心是“<strong>12 V 进船型开关后分两路</strong>”：一路经 XL1509 变成 5 V 给逻辑供电，另一路经过两个串联的急停微动再给电机驱动。急停只切断电机 12 V，S2 Mini 和屏幕仍由 5 V 供电，所以可以显示急停状态；如果 XL1509 接在急停之后，急停一按单片机就掉电，这种显示与锁存就无从谈起。</p>
           <div class="code-block">
-            <div class="code-head"><span>power-tree.txt · S2 Mini 简版</span><button class="copy-btn" type="button">复制</button></div>
-            <pre><code>12V 电源（限流 4A）
-│
-├─ 12V 主节点
-│   ├─ 1000µF/25V → GND
-│   ├─ 急停 NC：COM → NC → B3040M 红线 +12V（NO 不接）
-│   └─ XL1509 IN+ → 5V 节点 → S2 Mini 5V（USB 烧录时不接）
-│                          ├─ 100µF/16V → GND
-│                          └─ 5V 蜂鸣器 +
-└─ GND（与 5V / 3.3V / S2 Mini / 电机驱动共地）
-S2 Mini 3V3 → TFT / 摇杆 / 电位器 / 编码器（可选）</code></pre>
+            <div class="code-head"><span>final-wiring · 2026-12-20 00:03</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>12V 适配器 → KCD1 船型开关 → X1
+   ├─ X1 → XL1509 IN+ → 5V 母线 → S2 Mini 5V / 继电器 VCC
+   │                  └─ GND 干线
+   └─ X1 → 急停 SW1(COM→NC) → SW2(COM→NC) → X2 → B3040M 驱动 V+ → 电机
+                         └─ X2 → 100kΩ → GPIO14 → 33kΩ → 信号地（可选检测）
+
+地：适配器− / XL1509 的 IN−、OUT− / B3040M V− → GND 干线
+    干线 → 信号地汇合点 → 五键公共、电位器、TFT、继电器、蜂鸣器、33k 下端 → S2 GND</code></pre>
           </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>功能</th><th>GPIO</th><th>功能</th><th>GPIO</th></tr></thead>
               <tbody>
-                <tr><td>TFT SCK</td><td>12</td><td>TFT MOSI</td><td>11</td></tr>
-                <tr><td>TFT CS</td><td>10</td><td>TFT DC</td><td>9</td></tr>
+                <tr><td>TFT CS</td><td>9</td><td>TFT DC / RS</td><td>10</td></tr>
+                <tr><td>TFT SDA / MOSI</td><td>11</td><td>TFT SCL / SCK</td><td>12</td></tr>
                 <tr><td>TFT RST</td><td>EN</td><td>TFT BL</td><td>3.3 V</td></tr>
-                <tr><td>摇杆 X</td><td>1</td><td>摇杆 Y</td><td>2</td></tr>
-                <tr><td>摇杆 SW</td><td>3</td><td>电位器</td><td>4</td></tr>
+                <tr><td>上键 K1</td><td>1</td><td>下键 K2</td><td>2</td></tr>
+                <tr><td>左键 K3</td><td>3</td><td>右键 K4</td><td>17</td></tr>
+                <tr><td>OK 键 K5</td><td>18</td><td>电位器滑臂</td><td>4</td></tr>
                 <tr><td>B3040M PWM</td><td>5</td><td>B3040M DIR</td><td>6</td></tr>
-                <tr><td>B3040M FG</td><td>7</td><td>START</td><td>8</td></tr>
-                <tr><td>STOP</td><td>13</td><td>蜂鸣器</td><td>21</td></tr>
-                <tr><td>编码器 A（可选）</td><td>17</td><td>编码器 B（可选）</td><td>18</td></tr>
+                <tr><td>继电器 IN（L 触发）</td><td>21</td><td>急停分压检测（可选）</td><td>14</td></tr>
               </tbody>
             </table>
           </div>
+          <p class="small muted">最终方案没有单独接 START / STOP 键：OK 键就是启动 / 停止；左 / 右键翻页；TFT 用 3.3 V 供电，RST 接 EN，背光 BL 接 3.3 V 常亮。B3040M 的 FG 引脚不接。</p>
+          <figure class="figure">
+            <img src="assets/img/spincot-power-switch.webp" alt="船型开关与两个串联急停微动的接线示意图" width="2400" height="1300" class="zoomable">
+            <figcaption><strong>图 13-2</strong>　原计划的船型开关 + 两个串联急停微动接线示意（依据 12/20 00:03 最终接线方案）。最终首次上电时，急停部分实际没有接上。</figcaption>
+          </figure>
           <div class="callout warn">
-            <span class="callout-title">接线时不能忘的安全项</span>
-            <p>XL1509 必须在急停 NC 之前取电；急停 NO 不接 GPIO；S2 Mini 的 5 V 引脚和 USB-C 的 5 V 不能同时接；12 V 大电流不走面包板，用 AWG22 和端子；电机地单独回 12 V 电源负极，所有 GND 共地。本版没有软件 FAULT：按下急停只是硬件切断电机电源，屏幕不会显示 E-STOP。</p>
+            <span class="callout-title">接线与上电安全项</span>
+            <p>XL1509 必须在急停之前从 X1 取电；急停的两个微动只用 COM–NC 串联，NO 空着，两个都必须被同一个红色急停帽压到。USB 5 V 与板载 5 V 脚不能同时接；12 V / 电机线走 22 AWG，不走面包板；S2 的 GND 只当分线口，不当电机电流汇流排。第一次上电前先用万用表检查 5 V 对 GND、3V3 对 GND 不短路。</p>
           </div>
 
           <h2 id="firmware">我负责的固件</h2>
-          <p>程序按“主固件 + 两个单测程序”组织，三个都使用 Arduino ESP32 核心编译。主固件是这台机器的控制逻辑：</p>
-          <div class="code-block">
-            <div class="code-head"><span>SpinCoatMini_S2 · 状态机</span><button class="copy-btn" type="button">复制</button></div>
-            <pre><code>IDLE --START(AUTO)--> SPIN1: 500 rpm × 5 s --> SPIN2: 1200 rpm × 15 s --> DONE
-IDLE --START(MANUAL)--> MANUAL（电位器连续调速）--> STOP --> IDLE
-
-STOP：任意时刻停止；DONE 后可再次 START 重新开始</code></pre>
-          </div>
-          <div class="mini-grid">
-            <div class="mini-card">
-              <h3>SpinCoatMini_S2</h3>
-              <p>主固件：两段速状态机、PI 调速、TFT 两页、串口日志、按钮与摇杆交互。</p>
-            </div>
-            <div class="mini-card">
-              <h3>HardwareTest_S2</h3>
-              <p>硬件自检：串口看摇杆 / 电位器 / 按键原始值，开环 PWM 测电机，B 测蜂鸣器，Z 清零计数。</p>
-            </div>
-            <div class="mini-card">
-              <h3>TFTTest_S2</h3>
-              <p>屏幕单独测试：显示 TFT OK、彩条和每秒计数；默认 ST7735 BLACKTAB，白屏时依次试 1–4 号驱动。</p>
-            </div>
-          </div>
-          <ul>
-            <li><strong>调速与测速</strong>：LEDC 20 kHz PWM（GPIO5）、方向（GPIO6）、FG 脉冲（GPIO7）；编码器 A / B 是可选备用。</li>
-            <li><strong>低速起步</strong>：B3040M 在 500 rpm 时对应的占空比很低、容易落入死区。固件先给 40% 占空比保持 300 ms，再转入 PI 调节。</li>
-            <li><strong>显示与参数</strong>：TFT 第 1 页显示实际 rpm、目标、状态与时间；第 2 页可调 P1 / P2 / T1 / T2。摇杆切模式 / 换项，左右翻页。</li>
-            <li><strong>串口</strong>：115200 bps，10 Hz 输出 <code>LOG,ms,state,mode,target,rpm,fg,duty,pot</code>；命令 <code>s</code> 启动、<code>x</code> / <code>r</code> 停止、<code>m</code> 切模式、<code>l</code> 打印状态、<code>h</code> 帮助。</li>
-            <li><strong>校准</strong>：FG 的 PPR 不能直接信默认值。上电后把电机手转 10 圈，以 <code>fgTotal</code> 增量 ÷ 10 写入 <code>FG_PPR</code>，再烧录主固件。</li>
-          </ul>
+          <p>12 月 19 日晚上 23:34，我开始把“任务 4 编程”收尾成一套可以按顺序上板测试的六程序；到 23:54，六个程序全部编译通过。它们的设计逻辑是：先用单测程序验证输入、屏幕、按键和电机，再烧整机程序。</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>编译目标</th><th>结果（2026-12-19）</th></tr></thead>
+              <thead><tr><th>程序</th><th>用途</th><th>编译结果（12/19 23:50 版）</th></tr></thead>
               <tbody>
-                <tr><td>SpinCoatMini_S2（ST7735 / ST7789）</td><td>通过；372,902 B / 372,602 B</td></tr>
-                <tr><td>HardwareTest_S2</td><td>通过；325,090 B</td></tr>
-                <tr><td>TFTTest_S2（ST7735 / ST7789）</td><td>通过；346,630 B / 346,334 B</td></tr>
-                <tr><td>ESP32-S2 Blink（GPIO15 板载 LED）</td><td>通过；317,856 B；这是环境验证，不是主固件实测</td></tr>
+                <tr><td><code>01_blink_s2mini</code></td><td>LED 闪烁 + 串口，确认板子能运行。</td><td>303,506 B</td></tr>
+                <tr><td><code>02_input_test</code></td><td>5 个按键 + 电位器原始值。</td><td>313,654 B</td></tr>
+                <tr><td><code>03_tft_test</code></td><td>1.8 英寸 ST7735 点屏、彩条、计数。</td><td>347,446 B</td></tr>
+                <tr><td><code>04_ui_test</code></td><td>屏 + 5 键 + 电位器联动。</td><td>356,670 B</td></tr>
+                <tr><td><code>05_motor_test</code></td><td>PWM / DIR / FG 与急停检测的单独测试。</td><td>315,362 B</td></tr>
+                <tr><td><code>06_system</code></td><td>整机程序：5 键、参数页、MANUAL / AUTO、蜂鸣器与急停状态机。</td><td>374,266 B</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="small muted">“编译通过”只说明代码能生成二进制，不代表已经烧录或硬件功能通过。完整固件、接线表、验收记录和烧录脚本在侧栏的 S2 Mini 开工包里。</p>
+          <p>在写这套程序时，我从队友的 03 / 04 草稿里修了两个很具体的坑：</p>
+          <ul>
+            <li><strong>屏幕的 SPI 信号根本没接到默认引脚。</strong>LOLIN S2 Mini 默认 SPI 是 SCK=7 / MOSI=11，而屏幕接的是另一组脚，库不会自动切过去；在初始化前显式调用 <code>SPI.begin(...)</code> 后屏幕才能用。</li>
+            <li><strong>电位器百分比变成 200%。</strong>ESP32-S2 的 ADC 默认 13 位（0–8191），而 UI 按 12 位计算。加 <code>analogReadResolution(12)</code> 并限制 0–100% 后，显示恢复为 0–100%。</li>
+          </ul>
+          <div class="callout warn">
+            <span class="callout-title">最终接线改动后：这套 23:50 程序不能直接烧</span>
+            <p>12/20 00:03 的最终接线把 TFT 改成 <strong>CS9 / DC10 / SDA11 / SCL12</strong>，蜂鸣器改为继电器 L 触发，并取消了 FG 测速。而 23:50 版的六程序按更早的 TFT 9/10/12/11、高电平蜂鸣器和 FG 闭环写。程序说明第一行就写了“与最终接线不匹配，先不要烧 03/04/06”。之后按最终接线适配并编译的是单独的 <code>07_estop_only</code> 急停测试程序；后台记录里没有再出现更新后的整机 06_system，最终演示所用的固件版本也没有记录在案。最终演示已确认整机流程跑通，但不能因此说 23:50 版可以直接用于最终接线。</p>
+          </div>
+          <p><code>07_estop_only</code> 使用最终引脚：TFT CS9 / DC10 / SDA11 / SCL12，OK 键 GPIO18，电机 PWM5 / DIR6，继电器 GPIO21（L 触发），急停分压 GPIO14。它的逻辑是：按 OK 进入 RUNNING，先用 40% 占空比保持 300 ms 再降到 30% 转动；按下急停立即 PWM=0 并锁存，屏幕显示 E‑STOP；松开只显示 RELEASED，必须再按 OK 才重新启动。它已编译通过；本次确认成功的演示项没有包括急停测试，因此这一页不把急停写成已验证。</p>
 
-          <h2 id="process">制作过程</h2>
+          <h2 id="process">制作过程与新增时间线</h2>
           <ol class="steps">
-            <li><strong>12/18 晚：接到课题，先把需求拆成模块</strong><p>读组里的计划报告、材料清单和接线资料，先把系统拆成主轴、测速、显示、交互和安全几块，整理出引脚表、状态机和验收项；按当时的 ESP32-S3 方案写出第一版主固件、HardwareTest 和文档。它们编译通过，但电脑一直没有出现可用串口，无法烧录。</p></li>
-            <li><strong>12/19 12:58：按最新接线重写成 S2 Mini 版</strong><p>收到新的 <code>S2Mini_简版_电源与信号接线</code> 后，把主控改为 ESP32-S2 Mini、屏幕改为 1.8 英寸，删掉 N20 摆臂、AT8236、限位、急停 NO、1117 等旧内容；重写主固件、HardwareTest_S2、TFTTest_S2 和烧录脚本，并把旧 S3 文档标注作废。</p></li>
-            <li><strong>12/19 下午：搭 Arduino ESP32-S2 环境，试编译 Blink</strong><p>补上官方开发板管理器地址，用 <code>arduino-cli</code> 以 ESP32S2 Dev Module 参数编译 GPIO15 的 Blink，生成 317,856 B 的 BIN。Arduino IDE 的板卡列表一度卡住，后来改用命令行完成编译验证；但串口仍没有识别到板子，所以没有上传成功和灯闪的证据。</p></li>
-            <li><strong>现在：在实验室现场核对与联调</strong><p>带着 S2 Mini、TFT 和接线材料到实验室，对着电脑核对固件、引脚表和杜邦线；下面两张是现场记录。编译结果已经保存，硬件实测项仍按“待实测”记录。</p></li>
+            <li><strong>12/18–12/19 下午：从 S3 方案收敛到 S2 Mini 简版</strong><p>前期按 ESP32-S3 写过一版状态机和文档，12/19 中午改用 S2 Mini、1.8 英寸 TFT，去掉 N20、限位、急停 NO 与 1117；固件与文档编译通过，但电脑一直没有识别到可用串口，没有上板实测。</p></li>
+            <li><strong>12/19 23:34–23:54：写完任务 4 的六套分步程序</strong><p>补齐 01 到 06 六个程序，加入显式 SPI 引脚、ADC 12 位修正、40% / 300 ms 低速起步、5 键参数页、急停分压等；六套程序都用 <code>esp32:esp32:lolin_s2_mini</code> 编译通过，并整理为下载包。</p></li>
+            <li><strong>12/20 00:03–00:52：最终接线定稿，补做电源 / 急停方案</strong><p>组里定稿《最终接线方案》：船型开关、双急停微动、XL1509、继电器 L 触发、无 FG。我配合生成电源与开关的接线图纸和“乐高图纸”，并请助手写了按最终接线的 <code>07_estop_only</code> 急停单测程序。这个阶段的重点是先把电源树和“急停只断电机、逻辑不断电”讲清楚。</p></li>
+            <li><strong>12/20 09:00：确认 12V 线不能走杜邦线</strong><p>我问了从 KCD1 船型开关到急停 SW1 能不能用杜邦线；结论是不行——12 V 主回路和电机线要用 22 AWG，杜邦线只用于信号。</p></li>
+            <li><strong>12/20 13:48–13:58：整机装配完成，首次上电出现供电故障</strong><p>我报告“整个项目完工了”，但开发板冒烟，万用表测得 XL1509 两侧约 6 V；随后补充：急停没有接，刚接上电就冒烟，通电时 USB 已经断开。项目进入电源与损坏排查阶段，当时未完成功能演示。</p></li>
+            <li><strong>12/20 下午：更换电源模块，故障解决，成果演示成功</strong><p>更换 XL1509 / 5V 电源模块后供电恢复。最终演示中，TFT 显示、五键与电位器交互、500 → 1200 rpm 两段速、电机启停 / 调速 / 蜂鸣器反馈，以及从启动到 DONE 的完整整机流程均成功运行。</p></li>
           </ol>
+          <p>下面两张是 12 月 19 日晚上在实验室联调时的现场照片：</p>
           <div class="figure-grid">
             <figure class="figure">
               <img src="assets/img/spincot-lab-1.webp" alt="实验室联调现场：在笔记本电脑前查看固件与接线资料" width="1280" height="1706" class="zoomable">
-              <figcaption><strong>图 11-2</strong>　实验室联调现场：对着电脑核对固件、接线和模块。</figcaption>
+              <figcaption><strong>图 13-3</strong>　实验室联调现场：对着电脑核对固件、接线和模块。</figcaption>
             </figure>
             <figure class="figure">
               <img src="assets/img/spincot-lab-2.webp" alt="在实验台前逐根核对杜邦线和模块的接线" width="1280" height="1706" class="zoomable">
-              <figcaption><strong>图 11-3</strong>　和组员一起对照接线表，逐根核对杜邦线。</figcaption>
+              <figcaption><strong>图 13-4</strong>　和组员一起对照接线表，逐根核对连接。</figcaption>
             </figure>
           </div>
 
           <h2 id="problems">遇到的问题与解决</h2>
+          <p>前期硬件方案几次变化带来的文档与引脚冲突，主要通过“以最新一份接线文档为准、旧文档明确标注作废”来解决。最后的首次上电供电故障，后来通过更换 XL1509 / 5V 电源模块解决；下面保留故障现象、当时的判断和最终结果。</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>问题</th><th>处理</th><th>状态</th></tr></thead>
+              <thead><tr><th>阶段 / 问题</th><th>原因与处理</th><th>状态</th></tr></thead>
               <tbody>
-                <tr><td>旧文档对急停位置、NO / NC、蜂鸣器接法有矛盾</td><td>以 12/19 最新 S2 Mini 接线为准：XL1509 从急停前取电；急停 NC 只断电机 +12 V；NO 不接；蜂鸣器用 S8050 低边驱动。</td><td>文档已统一，待硬件核对</td></tr>
-                <tr><td>硬件从 S3 改成 S2 Mini，旧引脚 / 脚本全部失效</td><td>重写主固件、自检、TFT 测试、烧录脚本和速查文档；旧 S3 方案标注作废，避免拿错引脚。</td><td>编译通过</td></tr>
-                <tr><td>中文用户名路径让链接器找不到 ESP-IDF 库（如 <code>-lesp_timer</code>）</td><td>用 ASCII 构建目录 / 映射盘和批处理脚本绕过中文路径；再用 <code>arduino-cli</code> 编译验证。</td><td>编译已绕过，待硬件验证</td></tr>
-                <tr><td>Arduino IDE 板卡列表卡住；电脑上没有可用串口（只有已拔出的 COM4 历史记录）</td><td>写 <code>check_ports.bat</code> 查串口 / VID / PID；换数据线、按 RST 或 BOOT 再试；烧录只插 USB，不接 12 V / 5 V。</td><td><strong>未解决：截至最新记录仍无端口</strong></td></tr>
-                <tr><td>1.8 英寸 TFT 的驱动 IC 未知</td><td>写 TFTTest_S2 显示彩条和计数；默认 ST7735 BLACKTAB，白屏依次试 REDTAB / GREENTAB / ST7789。</td><td>待实测</td></tr>
-                <tr><td>500 rpm 对应的占空比很低，电机可能转不起来</td><td>固件先给 40% 占空比保持 300 ms 的起步脉冲，再转入 PI 调节。</td><td>代码已实现，待实测</td></tr>
-                <tr><td>FG 每转脉冲数 PPR 未知</td><td>电机手转 10 圈，按 <code>fgTotal</code> 增量 ÷ 10 标定 <code>FG_PPR</code>，再重新烧录。</td><td>待上电后标定</td></tr>
-                <tr><td>急停后屏幕为什么不显示 FAULT</td><td>本版只用 NC 硬切电机 +12 V，控制侧在急停前取电、保持亮；没有 NO 检测，屏幕不会显示 FAULT。讲解时要说清楚“控制侧不断电、只断电机”。</td><td>设计如此，待按此验收</td></tr>
+                <tr><td>旧文档中急停位置、NO / NC、蜂鸣器接法互相矛盾</td><td>以 12/20 00:03《最终接线方案》为准：XL1509 从急停前取电；双急停微动 NC 串联切电机 +12 V；继电器低电平触发。</td><td>方案已统一；急停未列入本次成功的演示项</td></tr>
+                <tr><td>屏幕 SPI 用默认引脚不显示</td><td>LOLIN S2 Mini 默认 SCK7 / MOSI11，必须按实际接线显式调用 <code>SPI.begin(...)</code>；最终方案引脚又改为 CS9 / DC10 / SDA11 / SCL12。</td><td>最终演示中 TFT 显示成功</td></tr>
+                <tr><td>电位器读数到 200%</td><td>S2 ADC 默认 13 位（0–8191）；加 <code>analogReadResolution(12)</code>，百分比限制在 0–100%。</td><td>代码层已修</td></tr>
+                <tr><td>23:50 的六套程序和 00:03 最终接线不匹配</td><td>最终方案改了 TFT 引脚、继电器触发方式并删除 FG；后台里只保留到按最终接线写的 <code>07_estop_only</code>，没有留下实际演示所用整机程序的版本号。</td><td>整机流程最终演示成功；固件版本待归档</td></tr>
+                <tr><td><strong>12/20 首次上电出现供电故障，XL1509 两侧约 6 V</strong></td><td>当时未接急停、USB 已断开。最初怀疑 XL1509 输出异常 / 过压并可能损坏 S2 Mini；最终结果是通过更换 XL1509 / 5V 电源模块解决，说明当时“S2 Mini 被击穿”的判断只是初步推断，不能当作最终结论。具体是空载过压还是带载失效，没有留下进一步测量数据。</td><td><strong>已解决：更换 XL1509 / 5V 电源模块后供电恢复</strong></td></tr>
+                <tr><td>当时拟定的排查步骤</td><td>断开负载，单独测适配器；断开 XL1509 输出后空载测 5 V，并接约 100 Ω 假负载；测 S2 的 5V–GND、3V3–GND 电阻。最终通过更换电源模块解决，但没有留下这些点的详细测量数值。</td><td>已按“先查 5V 供电”的方向解决</td></tr>
               </tbody>
             </table>
           </div>
+          <p>12/20 13:58 的对话里还列出了一些可能的原因，包括电源模块失效、输出过压、接线短路、12 V 误接到低压轨、极性接反、静电或电机反电动势等。最后更换 XL1509 / 5V 电源模块后恢复正常，问题集中在这一供电环节；不过具体失效模式没有留下假负载或空载数据，不能进一步断言。对日志来说，重要的是记住现象、验证过的修复和最后的成功，而不是把中途的猜测写成事实。</p>
 
           <h2 id="status">成果演示与当前状态</h2>
-          <p>现在能够拿出来的“成果”是代码、接线文件和测试方法；还不能说“机器已经能转”。我把状态分成下面两列，避免把编译通过写成功能通过：</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>项目</th><th>当前状态</th></tr></thead>
               <tbody>
-                <tr><td>系统方案、S2 Mini 接线表、验收表</td><td>已有 12/19 最新版，文档与代码已同步。</td></tr>
-                <tr><td>主固件、HardwareTest_S2、TFTTest_S2</td><td>已编译通过；含 ST7735 / ST7789 等变体。</td></tr>
-                <tr><td>ESP32-S2 Blink（GPIO15）</td><td>已编译通过；尚未上传、未观察到灯闪。</td></tr>
-                <tr><td>USB 串口识别</td><td><strong>未完成</strong>；最新记录中串口列表为空。</td></tr>
-                <tr><td>烧录、TFT 点亮、摇杆 / 电位器 / 按键 / 蜂鸣器</td><td>待实测。</td></tr>
-                <tr><td>电机起转、FG 标定、500 / 1200 rpm、急停 NC</td><td>待实测。</td></tr>
-                <tr><td>联调现场照片</td><td>已补两张（见“制作过程”）；串口日志、整机照片与演示视频待补。</td></tr>
+                <tr><td>系统方案、最终接线表、急停 / 电源资料</td><td>12/20 00:03 最终方案已整理；包含 43 根接线清单与首次上电步骤。</td></tr>
+                <tr><td>任务 4 的 01–06 六套程序</td><td>12/19 23:54 编译通过；按较早的 TFT / 蜂鸣器 / FG 方案写，实际最终演示所用固件版本没有归档。</td></tr>
+                <tr><td><code>07_estop_only</code> 急停单测程序</td><td>按最终接线编译通过；急停测试没有列入本次确认成功的演示项。</td></tr>
+                <tr><td>整机装配</td><td>用户于 12/20 13:48 报告“整个项目完工了”。</td></tr>
+                <tr><td>供电故障</td><td>首次上电时 XL1509 两侧约 6 V、出现冒烟；<strong>更换 XL1509 / 5V 电源模块后恢复</strong>。</td></tr>
+                <tr><td>TFT 显示、五键与电位器交互</td><td><strong>成功。</strong>演示中屏幕正常显示，按键和电位器交互跑通。</td></tr>
+                <tr><td>500 → 1200 rpm 两段速、启动到 DONE 的整机流程</td><td><strong>成功。</strong>两段速运行、完整整机流程已演示；开环设定，没有实际 rpm 读数。</td></tr>
+                <tr><td>电机启停、调速与蜂鸣器反馈</td><td><strong>成功。</strong>启停、调速和蜂鸣器提示均完成演示。</td></tr>
+                <tr><td>急停 / 断电保护</td><td>本次确认成功的演示项中没有列入；不能写成“已验证”。</td></tr>
+                <tr><td>成果演示</td><td><strong>成功（2026-12-20 下午）。</strong>故障解决后整机完成演示。</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="callout warn">
-            <span class="callout-title">这一页下一步会补什么</span>
-            <p>等 S2 Mini 被电脑识别、烧录成功之后，我会把 TFT 测试截图、HardwareTest 串口输出、电机开环 / 两段速实测值、急停测试结果和整机照片放到这里，并同步填写 <code>S2Mini_验收记录.md</code>。没有测到的数据不写“完成”。</p>
+          <div class="callout">
+            <span class="callout-title">最终验证结果与未确认项</span>
+            <p><strong>已确认成功：</strong>TFT 显示、五键与电位器交互、500 → 1200 rpm 两段速、电机启停 / 调速 / 蜂鸣器，以及从启动到 DONE 的完整整机流程。<strong>未确认：</strong>急停 / 断电保护、实际 rpm 数值、转速误差 ±5%、膜厚均匀性和长时间连续运行。最终结果依据项目组的文字确认更新；没有补到新的照片、视频或实测数值，因此这些项目保持“未确认”，不写成通过。</p>
           </div>
 
-          <h2 id="next">下一步</h2>
+          <h2 id="next">后续改进</h2>
           <ol class="steps">
-            <li><strong>只插 USB，先让电脑认到 S2 Mini</strong><p>运行 <code>tools\check_ports.bat</code>，确认 COM 口；若没有，换数据线 / USB 口，按 RST 或 BOOT。此时不接 12 V、不接 5 V、不接电机。</p></li>
-            <li><strong>先烧 TFTTest_S2，确认屏幕</strong><p>用 <code>tools\flash_s2_tft.bat COMx</code>；白屏就试驱动 2 / 3 / 4。看到 TFT OK、彩条和每秒计数后，记下最终的 <code>TFT_DRIVER</code>。</p></li>
-            <li><strong>再烧 HardwareTest_S2，逐项看输入</strong><p>看摇杆、电位器、START / STOP、蜂鸣器；电机先空载，用 <code>P 200</code> / <code>P 400</code> 开环测试起转；手转 10 圈标定 <code>FG_PPR</code>。</p></li>
-            <li><strong>最后烧主固件做整机验收</strong><p>按电源树从断电检查、测 5 V / 3.3 V、核对急停 NC 开始；再接电机，测自动 500 × 5 s → 1200 × 15 s、MANUAL 旋钮调速、STOP、急停 NC，并记录转速误差。</p></li>
-            <li><strong>补记录与演示</strong><p>把实测值填入验收表，拍串口日志、TFT 界面和整机照片；12/20 上午验收、12:00 前封箱，下午路演。</p></li>
+            <li><strong>归档最终整机固件</strong><p>把实际演示所用的 <code>06_system</code> 版本、最终引脚配置、编译结果和接线图放回同一个包，避免只留下早期 23:50 版和单独的 <code>07_estop_only</code>。</p></li>
+            <li><strong>给 5V 供电加保护并复查</strong><p>选用质量可靠的 12→5 V 模块，加 5 V TVS 和小保险丝；下次上电前空载 / 假负载测到 5.0 V 再接 S2。12 V 与电机线用 22 AWG，USB 与 5 V 脚不能同时接。</p></li>
+            <li><strong>补实测数据</strong><p>最终方案没有 FG 测速，无法给出实际 rpm 和 ±5% 误差；以后可以加编码器或 FG 测速与显示，再记录 500 / 1200 rpm 的稳态误差、膜厚均匀性和连续运行时间。</p></li>
+            <li><strong>补做急停与断电保护验收</strong><p>本次成功演示没有包含急停测试。若后续接上双微动和 100k / 33k 分压，应验证“电机停、S2 不掉电、屏显 ESTOP、需要 OK 才能重新启动”。</p></li>
+            <li><strong>补成功演示的图片与视频</strong><p>这次最后的结果按项目组文字确认记录；下次演示时补拍 TFT 界面、串口日志、两段速和完整流程的照片或短视频，让证据与文字对应。</p></li>
           </ol>
 
           <h2 id="reflection">对项目和学习的思考</h2>
-          <p>这个项目和之前的阅读支架、无人机不太一样：它把工艺、结构、电控、固件和交互放在同一台机器里，而我在组里负责的是最靠近“代码变成动作”的那一段。把 500 rpm、1200 rpm 这样的指标写进状态机只是开始——真正的难点是让 PWM、FG 反馈、显示和接线在实物上同时成立。</p>
-          <p>12/19 中午硬件从 S3 换到 S2 Mini 的经历也让我记住：<strong>接线表是电控和编程之间的契约</strong>。主控、屏幕或一个传感器换了，引脚、驱动、自检和文档必须一起换；如果只改代码里的几个数字，旧的引脚表、旧脚本和旧验收标准就会变成陷阱。后来我把每个单测程序分开（TFTTest_S2、HardwareTest_S2），就是为了在通电之前先把一个问题单独验证。</p>
-          <p>还有一点是诚实：目前我手上有很多“编译通过”的证据，但没有一张能证明电机转起来的串口日志。我会把这条界线写清楚，下一步用真实测量把它补上。这大概也是“从代码到实物”最想让我们体会的地方——代码写完不算结束，硬件说“行”才算。</p>
+          <p>这次期末项目让我第一次从“写一段能编译的程序”走到了“整机第一次上电”。12 月 19 日晚上我还在为六套程序全部编译通过而高兴，12 月 20 日凌晨接线方案又改了；下午整机装好，第一次上电却冒了烟。更换 XL1509 / 5V 电源模块后，供电恢复，最终演示成功。这段过程最直接的教训是：<strong>电源不是代码之外的杂事，5 V 母线出了问题，所有程序都等于零。</strong>下一次我会先用假负载把降压模块的输出测准，再给 S2 供电；先限流、先测电压，再接单片机。</p>
+          <p>第二个收获是不要把中途的失败当成最终结论，也不要把最后的成功写成一帆风顺。上电冒烟时，我们确实怀疑 S2 Mini 被击穿了；最后通过更换 XL1509 / 5V 电源模块解决了问题。与此同时，实际演示用的整机固件版本、急停保护测试、实际 rpm 和膜厚数据仍然没有留下记录。我会继续把这些“已确认”和“未确认”分开写，而不是用“成功”两个字盖过所有细节。</p>
+          <p>从旋涂工艺到一台桌面设备，我学到的不只是某个引脚或某行代码：一个能交付的系统必须同时处理需求、结构、接线、供电、固件和测试。我们组在最后时刻仍然愿意改方案、补文档、查电源，最终让这台 SpinCoat Mini 在演示中转了起来。这一页既保留了冒烟时的故障记录，也记下了最后解决困难、演示成功的时刻，它本身就是一个完整的“从代码到实物”的过程。</p>
 
           <nav class="pager" aria-label="日志翻页">
             <a class="pager-prev" href="12.html"><span>上一条</span><strong>12 · 激光切割</strong></a>
@@ -324,24 +296,24 @@ STOP：任意时刻停止；DONE 后可再次 START 重新开始</code></pre>
         <aside class="entry-aside" aria-label="本页辅助信息">
           <div class="aside-card"><h2 class="aside-title">本页速览</h2><ul class="toc"><li><a href="#overview">项目是什么</a></li>
 <li><a href="#team">团队与我的分工</a></li>
-<li><a href="#idea">从旋涂工艺到 S2 Mini 简版</a></li>
-<li><a href="#bom">物料清单</a></li>
-<li><a href="#wiring">电源与引脚</a></li>
+<li><a href="#idea">从旋涂工艺到最终方案</a></li>
+<li><a href="#bom">最终物料清单</a></li>
+<li><a href="#wiring">最终接线与引脚</a></li>
 <li><a href="#firmware">我负责的固件</a></li>
-<li><a href="#process">制作过程</a></li>
+<li><a href="#process">制作过程与新增时间线</a></li>
 <li><a href="#problems">遇到的问题与解决</a></li>
 <li><a href="#status">成果演示与当前状态</a></li>
-<li><a href="#next">下一步</a></li>
+<li><a href="#next">后续改进</a></li>
 <li><a href="#reflection">对项目和学习的思考</a></li></ul></div>
           <div class="aside-card">
             <h2 class="aside-title">日志信息</h2>
             <dl class="aside-meta">
-              <div><dt>日期</dt><dd>2026-12-19</dd></div>
-              <div><dt>标签</dt><dd><span class="tag">SpinCoat Mini</span><span class="tag">旋涂机</span><span class="tag">ESP32-S2 Mini</span></dd></div>
+              <div><dt>日期</dt><dd>2026-12-20</dd></div>
+              <div><dt>标签</dt><dd><span class="tag">SpinCoat Mini</span><span class="tag">成果演示</span><span class="tag">任务4</span></dd></div>
               <div><dt>课程</dt><dd>从代码到实物：DIY半导体设备</dd></div>
             </dl>
           </div>
-          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/spincot/SpinCoatMini_S2Mini_kit_20261219.zip"><span>S2 Mini 开工包（固件+文档）</span><small>ZIP</small></a></li><li><a href="assets/files/spincot/S2Mini_acceptance.md"><span>S2 Mini 验收记录</span><small>MD</small></a></li><li><a href="assets/files/spincot/S2Mini_quickref.md"><span>引脚 / 状态机速查</span><small>MD</small></a></li><li><a href="assets/files/spincot/S2Mini_wiring.md"><span>最新电源与信号接线</span><small>MD</small></a></li><li><a href="assets/files/spincot/S2Mini_wiring_checklist.csv"><span>接线记录表（CSV）</span><small>CSV</small></a></li><li><a href="assets/files/spincot/README_S2Mini.md"><span>S2 Mini 开工说明</span><small>MD</small></a></li></ul></div>
+          <div class="aside-card"><h2 class="aside-title">相关文件</h2><ul class="file-list"><li><a href="assets/files/spincot/SpinCoatMini_Task4_all_programs_20261219.zip"><span>任务4 六套分步程序（12/19 23:50）</span><small>ZIP</small></a></li><li><a href="assets/files/spincot/07_estop_only_20261220.zip"><span>07 急停单测程序（12/20）</span><small>ZIP</small></a></li><li><a href="assets/files/spincot/Task4_Programs_README.md"><span>任务4 程序说明（含接线变更警告）</span><small>MD</small></a></li><li><a href="assets/files/spincot/final_wiring_plan.md"><span>最终接线方案（12/20 00:03）</span><small>MD</small></a></li><li><a href="assets/files/spincot/final_power_switch_guide.md"><span>电源 / 开关接线乐高图纸</span><small>MD</small></a></li><li><a href="assets/files/spincot/README_S2Mini.md"><span>S2 Mini 开工说明（旧版已被取代）</span><small>MD</small></a></li></ul></div>
           
         </aside>
       </div>
@@ -365,7 +337,7 @@ STOP：任意时刻停止；DONE 后可再次 START 重新开始</code></pre>
       </div>
       <div class="footer-bottom">
         <span>© 2026 徐有恒 · 学号 2026112810 · 集成电路1班</span>
-        <span><a href="https://gitee.com/xu-youheng10/messi-vs-ronaldo" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-19</span>
+        <span><a href="https://gitee.com/xu-youheng10/messi-vs-ronaldo" target="_blank" rel="noopener">Gitee 仓库</a> · 更新于 2026-12-20</span>
       </div>
     </div>
   </footer>

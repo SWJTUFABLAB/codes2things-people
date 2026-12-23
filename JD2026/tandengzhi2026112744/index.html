@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Violet Evergarden · 谭登志 · DIY半导体2026</title>
+<style>
+  :root {
+    --bg: #0e1525;
+    --paper: #f7f1e3;
+    --paper-ink: #3a3228;
+    --gold: #d6b36a;
+    --gold-soft: #e8cf9b;
+    --blue: #6f8fbf;
+    --text: #efe6d2;
+    --muted: #b7b2c9;
+    --border: rgba(214, 179, 106, 0.35);
+    --shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "Georgia", "Songti SC", "Noto Serif SC", serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(111,143,191,0.18), transparent 35%),
+      radial-gradient(circle at 80% 0%, rgba(214,179,106,0.12), transparent 30%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.75;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(#fff 0.6px, transparent 0.6px),
+      radial-gradient(rgba(255,255,255,0.5) 0.5px, transparent 0.5px);
+    background-size: 90px 90px, 140px 140px;
+    opacity: 0.25;
+    z-index: 0;
+  }
+  a { color: inherit; text-decoration: none; }
+  .nav, .main { position: relative; z-index: 1; }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px; border-bottom: 1px solid var(--border);
+    background: rgba(14,21,37,0.86); backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gold);
+    background: linear-gradient(160deg, #f0dca8, #6f8fbf);
+    color: #1b2438; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; box-shadow: 0 0 18px rgba(214,179,106,0.35);
+    overflow: hidden;
+  }
+  .logo svg { width: 100%; height: 100%; }
+  .brand small { display: block; font-size: 10px; color: var(--gold-soft); letter-spacing: 2px; }
+  .tabs {
+    display: flex; gap: 6px; padding: 4px; border: 1px solid var(--border);
+    border-radius: 999px; background: rgba(255,255,255,0.03);
+  }
+  .tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 8px 14px; border-radius: 999px; font-size: 13px;
+    font-family: inherit; cursor: pointer; transition: .25s;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #d6b36a, #f0dca8);
+    color: #1c2233; font-weight: 700; box-shadow: 0 0 14px rgba(214,179,106,0.35);
+  }
+  .theme-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03); color: var(--gold-soft); cursor: pointer; font-size: 16px;
+  }
+  .main { max-width: 820px; margin: 0 auto; padding: 42px 20px 80px; }
+  .page { display: none; animation: fadeIn .5s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px);} to { opacity:1; transform:translateY(0);} }
+  .eyebrow { color: var(--gold); font-size: 12px; letter-spacing: 3px; margin-bottom: 18px; font-family: "Courier New", monospace; }
+  .hero { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; flex-wrap: wrap; }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--gold);
+    background: linear-gradient(160deg, #dbe7ff, #6f8fbf);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 6px rgba(214,179,106,0.08), var(--shadow);
+    flex-shrink: 0; overflow: hidden;
+  }
+  .avatar svg { width: 100%; height: 100%; }
+  .hero-figure {
+    width: 120px; height: 150px; flex-shrink: 0;
+    border-radius: 12px; border: 1px solid var(--gold);
+    background: radial-gradient(circle at 50% 30%, #24385c, #111a2e);
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  .hero-figure svg { width: 100%; height: 100%; display: block; }
+  h1.big-name { font-size: 54px; font-weight: 700; line-height: 1.05; color: #fff5dd; }
+  .en-name { color: var(--gold-soft); font-family: "Courier New", monospace; letter-spacing: 4px; font-size: 12px; margin-top: 6px; }
+  .tagline { font-size: 21px; margin: 20px 0; color: #f3ead9; font-weight: 600; }
+  .tagline span { color: var(--gold); font-style: italic; }
+  .letter {
+    background: linear-gradient(transparent 31px, rgba(58,50,40,0.08) 32px) 0 0 / 100% 32px, var(--paper);
+    color: var(--paper-ink); border-radius: 6px; padding: 26px;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(122,96,50,0.15); position: relative; margin-bottom: 26px;
+  }
+  .letter::before { content: "❦"; position: absolute; top: 12px; right: 16px; color: rgba(122,96,50,0.35); font-size: 18px; }
+  .letter p { font-size: 16px; line-height: 32px; }
+  .letter strong { color: #8c6a2f; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .btn {
+    border-radius: 4px; padding: 13px 22px; font-size: 14px; font-family: inherit; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04); color: var(--text); transition: .25s;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold-soft); }
+  .btn.primary { background: linear-gradient(135deg, #d6b36a, #f1ddb0); color: #1b2233; border: none; box-shadow: 0 6px 18px rgba(214,179,106,0.25); }
+  .link-muted { color: var(--blue); font-size: 14px; letter-spacing: 1px; display: inline-block; margin-bottom: 34px; border-bottom: 1px solid rgba(111,143,191,0.4); }
+  .link-muted:hover { color: var(--gold-soft); }
+  hr.divider { border: none; border-top: 1px dashed var(--border); margin: 28px 0; }
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px;
+    padding: 18px 20px; color: var(--muted); font-size: 14px; margin-bottom: 26px;
+  }
+  .meta-grid strong { color: var(--gold-soft); }
+  .progress-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .progress-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .progress-head strong { color: var(--gold); }
+  .progress-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .progress-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #6f8fbf, #d6b36a); }
+  .section-title { font-size: 28px; margin-bottom: 20px; color: #fff5dd; }
+  .section-title span { color: var(--gold); font-family: "Courier New", monospace; font-size: 14px; letter-spacing: 2px; display: block; margin-bottom: 6px; }
+  .week-list { display: flex; flex-direction: column; gap: 18px; }
+  .week-item {
+    background: rgba(255,255,255,0.035); border: 1px solid var(--border); border-left: 3px solid var(--gold);
+    border-radius: 6px; padding: 20px 22px; transition: .25s;
+  }
+  .week-item:hover { transform: translateX(4px); background: rgba(255,255,255,0.06); }
+  .week-item h3 { font-size: 18px; margin-bottom: 10px; color: var(--gold-soft); }
+  .week-item p { color: var(--muted); font-size: 14px; line-height: 1.9; margin-bottom: 8px; }
+  .week-item p strong { color: var(--text); }
+  .week-item img {
+    width: 100%; border-radius: 8px; margin: 12px 0;
+    border: 1px solid var(--border); display: block;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f9e7b2"/>
+            <stop offset="100%" stop-color="#d3a95a"/>
+          </linearGradient>
+          <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9ec5ff"/>
+            <stop offset="100%" stop-color="#2b5ea8"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" fill="#e8efff"/>
+        <path d="M20 45 Q15 78 28 96 L72 96 Q85 78 80 45 Z" fill="url(#hair)"/>
+        <rect x="43" y="72" width="14" height="14" rx="5" fill="#fff6e6"/>
+        <path d="M30 86 Q50 96 70 86 L76 100 L24 100 Z" fill="#3f66a8"/>
+        <ellipse cx="50" cy="52" rx="23" ry="25" fill="#fff2df"/>
+        <path d="M24 47 Q26 18 50 16 Q74 18 76 47 Q67 32 57 29 Q53 41 45 29 Q34 34 24 47 Z" fill="url(#hair)"/>
+        <path d="M68 24 Q82 18 87 28 Q78 31 72 36 Z" fill="#6f8fbf"/>
+        <ellipse cx="40" cy="54" rx="5" ry="7" fill="url(#eye)"/>
+        <ellipse cx="60" cy="54" rx="5" ry="7" fill="url(#eye)"/>
+        <circle cx="39" cy="51" r="2" fill="#fff"/>
+        <circle cx="59" cy="51" r="2" fill="#fff"/>
+        <circle cx="31" cy="62" r="4" fill="#f7b9b9" opacity=".65"/>
+        <circle cx="69" cy="62" r="4" fill="#f7b9b9" opacity=".65"/>
+        <path d="M46 66 Q50 70 54 66" stroke="#b56565" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>谭登志<small>DIY半导体2026</small></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('home', this)">首页</button>
+    <button class="tab" onclick="showPage('logs', this)">学习过程</button>
+    <button class="tab" onclick="showPage('projects', this)">项目展示</button>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()">☾</button>
+</nav>
+
+<main class="main">
+  <section id="home" class="page active">
+    <div class="eyebrow">— LETTER FROM THE AUTOMEMORY DOLL · DIY半导体2026</div>
+    <div class="hero">
+      <div class="avatar">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hair2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f9e7b2"/>
+              <stop offset="100%" stop-color="#d3a95a"/>
+            </linearGradient>
+            <linearGradient id="eye2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9ec5ff"/>
+              <stop offset="100%" stop-color="#2b5ea8"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" fill="#24385c"/>
+          <path d="M20 45 Q15 78 28 96 L72 96 Q85 78 80 45 Z" fill="url(#hair2)"/>
+          <rect x="43" y="72" width="14" height="14" rx="5" fill="#fff6e6"/>
+          <path d="M30 86 Q50 96 70 86 L76 100 L24 100 Z" fill="#3f66a8"/>
+          <ellipse cx="50" cy="52" rx="23" ry="25" fill="#fff2df"/>
+          <path d="M24 47 Q26 18 50 16 Q74 18 76 47 Q67 32 57 29 Q53 41 45 29 Q34 34 24 47 Z" fill="url(#hair2)"/>
+          <path d="M68 24 Q82 18 87 28 Q78 31 72 36 Z" fill="#6f8fbf"/>
+          <ellipse cx="40" cy="54" rx="5" ry="7" fill="url(#eye2)"/>
+          <ellipse cx="60" cy="54" rx="5" ry="7" fill="url(#eye2)"/>
+          <circle cx="39" cy="51" r="2" fill="#fff"/>
+          <circle cx="59" cy="51" r="2" fill="#fff"/>
+          <circle cx="31" cy="62" r="4" fill="#f7b9b9" opacity=".65"/>
+          <circle cx="69" cy="62" r="4" fill="#f7b9b9" opacity=".65"/>
+          <path d="M46 66 Q50 70 54 66" stroke="#b56565" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="big-name">谭登志</h1>
+        <div class="en-name">VIOLET EVERGARDEN · DIY半导体2026 LOG BOOK</div>
+      </div>
+      <div class="hero-figure">
+        <svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f9e7b2"/>
+              <stop offset="100%" stop-color="#caa052"/>
+            </linearGradient>
+            <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eef4ff"/>
+              <stop offset="100%" stop-color="#6f8fbf"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="150" fill="#142038"/>
+          <circle cx="95" cy="28" r="10" fill="#e8cf9b" opacity=".75"/>
+          <path d="M45 70 Q60 62 75 70 L88 128 Q60 140 32 128 Z" fill="url(#dress)" stroke="#d6b36a" stroke-width="1.5"/>
+          <path d="M52 70 L60 80 L68 70" fill="none" stroke="#d6b36a" stroke-width="2"/>
+          <circle cx="60" cy="84" r="3" fill="#6f8fbf" stroke="#e8cf9b" stroke-width="1.2"/>
+          <path d="M45 72 Q34 88 36 104" fill="none" stroke="#fff2df" stroke-width="7" stroke-linecap="round"/>
+          <path d="M75 72 Q86 88 84 104" fill="none" stroke="#fff2df" stroke-width="7" stroke-linecap="round"/>
+          <path d="M36 50 Q30 92 44 120 L52 110 Q45 82 48 56 Z" fill="url(#h3)"/>
+          <path d="M84 50 Q90 92 76 120 L68 110 Q75 82 72 56 Z" fill="url(#h3)"/>
+          <ellipse cx="60" cy="46" rx="20" ry="22" fill="#fff2df"/>
+          <path d="M38 44 Q40 18 60 16 Q80 18 82 44 Q72 30 62 28 Q58 38 52 28 Q44 32 38 44 Z" fill="url(#h3)"/>
+          <path d="M76 24 Q88 20 92 28 Q84 30 78 36 Z" fill="#6f8fbf"/>
+          <ellipse cx="52" cy="48" rx="3.2" ry="4.6" fill="#3c6eb8"/>
+          <ellipse cx="68" cy="48" rx="3.2" ry="4.6" fill="#3c6eb8"/>
+          <circle cx="51" cy="46" r="1.2" fill="#fff"/>
+          <circle cx="67" cy="46" r="1.2" fill="#fff"/>
+          <path d="M57 58 Q60 60 63 58" stroke="#b56565" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <rect x="73" y="92" width="24" height="16" rx="2" fill="#f7f1e3" transform="rotate(-8 73 92)"/>
+          <path d="M76 97 H92 M76 101 H88" stroke="#b89b6b" stroke-width="1.3"/>
+        </svg>
+      </div>
+    </div>
+    <p class="tagline">“我想知道，<span>‘我爱你’</span>这句话的含义。”</p>
+    <div class="letter">
+      <p>
+        这个站点是我这学期的 <strong>DIY半导体2026</strong> 课程日志：<strong>16 周</strong>，记录 3D 打印、C 语言入门、激光切割、风转电机、焊接、嵌入式计算以及自制 PCB 卡片等实践过程，同时包含半导体讲座与企业参观、中期温度警报器、期末“芯片防潮/烘烤固化监测柜原型”与智能小车绕圈比赛。这里不仅记录做过什么，更记录每个环节的原理、步骤、Bug 排查、团队合作心得、安全教训与复盘，也是期末答辩的研发黑匣子。
+      </p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" onclick="goLogs()">开启旅程 →</button>
+      <button class="btn" onclick="showPageById('projects')">项目展示</button>
+    </div>
+    <a class="link-muted" href="https://github.com/snow-xdx/tandengzhi" target="_blank">GitHub 仓库 ↗</a>
+    <hr class="divider">
+    <div class="meta-grid">
+      <div>姓名 <strong>谭登志</strong></div>
+      <div>学院 <strong>集成电路科学与工程学院</strong></div>
+      <div>课程 <strong>DIY半导体2026</strong></div>
+      <div>更新 <strong>2026-12-20</strong></div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-head"><span>记录进度</span><strong>16 / 16</strong></div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+  </section>
+
+  <section id="logs" class="page">
+    <div class="eyebrow">— AUTOMEMORY DOLL · MEMORY RECORDS</div>
+    <h2 class="section-title"><span>MEMORY LOG</span>学习过程 · 造物记忆</h2>
+    <div class="week-list">
+      <div class="week-item">
+        <h3>初识工坊 · 课程准备与安全规范</h3>
+        <p><strong>学习内容：</strong>熟悉实验室安全规范，认识 3D 打印、激光切割、焊接、电子测试等设备与工具。</p>
+        <p><strong>技术细节：</strong>了解不同设备的危险源（高温、激光、用电、烙铁烫伤），建立“断电检查、通风操作、护目防护”的基本习惯；熟悉万用表、稳压电源、主控板与面包板的使用方式。</p>
+        <p><strong>对创客的理解：</strong>在我看来，创客不只是“会做东西的人”，而是把想法通过动手实践变成可运行、可触摸成果的人。创客精神包括：敢于动手试错、愿意查资料解决问题、重视安全与规范、能把自己的方案记录下来让别人复现；既要有技术能力，也要有把想法落地的执行力和不断迭代的耐心。</p>
+        <p><strong>复盘：</strong>先建立规范与工具认知，后面做实物时才能减少返工与安全事故。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>绕圈竞速 · 智能小车绕圈比赛</h3>
+        <p><strong>学习内容：</strong>智能小车绕圈比赛与赛道调试。</p>
+        <p><strong>技术细节：</strong>调整左右电机速度差、转向策略与传感器阈值；针对直道、弯道与起停设计参数，处理跑偏和过弯不及时。</p>
+        <img src="car.jpg" alt="智能小车实物照片">
+        <p><strong>复盘：</strong>竞速不是单纯加速，稳定性、底盘固定与程序节奏更关键。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>造物初醒 · 3D 打印实践</h3>
+        <p><strong>学习内容：</strong>建模切片、打印参数设置与结构件打印。</p>
+        <p><strong>技术细节：</strong>理解 STL/切片流程，调整层高、填充率、打印速度与热床温度；处理支撑、首层附着、翘边与拉丝问题。</p>
+        <p><strong>复盘：</strong>结构件设计要考虑打印方向与受力方向；参数不是越大越好，稳定成型比一味求快更重要。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>代码序章 · C 语言入门</h3>
+        <p><strong>学习内容：</strong>C 语言基础语法、变量与数据类型、分支判断、循环与函数。</p>
+        <p><strong>技术细节：</strong>掌握数组、条件判断、while/for 循环与简单函数封装；理解程序顺序执行、输入输出与状态判断逻辑。</p>
+        <p><strong>复盘：</strong>C 语言是后续嵌入式开发和主控板程序的基础，重点是把“输入—判断—输出”逻辑写清楚。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>光影裁切 · 激光切割实践</h3>
+        <p><strong>学习内容：</strong>激光切割图纸设计、材料切割与拼接。</p>
+        <p><strong>技术细节：</strong>区分切割线与雕刻线，调整功率与速度；设计卡扣与拼装公差，避免切不透或烧焦边缘。</p>
+        <p><strong>复盘：</strong>图纸尺寸与装配公差必须提前核对，否则后期拼接会松动或过紧。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>风起之时 · 风转电机与焊接基础</h3>
+        <p><strong>学习内容：</strong>风转电机结构认知、组装测试与基础焊接。</p>
+        <p><strong>技术细节：</strong>了解电机、固定支架、联轴结构与供电方式；焊接时控制烙铁温度、上锡时间与焊点形状，避免虚焊、连锡和冷焊。</p>
+        <img src="motor.jpg" alt="风转电机与组装工具">
+        <p><strong>复盘：</strong>机械固定和电气连接要同时检查，先确认线序再通电，能避免烧毁器件。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>芯火初成 · 嵌入式计算与自制 PCB 卡片</h3>
+        <p><strong>学习内容：</strong>嵌入式计算基础、主控程序与 PCB 卡片设计制作。</p>
+        <p><strong>技术细节：</strong>学习主控板 GPIO、输入输出控制与程序循环；使用 EDA 软件绘制板框、丝印图案、焊盘与走线，检查封装与短路风险，再进行焊接和通电测试。</p>
+        <img src="pcb1.jpg" alt="PCB 丝印设计图">
+        <img src="pcb2.jpg" alt="PCB 3D 预览图">
+        <p><strong>复盘：</strong>PCB 不仅要“画得好看”，更要检查焊盘间距、元器件方向和走线连接；通电前先测短路。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>产业初探 · 半导体讲座与企业参观</h3>
+        <p><strong>学习内容：</strong>半导体讲座与成都高投芯未半导体有限公司参观。</p>
+        <p><strong>技术细节：</strong>了解晶圆、芯片制造流程、功率半导体应用与产业分工；把课堂里的器件、封装、测试概念和真实产线场景对应起来。</p>
+        <img src="wafer.jpg" alt="晶圆展示">
+        <img src="visit.jpg" alt="芯未半导体参观">
+        <p><strong>复盘：</strong>产业参观让抽象的半导体知识变得具体，也更清楚后续嵌入式与硬件实践的方向。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>温度之约 · 中期项目：温度警报器</h3>
+        <p><strong>学习内容：</strong>温度传感器采集、阈值判断与报警输出。</p>
+        <p><strong>技术细节：</strong>主控板读取温度数据，在 C 程序里做连续采样、简单滤波与阈值比较；超过设定温度时驱动蜂鸣器或指示灯报警。</p>
+        <img src="temp.jpg" alt="温度警报器测试现场">
+        <p><strong>复盘：</strong>单次采样容易波动，采用多次采样平均和重新固定接线后，报警稳定性明显提升。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>齿轮细语 · 结构优化与电控联调</h3>
+        <p><strong>学习内容：</strong>结构件优化、电路接线、供电与程序联调。</p>
+        <p><strong>技术细节：</strong>检查电机驱动、电源分配与控制信号；优化 3D 打印和激光切割件，减少松动、摩擦与装配误差。</p>
+        <p><strong>复盘：</strong>硬件与程序要同步排查：先确认供电，再查接线，最后查程序逻辑，能更快定位问题。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>期末项目 · 实物装配与团队合影</h3>
+        <p><strong>3D 打印成品装配：</strong>蓝色 3D 打印底座、立式背板与风扇框已经固定到位，DHT22 温湿度传感器、VL53L0X 测距模块、OLED 屏幕与主控扩展板通过杜邦线连接，灯板已点亮。</p>
+        <img src="final_box.jpg" alt="蓝色3D打印监测柜成品接线图">
+        <p><strong>团队合影：</strong>四位成员共同完成建模、打印、接线、代码与调试，在实验室合影留念。</p>
+        <img src="team4.jpg" alt="四人团队合影">
+        <p><strong>复盘：</strong>从零件设计到整机装配，团队明确分工、相互配合，最终把监测柜原型完整落地。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>期末项目 · Project Profile 与研发黑匣子</h3>
+        <p><strong>项目名称：</strong>半导体芯片防潮/烘烤固化监测柜原型（DIY半导体2026 期末黑客松项目）</p>
+        <p><strong>一句话产品定义：</strong>一台无机械传动、以 ESP32 为核心的桌面级半导体防潮烘烤监测柜原型，实时监测温湿度与芯片托盘到位状态，并通过风扇、蜂鸣器、RGB 与 OLED 联动报警。</p>
+        <p><strong>团队成员及个人贡献（谭登志）：</strong>参与方案讨论与工艺调研；负责部分 3D 打印底座/传感器卡座建模与装配调试；参与主控接线、DHT22/VL53L0X 标定与联动逻辑测试；负责 Bug 复现排查、安全复盘以及 HTML Log 的持续更新与答辩材料整理。</p>
+        <p><strong>团队构成演变：</strong>从最初一个人查资料、试模块，到两人小团队边接线边调 OLED，再到期末大团队分工完成建模、接线、代码、测试、日志与答辩准备。</p>
+        <p><strong>半导体工艺原理：</strong>对应封装产线塑封后烘烤固化与芯片防潮存储（MSL 湿度敏感等级）：塑封/点胶后的芯片若湿度过高，后续高温会分层、产生爆米花效应；产线要用烘烤/除湿/散热设备控制温湿度；料盒/托盘里还要确认芯片是否放到位，防止漏放/缺片。本原型用 DHT22 监测温湿度、VL53L0X 检测托盘到位状态，用风扇/蜂鸣器/RGB/OLED 做联动，讲清楚工艺背景与设备功能对应关系。</p>
+        <p><strong>技术要求落实：</strong>控制部分使用 ESP32C3 MINI+扩展板；至少 2 个传感器（DHT22 温湿度 + VL53L0X 激光测距）与多个执行器（4040 风扇、有源蜂鸣器、WS2812 RGB、0.96" OLED）联动；结构件为自己设计并用 3D 打印制作（底座+柜体框架、传感器卡座、OLED 卡槽、灯槽、风扇框、假芯片托盘等），尽量用插槽、卡扣、M3 螺丝固定，少用胶水胶带，没有直接套用市售标准结构套件。</p>
+        <p><strong>联动逻辑：</strong>湿度超阈值 → 风扇启动除湿、RGB 变红、蜂鸣器间歇响、OLED 显示“湿度过高/烘烤中”；距离异常 → 蜂鸣器提醒、OLED 显示“缺片/未到位”、RGB 变黄；正常 → 风扇停、RGB 变绿、OLED 显示 OK；可选旋钮调阈值。</p>
+        <p><strong>团队合作能力提升与团队精神思考：</strong>口头交流上，我们每天简短同步进度，明确谁负责建模、谁负责接线、谁负责代码与测试；HTML Log 中持续记录每次讨论结论、分工变化和 Bug 复盘，让信息透明可追溯。团队精神的提升体现在：遇到接触不良、湿度误读、检测器卡壳时，不互相甩锅，而是共同复现问题、分段排查；有人被烙铁烫伤后，全队立刻停下来复盘安全规范，互相提醒。我们体会到，团队合作不是简单平分任务，而是目标一致、分工明确、接口清晰、主动补位、共同承担结果。</p>
+        <p><strong>3D 打印底座与结构件细化：</strong>圆角矩形盒体约 120×90×60mm，壁厚 2mm、底厚 3mm，底板留 M3 固定孔与防滑槽；侧壁栅格散热孔、OLED 窗口槽、WS2812 灯槽、4040 风扇卡框；DHT22 独立通风卡座、VL53L0X 垂直对准支架、假芯片托盘；插槽预留 0.2~0.3mm 装配间隙与非对称防呆；第一版公差偏紧，第二版放大 0.3mm 解决，风扇框加厚加筋降振。</p>
+
+        <p><strong>Bug 记录与完善分析：</strong></p>
+        <p><strong>1. 接触不良：</strong>杜邦线与扩展板插针松动，移动或触碰线材时 OLED 忽亮忽灭、温湿度读数掉线。分析：端子公差与插针不紧、线束太长受力拉扯。<strong>完善：</strong>压紧端子、换短粗线；线束用扎带/热熔胶固定到内壁，重要接口改焊接或排针，通电前用万用表逐根测通断。</p>
+        <p><strong>2. 检测湿度有误：</strong>DHT22 初上电读数波动大、偶发偏高或 NaN。分析：上电需稳定时间、单次读取受气流/手温影响、长线供电有噪声。<strong>完善：</strong>上电延时 1~2 秒，多次采样去极值取平均；软件滤波与阈值回差（如 60% 触发、55% 恢复）；DHT22 固定在通风但不受风扇直吹位置。</p>
+        <p><strong>3. 检测器总是卡壳：</strong>OLED 卡在旧画面、程序变慢，VL53L0X 偶发异常值导致“缺片”误报。分析：I2C 与延时处理不当、循环阻塞、环境光与支架角度影响。<strong>完善：</strong>非阻塞刷新与超时重试，失败时重新初始化；VL53L0X 支架保持垂直对准托盘，多次测距中值滤波；电源加电容稳压，避免风扇启动电压跌落导致主控复位或卡顿。</p>
+        <p><strong>4. 其他问题：</strong>蜂鸣器太吵改为间歇鸣叫；风扇启动电流大导致 OLED 闪烁，重新分配 5V/3.3V 供电并加滤波电容。</p>
+
+        <p><strong>安全规范与手部烫伤心得：</strong>焊接调试时有一次烙铁未放稳，手背碰到烙铁头造成轻微烫伤红印。立刻冷水冲洗并涂烫伤膏。这次经历让我们深刻反思：① 烙铁必须随时放回烙铁架；② 焊接保持专注，手不越过烙铁上方，戴防烫手套或用镊子夹具；③ 通电前断电检查线序与短路，风扇等大电流执行器与主控分开供电；④ 激光切割与 3D 打印区域保持通风护目，实验结束拔电整理。安全不是口号，是每一步操作前的条件反射。</p>
+        <img src="burn.jpg" alt="手部烫伤红印">
+
+        <p><strong>团队协作调试与心情记录：</strong>两个人一起拿着 OLED 和灯条核对引脚、供电与显示内容，边看数据边改代码，确认读数正常后再固定到支架。心情从“这也太难了”的焦虑、被烫伤的疼，到队友一起查 Bug、互相提醒安全的温暖，再到最后看到湿度超标红灯亮起、风扇转起来的成就感，这份日志记录的不只是代码和电路，更是团队一起成长的痕迹。</p>
+      </div>
+
+      <div class="week-item">
+        <h3>信笺终章 · 总结与展示</h3>
+        <p><strong>学习内容：</strong>整理日志、PCB 卡片、项目照片与复现步骤，完成展示与总结。</p>
+        <p><strong>复盘：</strong>把“做过”变成“可复现、可解释”，才算真正形成自己的工程记录。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="page">
+    <div class="eyebrow">— SELECTED LETTERS · MIDTERM & FINAL PROJECTS</div>
+    <h2 class="section-title"><span>MIDTERM & FINAL</span>项目展示</h2>
+    <div class="week-list">
+      <div class="week-item">
+        <h3>期中项目 · 温度警报器（详细记录）</h3>
+        <img src="temp.jpg" alt="中期项目：温度警报器制作现场">
+        <p>
+          <strong>项目目标：</strong>监测环境温度，当温度超过设定阈值时触发报警，完成从传感器采集到执行器响应的闭环。<br>
+          <strong>方案与选型：</strong>采用主控板 + 温度传感器 + 蜂鸣器/指示灯方案，围绕 C 语言程序实现温度读取、阈值判断与报警输出。<br>
+          <strong>制作过程：</strong>先确认主控板供电与引脚定义，再连接温度传感器和蜂鸣器；程序里加入上电延时、连续采样与阈值比较，先点灯测试再接入蜂鸣器。<br>
+          <strong>团队协作：</strong>一人负责接线与供电检查，一人负责代码与阈值调试，另一人记录测试数据与照片；遇到读数异常时共同排查接线与采样逻辑。<br>
+          <strong>Bug 与解决：</strong>初期温度读数波动、偶发跳变，采用多次采样平均和延时消抖；接线接触不良导致报警不触发，重新压紧端子并固定线束；蜂鸣器声音过响，改为间歇鸣叫。<br>
+          <strong>安全与心情：</strong>焊接与通电时互相提醒断电检查、避免短路；从最开始读数不稳定时的着急，到看到超温报警成功触发时的开心，体会到“输入—判断—输出”闭环落地的成就感。<br>
+          <strong>复盘：</strong>温度传感器需要稳定采样与合理阈值回差；硬件接线可靠性与程序滤波同样重要。
+        </p>
+      </div>
+
+      <div class="week-item">
+        <h3>期末项目 · Project Profile 与研发黑匣子（详细记录）</h3>
+        <p><strong>项目名称：</strong>半导体芯片防潮/烘烤固化监测柜原型（DIY半导体2026 期末黑客松项目）</p>
+        <p><strong>一句话产品定义：</strong>一台无机械传动、以 ESP32 为核心的桌面级半导体防潮烘烤监测柜原型，实时监测温湿度与芯片托盘到位状态，并通过风扇、蜂鸣器、RGB 与 OLED 联动报警。</p>
+        <p><strong>团队成员及个人贡献（谭登志）：</strong>参与方案讨论与工艺调研；负责部分 3D 打印底座/传感器卡座建模与装配调试；参与主控接线、DHT22/VL53L0X 标定与联动逻辑测试；负责 Bug 复现排查、安全复盘以及 HTML Log 的持续更新与答辩材料整理。</p>
+        <p><strong>团队构成演变：</strong>从最初一个人查资料、试模块，到两人小团队边接线边调 OLED，再到期末大团队分工完成建模、接线、代码、测试、日志与答辩准备。</p>
+        <p><strong>半导体工艺原理：</strong>对应封装产线塑封后烘烤固化与芯片防潮存储（MSL 湿度敏感等级）：塑封/点胶后的芯片若湿度过高，后续高温会分层、产生爆米花效应；产线要用烘烤/除湿/散热设备控制温湿度；料盒/托盘里还要确认芯片是否放到位，防止漏放/缺片。本原型用 DHT22 监测温湿度、VL53L0X 检测托盘到位状态，用风扇/蜂鸣器/RGB/OLED 做联动，讲清楚工艺背景与设备功能对应关系。</p>
+        <p><strong>技术要求落实：</strong>控制部分使用 ESP32C3 MINI+扩展板；至少 2 个传感器（DHT22 温湿度 + VL53L0X 激光测距）与多个执行器（4040 风扇、有源蜂鸣器、WS2812 RGB、0.96" OLED）联动；结构件为自己设计并用 3D 打印制作（底座+柜体框架、传感器卡座、OLED 卡槽、灯槽、风扇框、假芯片托盘等），尽量用插槽、卡扣、M3 螺丝固定，少用胶水胶带，没有直接套用市售标准结构套件。</p>
+        <p><strong>联动逻辑：</strong>湿度超阈值 → 风扇启动除湿、RGB 变红、蜂鸣器间歇响、OLED 显示“湿度过高/烘烤中”；距离异常 → 蜂鸣器提醒、OLED 显示“缺片/未到位”、RGB 变黄；正常 → 风扇停、RGB 变绿、OLED 显示 OK；可选旋钮调阈值。</p>
+        <p><strong>团队合作能力提升与团队精神思考：</strong>口头交流上，我们每天简短同步进度，明确谁负责建模、谁负责接线、谁负责代码与测试；HTML Log 中持续记录每次讨论结论、分工变化和 Bug 复盘，让信息透明可追溯。团队精神的提升体现在：遇到接触不良、湿度误读、检测器卡壳时，不互相甩锅，而是共同复现问题、分段排查；有人被烙铁烫伤后，全队立刻停下来复盘安全规范，互相提醒。我们体会到，团队合作不是简单平分任务，而是目标一致、分工明确、接口清晰、主动补位、共同承担结果。</p>
+        <p><strong>3D 打印底座与结构件细化：</strong>圆角矩形盒体约 120×90×60mm，壁厚 2mm、底厚 3mm，底板留 M3 固定孔与防滑槽；侧壁栅格散热孔、OLED 窗口槽、WS2812 灯槽、4040 风扇卡框；DHT22 独立通风卡座、VL53L0X 垂直对准支架、假芯片托盘；插槽预留 0.2~0.3mm 装配间隙与非对称防呆；第一版公差偏紧，第二版放大 0.3mm 解决，风扇框加厚加筋降振。</p>
+
+        <p><strong>Bug 记录与完善分析：</strong></p>
+        <p><strong>1. 接触不良：</strong>杜邦线与扩展板插针松动，移动或触碰线材时 OLED 忽亮忽灭、温湿度读数掉线。分析：端子公差与插针不紧、线束太长受力拉扯。<strong>完善：</strong>压紧端子、换短粗线；线束用扎带/热熔胶固定到内壁，重要接口改焊接或排针，通电前用万用表逐根测通断。</p>
+        <p><strong>2. 检测湿度有误：</strong>DHT22 初上电读数波动大、偶发偏高或 NaN。分析：上电需稳定时间、单次读取受气流/手温影响、长线供电有噪声。<strong>完善：</strong>上电延时 1~2 秒，多次采样去极值取平均；软件滤波与阈值回差（如 60% 触发、55% 恢复）；DHT22 固定在通风但不受风扇直吹位置。</p>
+        <p><strong>3. 检测器总是卡壳：</strong>OLED 卡在旧画面、程序变慢，VL53L0X 偶发异常值导致“缺片”误报。分析：I2C 与延时处理不当、循环阻塞、环境光与支架角度影响。<strong>完善：</strong>非阻塞刷新与超时重试，失败时重新初始化；VL53L0X 支架保持垂直对准托盘，多次测距中值滤波；电源加电容稳压，避免风扇启动电压跌落导致主控复位或卡顿。</p>
+        <p><strong>4. 其他问题：</strong>蜂鸣器太吵改为间歇鸣叫；风扇启动电流大导致 OLED 闪烁，重新分配 5V/3.3V 供电并加滤波电容。</p>
+
+        <p><strong>安全规范与手部烫伤心得：</strong>焊接调试时有一次烙铁未放稳，手背碰到烙铁头造成轻微烫伤红印。立刻冷水冲洗并涂烫伤膏。这次经历让我们深刻反思：① 烙铁必须随时放回烙铁架；② 焊接保持专注，手不越过烙铁上方，戴防烫手套或用镊子夹具；③ 通电前断电检查线序与短路，风扇等大电流执行器与主控分开供电；④ 激光切割与 3D 打印区域保持通风护目，实验结束拔电整理。安全不是口号，是每一步操作前的条件反射。</p>
+        <img src="burn.jpg" alt="手部烫伤红印">
+
+        <p><strong>团队协作调试与心情记录：</strong>两个人一起拿着 OLED 和灯条核对引脚、供电与显示内容，边看数据边改代码，确认读数正常后再固定到支架。心情从“这也太难了”的焦虑、被烫伤的疼，到队友一起查 Bug、互相提醒安全的温暖，再到最后看到湿度超标红灯亮起、风扇转起来的成就感，这份日志记录的不只是代码和电路，更是团队一起成长的痕迹。</p>
+        <img src="final_box.jpg" alt="蓝色3D打印监测柜成品接线图">
+        <img src="team4.jpg" alt="四人团队合影">
+        <img src="proto1.jpg" alt="桌面电路模块与OLED接线调试">
+        <img src="team.jpg" alt="团队协作调试OLED与灯条">
+      </div>
+
+      <div class="week-item">
+        <h3>特别赛事 · 智能小车绕圈比赛</h3>
+        <img src="car.jpg" alt="智能小车实物照片">
+        <p>
+          <strong>比赛目标：</strong>让智能小车稳定完成赛道绕圈，并提升速度与稳定性。<br>
+          <strong>实现过程：</strong>调整电机驱动、转向策略与程序参数，测试不同速度下的过弯表现，修复跑偏与转向不及时的问题。<br>
+          <strong>深度复盘：</strong>底盘固定、轮距、传感器位置和左右电机速度差都会影响绕圈轨迹；通过降低入弯速度、分段调参和反复测试，最终完成稳定绕圈。
+        </p>
+      </div>
+
+      <div class="week-item">
+        <h3>半导体讲座与企业参观</h3>
+        <img src="wafer.jpg" alt="晶圆展示">
+        <img src="visit.jpg" alt="芯未半导体参观">
+        <p>
+          <strong>活动内容：</strong>参加半导体行业讲座，并参观成都高投芯未半导体有限公司。<br>
+          <strong>深度收获：</strong>从晶圆展示、产线介绍到功率器件应用，把课堂里的半导体器件、封装测试与产业分工对应起来，理解了芯片制造对工艺、设备和质量控制的极高要求。
+        </p>
+      </div>
+
+      <div class="week-item">
+        <h3>实践项目 · 风转电机拆装与测试</h3>
+        <img src="motor.jpg" alt="风转电机组件">
+        <p>
+          <strong>项目目标：</strong>完成风转电机的识别、拆装与通电测试。<br>
+          <strong>实现过程：</strong>认识电机本体、安装支架、固定螺丝与工具，完成结构组装和基础通电检查。<br>
+          <strong>深度复盘：</strong>机械固定不牢会导致抖动和噪声，接线前核对线序可避免反接；通过分步装配和上电测试确认了电机运行状态。
+        </p>
+      </div>
+
+      <div class="week-item">
+        <h3>技能实践 · 焊接、C语言与嵌入式计算</h3>
+        <p>
+          <strong>焊接：</strong>练习直插与基础贴片焊接，控制烙铁温度与上锡时间，避免虚焊、连锡，并通过万用表检查导通。<br>
+          <strong>C语言与嵌入式计算：</strong>掌握变量、循环、条件判断和函数，理解主控板 GPIO 输入输出、传感器读取、阈值判断与输出控制，为警报器、智能识别和小车项目提供程序基础。
+        </p>
+      </div>
+
+      <div class="week-item">
+        <h3>制作成果 · 自制 PCB 卡片</h3>
+        <img src="pcb1.jpg" alt="PCB 丝印设计图">
+        <img src="pcb2.jpg" alt="PCB 3D 预览图">
+        <p>
+          <strong>项目目标：</strong>设计并制作一张属于自己的 PCB 卡片。<br>
+          <strong>实现过程：</strong>完成板框与丝印图案设计、元器件布局、走线检查、焊接与通电测试。<br>
+          <strong>深度复盘：</strong>丝印图案线条不能与焊盘冲突，元件方向和封装要反复核对；针对虚焊与短路通过万用表检测和补焊解决，最终完成可展示的 PCB 卡片。
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function showPageById(id) {
+    const tabs = document.querySelectorAll('.tab');
+    const map = { home: 0, logs: 1, projects: 2 };
+    showPage(id, tabs[map[id]]);
+  }
+  function goLogs() { showPageById('logs'); }
+  function toggleTheme() {
+    const btn = document.querySelector('.theme-btn');
+    if (document.body.style.filter === 'invert(1) hue-rotate(180deg)') {
+      document.body.style.filter = '';
+      btn.textContent = '☾';
+    } else {
+      document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+      btn.textContent = '☀';
+    }
+  }
+</script>
+</body>
+</html>

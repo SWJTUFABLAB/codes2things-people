@@ -4,36 +4,471 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>第4课：嵌入式计算</title>
+    <style>
+        /* ========== 基础与配色（与主页保持统一） ========== */
+        :root {
+            --bg-cream: #fff8f0;
+            --card: #ffffff;
+            --pink: #ffb6c9;
+            --pink-soft: #ffe4ec;
+            --purple: #c3b1f5;
+            --purple-soft: #ece5ff;
+            --blue: #9ecdf7;
+            --blue-soft: #e3f2ff;
+            --green: #a8ddb5;
+            --green-soft: #e6f6ea;
+            --yellow: #ffd98a;
+            --yellow-soft: #fff3d9;
+            --orange: #ffb98a;
+            --orange-soft: #ffe9dc;
+            --text: #5a4a52;
+            --text-soft: #8a7580;
+            --radius-lg: 26px;
+            --radius-md: 18px;
+            --shadow: 0 10px 24px rgba(196, 150, 170, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                "Noto Sans SC", "Source Han Sans SC", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 18%, #ffe4ec 0, transparent 28%),
+                radial-gradient(circle at 88% 12%, #e3f2ff 0, transparent 26%),
+                radial-gradient(circle at 82% 82%, #ece5ff 0, transparent 30%),
+                radial-gradient(circle at 10% 86%, #fff3d9 0, transparent 26%),
+                var(--bg-cream);
+            background-attachment: fixed;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* ========== 顶部 Hero ========== */
+        .hero {
+            position: relative;
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 40px 32px 32px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "✨";
+            position: absolute;
+            font-size: 22px;
+            opacity: 0.7;
+        }
+
+        .hero::before { top: 18px; left: 26px; }
+        .hero::after { bottom: 16px; right: 28px; }
+
+        .hero .badge {
+            display: inline-block;
+            background: var(--green-soft);
+            color: #4c9a63;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 .emoji {
+            display: inline-block;
+            animation: bounce 2.4s ease-in-out infinite;
+        }
+
+        .hero .subtitle {
+            color: var(--text-soft);
+            font-size: 15px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* ========== 通用区块 ========== */
+        section {
+            margin-top: 32px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .section-title .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px 30px;
+        }
+
+        .card p {
+            margin-bottom: 12px;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .card h3 {
+            font-size: 19px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 999px;
+        }
+
+        /* ========== 知识点卡片 ========== */
+        .kp-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .kp-item {
+            background: var(--bg-cream);
+            border: 2px dashed var(--green);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+        }
+
+        .kp-item .kp-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .kp-item .kp-head .kp-icon {
+            font-size: 22px;
+        }
+
+        /* ========== 流程步骤 ========== */
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .flow-step {
+            background: var(--green-soft);
+            border-radius: var(--radius-md);
+            padding: 16px 12px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .flow-step .step-num {
+            display: inline-flex;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #fff;
+            font-weight: 700;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        /* ========== 心得 / 提示 ========== */
+        .note-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-list li {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .note-list li::before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 15px;
+        }
+
+        .t-green h3 { color: #4c9a63; }
+        .t-orange h3 { color: #d97a3f; }
+        .t-green .tag { background: var(--green-soft); }
+        .t-orange .tag { background: var(--orange-soft); }
+
+        /* ========== 配图画廊 ========== */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .photo {
+            background: var(--card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.25s ease;
+        }
+
+        .photo:hover {
+            transform: translateY(-6px);
+        }
+
+        .photo img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            display: block;
+            background: var(--green-soft);
+        }
+
+        .photo .caption {
+            padding: 12px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            color: var(--text-soft);
+        }
+
+        /* ========== 返回按钮 ========== */
+        .back-bar {
+            margin-top: 36px;
+            text-align: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--pink-soft);
+            color: #d4648a;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 12px 26px;
+            border-radius: 999px;
+            border: 2px solid transparent;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--pink);
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .wrap { padding: 20px 14px 40px; }
+            .hero { padding: 30px 20px 26px; }
+            .hero h1 { font-size: 24px; }
+            .card { padding: 22px 20px; }
+            .flow { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
 </head>
 <body>
-    <h1>第4课：嵌入式计算</h1>
+    <div class="wrap">
 
-    <h2>学习内容</h2>
-    <p>认识嵌入式系统的基本组成，了解单片机（如 ESP32S2）的开发环境搭建、程序烧录与基础外设控制，通过代码实现传感器读取、引脚输出等基础功能。</p>
+        <!-- ===== 顶部标题 ===== -->
+        <header class="hero">
+            <span class="badge">LESSON 04 · 嵌入式开发</span>
+            <h1><span class="emoji">🤖</span> 第4课：嵌入式计算 <span class="emoji">⚙️</span></h1>
+            <p class="subtitle">认识单片机开发环境，用代码驱动传感器与执行器</p>
+        </header>
 
-    <h2>主要知识点</h2>
-    <ul>
-        <li>嵌入式系统概念：处理器、存储器、外设与软件的协同</li>
-        <li>开发环境搭建：安装驱动、配置开发板、选择编译框架</li>
-        <li>基础程序：点亮 LED、读取按键、串口输出调试信息</li>
-        <li>传感器与外设：读取模拟信号，控制电机、蜂鸣器等执行器</li>
-    </ul>
+        <!-- ===== 学习内容 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--blue-soft);">📖</span>
+                学习内容
+            </div>
+            <div class="card">
+                <p>认识嵌入式系统的基本组成，了解单片机（如 ESP32S2）的开发环境搭建、程序烧录与基础外设控制，通过代码实现传感器读取、引脚输出等基础功能。</p>
+                <p>这一课从系统组成入手，先把开发环境和开发板跑通，再从点亮 LED、读取按键这类最小程序开始，逐步过渡到读取传感器信号、控制电机和蜂鸣器等执行器。嵌入式程序最终要落到真实硬件上，所以代码逻辑和电路接线需要同时考虑。</p>
+            </div>
+        </section>
 
-    <h2>个人练习心得</h2>
-    <p>第一次上手单片机时，最容易卡住的是环境配置：驱动装不上、开发板识别不到、程序烧录失败，光是排查端口和接线就花了不少时间。后面把数据线、供电和引脚连接逐一核对，程序顺利烧录进去，看到 LED 按代码闪烁起来，那种成就感很明显。</p>
-    <p>练习过程中我逐渐理解了「硬件—代码—现象」三者之间的对应关系：引脚电平、传感器数值和最终执行结果是怎么联动起来的。嵌入式开发既需要写代码的逻辑，也需要懂电路接线，哪一边出错都会导致程序不工作，这也让我养成了先排查硬件、再检查程序的调试习惯。</p>
+        <!-- ===== 主要知识点 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--purple-soft);">🧩</span>
+                主要知识点
+            </div>
+            <div class="kp-list">
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">🧠</span>嵌入式系统概念</div>
+                    <div>处理器、存储器、外设与软件协同工作，共同完成特定的采集、控制与输出任务。</div>
+                </div>
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">💻</span>开发环境搭建</div>
+                    <div>安装驱动、配置开发板参数、选择编译框架，确认端口识别正常后再烧录程序。</div>
+                </div>
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">💡</span>基础程序</div>
+                    <div>点亮 LED、读取按键状态、通过串口输出调试信息，掌握最基础的输入输出操作。</div>
+                </div>
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">📡</span>传感器与外设</div>
+                    <div>读取模拟信号与传感器数值，控制电机、舵机、蜂鸣器等执行器完成动作输出。</div>
+                </div>
+            </div>
+        </section>
 
-    <h2>配图</h2>
-    <img src="img/embed1.JPG" alt="点亮LED灯">
-    <br>
-    <img src="img/embed2.JPG" alt="代码与串口调试截图">
-    <br>
-    <img src="img/embed3.JPG" alt="实验现象">
-     <br>
-    <img src="img/embed4.JPG" alt="舵机">
-    -->
+        <!-- ===== 一次开发流程 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--yellow-soft);">🔄</span>
+                一次嵌入式开发流程
+            </div>
+            <div class="card">
+                <div class="flow">
+                    <div class="flow-step">
+                        <span class="step-num">1</span><br>搭建环境
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">2</span><br>核对接线
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">3</span><br>编写程序
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">4</span><br>烧录运行
+                    </div>
+                    <div class="flow-step">
+                        <span class="step-num">5</span><br>串口调试
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <br>
-    <a href="index.html">← 返回主页</a>
+        <!-- ===== 个人练习心得 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--pink-soft);">✨</span>
+                个人练习心得
+            </div>
+            <div class="card t-green">
+                <h3><span class="tag">🌱 练习收获</span></h3>
+                <p>第一次上手单片机时，最容易卡住的是环境配置：驱动装不上、开发板识别不到、程序烧录失败，光是排查端口和接线就花了不少时间。后面把数据线、供电和引脚连接逐一核对，程序顺利烧录进去，看到 LED 按代码闪烁起来，那种成就感很明显。</p>
+                <p>练习过程中我逐渐理解了「硬件—代码—现象」三者之间的对应关系：引脚电平、传感器数值和最终执行结果是怎么联动起来的。嵌入式开发既需要写代码的逻辑，也需要懂电路接线，哪一边出错都会导致程序不工作，这也让我养成了先排查硬件、再检查程序的调试习惯。</p>
+                <ul class="note-list">
+                    <li>程序没反应时，先检查接线、供电和端口识别，再回头看代码逻辑。</li>
+                    <li>善用串口打印中间变量，把传感器数值和引脚状态显示出来便于定位问题。</li>
+                    <li>记清楚每个引脚的功能和电平方向，避免接反或接到不支持的引脚。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 常见问题排查 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--orange-soft);">⚠️</span>
+                常见问题排查
+            </div>
+            <div class="card t-orange">
+                <ul class="note-list">
+                    <li>开发板识别不到：检查数据线是否为数据线、驱动是否安装、端口是否被占用。</li>
+                    <li>烧录失败：确认开发板型号、端口选择正确，接线接触良好后重试。</li>
+                    <li>外设不动作：先核对供电电压与引脚连接，再用串口确认代码是否读到信号。</li>
+                    <li>避免带电反复插拔接线，调整电路前先断开电源，防止烧坏元件。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 配图 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--green-soft);">🖼️</span>
+                练习配图
+            </div>
+            <div class="gallery">
+                <figure class="photo">
+                    <img src="img/embed1.JPG" alt="点亮LED灯">
+                    <figcaption class="caption">点亮 LED 灯</figcaption>
+                </figure>
+                <figure class="photo">
+                    <img src="img/embed2.JPG" alt="代码与串口调试截图">
+                    <figcaption class="caption">代码与串口调试截图</figcaption>
+                </figure>
+                <figure class="photo">
+                    <img src="img/embed3.JPG" alt="实验现象">
+                    <figcaption class="caption">实验现象</figcaption>
+                </figure>
+                <figure class="photo">
+                    <img src="img/embed4.JPG" alt="舵机">
+                    <figcaption class="caption">舵机</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- ===== 返回主页 ===== -->
+        <div class="back-bar">
+            <a class="back-btn" href="index.html">← 返回主页</a>
+        </div>
+
+        <footer>
+            用 ❤ 记录每一次试错与成长 · 第4课：嵌入式计算
+        </footer>
+
+    </div>
 </body>
 </html>
+

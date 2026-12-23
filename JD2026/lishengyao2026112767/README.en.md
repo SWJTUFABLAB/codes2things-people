@@ -4,59 +4,102 @@ This repository records my learning and hands-on work in the **From Code to Phys
 
 ## Final Innovation Project: Simulated Vertical Furnace for Silicon-Wafer Oxidation and Film Coating
 
-![Final project lab scene: team members wiring modules, checking the power supply and testing temperature control](images/final-project-lab-testing.jpg)
+![Final-project team with the finished prototype: team members posing with the simulated apparatus in the laboratory](images/final-project-team.jpg)
 
-**In one sentence:** This small device simulates a vertical furnace used for oxidation and film coating of silicon wafers. It explores how temperature can follow a set curve, with the goal of collecting data, building an AI-based simulation, and developing an algorithm for closed-loop control.
+**In one sentence:** This small device simulates a vertical furnace for oxidation and film coating of silicon wafers. Starting from power delivery, temperature sensing and power regulation, it now uses **a PI closed loop with model prediction** to deal with thermal inertia and bring temperature control to a real physical device.
+
+> **Latest update — 2026-12-20: the PI closed loop ran successfully!** On the real apparatus we successfully ran PI closed-loop control, with **model prediction to reduce the effect of thermal inertia**. The device can also **adapt to the ambient temperature and autonomously adjust its simulation range**. The project has moved from basic debugging into closed-loop operation.
+
+### Today's milestones
+
+- **PI closed loop successfully operated.** Temperature sensing, power regulation, heating and airflow actuation, temperature feedback and the control algorithm are connected as a complete control loop on the physical device.
+- **Model prediction reduces the effect of thermal inertia.** Heating has a delayed response and significant thermal inertia. Model prediction was introduced into the PI feedback loop to reduce the influence of that inertia and respond more promptly to temperature trends.
+- **Ambient-temperature adaptation and autonomous simulation-range adjustment.** The device adapts to the ambient temperature and adjusts its simulation range by itself, changing the operating range for different ambient conditions.
 
 | Item | Details |
 | --- | --- |
 | Project | Simulated vertical furnace for silicon-wafer oxidation and film coating |
+| Team topic name | Silicon thermal oxidation (tube furnace) |
 | Course / stage | From Code to Physical Things · Final innovation project |
 | My role | Project planning, overall system design, and power supply for each module |
-| Current focus | Temperature regulation and testing; improving temperature-data collection |
-| Key modules | 12 V-to-5 V auxiliary power supply, switching power supply module, thermistor, 5 V fan, Wi-Fi module, OLED |
-| Status | Temperature regulation and testing are in progress; AI modelling, the control algorithm and closed-loop operation are the next stage |
+| Latest achievement | PI closed loop running; model prediction reduces thermal inertia; ambient-temperature adaptation and autonomous simulation-range adjustment |
+| Key hardware | ESP32-S3 main controller, ESP32-S2 Mini auxiliary controllers, NTC thermistor, nichrome resistance wire and aluminium-tube furnace chamber, TB6612 ventilation driver, 5 V fan, 12 V-to-5 V auxiliary supply, switching power supply module, OLED, Wi-Fi module |
+| Status | **2026-12-20: PI closed loop successfully running; closed-loop control achieved** |
 
 ### Goal
 
-Oxidation and film coating in a vertical furnace depend on a carefully controlled temperature profile. The temperature must not only reach a target; it must also evolve over time in the desired way. Our small simulator focuses on this core problem of **closed-loop temperature-curve control**. We measure temperature, drive the actuator modules, observe how the temperature responds, and plan to use the collected data to guide the controller.
+Oxidation and film coating in a vertical furnace depend on a carefully controlled temperature profile. The temperature must not only reach a target; it must also evolve over time in the desired way. Our small simulator focuses on **closed-loop temperature-curve control**: sense temperature, drive the actuators, observe the response, and let data and models guide the controller.
 
-The project is currently at the temperature regulation and testing stage. The next stage is to use collected data for AI modelling and scenario fitting, develop a control algorithm, and run it in a closed loop so that the device can follow a set temperature curve.
+The project began with basic links such as temperature measurement, fan airflow and PWM duty-cycle regulation. After repeated debugging, we successfully ran a PI closed loop with model prediction. The model-prediction part addresses thermal inertia, the PI feedback loop keeps regulating, and ambient adaptation lets the device choose its simulation range for the surrounding temperature. What was once a plan to “run the loop” is now an operating result on real hardware.
 
-### My responsibilities
+### My role and teamwork
 
-- **Project planning:** helping define the problem the simulator should model, the goals and the route forward.
+My main responsibilities were:
+
+- **Project planning:** helping define the problem to simulate, the overall goals and the roadmap.
 - **Overall design:** coordinating power, temperature sensing, fan airflow, power/duty-cycle regulation, display and data collection at the system level.
-- **Module power supplies:** designing and connecting the power supply for each module, including the 12 V output from the mains plug that feeds the 12 V-to-5 V auxiliary supply, and paying attention to the 12 V input requirement of the switching power supply module.
+- **Module power supplies:** powering each module, including the 12 V output from the mains plug into the 12 V-to-5 V auxiliary supply and the 12 V input requirement of the switching power module.
+
+This was a team project. According to the team's public project records:
+
+| Member | Main contribution |
+| --- | --- |
+| 李圣尧 (me) | Project planning, overall design, power supply for each module; recorded as auxiliary power design in the teammate's log |
+| 李红宇 | Hardware for the heating and ventilation modules |
+| 李俊霆 | Sensor assembly and debugging |
+| 黄睿竣 | Main control panel and data integration |
+| 闫泽涵 | 3D modelling and printing |
+
+> Other members' roles and some hardware details are referenced from the teammate's public log: [RicardoMLee0721/weiwonaixuyongcun](https://gitee.com/RicardoMLee0721/weiwonaixuyongcun). This repository reflects our own project's actual progress.
 
 ### System and key modules
 
 - **Power input — mains to 12 V:** a plug connects to the mains and outputs 12 V to power the 12 V-to-5 V auxiliary supply.
 - **Auxiliary supply — 12 V to 5 V:** converts 12 V to 5 V for the 5 V modules. Powering each module is one of my main responsibilities.
 - **Duty-cycle regulation — PWM and switching power module:** the switching power module requires a 12 V input, and PWM adjusts its duty cycle as part of the power-control chain for temperature regulation.
-- **Temperature sensing — thermistor:** a thermistor measures temperature, providing the basis for judging the current thermal state and for the planned closed-loop control.
-- **Airflow actuator — 5 V fan with a series resistor:** the fan is powered at 5 V. During testing the airflow was too strong, so we added a resistor in series to reduce it.
-- **Data collection — from manual sampling to Wi-Fi:** temperature was initially sampled manually; later we chose a Wi-Fi module for collecting and transmitting temperature data.
-- **Temperature display — OLED:** the temperature data will ultimately be shown on an OLED screen. The plan is to change the display to a control curve later.
+- **Main controller — ESP32-S3:** the teammate's hardware list records an ESP32-S3 as the main controller for data processing and output, with ESP32-S2 Mini boards assisting with acquisition and ventilation drive.
+- **Heating — nichrome resistance wire and aluminium-tube chamber:** the team record describes an aluminium tube as the furnace chamber with nichrome alloy resistance wire wound around it as the heating element. Its thermal inertia is a key challenge for closed-loop control and a reason for introducing model prediction.
+- **Temperature sensing — NTC thermistor:** temperature is measured with an NTC thermistor. Early readings drifted, so the team averaged multiple samples to reduce drift; reliable feedback is essential for the closed loop.
+- **Airflow actuator — 5 V fan with a series resistor:** the fan is powered at 5 V. Its airflow was too strong during testing, so a resistor was added in series to reduce it; the teammate's hardware list also records a TB6612 driver for the ventilation module.
+- **Data collection — from manual sampling to Wi-Fi:** temperature was initially sampled manually; later we chose a Wi-Fi module for collecting and transmitting temperature data. Handwritten notes and online data both provided evidence for prediction and debugging.
+- **Display and monitoring — OLED and host-computer interface:** temperature data will ultimately appear on an OLED screen; during this experiment we also followed the real-time state and curves of the silicon thermal-oxidation process in a host-computer interface. Changing the OLED content to a control curve remains a later plan.
 
-### Progress in this round: temperature regulation and testing
+### Experiment log — 2026-12-20: the day the loop ran
 
-Today we mainly carried out **temperature regulation and testing**, working on the power supply, wiring, temperature sensing, fan airflow and duty-cycle adjustment at the lab bench. We also revised the data-collection and display plan: temperature collection moved from manual sampling toward a Wi-Fi module, and the temperature data will eventually appear on the OLED. Later, the display will change to the control curve.
+Today we **successfully ran the PI closed loop**. It includes **model prediction to reduce thermal inertia**, and the device can **adapt to the ambient temperature and autonomously adjust its simulation range**. From handwritten samples to software monitoring, from powering individual modules to making the whole system regulate itself from temperature feedback, the project completed a real journey from code to a physical object.
 
-![Close-up of the thermal-control wiring: a blue circuit module connected by screw terminals, with a black cylindrical component nearby](images/final-project-thermal-wiring.jpg)
+![Final-project apparatus beside a laptop: the apparatus on the left, and the laptop screen showing the silicon thermal-oxidation process interface, equipment diagram and operating curves](images/final-project-apparatus-dashboard.jpg)
 
-> **Wiring detail:** cables are connected to the blue circuit module through screw terminals, with the black cylindrical assembly beside it.
+> **Apparatus and host-computer monitoring interface:** the apparatus and laptop sit side by side; the screen shows the silicon thermal-oxidation interface, equipment diagram and curves, helping us relate the physical state to the software view.
 
-![Temperature-control circuit test setup: breadboard, OLED display, small blue fan, circuit board on the right, and coloured jumper wires](images/final-project-control-setup.jpg)
+![Closed-loop debugging bench: energized breadboard circuit, controller board, OLED module and laptop, with handwritten temperature logs on the desk](images/final-project-closed-loop-bench.jpg)
 
-> **Circuit testing:** the OLED module on the breadboard, the small blue fan, jumper wires and the circuit board on the right show the electronic setup being connected and tested.
+> **Closed-loop debugging bench:** the breadboard circuit, controller board and OLED module are powered, with jumper wires to test points and handwritten notes beside the computer.
 
-### Next steps
+![Original handwritten temperature sampling sheet: temperature readings recorded over time, with draft tests under fan and no-fan conditions](images/final-project-temperature-log.jpg)
 
-1. **Collect data** from the temperature regulation and testing process to provide a factual basis for modelling.
-2. **Build an AI model and fit the scenario**, using the collected data to approximate the device's response and its thermal-control operating scenario.
-3. **Develop the control algorithm** from the model and scenario fitting, turning data into a strategy for regulating temperature.
-4. **Run the closed loop**, applying the algorithm so that temperature can follow a set curve, and gradually change the OLED display to the control curve.
+> **Handwritten temperature samples:** readings recorded over time, including draft comparisons with and without a fan. These raw observations helped us understand heating and thermal inertia and supported model and control debugging.
+
+### Debugging journey: every step prepared the loop
+
+The breakthrough did not happen overnight. Earlier we focused on temperature regulation and testing, working through power, wiring, temperature sensing, fan airflow and duty cycle. Real hardware raised real problems:
+
+- At 5 V the fan produced too much airflow, so a resistor was placed in series.
+- Temperature acquisition started with manually writing down each reading and later moved to a Wi-Fi module.
+- NTC readings drifted, so multiple samples were averaged.
+- According to the teammate's log, the resistance-wire heater had strong thermal inertia and tended to overshoot; an intermediate approach of staged heating and slow approach was used to keep it stable.
+
+These practical issues led us to use data and models to improve the controller. Ultimately, model prediction, PI feedback, power and actuator modules were joined into a working loop — no longer only a plan in a document.
+
+![Early final-project lab photo: team members wiring modules, checking power and testing temperature regulation](images/final-project-lab-testing.jpg)
+
+![Close-up of thermal-control wiring: a blue circuit module connected by screw terminals beside a black cylindrical component](images/final-project-thermal-wiring.jpg)
+
+![Early electronics debugging setup: OLED module and small blue fan on a breadboard with jumper wires and a circuit board on the right](images/final-project-control-setup.jpg)
+
+### Stage summary
+
+From collecting data to model prediction, from temperature testing to a PI closed loop actually running on hardware, and to automatic ambient-temperature adaptation and simulation-range adjustment, the earlier control goal has now been realised on a physical device. Starting with basics such as each module's power supply and wiring, getting the temperature measured accurately and the actuators working properly is what allows models and algorithms to run on a real, verifiable apparatus. That is the most valuable lesson I take from this final project.
 
 ## Midterm Maker Project: Cyber Fish Tank
 
@@ -97,9 +140,13 @@ The midterm work focused on bringing the digital fish and the physical tank toge
 - [html/index.html](html/index.html) — personal course log, including the midterm and final project sections.
 - [html/final-project.html](html/final-project.html) — dedicated project page for the vertical-furnace simulator.
 - [html/cyber-fish-tank.html](html/cyber-fish-tank.html) — dedicated project page for Cyber Fish Tank.
-- [images/final-project-lab-testing.jpg](images/final-project-lab-testing.jpg) — final-project lab photo (1440 × 1080).
+- [images/final-project-team.jpg](images/final-project-team.jpg) — final-project team with the finished prototype (2364 × 1774).
+- [images/final-project-apparatus-dashboard.jpg](images/final-project-apparatus-dashboard.jpg) — apparatus and host-computer monitoring interface (1920 × 1440).
+- [images/final-project-closed-loop-bench.jpg](images/final-project-closed-loop-bench.jpg) — closed-loop debugging bench (1774 × 2364).
+- [images/final-project-temperature-log.jpg](images/final-project-temperature-log.jpg) — handwritten temperature sampling log (1774 × 2364).
+- [images/final-project-lab-testing.jpg](images/final-project-lab-testing.jpg) — earlier final-project lab photo (1440 × 1080).
 - [images/final-project-thermal-wiring.jpg](images/final-project-thermal-wiring.jpg) — final-project thermal wiring close-up (1440 × 1080).
-- [images/final-project-control-setup.jpg](images/final-project-control-setup.jpg) — final-project circuit test setup (1440 × 1080).
+- [images/final-project-control-setup.jpg](images/final-project-control-setup.jpg) — final-project electronics debugging setup (1440 × 1080).
 - [images/cyber-fish-tank-team.jpg](images/cyber-fish-tank-team.jpg) — midterm team photo (2364 × 1773).
 - [images/cyber-fish-tank.jpg](images/cyber-fish-tank.jpg) — midterm making photo (1706 × 1280).
 - [images/paint1.jpg](images/paint1.jpg) — soldering practice photo.

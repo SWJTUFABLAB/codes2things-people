@@ -8,10 +8,10 @@
 - [打开课程日志首页 index.html](index.html)：按照课程 0–13 框架组织的个人 HTMLLog，含 14 个主题页、课程目录与附录。
 - 主题页：`0.html`（个人简介）到 `13.html`（期末创新项目）；每页保留“返回首页 / 上一条 / 下一条”和该主题的固定字段。
 - [完整版日志](full-log.html)：2026-12-19 的详细记录，含装配尺寸、铲子前缘三轮迭代、测试包、验证边界与全部图片。
-- [附录与关联项目](appendix.html)：小智 AI 语音助手（独立仓库，关联项目）、工程文件下载与来源说明。
+- [附录与关联项目](appendix.html)：小智语音四舵机机械臂（独立仓库，关联项目）、工程文件下载与来源说明。
 - 页面样式为自包含静态资源：`style.css`、`assets/img/`、`assets/fonts/`、`assets/site.js`；不依赖外部 CDN。
 
-> 2026-12-20 更新：附录补入小智 / 语音控机械臂桌面硬件调试照片（完整原图）；首页和附录页脚已同步更新。
+> 2026-12-20 更新：附录已更新小智语音四舵机机械臂的实物验收状态（四路舵机、语音、网页、超声波、OLED/麦克风/喇叭）、四路接线表与未逐脚核对项；此前补入的桌面硬件调试照片保留；第 13 页补入期末项目团队合照（5 人，成员姓名与分工仍待补充）。
 
 > 课程站点部署时可把仓库根目录中的 `index.html`、`0.html`–`13.html`、`appendix.html`、`full-log.html`、`style.css`、`assets/` 以及 `ArduinoCrane/`、`wafer_hand/` 一并放入 `JD2026/yinwenzhe2026112844/`。
 
@@ -41,7 +41,7 @@ ESP32-S2 Mini + 两个 SG90 的起重机模型：保留 40 ms 速度斜坡和中
 
 ## 同期关联项目
 
-- **小智 AI 语音助手（ESP32-S3）**：独立仓库 [F-N2H4-B/diy-xiaozhi-ai-chatbot](https://gitee.com/F-N2H4-B/diy-xiaozhi-ai-chatbot)，包含桌面外壳参数化建模、SolidWorks 装配、Bambu 排盘与电脑端 MCP 语音控机械臂桥；当前仍是模型/离线测试阶段。状态摘要见 [附录](appendix.html#xiaozhi)。
+- **小智语音四舵机机械臂（ESP32-S3）**：独立仓库 [F-N2H4-B/diy-xiaozhi-ai-chatbot](https://gitee.com/F-N2H4-B/diy-xiaozhi-ai-chatbot)（桌面外壳与早期资料）。2026-12-20 已完成 ESP32-S3 本机直控四舵机机械臂的语音、网页、超声波与整机验收；旧的电脑端 MCP 桥路线已不是当前接线。当前引脚、已验证项与未逐脚核对项见 [附录](appendix.html#xiaozhi)。
 
 ## 其他文件
 

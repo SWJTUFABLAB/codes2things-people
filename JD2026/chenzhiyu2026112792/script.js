@@ -22,4 +22,43 @@
       hero.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
     });
   }
+
+  const copyText = (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }
+      catch (err) { reject(err); }
+      finally { document.body.removeChild(ta); }
+    });
+  };
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.code-copy');
+    if (!btn) return;
+    const card = btn.closest('.code-card');
+    const code = card && card.querySelector('.code-pre code');
+    if (!code) return;
+    copyText(code.textContent).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '已复制';
+      btn.classList.add('done');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => {
+        btn.textContent = old;
+        btn.classList.remove('done');
+      }, 1600);
+    }).catch(() => {
+      btn.textContent = '请手动复制';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { btn.textContent = '复制'; }, 1800);
+    });
+  });
 })();

@@ -28,6 +28,8 @@
 <p> <img src="%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261220115231_120_39.jpg"<p>
 <p>"期末项目设计卡“<p>
 <p> <img src="%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261220123446_37_64.jpg"<p>
+<p>"期末项目反思卡“<p>
+<p> <img src="%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261220163618_96_23.jpg"<p>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">

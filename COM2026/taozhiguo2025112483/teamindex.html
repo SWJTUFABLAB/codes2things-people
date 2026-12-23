@@ -1,0 +1,2419 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把一双眼睛装到三脚架上 · ESP32-CAM Aim Lab 制作日志 | 吴亦城 马睿欣 陶志国 · TF-3</title>
+<meta name="description" content="吴亦城、马睿欣、陶志国（TF-3 组）的 ESP32-CAM Aim Lab 制作日志：从端侧视觉方案、3D 打印三脚架支架与组装说明书，到一块纯白的第一人称打靶场。记录想法、取舍、制作心情、遇到的困难与解决过程。">
+<meta name="author" content="吴亦城、马睿欣、陶志国（TF-3）">
+<meta name="theme-color" content="#0c1119">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e2571b'/%3E%3Ctext x='32' y='42' font-size='27' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fffaf2'%3ETF%3C/text%3E%3C/svg%3E">
+<script>
+  /* 在样式生效前确定主题，避免闪白；与个人主页共用 site-theme，支持 ?theme=dark 预览 */
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('js');
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var saved = localStorage.getItem('site-theme');
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = q === 'dark' || q === 'light' ? q : (saved || (sysDark ? 'dark' : 'light'));
+    } catch (e) { /* 忽略隐私模式下的存储异常 */ }
+  })();
+</script>
+<style>
+/* ============================================================
+   字体
+   ============================================================ */
+@font-face { font-family: "Instrument Sans"; src: url("assets/fonts/InstrumentSans-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("assets/fonts/InstrumentSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("assets/fonts/Outfit-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("assets/fonts/Outfit-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ============================================================
+   主题变量
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  color-scheme: light;
+  --bg: #f3eee4;
+  --bg-2: #fbf8f1;
+  --panel: #fffdf8;
+  --panel-2: #f6f1e7;
+  --ink: #131a24;
+  --ink-2: #374252;
+  --muted: #6c7787;
+  --line: rgba(19, 26, 36, .13);
+  --line-strong: rgba(19, 26, 36, .25);
+  --accent: #e2571b;
+  --accent-ink: #b3400d;
+  --accent-soft: #fbe1d2;
+  --blue: #2457d6;
+  --blue-ink: #1c46b4;
+  --blue-soft: #e2eaff;
+  --ok: #2b7a58;
+  --ok-soft: #e1efe7;
+  --header-bg: rgba(243, 238, 228, .86);
+  --shadow: 0 30px 70px -48px rgba(45, 30, 14, .45);
+  --shadow-soft: 0 18px 44px -36px rgba(45, 30, 14, .38);
+  --code-bg: #0a1019;
+  --wrap: 1160px;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
+  --sans: "Instrument Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --display: "Outfit", "Instrument Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1119;
+  --bg-2: #101722;
+  --panel: #121a26;
+  --panel-2: #0f1622;
+  --ink: #eef2f8;
+  --ink-2: #c4cedc;
+  --muted: #8d9aad;
+  --line: rgba(238, 242, 248, .13);
+  --line-strong: rgba(238, 242, 248, .27);
+  --accent: #ff7a3d;
+  --accent-ink: #ff9d70;
+  --accent-soft: #34201a;
+  --blue: #7fa4ff;
+  --blue-ink: #a9c2ff;
+  --blue-soft: #172746;
+  --ok: #71cc9e;
+  --ok-soft: #14291f;
+  --header-bg: rgba(12, 17, 25, .85);
+  --shadow: 0 34px 80px -52px rgba(0, 0, 0, .92);
+  --shadow-soft: 0 20px 50px -40px rgba(0, 0, 0, .8);
+  --code-bg: #070b12;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 纸张网格与暖色光晕背景 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: .16;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .7), transparent 68%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .7), transparent 68%);
+}
+body::after {
+  content: "";
+  position: fixed;
+  top: -30vw;
+  right: -24vw;
+  z-index: -1;
+  width: 64vw;
+  height: 64vw;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 66%);
+  opacity: .68;
+  filter: blur(26px);
+}
+
+::selection { background: var(--accent); color: #fff8ef; }
+a { color: inherit; }
+img { max-width: 100%; }
+button { font: inherit; color: inherit; }
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: .6rem .9rem;
+  color: #fff;
+  background: var(--accent);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+
+.wrap {
+  width: min(calc(100% - 48px), var(--wrap));
+  margin-inline: auto;
+}
+
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+code {
+  font-family: var(--mono);
+  font-size: .86em;
+  color: var(--accent-ink);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: .1em .38em;
+  word-break: break-word;
+}
+pre code { border: 0; background: none; color: inherit; padding: 0; font-size: inherit; }
+
+/* ============================================================
+   阅读进度、页头
+   ============================================================ */
+.read-bar { position: fixed; inset: 0 0 auto 0; z-index: 90; height: 2px; pointer-events: none; }
+.read-bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width .12s linear; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+.header-inner { display: flex; align-items: center; gap: 2rem; min-height: 72px; }
+.brand { display: inline-flex; align-items: center; flex: none; gap: .7rem; color: var(--ink); text-decoration: none; }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #fffaf2;
+  font-family: var(--display);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; font-weight: 700; font-size: .98rem; letter-spacing: .02em; }
+.brand-sub { margin-top: 3px; font-family: var(--mono); font-size: .6rem; font-weight: 400; letter-spacing: .16em; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 1.45rem; margin-left: auto; }
+.nav a { position: relative; padding: .3rem 0; color: var(--muted); text-decoration: none; font-size: .88rem; transition: color .18s ease; }
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .22s ease; }
+.nav a:hover, .nav a.active { color: var(--ink); }
+.nav a:hover::after, .nav a.active::after { transform: scaleX(1); }
+.header-actions { display: flex; align-items: center; gap: .5rem; }
+.icon-btn {
+  display: grid; place-items: center;
+  width: 38px; height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.icon-btn:hover { color: var(--accent); border-color: var(--line-strong); background: var(--panel); }
+[data-theme="light"] .icon-sun { display: none; }
+[data-theme="dark"] .icon-moon { display: none; }
+.nav + .header-actions { margin-left: 0; }
+
+/* ============================================================
+   首屏
+   ============================================================ */
+.hero { padding: 22px 0 26px; }
+.hero-panel {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 4.6vw, 60px);
+  border-radius: 28px;
+  background: #0a1019;
+  border: 1px solid rgba(255, 255, 255, .09);
+  color: #f2efe8;
+  box-shadow: 0 40px 90px -50px rgba(10, 16, 25, .8);
+}
+.hero-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse at 30% 20%, #000, transparent 72%);
+  mask-image: radial-gradient(ellipse at 30% 20%, #000, transparent 72%);
+}
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  right: -150px;
+  top: -190px;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(36, 87, 214, .48), transparent 65%);
+  filter: blur(12px);
+}
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(30px, 4.6vw, 60px); align-items: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px; font-family: var(--mono); font-size: .72rem; letter-spacing: .16em; color: #91a3bb; text-transform: uppercase; }
+.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff7a3d; box-shadow: 0 0 0 4px rgba(255, 122, 61, .18); }
+.hero h1 {
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2.45rem, 5.1vw, 4.75rem);
+  line-height: 1.12;
+  letter-spacing: -.01em;
+  color: #fbf7ef;
+}
+.hero h1 span { display: block; }
+.hero h1 .accent {
+  background: linear-gradient(100deg, #ff8a4c 0%, #ffb16b 42%, #89abff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .role { margin: 0 0 12px; font-size: .98rem; font-weight: 600; letter-spacing: .03em; color: #cfd9e7; }
+.hero .lede { max-width: 36em; margin: 0 0 24px; color: #aebcd0; font-size: 1rem; line-height: 1.85; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 26px; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; color: #8394ab; }
+.hero-meta span { display: inline-flex; align-items: center; gap: 16px; }
+.hero-meta span + span::before { content: "/"; color: #44556e; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: .72rem 1.15rem;
+  border-radius: 999px;
+  font-size: .86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: #ff7a3d; color: #17110c; }
+.btn-primary:hover { background: #ff9462; }
+.btn-ghost { border: 1px solid rgba(255, 255, 255, .2); color: #e9eef7; }
+.btn-ghost:hover { border-color: rgba(255, 255, 255, .42); background: rgba(255, 255, 255, .05); }
+
+.hero-visual { min-width: 0; }
+.hero-frame { position: relative; margin: 0; }
+.hero-frame .frame { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .15); background: #05070b; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .9); }
+.hero-frame img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.hero-frame .fig-tag {
+  position: absolute; top: 12px; left: 12px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(9, 14, 22, .72);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: #d6e0ee;
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .12em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.hero-frame figcaption { margin-top: 11px; font-family: var(--mono); font-size: .66rem; line-height: 1.65; color: #7f90a8; }
+.hero-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: clamp(28px, 4vw, 46px);
+  padding-top: 24px;
+  border-top: 1px dashed rgba(255, 255, 255, .18);
+}
+.stat .num { font-family: var(--display); font-size: clamp(1.55rem, 2.5vw, 2.1rem); font-weight: 700; line-height: 1.1; color: #fbf7ef; letter-spacing: -.01em; }
+.stat .num small { font-size: .55em; font-weight: 400; color: #9fb0c6; margin-left: 1px; }
+.stat .lbl { margin-top: 6px; font-size: .74rem; line-height: 1.55; color: #8b9cb4; }
+.hero-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; }
+.hero-note { margin: 0; font-family: var(--serif); font-size: .95rem; color: #9fb0c6; }
+.scroll-cue { display: inline-flex; align-items: center; gap: 8px; color: #dbe4f1; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-decoration: none; }
+.scroll-cue span { display: inline-block; animation: cue 1.8s ease-in-out infinite; }
+@keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* ============================================================
+   目录
+   ============================================================ */
+.toc { padding-top: 8px; }
+.toc-panel {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 24px 36px;
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+.toc-head .toc-kicker { margin: 0 0 6px; font-family: var(--mono); font-size: .66rem; letter-spacing: .16em; color: var(--accent); }
+.toc-head h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.28rem; line-height: 1.3; }
+.toc-head p { margin: 0; font-size: .78rem; line-height: 1.65; color: var(--muted); }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; align-content: start; }
+.toc-item { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px; padding: 10px 0; border-bottom: 1px dashed var(--line); text-decoration: none; }
+.toc-item:nth-last-child(-n+2) { border-bottom: 0; }
+.toc-num { grid-row: span 2; font-family: var(--mono); font-size: .7rem; color: var(--accent); padding-top: 3px; }
+.toc-title { font-size: .9rem; font-weight: 600; color: var(--ink); transition: color .18s ease; }
+.toc-sub { font-size: .73rem; line-height: 1.55; color: var(--muted); }
+.toc-item:hover .toc-title { color: var(--accent); }
+
+/* ============================================================
+   通用版式
+   ============================================================ */
+.section { padding-block: clamp(56px, 8vw, 104px); }
+.section-head { max-width: 840px; margin-bottom: clamp(28px, 4vw, 46px); }
+.kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--mono); font-size: .72rem; font-weight: 400; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
+.kicker .num { color: var(--accent); font-weight: 700; }
+.kicker::after { content: ""; width: 44px; height: 1px; background: var(--line-strong); }
+.section-head h2 { margin: 0 0 14px; font-family: var(--serif); font-size: clamp(1.9rem, 3.5vw, 2.9rem); font-weight: 700; line-height: 1.22; letter-spacing: -.01em; }
+.section-lede { max-width: 66ch; margin: 0; font-size: 1.02rem; line-height: 1.85; color: var(--ink-2); }
+
+.prose { font-size: 1.01rem; line-height: 1.95; color: var(--ink-2); }
+.prose strong { color: var(--ink); font-weight: 700; }
+.prose p { margin: 0 0 1.1em; }
+
+.pull-quote {
+  margin: 28px 0 0;
+  padding: 20px 24px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 14px 14px 0;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+  line-height: 1.7;
+}
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 2.6vw, 26px); box-shadow: var(--shadow-soft); }
+.panel > h3 { margin: 0 0 12px; font-family: var(--serif); font-size: 1.22rem; line-height: 1.35; }
+.panel-kicker { display: block; margin-bottom: 5px; font-family: var(--mono); font-size: .64rem; font-weight: 400; letter-spacing: .14em; color: var(--accent); }
+
+.callout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  background: var(--blue-soft);
+  color: var(--ink-2);
+  font-size: .92rem;
+  line-height: 1.75;
+}
+.callout::before { content: "◆"; flex: none; color: var(--blue); font-size: .7rem; line-height: 2.3; }
+.callout strong { color: var(--ink); }
+.callout.warm { background: var(--accent-soft); }
+.callout.warm::before { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; font-size: .87rem; line-height: 1.65; }
+th, td { padding: 11px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--mono); font-size: .66rem; font-weight: 400; letter-spacing: .08em; color: var(--muted); background: var(--panel-2); white-space: nowrap; }
+td strong { color: var(--ink); }
+.table-cap { margin: 10px 0 0; font-size: .74rem; line-height: 1.65; color: var(--muted); }
+
+/* 首屏滚动出现 */
+.js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ============================================================
+   00 起因
+   ============================================================ */
+.origin-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); gap: clamp(26px, 4.6vw, 58px); align-items: start; }
+.prose > p:first-of-type::first-letter {
+  float: left;
+  margin: .16em .12em 0 0;
+  font-family: var(--serif);
+  font-size: 3.3em;
+  line-height: .82;
+  color: var(--accent);
+  font-weight: 700;
+}
+.notebook {
+  position: sticky;
+  top: 96px;
+  padding: 26px 24px 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: background .25s ease;
+}
+.notebook::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 28px;
+  width: 88px;
+  height: 23px;
+  border-radius: 2px;
+  background: rgba(226, 87, 27, .2);
+  border: 1px solid rgba(226, 87, 27, .22);
+  transform: rotate(-2.5deg);
+}
+.notebook h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.22rem; }
+.notebook .nb-sub { margin: 0 0 16px; font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; color: var(--muted); }
+.nb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; counter-reset: nb; }
+.nb-list li { position: relative; padding-left: 30px; counter-increment: nb; }
+.nb-list li::before {
+  content: "0" counter(nb);
+  position: absolute; left: 0; top: .16em;
+  font-family: var(--mono); font-size: .68rem; color: var(--accent);
+  border: 1px solid var(--line); border-radius: 5px; padding: 0 3px; line-height: 1.5;
+}
+.nb-list b { display: block; font-size: .9rem; color: var(--ink); margin-bottom: 2px; }
+.nb-list span { display: block; font-size: .8rem; line-height: 1.7; color: var(--muted); }
+.nb-foot { margin-top: 18px; padding-top: 13px; border-top: 1px dashed var(--line); font-size: .8rem; line-height: 1.7; color: var(--ink-2); }
+.stamp {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 5px 9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  transform: rotate(-3deg);
+  opacity: .85;
+}
+
+/* ============================================================
+   01 系统
+   ============================================================ */
+.pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+.pipe-node {
+  position: relative;
+  padding: 17px 15px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+.pipe-node:first-child { border-top-color: var(--accent); }
+.pipe-node:last-child { border-top-color: var(--accent); }
+.pipe-node:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: .8rem;
+  color: var(--accent);
+  z-index: 2;
+}
+.pipe-no { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; color: var(--muted); }
+.pipe-title { margin: 6px 0 2px; font-size: .98rem; font-weight: 700; line-height: 1.4; }
+.pipe-sub { margin-bottom: 7px; font-family: var(--mono); font-size: .63rem; line-height: 1.55; color: var(--accent-ink); word-break: break-word; }
+.pipe-detail { margin: 0; font-size: .8rem; line-height: 1.7; color: var(--muted); }
+.pipe-detail code { font-size: .92em; padding: .05em .3em; }
+
+.split-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 20px; margin-top: 22px; align-items: start; }
+.compare-table td:last-child { background: var(--blue-soft); color: var(--ink); font-weight: 500; }
+.compare-table td:last-child strong { color: var(--blue-ink); }
+.budget-row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 62px; gap: 10px; align-items: center; margin-bottom: 11px; font-size: .8rem; }
+.budget-label { color: var(--ink-2); line-height: 1.4; }
+.budget-track { height: 8px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.budget-fill { display: block; height: 100%; border-radius: 99px; background: var(--blue); }
+.budget-fill.f1 { width: 70%; background: var(--accent); }
+.budget-fill.f2 { width: 22%; }
+.budget-fill.f3 { width: 4%; }
+.budget-fill.f4 { width: 14%; background: var(--ok); }
+.budget-val { font-family: var(--mono); font-size: .68rem; text-align: right; color: var(--muted); white-space: nowrap; }
+.budget-total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.budget-total span { font-size: .8rem; color: var(--muted); }
+.budget-total strong { font-family: var(--display); font-size: 1.55rem; line-height: 1; color: var(--accent-ink); }
+.budget-note { margin: 8px 0 0; font-size: .72rem; line-height: 1.6; color: var(--muted); }
+
+.milestones { list-style: none; margin: 20px 0 0; padding: 0; }
+.milestone { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px dashed var(--line); }
+.milestone:last-child { border-bottom: 0; padding-bottom: 0; }
+.m-code { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--accent); }
+.m-body b { display: block; font-size: .9rem; line-height: 1.5; color: var(--ink); }
+.m-body span { display: block; margin-top: 2px; font-size: .78rem; line-height: 1.6; color: var(--muted); }
+.m-status { padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--mono); font-size: .62rem; white-space: nowrap; }
+
+/* ============================================================
+   02 构思
+   ============================================================ */
+.decision { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: clamp(12px, 2.6vw, 28px); padding: clamp(22px, 3vw, 32px) 0; border-top: 1px solid var(--line); }
+.decision:last-of-type { border-bottom: 1px solid var(--line); }
+.d-num { font-family: var(--display); font-size: 2.15rem; font-weight: 700; line-height: 1; color: var(--line-strong); }
+.d-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 14px; }
+.d-head h3 { margin: 0; font-family: var(--serif); font-size: clamp(1.15rem, 1.8vw, 1.42rem); line-height: 1.4; }
+.tag { padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; font-family: var(--mono); font-size: .6rem; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
+.d-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.d-flow > div { padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.d-flow > div:last-child { background: var(--accent-soft); border-color: transparent; }
+.d-label { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .64rem; letter-spacing: .08em; color: var(--muted); }
+.d-flow > div:last-child .d-label { color: var(--accent-ink); }
+.d-flow p { margin: 0; font-size: .9rem; line-height: 1.82; color: var(--ink-2); }
+
+.code-card { margin-top: 24px; overflow: hidden; background: var(--code-bg); border: 1px solid rgba(255, 255, 255, .09); border-radius: 18px; box-shadow: var(--shadow); color: #dbe7f7; }
+.code-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.code-dots { display: inline-flex; gap: 5px; }
+.code-dots i { width: 8px; height: 8px; border-radius: 50%; background: #334155; display: block; }
+.code-dots i:first-child { background: #ff7a3d; }
+.code-dots i:nth-child(2) { background: #eab308; }
+.code-dots i:nth-child(3) { background: #2b7a58; }
+.code-title { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; color: #8fa3bd; }
+.code-layout { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); }
+.code-layout pre { margin: 0; padding: 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: .76rem; line-height: 1.78; color: #d8e4f5; tab-size: 4; }
+.code-layout pre code { color: inherit; }
+.code-notes { padding: 18px 20px; border-left: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .025); font-size: .82rem; line-height: 1.78; color: #b5c4d8; }
+.code-notes h4 { margin: 0 0 9px; font-family: var(--mono); font-size: .64rem; font-weight: 400; letter-spacing: .12em; color: #7f93ac; }
+.code-notes ul { margin: 0; padding-left: 1.1em; display: grid; gap: 7px; }
+.code-notes li::marker { color: #ff9d70; }
+.code-notes code { background: rgba(255, 255, 255, .08); border-color: transparent; color: #ffc29c; }
+
+/* ============================================================
+   03 时间线
+   ============================================================ */
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 136px; top: 10px; bottom: 16px; width: 1px; background: var(--line-strong); }
+.t-item { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 48px; padding-bottom: 26px; }
+.t-item:last-child { padding-bottom: 0; }
+.t-item::before { content: ""; position: absolute; left: 132px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+.t-time b { display: block; font-family: var(--display); font-size: 1.48rem; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); }
+.t-time span { display: block; margin-top: 3px; font-family: var(--mono); font-size: .64rem; line-height: 1.5; color: var(--muted); word-break: break-word; }
+.t-body { padding: 19px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft); }
+.t-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.t-head h3 { margin: 0; font-family: var(--serif); font-size: 1.18rem; line-height: 1.4; }
+.mood-tag { flex: none; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--mono); font-size: .63rem; line-height: 1.6; white-space: nowrap; }
+.mood-tag.blue { background: var(--blue-soft); color: var(--blue-ink); }
+.mood-tag.ok { background: var(--ok-soft); color: var(--ok); }
+.t-body > p { margin: 0 0 .65em; font-size: .93rem; line-height: 1.88; color: var(--ink-2); }
+.t-body > p:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   04 结构
+   ============================================================ */
+.gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.figure { margin: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft); }
+.figure.w7 { grid-column: span 7; }
+.figure.w5 { grid-column: span 5; }
+.figure.w6 { grid-column: span 6; }
+.figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #07090d; }
+.figure figcaption { padding: 11px 14px 13px; border-top: 1px solid var(--line); font-size: .77rem; line-height: 1.65; color: var(--muted); }
+.fig-num { display: block; margin-bottom: 3px; font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; color: var(--accent); }
+
+.spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.spec { position: relative; overflow: hidden; padding: 18px 18px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.spec::after { content: ""; position: absolute; right: -22px; top: -22px; width: 72px; height: 72px; border-radius: 50%; background: var(--accent-soft); opacity: .85; }
+.spec .num { position: relative; z-index: 1; font-family: var(--display); font-size: 1.72rem; font-weight: 700; line-height: 1.05; color: var(--ink); }
+.spec .num small { font-size: .52em; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.spec .lbl { margin-top: 8px; font-size: .85rem; font-weight: 600; line-height: 1.5; }
+.spec .sub { margin-top: 3px; font-size: .74rem; line-height: 1.6; color: var(--muted); }
+
+.structure-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+.s-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 15px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.s-idx { padding-top: 2px; font-family: var(--mono); font-size: .68rem; color: var(--accent); }
+.s-body h3 { margin: 0 0 3px; font-size: .97rem; font-weight: 700; }
+.s-body p { margin: 0; font-size: .88rem; line-height: 1.78; color: var(--ink-2); }
+.s-fit { display: inline-block; margin-top: 7px; padding: 2px 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue-ink); font-family: var(--mono); font-size: .64rem; line-height: 1.7; word-break: break-word; }
+
+.steps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.step-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 13px; padding: 17px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft); }
+.step-no { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: var(--bg); font-family: var(--display); font-size: 1.02rem; font-weight: 700; line-height: 1; }
+.step-card h3 { margin: 4px 0 6px; font-size: .98rem; font-weight: 700; line-height: 1.45; }
+.parts { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.part { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-2); color: var(--muted); font-family: var(--mono); font-size: .58rem; line-height: 1.6; }
+.step-text { margin: 0 0 8px; font-size: .85rem; line-height: 1.76; color: var(--ink-2); }
+.check { padding: 7px 10px; border-radius: 8px; background: var(--ok-soft); color: var(--ink-2); font-size: .77rem; line-height: 1.68; }
+.check b { margin-right: 4px; color: var(--ok); font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; }
+
+/* ============================================================
+   05 困难
+   ============================================================ */
+.troubles-intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 7px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: .64rem; color: var(--muted); }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: block; background: var(--accent); }
+.legend .l-blue { background: var(--blue); }
+.legend .l-green { background: var(--ok); }
+.legend .l-ink { background: var(--ink-2); }
+.troubles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.trouble {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 21px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+.trouble.cat-blue { border-left-color: var(--blue); }
+.trouble.cat-green { border-left-color: var(--ok); }
+.trouble.cat-ink { border-left-color: var(--ink-2); }
+.t-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 9px; }
+.trouble-no { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; color: var(--muted); }
+.cat-chip { padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--mono); font-size: .6rem; line-height: 1.7; }
+.cat-blue .cat-chip { background: var(--blue-soft); color: var(--blue-ink); }
+.cat-green .cat-chip { background: var(--ok-soft); color: var(--ok); }
+.cat-ink .cat-chip { background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--line); }
+.heat { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-family: var(--mono); font-size: .58rem; color: var(--muted); }
+.heat i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+.heat i.on { background: var(--accent); }
+.trouble h3 { margin: 0 0 11px; font-family: var(--serif); font-size: 1.16rem; line-height: 1.42; }
+.trouble dl { display: grid; gap: 8px; margin: 0; }
+.trouble dl > div { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 9px; align-items: start; }
+.trouble dt { padding-top: 2px; font-family: var(--mono); font-size: .63rem; letter-spacing: .02em; line-height: 1.7; color: var(--accent-ink); white-space: nowrap; }
+.trouble.cat-blue dt { color: var(--blue-ink); }
+.trouble.cat-green dt { color: var(--ok); }
+.trouble.cat-ink dt { color: var(--ink-2); }
+.trouble dd { margin: 0; font-size: .86rem; line-height: 1.82; color: var(--ink-2); }
+.trouble dl > div:last-child { margin-top: 3px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.trouble dl > div:last-child dd { color: var(--ink); font-weight: 500; }
+
+/* ============================================================
+   06 靶场
+   ============================================================ */
+.range-top { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 22px; align-items: start; margin-top: 24px; }
+#range .prose > p:first-of-type::first-letter { float: none; margin: 0; font: inherit; color: inherit; }
+.range-figure { margin: 0; }
+.range-mock {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #111111;
+  box-shadow: var(--shadow);
+}
+.rm-hud { position: absolute; top: 13px; left: 15px; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11px; line-height: 1.7; color: #5c5c5c; }
+.rm-hud .rm-input { display: inline-block; min-width: 36px; margin-left: 4px; padding: 1px 5px; border: 1px solid #cccccc; border-radius: 4px; color: #333333; text-align: center; background: #fff; }
+.rm-ball {
+  position: absolute;
+  left: 64%;
+  top: 37%;
+  width: clamp(52px, 9vw, 86px);
+  height: clamp(52px, 9vw, 86px);
+  border-radius: 50%;
+  background: #000000;
+  transform: translate(-50%, -50%);
+  animation: ball-drift 5s ease-in-out infinite alternate;
+}
+@keyframes ball-drift { from { transform: translate(-50%, -50%); } to { transform: translate(-58%, -44%) scale(.88); } }
+.rm-cross { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; transform: translate(-50%, -50%); }
+.rm-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: 92%; padding: 6px 12px; border-radius: 99px; background: rgba(0, 0, 0, .78); color: #ffffff; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.range-figure figcaption { margin-top: 10px; font-family: var(--mono); font-size: .66rem; line-height: 1.65; color: var(--muted); }
+.features-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.feature { padding: 13px 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
+.feature h3 { margin: 0 0 4px; font-size: .9rem; font-weight: 700; line-height: 1.45; }
+.feature p { margin: 0; font-size: .79rem; line-height: 1.72; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.ctrl { padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); font-family: var(--mono); font-size: .66rem; line-height: 1.6; color: var(--ink-2); }
+.ctrl b { color: var(--accent-ink); font-weight: 700; }
+.code-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.code-pair .code-card { margin-top: 0; }
+.code-pair .code-layout { display: block; }
+.code-pair pre { font-size: .72rem; line-height: 1.75; padding: 16px 18px; }
+.next-box { margin-top: 22px; }
+.next-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+.next-list li { padding: 10px 13px; border: 1px dashed var(--line-strong); border-radius: 11px; background: var(--panel); font-size: .82rem; line-height: 1.65; color: var(--ink-2); }
+.next-list li::before { content: "□"; margin-right: 6px; color: var(--accent); font-family: var(--mono); }
+
+/* ============================================================
+   07 心情
+   ============================================================ */
+.mood-card { margin-top: 24px; padding: clamp(16px, 2.6vw, 28px); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.mood-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-family: var(--mono); font-size: .64rem; letter-spacing: .08em; color: var(--muted); }
+.mood-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.mood-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mood-svg .grid-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 6; }
+.mood-svg .mood-area { fill: url(#moodGrad); }
+.mood-svg .mood-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mood-svg .mood-drop { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; }
+.mood-svg .mood-dot { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
+.mood-svg .mood-dot.peak { fill: var(--accent); }
+.mood-svg .mood-label { fill: var(--ink); font-family: var(--sans); font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+.mood-svg .mood-time { fill: var(--muted); font-family: var(--mono); font-size: 10.5px; text-anchor: middle; }
+.mood-svg .mood-axis { fill: var(--muted); font-family: var(--mono); font-size: 9.5px; text-anchor: end; }
+.mood-caption { margin: 6px 0 0; font-size: .78rem; line-height: 1.7; color: var(--muted); }
+.mood-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.mnote { padding: 19px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.mnote .mk { display: block; margin-bottom: 7px; font-family: var(--mono); font-size: .64rem; letter-spacing: .08em; color: var(--accent); }
+.mnote h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.08rem; line-height: 1.45; }
+.mnote p { margin: 0; font-size: .87rem; line-height: 1.82; color: var(--ink-2); }
+.kw-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.kw { padding: 4px 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); font-size: .76rem; color: var(--ink-2); }
+.kw:nth-child(3n+1) { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+.kw:nth-child(3n+2) { background: var(--blue-soft); border-color: transparent; color: var(--blue-ink); }
+
+/* ============================================================
+   08 复盘
+   ============================================================ */
+.gains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.gain { padding: 21px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow-soft); }
+.gain-no { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); font-family: var(--display); font-size: .98rem; font-weight: 700; }
+.gain h3 { margin: 0 0 7px; font-size: 1.03rem; font-weight: 700; line-height: 1.5; }
+.gain p { margin: 0; font-size: .86rem; line-height: 1.82; color: var(--ink-2); }
+.reflect-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; align-items: start; }
+.revisit { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.revisit li { position: relative; padding-left: 18px; font-size: .88rem; line-height: 1.8; color: var(--ink-2); }
+.revisit li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+.checklist { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.checklist li { position: relative; padding-left: 22px; font-size: .87rem; line-height: 1.75; color: var(--ink-2); }
+.checklist li::before { content: "□"; position: absolute; left: 0; top: 0; color: var(--accent); font-family: var(--mono); }
+.checklist code { font-size: .8em; }
+.closing-note { margin-top: 22px; padding: clamp(22px, 3.4vw, 34px); border-radius: 20px; background: #0a1019; color: #dfe8f5; border: 1px solid rgba(255, 255, 255, .09); position: relative; overflow: hidden; }
+.closing-note::after { content: ""; position: absolute; right: -70px; bottom: -110px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(226, 87, 27, .35), transparent 66%); pointer-events: none; }
+.closing-note .cn-kicker { position: relative; z-index: 1; display: block; margin-bottom: 9px; font-family: var(--mono); font-size: .64rem; letter-spacing: .14em; color: #ff9d70; }
+.closing-note p { position: relative; z-index: 1; margin: 0; max-width: 44em; font-family: var(--serif); font-size: clamp(1.1rem, 2vw, 1.42rem); line-height: 1.75; color: #f2ede4; }
+
+/* ============================================================
+   09 产出
+   ============================================================ */
+.files-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.file-card { display: flex; flex-direction: column; padding: 19px 19px 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: inherit; text-decoration: none; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.file-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--shadow); }
+.file-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+.file-type { padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--mono); font-size: .6rem; letter-spacing: .07em; line-height: 1.7; }
+.file-type.ft-blue { background: var(--blue-soft); color: var(--blue-ink); }
+.file-type.ft-green { background: var(--ok-soft); color: var(--ok); }
+.file-type.ft-ink { background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--line); }
+.file-arrow { color: var(--muted); font-family: var(--mono); font-size: .8rem; transition: transform .2s ease, color .2s ease; }
+.file-card:hover .file-arrow { color: var(--accent); transform: translate(2px, -2px); }
+.file-card h3 { margin: 0 0 6px; font-size: .98rem; font-weight: 700; line-height: 1.5; }
+.file-desc { flex: 1; margin: 0 0 13px; font-size: .82rem; line-height: 1.75; color: var(--ink-2); }
+.file-path { padding-top: 10px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: .62rem; line-height: 1.65; color: var(--muted); word-break: break-all; }
+.files-note { margin-top: 16px; font-size: .78rem; line-height: 1.75; color: var(--muted); }
+
+/* ============================================================
+   页脚
+   ============================================================ */
+.site-footer { margin-top: 30px; padding: 54px 0 26px; background: #0a1019; color: #c7d2e2; }
+.footer-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.footer-quote { max-width: 17em; margin: 0; font-family: var(--serif); font-size: clamp(1.45rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.45; color: #f7f2e9; }
+.footer-side { text-align: right; font-size: .8rem; line-height: 1.75; color: #8b9bb1; }
+.footer-side .brand { color: #f7f2e9; margin-bottom: 10px; justify-content: flex-end; }
+.footer-side p { margin: 0; }
+.footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 34px; padding-top: 17px; border-top: 1px solid rgba(255, 255, 255, .12); font-family: var(--mono); font-size: .65rem; line-height: 1.7; color: #7e8fa6; }
+.to-top { color: #dfe8f4; text-decoration: none; }
+.to-top:hover { color: #ff9d70; }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 1060px) {
+  .pipeline { grid-template-columns: 1fr; gap: 26px; }
+  .pipe-node:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -23px; transform: translateX(-50%); width: auto; }
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hero-visual { max-width: 620px; }
+  .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .files-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 920px) {
+  .nav { display: none; }
+  .header-actions { margin-left: auto; }
+  .origin-grid, .split-grid, .range-top { grid-template-columns: 1fr; }
+  .notebook { position: static; }
+  .troubles-grid { grid-template-columns: 1fr; }
+  .mood-notes, .gains { grid-template-columns: 1fr; }
+  .reflect-grid { grid-template-columns: 1fr; }
+  .d-flow { grid-template-columns: 1fr; }
+  .toc-panel { grid-template-columns: 1fr; gap: 14px; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .code-layout { grid-template-columns: 1fr; }
+  .code-notes { border-left: 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+  .code-pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .wrap { width: min(calc(100% - 32px), var(--wrap)); }
+  .hero { padding-top: 12px; }
+  .hero-panel { border-radius: 22px; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+  .hero-meta span + span::before { display: none; }
+  .hero-meta { gap: 4px 12px; }
+  .toc-list { grid-template-columns: 1fr; }
+  .toc-item:nth-last-child(-n+2) { border-bottom: 1px dashed var(--line); }
+  .toc-item:last-child { border-bottom: 0; }
+  .gallery { gap: 12px; }
+  .figure.w7, .figure.w5, .figure.w6 { grid-column: span 12; }
+  .timeline::before { left: 6px; }
+  .t-item { grid-template-columns: 1fr; gap: 8px; padding-left: 26px; padding-bottom: 22px; }
+  .t-item::before { left: 2px; top: 7px; }
+  .t-time { display: flex; align-items: baseline; gap: 10px; }
+  .t-time b { font-size: 1.3rem; }
+  .t-time span { margin-top: 0; }
+  .mood-svg { min-width: 640px; }
+  .d-head h3 { font-size: 1.12rem; }
+  .decision { grid-template-columns: 1fr; gap: 7px; }
+  .d-num { font-size: 1.4rem; }
+  .features-grid { grid-template-columns: 1fr; }
+  .files-grid { grid-template-columns: 1fr; }
+  .footer-side { text-align: left; }
+  .footer-side .brand { justify-content: flex-start; }
+  .milestone { grid-template-columns: 42px minmax(0, 1fr); }
+  .m-status { grid-column: 2; justify-self: start; }
+  .budget-row { grid-template-columns: 108px minmax(0, 1fr) 56px; }
+}
+@media (max-width: 480px) {
+  .brand-sub { display: none; }
+  .hero-panel { padding: 26px 22px 24px; }
+  .hero h1 { font-size: clamp(2rem, 10vw, 2.75rem); }
+  .hero-actions .btn { padding: .62rem .95rem; font-size: .8rem; }
+  .spec-grid { grid-template-columns: 1fr; }
+  .step-card { grid-template-columns: 1fr; }
+  .trouble dl > div { grid-template-columns: 1fr; gap: 0; }
+  .trouble dt { padding-top: 0; }
+  .rm-hint { font-size: 9px; padding: 5px 9px; }
+  .closing-note p { font-size: 1.02rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+@media print {
+  .site-header, .read-bar, .to-top, .hero-actions, .scroll-cue, .skip-link { display: none !important; }
+  body { background: #fff; color: #111; }
+  body::before, body::after { display: none; }
+  .wrap { width: 100%; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  .section { padding-block: 28px; }
+  .hero-panel { background: #fff; color: #111; border: 1px solid #ccc; box-shadow: none; }
+  .hero-panel::before, .hero-panel::after { display: none; }
+  .hero h1, .hero h1 .accent { color: #111 !important; -webkit-text-fill-color: #111; background: none; }
+  .hero .role, .hero .lede, .hero-meta, .stat .num, .stat .lbl, .hero-note, .scroll-cue, .eyebrow { color: #333; }
+  .panel, .trouble, .t-item, .step-card, .figure, .mnote, .gain, .file-card, .mood-card { box-shadow: none; break-inside: avoid; }
+  .site-footer { background: #fff; color: #333; }
+  .footer-quote { color: #111; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="read-bar" aria-hidden="true"><span id="readBar"></span></div>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="../log/index(1).html" aria-label="返回个人主页">
+      <span class="brand-mark" aria-hidden="true">TF</span>
+      <span class="brand-text">
+        吴亦城 · 马睿欣 · 陶志国
+        <span class="brand-sub">TF-3 · MAKING LOG</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="日志导航">
+      <a href="#origin">起因</a>
+      <a href="#system">系统</a>
+      <a href="#decisions">构思</a>
+      <a href="#timeline">时间线</a>
+      <a href="#structure">结构</a>
+      <a href="#troubles">困难</a>
+      <a href="#range">靶场</a>
+      <a href="#mood">心情</a>
+      <a href="#files">产出</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 0 1 11.2 3a8.5 8.5 0 1 0 9.8 9.8Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-panel">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span>代码到实物 · 制作日志 / MAKING OF</p>
+            <h1>
+              <span>把一双眼睛</span>
+              <span>装到三脚架上，</span>
+              <span class="accent">让蓝球自己</span>
+              <span class="accent">撞上准星。</span>
+            </h1>
+            <p class="role">ESP32-CAM 端侧视觉 Aim Lab 自动瞄准系统 · 设计手记</p>
+            <p class="lede">
+              一个纯色的蓝球，一块 24 英寸的屏，一块 27 × 40.5 mm 的开发板。今天想把它们连成一条不用 Wi‑Fi 的闭环：让摄像头自己看懂球在哪，让支架把它稳稳对准屏幕，再做一个纯白的靶场，反复验证“看见—计算—开火”这件事。
+            </p>
+            <div class="hero-meta" aria-label="作者与时间">
+              <span>吴亦城 · 马睿欣 · 陶志国</span>
+              <span>组号 TF-3</span>
+              <span>西南交通大学</span>
+              <span>2026.12.19 — 12.20</span>
+              <span>成都</span>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#origin">从头读起 <span aria-hidden="true">↓</span></a>
+              <a class="btn btn-ghost" href="../baji/index.html">打开打靶软件 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <figure class="hero-frame">
+              <div class="frame">
+                <span class="fig-tag">FIG. 01 / 600 mm</span>
+                <img src="assets/hero.png" alt="ESP32-CAM 三脚架支架整体渲染图：橙黑配色支架站在桌面上，摄像头对准 600 mm 外的显示器，屏幕中是 Aim Lab 蓝球画面">
+              </div>
+              <figcaption>支架、ESP32-CAM 与 600 mm 外的 Aim Lab 屏幕 —— 这张图是先把“它应该长什么样”想清楚之后才有的。</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="项目关键数字">
+          <div class="stat">
+            <div class="num">25–50<small> ms</small></div>
+            <div class="lbl">目标端到端延迟<br>（设计指标，待实测）</div>
+          </div>
+          <div class="stat">
+            <div class="num">54.8<small>°</small></div>
+            <div class="lbl">OV2640 水平视场角<br>垂直 42.5° / 4:3</div>
+          </div>
+          <div class="stat">
+            <div class="num">13<small> 件</small></div>
+            <div class="lbl">3D 打印件<br>另有 1 个总装参考件</div>
+          </div>
+          <div class="stat">
+            <div class="num">8<small> 步</small></div>
+            <div class="lbl">支架组装流程<br>每一步都带“检查”</div>
+          </div>
+        </div>
+
+        <div class="hero-foot">
+          <p class="hero-note">今天没有上电。先把“它应该怎么装、怎么测”想清楚。</p>
+          <a class="scroll-cue" href="#origin">往下读 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc wrap" aria-label="全文目录">
+    <div class="toc-panel">
+      <div class="toc-head">
+        <p class="toc-kicker">CONTENTS</p>
+        <h2>这篇日志写了什么</h2>
+        <p>从想法、方案、建模，到说明书与打靶软件；也包括那些让我卡住、返工和突然通了的时刻。</p>
+      </div>
+      <div class="toc-list">
+        <a class="toc-item" href="#origin"><span class="toc-num">00</span><span class="toc-title">起因：为什么是这颗蓝球</span><span class="toc-sub">一个念头，和被现实拉回来的瞬间</span></a>
+        <a class="toc-item" href="#system"><span class="toc-num">01</span><span class="toc-title">系统：从镜头到准星</span><span class="toc-sub">数据流、方案对比、延迟预算与里程碑</span></a>
+        <a class="toc-item" href="#decisions"><span class="toc-num">02</span><span class="toc-title">构思：五个岔路口</span><span class="toc-sub">每个“决定”背后，都是当时很纠结的取舍</span></a>
+        <a class="toc-item" href="#timeline"><span class="toc-num">03</span><span class="toc-title">时间线：从中午到傍晚</span><span class="toc-sub">文件的创建时间，和那一天的起伏</span></a>
+        <a class="toc-item" href="#structure"><span class="toc-num">04</span><span class="toc-title">结构：给它一个不会歪的位置</span><span class="toc-sub">三脚架、球头云台、夹具与 8 步组装</span></a>
+        <a class="toc-item" href="#troubles"><span class="toc-num">05</span><span class="toc-title">困难：13 个卡住我的瞬间</span><span class="toc-sub">当时怎么想，最后怎么解决，留下了什么</span></a>
+        <a class="toc-item" href="#range"><span class="toc-num">06</span><span class="toc-title">靶场：一块纯白的房间</span><span class="toc-sub">第一人称打靶软件，以及它被推翻重写的故事</span></a>
+        <a class="toc-item" href="#mood"><span class="toc-num">07</span><span class="toc-title">心情：起伏曲线与真心话</span><span class="toc-sub">兴奋、别扭、心流，还有舍不得关电脑</span></a>
+        <a class="toc-item" href="#reflection"><span class="toc-num">08</span><span class="toc-title">复盘：今天没做完的事</span><span class="toc-sub">三个收获、三条如果重来、一份明天的待办</span></a>
+        <a class="toc-item" href="#files"><span class="toc-num">09</span><span class="toc-title">产出：摊在桌上的文件</span><span class="toc-sub">说明书、说明书 PDF、打印件、模型与靶场</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ 00 起因 ============ -->
+  <section class="section" id="origin">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">00</span> / WHY</p>
+        <h2>一个蓝球，和它身后那条太长的路</h2>
+        <p class="section-lede">事情开始得很具体：Aim Lab 里一个高饱和度的蓝球弹出来，留给你的时间不到一秒。我想知道，能不能让它被“看见”得再快一点。</p>
+      </header>
+
+      <div class="origin-grid">
+        <div class="prose reveal">
+          <p>事情是从一个很具体的画面开始的：Aim Lab 里，一个高饱和度的蓝球在深色屏幕上弹出来，留给你不到一秒。市面上常见的做法，是把摄像头画面通过 Wi‑Fi 传到电脑，再让电脑去识别。听上去没问题，直到你想到会场里挤满的 2.4GHz 热点、HTTP MJPEG 基于 TCP 的重传，还有 100 到 300 毫秒的延迟——球早就换位置了。</p>
+          <p>我盯着桌角那块小板子想：识别一个纯色圆，真的需要把整帧图像搬到另一台机器上吗？ESP32-CAM 上有 OV2640，有双核 LX6，还有足够的内部 SRAM 放下一帧 160×120 的 RGB565。如果让它在片上直接把蓝色像素的质心算出来，串口每次只吐 6 到 8 个字节的偏差，链路会不会一下子干净很多？</p>
+          <p>但很快，我被现实拉回来。此前脑子里一直记的是 <strong>ESP32-C3</strong>——小巧、带原生 USB，甚至想过直接做 USB HID 鼠标。翻过板子，丝印清清楚楚写着 <strong>ESP32-CAM</strong>；OV2640 还通过一条橙色 FPC 排线固定在板卡上，根本拆不下来。心里“咯噔”了一下，随后反而踏实了：至少现在知道手里拿的是什么，而不是照着错误的型号写一晚上代码。</p>
+          <p>于是今天给自己划了三块地：把方案和边界写清楚；给摄像头做一个能复现位置的三脚架；再做一个能反复点、能手动调球大小的靶场，用来验证整个闭环的几何与手感。算法、结构、说明书、打靶软件——它们看起来是四件事，其实都指向同一个问题：<strong>怎样让“看见蓝球”这件事，变得稳定、可重复、可检查。</strong></p>
+          <p>这篇日志不是一份漂亮的项目总结。它更像摊在桌上的草稿纸：有涂改，有绕路，有盯着屏幕发呆的时刻，也有突然通了的十秒钟。我把它们都写下来，因为比起最后那几个文件，我更想记住今天是怎么走过来的。</p>
+
+          <blockquote class="pull-quote">“先别急着让系统跑起来。先让它有机会被看懂、被装对、被反复测试。”</blockquote>
+        </div>
+
+        <aside class="notebook reveal" style="--d:.08s" aria-label="开工时的三个问号">
+          <h3>开工时的三个问号</h3>
+          <p class="nb-sub">NOTEBOOK / 2026.12.19</p>
+          <ol class="nb-list">
+            <li><b>算法跑得动吗？</b><span>QQVGA 的 RGB565，纯整数质心，目标每帧 2–8 ms，不碰浮点 HSV，更不碰神经网络。</span></li>
+            <li><b>摄像头放哪儿？</b><span>600 mm 外要完整看到 24 寸屏幕的四角，高度还得能调——不能拿两本书垫着凑合。</span></li>
+            <li><b>怎么知道瞄准对了？</b><span>先做一块第一人称白底靶场：白底黑球、鼠标转头、左键开火、球的大小随手可调。</span></li>
+          </ol>
+          <p class="nb-foot">把四个交付物摆在一起看，它们其实是在回答同一个问题：<strong>怎样让“看见”变得可信。</strong></p>
+          <span class="stamp">DESIGN DAY<br>2026.12.19</span>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 系统 ============ -->
+  <section class="section" id="system">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">01</span> / SYSTEM</p>
+        <h2>一页看懂：从镜头到准星，只有四步</h2>
+        <p class="section-lede">把整条链路摊平，会发现它比想象中短：采集、解算、传输、执行。真正难的不是写一个复杂算法，而是让每个环节都不掉链子。</p>
+      </header>
+
+      <div class="pipeline reveal" role="list" aria-label="系统数据流">
+        <div class="pipe-node" role="listitem">
+          <span class="pipe-no">STEP 01</span>
+          <h3 class="pipe-title">蓝球目标</h3>
+          <div class="pipe-sub">24″ 显示器 · 531 × 299 mm</div>
+          <p class="pipe-detail">深色背景上的高饱和度蓝色圆球，尺寸、亮度、位置都会变；这是整条链路唯一要追踪的东西。</p>
+        </div>
+        <div class="pipe-node" role="listitem">
+          <span class="pipe-no">STEP 02</span>
+          <h3 class="pipe-title">OV2640 采集</h3>
+          <div class="pipe-sub">QQVGA 160×120 · RGB565</div>
+          <p class="pipe-detail">直出 RGB565，绕过 JPEG 编码；19,200 像素约 38 KB，能放进内部 SRAM。关闭 AEC / AWB，手动锁定曝光。</p>
+        </div>
+        <div class="pipe-node" role="listitem">
+          <span class="pipe-no">STEP 03</span>
+          <h3 class="pipe-title">端侧质心解算</h3>
+          <div class="pipe-sub">整数阈值 · 2–8 ms / 帧</div>
+          <p class="pipe-detail">拆 R5 / G6 / B5 通道，整数差分找蓝色像素；一次遍历同时累加 <code>sum_x</code>、<code>sum_y</code>、<code>count</code>，算出偏差。</p>
+        </div>
+        <div class="pipe-node" role="listitem">
+          <span class="pipe-no">STEP 04</span>
+          <h3 class="pipe-title">UART 串口输出</h3>
+          <div class="pipe-sub">921600 baud · 6–8 字节 / 帧</div>
+          <p class="pipe-detail">只发 <code>X±dx Y±dy C计数</code> 这样的小报文，走 USB-TTL 物理有线；没有 Wi‑Fi，没有整帧图片。</p>
+        </div>
+        <div class="pipe-node" role="listitem">
+          <span class="pipe-no">STEP 05</span>
+          <h3 class="pipe-title">PD 控制与执行</h3>
+          <div class="pipe-sub">死区滤波 → 鼠标 / 舵机</div>
+          <p class="pipe-detail">路线 A：PC 上位机跑 PD + 死区，用 SendInput 控制鼠标；路线 B：二轴舵机云台 + 激光，做物理打靶闭环。</p>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <div><strong>从 STEP 02 到 STEP 04，全部发生在板子上。</strong> 没有 Wi‑Fi 图传，没有 JPEG 编解码，也没有上位机神经网络。链路里真正流动的，只有一串很小的坐标——这也是它敢把目标延迟定在 25–50 ms 的底气。</div>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel reveal">
+          <span class="panel-kicker">COMPARE / 两条路线</span>
+          <h3>为什么放弃“Wi‑Fi 图传 → PC 推理”</h3>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>Wi‑Fi MJPEG → PC</th>
+                  <th>本方案：端侧直算 → 串口</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>端到端延迟</strong></td><td>约 100–300 ms，抖动明显</td><td>目标 25–50 ms，稳定可控</td></tr>
+                <tr><td><strong>目标帧率</strong></td><td>QVGA 约 15–25 FPS</td><td>QQVGA 目标 30–50 FPS</td></tr>
+                <tr><td><strong>主要瓶颈</strong></td><td>JPEG 编码 + Wi‑Fi 竞争 + PC 解码</td><td>OV2640 曝光与 DMA 传输</td></tr>
+                <tr><td><strong>抗干扰能力</strong></td><td>弱，依赖现场无线环境</td><td>强，USB-TTL 有线基本零丢包</td></tr>
+                <tr><td><strong>传输带宽</strong></td><td>数 Mbps 持续视频流</td><td>每帧仅约 6–8 字节坐标</td></tr>
+                <tr><td><strong>算力位置</strong></td><td>依赖 PC 的 GPU / CPU</td><td>仅需片上双核，关 Wi‑Fi 更稳更省电</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-cap">注：表中“目标值”来自方案阶段的设计预算，尚未上机实测；等固件烧进去之后，再回来把它们改成实测数字。</p>
+        </div>
+
+        <div class="panel reveal" style="--d:.08s">
+          <span class="panel-kicker">BUDGET / 延迟预算</span>
+          <h3>25–50 ms 是怎么估出来的</h3>
+          <div class="budget" aria-label="设计延迟预算">
+            <div class="budget-row">
+              <span class="budget-label">OV2640 采集</span>
+              <div class="budget-track"><span class="budget-fill f1"></span></div>
+              <span class="budget-val">20–33 ms</span>
+            </div>
+            <div class="budget-row">
+              <span class="budget-label">片上质心解算</span>
+              <div class="budget-track"><span class="budget-fill f2"></span></div>
+              <span class="budget-val">2–8 ms</span>
+            </div>
+            <div class="budget-row">
+              <span class="budget-label">UART 921600</span>
+              <div class="budget-track"><span class="budget-fill f3"></span></div>
+              <span class="budget-val">&lt; 0.1 ms</span>
+            </div>
+            <div class="budget-row">
+              <span class="budget-label">PD / 执行输出</span>
+              <div class="budget-track"><span class="budget-fill f4"></span></div>
+              <span class="budget-val">1–5 ms</span>
+            </div>
+            <div class="budget-total">
+              <span>合计目标（估算）</span>
+              <strong>25–50 ms</strong>
+            </div>
+            <p class="budget-note">按 QQVGA 目标 30–50 FPS 的帧周期估算。最大的一块仍是采集与曝光；识别本身只占很小一段，这正是把算法放到端侧的意义。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:20px">
+        <span class="panel-kicker">MILESTONES / M1–M5</span>
+        <h3>设计已经冻结，验证留给明天</h3>
+        <ol class="milestones">
+          <li class="milestone">
+            <span class="m-code">M1</span>
+            <span class="m-body"><b>硬件连通</b><span>接线表、IO0↔GND 烧录流程、5V 供电规范已写入文档；开发板锁定 AI Thinker ESP32-CAM。</span></span>
+            <span class="m-status">待上电</span>
+          </li>
+          <li class="milestone">
+            <span class="m-code">M2</span>
+            <span class="m-body"><b>画面校准</b><span>方案是关闭 AEC / AWB、手动锁定曝光与白平衡；还要在真实屏幕上记录蓝球与背景的 RGB565 数值。</span></span>
+            <span class="m-status">待实测</span>
+          </li>
+          <li class="milestone">
+            <span class="m-code">M3</span>
+            <span class="m-body"><b>端侧识别</b><span>RGB565 整数质心伪代码已冻结；下一步把它变成能烧录的固件，确认 921600 下稳定吐出 <code>(dx, dy)</code>。</span></span>
+            <span class="m-status">待烧录</span>
+          </li>
+          <li class="milestone">
+            <span class="m-code">M4</span>
+            <span class="m-body"><b>闭环控制</b><span>PD + 死区的架构、鼠标注入与舵机云台两条路线已定；等真实坐标流稳定后再整定参数。</span></span>
+            <span class="m-status">待联调</span>
+          </li>
+          <li class="milestone">
+            <span class="m-code">M5</span>
+            <span class="m-body"><b>现场演示验收</b><span>断开 Wi‑Fi，连续运行，记录延迟、帧率与命中率，拿真实数据说话。</span></span>
+            <span class="m-status">待演示</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 构思 ============ -->
+  <section class="section" id="decisions">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">02</span> / DECISIONS</p>
+        <h2>五个岔路口，和当时的取舍</h2>
+        <p class="section-lede">动手之前，我在几个地方停了很久。下面这些决定，决定了后面所有文件长什么样；也记录了我当时“纠结什么、又为什么这样选”。</p>
+      </header>
+
+      <div class="decisions">
+        <article class="decision reveal">
+          <div class="d-num">01</div>
+          <div class="d-body">
+            <div class="d-head">
+              <h3>不走 Wi‑Fi 图传，把计算搬到摄像头旁边</h3>
+              <span class="tag">链路</span><span class="tag">延迟</span>
+            </div>
+            <div class="d-flow">
+              <div>
+                <span class="d-label">当时纠结</span>
+                <p>最省事的方案是拿现成的 CameraWebServer，开一路 MJPEG，在电脑上写个脚本找蓝色块。但会场无线环境不可控，延迟从 100 ms 抖到 300 ms 时，再准的 PID 也救不回来；更别说整帧图像里 99% 的像素和蓝球无关。</p>
+              </div>
+              <div>
+                <span class="d-label">最后决定</span>
+                <p>OV2640 直接出 RGB565，分辨率压到 QQVGA 160×120，帧缓冲放进内部 SRAM；识别、求质心、算偏差全部在片上完成，只通过串口发 6–8 字节。Wi‑Fi 只在第一阶段的取景校准里临时用，正式运行直接关掉射频。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="decision reveal">
+          <div class="d-num">02</div>
+          <div class="d-body">
+            <div class="d-head">
+              <h3>用 RGB565 整数差分，而不是浮点 HSV 或神经网络</h3>
+              <span class="tag">算法</span><span class="tag">算力</span>
+            </div>
+            <div class="d-flow">
+              <div>
+                <span class="d-label">当时纠结</span>
+                <p>HSV 的 H 通道确实更抗光照，但每像素都要做 RGB→HSV 的乘除和分支，在双核 LX6 上跑 19,200 个像素，时间和功耗都不划算。YOLO 更不用说——为了一个纯色球上模型，像拿大炮打蚊子。</p>
+              </div>
+              <div>
+                <span class="d-label">最后决定</span>
+                <p>把 RGB565 拆成 R5 / G6 / B5，G 右移一位对齐到 0–31，再用纯整数判定：<code>b &gt; 20 &amp;&amp; (b - r) &gt; 10 &amp;&amp; (b - g) &gt; 8</code>。不需要浮点，不需要额外内存，遍历一遍就能同时累加 <code>sum_x</code>、<code>sum_y</code> 和 <code>count</code>，目标每帧 2–8 ms。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="decision reveal">
+          <div class="d-num">03</div>
+          <div class="d-body">
+            <div class="d-head">
+              <h3>两阶段切换：先用 Wi‑Fi 校准，再断网运行</h3>
+              <span class="tag">调试</span><span class="tag">流程</span>
+            </div>
+            <div class="d-flow">
+              <div>
+                <span class="d-label">当时纠结</span>
+                <p>只跑端侧算法，调试时就像蒙着眼睛：不知道镜头到底拍到了什么，也不知道蓝球有没有过曝。可一直开着 Wi‑Fi，又会把功耗、发热和延迟都带回来。</p>
+              </div>
+              <div>
+                <span class="d-label">最后决定</span>
+                <p>阶段一临时开 CameraWebServer 或串口截图，专门做物理对位和曝光校准：关 AEC / AWB，手动锁定曝光与白平衡，盯着蓝球在画面里的颜色值。阶段二关 Wi‑Fi，烧端侧固件，串口 921600 吐坐标。两套模式各司其职，而不是互相妥协。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="decision reveal">
+          <div class="d-num">04</div>
+          <div class="d-body">
+            <div class="d-head">
+              <h3>执行端留两条路：PC 鼠标注入与物理云台</h3>
+              <span class="tag">执行</span><span class="tag">风险</span>
+            </div>
+            <div class="d-flow">
+              <div>
+                <span class="d-label">当时纠结</span>
+                <p>ESP32-CAM 没有原生 USB HID，不能直接把自己伪装成鼠标。是再买一块 ESP32-S2/S3 或 Pro Micro 专门做 HID，还是干脆转向舵机云台？两条路看起来都不便宜，也都不想放弃。</p>
+              </div>
+              <div>
+                <span class="d-label">最后决定</span>
+                <p>先保留双路线。路线 A 在 PC 上跑 PD + 死区滤波，用 SendInput 控制鼠标，尽快验证闭环；路线 B 用两路舵机带动激光头做物理打靶，演示更直观。两条路线共用同一份串口坐标协议，以后换执行端不用改视觉。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="decision reveal">
+          <div class="d-num">05</div>
+          <div class="d-body">
+            <div class="d-head">
+              <h3>先做一套能复现位置的支架，而不是拿书垫</h3>
+              <span class="tag">结构</span><span class="tag">可复现</span>
+            </div>
+            <div class="d-flow">
+              <div>
+                <span class="d-label">当时纠结</span>
+                <p>最开始想省事：桌上垫两本书，把摄像头往上一放，能拍到屏幕就行。可摄像头差 5 mm，画面里的球就可能偏出好几个像素；每次碰一下线、换个姿势，又得重新对位，根本没法判断问题出在算法还是机位。</p>
+              </div>
+              <div>
+                <span class="d-label">最后决定</span>
+                <p>做一套专门的三脚架支架：三脚底座、伸缩立柱、球头云台、ESP32-CAM 夹具。高度 70 mm 行程，俯仰靠球头，所有配合尺寸直接建进模型，还配一份 8 步组装说明书。这样“镜头在哪儿”从一件随手的事，变成一个可以被校准的固定量。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="code-card reveal">
+        <div class="code-head">
+          <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="code-title">centroid_rgb565.c — 端侧质心解算（伪代码）</span>
+        </div>
+        <div class="code-layout">
+          <pre><code>// RGB565: R 5位 (0~31) / G 6位 (0~63) / B 5位 (0~31)
+uint32_t sum_x = 0, sum_y = 0, count = 0;
+
+for (int y = 0; y &lt; height; y++) {
+    for (int x = 0; x &lt; width; x++) {
+        uint16_t p = fb-&gt;buf[y * width + x]; // 视字节序决定是否交换高低字节
+        uint8_t r = (p &gt;&gt; 11) &amp; 0x1F;
+        uint8_t g = (p &gt;&gt; 6)  &amp; 0x1F;        // G 右移一位，对齐到 0~31
+        uint8_t b = p &amp; 0x1F;
+
+        // 蓝色显著高于红、绿，且具备一定亮度（过滤暗部噪点）
+        if (b &gt; 20 &amp;&amp; (b - r) &gt; 10 &amp;&amp; (b - g) &gt; 8) {
+            sum_x += x;
+            sum_y += y;
+            count++;
+        }
+    }
+}
+
+if (count &gt; MIN_AREA_THRESHOLD) {
+    int cx = sum_x / count;
+    int cy = sum_y / count;
+    int dx = cx - (width / 2);
+    int dy = cy - (height / 2);
+    Serial.printf("X%dY%dC%lu\n", dx, dy, count);
+}</code></pre>
+          <aside class="code-notes">
+            <h4>WHY IT WORKS / 几个小心思</h4>
+            <ul>
+              <li><code>g = (p &gt;&gt; 6) &amp; 0x1F</code>：把 6 位的绿通道右移一位，和红、蓝统一到 0–31，后面的差分才有意义。</li>
+              <li><code>b &gt; 20</code>：先要求蓝色分量本身够亮，过滤掉暗部噪点；只做差分的话，很暗的蓝灰色也会被误判。</li>
+              <li><code>count &gt; MIN_AREA_THRESHOLD</code>：面积太小的蓝点不当作目标，避免反光或噪点把质心拽跑。</li>
+              <li>输出 <code>dx, dy</code> 而不是绝对坐标：PC 或舵机直接拿到“该往哪边修正多少”，少一步换算。</li>
+              <li>整个过程没有浮点、没有动态内存，只有一次线性遍历——这就是它能塞进每帧 2–8 ms 的原因。</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 时间线 ============ -->
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">03</span> / TIMELINE</p>
+        <h2>12 月 19 日，从中午到傍晚</h2>
+        <p class="section-lede">下面这些时间来自文件的创建与修改记录，也来自我当时的记忆。它不精确到分钟，但足够还原那一天的起伏。</p>
+      </header>
+
+      <ol class="timeline">
+        <li class="t-item reveal">
+          <div class="t-time"><b>12:47</b><span>goal.md</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>先写下“不做什么”</h3>
+              <span class="mood-tag">清醒 / 有点心虚</span>
+            </div>
+            <p>中午坐下，先打开一个空白的 goal.md。我强迫自己先写“核心定位”和“不做什么”：端侧计算、零 Wi‑Fi 依赖、只追踪高饱和蓝色目标。写的过程中又把 ESP32-C3 的旧记忆改掉，把“AI Thinker ESP32-CAM”和接线表一条条钉进文档。写完那一刻心里安定了不少——至少今天不会在错误的板子上浪费时间。</p>
+            <p>我还把 M1 到 M5 五个里程碑列了出来。后来每次想加功能，我都会回到这份文档看一眼：现在做的东西，属于哪一步？</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>12:57</b><span>Blender 工程</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>给摄像头造一个家</h3>
+              <span class="mood-tag blue">专注到忘了时间</span>
+            </div>
+            <p>按完保存，Blender 里还只有中心毂和几条支腿。我把 600 mm 距离、280 mm 屏幕中心高、54.8° 视场角写在便签上，然后从下往上搭：底座、外管、锁紧环、内管、球头、顶板、夹具。每加一个零件，都要问自己一句：它靠什么固定？销？插？还是自攻螺丝？</p>
+            <p>那段时间很安静，脑子里几乎只剩下尺寸和孔位。偶尔抬头，窗外已经暗了一点。</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>13:03</b><span>stl/ · 14 files</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>14 个 STL 落地</h3>
+              <span class="mood-tag ok">小得意</span>
+            </div>
+            <p>导出 14 个 STL 时，窗口里排了一长串文件名。13 个要打印，1 个总装参考。我逐个检查尺寸、数量和摆放方向：支腿平放、脚垫开口朝上、顶板翻 180°、旋钮竖直。看到 <code>00_Assembly_Reference.stl</code> 把整套东西合在一起时，第一次有了“这东西真的能站在桌上”的实感。</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>14:13</b><span>baji / first draft</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>白底黑球，先点起来</h3>
+              <span class="mood-tag blue">轻松</span>
+            </div>
+            <p>下午开始写打靶软件。第一版很小：一张纯白的画布，用随机函数在黑球出现的位置画一个黑色圆，点中计数，旁边留一个直径输入框。窗口拉伸时还要把球重新摆回画面内，免得被裁掉。它证明了一件事：几十行代码就能让“瞄准—命中”形成一个即时反馈的循环。</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>15:10</b><span>第一次动摇</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>“这不像 Aim Lab”</h3>
+              <span class="mood-tag">别扭 / 不甘心</span>
+            </div>
+            <p>第一版做完，我点了几次，却越看越别扭。球永远贴在一个平面上，没有远近，不能转头去找，大小变化也只是数字在变。Aim Lab 是立体的、第一人称的，而我的版本更像一张会动的幻灯片。那一刻有点泄气：功能都实现了，为什么感觉不对？</p>
+            <p>我关掉页面，盯着天花板发了会儿呆。后来想明白了：不是细节没调好，是模型选错了。</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>15:37</b><span>baji / 3D rewrite</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>推翻重写：把视角还给玩家</h3>
+              <span class="mood-tag blue">较劲 → 心流</span>
+            </div>
+            <p>决定推翻重写。把 2D 坐标换成相机的偏航、俯仰与正交基，把球放到相机前方 4–12 米、水平 ±50°、垂直 ±24° 的空间里，再用透视投影画出来。点击画面捕获鼠标，<code>movementX / Y</code> 控制转头，WASD 水平移动，左键开火。</p>
+            <p>当视角第一次真的转起来、远处的黑球随距离缩小，我对着屏幕“噢”了一声——今天最快乐的十秒，大概就是这里。2D 版的脱靶统计先放下了，留到下一版补回来。</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>16:19</b><span>assembly-guide.html / .pdf</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>说明书：把结构讲给另一个人听</h3>
+              <span class="mood-tag">耐心快到极限</span>
+            </div>
+            <p>写组装说明书比建模更磨人。哪个销穿过哪片耳座、旋钮从哪边拧进去、顶板哪面朝前——这些在模型里一目了然的事，落在文字里就变得绕口。我重排了几遍结构，最后定成“零件清单—打印参数—爆炸图—8 步组装—视场校验—FAQ”，每一步后面都加一条“检查”，让读者能自己确认没装错。</p>
+            <p>导出 PDF 时，图很大，文件到了 6 MB 左右，但清晰度舍不得再压。看到分页正常、图没有断在页缝里，才松了口气。</p>
+          </div>
+        </li>
+
+        <li class="t-item reveal">
+          <div class="t-time"><b>18:00</b><span>收工前</span></div>
+          <div class="t-body">
+            <div class="t-head">
+              <h3>把今天摊在桌上</h3>
+              <span class="mood-tag ok">累，但满足</span>
+            </div>
+            <p>关掉 Blender 前又看了一遍渲染图：橙色和黑色的支架站在桌面上，摄像头对着 600 mm 外的屏幕，取景画面里四角完整、蓝球清晰。算法还没烧进板子，舵机也还没转起来，但今天已经把“它应该长什么样、怎么装、怎么测”想明白了。</p>
+            <p>累是真的，舍不得关电脑也是真的。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 04 结构 ============ -->
+  <section class="section" id="structure">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">04</span> / STRUCTURE</p>
+        <h2>给它一个不会歪的位置</h2>
+        <p class="section-lede">支架不是配角。镜头的位置每偏一点，画面里的蓝球就偏几个像素；它决定了整个视觉系统能不能被稳定地复现。</p>
+      </header>
+
+      <div class="prose reveal">
+        <p>我最初对支架的要求只有“立起来”，真正开始画才发现要同时满足四件事：<strong>一要够稳</strong>，三脚张开后在桌面不晃；<strong>二要高矮可调</strong>，因为显示器和桌面的高度都不是固定的；<strong>三要能俯仰</strong>，让镜头光轴对准屏幕中心；<strong>四要能把 ESP32-CAM 牢牢夹住</strong>，还不能挡住镜头、FPC 排线和排针。</p>
+        <p>于是结构被拆成从下到上的七层：三脚底座 → 外立柱管 → 锁紧环与旋钮 → 伸缩内管 → 球头座 → 球体与顶板 → 摄像头夹具。每一层都用真实的装配关系连接——销孔、插孔、通孔、球窝、定位盲孔和自攻底孔都建进了模型，而不是画一个好看的外壳再靠胶水糊上去。配色选了橙与黑：橙色留给需要“动手拧、动眼看”的可调件和装饰环，黑色做主体，打印分盘也更干净。</p>
+      </div>
+
+      <div class="gallery reveal">
+        <figure class="figure w7">
+          <img src="assets/module_closeup.png" alt="ESP32-CAM 模块与球头夹具斜视特写，杜邦线从左侧引出">
+          <figcaption><span class="fig-num">FIG. 02</span>夹具与球头云台：夹具通过 Ø8.2 定位销柱插进顶板 Ø8.4 盲孔，板卡正面朝屏幕，杜邦线从左侧引出。</figcaption>
+        </figure>
+        <figure class="figure w5">
+          <img src="assets/module_front.png" alt="ESP32-CAM 装入夹具后的正面特写，方形摄像头、橙色排线和丝印正立">
+          <figcaption><span class="fig-num">FIG. 03</span>模块正面：方形摄像头朝前，橙色 FPC 排线与白色连接座不可拆，<code>ESP32-CAM</code> 丝印保持正立。</figcaption>
+        </figure>
+        <figure class="figure w7">
+          <img src="assets/camera_view.png" alt="OV2640 取景画面：24 英寸显示器完整入镜，画面中有蓝色目标球与准星">
+          <figcaption><span class="fig-num">FIG. 04</span>OV2640 取景校验：默认高度、600 mm 距离下，24 英寸显示器四角完整入镜，蓝球与准星清晰。</figcaption>
+        </figure>
+        <figure class="figure w5">
+          <img src="assets/side_view.png" alt="支架与显示器的侧视对准关系，镜头朝向 600 mm 外的屏幕中心">
+          <figcaption><span class="fig-num">FIG. 05</span>侧视对准：屏幕中心高于桌面约 280 mm，默认俯仰约 +0.72°。</figcaption>
+        </figure>
+        <figure class="figure w6">
+          <img src="assets/height_low.png" alt="最低高度状态侧视图，内管缩回，俯仰约 3.09 度">
+          <figcaption><span class="fig-num">FIG. 06</span>最低高度（−25 mm）：内管缩回，建议俯仰约 +3.09°，四角仍全部入镜。</figcaption>
+        </figure>
+        <figure class="figure w6">
+          <img src="assets/height_high.png" alt="最高高度状态侧视图，内管伸出，俯仰约负 3.59 度">
+          <figcaption><span class="fig-num">FIG. 07</span>最高高度（+45 mm）：内管伸出，建议俯仰约 −3.59°，四角仍全部入镜。</figcaption>
+        </figure>
+      </div>
+
+      <div class="spec-grid reveal">
+        <div class="spec">
+          <div class="num">70<small> mm</small></div>
+          <div class="lbl">顶部高度调节行程</div>
+          <div class="sub">相对默认位置 −25 ~ +45 mm，内管带 10 道刻度环</div>
+        </div>
+        <div class="spec">
+          <div class="num">54.8<small>°</small></div>
+          <div class="lbl">OV2640 水平视场角</div>
+          <div class="sub">垂直 42.5°（4:3），1/4″ 传感器 66° 对角视场换算</div>
+        </div>
+        <div class="spec">
+          <div class="num">600<small> mm</small></div>
+          <div class="lbl">推荐镜头到屏幕距离</div>
+          <div class="sub">屏幕有效画面 531 × 299 mm，中心高约 280 mm</div>
+        </div>
+        <div class="spec">
+          <div class="num">100<small>%</small></div>
+          <div class="lbl">三档高度四角均入镜</div>
+          <div class="sub">横向仍留约 12%、纵向约 34% 的取景余量</div>
+        </div>
+      </div>
+
+      <h3 class="reveal" style="margin:44px 0 0;font-family:var(--serif);font-size:clamp(1.3rem,2.2vw,1.65rem);line-height:1.4">结构自下而上：七层，每一层都靠真实的配合</h3>
+      <ol class="structure-list reveal">
+        <li class="s-item">
+          <span class="s-idx">L1</span>
+          <div class="s-body">
+            <h3>三脚架底座</h3>
+            <p>中心毂 + 3×支腿 + 3×脚垫 + 3×铰链销。三组耳座相隔 120°，每条支腿的枢轴端插入耳座槽，铰链销贯穿“耳片—支腿—耳片”三孔；脚垫顶部的插槽套住支腿末端，可点少量胶固定。</p>
+            <span class="s-fit">Ø4.5 销杆 ↔ Ø4.8 销孔（单边 0.15） · 脚垫插槽 14.6 × 9.6 mm</span>
+          </div>
+        </li>
+        <li class="s-item">
+          <span class="s-idx">L2</span>
+          <div class="s-body">
+            <h3>外立柱管</h3>
+            <p>Ø18 × 73 mm 空心管，内孔 Ø12.4。底端插入中心毂顶部的立柱插孔到底，保持竖直后用 AB 胶 / 502 固定；插孔开口朝上，打印时不需要支撑。</p>
+            <span class="s-fit">外径 Ø18 ↔ 插孔 Ø18.4 × 13 mm</span>
+          </div>
+        </li>
+        <li class="s-item">
+          <span class="s-idx">L3</span>
+          <div class="s-body">
+            <h3>高度锁紧环与旋钮</h3>
+            <p>锁紧环有 Ø12.4 通孔与 24 条外侧滚花筋，从上方套到外立柱管顶端并点胶固定；侧面的 Ø3.8 自攻底孔配 Ø4.0 螺杆的橙色滚花旋钮，拧紧后螺杆末端伸入通孔，顶住伸缩内管。</p>
+            <span class="s-fit">Ø4.0 螺杆 → Ø3.8 自攻底孔（塑料自攻配合）</span>
+          </div>
+        </li>
+        <li class="s-item">
+          <span class="s-idx">L4</span>
+          <div class="s-body">
+            <h3>伸缩内管</h3>
+            <p>Ø12 × 105 mm 实心杆，带 10 道刻度环。先松开旋钮，让内管穿过锁紧环与外立柱管；默认顶端高出锁紧环上沿约 42 mm，对应球心高度约 219 mm，上下可滑动 70 mm。</p>
+            <span class="s-fit">Ø12 内管 ↔ Ø12.4 通孔（滑动配合） · 行程 −25 ~ +45 mm</span>
+          </div>
+        </li>
+        <li class="s-item">
+          <span class="s-idx">L5</span>
+          <div class="s-body">
+            <h3>球头云台</h3>
+            <p>球头座底部有 Ø12.4 × 8 mm 内管插孔，套上内管后点胶；内部是开口朝上的 R8.25 球窝。Ø16 球体放入球窝，顶板底部的 R8.15 球窝从上方扣合，两球窝把球夹在中间；侧面 Ø3.8 底孔配 Ø3.9 螺杆的锁紧旋钮。</p>
+            <span class="s-fit">R8 球体 ↔ R8.25 / R8.15 球窝（间隙 0.15–0.25） · Ø3.9 螺杆 → Ø3.8 底孔</span>
+          </div>
+        </li>
+        <li class="s-item">
+          <span class="s-idx">L6</span>
+          <div class="s-body">
+            <h3>球头顶板与 ESP32-CAM 夹具</h3>
+            <p>顶板上表面有一个偏离中心 2.5 mm 的 Ø8.4 × 3.4 mm 定位盲孔，对应夹具背板底部伸出的 Ø8.2 销柱。夹具的卡槽宽 27.4 mm，适配 27 mm 板宽；底托承重，侧夹限位，加宽前挡片每侧再扣入 0.25 mm；背板中部留了 13.6 × 12.8 mm 的 microSD 让位窗。</p>
+            <span class="s-fit">Ø8.2 销柱 ↔ Ø8.4 盲孔（单边 0.1） · 卡槽 27.4 mm ↔ 板宽 27 mm</span>
+          </div>
+        </li>
+        <li class="s-item">
+          <span class="s-idx">L7</span>
+          <div class="s-body">
+            <h3>接线的走法</h3>
+            <p>USB-TTL 的四根杜邦线插在 ESP32-CAM 左侧排针最上方 4 根针上，从板卡左侧引出，沿支架左后方自然下垂到桌面的下载器，<strong>不穿过镜头正前方</strong>。烧录时把 IO0 临时接地，烧完拔除再按 RST。</p>
+            <span class="s-fit">红 5V→5V · 黑 GND→GND · 白 TX→RXD · 紫 RX←TXD</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="panel reveal" style="margin-top:30px">
+        <span class="panel-kicker">FIELD OF VIEW / 视场校验</span>
+        <h3>把“应该差不多”变成一张表</h3>
+        <p style="font-size:.9rem;color:var(--ink-2);line-height:1.85;margin-bottom:14px">OV2640（1/4″ 传感器，66° 对角视场）对应水平 54.8°、垂直 42.5°（4:3）。在 600 mm 距离、屏幕中心高 280 mm 的条件下，对三档高度分别计算屏幕四角在取景画面中的位置：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>高度状态</th>
+                <th>高度偏移</th>
+                <th>镜头中心高</th>
+                <th>建议俯仰角</th>
+                <th>屏幕横向占比</th>
+                <th>屏幕纵向占比</th>
+                <th>四角是否入镜</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>最低</td><td>−25 mm</td><td>247.9 mm</td><td>+3.09°</td><td>87.2%</td><td>65.4%</td><td><strong style="color:var(--ok)">✓ 全部入镜</strong></td></tr>
+              <tr><td><strong>默认（推荐）</strong></td><td>0 mm</td><td>272.6 mm</td><td>+0.72°</td><td>86.7%</td><td>65.1%</td><td><strong style="color:var(--ok)">✓ 全部入镜</strong></td></tr>
+              <tr><td>最高</td><td>+45 mm</td><td>316.9 mm</td><td>−3.59°</td><td>88.3%</td><td>66.1%</td><td><strong style="color:var(--ok)">✓ 全部入镜</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-cap">横向 / 纵向占比 = 屏幕在对应方向上占取景画面的比例；越接近 100% 越贴近画面边缘。三档高度都留出了横向约 12%、纵向约 34% 的余量，所以稍微碰一下支架也不至于把屏幕角切掉。</p>
+      </div>
+
+      <h3 class="reveal" style="margin:44px 0 0;font-family:var(--serif);font-size:clamp(1.3rem,2.2vw,1.65rem);line-height:1.4">8 个步骤：照着装，也能自己检查</h3>
+      <div class="steps-grid">
+        <article class="step-card reveal">
+          <div class="step-no">1</div>
+          <div>
+            <h3>组装三脚架底座</h3>
+            <div class="parts"><span class="part">01_Tripod_Hub</span><span class="part">02_Tripod_Leg ×3</span><span class="part">03_Tripod_Foot ×3</span><span class="part">04_Tripod_HingePin ×3</span></div>
+            <p class="step-text">三条支腿的枢轴端分别插入三组耳座槽口，方向相隔 120°，让耳座与支腿的销孔对正；三根铰链销从一侧穿入，销头贴住耳片外侧；再把脚垫插槽对准支腿末端插到底。</p>
+            <div class="check"><b>检查</b>支腿能绕销灵活张合、销不脱出；放桌面上三脚平稳不晃。偏紧时用 Ø4.0 钻头或砂纸轻修，不要暴力敲入。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">2</div>
+          <div>
+            <h3>安装外立柱管与锁紧环</h3>
+            <div class="parts"><span class="part">05_Column_Outer_Tube</span><span class="part">06_Column_Lock_Collar</span><span class="part">07_Column_Lock_Knob</span></div>
+            <p class="step-text">外管底端插入中心毂顶部的 Ø18.4 插孔到底并点胶；锁紧环从上方套到外管顶端；高度旋钮的 Ø4.0 螺杆对准锁紧环侧面 Ø3.8 底孔，缓慢顺时针旋入约 5–6 mm，让塑料自己挤出螺纹。</p>
+            <div class="check"><b>检查</b>外管垂直不歪、锁紧环同轴；旋钮能顺畅拧动且不脱出。旋入前可涂一点肥皂水或硅油润滑。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">3</div>
+          <div>
+            <h3>装入伸缩内管</h3>
+            <div class="parts"><span class="part">08_Column_Inner_Tube</span></div>
+            <p class="step-text">先松开锁紧环旋钮，把 Ø12 内管从锁紧环上方穿过 Ø12.4 通孔，一路送入外管空心内孔，直到下端接近中心毂插孔底部。上下抽动确认滑动顺畅，再拉到默认高度：顶端高出锁紧环上沿约 42 mm。</p>
+            <div class="check"><b>检查</b>内管有约 70 mm 行程（相对默认位置 −25 ~ +45 mm）；拧紧旋钮后螺杆顶住内管，不会滑落。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">4</div>
+          <div>
+            <h3>组装球头云台</h3>
+            <div class="parts"><span class="part">09_BallHead_Cup</span><span class="part">10_BallHead_Sphere</span><span class="part">11_BallLock_Knob</span><span class="part">12_BallHead_TopPlate</span></div>
+            <p class="step-text">球头座底孔对准内管顶端套入并点胶；把 Ø16 球体放进 R8.25 球窝；球头锁紧旋钮旋入侧面 Ø3.8 底孔，螺杆轻顶球体即可，先不要拧死；最后把顶板的 R8.15 球窝扣在球体上方。</p>
+            <div class="check"><b>检查</b>松开旋钮时顶板能前后俯仰并绕竖轴旋转；拧紧后不会因自重低头。球体太滑可在球面缠一层薄电工胶带。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">5</div>
+          <div>
+            <h3>把 ESP32-CAM 装入夹具</h3>
+            <div class="parts"><span class="part">13_Cradle_ModuleHolder</span><span class="part">ESP32-CAM 实物</span></div>
+            <p class="step-text">确认方向：方形摄像头在上方、镜头朝前，白色 FPC 连接座在摄像头下方，<code>ESP32-CAM</code> 丝印在底部正立。把板卡从上方竖直插入：底边先落进底托，再轻压两侧滑入侧夹与加宽前挡片之间；背面 microSD 卡座落入让位窗。</p>
+            <div class="check"><b>检查</b>板卡被两侧卡扣与前挡片夹紧，不前后晃动；镜头、排线、排针无遮挡。切勿拉扯或试图拆下橙色 FPC 排线上的摄像头。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">6</div>
+          <div>
+            <h3>把夹具固定到球头顶板</h3>
+            <div class="parts"><span class="part">夹具销柱 Ø8.2</span><span class="part">顶板盲孔 Ø8.4 × 3.4</span></div>
+            <p class="step-text">夹具背板底部的 Ø8.2 定位销柱，对准顶板上表面偏后 2.5 mm 的 Ø8.4 盲孔。<strong>方向口诀：顶板厚边在前、盲孔在后；夹具销柱在远离屏幕一侧、板卡正面朝屏幕。</strong>竖直插入到底后，在接缝处点少量胶加固。</p>
+            <div class="check"><b>检查</b>销柱完全落入盲孔、无偏斜，夹具与顶板连接牢固；板卡下沿高于球头座与锁紧环，俯仰时不干涉。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">7</div>
+          <div>
+            <h3>连接 USB-TTL 与杜邦线</h3>
+            <div class="parts"><span class="part">杜邦线 ×4</span><span class="part">USB-TTL 下载器</span></div>
+            <p class="step-text">接线前先断开 USB-TTL 与电脑的连接。四根线接 ESP32-CAM 左侧排针最上方 4 根针：红 5V→5V，黑 GND→GND，白 TX→RXD，紫 RX←TXD。线从板卡左侧引出，沿支架左后方自然下垂绕到下载器，不要横穿镜头正前方。</p>
+            <div class="check"><b>检查</b>通电后板卡红色 LED 点亮、无发热异味；串口工具能收到输出；线缆不进入取景范围。需要烧录时再把 IO0 临时接地。</div>
+          </div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-no">8</div>
+          <div>
+            <h3>摆放、调高与对准屏幕</h3>
+            <div class="parts"><span class="part">锁紧环旋钮</span><span class="part">球头锁紧旋钮</span><span class="part">24″ 显示器</span></div>
+            <p class="step-text">把支架放在桌面上，让镜头正对显示器中心，镜头到屏幕约 600 mm，屏幕中心高于桌面约 280 mm。松开锁紧环旋钮调高度，默认球心高 219 mm；松开球头旋钮调俯仰，默认约 +0.72°，再分别锁紧。</p>
+            <div class="check"><b>检查</b>打开 ESP32-CAM 图像预览，整个屏幕有效画面四角均在画面内，蓝色目标球清晰；轻触支架，画面不偏移。</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 困难 ============ -->
+  <section class="section" id="troubles">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">05</span> / TROUBLES</p>
+        <h2>13 个卡住我的瞬间</h2>
+        <p class="section-lede">如果只看最后的文件，很容易以为一切顺理成章。实际上今天大部分时间都在被小问题拦住：有的只要查一页规格书，有的要推翻一整版代码，还有的得靠一遍遍改孔位。下面是我记得最清楚的 13 个瞬间，按发生的先后大致排列——每个都写下当时的心情、怎么想、最后怎么做，以及留在手里的经验。</p>
+      </header>
+
+      <div class="troubles-intro reveal" style="margin-bottom:4px">
+        <p style="margin:0;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;color:var(--muted)">TROUBLE LOG / 卡住指数 = 当时的头疼程度</p>
+        <div class="legend" aria-label="分类图例">
+          <span><i></i>视觉 / 表达</span>
+          <span><i class="l-blue"></i>选型 / 方案 / 交互</span>
+          <span><i class="l-green"></i>电路</span>
+          <span><i class="l-ink"></i>结构</span>
+        </div>
+      </div>
+
+      <div class="troubles-grid">
+        <article class="trouble cat-blue reveal">
+          <div class="t-head">
+            <span class="trouble-no">01</span>
+            <span class="cat-chip">选型</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>板子不是我以为的那块</h3>
+          <dl>
+            <div><dt>当时</dt><dd>脑子里一直记着 ESP32-C3——小巧、带原生 USB，方案和“直接做 USB HID 鼠标”的念头都按它写的。翻过板子，丝印却是 <code>ESP32-CAM</code>，OV2640 还通过橙色 FPC 排线固定在板卡上拆不下来。心里“咯噔”一下：那鼠标注入怎么办？</dd></div>
+            <div><dt>怎么想</dt><dd>与其硬着头皮按错误型号往下写，不如马上停下来核对规格书。我重新确认它是 AI Thinker ESP32-CAM：ESP32-S 双核 LX6 + OV2640，27 × 40.5 × 4.5 mm，DIP-16。没有原生 USB HID，这是硬件事实，靠改代码变不出来，只能改架构。</dd></div>
+            <div><dt>最后</dt><dd>把“摄像头—串口—PC”定为主链路；鼠标注入交给 PC 端 SendInput，或者以后外接 ESP32-S2/S3 / Pro Micro 做硬件 HID；物理云台作为路线 B。把这个勘误写进 <code>goal.md</code> 第 1 节和接线规范，防止后面再按错型号选错开发板。</dd></div>
+            <div><dt>留下</dt><dd>硬件项目的第一步不是写代码，是把板子上的字看清楚。选型错误越早暴露越便宜。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-blue reveal">
+          <div class="t-head">
+            <span class="trouble-no">02</span>
+            <span class="cat-chip">方案</span>
+            <span class="heat" role="img" aria-label="卡住指数 3 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          </div>
+          <h3>Wi‑Fi 图传的 100–300 ms</h3>
+          <dl>
+            <div><dt>当时</dt><dd>最直觉的方案是拿 CameraWebServer 开 MJPEG 流，让电脑去识别蓝色块。但会场 2.4GHz 频段拥挤，HTTP MJPEG 基于 TCP，一丢包就重传，端到端延迟常常在 100–300 ms，而且抖动完全不可控。</dd></div>
+            <div><dt>怎么想</dt><dd>我算了一笔很朴素的账：整帧图像有十几万个像素，真正有用的只是那几百个蓝色像素的坐标。为了找它把整幅画面编码、传走、再解码，既浪费带宽，又把最不可控的无线链路塞进了实时环路。</dd></div>
+            <div><dt>最后</dt><dd>把计算搬到摄像头旁边：OV2640 直出 RGB565，分辨率降到 QQVGA 160×120（19,200 像素约 38 KB，能放进内部 SRAM）；识别与质心全部在片上完成，串口每帧只发 6–8 字节。正式运行时关掉 Wi‑Fi 射频，减少发热与电源纹波，目标延迟压到 25–50 ms。</dd></div>
+            <div><dt>留下</dt><dd>当目标颜色很“纯”时，最贵的不是算法，是搬运数据。把无线的变量从实时环路里拿掉，系统一下子安静了。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble reveal">
+          <div class="t-head">
+            <span class="trouble-no">03</span>
+            <span class="cat-chip">视觉</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>蓝球一过曝就“消失”</h3>
+          <dl>
+            <div><dt>当时</dt><dd>自动曝光和自动白平衡开着的时候，屏幕里的蓝球在某个角度会亮得发白，蓝色分量掉下去；手一遮光，画面又整体变暗，原本合适的阈值跟着漂。明明显而易见的蓝球，代码却说“没看到”。</dd></div>
+            <div><dt>怎么想</dt><dd>问题不在阈值本身，而在输入一直在变。如果每帧的亮度和色温都在自动调整，任何固定阈值都只能碰运气。先把画面钉住，再谈颜色判定。</dd></div>
+            <div><dt>最后</dt><dd>校准阶段关闭 AEC / AWB，手动锁定曝光与白平衡，让蓝球落在不过曝的高亮区；判定里加入亮度门槛 <code>b &gt; 20</code> 过滤暗部噪点；调试时用 Wi‑Fi 预览盯住蓝球与背景的 RGB565 数值，运行阶段再关掉 Wi‑Fi。</dd></div>
+            <div><dt>留下</dt><dd>视觉的第一道参数不是阈值，而是让画面稳定下来。稳定的输入，比聪明的算法更值钱。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble reveal">
+          <div class="t-head">
+            <span class="trouble-no">04</span>
+            <span class="cat-chip">视觉</span>
+            <span class="heat" role="img" aria-label="卡住指数 3 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          </div>
+          <h3>RGB565 的绿通道是 6 位</h3>
+          <dl>
+            <div><dt>当时</dt><dd>一开始直接拿 R、G、B 三个分量相减，结果怎么调都不对。盯着像素格式表看了半天才反应过来：RGB565 里 R 和 B 各 5 位（0–31），G 是 6 位（0–63）——三个数根本不在一个量纲上，差值自然失真。</dd></div>
+            <div><dt>怎么想</dt><dd>换浮点 HSV？每像素的乘除和分支在双核 LX6 上太重，还多一份浮点开销。既然只是找高饱和蓝色，整数差分已经够用，关键是先把通道对齐。</dd></div>
+            <div><dt>最后</dt><dd>把 G 右移一位：<code>g = (p &gt;&gt; 6) &amp; 0x1F</code>，对齐到 0–31；再用 <code>b &gt; 20 &amp;&amp; (b - r) &gt; 10 &amp;&amp; (b - g) &gt; 8</code> 判定。遍历一遍同时累加 <code>sum_x</code>、<code>sum_y</code>、<code>count</code>，质心用一次整数除法算出。没有浮点、没有动态内存。</dd></div>
+            <div><dt>留下</dt><dd>嵌入式里的“够用”比“标准”重要，但前提是先统一量纲。很多玄学问题，查一下数据格式就破了。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-green reveal">
+          <div class="t-head">
+            <span class="trouble-no">05</span>
+            <span class="cat-chip">电路</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>接线下不了程序 / 上电就重启</h3>
+          <dl>
+            <div><dt>当时</dt><dd>串口模块的 TX、RX 很容易顺手接成“同名对同名”；IO0 忘了处理就进不了下载模式；5V 供电稍微不稳，就 Brownout 重启，串口吐出一堆乱码，或者直接抛一句 <code>Camera init failed</code>。每个小问题看起来都像“板子坏了”。</dd></div>
+            <div><dt>怎么想</dt><dd>这些坑单看都不难，但凑在一起、又没有一张可靠的检查表时，人会开始怀疑硬件。最省时间的做法不是反复试，而是把已知的坑固化成一张接线与上电清单。</dd></div>
+            <div><dt>最后</dt><dd>逐项写进规范：5V→5V、GND→GND、TXD→U0R、RXD→U0T；烧录时 IO0↔GND，烧完拔除再按 RST；必须用 5V 供电避免欠压重启；调试波特率 115200 看日志，运行波特率 921600 传坐标；开发板选 <code>AI Thinker ESP32-CAM</code>，摄像头宏用 <code>CAMERA_MODEL_AI_THINKER</code>。虽然还没真正上电，先把最容易踩的坑钉在纸上。</dd></div>
+            <div><dt>留下</dt><dd>把“口口相传的坑”写成表，比记在脑子里可靠得多。明天上电时，我会逐条对照，而不是凭手感。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-ink reveal">
+          <div class="t-head">
+            <span class="trouble-no">06</span>
+            <span class="cat-chip">结构</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>摄像头到底该放多高？屏幕会不会出画？</h3>
+          <dl>
+            <div><dt>当时</dt><dd>支架不能只是“能立起来”。镜头稍微歪一点，蓝球在画面里的像素位置就变；而且 600 mm 外要完整看到 24 寸屏幕的四角，心里完全没底。我甚至不确定高度该定多少、俯仰该抬几度。</dd></div>
+            <div><dt>怎么想</dt><dd>与其反复摆位置试，不如按视场角算一遍。OV2640 是 1/4″ 传感器、66° 对角视场，4:3 画幅下换算出水平 54.8°、垂直 42.5°；屏幕有效画面 531 × 299 mm，中心高 280 mm，距离 600 mm——这就成了一个简单的投影几何题。</dd></div>
+            <div><dt>最后</dt><dd>把高度行程定为 −25 ~ +45 mm（70 mm），默认内管顶端高出锁紧环上沿 42 mm、球心高 219 mm。三档高度下屏幕横向占 87–88%、纵向约 65%，四角全部入镜；对应建议俯仰角 +3.09° / +0.72° / −3.59°。这些数字写进设计说明，也画进了渲染校验图。</dd></div>
+            <div><dt>留下</dt><dd>当感觉“应该差不多”时，就算一遍。数字不仅告诉你行不行，还会告诉你余量在哪里——这次横向留了约 12%，纵向约 34%。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-ink reveal">
+          <div class="t-head">
+            <span class="trouble-no">07</span>
+            <span class="cat-chip">结构</span>
+            <span class="heat" role="img" aria-label="卡住指数 5 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+          </div>
+          <h3>球头锁不紧、会低头</h3>
+          <dl>
+            <div><dt>当时</dt><dd>球体是 Ø16 的 PLA 圆球，表面滑。球头座是 R8.25 球窝，顶板是 R8.15 球窝：缝留大了就晃，留小了又转不动。看着只是两个 R 值，实际上改一点、装一次、手感就变一次，特别磨人。</dd></div>
+            <div><dt>怎么想</dt><dd>可调关节要同时满足“松得动、紧得住”，靠的是摩擦与可控的预紧，不是把球粘死。球粘死了，俯仰就没了；只靠过盈配合，PLA 的层纹又会让手感忽松忽紧。</dd></div>
+            <div><dt>最后</dt><dd>两球窝对 R8 球体留 0.15–0.25 mm 活动间隙，让球能自由转动但不至于空晃；侧面 Ø3.8 自攻底孔配 Ø3.9 螺杆的球头锁紧旋钮，拧紧时螺杆直接顶住球体。如果还是偏滑，就在球面缠一层薄电工胶带增加摩擦与直径。说明书里特别写明：不要用胶把球头粘死。</dd></div>
+            <div><dt>留下</dt><dd>好的可调结构，是让使用者用一个旋钮就能改变摩擦；而不是让他在“太松”和“太紧”之间反复拆装。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-ink reveal">
+          <div class="t-head">
+            <span class="trouble-no">08</span>
+            <span class="cat-chip">结构</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>顶板盲孔偏了 2.5 mm，装反就全错</h3>
+          <dl>
+            <div><dt>当时</dt><dd>夹具的定位销柱不在正中心，而是偏后 2.5 mm；顶板上的 Ø8.4 盲孔也跟着偏 2.5 mm。如果按直觉把顶板“球窝朝下”平放，不但打印时要加一堆支撑，装配方向还特别容易反——反了就会出现摄像头朝后、或者一装上就低头。</dd></div>
+            <div><dt>怎么想</dt><dd>既然偏移是为了让夹具重心更稳、又不挡球头转动，那就不改结构，而是把“方向”变成不可能弄错的信息：打印摆放先物理性地翻过来，说明书里再写一句能直接检查的话。</dd></div>
+            <div><dt>最后</dt><dd>顶板打印时直接翻转 180°：球窝朝上、盲孔开口朝下贴平台，无需支撑。装配时规定“顶板厚边在前、盲孔在后；夹具销柱在远离屏幕一侧、板卡正面朝屏幕”，并画进爆炸图和步骤 6 的检查项。</dd></div>
+            <div><dt>留下</dt><dd>对称或近似对称的零件，靠“看起来一样”最容易装反。把方向写成一句能对照检查的话，比多画三张图都管用。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-ink reveal">
+          <div class="t-head">
+            <span class="trouble-no">09</span>
+            <span class="cat-chip">结构</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>自攻底孔拧不动，差点拧断旋钮</h3>
+          <dl>
+            <div><dt>当时</dt><dd>两只旋钮——高度锁紧的 Ø4.0 螺杆和球头锁紧的 Ø3.9 螺杆——都要直接拧进 Ø3.8 的塑料底孔。第一次硬拧的时候，手感越来越紧，很怕螺杆在层纹处“啪”地断掉，那整套支架就得重打。</dd></div>
+            <div><dt>怎么想</dt><dd>塑料自攻本来就应该靠螺杆自己切出螺纹，而不是靠蛮力挤进去。如果 FDM 的层纹让底孔偏小，问题在孔，不在螺杆；应该先修孔、再润滑，而不是加大力气。</dd></div>
+            <div><dt>最后</dt><dd>拧前在螺杆上涂一点肥皂水或硅油；用螺丝刀或钳子夹住旋钮缓慢顺时针旋入约 5–6 mm，让塑料自行挤出螺纹；如果偏紧，先用 400–800 目砂纸或 Ø4.0 钻头轻修孔口再试。说明书把“先试配 04、07、11 再总装”写进打印后检查。</dd></div>
+            <div><dt>留下</dt><dd>FDM 打出来的孔永远不会和图纸一模一样。给公差，也要给返工的办法；不要把“装不进去”变成“只能重打”。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-blue reveal">
+          <div class="t-head">
+            <span class="trouble-no">10</span>
+            <span class="cat-chip">交互</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>第一版打靶软件“像作业，不像靶场”</h3>
+          <dl>
+            <div><dt>当时</dt><dd>中午先做了 2D 版：纯白画布、黑球随机出现、左键判定、直径可调，还做了命中 / 脱靶统计和窗口缩放防裁切。功能明明都实现了，可自己点了几下，越点越别扭：球永远贴在一个平面上，没有距离、没有透视，也不能转头去找。</dd></div>
+            <div><dt>怎么想</dt><dd>Aim Lab 的核心体验是“第一人称空间里的瞄准”，而我的版本更像一张会动的幻灯片。继续在 2D 上补特效、加难度，可能只会让它更像一个精致的作业。要验证视觉闭环，靶场必须先是立体的。</dd></div>
+            <div><dt>最后</dt><dd>决定推翻重写：用偏航、俯仰建立相机正交基，随机位置改成相对当前视角水平 ±50°、垂直 ±24°、距离 4–12 m；球用透视投影 <code>focal · R / z</code> 画成黑圆；鼠标通过 Pointer Lock 转头，WASD 只用水平分量移动，左键开火，命中后在新位置生成下一个球。2D 版的脱靶统计先放下，留到下一版补回来。</dd></div>
+            <div><dt>留下</dt><dd>原型不怕推翻。当“感觉不对”时，往往不是细节没调好，而是模型选错了；方向对了，慢一点也值得。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-blue reveal">
+          <div class="t-head">
+            <span class="trouble-no">11</span>
+            <span class="cat-chip">交互</span>
+            <span class="heat" role="img" aria-label="卡住指数 3 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          </div>
+          <h3>开火命中的判定，屏幕像素会骗人</h3>
+          <dl>
+            <div><dt>当时</dt><dd>第一反应是算“准星到球心的屏幕像素距离”，小于球的像素半径就算命中。但球会随距离缩放，窗口 resize 后焦距也变，换个分辨率阈值就不准了；而且球在相机身后时，屏幕坐标同样能算出来，必须单独排除。</dd></div>
+            <div><dt>怎么想</dt><dd>像素只是投影结果，不是世界本身。判定应该发生在 3D 空间里：球得在相机前方，并且“从相机中心沿视线方向的射线”到球心的垂直距离不超过球的真实半径。</dd></div>
+            <div><dt>最后</dt><dd>取球心向量 <code>v</code>，先算 <code>t = dot(v, f)</code>，必须大于 0；再算横向偏移 <code>ox = dot(v, r)</code>、纵向偏移 <code>oy = dot(v, u)</code>；只要 <code>ox² + oy² ≤ R²</code> 即命中。半径 <code>R</code> 由输入的直径 cm 换算成米（<code>d / 200</code>）。这样无论窗口多大、球多远，判定都一致。</dd></div>
+            <div><dt>留下</dt><dd>判定要和世界的“真实尺寸”绑定，不要和渲染出来的像素绑定。渲染会变，几何不会。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble cat-blue reveal">
+          <div class="t-head">
+            <span class="trouble-no">12</span>
+            <span class="cat-chip">交互</span>
+            <span class="heat" role="img" aria-label="卡住指数 3 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          </div>
+          <h3>鼠标捕获、输入框、窗口缩放的细碎麻烦</h3>
+          <dl>
+            <div><dt>当时</dt><dd>不捕获鼠标时，视角一转指针就跑到窗口外；捕获后 ESC 才能退出，提示条要跟着显隐；在直径输入框里敲数字，WASD 还会被当成移动；窗口一缩放，canvas 发虚、球的位置也会偏。每个都不大，但凑在一起很影响手感。</dd></div>
+            <div><dt>怎么想</dt><dd>这些都属于“边界条件”：失焦、退出、输入框聚焦、设备像素比变化。与其等用户撞上，不如在写的时候就把它们逐个堵住。</dd></div>
+            <div><dt>最后</dt><dd>用 <code>requestPointerLock</code> 捕获鼠标，<code>pointerlockchange</code> 控制提示条并清空按键；<code>mousemove</code> 只在锁定时读取 movementX / Y；<code>keydown</code> 遇到 INPUT 直接 return，窗口 blur 时清空按键；canvas 按 <code>devicePixelRatio</code> 放大并 <code>setTransform</code> 缩放，resize 时重算焦距；球改成“相对相机生成 + 每帧重投影”，窗口怎么变都在视野里。</dd></div>
+            <div><dt>留下</dt><dd>交互的手感藏在边界条件里：失焦、退出、输入框、缩放，一个都不能漏。把这些处理干净，用户才会觉得“顺”。</dd></div>
+          </dl>
+        </article>
+
+        <article class="trouble reveal">
+          <div class="t-head">
+            <span class="trouble-no">13</span>
+            <span class="cat-chip">表达</span>
+            <span class="heat" role="img" aria-label="卡住指数 4 / 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </div>
+          <h3>说明书：让人不看模型也能装对</h3>
+          <dl>
+            <div><dt>当时</dt><dd>模型里孔位一大堆，光贴几张渲染图根本说不清“哪根销穿哪片耳座、旋钮从哪边进、顶板哪面朝前”。文字写少了容易装反，写多了没人看；第一版还想把全部参数塞进步骤里，读起来像天书。</dd></div>
+            <div><dt>怎么想</dt><dd>说明书是给“手里有零件、心里没底”的人写的。他需要的不是设计思路，而是按顺序能做完的动作，以及每一步结束时怎么确认自己没装错。参数和配合应该放在前面或 FAQ 里备查，不该打断动作。</dd></div>
+            <div><dt>最后</dt><dd>重排成“零件清单 → 打印参数 → 爆炸图 → 8 步组装（每步带检查）→ 高度 / 视场校验 → FAQ → 文件清单”。每个零件标 STL 名和成型尺寸，橙色件单独点名，爆炸图只画一条轴线与 8 个节点；最后导出 HTML 和打印版 PDF（约 6 MB），现场可以对照着装。</dd></div>
+            <div><dt>留下</dt><dd>好的说明书不是把知道的都写出来，而是让读者在每一步结束时，都能回答“我装对了吗”。</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <blockquote class="pull-quote reveal">“今天真正花时间的，不是把东西做出来，而是把‘不确定’一点点变成‘可以检查’。每一个卡住我的瞬间，最后都变成了一条表、一句话，或者一个更小心的间隙。”</blockquote>
+    </div>
+  </section>
+
+  <!-- ============ 06 靶场 ============ -->
+  <section class="section" id="range">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">06</span> / RANGE</p>
+        <h2>一块纯白的房间：把靶场先做出来</h2>
+        <p class="section-lede">算法和支架解决“看得见、放得稳”，打靶软件解决“怎么知道瞄得准”。它也是今天唯一一个能立刻打开、立刻上手的东西。</p>
+      </header>
+
+      <div class="prose reveal">
+        <p><code>baji/index.html</code> 是一个纯前端的 3D 打靶训练页，双击就能在浏览器打开。没有依赖、没有构建，只有一个 canvas 和一段脚本。它想复刻的是 Aim Lab 里最基本的那一步：看到目标、移动准星、左键开火，然后立刻知道有没有打中。</p>
+        <p>它和正式方案有一个刻意的区别：正式画面是深蓝底 + 亮蓝球，而它用<strong>纯白底 + 纯黑球</strong>。原因很实际——先验证几何。白底黑球的对比度最高，球的透视大小、移动、命中判定和特效有没有问题，一眼就能看出来。等几何和手感都对了，再把配色换回 Aim Lab 的蓝底蓝球。</p>
+      </div>
+
+      <div class="range-top">
+        <figure class="range-figure reveal">
+          <div class="range-mock" role="img" aria-label="打靶软件界面示意：纯白画布左上角有小球直径输入框和命中数，中间是红色准星，右侧有一个黑色小球，底部是操作提示条">
+            <div class="rm-hud">
+              小球直径(cm) <span class="rm-input">60</span><br>
+              命中数：0
+            </div>
+            <div class="rm-ball"></div>
+            <svg class="rm-cross" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M20 4v10M20 26v10M4 20h10M26 20h10" fill="none" stroke="#e11d2e" stroke-width="2" stroke-linecap="square"/>
+            </svg>
+            <div class="rm-hint">点击画面捕获鼠标 · 移动鼠标转动视角 · WASD 移动 · 左键开火 · ESC 释放鼠标</div>
+          </div>
+          <figcaption>baji/index.html 界面示意：纯白画布、左上角 HUD、红色准星与黑色目标球；实际运行时球会随视角与距离实时投影并移动。</figcaption>
+        </figure>
+
+        <div class="reveal" style="--d:.08s">
+          <div class="features-grid">
+            <div class="feature">
+              <h3>第一人称视角</h3>
+              <p>点击画面捕获鼠标，移动鼠标转动视角；ESC 释放。偏航不受限，俯仰限制在 ±1.45 rad，避免翻过头。</p>
+            </div>
+            <div class="feature">
+              <h3>左键开火</h3>
+              <p>只有鼠标被捕获时左键才是开火，避免点 UI 时误触；命中后左上角“命中数”立即加一。</p>
+            </div>
+            <div class="feature">
+              <h3>随机空间生成</h3>
+              <p>相对当前视角水平 ±50°、垂直 ±24°，距离 4–12 m；抬头低头时，也不会把球刷到身后或脚下。</p>
+            </div>
+            <div class="feature">
+              <h3>可调小球大小</h3>
+              <p>“小球直径(cm)”支持 10–400 cm，默认 60 cm；按物理半径换算成米，同时参与透视缩放和命中判定。</p>
+            </div>
+            <div class="feature">
+              <h3>透视投影</h3>
+              <p>用垂直视场角 75° 计算焦距，球按 focal · R / z 缩放；远处自然变小，走近会变大，和真实空间一致。</p>
+            </div>
+            <div class="feature">
+              <h3>命中反馈</h3>
+              <p>冲击环 + 24 颗红黑粒子 + 12 px 屏幕震动；命中后在新的随机位置生成下一个球，形成连续节奏。</p>
+            </div>
+          </div>
+          <div class="controls" aria-label="操作方式">
+            <span class="ctrl"><b>点击画面</b> 捕获鼠标</span>
+            <span class="ctrl"><b>移动鼠标</b> 转动视角</span>
+            <span class="ctrl"><b>WASD</b> 水平移动</span>
+            <span class="ctrl"><b>左键</b> 开火</span>
+            <span class="ctrl"><b>ESC</b> 释放鼠标</span>
+            <span class="ctrl"><b>直径</b> 10–400 cm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-pair">
+        <div class="code-card reveal">
+          <div class="code-head">
+            <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-title">baji/index.html — 随机生成（相对当前视角）</span>
+          </div>
+          <div class="code-layout">
+            <pre><code>function spawn() {
+  const yawOff = (Math.random() * 2 - 1) * (50 * Math.PI / 180);
+  const pitchOff = (Math.random() * 2 - 1) * (24 * Math.PI / 180);
+  const yaw = state.yaw + yawOff;
+  const pitch = clamp(state.pitch + pitchOff, -LOOK_LIMIT, LOOK_LIMIT);
+  const dist = 4 + Math.random() * 8;
+  const cp = Math.cos(pitch);
+  const dir = {
+    x: Math.sin(yaw) * cp,
+    y: Math.sin(pitch),
+    z: Math.cos(yaw) * cp
+  };
+  state.target = {
+    x: state.camPos.x + dir.x * dist,
+    y: state.camPos.y + dir.y * dist,
+    z: state.camPos.z + dir.z * dist
+  };
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="code-card reveal" style="--d:.08s">
+          <div class="code-head">
+            <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-title">baji/index.html — 开火命中判定（3D 距离）</span>
+          </div>
+          <div class="code-layout">
+            <pre><code>function fire() {
+  const b = basis();                    // 相机的前 / 右 / 上正交基
+  const v = {
+    x: state.target.x - state.camPos.x,
+    y: state.target.y - state.camPos.y,
+    z: state.target.z - state.camPos.z
+  };
+  const t = dot(v, b.f);
+  let hit = false;
+  if (t &gt; 0) {                          // 球必须在相机前方
+    const ox = dot(v, b.r);             // 视线方向上的横向偏移
+    const oy = dot(v, b.u);             // 纵向偏移
+    const R = radiusMeters();           // 直径 cm → 半径 m
+    hit = (ox * ox + oy * oy) &lt;= R * R; // 球心到视线的垂直距离 ≤ R
+  }
+  if (hit) {
+    state.hits++;
+    scoreEl.textContent = '命中数：' + state.hits;
+    const sp = project(state.target);
+    if (sp) spawnHitEffect(sp.x, sp.y, focal * radiusMeters() / sp.z);
+    spawn();                            // 命中后在新位置生成下一个球
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="next-box reveal">
+        <div class="panel">
+          <span class="panel-kicker">NEXT / 下一版清单</span>
+          <h3>靶场还欠几件小事</h3>
+          <p style="font-size:.88rem;line-height:1.8;color:var(--ink-2)">今天它已经能跑、能打、能调球大小，但离“像 Aim Lab”还差一些。下面这些不着急，等真正接上摄像头之后，再按需要补：</p>
+          <ul class="next-list">
+            <li>换回深蓝底 + 亮蓝球配色</li>
+            <li>补回脱靶统计与命中率</li>
+            <li>限时模式 / 连击节奏</li>
+            <li>Web Serial 接入真实串口坐标</li>
+            <li>灵敏度、FOV、俯仰限制可调</li>
+            <li>用真实蓝球尺寸做校准</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 心情 ============ -->
+  <section class="section" id="mood">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">07</span> / MOOD</p>
+        <h2>制作心情：起伏曲线，和几句当时没说的话</h2>
+        <p class="section-lede">如果给今天画一条曲线，它大概长这样：中午兴奋又心虚，下午三点十分掉到最低，三点三十七分因为一次重写冲到最高，傍晚在耐心和释然之间收尾。</p>
+      </header>
+
+      <div class="prose reveal">
+        <p>今天最大的情绪其实不是“累”，而是两次很清楚的自我怀疑：一次在发现型号不对的时候，一次在第一版靶场做完的时候。两次都没有靠“再努力一点”解决，而是停下来重新看问题本身——第一次去查规格书，第二次承认模型错了。承认之后，反而轻松。</p>
+      </div>
+
+      <div class="mood-card reveal">
+        <div class="mood-head">
+          <span>MOOD CURVE / 2026.12.19</span>
+          <span>越高 = 越投入、越开心 · 主观记录，不是精确数据</span>
+        </div>
+        <div class="mood-scroll" role="region" aria-label="心情曲线图，手机上可左右滑动">
+        <svg class="mood-svg" viewBox="0 0 900 350" role="img" aria-label="制作心情曲线：12:47 兴奋又心虚，13:03 专注，14:13 小得意，15:10 降到别扭，15:37 重写 3D 时达到心流最高点，16:19 耐心，18:00 释然。">
+          <defs>
+            <linearGradient id="moodGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff7a3d" stop-opacity=".36"/>
+              <stop offset="1" stop-color="#2457d6" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- 网格与纵轴刻度 -->
+          <line class="grid-line" x1="70" y1="60" x2="870" y2="60"/>
+          <line class="grid-line" x1="70" y1="116" x2="870" y2="116"/>
+          <line class="grid-line" x1="70" y1="172" x2="870" y2="172"/>
+          <line class="grid-line" x1="70" y1="228" x2="870" y2="228"/>
+          <line class="grid-line" x1="70" y1="284" x2="870" y2="284"/>
+          <text class="mood-axis" x="54" y="64">100</text>
+          <text class="mood-axis" x="54" y="120">75</text>
+          <text class="mood-axis" x="54" y="176">50</text>
+          <text class="mood-axis" x="54" y="232">25</text>
+          <text class="mood-axis" x="54" y="288">0</text>
+          <!-- 垂直投影线 -->
+          <line class="mood-drop" x1="90" y1="132" x2="90" y2="284"/>
+          <line class="mood-drop" x1="217" y1="105" x2="217" y2="284"/>
+          <line class="mood-drop" x1="343" y1="118" x2="343" y2="284"/>
+          <line class="mood-drop" x1="470" y1="181" x2="470" y2="284"/>
+          <line class="mood-drop" x1="597" y1="82" x2="597" y2="284"/>
+          <line class="mood-drop" x1="723" y1="132" x2="723" y2="284"/>
+          <line class="mood-drop" x1="850" y1="96" x2="850" y2="284"/>
+          <!-- 面积与折线 -->
+          <path class="mood-area" d="M90,284 L90,132 L217,105 L343,118 L470,181 L597,82 L723,132 L850,96 L850,284 Z"/>
+          <polyline class="mood-line" points="90,132 217,105 343,118 470,181 597,82 723,132 850,96"/>
+          <!-- 数据点 -->
+          <circle class="mood-dot" cx="90" cy="132" r="5"/>
+          <circle class="mood-dot" cx="217" cy="105" r="5"/>
+          <circle class="mood-dot" cx="343" cy="118" r="5"/>
+          <circle class="mood-dot" cx="470" cy="181" r="5"/>
+          <circle class="mood-dot peak" cx="597" cy="82" r="7"/>
+          <circle class="mood-dot" cx="723" cy="132" r="5"/>
+          <circle class="mood-dot" cx="850" cy="96" r="5"/>
+          <!-- 情绪标签 -->
+          <text class="mood-label" x="90" y="116">兴奋又心虚</text>
+          <text class="mood-label" x="217" y="89">专注</text>
+          <text class="mood-label" x="343" y="102">小得意</text>
+          <text class="mood-label" x="470" y="205">别扭</text>
+          <text class="mood-label" x="597" y="68">心流</text>
+          <text class="mood-label" x="723" y="116">耐心</text>
+          <text class="mood-label" x="850" y="80">释然</text>
+          <!-- 时间轴 -->
+          <text class="mood-time" x="90" y="318">12:47</text>
+          <text class="mood-time" x="217" y="318">13:03</text>
+          <text class="mood-time" x="343" y="318">14:13</text>
+          <text class="mood-time" x="470" y="318">15:10</text>
+          <text class="mood-time" x="597" y="318">15:37</text>
+          <text class="mood-time" x="723" y="318">16:19</text>
+          <text class="mood-time" x="850" y="318">18:00</text>
+        </svg>
+        </div>
+        <p class="mood-caption">曲线是我事后回想的：中午写 goal.md 时清醒但心虚；建模和导出 STL 时最专注；第一版 2D 靶场做完反而掉到低点；重写 3D、视角第一次转起来时冲到最高；傍晚写说明书靠耐心撑着，最后收工时是释然。（手机上曲线图可左右滑动查看。）</p>
+      </div>
+
+      <div class="mood-notes">
+        <article class="mnote reveal">
+          <span class="mk">HAPPIEST / 15:37</span>
+          <h3>最快乐的一刻</h3>
+          <p>Pointer Lock 第一次生效，鼠标一动视角真的转了，远处的黑球随着距离缩小。那一瞬间不是“功能完成了”，而是“它终于像我想象里的那个东西了”。我对着屏幕笑了好一会儿。</p>
+        </article>
+        <article class="mnote reveal" style="--d:.06s">
+          <span class="mk">LOWEST / 15:10 &amp; 16:19</span>
+          <h3>最沮丧的一刻</h3>
+          <p>第一版靶场功能都齐了，却越点越像作业；说明书写到第五六遍，方向描述绕口得想摔键盘。两次都很想“就这样吧”，最后都是离开屏幕两分钟，回来重新想“问题到底是什么”。</p>
+        </article>
+        <article class="mnote reveal" style="--d:.12s">
+          <span class="mk">STEADIEST / 18:00</span>
+          <h3>最踏实的一刻</h3>
+          <p>收工前把渲染图、STL、说明书和 PDF 都看了一遍，东西不算完美，但彼此对得上：图里的孔位在模型里，模型里的尺寸在说明书里。虽然还没上电，但知道明天第一步该做什么。</p>
+        </article>
+      </div>
+
+      <div class="kw-list reveal" aria-label="今天的关键词">
+        <span class="kw">兴奋</span>
+        <span class="kw">心虚</span>
+        <span class="kw">专注</span>
+        <span class="kw">小得意</span>
+        <span class="kw">别扭</span>
+        <span class="kw">较劲</span>
+        <span class="kw">心流</span>
+        <span class="kw">耐心</span>
+        <span class="kw">释然</span>
+        <span class="kw">舍不得关电脑</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 复盘 ============ -->
+  <section class="section" id="reflection">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">08</span> / REFLECTION</p>
+        <h2>复盘：今天没做完的事</h2>
+        <p class="section-lede">把“没做完”写清楚，也是一种完成。今天交付的是方案、结构、说明书和靶场；固件烧录、曝光校准、PD 整定和现场演示，是接下来要做的四步。</p>
+      </header>
+
+      <div class="prose reveal">
+        <p>如果今天只留下一句话，大概是：<strong>把不确定的东西，变成可以检查的东西。</strong> 下面三个收获，是今天最想记住的；后面还有“如果重来一次”和给明天第一小时的待办。</p>
+      </div>
+
+      <div class="gains">
+        <article class="gain reveal">
+          <span class="gain-no">01</span>
+          <h3>先锁边界，再谈速度</h3>
+          <p>今天所有能按时落地的部分，都因为范围被提前切小：只识别高饱和蓝球、只做一条串口协议、只做三脚架不追求工业设计、靶场只做第一人称点球。范围越小，第一版越可能真的站住。</p>
+        </article>
+        <article class="gain reveal" style="--d:.06s">
+          <span class="gain-no">02</span>
+          <h3>把感觉翻译成数字</h3>
+          <p>“摄像头别歪”是感觉；“600 mm、280 mm、俯仰 0.72°、四角入镜”才是可检查的指标。“球头别太松”也是感觉；“R8.25 / R8.15 对 R8 留 0.15–0.25 mm，侧面螺杆顶紧”才是可执行的结构。今天花了很多时间做这种翻译，事后看非常值。</p>
+        </article>
+        <article class="gain reveal" style="--d:.12s">
+          <span class="gain-no">03</span>
+          <h3>敢于推翻自己的第一版</h3>
+          <p>2D 靶场做完时功能是齐的，但模型错了。推翻它需要承认前面的时间“白花”了；可如果不推翻，后面所有测试都会建立在一个不像 Aim Lab 的靶场上。沉没成本不是成本，方向对了，慢一点也值得。</p>
+        </article>
+      </div>
+
+      <div class="reflect-grid">
+        <div class="panel reveal">
+          <span class="panel-kicker">REVISIT / 如果重来一次</span>
+          <h3>下次可以更早想明白的三件事</h3>
+          <ul class="revisit">
+            <li><strong>先确认硬件型号和接口，再写任何方案。</strong>今天在这上面吓了一跳；把“手里的板子到底是什么”放到第一件事，会省掉很多返工。</li>
+            <li><strong>更早把视场角和屏幕尺寸算一遍。</strong>如果建模前就算出 54.8°、600 mm 和三档高度的覆盖表，支架的高度与顶板角度会少改几轮。</li>
+            <li><strong>第一版靶场直接做 3D。</strong>2D 版只用来确认输入事件和绘制流程就够了，不必在上面继续加特效；目标从一开始就该是“第一人称空间”。</li>
+          </ul>
+        </div>
+
+        <div class="panel reveal" style="--d:.08s">
+          <span class="panel-kicker">TOMORROW / 明天第一小时</span>
+          <h3>上电前先做这四步</h3>
+          <ol class="checklist">
+            <li>断开 USB，按接线表接好 <code>5V / GND / TXD→U0R / RXD→U0T</code>，确认电源不反接。</li>
+            <li>短接 <code>IO0</code> 与 <code>GND</code> 烧录 CameraWebServer，串口 115200 看到启动日志，确认不是 Brownout。</li>
+            <li>打开预览，关闭 AEC / AWB，手动锁曝光，记录蓝球和背景的 RGB565 数值，再定阈值。</li>
+            <li>拔掉 IO0 跳线、按 RST，换端侧固件与 921600 串口，看能否稳定吐出 <code>(dx, dy)</code>。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="closing-note reveal">
+        <span class="cn-kicker">NOTE TO TOMORROW / 给明天的自己</span>
+        <p>“今天没有把系统跑起来。但把‘它应该长什么样、怎么被装起来、怎么被测试’想清楚了。对一件想做成实物的事来说，这已经是从想法走到现实的一大步。”</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 产出 ============ -->
+  <section class="section" id="files">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker"><span class="num">09</span> / FILES</p>
+        <h2>摊在桌上的文件</h2>
+        <p class="section-lede">今天最后留下的东西都在这里。它们不是四个孤立的作业，而是同一条链路的不同侧面：方案、结构、装配说明、以及用来验证瞄准的靶场。</p>
+      </header>
+
+      <div class="files-grid">
+        <a class="file-card reveal" href="../baji/index.html" target="_blank" rel="noopener">
+          <div class="file-top">
+            <span class="file-type ft-blue">HTML · 可运行</span>
+            <span class="file-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>打靶软件 · baji</h3>
+          <p class="file-desc">第一人称 3D 靶场：纯白底黑球、Pointer Lock 转视角、WASD 移动、左键开火；小球直径 10–400 cm 可调，带命中计数、冲击环、粒子与屏震。</p>
+          <span class="file-path">baji/index.html</span>
+        </a>
+
+        <a class="file-card reveal" style="--d:.05s" href="../assembly-guide/assembly-guide.html" target="_blank" rel="noopener">
+          <div class="file-top">
+            <span class="file-type">HTML · 图文</span>
+            <span class="file-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>组装说明书</h3>
+          <p class="file-desc">7 章完整装配文档：零件清单、打印参数建议、装配爆炸图、8 步组装（每步带检查）、高度与视场校验、常见问题与文件清单。</p>
+          <span class="file-path">assembly-guide/assembly-guide.html</span>
+        </a>
+
+        <a class="file-card reveal" style="--d:.1s" href="../assembly-guide/assembly-guide.pdf" target="_blank" rel="noopener">
+          <div class="file-top">
+            <span class="file-type ft-ink">PDF · 约 6 MB</span>
+            <span class="file-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>说明书打印版</h3>
+          <p class="file-desc">与 HTML 同版的 A4 打印文档，保留大图与清晰的分页；可以打印出来摊在桌上，边装边对照着看。</p>
+          <span class="file-path">assembly-guide/assembly-guide.pdf</span>
+        </a>
+
+        <a class="file-card reveal" href="../esp32cam_aimlab_tripod_stand.blend" target="_blank" rel="noopener">
+          <div class="file-top">
+            <span class="file-type ft-green">BLEND · 工程</span>
+            <span class="file-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>Blender 工程</h3>
+          <p class="file-desc">完整支架模型，含可调空物体 <code>HeightCarriage</code>（高度 −25 ~ +45 mm）与 <code>HeadPivot_BallJoint</code>（俯仰 0.72°）；工程内的 <code>README_DesignNotes</code> 记录了完整设计参数与校验数据。</p>
+          <span class="file-path">esp32cam_aimlab_tripod_stand.blend</span>
+        </a>
+
+        <a class="file-card reveal" style="--d:.05s" href="../assembly-guide/assembly-guide.html#sec-files" target="_blank" rel="noopener">
+          <div class="file-top">
+            <span class="file-type ft-ink">STL · 14 个文件</span>
+            <span class="file-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>3D 打印文件</h3>
+          <p class="file-desc">13 个打印件（中心毂、3 支腿、3 脚垫、3 销、外管、锁紧环、两只旋钮、内管、球头座、球体、顶板、夹具）加 1 个总装参考件 <code>00_Assembly_Reference.stl</code>（仅供核对，不打印）。</p>
+          <span class="file-path">stl/ · 单位 mm · 已按打印方向摆正</span>
+        </a>
+
+        <a class="file-card reveal" style="--d:.1s" href="../goal.md" target="_blank" rel="noopener">
+          <div class="file-top">
+            <span class="file-type ft-blue">MD · 方案</span>
+            <span class="file-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>项目目标说明书</h3>
+          <p class="file-desc">包含硬件勘误、Wi‑Fi 与端侧直算对比、系统数据流、RGB565 质心伪代码、接线表与烧录规范、两阶段开发策略，以及 M1–M5 五个验收里程碑。</p>
+          <span class="file-path">goal.md</span>
+        </a>
+      </div>
+
+      <p class="files-note reveal">本页位于 <code>log_ex/index.html</code>，所有链接都指向同一工作目录下的相邻文件；<code>log_ex/assets/</code> 中复制了说明书用到的渲染图与字体，保证离线打开时不丢样式。页面中所有渲染图均由本项目的 Blender 工程生成，没有使用外部图库素材。</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="footer-quote">把想法做成能摸到的东西，再把过程写下来。</p>
+      <div class="footer-side">
+        <a class="brand" href="#top" aria-label="回到顶部">
+          <span class="brand-mark" aria-hidden="true">TF</span>
+          <span class="brand-text">
+            吴亦城 · 马睿欣 · 陶志国
+            <span class="brand-sub">TF-3 · MAKING LOG</span>
+          </span>
+        </a>
+        <p>TF-3 组 · ESP32-CAM Aim Lab 制作日志</p>
+        <p>写于 2026.12.20 · 成都</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>TF-3 组 · 西南交通大学 · 代码到实物 · HTML / CSS / JS 手工编写，离线可读</span>
+      <a class="to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeToggle');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    try { localStorage.setItem('site-theme', theme); } catch (e) { /* 忽略存储异常 */ }
+    if (themeBtn) {
+      var label = theme === 'dark' ? '切换浅色模式' : '切换深色模式';
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.title = label;
+    }
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#0c1119' : '#f3eee4');
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+    applyTheme(root.dataset.theme);
+  }
+
+  /* 阅读进度 */
+  var bar = document.getElementById('readBar');
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? Math.min(1, h.scrollTop / max) : 0;
+    if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* 滚动出现 */
+  var revealed = document.querySelectorAll('.reveal');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.05 });
+    revealed.forEach(function (el) { io.observe(el); });
+  } else {
+    revealed.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* 导航高亮 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var navIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    sections.forEach(function (s) { navIO.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

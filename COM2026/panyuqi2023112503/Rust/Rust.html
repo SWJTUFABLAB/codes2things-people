@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rust</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --paper: #FAF9F5;
+    --paper-deep: #F2EFE7;
+    --ink: #232A33;
+    --ink-soft: #55606C;
+    --ink-faint: #8A93A0;
+    --accent: #B7791F;
+    --line: #DCD6C8;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Courier New", monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: .01em;
+  }
+  .page{
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  .masthead{
+    padding: 72px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .course-name{
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: .14em;
+    margin-bottom: 18px;
+  }
+  .masthead h1{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 900;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.3;
+    letter-spacing: .02em;
+  }
+  .meta{
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  .lede{
+    padding: 30px 0 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 40em;
+  }
+
+  section{ padding: 44px 0 8px; }
+  .sec-head{
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .sec-no{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .sec-head h2{
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.4;
+  }
+  .sec-desc{
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 40em;
+    margin-bottom: 18px;
+  }
+
+  .points{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .point{
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    padding: 16px 18px;
+  }
+  .point .t{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 15px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .point .d{
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    display: block;
+  }
+
+  .code-box{
+    border: 1px solid var(--line);
+    background: #F7F5EE;
+    overflow: hidden;
+  }
+  .code-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-deep);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .code-head .fn{ color: var(--ink-soft); font-weight: 700; }
+  .code-box pre{
+    margin: 0;
+    padding: 20px 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.75;
+    tab-size: 4;
+    color: var(--ink);
+  }
+  .c-kw{ color:#8A4B12; font-weight:700; }
+  .c-ty{ color:#2F5D7C; }
+  .c-str{ color:#3C6E52; }
+  .c-com{ color:#98A0AA; font-style: italic; }
+  .c-num{ color:#7A4C7A; }
+  .c-mac{ color:#8A4B12; }
+  .c-attr{ color:#8A4B12; }
+
+  .pic-box{
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    padding: 14px;
+  }
+  .pic-box .frame{
+    background: #E7E3D8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .pic-box .frame img{
+    width: 100%;
+    display: block;
+  }
+  .pic-box .cap{
+    padding: 12px 4px 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pic-box .cap .name{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .pic-box .cap .file{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    word-break: break-all;
+    text-align: right;
+  }
+
+  footer{
+    margin-top: 44px;
+    padding: 26px 0 60px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  footer a{
+    color: var(--ink-faint);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  footer a:hover{ color: var(--accent); }
+
+  @media (max-width: 640px){
+    .page{ padding: 0 18px; }
+    .masthead{ padding-top: 48px; }
+    .points{ grid-template-columns: 1fr; }
+    .code-box pre{ font-size: 12px; padding: 16px 14px; }
+    .pic-box .cap{ flex-direction: column; gap: 0; }
+    .pic-box .cap .file{ text-align: left; }
+    .sec-head{ gap: 10px; }
+    .sec-head h2{ font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <div class="course-name">从代码到实物</div>
+    <h1>Rust：生活费管理程序</h1>
+    <div class="meta">
+      <span>课程：从代码到实物</span>
+      <span>学号：2023112503</span>
+      <span>姓名：潘禹奇</span>
+    </div>
+  </header>
+
+  <p class="lede">
+    零散记账看不出钱花到哪儿去了，也没法提前判断这个月会不会超支。
+    这个程序用 Rust 把收支记录整理成账单明细，并按月汇总总收入、总支出与剩余金额，
+    再额外算出一个预算使用率和各分类的支出占比。
+  </p>
+
+  <div class="points">
+    <div class="point">
+      <span class="t">账单明细</span>
+      <span class="d">逐条输出编号、日期、收支类型、分类、金额与备注。</span>
+    </div>
+    <div class="point">
+      <span class="t">月度汇总</span>
+      <span class="d">分别累加收入与支出，得出剩余金额、预算与预算使用率，超支时给出提示。</span>
+    </div>
+    <div class="point">
+      <span class="t">分类占比</span>
+      <span class="d">按分类累加支出，计算每类占总支出的百分比，按表格对齐输出。</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">一</span>
+      <h2>完整代码</h2>
+    </div>
+    <p class="sec-desc">
+      Record 存放单条记录，Book 持有记录集合与月度预算。主函数构造测试数据后，
+      先打印明细，再用一趟遍历完成累加与分类统计。
+    </p>
+    <div class="code-box">
+      <div class="code-head">
+        <span class="fn">main.rs</span>
+        <span>Rust 2021 · 标准库 std</span>
+      </div>
+      <pre><code><span class="c-com">//学生生活费管理需要一种更好的方式去追踪开销，因为零散记录不能直观展示支出占比，不方便控制预算。</span>
+<span class="c-kw">use</span> std::collections::<span class="c-ty">HashMap</span>;
+
+#[derive(Debug, Clone)]
+<span class="c-kw">struct</span> <span class="c-ty">Record</span> {
+    id: <span class="c-ty">u64</span>,
+    date: <span class="c-ty">String</span>,
+    is_income: <span class="c-ty">bool</span>,
+    category: <span class="c-ty">String</span>,
+    amount: <span class="c-ty">f64</span>,
+    remark: <span class="c-ty">String</span>,
+}
+
+#[derive(Debug, Clone, Default)]
+<span class="c-kw">struct</span> <span class="c-ty">Book</span> {
+    records: <span class="c-ty">Vec</span>&lt;<span class="c-ty">Record</span>&gt;,
+    monthly_budget: <span class="c-ty">f64</span>,
+}
+
+<span class="c-kw">fn</span> main() {
+    <span class="c-kw">let</span> <span class="c-kw">mut</span> book = <span class="c-ty">Book</span>::default();
+    book.monthly_budget = <span class="c-num">1500.0</span>;
+
+    <span class="c-com">// 测试数据，可以自己增删</span>
+    book.records.push(<span class="c-ty">Record</span>{
+        id: <span class="c-num">1</span>,
+        date: <span class="c-str">&quot;2026-12-02&quot;</span>.to_string(),
+        is_income: <span class="c-kw">true</span>,
+        category: <span class="c-str">&quot;生活费&quot;</span>.to_string(),
+        amount: <span class="c-num">1500.0</span>,
+        remark: <span class="c-str">&quot;爸妈转账&quot;</span>.to_string(),
+    });
+    book.records.push(<span class="c-ty">Record</span>{
+        id: <span class="c-num">2</span>,
+        date: <span class="c-str">&quot;2026-12-02&quot;</span>.to_string(),
+        is_income: <span class="c-kw">false</span>,
+        category: <span class="c-str">&quot;餐饮&quot;</span>.to_string(),
+        amount: <span class="c-num">12.0</span>,
+        remark: <span class="c-str">&quot;食堂午饭&quot;</span>.to_string(),
+    });
+    book.records.push(<span class="c-ty">Record</span>{
+        id: <span class="c-num">3</span>,
+        date: <span class="c-str">&quot;2026-12-02&quot;</span>.to_string(),
+        is_income: <span class="c-kw">false</span>,
+        category: <span class="c-str">&quot;交通&quot;</span>.to_string(),
+        amount: <span class="c-num">8.0</span>,
+        remark: <span class="c-str">&quot;公交&quot;</span>.to_string(),
+    });
+    book.records.push(<span class="c-ty">Record</span>{
+        id: <span class="c-num">4</span>,
+        date: <span class="c-str">&quot;2026-12-02&quot;</span>.to_string(),
+        is_income: <span class="c-kw">false</span>,
+        category: <span class="c-str">&quot;购物&quot;</span>.to_string(),
+        amount: <span class="c-num">120.0</span>,
+        remark: <span class="c-str">&quot;文具&quot;</span>.to_string(),
+    });
+
+    <span class="c-com">// 打印账单明细</span>
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;===== 账单明细 =====&quot;</span>);
+    <span class="c-kw">for</span> r <span class="c-kw">in</span> &amp;book.records {
+        <span class="c-kw">let</span> type_str = <span class="c-kw">if</span> r.is_income { <span class="c-str">&quot;收入&quot;</span> } <span class="c-kw">else</span> { <span class="c-str">&quot;支出&quot;</span> };
+        <span class="c-mac">println!</span>(<span class="c-str">&quot;id:{} | {} | {} | {} | {:.2}元 | 备注：{}&quot;</span>,
+            r.id, r.date, type_str, r.category, r.amount, r.remark);
+    }
+
+    <span class="c-kw">let</span> <span class="c-kw">mut</span> total_in = <span class="c-num">0.0</span>;
+    <span class="c-kw">let</span> <span class="c-kw">mut</span> total_out = <span class="c-num">0.0</span>;
+    <span class="c-kw">let</span> <span class="c-kw">mut</span> cat_map: <span class="c-ty">HashMap</span>&lt;<span class="c-ty">String</span>, <span class="c-ty">f64</span>&gt; = <span class="c-ty">HashMap</span>::new();
+    <span class="c-kw">for</span> r <span class="c-kw">in</span> &amp;book.records {
+        <span class="c-kw">if</span> r.is_income {
+            total_in += r.amount;
+        } <span class="c-kw">else</span> {
+            total_out += r.amount;
+            *cat_map.entry(r.category.clone()).or_insert(<span class="c-num">0.0</span>) += r.amount;
+        }
+    }
+    <span class="c-kw">let</span> remain = total_in - total_out;
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;\n===== 月度统计 =====&quot;</span>);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;总收入：{:.2} 元&quot;</span>, total_in);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;总支出：{:.2} 元&quot;</span>, total_out);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;剩余：  {:.2} 元&quot;</span>, remain);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;预算：  {:.2} 元&quot;</span>, book.monthly_budget);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;预算使用率：{:.2}%&quot;</span>, total_out / book.monthly_budget * <span class="c-num">100.0</span>);
+    <span class="c-kw">if</span> total_out &gt; book.monthly_budget &amp;&amp; book.monthly_budget &gt; <span class="c-num">0.0</span> {
+        <span class="c-mac">println!</span>(<span class="c-str">&quot;⚠️ 警告：本月已经超支！&quot;</span>);
+    }
+
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;\n【各类支出详情】&quot;</span>);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;{:&lt;10}{:&lt;12}{:&lt;10}&quot;</span>, <span class="c-str">&quot;分类&quot;</span>, <span class="c-str">&quot;金额(元)&quot;</span>, <span class="c-str">&quot;占总支出比例&quot;</span>);
+    <span class="c-mac">println!</span>(<span class="c-str">&quot;---------------------------&quot;</span>);
+    <span class="c-kw">for</span> (cat, val) <span class="c-kw">in</span> cat_map {
+        <span class="c-kw">let</span> ratio = <span class="c-kw">if</span> total_out &gt; <span class="c-num">0.0</span> { val / total_out * <span class="c-num">100.0</span> } <span class="c-kw">else</span> { <span class="c-num">0.0</span> };
+        <span class="c-mac">println!</span>(<span class="c-str">&quot;{:&lt;10}{:&lt;12.2}{:&lt;10.2}%&quot;</span>, cat, val, ratio);
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">二</span>
+      <h2>运行效果</h2>
+    </div>
+    <p class="sec-desc">
+      编译运行后的终端输出：先是账单明细，随后是月度统计与分类占比表。
+      测试数据里收入 1500 元、支出 140 元，预算使用率约 9.33%，未触发超支提示。
+    </p>
+    <div class="pic-box">
+      <div class="frame">
+        <img src="运行效果.png" alt="Rust 程序运行效果">
+      </div>
+      <div class="cap">
+        <span class="name">运行效果</span>
+        <span class="file">运行效果.png</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Rust · 生活费管理程序</span>
+    <span><a href="../index.html">返回课程总览</a></span>
+  </footer>
+
+</main>
+</body>
+</html>

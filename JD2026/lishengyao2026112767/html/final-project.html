@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="《从代码到实物》期末创新项目：立式炉氧化覆膜硅片模拟装置。记录模块供电、温度调节与测试，以及基于AI建模拟合和算法设计的温度曲线闭环控制计划。">
+    <meta name="description" content="《从代码到实物》期末创新项目：立式炉氧化覆膜硅片模拟装置。记录模块供电、温度测试，以及成功跑通带模型预测、减小热惯性的 PI 闭环，和自适应环境温度、自主调节模拟范围的成果。">
     <meta name="theme-color" content="#172a33">
     <title>立式炉氧化覆膜硅片模拟装置｜从代码到实物 · 期末创新项目</title>
     <style>
@@ -347,6 +347,19 @@
         .role-en{color:#9a8a78;font-size:.64rem;font-weight:700;letter-spacing:.16em;}
         .role-card h3{margin:0 0 9px;color:#263a42;font-size:1.23rem;line-height:1.55;font-weight:700;}
         .role-card p{margin:0;color:#586a70;font-size:.94rem;line-height:1.96;}
+        .role-footnote{
+            margin:20px 0 0;
+            padding:17px 21px;
+            border-radius:14px;
+            border:1px solid #e8dccd;
+            background:rgba(255,253,248,.8);
+            color:#5b696c;
+            font-size:.9rem;
+            line-height:1.95;
+        }
+        .role-footnote strong{color:#7a4b2a;font-weight:600;}
+        .role-footnote a{color:#a45121;text-decoration-color:#dcad81;text-underline-offset:3px;}
+        .role-footnote a:hover{color:#6e340f;}
 
         /* ---------- Power architecture ---------- */
         .power-board{
@@ -419,7 +432,7 @@
             line-height:1.92;
         }
         .board-note strong{color:#ffe0b8;font-weight:600;}
-        .module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px;}
+        .module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;}
         .module-card{
             padding:24px 22px 23px;
             border-radius:18px;
@@ -440,34 +453,48 @@
         .module-card h3{margin:0 0 8px;color:#263940;font-size:1.13rem;line-height:1.58;font-weight:700;}
         .module-card p{margin:0;color:#596a70;font-size:.91rem;line-height:1.94;}
 
-        /* ---------- This round ---------- */
-        .status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:4px;}
-        .status-card{
-            padding:24px 25px 23px;
-            background:var(--paper);
-            border:1px solid var(--line);
-            border-radius:18px;
-            box-shadow:0 10px 28px rgba(84,64,39,.05);
+        /* ---------- Breakthrough ---------- */
+        .breakthrough-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:4px;}
+        .breakthrough-card{
+            position:relative;
+            overflow:hidden;
+            padding:27px 25px 25px;
+            border-radius:20px;
+            border:1px solid #ecd6b9;
+            background:linear-gradient(155deg,#fffdf9 0%,#fff4e5 100%);
+            box-shadow:0 12px 30px rgba(113,66,30,.07);
         }
-        .status-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
-        .status-badge{
+        .breakthrough-card::before{
+            content:"";
+            position:absolute;left:0;top:0;right:0;height:4px;
+            background:linear-gradient(90deg,#d86b31,#f6b660);
+        }
+        .breakthrough-tag{
             display:inline-block;
+            margin-bottom:12px;
             padding:3px 11px;
             border-radius:999px;
-            font-size:.74rem;
+            color:#914112;
+            background:#ffe8cb;
+            border:1px solid #f3d1a5;
+            font-size:.72rem;
             line-height:1.7;
             font-weight:600;
             letter-spacing:.04em;
         }
-        .badge-doing{color:#93400f;background:#ffe9cf;border:1px solid #f5d4ab;}
-        .badge-fixed{color:#176c6b;background:#e4f7f3;border:1px solid #c9ece5;}
-        .badge-change{color:#315f8a;background:#eaf3fb;border:1px solid #d4e3f1;}
-        .badge-plan{color:#755326;background:#fbf2e3;border:1px solid #eddfc8;}
-        .status-no{font:700 .74rem/1.4 Georgia,"Times New Roman",serif;color:#b6a795;letter-spacing:.1em;}
-        .status-card h3{margin:0 0 8px;color:#283c44;font-size:1.1rem;line-height:1.6;font-weight:700;}
-        .status-card p{margin:0;color:#596b71;font-size:.93rem;line-height:1.96;}
+        .breakthrough-card h3{margin:0 0 9px;color:#273b43;font-size:1.24rem;line-height:1.58;font-weight:700;text-wrap:balance;}
+        .breakthrough-card p{margin:0;color:#56686d;font-size:.94rem;line-height:1.96;}
+        .breakthrough-card .en{
+            display:block;
+            margin:0 0 3px;
+            color:#b86232;
+            font:700 .67rem/1.6 Georgia,"Times New Roman",serif;
+            letter-spacing:.15em;
+        }
 
         .gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:33px;}
+        .gallery-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+        .gallery-card.full{grid-column:1 / -1;}
         .gallery-card{
             margin:0;
             overflow:hidden;
@@ -481,7 +508,7 @@
         .gallery-title{margin:0 0 5px;color:#2a3d44;font-size:1rem;line-height:1.65;font-weight:700;}
         .gallery-desc{margin:0;color:#64757a;font-size:.89rem;line-height:1.88;}
 
-        /* ---------- Next steps ---------- */
+        /* ---------- Roadmap ---------- */
         .roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative;}
         .plan-card{
             position:relative;
@@ -592,6 +619,8 @@
             .power-arrow{transform:rotate(90deg);flex-basis:22px;margin:-1px auto;}
             .power-row.secondary{margin-top:16px;padding-top:6px;border-top:1px dashed rgba(186,220,219,.15);}
             .status-grid,.gallery-grid{grid-template-columns:1fr;}
+            .gallery-grid.three{grid-template-columns:1fr;}
+            .breakthrough-grid{grid-template-columns:1fr;gap:13px;}
         }
         @media (max-width:650px){
             .wrap{width:min(1120px,calc(100% - 34px));}
@@ -630,6 +659,8 @@
             .module-grid{grid-template-columns:1fr;gap:12px;margin-top:15px;}
             .module-card{padding:21px 20px 20px;}
             .status-card{padding:21px 20px 20px;}
+            .breakthrough-card{padding:23px 20px 22px;}
+            .role-footnote{padding:15px 17px;font-size:.87rem;}
             .gallery-grid{margin-top:25px;gap:15px;}
             .gallery-card figcaption{padding:17px 19px 18px;}
             .roadmap{grid-template-columns:1fr;gap:12px;}
@@ -678,22 +709,22 @@
                 <div class="hero-copy">
                     <p class="eyebrow">Final Innovation Project</p>
                     <h1>立式炉氧化覆膜硅片<br><span>模拟装置</span></h1>
-                    <p class="tagline">把立式炉的温度曲线控制，缩小成一座可测、可调的实验装置。</p>
-                    <p class="hero-text">这是一个模拟立式炉氧化覆膜硅片的小装置，主要探索如何让温度跟随设定曲线的变化，并计划用采集的数据进行 AI 建模拟合、给出控制算法，逐步跑通闭环控制。</p>
+                    <p class="tagline">用模型预测减小热惯性，让 PI 闭环在实物上真正跑起来。</p>
+                    <p class="hero-text">这是一个模拟立式炉氧化覆膜硅片的小装置。2026 年 12 月 20 日，我们成功跑通 PI 闭环，并引入模型预测来减小温度惯性的影响；装置还能自适应环境温度，自主调节模拟范围。</p>
                     <ul class="chips" aria-label="项目关键词">
-                        <li>热敏电阻测温</li>
-                        <li>PWM 占空比调节</li>
-                        <li>12V → 5V 辅助电源</li>
-                        <li>5V 风扇 · 串联电阻</li>
+                        <li>PI 闭环 · 成功跑通</li>
+                        <li>模型预测 · 减小热惯性影响</li>
+                        <li>环境温度自适应</li>
+                        <li>模拟范围自主调节</li>
                     </ul>
                 </div>
 
                 <figure class="hero-figure">
                     <div class="photo-frame">
-                        <span class="photo-badge">期末实验现场</span>
-                        <img src="../images/final-project-lab-testing.jpg" alt="期末创新项目实验现场：团队成员在实验台前进行模块接线、供电检查与温度调节测试" width="1440" height="1080">
+                        <span class="photo-badge">团队与最终成品</span>
+                        <img src="../images/final-project-team.jpg" alt="期末项目团队与成品合影：团队成员在实验室里与制作的模拟装置合影" width="2364" height="1774">
                     </div>
-                    <figcaption><strong>阶段记录</strong>｜在实验室围绕温控装置进行模块接线、供电检查与温度调节测试。</figcaption>
+                    <figcaption><strong>团队与成品</strong>｜2026-12-20，团队成员在实验室里与亲手制作的模拟装置合影。</figcaption>
                 </figure>
             </div>
         </div>
@@ -702,10 +733,10 @@
     <main>
         <div class="wrap intro-wrap">
             <div class="intro-card">
-                <div class="question-mark" aria-hidden="true">?</div>
+                <div class="question-mark" aria-hidden="true">✓</div>
                 <div>
-                    <p class="card-label">项目的核心问题</p>
-                    <p class="statement">当设定温度随时间变化时，装置能否测准温度、及时调节，并让实际温度跟随设定曲线？</p>
+                    <p class="card-label">2026.12.20 · 今日关键进展</p>
+                    <p class="statement">PI 闭环成功跑通：用模型预测减小温度惯性的影响，并能自适应环境温度，自主调节模拟范围。</p>
                 </div>
             </div>
         </div>
@@ -714,13 +745,13 @@
             <div class="wrap">
                 <div class="section-head">
                     <p class="kicker">01 · PROJECT GOAL</p>
-                    <h2 id="goal-title">从真实工艺问题，到桌面上的温控实验</h2>
+                    <h2 id="goal-title">从真实工艺问题，到跑通的闭环实物</h2>
                 </div>
                 <div class="goal-grid">
                     <div class="prose">
-                        <p>立式炉的氧化覆膜工艺对温度过程有严格要求。温度不能只盯着某一个读数，还要关注它<strong>如何随时间变化、能否跟随设定的温度曲线</strong>。这就是我们想用模拟装置去理解和实践的核心问题。</p>
-                        <p>真实设备规模大、过程复杂。我们把立式炉的温控问题“缩小”：用热敏电阻测温，用风扇和 PWM 占空比调节参与温度控制，用 OLED 呈现温度信息；温度数据则从人工采样逐步转向 WiFi 模块。</p>
-                        <p>项目的目标不止是“把温度调一调”。下一步，我们希望用收集到的数据做 <strong>AI 建模拟合场景</strong>，给出控制算法并运行闭环，让温度沿着设定的曲线走。这是一条从电子硬件通向数据、模型与控制算法的完整实践路径。</p>
+                        <p>立式炉的氧化覆膜工艺对温度过程有严格要求。温度不能只盯着某一个读数，还要关注它<strong>如何随时间变化、能否跟随设定的温度曲线</strong>。这就是我们用模拟装置去理解和实践的核心问题。团队资料中，这个课题也被记录为“硅片热氧化（管式炉）”。</p>
+                        <p>真实设备规模大、过程复杂。我们把立式炉的温控问题“缩小”：用 NTC 热敏电阻测温，用风扇和 PWM 占空比调节参与温度控制，用 OLED 呈现温度信息；温度数据从人工采样逐步转向 WiFi 模块。组员记录中，团队还采用镍铬合金电阻丝加热、铝管作炉膛，由 ESP32-S3 承担主控。</p>
+                        <p>项目的目标不止是“把温度调一调”。<strong>2026 年 12 月 20 日，我们成功跑通了 PI 闭环，并在控制中加入模型预测来减小温度惯性的影响；装置还能自适应环境温度，自主调节模拟范围。</strong>从供电、测温、执行到数据、模型与算法，这条从电子硬件通向闭环控制的路径，终于在实物上连成了一整圈。</p>
                     </div>
                     <aside class="curve-card" aria-label="设定温度曲线示意">
                         <p class="curve-label">CONTROL TARGET / 控温目标</p>
@@ -744,7 +775,7 @@
                             <text x="24" y="166" fill="#9CB4B7" font-size="12" font-family="Microsoft YaHei, sans-serif">时间 →</text>
                             <text x="396" y="166" text-anchor="end" fill="#E9C590" font-size="12" font-family="Microsoft YaHei, sans-serif">设定温度曲线 · 示意</text>
                         </svg>
-                        <p class="curve-note">示意图仅用于表达“按设定曲线控温”的目标，不代表实测数据。后续将用收集的数据建模并拟合实际场景。</p>
+                        <p class="curve-note">示意图仅用于说明“按设定曲线控温”的目标，不代表实测数据；实验过程中的照片与手写记录见下文。</p>
                     </aside>
                 </div>
             </div>
@@ -774,6 +805,7 @@
                         <p>负责每个模块的供电：从市电经插线头输出 12V，到 12V 降 5V 的辅助电源，再到满足开关电源模块等不同模块的输入要求。</p>
                     </article>
                 </div>
+                <p class="role-footnote"><strong>团队协作｜</strong>李圣尧（我）负责项目策划、整体设计与各模块供电（组员记录中为辅助电源设计）；李红宇负责加热及通气模块硬件；李俊霆负责传感器装配与调试；黄睿竣负责主控面板及整合数据；闫泽涵负责 3D 建模与打印。其他成员分工参考组员公开项目记录：<a href="https://gitee.com/RicardoMLee0721/weiwonaixuyongcun" rel="noopener">李红宇的项目日志</a>。</p>
             </div>
         </section>
 
@@ -847,113 +879,131 @@
 
                 <div class="module-grid">
                     <article class="module-card">
+                        <p class="module-code">CONTROL / 主控核心</p>
+                        <h3>ESP32-S3 主控</h3>
+                        <p>据组员公开的硬件清单，主控采用 ESP32-S3，承担装置主要的数据处理与输出；辅助采集与通风驱动由 ESP32-S2 Mini 等模块配合。</p>
+                    </article>
+                    <article class="module-card">
+                        <p class="module-code">HEAT / 加热执行</p>
+                        <h3>镍铬电阻丝 + 铝管炉膛</h3>
+                        <p>组员记录中，硬件采用铝管作炉膛、外绕镍铬合金电阻丝作为发热器件。电阻丝升温存在明显热惯性，是闭环控制需要重点处理的问题。</p>
+                    </article>
+                    <article class="module-card">
                         <p class="module-code">SENSE / 温度感知</p>
-                        <h3>热敏电阻</h3>
-                        <p>用热敏电阻测量温度，掌握装置当前的热状态。可靠的温度数据既是调节的依据，也是后续闭环控制的反馈来源。</p>
+                        <h3>NTC 热敏电阻</h3>
+                        <p>用 NTC 热敏电阻测量温度。调试初期读数曾出现漂移，团队通过多次采样取平均来减小漂移；可靠、稳定的温度反馈是闭环运行的前提。</p>
                     </article>
                     <article class="module-card">
                         <p class="module-code">AIRFLOW / 气流执行</p>
                         <h3>5V 风扇 + 串联电阻</h3>
-                        <p>风扇接 5V 供电。实际测试中发现风力过大，团队给风扇串联电阻来降低风力，让气流作用更适合温控装置。</p>
+                        <p>风扇接 5V 供电。实际测试中发现风力过大，团队给风扇串联电阻来降低风力；组员硬件清单中，通风模块由 TB6612 驱动。</p>
                     </article>
                     <article class="module-card">
                         <p class="module-code">DATA / 数据采集</p>
                         <h3>从人工采样到 WiFi 模块</h3>
-                        <p>温度采集起初由人工采样完成，后来选择使用 WiFi 模块。数据获取方式的改变，为后续建模与控制算法准备了条件。</p>
+                        <p>温度采集起初由人工采样完成，后来选择使用 WiFi 模块。手写记录与线上数据一同留下实验轨迹，为模型预测与闭环调试提供依据。</p>
                     </article>
                     <article class="module-card">
-                        <p class="module-code">DISPLAY / 温度显示</p>
-                        <h3>OLED：从温度数据到控制曲线</h3>
-                        <p>温度数据最终会在一块 OLED 上显示，让温度可以被直接看到；之后显示内容计划改为控制曲线，呈现温度与目标之间的关系。</p>
+                        <p class="module-code">DISPLAY / 显示与监控</p>
+                        <h3>OLED + 上位机界面</h3>
+                        <p>温度数据最终会在一块 OLED 上显示；调试时还通过上位机监控界面查看硅片热氧化工艺的实时状态与曲线。后续计划把 OLED 显示内容改为控制曲线。</p>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section class="section" aria-labelledby="testing-title">
+        <section class="section" aria-labelledby="breakthrough-title">
             <div class="wrap">
                 <div class="section-head">
-                    <p class="kicker">04 · TESTING LOG</p>
-                    <h2 id="testing-title">今天，我们把重点放在温度调节与测试</h2>
+                    <p class="kicker">04 · BREAKTHROUGH</p>
+                    <h2 id="breakthrough-title">今天，PI 闭环在实物上成功跑通</h2>
                 </div>
-                <p class="section-lead">本轮工作主要围绕温度调节与测试展开。团队在实验台上进行模块供电、接线与温控硬件的联调，并在测试中根据实际现象调整风扇、数据采集与显示方案。</p>
+                <p class="section-lead">2026 年 12 月 20 日，项目从温度调节与测试迈向闭环运行。我们不仅跑通了 PI 闭环，还让模型预测参与到温度惯性的抑制中，并让装置学会适应环境温度、自主调节模拟范围。</p>
 
-                <div class="status-grid">
-                    <article class="status-card">
-                        <div class="status-top"><span class="status-badge badge-doing">本轮重点</span><span class="status-no">01</span></div>
-                        <h3>温度调节与测试</h3>
-                        <p>今天我们主要进行了温度的调节与测试：检查各模块的供电与连接，围绕测温、风扇气流和 PWM 占空比调节开展实验，为下一阶段的建模与控制算法积累现场经验。</p>
+                <div class="breakthrough-grid">
+                    <article class="breakthrough-card">
+                        <span class="breakthrough-tag">今日成果 01</span>
+                        <span class="en">PI CLOSED LOOP</span>
+                        <h3>PI 闭环成功跑通</h3>
+                        <p>PI 闭环在实物装置上成功运行。测温、功率调节、升温与气流执行、温度反馈与控制算法连成了完整的控制回路，装置不再只是停在“调一调温度”，而是真正进入闭环控制。</p>
                     </article>
-                    <article class="status-card">
-                        <div class="status-top"><span class="status-badge badge-fixed">现场调整</span><span class="status-no">02</span></div>
-                        <h3>风扇风力过大 → 串联电阻</h3>
-                        <p>风扇采用 5V 供电。实际调试时发现风力过大，因此我们给风扇串联电阻来降低风力。这是本轮从实物测试中得到的直接反馈，也是“从代码到实物”必须面对的现实细节。</p>
+                    <article class="breakthrough-card">
+                        <span class="breakthrough-tag">今日成果 02</span>
+                        <span class="en">MODEL PREDICTION</span>
+                        <h3>模型预测 · 减小热惯性影响</h3>
+                        <p>加热部件存在热惯性，温度变化并不会立刻跟随调节动作。我们在 PI 闭环控制中加入模型预测，用来减小温度惯性带来的影响，让控制更及时地应对温度的变化趋势。</p>
                     </article>
-                    <article class="status-card">
-                        <div class="status-top"><span class="status-badge badge-change">方案变化</span><span class="status-no">03</span></div>
-                        <h3>人工采样 → WiFi 模块</h3>
-                        <p>温度数据最初依靠人工采样，后来我们选择使用 WiFi 模块采集与传输温度数据。获取方式的改变，让温度信息不再只停留在一时的读数上，也为后续收集数据、建模和闭环控制打基础。</p>
-                    </article>
-                    <article class="status-card">
-                        <div class="status-top"><span class="status-badge badge-plan">后续计划</span><span class="status-no">04</span></div>
-                        <h3>OLED：温度数据 → 控制曲线</h3>
-                        <p>温度数据最终会在一块 OLED 上显示，让当前的温度状态可以被直观看到；之后显示方案将改为控制曲线。我们不仅关心“现在多少度”，更关心温度怎样随设定目标变化。</p>
+                    <article class="breakthrough-card">
+                        <span class="breakthrough-tag">今日成果 03</span>
+                        <span class="en">ADAPTIVE RANGE</span>
+                        <h3>环境温度自适应<br>模拟范围自主调节</h3>
+                        <p>装置能够自适应所处的环境温度，并自主调节模拟范围。面对不同的环境温度，它可以自行调整模拟的工作区间，让温控实验更灵活地适配实际环境。</p>
                     </article>
                 </div>
 
                 <div class="gallery-grid">
-                    <figure class="gallery-card">
-                        <img src="../images/final-project-thermal-wiring.jpg" alt="温控装置接线近景：蓝色电路模块经螺钉端子连接多根线缆，旁边是黑色圆柱形部件，实验人员正在检查硬件" width="1440" height="1080" loading="lazy">
+                    <figure class="gallery-card full">
+                        <img src="../images/final-project-apparatus-dashboard.jpg" alt="期末项目实物装置与笔记本上位机界面：左侧为黄色模拟装置，右侧屏幕显示硅片热氧化工艺界面、设备示意和运行曲线" width="1920" height="1440" loading="lazy">
                         <figcaption>
-                            <p class="gallery-title">温控部件与接线近景</p>
-                            <p class="gallery-desc">蓝色电路模块通过螺钉端子连接线缆，旁边是黑色圆柱形部件，实验人员正在对硬件连接进行检查。</p>
+                            <p class="gallery-title">装置与上位机监控界面</p>
+                            <p class="gallery-desc">模拟装置与笔记本并排。屏幕上展示着硅片热氧化工艺界面、设备示意与运行曲线，帮助团队在调试中观察温度等状态，把实物的变化和软件里的曲线对应起来。</p>
                         </figcaption>
                     </figure>
                     <figure class="gallery-card">
-                        <img src="../images/final-project-control-setup.jpg" alt="期末项目电路搭建现场：面包板上的OLED显示模块、蓝色小风扇、多色跳线及右侧连接的电路板" width="1440" height="1080" loading="lazy">
+                        <img src="../images/final-project-closed-loop-bench.jpg" alt="期末项目闭环调试现场：面包板控制电路、主控板、OLED模块与笔记本电脑上电连接，桌上放着手写温度采样记录" width="1774" height="2364" loading="lazy">
                         <figcaption>
-                            <p class="gallery-title">电路搭建与调试现场</p>
-                            <p class="gallery-desc">面包板上的 OLED 显示模块、蓝色小风扇、多色跳线与右侧的电路板，呈现出电子部分进行连接与调试的现场。</p>
+                            <p class="gallery-title">闭环调试现场</p>
+                            <p class="gallery-desc">面包板电路、主控板与 OLED 模块上电工作，多色跳线连接各测试点，旁边的笔记本电脑与手写记录一起参与调试。</p>
                         </figcaption>
                     </figure>
+                    <figure class="gallery-card">
+                        <img src="../images/final-project-temperature-log.jpg" alt="手写温度采样记录原稿：纸面上按时间记录温度，并有风扇与无风扇等条件的手写测试草稿" width="1774" height="2364" loading="lazy">
+                        <figcaption>
+                            <p class="gallery-title">手写温度采样记录</p>
+                            <p class="gallery-desc">纸面上按时间顺序记录温度读数，保留有、无风扇等条件下的测试草稿。这些原始数据帮助我们理解温升过程与热惯性，也是调试模型和控制算法的重要依据。</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <div class="target-banner">
+                    <p class="target-label">MILESTONE / 里程碑</p>
+                    <p class="target-text">PI 闭环已在实物上跑通，并能自适应环境温度、自主调节模拟范围。</p>
                 </div>
             </div>
         </section>
 
-        <section class="section" aria-labelledby="next-title">
+        <section class="section" aria-labelledby="debug-title">
             <div class="wrap">
                 <div class="section-head">
-                    <p class="kicker">05 · NEXT STAGE</p>
-                    <h2 id="next-title">从温度数据，到真正跑起来的闭环</h2>
+                    <p class="kicker">05 · DEBUG LOG</p>
+                    <h2 id="debug-title">回看调试：每一步都在为闭环铺路</h2>
                 </div>
-                <p class="section-lead">下一阶段，我们计划把今天积累的实物测试经验与温度数据连接起来：先让数据帮助理解装置，再让模型和算法反过来指导装置。</p>
-                <div class="roadmap">
-                    <article class="plan-card">
-                        <div class="plan-head"><span class="plan-no">01</span><span class="plan-tag">COLLECT</span></div>
-                        <h3>收集数据</h3>
-                        <p>收集温度调节与测试过程中的数据，为建模提供来自真实装置的依据。</p>
-                    </article>
-                    <article class="plan-card">
-                        <div class="plan-head"><span class="plan-no">02</span><span class="plan-tag">MODEL &amp; FIT</span></div>
-                        <h3>AI 建模拟合场景</h3>
-                        <p>通过收集的数据进行 AI 建模，拟合装置的温控场景与响应特性，让模型更贴近实验台上的真实系统。</p>
-                    </article>
-                    <article class="plan-card">
-                        <div class="plan-head"><span class="plan-no">03</span><span class="plan-tag">ALGORITHM</span></div>
-                        <h3>给出控制算法</h3>
-                        <p>在建模与场景拟合的基础上给出控制算法，把对数据的理解转化为调节温度的策略。</p>
-                    </article>
-                    <article class="plan-card final">
-                        <div class="plan-head"><span class="plan-no">04</span><span class="plan-tag">CLOSED LOOP</span></div>
-                        <h3>运行闭环</h3>
-                        <p>让算法作用到装置上，围绕设定温度曲线的变化运行闭环控制，并逐步将 OLED 显示从温度数据改为控制曲线。</p>
-                    </article>
+                <p class="section-lead">今天的突破，建立在一次次具体的调试之上。在此之前，我们围绕供电、接线、测温、风扇气流与占空比调节做了大量基础工作，也遇到了真实硬件的各种“脾气”。</p>
+                <p class="closing">风扇接 5V 时风力过大，我们串联电阻降低风力；温度采集从人工采样起步，后来选择 WiFi 模块；NTC 读数出现漂移，团队通过多次采样取平均来减小漂移。据组员记录，加热丝升温惯性强、温度容易过冲，调试中曾先用分段加热与缓慢逼近维持稳定。这些从实验台上冒出来的现实问题，促使我们继续用数据和模型改进控制，最终让带模型预测的 PI 闭环成功运行。从每个模块的供电、每一根接线做起，才能让算法真正落到一套可以运行、可以验证的实物装置上。</p>
+
+                <div class="gallery-grid three">
+                    <figure class="gallery-card">
+                        <img src="../images/final-project-lab-testing.jpg" alt="期末创新项目早期实验现场：团队成员在实验台前进行模块接线、供电检查与温度调节测试" width="1440" height="1080" loading="lazy">
+                        <figcaption>
+                            <p class="gallery-title">团队联调｜实验现场</p>
+                            <p class="gallery-desc">在实验室围绕温控装置进行模块接线、供电检查与温度调节测试。</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="gallery-card">
+                        <img src="../images/final-project-thermal-wiring.jpg" alt="温控装置接线近景：蓝色电路模块经螺钉端子连接多根线缆，旁边是黑色圆柱形部件，实验人员正在检查硬件" width="1440" height="1080" loading="lazy">
+                        <figcaption>
+                            <p class="gallery-title">温控部件与接线近景</p>
+                            <p class="gallery-desc">蓝色电路模块通过螺钉端子连接线缆，旁边是黑色圆柱形部件，实验人员正在检查连接。</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="gallery-card">
+                        <img src="../images/final-project-control-setup.jpg" alt="早期电路搭建现场：面包板上的OLED显示模块、蓝色小风扇、多色跳线及右侧连接的电路板" width="1440" height="1080" loading="lazy">
+                        <figcaption>
+                            <p class="gallery-title">电路搭建与调试现场</p>
+                            <p class="gallery-desc">面包板上的 OLED 显示模块、蓝色小风扇、多色跳线与右侧电路板，是电子部分接线与调试的记录。</p>
+                        </figcaption>
+                    </figure>
                 </div>
-                <div class="target-banner">
-                    <p class="target-label">FINAL TARGET / 目标</p>
-                    <p class="target-text">从“测温度、调温度”，走向“按设定曲线控温”。</p>
-                </div>
-                <p class="closing">从每个模块的供电、每一根接线这样的基础环节做起，把温度测准、把执行环节调好，才能让 AI 模型与控制算法真正落到一套可以运行、可以验证的实物装置上。</p>
             </div>
         </section>
     </main>

@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | **HTMLLog 课程日志** | [index.html](./index.html) | 个人主页与全部作品导航入口 |
 | **中期创客项目** | [midterm.html](./midterm.html) / [pan_tilt_esp32s2/](./pan_tilt_esp32s2/) | ESP32-S2 双轴智能云台代码与日志 |
-| **期末黑客松项目** | [final.html](./final.html) / [sunflower_esp32s2/](./sunflower_esp32s2/) / [speaker_web/](./speaker_web/) / [hack/](./hack/) | TF-4 环境感知云台摆件（追光向日葵 + 网页音箱 + OLED 颜文字）源码、照片与视频 |
+| **期末黑客松项目** | [final.html](./final.html) / [sunflower_esp32s2/](./sunflower_esp32s2/) / [speaker_web/](./speaker_web/) / [env_monitor/](./env_monitor/) / [laser_cut/](./laser_cut/) / [hack/](./hack/) | TF-4 雪人造型环境感知互动摆件（追光 + 网页音箱 OLED + 温湿度监测 + 激光切割图纸 + 最终演示视频） |
 | **平时实践汇总** | [works.html](./works.html) | 平时课程作业统一展示页 |
 | **3D 建模** | [Sliding_Box/](./Sliding_Box/)、[零件5.SLDPRT](./零件5.SLDPRT) | SolidWorks 滑盖盒及零件源文件 |
 | **3D 打印** | [B币.jpg](./B币.jpg) | 3D 打印 B 币成品照片 |
@@ -42,6 +42,11 @@
 
 ---
 
-## 三、期末黑客松项目：TF-4 环境感知云台摆件（智能追光向日葵）
+## 三、期末黑客松项目：TF-4 环境感知云台摆件（雪人造型互动装置）
 
-小组 **TF-4（康神开播了）** 在双轴云台基础上结合毛线向日葵结构，通过 4 路光敏电阻（1kΩ 独立分压，接 `GPIO 1~4`）实现自动追光转向与暗光 LED 提醒（`GPIO 12`），并扩展了 MAX98357A 功放喇叭与 0.96 寸 SSD1306 OLED 屏，实现手机网页语音/音乐播放与颜文字表情交互。项目设计卡、现场照片与实测视频见 [final.html](./final.html) 与 [hack/](./hack/)，源码见 [sunflower_esp32s2.ino](./sunflower_esp32s2/sunflower_esp32s2.ino) 和 [speaker_web.ino](./speaker_web/speaker_web.ino)。
+小组 **TF-4（康神开播了）** 在双轴云台基础上持续迭代，采用激光切割雪人式分层木盒外壳（[laser_cut/](./laser_cut/)），集成了三大功能模块：
+- **四向光敏追光与暗光 LED 提醒**：[sunflower_esp32s2.ino](./sunflower_esp32s2/sunflower_esp32s2.ino)
+- **MAX98357A 网页音箱与 SSD1306 OLED 颜文字**：[speaker_web.ino](./speaker_web/speaker_web.ino)
+- **DHT11 环境温湿度监测与网页实时仪表**：[env_monitor.ino](./env_monitor/env_monitor.ino)（[网页预览](./env_monitor/web_preview.html)）
+
+完整项目日志、团队分工、两日合影、过程照片与 86 秒最终功能演示视频详见 [final.html](./final.html)。

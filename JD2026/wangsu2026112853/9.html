@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>09｜中期创客项目 · JD2026</title>
+    <style>
+:root{--ink:#213047;--muted:#64748b;--accent:#316bff;--soft:#eaf0ff;--line:#e2e9f2}*{box-sizing:border-box}body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.8;color:var(--ink);max-width:980px;margin:0 auto;padding:26px 22px 50px;background:#f3f6fb}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.home{color:var(--accent);text-decoration:none;font-weight:700}.top span{font-size:12px;letter-spacing:2px;color:var(--muted)}.hero{position:relative;overflow:hidden;border-radius:24px;padding:40px;color:#fff;background:linear-gradient(130deg,#15264b,#316bff);box-shadow:0 20px 45px #1c4b8c20}.hero:after{content:"09";position:absolute;right:20px;bottom:-55px;font:800 170px Consolas;color:#ffffff12}.eyebrow{font-size:13px;letter-spacing:2px;color:#d7e4ff}.hero h1{position:relative;text-align:left;color:#fff;font-size:36px;line-height:1.35;margin:8px 0 12px}.hero p{position:relative;margin:0;color:#e3ebff}.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.badges span{font-size:13px;border:1px solid #ffffff40;border-radius:99px;padding:5px 12px}.section{background:#fff;padding:24px 26px;border:1px solid var(--line);border-radius:18px;margin-top:20px;box-shadow:0 8px 24px #203d6610}.section h2{border-left:4px solid var(--accent);padding-left:12px;margin:0 0 18px;color:var(--ink);font-size:21px}.section h3{margin-top:24px}.img-block{margin:16px 0}.img-block img{display:block;max-width:100%;border:1px solid var(--line);border-radius:12px}.img-caption{font-size:14px;color:var(--muted);margin:6px 0 24px}pre{background:#17243a;color:#e5efff;padding:18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.65}code{font-family:Consolas,monospace}.new-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.new-grid div{background:var(--soft);padding:16px;border-radius:12px}.new-grid strong{display:block;color:var(--accent);margin-bottom:5px}.new-grid p{font-size:14px;color:var(--muted);margin:0}.pager{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.pager a{text-decoration:none;color:var(--accent);font-weight:700}@media(max-width:650px){body{padding:18px 14px 36px}.hero{padding:30px 24px}.hero h1{font-size:29px}.section{padding:22px 20px}.new-grid{grid-template-columns:1fr}.top span{display:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="top"><a class="home" href="index.html">← 返回日志首页</a><span>JD2026 · MIDTERM PROJECT</span></nav>
+<header class="hero"><div class="eyebrow">CHAPTER 09 · MIDTERM MAKER PROJECT</div><h1>ESP32 独立物理按键<br>项目中期概述</h1><p>把按键、OLED、串口和电脑脚本连接成一个可以实际使用的小装置。</p><div class="badges"><span>ESP32-C3</span><span>OLED 动画</span><span>串口通信</span><span>3D 打印外壳</span></div></header>
+
+    <div class="section">
+        <h2>一、项目想法</h2>
+        <p>本项目希望制作一个桌面独立物理按键装置。按下实体按键后，设备可以在OLED屏幕播放动画效果，同时通过串口向外输出触发信号，电脑端接收信号之后可以执行自定义脚本。</p>
+        <p>设想应用场景：作为快捷触发装置，可以用来启动程序、播放脚本、执行自动化任务。整体硬件体积小巧，外壳采用3D打印制作，做成一体化成品。</p>
+    </div>
+
+    <div class="section">
+        <h2>二、方案设计</h2>
+        <p><strong>硬件选型：</strong></p>
+        <ul>
+            <li>主控：ESP32‑C3 Supermini开发板</li>
+            <li>屏幕：0.66寸 I2C OLED显示屏（64×48）</li>
+            <li>输入：轻触物理按键</li>
+            <li>供电：USB‑C接口供电</li>
+            <li>外壳：3D打印壳体</li>
+        </ul>
+        <p><strong>引脚分配：</strong></p>
+        <ul>
+            <li>GPIO4 → OLED I2C‑SDA</li>
+            <li>GPIO5 → OLED I2C‑SCL</li>
+            <li>GPIO6 → 物理按键（上拉输入）</li>
+        </ul>
+        <p><strong>工作逻辑：</strong></p>
+        <ol>
+            <li>设备上电初始化OLED屏幕；</li>
+            <li>循环检测按键电平，做软件消抖；</li>
+            <li>按键按下后，OLED播放弹跳动画，串口打印TRIGGER触发标记；</li>
+            <li>电脑端Python脚本读取串口收到标记，执行自定义任务。</li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <h2>三、制作过程与实拍图片</h2>
+
+        <div class="img-block">
+            <img src="data:image/jpeg;base64,<!-- 1.成果展示图片base64字符串粘贴到这里 -->" alt="成品展示">
+            <div class="img-caption">图1：项目成品展示</div>
+        </div>
+
+        <div class="img-block">
+            <img src="data:image/jpeg;base64,<!-- 2.3d打印图片base64字符串粘贴到这里 -->" alt="3D打印外壳">
+            <div class="img-caption">图2：3D打印外壳零件</div>
+        </div>
+
+        <div class="img-block">
+            <img src="data:image/jpeg;base64,<!--3.焊接过程图片base64字符串粘贴到这里 -->" alt="焊接过程">
+            <div class="img-caption">图3：硬件焊接装配过程</div>
+        </div>
+
+        <div class="img-block">
+            <img src="data:image/jpeg;base64,<!--4.建模图片base64字符串粘贴到这里 -->" alt="三维建模">
+            <div class="img-caption">图4：外壳三维建模</div>
+        </div>
+
+        <div class="img-block">
+            <img src="data:image/jpeg;base64,<!--5.接线方式图片base64字符串粘贴到这里 -->" alt="接线方式">
+            <div class="img-caption">图5：硬件接线示意图</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>四、项目代码</h2>
+        <h3>ESP32‑C3 Arduino固件（quickkey.ino）</h3>
+<pre><code>
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+#define SCREEN_WIDTH 64
+#define SCREEN_HEIGHT 48
+#define OLED_RESET -1
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+#define PIN_BUTTON 6
+unsigned long lastDebounceTime = 0;
+unsigned long debounceDelay = 50;
+int lastButtonState = HIGH;
+
+// 简单弹跳动画帧
+const unsigned char frame0[] PROGMEM = {0x00,0x00};
+const unsigned char frame1[] PROGMEM = {0x18,0x18};
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_BUTTON, INPUT_PULLUP);
+
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    for(;;);
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(WHITE);
+  display.setCursor(0,0);
+  display.println("Ready");
+  display.display();
+}
+
+void playAnimation(){
+  display.clearDisplay();
+  display.drawBitmap(20,10, frame0,16,16,WHITE);
+  display.display();
+  delay(100);
+  display.clearDisplay();
+  display.drawBitmap(24,14, frame1,16,16,WHITE);
+  display.display();
+  delay(100);
+  display.clearDisplay();
+}
+
+void loop() {
+  int reading = digitalRead(PIN_BUTTON);
+  if (reading != lastButtonState) {
+    lastDebounceTime = millis();
+  }
+
+  if ((millis() - lastDebounceTime) > debounceDelay) {
+    if(reading == LOW){
+      Serial.println("TRIGGER");
+      playAnimation();
+    }
+  }
+  lastButtonState = reading;
+}
+</code></pre>
+
+        <h3>电脑端Python串口监听脚本 listener.py</h3>
+<pre><code>
+import serial
+import subprocess
+
+SERIAL_PORT = "COM3"
+BAUD = 115200
+
+def main():
+    ser = serial.Serial(SERIAL_PORT, BAUD, timeout=0.2)
+    print("监听按键触发中...")
+    while True:
+        line = ser.readline().decode("utf‑8",errors="ignore").strip()
+        if line == "TRIGGER":
+            print("收到按键触发！")
+            # 触发后执行自定义任务
+            # subprocess.run(["python","main.py"])
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+    </div>
+
+    <div class="section">
+        <h2>五、踩坑记录</h2>
+        <ul>
+            <li>OLED屏幕I2C地址错误，屏幕不点亮，使用扫描I2C工具确认地址为0x3C后恢复；</li>
+            <li>按键没有做软件消抖，单次按压会多次触发信号，增加50ms消抖延时解决；</li>
+            <li>3D打印外壳开孔尺寸偏小，装配硬件时需要手工打磨壳体；</li>
+            <li>串口端口号经常变动，每次运行Python脚本需要确认电脑设备管理器中的串口号。</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>六、中期总结</h2>
+        <p>目前硬件焊接、外壳打印、基础固件功能已经全部完成。装置可以完成按键检测、OLED动画显示、串口输出触发信号的全部核心功能。</p>
+        <p>后续计划：优化屏幕动画效果，完善电脑端自动化脚本，进一步调整外壳结构提升装配体验。项目整体达到中期预期目标。</p>
+    </div>
+
+    <div class="section">
+        <h2>七、项目收获与下一步</h2>
+        <div class="new-grid">
+            <div><strong>功能整合</strong><p>同一个按键事件同时连接了屏幕反馈和电脑端任务，让我理解了完整系统的组成。</p></div>
+            <div><strong>问题定位</strong><p>从地址、消抖到串口号，逐步学会把“不能用”拆成可以逐项检查的小问题。</p></div>
+            <div><strong>成品意识</strong><p>除了功能正确，还要考虑外壳开孔、接线整理和日常操作是否方便。</p></div>
+        </div>
+        <p>下一步准备优化按键触发的稳定性，完善动画和电脑端脚本，并补齐实拍图片与最终运行演示，让这篇日志能够完整呈现从设计到成品的过程。</p>
+    </div>
+    <nav class="pager"><a href="8.html">← 上一篇：电机项目</a><a href="10.html">下一篇：PCB 设计 →</a></nav>
+</body>
+</html>

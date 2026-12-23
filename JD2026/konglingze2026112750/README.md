@@ -1,3 +1,15 @@
+![Kong · 从代码到实物 · DIY 半导体设备](./html/kong-cover.png)
+
+# Kong 的个人网页
+
+**[在 Gitee 阅读课程日志](https://gitee.com/k9nglingzezeze/kng_the_moment/blob/master/html/README.md)**　·　[下载完整网页](https://gitee.com/k9nglingzezeze/kng_the_moment/raw/master/html/Kong-website.zip)　·　[在线交互版（GitHub Pages）](https://kkkkklz-r9.github.io/kong-lab/)
+
+从第一次提交代码，到建模、打印、焊接和画 PCB。这里记录了八节课、周六工坊、封装讲座和芯未半导体参观。
+
+下载后解压，双击 `Kong.html` 即可离线浏览相册和下载图纸。仓库里的网页入口是 [html/index.html](https://gitee.com/k9nglingzezeze/kng_the_moment/blob/master/html/index.html)，旧版作品集保存在 `portfolio.html`。
+
+---
+
 # 期末项目——芯分台 / 槽型光电版
 
 **B2712　·　2026 秋 JD2026「从代码到实物」**

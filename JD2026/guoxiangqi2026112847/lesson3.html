@@ -4,37 +4,455 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>第3课：电子焊接</title>
+    <style>
+        /* ========== 基础与配色（与主页保持统一） ========== */
+        :root {
+            --bg-cream: #fff8f0;
+            --card: #ffffff;
+            --pink: #ffb6c9;
+            --pink-soft: #ffe4ec;
+            --purple: #c3b1f5;
+            --purple-soft: #ece5ff;
+            --blue: #9ecdf7;
+            --blue-soft: #e3f2ff;
+            --green: #a8ddb5;
+            --green-soft: #e6f6ea;
+            --yellow: #ffd98a;
+            --yellow-soft: #fff3d9;
+            --orange: #ffb98a;
+            --orange-soft: #ffe9dc;
+            --text: #5a4a52;
+            --text-soft: #8a7580;
+            --radius-lg: 26px;
+            --radius-md: 18px;
+            --shadow: 0 10px 24px rgba(196, 150, 170, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                "Noto Sans SC", "Source Han Sans SC", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 18%, #ffe4ec 0, transparent 28%),
+                radial-gradient(circle at 88% 12%, #e3f2ff 0, transparent 26%),
+                radial-gradient(circle at 82% 82%, #ece5ff 0, transparent 30%),
+                radial-gradient(circle at 10% 86%, #fff3d9 0, transparent 26%),
+                var(--bg-cream);
+            background-attachment: fixed;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* ========== 顶部 Hero ========== */
+        .hero {
+            position: relative;
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 40px 32px 32px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "✨";
+            position: absolute;
+            font-size: 22px;
+            opacity: 0.7;
+        }
+
+        .hero::before { top: 18px; left: 26px; }
+        .hero::after { bottom: 16px; right: 28px; }
+
+        .hero .badge {
+            display: inline-block;
+            background: var(--orange-soft);
+            color: #d97a3f;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 .emoji {
+            display: inline-block;
+            animation: bounce 2.4s ease-in-out infinite;
+        }
+
+        .hero .subtitle {
+            color: var(--text-soft);
+            font-size: 15px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* ========== 通用区块 ========== */
+        section {
+            margin-top: 32px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .section-title .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px 30px;
+        }
+
+        .card p {
+            margin-bottom: 12px;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .card h3 {
+            font-size: 19px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 999px;
+        }
+
+        /* ========== 知识点卡片 ========== */
+        .kp-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .kp-item {
+            background: var(--bg-cream);
+            border: 2px dashed var(--orange);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+        }
+
+        .kp-item .kp-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .kp-item .kp-head .kp-icon {
+            font-size: 22px;
+        }
+
+        /* ========== 好焊点 / 常见问题对比 ========== */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .compare-item {
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+        }
+
+        .compare-good { background: var(--green-soft); }
+        .compare-bad { background: var(--orange-soft); }
+
+        .compare-item .compare-head {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .compare-good .compare-head { color: #4c9a63; }
+        .compare-bad .compare-head { color: #d97a3f; }
+
+        /* ========== 心得 / 提示 ========== */
+        .note-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-list li {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .note-list li::before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 15px;
+        }
+
+        .t-green h3 { color: #4c9a63; }
+        .t-orange h3 { color: #d97a3f; }
+        .t-green .tag { background: var(--green-soft); }
+        .t-orange .tag { background: var(--orange-soft); }
+
+        /* ========== 配图画廊 ========== */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .photo {
+            background: var(--card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.25s ease;
+        }
+
+        .photo:hover {
+            transform: translateY(-6px);
+        }
+
+        .photo img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            display: block;
+            background: var(--orange-soft);
+        }
+
+        .photo .caption {
+            padding: 12px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            color: var(--text-soft);
+        }
+
+        /* ========== 返回按钮 ========== */
+        .back-bar {
+            margin-top: 36px;
+            text-align: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--pink-soft);
+            color: #d4648a;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 12px 26px;
+            border-radius: 999px;
+            border: 2px solid transparent;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--pink);
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .wrap { padding: 20px 14px 40px; }
+            .hero { padding: 30px 20px 26px; }
+            .hero h1 { font-size: 24px; }
+            .card { padding: 22px 20px; }
+        }
+    </style>
 </head>
 <body>
-    <h1>第3课：电子焊接</h1>
+    <div class="wrap">
 
-    <h2>学习内容</h2>
-    <p>学习电烙铁的安全使用方法，掌握直插元器件的手工焊接技巧，认识焊锡、助焊剂，练习焊接、拆焊，完成简单电路的组装。</p>
+        <!-- ===== 顶部标题 ===== -->
+        <header class="hero">
+            <span class="badge">LESSON 03 · 手工焊接</span>
+            <h1><span class="emoji">🔧</span> 第3课：电子焊接 <span class="emoji">🔥</span></h1>
+            <p class="subtitle">规范使用电烙铁，把元器件稳固地焊到电路板上</p>
+        </header>
 
-    <h2>主要知识点</h2>
-    <ul>
-        <li>电烙铁安全规范：预热、放置、防烫伤，用完断电</li>
-        <li>焊接流程：上锡、固定引脚、均匀上焊锡，形成光亮饱满的焊点</li>
-        <li>判断好坏：标准焊点圆润光亮；虚焊、假焊、连锡是常见问题</li>
-        <li>拆焊方法：吸锡带、吸锡器清理多余焊锡，取下元件</li>
-    </ul>
+        <!-- ===== 学习内容 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--blue-soft);">📖</span>
+                学习内容
+            </div>
+            <div class="card">
+                <p>学习电烙铁的安全使用方法，掌握直插元器件的手工焊接技巧，认识焊锡、助焊剂，练习焊接、拆焊，完成简单电路的组装。</p>
+                <p>这一课从工具安全讲起，再到上锡、固定、成焊点的完整动作，最后练习用吸锡带和吸锡器拆焊。焊接是硬件实操的基本功，焊点是否可靠，直接决定后续电路能不能稳定通电工作。</p>
+            </div>
+        </section>
 
-    <h2>个人练习心得</h2>
-    <p>最开始练习的时候，我很难把控烙铁温度和停留时间，经常出现焊锡堆积、引脚之间连锡短路，也有不少虚焊，看着焊上了实际不通电。慢慢练习之后，学会先给焊盘预上锡，元件摆正再焊接，控制接触时间，避免烫坏电路板和元件。</p>
-    <p>这节课让我明白焊接不只是把金属粘在一起，焊点质量直接决定电路能不能稳定工作。细心、稳定的手部控制和规范操作非常重要，也培养了我做硬件实操时严谨、耐心的习惯。</p>
+        <!-- ===== 主要知识点 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--purple-soft);">🧩</span>
+                主要知识点
+            </div>
+            <div class="kp-list">
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">🛡️</span>电烙铁安全规范</div>
+                    <div>使用前预热、烙铁架规范放置、注意防烫伤，用完及时断电，整理工作台。</div>
+                </div>
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">🧲</span>焊接流程</div>
+                    <div>上锡、固定引脚、均匀上焊锡，让焊锡浸润引脚与焊盘，形成光亮饱满的焊点。</div>
+                </div>
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">🔍</span>判断焊点好坏</div>
+                    <div>标准焊点圆润光亮、附着牢固；虚焊、假焊、连锡是最常见的焊接问题。</div>
+                </div>
+                <div class="kp-item">
+                    <div class="kp-head"><span class="kp-icon">↩️</span>拆焊方法</div>
+                    <div>用吸锡带、吸锡器清理多余焊锡，待焊锡熔化后取下元件，避免伤及焊盘。</div>
+                </div>
+            </div>
+        </section>
 
-    <h2>配图</h2>
-    <img src="img/solder1.JPG" alt="电烙铁工具">
-    <br>
-    <img src="img/solder2.JPG" alt="练习焊点">
-    <br>
-    <img src="img/solder3.JPG" alt="焊排针">
-     <br>
-    <img src="img/solder4.JPG" alt="焊贴片">
-    -->
+        <!-- ===== 焊点好坏对比 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--yellow-soft);">⚖️</span>
+                焊点判断小对照
+            </div>
+            <div class="compare-grid">
+                <div class="compare-item compare-good">
+                    <div class="compare-head">✅ 合格焊点</div>
+                    焊锡均匀包裹引脚与焊盘，表面圆润光亮、呈圆锥状，接触牢固，通电可靠。
+                </div>
+                <div class="compare-item compare-bad">
+                    <div class="compare-head">⚠️ 常见问题</div>
+                    虚焊/假焊：看似焊上实则不通；连锡：相邻引脚被焊锡连到一起造成短路；焊锡堆积、焊点拉尖。
+                </div>
+            </div>
+        </section>
 
-    <br>
-    <a href="index.html">← 返回主页</a>
+        <!-- ===== 个人练习心得 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--pink-soft);">✨</span>
+                个人练习心得
+            </div>
+            <div class="card t-green">
+                <h3><span class="tag">🌱 练习收获</span></h3>
+                <p>最开始练习的时候，我很难把控烙铁温度和停留时间，经常出现焊锡堆积、引脚之间连锡短路，也有不少虚焊，看着焊上了实际不通电。慢慢练习之后，学会先给焊盘预上锡，元件摆正再焊接，控制接触时间，避免烫坏电路板和元件。</p>
+                <p>这节课让我明白焊接不只是把金属粘在一起，焊点质量直接决定电路能不能稳定工作。细心、稳定的手部控制和规范操作非常重要，也培养了我做硬件实操时严谨、耐心的习惯。</p>
+                <ul class="note-list">
+                    <li>焊接前先把元件摆正、引脚固定好，避免焊到一半元件移位。</li>
+                    <li>烙铁接触时间不宜过长，防止焊盘翘起或元件被烫坏。</li>
+                    <li>焊完及时检查有没有连锡、虚焊，必要时用万用表通断档确认。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 安全与操作提示 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--orange-soft);">⚠️</span>
+                安全与操作提示
+            </div>
+            <div class="card t-orange">
+                <ul class="note-list">
+                    <li>电烙铁高温部分不能用手触摸，放置时一定要放回烙铁架，不放在桌面或纸上。</li>
+                    <li>焊接产生的烟气注意通风，避免长时间近距离吸入。</li>
+                    <li>助焊剂适量使用，焊完后清理多余残留和引脚修剪整齐。</li>
+                    <li>拆焊时等焊锡完全熔化再取元件，不要硬拔，以免扯断焊盘或铜箔。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 配图 ===== -->
+        <section>
+            <div class="section-title">
+                <span class="icon" style="background: var(--green-soft);">🖼️</span>
+                练习配图
+            </div>
+            <div class="gallery">
+                <figure class="photo">
+                    <img src="img/solder1.JPG" alt="电烙铁工具">
+                    <figcaption class="caption">电烙铁工具</figcaption>
+                </figure>
+                <figure class="photo">
+                    <img src="img/solder2.JPG" alt="练习焊点">
+                    <figcaption class="caption">练习焊点</figcaption>
+                </figure>
+                <figure class="photo">
+                    <img src="img/solder3.JPG" alt="焊排针">
+                    <figcaption class="caption">焊排针</figcaption>
+                </figure>
+                <figure class="photo">
+                    <img src="img/solder4.JPG" alt="焊贴片">
+                    <figcaption class="caption">焊贴片</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- ===== 返回主页 ===== -->
+        <div class="back-bar">
+            <a class="back-btn" href="index.html">← 返回主页</a>
+        </div>
+
+        <footer>
+            用 ❤ 记录每一次试错与成长 · 第3课：电子焊接
+        </footer>
+
+    </div>
 </body>
 </html>
-  

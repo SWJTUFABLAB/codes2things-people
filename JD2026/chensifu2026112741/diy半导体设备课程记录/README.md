@@ -43,7 +43,7 @@
 - 期末项目团队合影：[media/final-project-team.jpg](media/final-project-team.jpg)
 - 期末项目成果演示实拍：[media/final-project-demo-test.jpg](media/final-project-demo-test.jpg)
 - 期末项目通电演示近景：[media/final-project-demo-closeup.jpg](media/final-project-demo-closeup.jpg)
-- 期末项目实际核心代码：[code/moisture_monitor_core.ino](code/moisture_monitor_core.ino)（用户提供的完整核心程序，网页内含全部代码）
+- 期末项目实际核心代码（测距滑动平均优化版）：[code/moisture_monitor_core.ino](code/moisture_monitor_core.ino)（每 100 ms 采样，对最近 5 次有效距离取平均后判断缺片；网页内含全部代码）
 - 期末项目自研结构件预览：[media/final-project-v3-printable-parts.png](media/final-project-v3-printable-parts.png)
 - 期末项目自研 STL：[主件 base.stl](models/final-project/base.stl)、[托盘 tray.stl](models/final-project/tray.stl)、[可选风扇框 fan_frame.stl](models/final-project/fan_frame.stl)、[合并摆盘 print_plate_220.stl](models/final-project/print_plate_220.stl)
 - 期末项目建模参数与几何自检：[parameters.json](models/final-project/parameters.json)、[validation_report.json](models/final-project/validation_report.json)

@@ -2,7 +2,7 @@
 
 “从代码到实物：造你所想”课程个人日志网站（HTMLLog）——集成电路 黄铭轩，COM2026。
 
-> 在线预览：**https://friendly-mandazi-5199a9.netlify.app**（Netlify 静态托管，全站可点、图片与 docx 正常加载）。Gitee Pages 已于 2024 年下线，本仓库只作源码托管；下载到本地双击 `index.html` 也能直接看，效果一致。
+> 在线预览：**https://extraordinary-zabaione-211144.netlify.app**（Netlify 静态托管，全站可点、图片与 docx 正常加载）。Gitee Pages 已于 2024 年下线，本仓库只作源码托管；下载到本地双击 `index.html` 也能直接看，效果一致。
 
 #### 软件架构
 
@@ -54,7 +54,7 @@ codes2thingstext/
 | **7** | **中期创客项目** | **菜狗复刻：验收表、选题对比、BOM、引脚表、关键决策、里程碑、固件结构** |
 | 8 | PCB 设计 | CR2032 双 LED 小板：草图、原理图、布局与 DRC |
 | 9 | 激光切割 | 亚克力试切参数表、切缝补偿 |
-| **10** | **期末创新项目** | **匀膜台 SpinCoat Mini：设计卡、五人分工、电控方案（电源树 / 编码器测速 / PID / 急停回路）、BOM、五个问题的排查** |
+| **10** | **期末创新项目** | **匀膜台 SpinCoat Mini（ESP32-S2 Mini）：设计卡、五人分工、电控实现（XL1509 供电 / 五参数软件 SPI 点屏 / 1 kHz 跳启动 / 霍尔测速 / 急停 A 案）、15 条问题清单、排障口诀、演示视频** |
 
 #### 参与贡献
 
@@ -65,7 +65,7 @@ codes2thingstext/
 
 #### 发布
 
-**站点地址**：https://friendly-mandazi-5199a9.netlify.app
+**站点地址**：https://extraordinary-zabaione-211144.netlify.app
 
 **更新方式**：改完本地文件后，在 [Netlify Drop](https://app.netlify.com/drop) 重新拖入整个 `codes2thingstext/` 目录（或打包的 zip），Netlify 会生成新的部署；登录并认领站点后，后续可原地覆盖，地址保持不变。
 

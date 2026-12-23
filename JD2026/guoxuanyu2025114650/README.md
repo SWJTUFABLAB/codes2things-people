@@ -12,10 +12,10 @@
 
 ## 里面有什么
 
-- **课程日志**：`lesson-01.html` … `lesson-13.html`
+- **课程日志**：`lesson-01.html` … `lesson-15.html`
 - **板块目录**：`s00.html` … `s11.html`
 - **3D 模型**：个性戒指、桌面笔筒，以及中期项目的机身中体、折叠臂、电机座，使用本地 Three.js 查看器，可旋转、缩放、下载 STL
-- **过程素材**：3D 打印照片与视频、焊接板卡、Arduino 与机械臂、激光切割作品、中期项目制作与试飞视频、期末项目 3D 打印照片与 `.3mf` 项目文件
+- **过程素材**：3D 打印照片与视频、焊接板卡、Arduino 与机械臂、激光切割作品、中期项目制作与试飞视频、期末项目 3D 打印照片、组装现场视频、工作日志图片与 `.3mf` 项目文件
 - **中期项目代码**：ESP32 舵机控制 `S2Mini_Servo_Two.ino`，以及前期的 `single-motor.c`、`dual-motor.c`、`midterm2-main.c`、`midterm3-main-v2.c`，页面内可展开查看
 - **样式与脚本**：`css/`、`js/`
 - **图片与文件**：`assets/images/`、`assets/videos/`、`assets/files/`、`assets/models/`
@@ -42,7 +42,7 @@ python -m http.server 8787
 
 大部分文字、日期、状态都在 `js/data.js`：
 
-- `lessons`：13 节课的标题、日期、笔记、问题与解决、资料、图片/模型；
+- `lessons`：15 节课的标题、日期、笔记、问题与解决、资料、图片/模型；
 - `sections`：12 个板块的简介、正文、素材；
 - `course`：姓名、学号、班级、学期、上课时间、仓库地址。
 

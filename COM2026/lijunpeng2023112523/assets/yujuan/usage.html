@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>余卷 V3.3 · 使用说明</title>
+<link rel="stylesheet" href="log.css">
+<style>
+ main{max-width:850px}
+ article{padding:0}
+ li{margin-bottom:10px}
+ code{font-weight:bold}
+ @media print{header,footer{display:none}main{width:100%}h3{break-after:avoid}li{break-inside:avoid}}
+</style>
+<header><a class="logo" href="../../index.html">HTML<b>LOG</b></a><a href="../../10.html#files">返回项目文件 ↗</a></header>
+<main>
+ <article>
+  <h2>余卷 <em>V3.3</em> 使用说明</h2>
+  <p>想知道哪卷够印，选 SMART。手边没有参考物和空盘，只想比较同款料盘的轻重，选 REL。操作用开发板上的 <b>0 键</b>，RST 会重启。微动开关只检测料盘有没有放到位。</p>
+  <h3>打印与装配</h3>
+  <p>在 Bambu Studio 选择 A1 mini、0.4 mm 喷嘴、Generic PLA 和 0.28 mm Extra Draft，2 层墙、15% 填充、关闭支撑。两个 STL 分别导入，保留原排布、方向和 100% 比例，各印一盘。切片合计约 109.58 g、3 小时 40 分，实际时间以机器为准。</p>
+  <a href="STL/01_Tray.stl" download>第一盘 · 托架、环、三把楔和旋钮 ↓</a>
+  <a href="STL/02_Base.stl" download>第二盘 · 底座和电子架 ↓</a>
+  <ol>
+   <li>核对实物。建模参考为长 75 mm、截面约 12 × 12 mm 的梁，样例料盘外径 200 mm、孔径 52 mm，定位环外径 46 mm。先试配，过松或过紧时调整局部配合，别缩放整盘。</li>
+   <li>U 形底座开口朝左。梁的出线端装在右侧夹座，线从侧面凹口引出。托架翻过来，原来贴热床的一面朝上，开关臂朝前，托架下方的夹座接梁左端。梁中段悬空。</li>
+   <li>两把大楔分别从夹座带凸线的一侧插入，细头先进，平面贴梁，用手压紧。把定心环的开叉脚压入托架两孔。微动开关拨片朝上，小楔从前侧缝隙插入，调到盘放平时正好触发，重量落在托架上。</li>
+   <li>电子架独立放置。主控排针向下，USB 朝外，HX711 排针向上，装好面包板、OLED 和电位器，再套旋钮。开关线留松弯，避免牵拉托架。先用轻物检查松动、偏载和回零，确认没有滑移再上料盘。</li>
+  </ol>
+  <h3>接线与烧录</h3>
+  <p>断电接线。模块使用 3V3 和公共 GND，称重梁按实际线序对应 HX711 的 E+、E−、A+、A−。HX711 的 DT 接 IO9、SCK 接 IO11。OLED 的 SDA 接 IO33、SCL 接 IO35。10 kΩ 电位器中脚接 IO5，两端接 3V3 和 GND。微动开关 COM 接 GND，NO 接 IO7。</p>
+  <a class="media" href="Wiring.png"><img src="Wiring.png" alt="S2 Mini 引脚接线图"></a>
+  <p>解压 <a href="YuJuanV33.zip" download>Arduino 工程 ↓</a>，用 Arduino IDE 打开 YuJuanV33 文件夹中的 YuJuanV33.ino，保留同目录的三个 .h 文件。开发板选 LOLIN S2 Mini，USB CDC On Boot 设为 Enabled。连接 USB-C 数据线，选对端口再上传。正常启动会短暂显示 YUJUAN V3.3 / BOOT，串口 115200 可看诊断信息。</p>
+  <h3>0 键的三种用法</h3>
+  <ul>
+   <li>标定时短按约 0.2 到 0.5 秒就松手。看到 KEEP STILL 后保持静止，最多等待 10 秒，期间不用补按。</li>
+   <li>按住至少 2 秒，出现 RELEASE FOR REL 或 RELEASE FOR SMART 后松开切换。切换清空本批记录、零点和皮重，保留已保存的标定系数。</li>
+   <li>进入称量后，空台稳定时短按清本批。第三卷稳定保存后直接显示 3/3 或 FULL。取盘、梁晃动、开关松开都不会切回预览。结果页仍会提示超限和传感器故障。想保留结果就先别按。</li>
+  </ul>
+  <h3>SMART · 用克数选卷</h3>
+  <ol>
+   <li>开机默认 SMART。保留托架，移走所有物品，确认 EMPTY BED 和 SW 0，短按 0 清零。</li>
+   <li>用旋钮选 REF 档，有 50、100、200、250、300、500 和 1000 g。选 REF 500G 就放总重确实为 500 g 的参考物，不要求压到拨片。保持旋钮不动，短按 0，手离开，等屏幕提示取走参考物。</li>
+   <li>看到 REMOVE REF FIRST 后取走参考物，等回零，出现 PLACE EMPTY REEL 再放同款空盘。让实心部分压住拨片，确认 SW 1 后短按 0。CAL OK 表示系数已保存，RAM ONLY 表示只在本次运行中有效。</li>
+   <li>拿走空盘，等 PLACE A。把第一卷放平，等 SAVED A 再拿走，回零后看到 PLACE B 再放第二卷。第二卷同理，第三卷稳定后直接进入比较页，无需等待 SAVED C。最多记三卷，可以只称一两卷。按顺序摆好实物，避免记混。</li>
+   <li>转旋钮调 JOB 到切片总用量，范围 1 到 200 g，程序另加 10 g 预留。未记满时 NET 显示当前净重，取下回零后显示推荐卷及其已存净重。记满后只显示已存结果，转旋钮仍可改 JOB。USE A LEFT 14G 表示预计剩 14 g，已含预留。NEED +1G 表示按预留要求还差 1 g。</li>
+  </ol>
+  <p>如果已保存的系数可信，在 REF 步骤选 USE SAVED，保持空台短按，再测同款空盘。没有参考物时也可选 PAIR 1KG，依次放同款空盘、取走回零、放去包装的标称净料 1 kg 满盘，两次都需 SW 1 并短按确认。这种粗标定受净含量和盘重偏差影响。换梁或调整固定方式后重新标定。</p>
+  <h3>REL · 只比轻重</h3>
+  <p>长按 0 切到 REL，空台短按清零。前两卷按 PLACE 和 SAVED 提示放、取。第三卷稳定后直接显示 FULL。LIGHT B 表示 B 最轻。记满或取下回零后，旋钮 0–33 查看 A，34–66 查看 B，67–100 查看 C。CNT 是相对计数，不能当克数使用。EMPTY 表示该位置还没有记录。</p>
+  <h3>如果卡在某一页</h3>
+  <p><b>SW 0 / PREVIEW</b>　转动料盘，让实心辐条压住拨片。手动轻按开关仍不变成 SW 1 时，检查 COM、NO 和 IO7。预览不会写入 A、B、C。</p>
+  <p><b>CHECK REEL / NET --</b>　空盘确认要求毛重在 1 到 1500 g 内。若有毛重却没有净重，先取走料盘检查空台回零，再核对 REF 总重和同款空盘皮重。1500 g 是程序上限，打印夹具的实际承载能力还需验证。</p>
+  <p><b>WAIT STILL / UNSTABLE - RETRY</b>　让手离开桌面，检查托架是否碰底、线束是否绷紧。超时后原位重试。接近选料门槛时复称。</p>
+  <p><b>HX TIMEOUT / HX RANGE</b>　检查 HX711 的供电、信号线和梁的四根线。若屏幕重新出现 BOOT，检查 RST、USB 插头和供电，观察串口里的 up 和 reset。</p>
+ </article>
+</main>
+<footer><a href="../../10.html">← 余卷项目记录</a><a href="../../index.html">课程日志首页</a></footer>
+</html>

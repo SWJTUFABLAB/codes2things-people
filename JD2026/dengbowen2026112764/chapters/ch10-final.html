@@ -13,18 +13,81 @@
   <h1>10 · 期末项目</h1>
 
   <h2>项目简介</h2>
-  <p>（写期末项目的整体介绍：做什么、用到的技术、目标等。）</p>
+  <p>桌面匀胶机</p>
+  <p>本项目为一台模拟匀胶机，用于教学与演示的匀胶旋涂装置。整机以 ESP32-S3 为主控，采用 12V 无刷电机驱动旋转平台，通过真空吸盘固定基片，OLED 屏实时显示转速、目标档数与运行时间。供电分为两路：主回路使用 12V 电源并加保险丝，真空泵由 4V 锂电池升压至 5V 独立供电。设计目标是实现转速分段控制、定时运行和状态可视化，同时兼顾演示效果与用电安全。</p>
 
-  <h2>进度</h2>
-  <p>当前完成度：<strong>20%</strong></p>
-  <p>（我们还在努力完成各模块情况）</p>
+  <h2>系统组成</h2>
+  <p>整机由主控、电机与驱动、显示、真空吸附和供电几部分组成。主控采用 ESP32-S3，负责采集、控制、显示与逻辑处理；电机为 12V 无刷电机，由无刷电调接收 PWM 信号进行调速，驱动旋转平台；显示部分使用 OLED 屏，实时显示转速、目标档数和运行时间；真空吸附由 5V 小型真空泵完成，泵由 4V 锂电池经升压模块升到 5V 供电；操作输入使用按键或编码器，用于切换档位与启停；主电源为 12V 电源，串联保险丝后为电机与主回路供电。</p>
+  
+  <h2>供电方案</h2>
+  <p>供电分为主回路、真空泵和主控三路，各自独立又共地。主回路是 12V 电源经保险丝接入，为无刷电机和电调供电，保险丝按电机额定电流选取，起到过流保护作用。真空泵由 4V 锂电池经升压模块升到 5V 供电，与主回路隔离，避免泵启动瞬间拉低主电源而影响电机与主控。主控与 OLED 由 12V 经降压模块降到 3.3V 供电，并与电机共地。供电分层的目的是把大电流负载与敏感电路分开，减少相互干扰。</p>
 
-  <h2>进度日志</h2>
-  <p><strong>2026-10-28</strong>：完成方案设计与器件选型，屏幕点亮验证通过。</p>
-  <p><strong>（日期）</strong>：（新进展写这里，最新写最上面。）</p>
+  <h2>显示和交互</h2>
+  <p>OLED 屏用于显示三项核心信息：当前转速、目标档数和运行时间。运行时，屏上实时刷新转速与已运行时间，方便观察匀胶过程。操作上通过按键或编码器选择目标档数并启动或停止，档位切换后主控更新目标转速并驱动电机响应。界面以简洁为主，保证在演示场景下清晰易读。</p>
 
-  <h2>待办与风险</h2>
-  <p>待办：传感器调试、邮件联调、外壳制作。风险：供电不足（Brownvolt），已用充电宝/5V2A 缓解。</p>
+  <h2>控制逻辑</h2>
+  <p>上电后主控完成初始化，OLED 显示待机界面，等待用户选择档位。用户选定目标档数并按下启动后，主控先开启真空吸附固定基片，再按缓升策略驱动电机到达目标转速，同时开始计时并在屏上刷新转速与时间。运行到达设定时间或用户停止时，电机减速停止，随后关闭真空泵，回到待机界面。整个过程主控持续监测运行状态，异常时及时停机。</p>
+
+  <h2>安全保护</h2>
+  <p>安全方面主要做了三点。第一，主回路加装保险丝，一旦电流异常增大即熔断，保护电机与线路。第二，真空泵与主回路分开供电，降低泵启动对主电源的冲击。第三，主控对电机采用缓升启动与正常减速停止，避免转速突变带来的机械冲击。此外，接线与端子做基本固定，减少振动导致的接触不良。</p>
+
+
+
+
+  <h2>成员任务</h2>
+  <p>于丰硕 编写屏幕和电机代码，3D打印外壳</p>
+  <p>郑科奥 购买物料，3D建模，3D打印，激光切割</p>
+  <p>罗梓安 购买物料，焊接，组装真空泵</p>
+  <p>邓博文 开发板接线，编写屏幕和电机代码</p>
+  <p>李承林 拿物料，组装电源，组装风扇</p>
+
+  <h2>项目图片</h2>
+  <p>项目图片</p>
+
+  <figure>
+    <img src="../assets/images/ch10-01.jpg" alt="接线过程" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-1：接线过程</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../assets/images/ch10-02.jpg" alt="接线过程" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-2：接线过程</figcaption>
+  </figure>
+
+ <figure>
+    <img src="../assets/images/ch10-03.jpg" alt="物件打印" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-3：物件打印</figcaption>
+  </figure>
+
+ <figure>
+    <img src="../assets/images/ch10-04.jpg" alt="物件打印" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-4：物件打印</figcaption>
+  </figure>
+
+ <figure>
+    <img src="../assets/images/ch10-05.jpg" alt="物件打印" style="max-width:100%;border-radius:8px;">
+    <fgcaption>图 10-5：物件打印</figcaption>
+  </figure>
+
+<figure>
+    <img src="../assets/images/ch10-06.jpg" alt="代码" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-6：代码</figcaption>
+  </figure>
+
+<figure>
+    <img src="../assets/images/ch10-07.jpg" alt="代码" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-7：代码</figcaption>
+  </figure>
+
+<figure>
+    <img src="../assets/images/ch10-08.jpg" alt="代码" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-8：代码</figcaption>
+  </figure>
+
+<figure>
+    <img src="../assets/images/ch10-09.jpg" alt="合照" style="max-width:100%;border-radius:8px;">
+    <figcaption>图 10-9：合照</figcaption>
+  </figure>
 
   <nav class="pager">
     <a href="ch09-midterm.html">← 上一章：中期项目</a>

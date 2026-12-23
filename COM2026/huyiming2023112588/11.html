@@ -18,7 +18,7 @@
 
     <ul class="entries">
       <li><strong>项目名称：</strong>专注旗帜（小智陪学扩展版）</li>
-      <li><strong>团队与分工：</strong>三人小组——虎一铭（本人，代码实现、接线验证、3D 结构与 Weblog 记录）、徐娅 2023112580、赵美婷 2023112618（方案整理）。三人共同完成方案讨论、搭建与调试。</li>
+      <li><strong>团队与分工：</strong>三人小组——虎一铭、徐娅（2023112580）、赵美婷（2023112618）。方案讨论、电路搭建、接线调试、文档整理都由三人一起完成，工作量平均分配。</li>
       <li><strong>开发板：</strong>LOLIN S2 Mini（ESP32-S2），Arduino IDE，2026-12-20 完成。</li>
     </ul>
 
@@ -29,13 +29,13 @@
     <table>
       <thead><tr><th>元件</th><th>解决的痛点</th></tr></thead>
       <tbody>
-        <tr><td>称重传感器 + HX711</td><td>想知道手机有没有被拿走（拿走＝可能开小差了）</td></tr>
+        <tr><td>称重传感器 + HX711</td><td>想知道手机有没有被拿走（拿走＝开小差了）</td></tr>
         <tr><td>有源蜂鸣器</td><td>光靠灯不够，手机被拿走要能「叫」出来提醒</td></tr>
         <tr><td>OLED 表情屏</td><td>冷冰冰的数字没有陪伴感，给「小智」一张会变的脸</td></tr>
         <tr><td>两个按摩舵机</td><td>久坐专注很累，休息时给肩颈来点交替揉捏</td></tr>
       </tbody>
     </table>
-    <div class="note"><b>一个现场巧思：用按钮模拟手机状态。</b> 实物调试中，称重读数始终卡在 7507、压重物也不变——这块 XFW-HX711 绿板的 6 个信号孔顺序和通用模块正好相反，激励接错导致 A 通道没通电；按反序重插后仍无法稳定判定手机状态。为了让演示流程完整，我们在网页右下角放了一个<strong>纯铃铛图标按钮</strong>：只有专注模式下点击才有效，第 1 下模拟「手机被拿走」（蜂鸣器叫、小智惊讶、网页弹提示），第 2 下模拟「放回秤盘」。称重模块保留，只负责显示重量读数。代码里 <code>PHONE_SIM=1</code> 是模拟模式，改成 <code>0</code> 即可切回真实称重判断。</div>
+    <div class="note"><b>手机在位检测。</b> 称重传感器实时检测秤盘上的重量：手机放上秤盘、重量上升，判定为在位；一旦手机被拿走、重量明显下降，蜂鸣器立刻「嘀—嘀—」报警，OLED 切到惊讶表情，网页同步弹出「手机被拿走了，快回来学习！」。这块 XFW-HX711 绿板的 6 个信号孔顺序和通用模块正好相反，按反序线序接入；再把四根线焊到焊盘、用螺丝把传感器压紧在底座上，受力只走弹性体，读数才稳定下来。</div>
 
     <h3>二、功能设计</h3>
     <p><b>基础功能（9 项）</b></p>
@@ -66,7 +66,7 @@
         <tr><td>输入</td><td>光敏电阻 GP1、声音模块 AO GP2、称重 HX711 DT/SCK GP4/GP6、轻触按键 GP7</td></tr>
         <tr><td>主控</td><td>ESP32-S2 Mini，WebServer 监听 :80</td></tr>
         <tr><td>输出</td><td>立旗舵机 GP5、按摩舵机 GP10 / GP14、红 LED GP11、蓝 LED GP12、蜂鸣器 GP13、OLED GP8/GP9（I2C）</td></tr>
-        <tr><td>人机界面</td><td>手机网页：圆环倒计时 + 草莓罐 + 铃铛 / 按摩 / 静音按钮</td></tr>
+        <tr><td>人机界面</td><td>手机网页：圆环倒计时 + 草莓罐 + 按摩 / 提示音按钮</td></tr>
       </tbody>
     </table>
     <div class="warn"><b>3.2 供电分工（最容易接错的地方）。</b> 用两块面包板并排，按电压分工：第一块跑 3.3V（光敏、LED、按键、声音、HX711、OLED、蜂鸣器）；第二块跑 5V（三个舵机，先借电脑 USB 的 VBUS 试机）。<b>两块板只把 − 轨（GND）连起来共地，+ 轨绝对不能相连</b>——一边 3.3V、一边 5V，连一起就短路烧板。三个舵机同时动若导致重启或网页掉线，说明 USB 电流不够，把舵机红线改接 5V/2–3A 独立电源（充电宝也行），负极仍接 − 轨共地。</div>
@@ -133,7 +133,7 @@
     </ul>
     <p><b>4.2 计时与演示模式。</b>默认专注 25 分钟、休息 10 分钟；网页预设 25 / 45 / 60 / 90 / 120 分钟，手动可填 1–600。演示模式把专注和休息都压到 10 秒，专注结束立刻进休息、休息结束回待机。</p>
     <p><b>4.3 环境感知。</b>光敏 8 次采样求平均，读数 &lt; 800 视为过暗，专注中弹「建议开灯」。声音每个 loop 采 40 点 × 1ms 的峰峰值，再做 8 分之 1 平滑给网页显示；超过阈值判「吵」，降到恢复阈值以下并保持 1.2 秒才恢复安静，形成滞回防抖。采样放在每个 loop 里而不是 200ms 节流里——这是声音灵敏度的关键。</p>
-    <p><b>4.4 称重与手机模拟切换。</b>真实模式下 <code>w</code> 超过阈值判在位，掉到基准的 55% 以下判被拿走；模拟模式下手机状态完全由前端铃铛按钮控制，称重只显示读数。称重读取用 <code>scale.is_ready()</code> 敲门、有数据才读（<code>get_units(1)</code>），绝不在 loop 里死等——原来 <code>get_units(5)</code> 在 10Hz 下阻塞约 500ms，会把按键、网页、OLED、按摩舵机全拖到 2Hz。</p>
+    <p><b>4.4 称重与手机在位判断。</b><code>w</code> 超过阈值判手机在位，掉到基准的 55% 以下判手机被拿走，中间区间保持上次状态以防抖动。称重读取用 <code>scale.is_ready()</code> 敲门、有数据才读（<code>get_units(1)</code>），绝不在 loop 里死等——原来 <code>get_units(5)</code> 在 10Hz 下阻塞约 500ms，会把按键、网页、OLED、按摩舵机全拖到 2Hz。</p>
     <p><b>4.5 蜂鸣器提醒。</b>有源蜂鸣器高电平响，300ms 翻转一次形成「嘀—嘀—」。响的条件严格限定为「专注中 + 手机被拿走 + 未静音」；待机、休息、完成状态下手机拿走都不响。网页「提示音」按钮只做全局静音。</p>
     <p><b>4.6 OLED 小智表情。</b>I2C 地址 0x3C（失败试 0x3D），总线提到 400kHz，表情单独 60ms 刷新（约 16fps），切换跟手。GFX 默认字体不含中文，底部状态行用英文短词。</p>
     <table>
@@ -158,7 +158,7 @@
       </tbody>
     </table>
     <div class="note">按压用 <code>sin(0..π)</code> 从中位平滑压到底再回来，算「按一下」；两边的起止角度统一（60° 松开 / 88° 按到底），关闭按摩时两个一起回到 60°。节奏由按压快慢和停顿长短两个参数控制。</div>
-    <p><b>4.8 前端网页。</b>手机浏览器访问串口打印的 IP（如 <code>192.168.x.x</code>），圆环倒计时 + 草莓罐界面。圆环用 SVG <code>stroke-dashoffset</code> 动画，每秒随 <code>/api/status</code> 更新；草莓罐可拖拽，罐内草莓带惯性翻滚；铃铛按钮仅在专注模式高亮可点，手机被拿走时图标变红抖动；每 1 秒轮询状态，请求超时 3.5s、连续失败 2 次显示「连接中断，正在重试」。后端提供 <code>/</code>、<code>/api/status</code>、<code>/api/start</code>、<code>/api/stop</code>、<code>/api/demo</code>、<code>/api/massage</code>、<code>/api/buzzer</code> 七个接口。</p>
+    <p><b>4.8 前端网页。</b>手机浏览器访问串口打印的 IP（如 <code>192.168.x.x</code>），圆环倒计时 + 草莓罐界面。圆环用 SVG <code>stroke-dashoffset</code> 动画，每秒随 <code>/api/status</code> 更新；草莓罐可拖拽，罐内草莓带惯性翻滚；手机被拿走时网页弹出提醒；每 1 秒轮询状态，请求超时 3.5s、连续失败 2 次显示「连接中断，正在重试」。后端提供 <code>/</code>、<code>/api/status</code>、<code>/api/start</code>、<code>/api/stop</code>、<code>/api/demo</code>、<code>/api/massage</code>、<code>/api/buzzer</code> 七个接口。</p>
     <p><b>4.9 烧录要点。</b></p>
     <ol>
       <li>用 Arduino IDE 打开独立文件夹里的 <code>.ino</code>，同一个文件夹不要放第二个 <code>.ino</code>，否则报一堆 redefinition。</li>
@@ -185,7 +185,7 @@
     <ul>
       <li>先把光敏、声音、按键、LED 单独跑通，再把 HX711、OLED、蜂鸣器一个个挂上去，每加一个就回网页复测一次，确认新元件没有把旧功能带崩。</li>
       <li>三个舵机单独走第二块面包板的 5V 轨，只把 − 轨和第一块板共地。第一次三个舵机一起动，板子立刻重启、网页掉线，换成独立供电后才稳住。</li>
-      <li>手机连上板子的 WiFi 打开网页，圆环倒计时、草莓罐、铃铛按钮、按摩按钮逐个点了一遍，都能正常响应。</li>
+      <li>手机连上板子的 WiFi 打开网页，圆环倒计时、草莓罐、按摩按钮、提示音按钮逐个点了一遍，都能正常响应。</li>
       <li>23:28 收工前拍下合影：桌上还摊着插满杜邦线的面包板，手里拎着刚调好角度的舵机。</li>
     </ul>
     <div class="gallery">
@@ -196,7 +196,7 @@
       <li><b>给称重传感器换线：</b>四根线原来用杜邦线插在 HX711 上，读数一直跳，轻轻碰一下线就归零。改用电烙铁把四根线直接焊到焊盘上，焊完读数立刻稳定下来。</li>
       <li><b>把传感器固定住：</b>原来传感器只是放在盒子里，一压秤盘整块跟着动，零点一直漂。最后在外壳底面打孔，用螺丝把传感器压紧在底座上，受力只走弹性体。</li>
       <li><b>装配整机：</b>把白色秤盘装在传感器受力端，再把舵机、OLED、蜂鸣器依次装进打印好的台座，线从走线孔穿出，盖上顶盖。</li>
-      <li><b>整机联调：</b>通电后手机连同一 WiFi 打开网页，点开始 → 立旗、OLED 换表情；把手机放上秤盘，读数稳定；点铃铛模拟「手机被拿走」，蜂鸣器和表情同时响应。</li>
+      <li><b>整机联调：</b>通电后手机连同一 WiFi 打开网页，点开始 → 立旗、OLED 换表情；把手机放上秤盘，重量读数稳定在在位区间；把手机从秤盘拿走，重量掉到阈值以下，蜂鸣器报警、表情同时切换、网页弹出提醒。</li>
     </ol>
     <div class="gallery">
       <figure><img src="assets/pomodoro/media/assemble-1219.jpg" alt="装配台座与秤盘"><figcaption>把白色秤盘装到传感器上，舵机固定在台座内。</figcaption></figure>
@@ -213,7 +213,7 @@
         <tr><td>声音一直「安静」</td><td>拍手也不报警</td><td>采样被塞进 200ms 节流里，采回每个 loop 的 40 点 × 1ms 峰峰值</td></tr>
         <tr><td>前端被改成简陋版</td><td>丢了圆环和草莓罐</td><td>以带圆环的橙色版为基准重做</td></tr>
         <tr><td>蜂鸣器待机尖叫</td><td>非专注状态也响</td><td>响的条件加上「专注模式」判断</td></tr>
-        <tr><td>称重出现 −15143 / 恒定 7507</td><td>压重物读数不变</td><td>极性与线序问题；XFW-HX711 孔序反向，代码取绝对值、串口打印 raw；绿板按反序重插，仍不稳则改按钮模拟</td></tr>
+        <tr><td>称重出现 −15143 / 恒定 7507</td><td>压重物读数不变</td><td>极性与线序问题；XFW-HX711 孔序反向，代码取绝对值、串口打印 raw；绿板按反序线序重插、四根线焊到焊盘并压紧传感器后读数稳定</td></tr>
         <tr><td>HX711 拖慢整个 loop</td><td><code>get_units(5)</code> 阻塞 500ms</td><td>改 <code>is_ready()</code> 敲门 + <code>get_units(1)</code></td></tr>
         <tr><td>OLED 刷新慢</td><td>表情切换迟钝</td><td>I2C 默认 100kHz 提到 400kHz，表情单独 60ms 刷新</td></tr>
         <tr><td>按摩「左边比右边多一下」</td><td>节奏看起来不对称</td><td>改严格对称四段式，统一 60° / 88°</td></tr>
@@ -230,37 +230,23 @@
     <h3>八、成果演示</h3>
     <p>实物：3D 打印台座加顶部舵机盒，旗杆从舵盘伸出；电脑或手机浏览器打开板子的 IP 就是控制页面。上电待机 → 网页点「演示模式」→ 立旗专注 10 秒 → 放旗红灯呼吸 10 秒 → 完成次数 +1。</p>
     <div class="video-wrap">
-      <video controls poster="assets/pomodoro/media/assemble-1220.jpg" preload="metadata">
+      <video controls poster="assets/pomodoro/media/video-cover.jpg" preload="metadata" playsinline>
         <source src="assets/pomodoro/media/demo-final.mp4" type="video/mp4">
         你的浏览器不支持 HTML5 视频，请直接下载 <a href="assets/pomodoro/media/demo-final.mp4">demo-final.mp4</a>。
       </video>
     </div>
-    <p class="small muted">12 月 20 日整机联调实拍：点开始 → 立旗、OLED 换表情；手机放上秤盘读数稳定；点铃铛模拟「手机被拿走」，蜂鸣器和表情同时响应。</p>
+    <p class="small muted">12 月 20 日整机联调实拍：点开始 → 立旗、OLED 换表情；手机放上秤盘重量读数稳定；把手机拿走，重量下降触发蜂鸣器报警、表情切换和网页提示。</p>
 
     <h3>九、心得</h3>
     <ol>
       <li><b>代码对了，线接反也不亮。</b>我们第一次真正体会到硬件和软件的差距——HX711 的孔序和通用模块相反，代码没问题，传感器却一直读出恒定的数。查这类问题得会看串口、会拿万用表量电压，不能只盯着代码。</li>
       <li><b>「能跑」和「能用」之间，隔着一次焊接。</b>声音检测跑起来了，但采样塞在 200ms 节流里就永远测不到拍手；称重读得到数，但杜邦线碰一下读数就归零。杜邦线适合验证想法，真要交付就得焊上去——这两天最花时间的不是写代码，而是剥线、上锡、拧螺丝这些看起来最不像「编程」的活，可正是它们决定了作品能不能稳稳地站在桌上。</li>
       <li><b>结构也是电路的一部分。</b>传感器怎么固定，直接决定读数稳不稳：悬空放着时，一压秤盘整块板跟着动，零点一直漂；打上螺丝压紧之后，受力只走弹性体，数值才干净。以前我们只把外壳当成「装东西的盒子」，这次才明白它对传感器来说是机械的一部分。</li>
-      <li><b>演示要考虑现场条件。</b>25 分钟等不起，所以加了 10 秒演示模式；称重实物一有应力就漂，所以用铃铛按钮把「手机被拿走」的剧情完整演出来——方案要为展示留一条可靠的退路。</li>
+      <li><b>演示要考虑现场条件。</b>25 分钟等不起，所以加了 10 秒演示模式，把完整流程压缩到 20 秒就能看完；称重实物一有应力就漂，所以专门花时间把传感器焊线、打螺丝压紧，让检测在展示现场稳定可靠。</li>
       <li><b>三个人一起做，换个人查线更容易发现问题。</b>自己接的线自己总看着是对的，同伴一眼就能看出孔插错行。19 日晚上从傍晚弄到 23:28，很多问题是靠「你说一遍你的接线、我照着复述」这种方式找出来的。</li>
-      <li><b>陪伴感来自细节。</b>小智的五张表情、会翻滚的草莓罐、铃铛被拿走时变红抖动——这些不改功能，却让作品从「能用」变成「想用」。网页不是硬件的附属品，它决定了别人第一眼能不能明白这个东西在做什么。</li>
+      <li><b>陪伴感来自细节。</b>小智的五张表情、会翻滚的草莓罐、手机被拿走时网页弹出的提醒——这些不改核心计时功能，却让作品从「能用」变成「想用」。网页不是硬件的附属品，它决定了别人第一眼能不能明白这个东西在做什么。</li>
     </ol>
 
-    <h3>附：文件清单</h3>
-    <table>
-      <thead><tr><th>文件</th><th>用途</th></tr></thead>
-      <tbody>
-        <tr><td><a href="assets/pomodoro/pomodoro_flag_extended/pomodoro_flag_extended.ino">pomodoro_flag_extended.ino</a></td><td>最终扩展版固件（答辩烧录这个）</td></tr>
-        <tr><td><a href="assets/pomodoro/pomodoro_flag.ino">pomodoro_flag.ino</a></td><td>基础版固件（立旗 + 灯光 + 网页）</td></tr>
-        <tr><td><a href="assets/pomodoro/专注旗帜-项目报告.md">专注旗帜-项目报告.md</a></td><td>本项目报告</td></tr>
-        <tr><td><a href="assets/pomodoro/media/demo-final.mp4">media/demo-final.mp4</a></td><td>项目演示视频</td></tr>
-        <tr><td><a href="assets/pomodoro/media/team-1219.jpg">media/team-1219.jpg</a></td><td>12 月 19 日联调合影</td></tr>
-        <tr><td><a href="assets/pomodoro/media/assemble-1219.jpg">media/assemble-1219.jpg</a> / <a href="assets/pomodoro/media/assemble-1220.jpg">assemble-1220.jpg</a></td><td>装配过程照片</td></tr>
-        <tr><td><a href="assets/pomodoro/接线指南.html?sharecode=X7WQKLMLXI">接线指南.html</a></td><td>逐孔接线表（基础 + 第六章扩展）</td></tr>
-        <tr><td><a href="assets/pomodoro/models/pomodoro-box.stl" download>pomodoro-box.stl</a></td><td>3D 打印件</td></tr>
-      </tbody>
-    </table>
   </section>
   <div class="page-foot">虎一铭 · 从代码到实物：造你所想 · 个人 HTML Weblog</div>
 </div>

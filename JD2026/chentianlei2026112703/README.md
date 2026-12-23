@@ -155,9 +155,12 @@ void app_main(void) {
 <p><img src="17D158B502BF0F42585385FAA2709FDD.jpg“<p>
 <p><img src="17D158B502BF0F42585385FAA2709FDD.jpg"<p>
 <p>成员风采--一天速通期末项目队<p>
+<p>我们团队三人分工明确，具有嵌入式工程师、硬件工程师和建模师 同时3人口才很好，可以担任销售以及产品经理。龚治淳作为硬件工程师 陈睿康作为建模师 陈天雷作为嵌入式工程师<p>
 <p><img src="E0AD701DAC82E0BF900C14CEF3CD9517.jpg"<p>
 <p><img src="4AD7BC69F78EDB080DBB6579080FF9C0.jpg"<p>
+<p><img src="0C2C527A770C1019613E0911C8FF709C.jpg"<P>
 <p><img src="EE7AAD1A4D384A9E4B49D7507E2FBF92.jpg"<p>
+<p><img src="A6CEEA6344D4D9BDB2A97EED6B8B5719.jpg"<P>
 <p>程序Freertos代码<p>
 <p><img src="540E33F4F73727DD67ACD43B51804339.jpg"<p>
   <a class="back" href="#top">↑ 返回目录</a>

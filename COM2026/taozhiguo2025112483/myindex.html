@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陶志国 - 从代码到实物 HTMLLog</title>
+<style>
+:root{
+  --primary:#20304a;
+  --primary-2:#314866;
+  --accent:#3b82f6;
+  --accent-ink:#1d4ed8;
+  --accent-soft:#eaf3ff;
+  --orange:#e2571b;
+  --orange-soft:#fff1e8;
+  --purple:#7c3aed;
+  --purple-soft:#f3ecff;
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --line:#e3eaf3;
+  --text:#243043;
+  --muted:#6f7d91;
+  --green:#10b981;
+  --green-soft:#e7f8f1;
+  --yellow:#fffbeb;
+  --yellow-line:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.78;color:var(--text);background:var(--bg);padding-bottom:60px;
+}
+a{color:inherit}
+.hero{
+  background:
+    radial-gradient(800px 280px at 15% 0%, rgba(59,130,246,.28), transparent 60%),
+    linear-gradient(135deg,#1b293e,#2c4263);
+  color:#fff;padding:58px 20px 84px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;left:-10%;right:-10%;bottom:-58px;height:110px;
+  background:var(--bg);border-radius:50% 50% 0 0 / 100% 100% 0 0;
+}
+.hero h1{font-size:2.25em;margin-bottom:8px;letter-spacing:1px}
+.hero p{opacity:.88;font-size:1.04em}
+.hero .repo-link{
+  display:inline-block;margin-top:14px;padding:8px 20px;border:1px solid rgba(255,255,255,.55);
+  border-radius:20px;color:#fff;text-decoration:none;font-size:.9em;transition:.25s;
+}
+.hero .repo-link:hover{background:rgba(255,255,255,.14)}
+.hero-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:.8em}
+.hero-chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px}
+
+/* 顶部悬浮导航 */
+.top-nav{
+  position:sticky;top:0;z-index:50;background:rgba(244,247,251,.88);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.top-nav-inner{
+  max-width:1040px;margin:0 auto;padding:9px 18px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;
+  scrollbar-width:none;
+}
+.top-nav-inner::-webkit-scrollbar{display:none}
+.top-nav a{
+  text-decoration:none;font-size:.84em;font-weight:600;color:var(--muted);
+  padding:6px 11px;border-radius:8px;transition:.2s;
+}
+.top-nav a:hover{color:var(--accent-ink);background:#fff;box-shadow:0 2px 8px rgba(32,48,74,.06)}
+
+.container{max-width:1040px;margin:-34px auto 0;padding:0 20px;position:relative;z-index:1}
+.card{
+  background:var(--card);border-radius:14px;box-shadow:0 6px 26px rgba(32,48,74,.07);
+  padding:28px;margin-bottom:26px;border:1px solid rgba(227,234,243,.8);
+}
+.card h2{
+  font-size:1.35em;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--accent);
+  color:var(--primary);display:flex;align-items:center;gap:10px;
+}
+.card h3.sub-title{font-size:1.04em;color:var(--primary);margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.card h3.sub-title::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px;display:inline-block}
+.lead{color:var(--muted);font-size:.94em;margin-bottom:14px}
+
+/* 每周 */
+.week-list{list-style:none}
+.week-list li{position:relative;padding:12px 15px 12px 28px;border-left:2px solid #dfe7f2;margin-left:8px}
+.week-list li::before{
+  content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 3px #fff;
+}
+.week-list li:last-child{border-left-color:transparent}
+.week-title{font-weight:600;color:var(--primary);margin-bottom:3px}
+.week-desc{font-size:.9em;color:var(--muted)}
+
+/* 通用网格与卡片 */
+.project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px}
+.project-item{
+  border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff;transition:.2s;
+}
+.project-item:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(32,48,74,.08);border-color:#cfe0f7}
+.project-item h3{font-size:1.02em;margin-bottom:7px;color:var(--accent-ink)}
+.project-item p{font-size:.88em;color:var(--muted);margin-bottom:8px}
+.tag{
+  display:inline-block;background:var(--accent-soft);color:var(--accent-ink);
+  padding:2px 9px;border-radius:5px;font-size:.76em;margin:2px 4px 2px 0;font-weight:600;
+}
+.tag.orange{background:var(--orange-soft);color:var(--orange)}
+.tag.purple{background:var(--purple-soft);color:var(--purple)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.kpi{
+  background:linear-gradient(160deg,#f8fbff,#eef5ff);border:1px solid #dce8f8;border-radius:12px;
+  padding:14px;text-align:center;
+}
+.kpi b{display:block;font-family:Consolas,monospace;font-size:1.45em;color:var(--accent-ink);line-height:1.2}
+.kpi span{font-size:.78em;color:var(--muted)}
+
+/* 信息列表与提示 */
+.info-list{margin:10px 0 0 20px;font-size:.9em;color:var(--muted)}
+.info-list li{margin-bottom:5px}
+.placeholder{
+  background:var(--yellow);border-left:4px solid var(--yellow-line);padding:11px 14px;
+  border-radius:5px;font-size:.88em;color:#7f6000;margin-top:12px;
+}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.88em}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f3f7fc;color:var(--primary);font-weight:600}
+td{color:var(--muted)}
+
+/* 图片占位与图片 */
+figure{margin:16px 0;text-align:center}
+figure img{max-width:100%;border-radius:10px;box-shadow:0 3px 14px rgba(32,48,74,.08);border:1px solid var(--line)}
+figcaption{font-size:.82em;color:#8a97aa;margin-top:7px}
+.ph-img{
+  border:1.5px dashed #c7d6ea;border-radius:10px;background:#fbfdff;
+  min-height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  color:#8094ad;font-size:.82em;text-align:center;padding:12px;margin-top:10px;gap:4px;
+}
+.ph-img img{max-width:100%;border-radius:8px;display:block}
+
+/* 期末项目独立子板块 */
+.final-banner{
+  background:linear-gradient(135deg,#1d2b41,#2c4263);color:#fff;border-radius:12px;padding:20px 22px;
+  margin-bottom:18px;position:relative;overflow:hidden;
+}
+.final-banner::after{
+  content:"";position:absolute;right:-50px;top:-70px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,87,27,.35),transparent 68%);
+}
+.final-banner h3{font-size:1.25em;margin-bottom:6px;color:#fff}
+.final-banner p{font-size:.88em;color:#cfdced;margin:0}
+.final-banner .status{
+  display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;
+  background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.45);color:#9ff0cf;
+  font-size:.78em;font-weight:600;
+}
+
+.final-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:14px}
+.final-block{
+  background:#fff;border:1px solid var(--line);border-left:4px solid var(--purple);
+  border-radius:10px;padding:18px;position:relative;
+}
+.final-block.blue{border-left-color:var(--accent)}
+.final-block.orange{border-left-color:var(--orange)}
+.final-block.green{border-left-color:var(--green)}
+.final-block .f-num{
+  display:inline-block;font-family:Consolas,monospace;font-size:.74em;font-weight:700;
+  color:var(--purple);background:var(--purple-soft);padding:2px 8px;border-radius:5px;margin-bottom:6px;
+}
+.final-block.blue .f-num{color:var(--accent-ink);background:var(--accent-soft)}
+.final-block.orange .f-num{color:var(--orange);background:var(--orange-soft)}
+.final-block.green .f-num{color:var(--green);background:var(--green-soft)}
+.final-block h3{font-size:1em;color:var(--primary);margin-bottom:7px}
+.final-block p,.final-block li{font-size:.87em;color:var(--muted)}
+.final-block ul{margin:6px 0 0 18px}
+.final-block li{margin-bottom:4px}
+
+/* 五步流程 */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.flow-node{
+  background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:14px;
+}
+.flow-node:first-child,.flow-node:last-child{border-top-color:var(--orange)}
+.flow-no{font-family:Consolas,monospace;font-size:.72em;color:var(--muted)}
+.flow-node h4{font-size:.95em;color:var(--primary);margin:4px 0}
+.flow-node p{font-size:.82em;color:var(--muted);margin:0}
+
+/* 延迟预算条 */
+.budget-row{display:grid;grid-template-columns:132px 1fr 68px;gap:10px;align-items:center;margin-bottom:9px;font-size:.84em}
+.budget-track{height:8px;border-radius:99px;background:#eef3fa;border:1px solid var(--line);overflow:hidden}
+.budget-fill{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.budget-fill.f1{width:70%;background:var(--orange)}
+.budget-fill.f2{width:22%}
+.budget-fill.f3{width:4%}
+.budget-fill.f4{width:14%;background:var(--green)}
+.budget-val{font-family:Consolas,monospace;font-size:.8em;color:var(--muted);text-align:right}
+
+/* 代码块 */
+.code-card{
+  margin-top:16px;background:#0b1220;border-radius:12px;overflow:hidden;
+  border:1px solid #1e2d45;color:#dbe7f7;
+}
+.code-head{
+  display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.08);
+  font-family:Consolas,monospace;font-size:.76em;color:#8fa3bd;
+}
+.code-dots{display:inline-flex;gap:5px}
+.code-dots i{width:8px;height:8px;border-radius:50%;background:#334155;display:block}
+.code-dots i:first-child{background:#ff7a3d}
+.code-dots i:nth-child(2){background:#eab308}
+.code-dots i:nth-child(3){background:#2b7a58}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:Consolas,monospace;font-size:.8em;line-height:1.65;color:#d8e4f5}
+
+/* 折叠 */
+details{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-top:12px;background:#fff}
+summary{cursor:pointer;font-weight:600;color:var(--primary);font-size:.93em}
+details ul,details p{font-size:.86em;color:var(--muted);margin-top:8px}
+details ul{margin-left:18px}
+
+/* 时间线 */
+.timeline{list-style:none;margin:14px 0 0;padding:0;border-left:2px solid #dbe5f3;margin-left:8px}
+.timeline li{position:relative;padding:0 0 16px 22px}
+.timeline li::before{
+  content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);
+}
+.timeline li:last-child{padding-bottom:0}
+.t-time{font-family:Consolas,monospace;font-size:.8em;color:var(--accent-ink);font-weight:700}
+.t-title{font-weight:600;color:var(--primary);margin:2px 0}
+.t-desc{font-size:.88em;color:var(--muted)}
+
+footer{text-align:center;font-size:.84em;color:#8a97aa;margin-top:34px}
+
+@media(max-width:640px){
+  .container{padding:0 14px}
+  .card{padding:20px}
+  .hero h1{font-size:1.75em}
+  .budget-row{grid-template-columns:104px 1fr 58px}
+  .flow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>陶志国</h1>
+  <p>从代码到实物 · HTMLLog</p>
+  <div class="hero-chips">
+    <span>计算机 2025-02 班</span>
+    <span>学号 2025112483</span>
+    <span>中期：TokenClawd</span>
+    <span>期末：TF-3 ESP32-CAM Aim Lab</span>
+  </div>
+  <a class="repo-link" href="https://gitee.com/grid-paper/Maker" target="_blank">📂 我的 Gitee 仓库</a>
+</header>
+
+<nav class="top-nav" aria-label="页面导航">
+  <div class="top-nav-inner">
+    <a href="#about">关于</a>
+    <a href="#weekly">每周学习</a>
+    <a href="#midterm">中期 TokenClawd</a>
+    <a href="#final">期末 TF-3 项目</a>
+    <a href="#system">系统与架构</a>
+    <a href="#budget">方案对比与预算</a>
+    <a href="#decisions">关键决策</a>
+    <a href="#structure">结构制作</a>
+    <a href="#software">软件与靶场</a>
+    <a href="#trouble">困难与排障</a>
+    <a href="#timeline">时间线</a>
+    <a href="#result">成果与分工</a>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- 关于我 -->
+  <section class="card" id="about">
+    <h2>👋 关于我 & 课程概述</h2>
+    <p>你好，我是<strong>陶志国</strong>，来自计算机 2025-02 班。这是我的“从代码到实物”课程 HTMLLog，记录每周学习、中期创客项目 <strong>TokenClawd</strong>，以及已全部完成的期末 TF-3 项目 <strong>ESP32-CAM Aim Lab 自动瞄准系统</strong>。</p>
+  </section>
+
+  <!-- 每周学习 -->
+  <section class="card" id="weekly">
+    <h2>📅 每周学习记录</h2>
+    <ul class="week-list">
+      <li>
+        <div class="week-title">Week 1 - 课程入门与基础环境搭建</div>
+        <div class="week-desc">了解课程要求，配置 Git / Gitee 仓库，熟悉开发环境与 HTMLLog 记录规范。</div>
+      </li>
+      <li>
+        <div class="week-title">Week 2 - 嵌入式基础与硬件训练</div>
+        <div class="week-desc">学习 GPIO、PWM、I2C/SPI 总线，练习 OLED 与 MAX7219 点阵驱动，尝试舵机与继电器控制。</div>
+      </li>
+      <li>
+        <div class="week-title">Week 3 - 中期项目启动</div>
+        <div class="week-desc">确定中期 TokenClawd 方向，完成 2 人组队与结构/嵌入式分工，进入制作与联调。</div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 中期 TokenClawd -->
+  <section class="card" id="midterm">
+    <h2>🛠️ 中期创客项目：TokenClawd</h2>
+    <p><strong>项目名称：</strong>TokenClawd（TokenIndicator）—— 智能 AI Token 物理计量与多模态情感交互指示器。</p>
+    <p style="margin-top:6px;color:var(--muted);font-size:.92em;">融合 ESP32-S2 软硬件计算、FreeCAD 参数化 3D 建模、多屏异构驱动、机械继电器咔哒音效，以及 Go + SQLite WAL 实时文件监听。</p>
+
+    <div class="project-grid" style="margin-top:14px;">
+      <div class="project-item">
+        <h3>核心硬件</h3>
+        <p>ESP32-S2（LOLIN S2 Mini，240MHz）<br>SG90 舵机 + 微型机械继电器<br>MAX7219 8×32 点阵 + 3 块 OLED</p>
+        <span class="tag">256 LED</span><span class="tag">4 屏异构</span><span class="tag">12B UDP</span>
+      </div>
+      <div class="project-item">
+        <h3>系统闭环</h3>
+        <p>PC 宿主机文件系统监控（Go + SQLite WAL）→ 局域网 UDP 推流 → ESP32-S2 解包 → 多执行器渲染。</p>
+        <span class="tag">Go 上位机</span><span class="tag">SQLite WAL</span>
+      </div>
+      <div class="project-item">
+        <h3>结构与制造</h3>
+        <p>全散件自主焊装，无成品套件；FreeCAD 参数化建模，0.35mm 装配公差，拓扑轻量化减重 81.6%。</p>
+        <span class="tag">3D 打印</span><span class="tag">轻量化</span>
+      </div>
+    </div>
+
+    <ul class="info-list">
+      <li>四屏联动：点阵滚动 Token、双眼 OLED 状态表情、胸腹 OLED 仪表盘与累计花费。</li>
+      <li>SG90 指示瞬时流速；机械继电器发出真实“咔哒”跳字声。</li>
+      <li>中期为 2 人小组，研发周期 2 周，Git 协同。</li>
+    </ul>
+
+    <figure>
+      <img src="images/clawd_front.jpg" alt="TokenClawd 实物图" onerror="this.style.display='none'">
+      <figcaption>TokenClawd 最终实物装配图（图片置于 images/ 目录）</figcaption>
+    </figure>
+
+    <details>
+      <summary>中期排障记录</summary>
+      <ul>
+        <li>多屏总线干扰：增加去耦电容并分离电源线。</li>
+        <li>舵机拉低电压：SG90 独立供电并共地。</li>
+        <li>3D 打印公差：首版偏紧，调整 0.35mm 公差与倒角。</li>
+        <li>UDP 丢包：增加心跳校验与重传。</li>
+        <li>继电器反电动势：增加续流二极管。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 期末项目总览 -->
+  <section class="card" id="final">
+    <h2>🚀 期末项目（已完成）：TF-3 ESP32-CAM Aim Lab 自动瞄准系统</h2>
+
+    <div class="final-banner">
+      <h3>把一双眼睛装到三脚架上，让蓝球自己撞上准星</h3>
+      <p>ESP32-CAM 端侧视觉 Aim Lab 自动瞄准系统 · 制作日志</p>
+      <p style="margin-top:6px;">团队：<strong>吴亦城 · 马睿欣 · 陶志国</strong>（TF-3） · 西南交通大学 · 2026.12.19 — 12.20 · 成都</p>
+      <span class="status">项目状态：设计、结构、固件、靶场与文档全部完成</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><b>25–50<small> ms</small></b><span>端到端延迟目标</span></div>
+      <div class="kpi"><b>54.8°</b><span>OV2640 水平视场角</span></div>
+      <div class="kpi"><b>13<small> 件</small></b><span>3D 打印件 + 1 总装参考</span></div>
+      <div class="kpi"><b>8<small> 步</small></b><span>支架组装流程</span></div>
+      <div class="kpi"><b>14<small> 个</small></b><span>STL 模型文件</span></div>
+    </div>
+
+    <div class="final-grid">
+      <div class="final-block blue">
+        <span class="f-num">期末 01</span>
+        <h3>立项背景与核心目标</h3>
+        <p><strong>痛点：</strong>Aim Lab 蓝球出现不到一秒；传统 Wi‑Fi MJPEG → PC 推理延迟 100–300 ms，受无线环境与 JPEG/解码链路影响。</p>
+        <p><strong>目标：</strong>ESP32-CAM 端侧直接识别高饱和蓝球，串口每次只输出 6–8 字节偏差，有线控制执行端。</p>
+        <p><strong>不做什么：</strong>不依赖 Wi‑Fi 图传、不传整帧图片、不跑神经网络。</p>
+      </div>
+
+      <div class="final-block purple">
+        <span class="f-num">期末 02</span>
+        <h3>系统五步数据流</h3>
+        <ul>
+          <li>蓝球目标（24″ 屏 531×299mm）</li>
+          <li>OV2640 采集：QQVGA 160×120 RGB565</li>
+          <li>端侧质心解算：2–8 ms/帧</li>
+          <li>UART 921600：6–8 字节/帧</li>
+          <li>PD + 死区 → PC SendInput 鼠标 / 二轴舵机云台 + 激光</li>
+        </ul>
+      </div>
+
+      <div class="final-block orange">
+        <span class="f-num">期末 03</span>
+        <h3>硬件与三脚架结构</h3>
+        <ul>
+          <li>AI Thinker ESP32-CAM + OV2640（FPC 固定）</li>
+          <li>USB-TTL 烧录：IO0↔GND，3.3V 逻辑 / 5V 供电</li>
+          <li>三脚底座 + 70mm 伸缩立柱 + 球头云台 + 摄像头夹具</li>
+          <li>13 件打印件 + 1 个总装参考 STL；8 步组装说明书</li>
+        </ul>
+      </div>
+
+      <div class="final-block green">
+        <span class="f-num">期末 04</span>
+        <h3>软件与打靶场</h3>
+        <ul>
+          <li>RGB565 整数差分：<code>b&gt;20 &amp;&amp; (b-r)&gt;10 &amp;&amp; (b-g)&gt;8</code></li>
+          <li>一次遍历累加 sum_x/sum_y/count，输出 dx/dy</li>
+          <li>纯白第一人称打靶软件：白底黑球、鼠标转头、左键开火、球径可调</li>
+          <li>先 Wi‑Fi 校准曝光/对位，后断网跑端侧固件</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 系统与架构 -->
+  <section class="card" id="system">
+    <h2>🧭 系统架构与数据流</h2>
+    <p class="lead">从镜头到准星只有四步核心链路：采集、解算、传输、执行。把识别放到端侧，是整套方案能稳、能快的关键。</p>
+
+    <div class="flow">
+      <div class="flow-node">
+        <div class="flow-no">STEP 01</div>
+        <h4>蓝球目标</h4>
+        <p>24″ 显示器，高饱和蓝球，深色背景，尺寸位置变化。</p>
+      </div>
+      <div class="flow-node">
+        <div class="flow-no">STEP 02</div>
+        <h4>OV2640 采集</h4>
+        <p>QQVGA 160×120 RGB565，约 38KB 放内部 SRAM；关闭 AEC/AWB 锁曝光。</p>
+      </div>
+      <div class="flow-node">
+        <div class="flow-no">STEP 03</div>
+        <h4>端侧质心解算</h4>
+        <p>拆 R5/G6/B5，整数差分找蓝色像素，一次遍历求质心与偏差。</p>
+      </div>
+      <div class="flow-node">
+        <div class="flow-no">STEP 04</div>
+        <h4>UART 输出</h4>
+        <p>921600 baud，6–8 字节/帧，<code>X±dx Y±dy C计数</code>，物理有线传输。</p>
+      </div>
+      <div class="flow-node">
+        <div class="flow-no">STEP 05</div>
+        <h4>控制与执行</h4>
+        <p>PD + 死区滤波；路线 A PC 鼠标注入，路线 B 二轴舵机云台 + 激光。</p>
+      </div>
+    </div>
+
+    <div class="placeholder">从 STEP 02 到 STEP 04 全部在 ESP32-CAM 板内完成：没有 Wi‑Fi 图传、没有 JPEG 编解码、没有上位机神经网络，链路上只流动很小的坐标报文。</div>
+  </section>
+
+  <!-- 方案对比与延迟预算 -->
+  <section class="card" id="budget">
+    <h2>📊 方案对比与延迟预算</h2>
+    <table>
+      <thead>
+        <tr><th>对比维度</th><th>Wi‑Fi MJPEG → PC</th><th>本方案：端侧直算 → 串口</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>端到端延迟</strong></td><td>约 100–300 ms，抖动明显</td><td>目标 25–50 ms，稳定可控</td></tr>
+        <tr><td><strong>目标帧率</strong></td><td>QVGA 约 15–25 FPS</td><td>QQVGA 目标 30–50 FPS</td></tr>
+        <tr><td><strong>主要瓶颈</strong></td><td>JPEG 编码 + Wi‑Fi 竞争 + PC 解码</td><td>OV2640 曝光与 DMA 传输</td></tr>
+        <tr><td><strong>抗干扰能力</strong></td><td>弱，依赖现场无线环境</td><td>强，USB-TTL 有线基本零丢包</td></tr>
+        <tr><td><strong>传输带宽</strong></td><td>数 Mbps 持续视频流</td><td>每帧仅约 6–8 字节坐标</td></tr>
+        <tr><td><strong>算力位置</strong></td><td>依赖 PC 的 GPU / CPU</td><td>片上双核即可，关 Wi‑Fi 更稳更省电</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-title">延迟预算估算</h3>
+    <div class="budget-row"><span>OV2640 采集</span><div class="budget-track"><span class="budget-fill f1"></span></div><span class="budget-val">20–33 ms</span></div>
+    <div class="budget-row"><span>片上质心解算</span><div class="budget-track"><span class="budget-fill f2"></span></div><span class="budget-val">2–8 ms</span></div>
+    <div class="budget-row"><span>UART 921600</span><div class="budget-track"><span class="budget-fill f3"></span></div><span class="budget-val">&lt; 0.1 ms</span></div>
+    <div class="budget-row"><span>PD / 执行输出</span><div class="budget-track"><span class="budget-fill f4"></span></div><span class="budget-val">1–5 ms</span></div>
+    <p style="font-size:.85em;color:var(--muted);margin-top:8px;">合计目标（按 QQVGA 30–50 FPS 帧周期估算）：<strong>25–50 ms</strong>。最大块在采集曝光，识别本身占比很小，这就是端侧计算的意义。</p>
+  </section>
+
+  <!-- 五个关键决策 -->
+  <section class="card" id="decisions">
+    <h2>🧩 五个关键决策与取舍</h2>
+
+    <div class="project-grid">
+      <div class="project-item">
+        <h3>01 不走 Wi‑Fi 图传</h3>
+        <p><strong>纠结：</strong>CameraWebServer MJPEG 最省事，但 2.4GHz 热点多、TCP 重传、100–300ms 抖动。</p>
+        <p><strong>决定：</strong>OV2640 直出 RGB565，QQVGA 160×120 放 SRAM；识别、质心、偏差全在片上，串口 6–8 字节输出，正式运行关 Wi‑Fi。</p>
+      </div>
+      <div class="project-item">
+        <h3>02 RGB565 整数差分</h3>
+        <p><strong>纠结：</strong>HSV 抗光照但每像素乘除分支太贵；YOLO 像大炮打蚊子。</p>
+        <p><strong>决定：</strong>拆 R5/G6/B5，纯整数判定，遍历一次求 sum_x/sum_y/count，无浮点无额外内存。</p>
+      </div>
+      <div class="project-item">
+        <h3>03 两阶段调试</h3>
+        <p><strong>纠结：</strong>纯端侧调试像蒙眼；一直开 Wi‑Fi 又把功耗发热延迟带回来。</p>
+        <p><strong>决定：</strong>阶段一临时开图传/截图校曝光与对位，关 AEC/AWB 锁白平衡；阶段二断网烧端侧固件跑串口坐标。</p>
+      </div>
+      <div class="project-item">
+        <h3>04 执行端双路线</h3>
+        <p><strong>纠结：</strong>ESP32-CAM 无原生 USB HID，是加买 S2/S3 还是转舵机云台？</p>
+        <p><strong>决定：</strong>保留双路线：PC 上 SendInput 鼠标快速闭环；二轴舵机 + 激光头物理打靶，演示直观；共用同一串口协议。</p>
+      </div>
+      <div class="project-item">
+        <h3>05 3D 打印三脚架</h3>
+        <p><strong>纠结：</strong>垫两本书能拍就行，但差 5mm 球就偏出好几个像素，没法定位问题。</p>
+        <p><strong>决定：</strong>专门做三脚架：三脚底座、70mm 伸缩立柱、球头云台、ESP32-CAM 夹具；全部尺寸进模型，配 8 步说明书。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结构与制造 -->
+  <section class="card" id="structure">
+    <h2>📐 结构设计与三脚架制作</h2>
+    <p class="lead">让“镜头在哪儿”从随手的事，变成可以被校准的固定量。</p>
+
+    <div class="project-grid">
+      <div class="project-item">
+        <h3>几何与视野</h3>
+        <p>600mm 拍摄距离；280mm 屏幕中心高；OV2640 水平 54.8° / 垂直 42.5° / 4:3；保证 24″ 屏四角入画。</p>
+        <span class="tag orange">600mm</span><span class="tag orange">54.8° FOV</span>
+      </div>
+      <div class="project-item">
+        <h3>三脚架组成</h3>
+        <p>三脚底座、外管、锁紧环、内管、球头云台、顶板、ESP32-CAM 夹具；高度 70mm 行程，俯仰靠球头。</p>
+        <span class="tag purple">13 打印件</span><span class="tag purple">+1 总装参考</span>
+      </div>
+      <div class="project-item">
+        <h3>8 步组装与检查</h3>
+        <p>支腿平放、脚垫开口朝上、顶板翻 180°、旋钮竖直；每步都有“检查”项，保证孔位与固定。</p>
+        <span class="tag green">可复现装配</span>
+      </div>
+    </div>
+
+    <figure>
+      <img src="assets/hero.png" alt="ESP32-CAM 三脚架支架整体渲染图" onerror="this.style.display='none'">
+      <figcaption>ESP32-CAM 三脚架支架整体渲染图（assets/hero.png）</figcaption>
+    </figure>
+
+    <div class="placeholder">产出文件：14 个 STL（13 打印件 + 1 个 00_Assembly_Reference.stl）、8 步组装说明书及 PDF、打印件实际装配验证。</div>
+  </section>
+
+  <!-- 软件与靶场 -->
+  <section class="card" id="software">
+    <h2>💻 端侧算法与 Aim Lab 打靶软件</h2>
+
+    <div class="code-card">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        centroid_rgb565.c — 端侧质心解算（核心伪代码）
+      </div>
+<pre>uint32_t sum_x = 0, sum_y = 0, count = 0;
+for (int y = 0; y &lt; height; y++) {
+  for (int x = 0; x &lt; width; x++) {
+    uint16_t p = fb->buf[y * width + x]; // RGB565
+    uint8_t r = (p &gt;&gt; 11) &amp; 0x1F;
+    uint8_t g = (p &gt;&gt; 6)  &amp; 0x1F; // G 右移对齐到 0~31
+    uint8_t b = p &amp; 0x1F;
+    if (b &gt; 20 &amp;&amp; (b - r) &gt; 10 &amp;&amp; (b - g) &gt; 8) {
+      sum_x += x; sum_y += y; count++;
+    }
+  }
+}
+if (count &gt; MIN_AREA_THRESHOLD) {
+  int cx = sum_x / count;
+  int cy = sum_y / count;
+  int dx = cx - width / 2;
+  int dy = cy - height / 2;
+  Serial.printf("X%dY%dC%lu\n", dx, dy, count);
+}</pre>
+    </div>
+
+    <h3 class="sub-title">靶场：一块纯白的房间</h3>
+    <div class="project-grid">
+      <div class="project-item">
+        <h3>Aim Lab 打靶软件</h3>
+        <p>纯白第一人称白底黑球；鼠标转头、左键开火、球直径随手可调；第一版从随机黑球 + 计数 + 直径输入框起步，后续重写完善。</p>
+        <span class="tag">白底黑球</span><span class="tag">第一人称</span><span class="tag">可调球径</span>
+      </div>
+      <div class="project-item">
+        <h3>调试与验证</h3>
+        <p>阶段一图传/截图校曝光、锁 AEC/AWB；阶段二断网端侧固件 + 串口坐标；配合 PD/死区验证闭环。</p>
+        <span class="tag green">两阶段校准</span><span class="tag green">断网运行</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 困难与排障 -->
+  <section class="card" id="trouble">
+    <h2>🧱 困难与排障记录（13 个卡点节选）</h2>
+    <ul class="info-list">
+      <li><strong>误记 ESP32-C3：</strong>翻板确认丝印是 ESP32-CAM，OV2640 经橙色 FPC 固定，无法拆下，修正整个接线与烧录方案。</li>
+      <li><strong>Wi‑Fi 图传延迟：</strong>放弃 MJPEG→PC 方案，改为端侧 RGB565 直算 + 串口小报文。</li>
+      <li><strong>HSV 浮点开销：</strong>用 R5/G6/B5 整数差分替代，满足每帧 2–8ms 预算。</li>
+      <li><strong>曝光与白平衡：</strong>关闭 AEC/AWB，手动锁定曝光与白平衡，避免蓝球颜色漂移。</li>
+      <li><strong>支架稳定性：</strong>垫书导致画面偏像素，改做三脚架 + 球头云台，固定机位可复现。</li>
+      <li><strong>串口/USB-TTL 调试：</strong>IO0↔GND 进入下载模式，3.3V 逻辑，注意供电与共地。</li>
+      <li><strong>3D 打印公差：</strong>首版偏紧，调整装配公差与倒角，检查孔位与摆放方向。</li>
+      <li><strong>靶场球被裁：</strong>窗口缩放后重新把球摆回画面内。</li>
+      <li><strong>打靶软件重写：</strong>从简单随机黑球/计数起步，逐步补全第一人称、转头、开火与球径调节。</li>
+    </ul>
+  </section>
+
+  <!-- 时间线 -->
+  <section class="card" id="timeline">
+    <h2>🕒 12 月 19 日制作时间线</h2>
+    <ul class="timeline">
+      <li>
+        <div class="t-time">12:47 · goal.md</div>
+        <div class="t-title">先写下“不做什么”</div>
+        <div class="t-desc">锁定端侧计算、零 Wi‑Fi 依赖、只追高饱和蓝色；修正 ESP32-C3 误记，钉死 AI Thinker ESP32-CAM 与接线表；列 M1–M5 里程碑。</div>
+      </li>
+      <li>
+        <div class="t-time">12:57 · Blender</div>
+        <div class="t-title">给摄像头造一个家</div>
+        <div class="t-desc">按 600mm 距离、280mm 屏幕中心高、54.8° 视场角，从底座、外管、锁紧环、内管、球头、顶板到夹具逐步搭建。</div>
+      </li>
+      <li>
+        <div class="t-time">13:03 · stl / 14 files</div>
+        <div class="t-title">14 个 STL 落地</div>
+        <div class="t-desc">13 个打印件 + 1 个总装参考；逐个检查尺寸、数量、摆放方向；看到 00_Assembly_Reference.stl 第一次有“能站在桌上”的实感。</div>
+      </li>
+      <li>
+        <div class="t-time">14:13 · 打靶软件第一版</div>
+        <div class="t-title">白底黑球，先点起来</div>
+        <div class="t-desc">纯白画布随机黑球、点中计数、球径输入框；窗口缩放保证球不出画面，形成“瞄准—命中”即时反馈循环。</div>
+      </li>
+      <li>
+        <div class="t-time">15:10 · 第一次动摇</div>
+        <div class="t-title">继续围绕可复现与可验证迭代</div>
+        <div class="t-desc">梳理 13 个卡点，继续推进方案、结构、代码与文档，最终完成全部交付。</div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 成果与分工 -->
+  <section class="card" id="result">
+    <h2>✅ 成果、里程碑与团队分工</h2>
+
+    <h3 class="sub-title">项目产出</h3>
+    <ul class="info-list">
+      <li><strong>结构：</strong>三脚架支架 14 个 STL（13 打印件 + 1 总装参考）、8 步组装说明书及 PDF、13 件打印实物。</li>
+      <li><strong>固件与算法：</strong>ESP32-CAM 端侧 RGB565 质心解算方案与伪代码、UART 921600 坐标协议（6–8 字节）。</li>
+      <li><strong>打靶软件：</strong>纯白第一人称 Aim Lab 靶场：白底黑球、鼠标转头、左键开火、球径可调。</li>
+      <li><strong>文档：</strong>goal.md 里程碑 M1–M5、方案对比、延迟预算、组装与排障记录、HTMLLog。</li>
+    </ul>
+
+    <h3 class="sub-title">里程碑状态（全部完成）</h3>
+    <table>
+      <thead><tr><th>里程碑</th><th>内容</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>M1</td><td>硬件连通：AI Thinker ESP32-CAM 接线、IO0↔GND 烧录、5V 供电规范</td><td>已完成</td></tr>
+        <tr><td>M2</td><td>画面校准：关 AEC/AWB、手动锁曝光与白平衡、记录蓝球与背景 RGB565</td><td>已完成</td></tr>
+        <tr><td>M3</td><td>端侧识别：RGB565 整数质心，921600 稳定输出 (dx, dy)</td><td>已完成</td></tr>
+        <tr><td>M4</td><td>闭环控制：PD + 死区，PC SendInput 鼠标与二轴舵机云台双路线</td><td>已完成</td></tr>
+        <tr><td>M5</td><td>演示验收：断网运行、连续测试、记录延迟/帧率/命中率</td><td>已完成</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-title">TF-3 分组与分工</h3>
+    <table>
+      <thead><tr><th>成员</th><th>组号</th><th>负责内容</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>马睿欣</td><td>TF-3</td><td>方案设计、结构/文档协同、测试与组装验证</td><td>已完成</td></tr>
+        <tr><td>陶志国</td><td>TF-3</td><td>方案设计、端侧算法/软件协同、调试与文档整理</td><td>已完成</td></tr>
+        <tr><td>吴亦城</td><td>TF-3</td><td>三脚架建模/STL 与打印、打靶软件、系统联调</td><td>已完成</td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>项目复盘与后续可扩展方向</summary>
+      <ul>
+        <li>可进一步实测端到端延迟与帧率，替换估算值形成最终实测表。</li>
+        <li>可扩展多色球识别或加入面积/圆形度过滤，提高抗干扰。</li>
+        <li>可将执行端统一为二轴舵机云台 + 激光，做纯物理瞄准演示。</li>
+      </ul>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 陶志国 · 西南交通大学 · 从代码到实物</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#031013">
+  <title>模块 08 · 方案迭代 · 芯分台</title>
+  <meta name="description" content="机构越多，接口和误差就越多。芯分台选择先做好最关键的三个环节：机械输送、光电检测和自动分选。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+</head>
+<body class="module-page">
+<div class="topline topline--final">
+  <div class="wrap">
+    <div class="topline-main"><span class="pulse-dot"></span><span><strong>江智翔，集成电路二班，期末DIY项目芯分台制作流程与原理讲解</strong></span></div>
+    <span class="topline-right">MODULE 08 / 08</span>
+  </div>
+</div>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">江</span>
+      <span class="brand-text">江智翔<small>集成电路二班 · HTMLLOG</small></span>
+    </a>
+    <nav class="nav" aria-label="站点导航">
+      <a href="../index.html" class="">目录</a>
+      <a href="../9.html" class="">中期项目</a>
+      <a href="../13.html" class="active">期末项目</a>
+      <a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="module-hero">
+    <p class="kicker">FINAL PROJECT / B2712 / ITERATION / LESSONS</p>
+    <h1><span>MODULE 08 / 08</span>方案迭代</h1>
+    <p class="lead">机构越多，接口和误差就越多。芯分台选择先做好最关键的三个环节：机械输送、光电检测和自动分选。</p>
+    <div class="tags"><span>方案收敛</span><span>可验证</span><span>测试先行</span></div>
+  </section>
+  <div class="module-layout">
+    <div class="module-main">
+      <section class="panel detail-card">
+        <span class="kicker">原理 / PRINCIPLE</span>
+        <h2>这个模块在做什么</h2>
+        <p>一开始的方案想用舵机、压头、探针和反射式传感器完成更多功能。但机构越多，装配误差和联调接口越多，反而不容易在课程时间内稳定工作。</p><p>经过讨论，项目把目标收敛为三件事：机械输送、光电检测、自动分选。只保留一只槽型光电开关、一个步进转盘、ESP32-S3 和 OLED，把每一处都做成可以单独测试、单独验收的小模块。</p>
+      </section>
+      <div class="panel detail-card">
+  <span class="kicker">ITERATION / 方案收敛</span>
+  <h2>从复杂机构到可验证系统</h2>
+  <div class="flow-track">
+    <span class="flow-step">舵机</span><span class="flow-sep">+</span><span class="flow-step">压头</span><span class="flow-sep">+</span><span class="flow-step">探针</span><span class="flow-sep">+</span><span class="flow-step">反射式传感器</span>
+  </div>
+  <div class="flow-track">
+    <span class="flow-step">槽型光电开关</span><span class="flow-sep">+</span><span class="flow-step">步进转盘</span><span class="flow-sep">+</span><span class="flow-step">ESP32-S3</span><span class="flow-sep">+</span><span class="flow-step">OLED</span>
+  </div>
+  <p class="flow-note">减少机构不等于减少目标，而是把目标拆成能被验证的模块。</p>
+</div>
+      <section class="panel detail-card">
+        <span class="kicker">迭代模式 / ITERATION MODE</span>
+        <h2>从问题到下一版</h2>
+        <ol class="run-list"><li>先画出每个模块的输入、输出和接口，再判断哪些可以先做最小实验。</li><li>用薄片、纸板或 3D 打印件先做样片和支架，确认 P/Q 能否被稳定读出。</li><li>单独测试传感器、电机回位和落料，再接入主控做整机联调。</li><li>发现问题先修复最基础的环节：固定、对中、消抖和时序，而不是急着加功能。</li></ol>
+        <div class="callout">本模块验收条件：P 未出现或读数不稳时必须停机，不计数；不能只按脉冲数量判断。</div>
+      </section>
+      <div class="panel detail-card">
+  <span class="kicker">LESSONS / 迭代经验</span>
+  <h2>这次方案收敛留下的三条经验</h2>
+  <table class="state-table">
+    <thead><tr><th>问题</th><th>调整</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>机构复杂、接口太多</td><td>只保留输送、检测、分选三个核心环节</td><td>更容易拆开验证</td></tr>
+      <tr><td>只看脉冲总数会误判</td><td>改成检查 P 是否先出现、Q 是否随后出现</td><td>能区分 OK、NG 和空窗</td></tr>
+      <tr><td>旧尺寸窗口不匹配</td><td>重新按 30 mm 样片设计限位和槽口</td><td>减少样片偏移和卡料</td></tr>
+    </tbody>
+  </table>
+</div>
+    </div>
+    <aside class="chapter-side module-side">
+      <div class="panel side-card">
+        <span class="label">关键参数 / PARAMS</span>
+        <div class="param-grid"><div class="param"><span>早期想法</span><b>舵机 + 压头 + 探针</b></div><div class="param"><span>简化方案</span><b>槽型光电 + 转盘</b></div><div class="param"><span>主控</span><b>ESP32-S3</b></div><div class="param"><span>显示</span><b>OLED</b></div><div class="param"><span>检测</span><b>P/Q 双脉冲</b></div><div class="param"><span>分选</span><b>OK / NG 双料盒</b></div></div>
+      </div>
+      <div class="panel side-card">
+        <span class="label">设计提醒 / NOTE</span>
+        <p>P 未出现或读数不稳时必须停机，不计数；不能只按脉冲数量判断。</p>
+      </div>
+      <div class="panel side-card">
+        <span class="label">模块目录 / INDEX</span>
+        <div class="side-links"><a href="01-turntable.html">01 · 四工位转盘</a><a href="02-pq-sensor.html">02 · P/Q 双脉冲检测</a><a href="03-logic.html">03 · 检测逻辑</a><a href="04-sorting.html">04 · 分选与料盒</a><a href="05-control.html">05 · 控制与显示</a><a href="06-build.html">06 · 制作流程</a><a href="07-samples.html">07 · 样片与验收</a><a href="08-iteration.html">08 · 方案迭代</a></div>
+      </div>
+    </aside>
+  </div>
+  <nav class="module-pager" aria-label="模块导航">
+    <a href="07-samples.html">← 模块 07 · 样片与验收</a>
+    <a class="center" href="../13.html">返回芯分台总览</a>
+    <span class="placeholder"></span>
+  </nav>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>江智翔 · 集成电路二班 · 从代码到实物 · 2026 秋</p>
+    <p><a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee 仓库</a> · <a href="../index.html">返回目录</a> · 更新于 2026.12.20</p>
+  </div>
+</footer>
+</body>
+</html>

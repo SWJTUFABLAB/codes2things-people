@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#031013">
+  <title>模块 02 · P/Q 双脉冲检测 · 芯分台</title>
+  <meta name="description" content="整机只用一只 U 型槽式光电开关，通过样片上 P、Q 两处挡片的先后顺序，判断“有样片”还是“缺片”。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+</head>
+<body class="module-page">
+<div class="topline topline--final">
+  <div class="wrap">
+    <div class="topline-main"><span class="pulse-dot"></span><span><strong>江智翔，集成电路二班，期末DIY项目芯分台制作流程与原理讲解</strong></span></div>
+    <span class="topline-right">MODULE 02 / 08</span>
+  </div>
+</div>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">江</span>
+      <span class="brand-text">江智翔<small>集成电路二班 · HTMLLOG</small></span>
+    </a>
+    <nav class="nav" aria-label="站点导航">
+      <a href="../index.html" class="">目录</a>
+      <a href="../9.html" class="">中期项目</a>
+      <a href="../13.html" class="active">期末项目</a>
+      <a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="module-hero">
+    <p class="kicker">FINAL PROJECT / B2712 / OPTOELECTRONICS / SENSING</p>
+    <h1><span>MODULE 02 / 08</span>P/Q 双脉冲检测</h1>
+    <p class="lead">整机只用一只 U 型槽式光电开关，通过样片上 P、Q 两处挡片的先后顺序，判断“有样片”还是“缺片”。</p>
+    <div class="tags"><span>U 型槽 3-PIN</span><span>P 先 Q 后</span><span>两次挡光</span></div>
+  </section>
+  <div class="module-layout">
+    <div class="module-main">
+      <section class="panel detail-card">
+        <span class="kicker">原理 / PRINCIPLE</span>
+        <h2>这个模块在做什么</h2>
+        <p>槽型光电开关一侧发光、一侧接收，中间留出一条窄槽。样片经过时，凸起的黑色挡片会遮住光线，输出电平发生变化。图中把“挡光”记为 1，“透光”记为 0。</p><p>样片上有两个检测位置：P 位置每片都有，用来确认基板存在；Q 位置只有合格片才有，用来表示缺片与否。样片按 P 先 Q 后的方向经过检测槽：合格品出现两次分开的挡光脉冲，缺片只有 P 的一次挡光，空窗则没有任何脉冲。</p>
+      </section>
+      <figure class="panel-image">
+  <img src="../images/final/poster-pq.webp" alt="P/Q 双脉冲检测单元设计图：U 型槽光电开关、样片 P/Q 挡片与三种检测波形">
+  <figcaption><b>D · 光电与样片</b> · P/Q 双脉冲检测单元 / 设计示意</figcaption>
+</figure>
+      <section class="panel detail-card">
+        <span class="kicker">运行模式 / RUN MODE</span>
+        <h2>一次运行怎么走</h2>
+        <ol class="run-list"><li>安装：U 型槽的槽口朝下，只让 P、Q 两片薄片通过，其余部分不进入槽内。</li><li>上料：06 点放样片时，P 在左，Q 在右，箭头朝向转盘中心。</li><li>检测：转盘把样片送到 09 点，主控在固定时间窗内记录 P、Q 的先后顺序。</li><li>判定：P→Q 为 OK；只有 P 为 NG；完全没有挡光为空窗。</li><li>异常：P 未出现、只出现 Q 或读数抖动时，停止计数并提示检查。</li></ol>
+        <div class="callout">本模块验收条件：安装时先确认槽口方向和挡片能否通过；P、Q 的中心距与触发窗口，要以实际样片和传感器为准。</div>
+      </section>
+      <div class="panel detail-card">
+  <span class="kicker">实物细节 / HARDWARE</span>
+  <h2>U 型槽式光电开关</h2>
+  <div class="image-pair">
+    <figure><img src="../images/final/sensor-front.jpg" alt="槽型光电开关正面：OUT、VCC、GND 三个引脚"><figcaption>正面：OUT / VCC / GND 三引脚</figcaption></figure>
+    <figure><img src="../images/final/sensor-back.jpg" alt="槽型光电开关背面：U 型槽和安装孔"><figcaption>背面：U 型槽与安装孔</figcaption></figure>
+  </div>
+</div>
+    </div>
+    <aside class="chapter-side module-side">
+      <div class="panel side-card">
+        <span class="label">关键参数 / PARAMS</span>
+        <div class="param-grid"><div class="param"><span>传感器</span><b>U 型槽 3-PIN</b></div><div class="param"><span>供电</span><b>3.3 V</b></div><div class="param"><span>样片</span><b>30×30×6 mm</b></div><div class="param"><span>P/Q 中心距</span><b>约 11 mm</b></div><div class="param"><span>样片配置</span><b>6 OK + 4 NG</b></div><div class="param"><span>输出</span><b>挡光 / 透光</b></div></div>
+      </div>
+      <div class="panel side-card">
+        <span class="label">设计提醒 / NOTE</span>
+        <p>安装时先确认槽口方向和挡片能否通过；P、Q 的中心距与触发窗口，要以实际样片和传感器为准。</p>
+      </div>
+      <div class="panel side-card">
+        <span class="label">模块目录 / INDEX</span>
+        <div class="side-links"><a href="01-turntable.html">01 · 四工位转盘</a><a href="02-pq-sensor.html">02 · P/Q 双脉冲检测</a><a href="03-logic.html">03 · 检测逻辑</a><a href="04-sorting.html">04 · 分选与料盒</a><a href="05-control.html">05 · 控制与显示</a><a href="06-build.html">06 · 制作流程</a><a href="07-samples.html">07 · 样片与验收</a><a href="08-iteration.html">08 · 方案迭代</a></div>
+      </div>
+    </aside>
+  </div>
+  <nav class="module-pager" aria-label="模块导航">
+    <a href="01-turntable.html">← 模块 01 · 四工位转盘</a>
+    <a class="center" href="../13.html">返回芯分台总览</a>
+    <a href="03-logic.html">模块 03 · 检测逻辑 →</a>
+  </nav>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>江智翔 · 集成电路二班 · 从代码到实物 · 2026 秋</p>
+    <p><a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee 仓库</a> · <a href="../index.html">返回目录</a> · 更新于 2026.12.20</p>
+  </div>
+</footer>
+</body>
+</html>

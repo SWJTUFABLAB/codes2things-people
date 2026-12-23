@@ -41,7 +41,9 @@
     "lesson-10": ["s07"],
     "lesson-11": ["s07"],
     "lesson-12": ["s07"],
-    "lesson-13": ["s11"]
+    "lesson-13": ["s11"],
+    "lesson-14": ["s11"],
+    "lesson-15": ["s11"]
   };
 
   const BOARD_LESSONS = {

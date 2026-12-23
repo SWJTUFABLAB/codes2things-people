@@ -4,26 +4,471 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>创客课程学习日志</title>
+    <style>
+        /* ========== 基础与配色 ========== */
+        :root {
+            --bg-cream: #fff8f0;
+            --card: #ffffff;
+            --pink: #ffb6c9;
+            --pink-soft: #ffe4ec;
+            --purple: #c3b1f5;
+            --purple-soft: #ece5ff;
+            --blue: #9ecdf7;
+            --blue-soft: #e3f2ff;
+            --green: #a8ddb5;
+            --green-soft: #e6f6ea;
+            --yellow: #ffd98a;
+            --yellow-soft: #fff3d9;
+            --orange: #ffb98a;
+            --orange-soft: #ffe9dc;
+            --text: #5a4a52;
+            --text-soft: #8a7580;
+            --radius-lg: 26px;
+            --radius-md: 18px;
+            --shadow: 0 10px 24px rgba(196, 150, 170, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                "Noto Sans SC", "Source Han Sans SC", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 18%, #ffe4ec 0, transparent 28%),
+                radial-gradient(circle at 88% 12%, #e3f2ff 0, transparent 26%),
+                radial-gradient(circle at 82% 82%, #ece5ff 0, transparent 30%),
+                radial-gradient(circle at 10% 86%, #fff3d9 0, transparent 26%),
+                var(--bg-cream);
+            background-attachment: fixed;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* ========== 顶部 Hero ========== */
+        .hero {
+            position: relative;
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 44px 32px 36px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "✨";
+            position: absolute;
+            font-size: 22px;
+            opacity: 0.7;
+        }
+
+        .hero::before {
+            top: 18px;
+            left: 26px;
+        }
+
+        .hero::after {
+            bottom: 16px;
+            right: 28px;
+        }
+
+        .hero .badge {
+            display: inline-block;
+            background: var(--pink-soft);
+            color: #d4648a;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 34px;
+            letter-spacing: 2px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .hero h1 .emoji {
+            display: inline-block;
+            animation: bounce 2.4s ease-in-out infinite;
+        }
+
+        .hero .subtitle {
+            color: var(--text-soft);
+            font-size: 15px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* ========== 关于我卡片 ========== */
+        .about {
+            margin-top: 24px;
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 26px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 32px;
+            align-items: center;
+        }
+
+        .about .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--purple-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            flex-shrink: 0;
+        }
+
+        .about .info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .about .info p {
+            font-size: 16px;
+        }
+
+        .about .info .label {
+            display: inline-block;
+            min-width: 64px;
+            font-weight: 700;
+            color: #a06bb8;
+        }
+
+        /* ========== 通用区块 ========== */
+        section {
+            margin-top: 36px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--text);
+        }
+
+        .section-title .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        /* ========== 课程导航卡片 ========== */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+
+        .lesson-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            padding: 20px 22px;
+            text-decoration: none;
+            color: var(--text);
+            border: 2px solid transparent;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .lesson-card:hover {
+            transform: translateY(-6px) rotate(-1deg);
+            border-color: var(--pink);
+            box-shadow: 0 16px 30px rgba(196, 150, 170, 0.28);
+        }
+
+        .lesson-card .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .lesson-card .card-text .card-title {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .lesson-card .card-text .card-sub {
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+
+        .c-pink    .card-icon { background: var(--pink-soft); }
+        .c-blue    .card-icon { background: var(--blue-soft); }
+        .c-green  .card-icon { background: var(--green-soft); }
+        .c-yellow .card-icon { background: var(--yellow-soft); }
+        .c-purple .card-icon { background: var(--purple-soft); }
+        .c-orange .card-icon { background: var(--orange-soft); }
+
+        /* ========== 感想板块 ========== */
+        .thought-card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px 30px;
+            margin-bottom: 22px;
+        }
+
+        .thought-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            margin-bottom: 14px;
+        }
+
+        .thought-card p {
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .thought-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .thought-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .thought-card ul li {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .thought-card ul li::before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 15px;
+        }
+
+        .t-green  h3 { color: #4c9a63; }
+        .t-purple h3 { color: #8a6bbf; }
+        .t-orange h3 { color: #d97a3f; }
+
+        .tag {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 999px;
+        }
+
+        .t-green  .tag { background: var(--green-soft); }
+        .t-purple .tag { background: var(--purple-soft); }
+        .t-orange .tag { background: var(--orange-soft); }
+
+        /* ========== 页脚 ========== */
+        footer {
+            margin-top: 44px;
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        footer .heart {
+            color: var(--pink);
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .wrap { padding: 20px 14px 40px; }
+            .hero { padding: 32px 20px 28px; }
+            .hero h1 { font-size: 26px; }
+            .about { padding: 20px; }
+            .thought-card { padding: 22px 20px; }
+            .nav-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
-    <h1>创客课程学习日志</h1>
+    <div class="wrap">
 
-    <h2>关于我</h2>
-    <p>姓名：郭湘棋</p>
-    <p>专业：集成电路科学与工程</p>
+        <!-- ===== 顶部标题 ===== -->
+        <header class="hero">
+            <span class="badge">MAKER LOG · 创客实践</span>
+            <h1><span class="emoji">🛠️</span> 创客课程学习日志 <span class="emoji">🎨</span></h1>
+            <p class="subtitle">从 3D 设计到嵌入式开发，一步步把想法变成实物的记录</p>
+        </header>
 
-    <h2>课程学习记录导航</h2>
-    <ul>
-        <li><a href="lesson1.html">第1课：Git 与 Gitee</a></li>
-        <li><a href="lesson2.html">第2课：3D设计与3D打印</a></li>
-        <li><a href="lesson3.html">第3课：电子焊接</a></li>
-        <li><a href="lesson4.html">第4课：嵌入式计算</a></li>
-        <li><a href="lesson5.html">第5课：PCB设计</a></li>
-        <li><a href="mid-project.html">中期 Maker 项目</a></li>
-        <li><a href="final-project.html">期末创新项目</a></li>
-    </ul>
+        <!-- ===== 关于我 ===== -->
+        <div class="about">
+            <div class="avatar">👧</div>
+            <div class="info">
+                <p><span class="label">姓名：</span>郭湘棋</p>
+                <p><span class="label">专业：</span>集成电路科学与工程</p>
+                <p><span class="label">班级：</span>集成电路2班</p>
+            </div>
+        </div>
 
-    <h2>其他思考与课程建议</h2>
-    <p>在这里写课程感想、收获、建议……</p>
+        <!-- ===== 课程学习记录导航 ===== -->
+        <section id="nav">
+            <div class="section-title">
+                <span class="icon" style="background: var(--blue-soft);">🧭</span>
+                课程学习记录导航
+            </div>
+            <nav class="nav-grid">
+                <a class="lesson-card c-blue" href="lesson1.html">
+                    <span class="card-icon">💡</span>
+                    <span class="card-text">
+                        <span class="card-title">第1课：什么是创客</span>
+                        <span class="card-sub">认识创客文化、创客空间与创客精神</span>
+                    </span>
+                </a>
+                <a class="lesson-card c-purple" href="lesson1.html">
+                    <span class="card-icon">🐙</span>
+                    <span class="card-text">
+                        <span class="card-title">第2课：Git 与 Gitee</span>
+                        <span class="card-sub">版本控制与日志托管</span>
+                    </span>
+                </a>
+                <a class="lesson-card c-blue" href="lesson2.html">
+                    <span class="card-icon">🖨️</span>
+                    <span class="card-text">
+                        <span class="card-title">第3课：3D设计与3D打印</span>
+                        <span class="card-sub">建模与结构加工实践</span>
+                    </span>
+                </a>
+                <a class="lesson-card c-orange" href="lesson3.html">
+                    <span class="card-icon">🔧</span>
+                    <span class="card-text">
+                        <span class="card-title">第4课：电子焊接</span>
+                        <span class="card-sub">元器件识别与手工焊接</span>
+                    </span>
+                </a>
+                <a class="lesson-card c-green" href="lesson4.html">
+                    <span class="card-icon">🤖</span>
+                    <span class="card-text">
+                        <span class="card-title">第4课：嵌入式计算</span>
+                        <span class="card-sub">主控、传感器与程序控制</span>
+                    </span>
+                </a>    
+                <a class="lesson-card c-blue" href="lesson5.html">
+                    <span class="card-icon">💻</span>
+                    <span class="card-text">
+                        <span class="card-title">第5课：C语言入门</span>
+                        <span class="card-sub">变量、数据类型与顺序结构程序设计</span>
+                    <span class="card-tags">
+                    <span class="tag">变量与常量</span>
+                    <span class="tag">基本数据类型</span>
+                    <span class="tag">输入与输出</span>
+                    <span class="tag">顺序结构</span>
+                    </span>
+
+                </a>
+                <a class="lesson-card c-yellow" href="lesson5.html">
+                    <span class="card-icon">🧩</span>
+                    <span class="card-text">
+                        <span class="card-title">第5课：PCB设计</span>
+                        <span class="card-sub">原理图与电路板绘制</span>
+                    </span>
+                </a>
+                <a class="lesson-card c-pink" href="mid-project.html">
+                    <span class="card-icon">🚀</span>
+                    <span class="card-text">
+                        <span class="card-title">中期 Maker 项目</span>
+                        <span class="card-sub">小组协作与方案落地</span>
+                    </span>
+                </a>
+                <a class="lesson-card c-purple" href="final-log.html">
+                    <span class="card-icon">🏆</span>
+                    <span class="card-text">
+                        <span class="card-title">期末创新项目</span>
+                        <span class="card-sub">完整项目流程与迭代记录</span>
+                    </span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- ===== 课程整体感想、收获与建议 ===== -->
+        <section id="thoughts">
+            <div class="section-title">
+                <span class="icon" style="background: var(--pink-soft);">💭</span>
+                课程整体感想、收获与建议
+            </div>
+
+            <!-- 学习收获 -->
+            <div class="thought-card t-green">
+                <h3><span class="tag">🌱 学习收获</span></h3>
+                <p>在这一整门创客实践课程中，我从最基础的 3D 设计、3D 打印，到电子焊接、PCB 基础、嵌入式开发，一步步完成理论到实物的落地。之前只在课本上了解元器件、电路原理，现在学会看懂原理图、动手接线、排查硬件故障，理解了主控、传感器、执行机构之间的配合逻辑。</p>
+                <p>本次 Hackathon 期末项目（ESP32 芯片颗粒拾取贴装装置）让我完整走完一个项目流程：需求构思、方案取舍、物料准备、结构加工、软硬件联调、记录迭代日志。我掌握了串口调试、舵机控制、继电器与真空泵控制，同时学会预判风险、准备备用方案，不再只依靠理想化的设计。</p>
+                <p>我也习惯了用 Git + Gitee 维护学习日志，用 HTML 搭建自己的课程网站，持续记录每一课的学习过程、踩坑记录，把每一次试错都留存下来。</p>
+            </div>
+
+            <!-- 课程感想 -->
+            <div class="thought-card t-purple">
+                <h3><span class="tag">💭 课程感想</span></h3>
+                <p>硬件实践和单纯写代码很不一样，机械、电路、程序任意一环出问题，整个作品就无法运行。很多问题不是一开始就能预料到，需要反复测试、不断修改。比如供电烧毁、气路漏气、舵机卡滞、上电误触发，这些都是只有亲手搭电路才会遇到的问题。</p>
+                <p>小组协作在项目里非常重要。分工负责机械、接线、软件、测试、文档记录，大家互相配合排查 bug，效率更高。同时我也体会到工程取舍的意义：不是方案越精致越好，要结合时间、成本、加工条件灵活调整，例如我们放弃 3D 打印，改用激光切割亚克力，来适配限时开发。</p>
+                <p>持续记录日志也是很有价值的习惯，回头看自己的迭代过程，能清晰看见自己从不会到一步步调试成功的过程。</p>
+            </div>
+
+            <!-- 对课程的建议 -->
+            <div class="thought-card t-orange">
+                <h3><span class="tag">💡 对课程的建议</span></h3>
+                <ul>
+                    <li>可以增加供电安全、降压模块选型、锂电池使用的专项讲解，硬件项目里电源故障出现频率很高。</li>
+                    <li>可以提前给大家更多多模式切换（自动/单步）、故障兜底演示方案的参考，方便展示类项目稳定演示。</li>
+                    <li>可以增加更多团队项目时间，留出充足的整机联调时间，硬件调试往往比写代码更耗时间。</li>
+                    <li>可以补充 Gitee Pages 部署、网页图片路径调试的小教程，方便大家顺利发布自己的学习日志。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 页脚 ===== -->
+        <footer>
+            用 <span class="heart">❤</span> 记录每一次试错与成长 · 创客课程学习日志
+        </footer>
+
+    </div>
 </body>
 </html>

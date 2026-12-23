@@ -395,7 +395,7 @@ blockquote cite{display:block; margin-top:8px; font-size:12px; color:var(--muted
       </div>
 
       <div class="grid g3 reveal" style="margin-top:8px">
-        <div class="card"><span class="num">NOW / 01</span><h4>期末：芯片定位吸附转运器</h4><p>底部舵机水平回转 + 齿轮齿条垂直升降 + 真空泵吸附，八步状态机自动完成取放。</p></div>
+        <div class="card"><span class="num">NOW / 01</span><h4>期末：芯片定位吸附转运器</h4><p>TB6600 步进回转 + 齿轮齿条升降 + 真空泵吸附；半成品，结构成型，升降执行件待调试。</p></div>
         <div class="card"><span class="num">NOW / 02</span><h4>中期：自动猜拳机器</h4><p>长方体机身，机器随机出拳并与玩家判定胜负，ESP32-S2 Mini 做交互与逻辑。</p></div>
         <div class="card"><span class="num">NOW / 03</span><h4>正在补的短板</h4><p>PCB 布线还不够熟练，C 语言的指针和结构体要再啃一遍，英语数据手册读得慢。</p></div>
       </div>
@@ -935,110 +935,16 @@ Servo s1, s2;
         <div class="sec-no">13</div>
         <div><h2>期末创新项目：芯片定位吸附转运器</h2><p class="sec-en">Final Project / 芯片定位吸附转运器</p></div>
       </div>
-      <p class="lead reveal">需求只有一句：把芯片从一个位置吸起来，搬到另一个位置，放下去。但要让它「每次都一样」，需要机械、电气、气动、软件四件事同时成立。</p>
-
-      <div class="stats reveal">
-        <div><b>100 mm</b><span>吸头回转半径</span></div>
-        <div><b>40 mm</b><span>垂直有效行程</span></div>
-        <div><b>8</b><span>状态机步数</span></div>
-        <div><b>ESP32-S2</b><span>主控</span></div>
-      </div>
-
-      <h3 style="font-size:16px; margin:26px 0 12px">动作逻辑</h3>
-      <p class="reveal">红外检测到芯片 → 水平转动到芯片上方 → 垂直向下接触芯片 → 打开真空泵 → 臂向上 → 水平转动到指定位置 → 关闭真空泵、芯片下落 → 臂复位。</p>
-
-      <div class="flow reveal">
-        <div><b>01</b>待机，红外检测</div>
-        <div><b>02</b>转到取料位 35°</div>
-        <div><b>03</b>下降接触芯片</div>
-        <div><b>04</b>开泵，建立真空</div>
-        <div><b>05</b>垂直抬升至高位</div>
-        <div><b>06</b>转到放料位 155°</div>
-        <div><b>07</b>停泵 + 泄压，芯片落下</div>
-        <div class="on"><b>08</b>复位 0°，等待下一片</div>
-      </div>
-
-      <h3 style="font-size:16px; margin:26px 0 12px">机械结构</h3>
-      <div class="split">
-        <div class="reveal">
-          <ul style="font-size:13.9px">
-            <li><strong>水平轴</strong>：底部舵机 + 独立回转支承。支承承受倾覆力矩，舵机只负责转，不负责扛重量。</li>
-            <li><strong>垂直轴</strong>：舵机驱动小齿轮，齿轮咬住固定在立柱上的齿条。MGN9 直线导轨承受侧向力，避免齿轮被撬开。</li>
-            <li><strong>水平臂</strong>：长度 100 mm，末端挂真空吸头。</li>
-            <li><strong>吸头</strong>：弹簧缓冲杆 + Ø6 硅胶吸盘，接触时压缩 2 mm 吸收高度误差，防止压伤芯片。</li>
-            <li><strong>平衡</strong>：加一根拉伸弹簧抵消移动部件自重，减小舵机保持电流。</li>
-          </ul>
-        </div>
-        <div class="reveal">
-          <div class="card">
-            <h4>为什么用齿轮齿条</h4>
-            <p>同样的舵机转角，齿轮齿条能换来更大的直线行程，而且结构薄、能贴立柱安装。代价是不能自锁——断电后滑台会掉，所以必须设上下机械挡块，并且断电前先卸料。</p>
-            <div style="margin-top:12px"><span class="tag">m = 1</span><span class="tag">z = 20</span><span class="tag o">不自锁</span><span class="tag">需挡块</span></div>
-          </div>
+      <p class="lead reveal">项目目标是做一台桌面级芯片搬运机构：吸头把芯片从取料位吸起，水平转运到放料位再泄压落下。机构由底板立柱、回转水平臂、升降滑台、真空吸头和气泵组成，ESP32-S2 Mini 主控按固定状态机依次驱动步进电机、舵机、气泵与泄压阀。当前为半成品：结构已成型，舵机转轴卡顿，齿轮升降暂由手动拧螺丝带动，执行件仍在调试。</p>
+      <div class="card reveal" style="margin-bottom:16px">
+        <h4>项目成果与完整记录</h4>
+        <p>设计草图与失败底座、物料清单、接线与气路、TB6600 驱动口径、核心固件代码、两天设计时间轴、仿真与真机演示、调试问题与心路历程，以及项目组合影，都整理在独立的期末日志页面中。</p>
+        <div class="btn-row" style="margin:16px 0 0">
+          <a class="btn" href="13-final/index.html">阅读期末项目完整日志 →</a>
+          <a class="btn ghost" href="13-final/code/TB6600_ChipTransfer_v1.0_2026-12-20.zip" download>⬇ 下载完整代码包</a>
         </div>
       </div>
-
-      <h3 style="font-size:16px; margin:26px 0 12px">电气与气路</h3>
-      <div class="grid g2 reveal">
-        <div class="card">
-          <h4>供电分两路</h4>
-          <p>舵机走独立 <strong>6 V / 6 A</strong> 降压，ESP32 与泵阀走 <strong>5 V / 3 A</strong>。泵和泄压阀经 N-MOSFET 低边驱动，感性负载反并联续流二极管，所有地最终单点汇流。</p>
-        </div>
-        <div class="card">
-          <h4>气路加一个泄压阀</h4>
-          <p>泵 — 过滤器 — 三通 — 吸盘；三通另一路接<strong>常闭泄压阀</strong>。释放时泵停、阀开 200 ms 通大气。只用「关泵」会有残压，芯片会延迟脱落甚至粘在吸盘上。</p>
-        </div>
-      </div>
-
-      <h3 style="font-size:16px; margin:26px 0 12px">打印件与装配</h3>
-      <p class="reveal">整机零件在 Bambu Studio 里排布打印，主要结构件包括底板支座、水平臂、升降滑台前后夹块，以及底部电机座、回转托盘和托盘连接件。打印完先干装配一遍，确认导轨能滑、齿轮能啮合、托盘不刮底板，再上电。</p>
-
-      <div class="gallery reveal">
-        <figure class="wide">
-          <a href="assets/chip-transfer-render.png" data-cap="三维装配模型：底部舵机回转、立柱、齿轮齿条升降与真空吸头">
-            <img src="assets/chip-transfer-render.png" alt="芯片定位吸附转运器三维装配模型" loading="lazy">
-          </a>
-          <figcaption>三维装配模型 · 回转轴与升降滑台均为独立运动节点</figcaption>
-        </figure>
-        <figure>
-          <a href="assets/chip-transfer-mechanical.png" data-cap="机械总体设计图 M-01：主视结构、俯视工位、吸头与行程校核">
-            <img src="assets/chip-transfer-mechanical.png" alt="机械总体设计图" loading="lazy">
-          </a>
-          <figcaption>机械总体图 M-01 · 回转半径与 Z 行程</figcaption>
-        </figure>
-        <figure>
-          <a href="assets/chip-transfer-electrical.png" data-cap="电气与控制图 E-01：供电、GPIO 映射、气路与八步状态机">
-            <img src="assets/chip-transfer-electrical.png" alt="电气与控制设计图" loading="lazy">
-          </a>
-          <figcaption>电气图 E-01 · 接线、气路与状态机</figcaption>
-        </figure>
-      </div>
-
-      <div class="btn-row reveal">
-        <a class="btn" href="assets/chip-transfer-3d-viewer.html" target="_blank" rel="noopener">打开可交互三维模型 →</a>
-        <a class="btn ghost" href="assets/chip-transfer-mechanical.png" target="_blank" rel="noopener">查看机械图</a>
-        <a class="btn ghost" href="assets/chip-transfer-electrical.png" target="_blank" rel="noopener">查看电气图</a>
-      </div>
-
-      <h3 style="font-size:16px; margin:26px 0 12px">复盘：三个真实的问题</h3>
-      <div class="grid g3 reveal">
-        <div class="card"><span class="num">问题 01</span><h4>单个红外不够用</h4><p>一个红外模块只能判断「有没有」，判断不了「在哪」。所以 XY 必须由治具限定。如果要抓随机摆放的芯片，就得上视觉或红外阵列。</p></div>
-        <div class="card"><span class="num">问题 02</span><h4>残压导致不脱料</h4><p>只关泵，管路里还有负压，芯片会黏在吸盘上。加常闭泄压阀主动通大气后，释放才干脆。</p></div>
-        <div class="card"><span class="num">问题 03</span><h4>舵机不能硬扛</h4><p>一开始让舵机轴直接承重，抖得厉害还发热。加回转支承和直线导轨，把力和力矩分开，运动立刻干净。</p></div>
-      </div>
-
-      <h3 style="font-size:16px; margin:26px 0 12px">下一步想做的</h3>
-      <ul class="reveal">
-        <li>加真空压力开关，把「吸住了没有」变成可判断的信号，而不是靠延时猜。</li>
-        <li>把标定表做进固件：每个关键位置的实测脉宽存起来，换舵机也不用重写。</li>
-        <li>把主控底板做成正式 PCB，收掉杜邦线，加上电源指示与故障灯。</li>
-        <li>长期方向：往视觉定位和闭环控制走，哪怕先用一个便宜的摄像头。</li>
-      </ul>
-
-      <blockquote class="reveal">
-        这台机器不快，精度也只是「治具级」。但它完整地走了一遍从需求、建模、打印、焊接到固件调试的闭环。对我来说，这比做出一个漂亮的东西更重要。
-        <cite>—— 期末总结</cite>
-      </blockquote>
+      <div class="callout reveal"><b>当前状态：</b>整机为半成品。电机发烫问题已通过 TB6600 降低限流（减小驱动板功率与电流）解决，代价是出力余量变小；升降自动结构待舵机与执行件进一步调试。</div>
     </div>
   </section>
 

@@ -14,11 +14,24 @@
 </ul>
 <h2>6：C语言入门</h2>
 <ul>
-  <li>日期：</li>
-  <li>要点：变量、分支循环、函数与指针的基础。</li>
-  <li>练习程序：</li>
-  <li>遇到的问题与解决：</li>
-  <li>心得：</li>
+  <li>日期：2026-11（C 语言入门）</li>
+  <li>要点：教材用 Kernighan &amp; Ritchie《C 编程语言》（The C Programming Language 中文版，第 2 版）。从 Hello World 起步，按章节过了一遍：变量与常量、数据类型与运算符、分支与循环（if/else、while、for）、函数与程序结构、数组与指针、字符输入输出（getchar/putchar、printf/scanf）、结构体。C 的语法很精简，核心是「数据 + 控制流 + 函数」；指针保存的是地址，数组名在传参时退化成指针，这两点是后面写 ESP32 固件、处理字符串和数组的基础。</li>
+  <li>练习程序：跟着教材敲的示例——<br>
+    ① <b>hello.c</b>：<code>printf("hello, world\n");</code>，第一个能编译运行的 C 程序，认识 #include、main 和返回值。<br>
+    ② <b>华氏-摄氏温度表</b>：用 <code>for (fahr = 0; fahr &lt;= 300; fahr = fahr + 20)</code> 循环打印对照表，公式 <code>celsius = 5 * (fahr - 32) / 9</code>，同时试了整数版和浮点版输出。<br>
+    ③ <b>字符计数 / 行计数 / 单词计数</b>：用 <code>getchar()</code> 逐个读字符，<code>while ((c = getchar()) != EOF)</code> 循环，统计字符数、行数和单词数，练习 if/else 与状态判断。<br>
+    ④ <b>最长行</b>：字符数组存一行、自定义 getline 读一行，循环比较保留最长的一行再输出，练习数组、函数和下标访问。<br>
+    ⑤ <b>函数与指针 swap</b>：写 <code>void swap(int *a, int *b)</code>，用 <code>&amp;</code> 取地址传进去、<code>*</code> 解引用交换两个变量的值；对比「按值传参改不了实参」的写法。<br>
+    ⑥ <b>逆波兰计算器 / 结构体</b>：按教材进度看了栈与结构体的例子，为后面嵌入式里的数据组织打底。</li>
+  <li>遇到的问题与解决：<br>
+    ① <b>整数除法把小数吃掉了</b>：温度转换里直接写 <code>5 / 9 * (fahr - 32)</code> 结果一直是 0，改成 <code>5 * (fahr - 32) / 9</code> 先乘后除才对；要小数结果得用 <code>5.0 / 9</code> 或 <code>float</code>。<br>
+    ② <b>printf / scanf 的格式符对不上</b>：int 用 <code>%d</code>、float 用 <code>%f</code>，写错时输出是乱值或读不进数据；编译器的 <code>-Wall</code> 警告能提示格式不匹配。<br>
+    ③ <b>getchar() 循环停不下来</b>：输入完要按 Ctrl+Z（Windows 终端）或 Ctrl+D 才会送出 EOF；另外 getchar 的返回值要存 <code>int</code> 而不是 <code>char</code>，否则 EOF 判断可能失效。<br>
+    ④ <b>数组越界不报错</b>：最长行程序里一行超过数组长度就会写坏旁边的变量，运行结果莫名其妙；给数组留够空间并在读入时检查下标上限。<br>
+    ⑤ <b>swap 写了但值没换</b>：一开始直接传两个 int，函数里交换的是副本；改成传 <code>&amp;a</code>、<code>&amp;b</code>，函数里用 <code>*a</code>、<code>*b</code> 操作原变量才生效。<br>
+    ⑥ <b>中文标点 / 漏分号</b>：中文输入法下的分号、引号会报一堆看不懂的错，报错行号有时指在下一行，要先看前一行有没有漏分号。<br>
+    ⑦ <b>函数未声明就调用</b>：把函数定义写在 main 后面会报隐式声明警告，在 main 前面加函数原型或把定义提到前面解决。</li>
+  <li>心得：C 语言看起来「什么都没有」——没有字符串类型、没有现成的动态数组，但正因为如此，每一行代码在干什么都很清楚：变量在内存里占多大、指针指着谁、循环走了几次。指针是最难的一关，画一张「变量—地址—值」的图之后才真正理解「传地址才能改实参」。这门课给后面嵌入式计算和期末项目打了底：GPIO 读数是整数、OLED 显示是字符数组、状态机是 while 循环加 switch，都是这里学的基本语法。</li>
 </ul>
 </body>
 </html>

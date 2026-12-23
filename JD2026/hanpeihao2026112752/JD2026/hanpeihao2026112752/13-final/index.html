@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末创新项目 · 芯片定位吸附转运器 | 韩培豪 · JD2026</title>
+<style>
+  :root{
+    --paper:#f6f4f0;
+    --card:#fffdfa;
+    --ink:#1e2328;
+    --ink-soft:#5b6670;
+    --line:#e2ddd4;
+    --copper:#b4561f;
+    --copper-soft:#f2e3d7;
+    --teal:#0f6b62;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, #efe7dc 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:14px;
+    padding:12px clamp(16px,4vw,48px);
+    background:rgba(246,244,240,.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .topbar .badge{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.14em;
+    color:#fff;background:var(--ink);
+    padding:3px 9px;border-radius:5px;
+  }
+  .topbar .course{color:var(--ink-soft);letter-spacing:.02em;}
+  .topbar .spacer{flex:1;}
+  .topbar a{
+    color:var(--ink);text-decoration:none;
+    border-bottom:1px solid var(--line);
+    padding-bottom:1px;
+  }
+  .topbar a:hover{color:var(--copper);border-color:var(--copper);}
+
+  /* ===== 首屏 ===== */
+  .hero{
+    padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) clamp(28px,4vw,44px);
+    max-width:1120px;margin:0 auto;
+  }
+  .kicker{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--copper);
+    margin-bottom:18px;
+  }
+  .kicker::before{content:"";width:34px;height:1px;background:var(--copper);}
+  .hero h1{
+    margin:0 0 14px;
+    font-size:clamp(30px,5.2vw,52px);
+    line-height:1.15;
+    letter-spacing:-.02em;
+    font-weight:800;
+  }
+  .hero h1 span{color:var(--copper);}
+  .hero .sub{
+    margin:0;max-width:680px;
+    color:var(--ink-soft);font-size:clamp(15px,1.6vw,17px);
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px 28px;
+    list-style:none;padding:0;margin:30px 0 0;
+    font-size:14px;
+  }
+  .meta li{display:flex;align-items:baseline;gap:8px;}
+  .meta span{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.12em;color:#9aa4ad;
+  }
+  .status-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.1em;color:var(--copper);
+    border:1px solid var(--copper);background:var(--copper-soft);
+    border-radius:5px;padding:2px 9px;
+  }
+
+  /* ===== 正文布局 ===== */
+  .layout{
+    max-width:1120px;margin:0 auto;
+    padding:0 clamp(16px,4vw,48px) 80px;
+    display:grid;
+    grid-template-columns:200px minmax(0,1fr);
+    gap:clamp(24px,4vw,56px);
+    align-items:start;
+  }
+  .toc{
+    position:sticky;top:80px;
+    font-size:13px;
+    padding-top:6px;
+  }
+  .toc-title{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:10px;letter-spacing:.16em;color:#9aa4ad;
+    margin-bottom:12px;
+  }
+  .toc a{
+    display:block;
+    padding:5px 0 5px 12px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-left:2px solid var(--line);
+    transition:.18s;
+  }
+  .toc a:hover{color:var(--ink);border-color:#c9c0b4;}
+  .toc a.active{color:var(--copper);border-color:var(--copper);font-weight:600;background:linear-gradient(90deg,var(--copper-soft),transparent);}
+
+  section{margin-bottom:clamp(34px,5vw,56px);scroll-margin-top:86px;}
+  h2{
+    display:flex;align-items:baseline;gap:12px;
+    font-size:clamp(19px,2.3vw,23px);
+    margin:0 0 18px;
+    letter-spacing:-.01em;
+  }
+  h2 em{
+    font-style:normal;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.1em;
+    color:var(--copper);
+    border:1px solid var(--copper);
+    border-radius:4px;
+    padding:1px 6px;
+    transform:translateY(-2px);
+  }
+  p{margin:0 0 14px;}
+
+  /* ===== 团队卡片 ===== */
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  .person{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .person::after{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--copper);
+  }
+  .person:nth-child(2)::after{background:var(--teal);}
+  .person:nth-child(3)::after{background:var(--teal);}
+  .person b{display:block;font-size:17px;margin-bottom:4px;}
+  .person small{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;letter-spacing:.1em;color:#9aa4ad;display:block;margin-bottom:8px;
+  }
+  .person p{margin:0;color:var(--ink-soft);font-size:14px;}
+
+  /* ===== 图片 ===== */
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);}
+  figure video{display:block;width:100%;height:auto;background:#14171a;}
+  .bom-shot{max-height:560px;overflow:auto;background:#fbf9f6;}
+  .bom-shot img{border-bottom:none;}
+  figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);}
+  figcaption b{color:var(--ink);font-weight:600;}
+  .figure-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+
+  /* ===== 项目介绍 ===== */
+  .lead{
+    font-size:clamp(15px,1.7vw,16.5px);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:3px solid var(--copper);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:20px 24px;
+    margin-bottom:18px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0;}
+  .chips li{
+    font-size:13px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 13px;
+    color:var(--ink-soft);
+  }
+  .chips li b{color:var(--ink);font-weight:600;}
+
+  /* ===== 物料清单 ===== */
+  .bom{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    font-size:14px;
+  }
+  .bom th{
+    text-align:left;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:10.5px;letter-spacing:.14em;color:#9aa4ad;font-weight:500;
+    padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    background:#fbf9f6;
+  }
+  .bom td{padding:10px 16px;border-bottom:1px solid #f0ece5;vertical-align:top;}
+  .bom tr:last-child td{border-bottom:none;}
+
+  /* ===== 流程时间线 ===== */
+  .steps{list-style:none;padding:0;margin:0;position:relative;}
+  .steps::before{
+    content:"";position:absolute;left:13px;top:8px;bottom:8px;width:1px;background:var(--line);
+  }
+  .steps>li{position:relative;padding:0 0 26px 44px;}
+  .steps>li:last-child{padding-bottom:0;}
+  .steps .dot{
+    position:absolute;left:3px;top:4px;
+    width:21px;height:21px;border-radius:50%;
+    background:var(--paper);
+    border:1px solid var(--copper);
+    color:var(--copper);
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;
+    display:grid;place-items:center;
+  }
+  .steps h3{margin:0 0 6px;font-size:16px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+
+  /* ===== 引脚表 ===== */
+  .pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .pin{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:13px 15px;
+  }
+  .pin b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--copper);letter-spacing:.06em;margin-bottom:3px;}
+  .pin span{font-size:14px;color:var(--ink-soft);}
+
+  .note{
+    font-size:13.5px;color:var(--ink-soft);
+    background:#fbf9f6;border:1px dashed var(--line);border-radius:10px;
+    padding:12px 16px;margin-top:14px;
+  }
+  .note b{color:var(--ink);}
+
+  /* ===== 要点列表 ===== */
+  .point-list{list-style:none;padding:0;margin:0;display:grid;gap:12px;}
+  .point-list li{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 20px;
+  }
+  .point-list li b{display:block;margin-bottom:3px;font-size:15px;}
+  .point-list li p{margin:0;color:var(--ink-soft);font-size:14px;}
+
+  /* ===== 进度两栏 ===== */
+  .boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+  .board{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;}
+  .board h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;}
+  .board h3 .tag{
+    font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.1em;
+    border-radius:5px;padding:2px 8px;
+  }
+  .board.done h3 .tag{color:var(--teal);background:#e3f1ef;border:1px solid #bcdcd7;}
+  .board.doing h3 .tag{color:var(--copper);background:var(--copper-soft);border:1px solid #eccbb2;}
+  .board.todo h3 .tag{color:var(--ink-soft);background:#f1efea;border:1px solid var(--line);}
+  .board ul{list-style:none;padding:0;margin:0;}
+  .board li{position:relative;padding-left:18px;margin-bottom:9px;font-size:14px;color:var(--ink-soft);}
+  .board li:last-child{margin-bottom:0;}
+  .board li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:6px;border-radius:2px;background:var(--copper);}
+  .board.doing li::before{background:var(--copper);}
+  .board.todo li::before{background:#c0b8ac;}
+
+  /* ===== 问题卡片 ===== */
+  .problems{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+  .problem{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;}
+  .problem small{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.1em;color:#9aa4ad;}
+  .problem b{display:block;font-size:15.5px;margin:6px 0 6px;}
+  .problem p{margin:0;color:var(--ink-soft);font-size:14px;}
+
+  /* ===== 下载 ===== */
+  .downloads{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .download{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13.5px;color:var(--copper);text-decoration:none;
+    border:1px solid var(--copper);border-radius:10px;padding:10px 16px;
+  }
+  .download:hover{background:var(--copper-soft);}
+
+  /* ===== 代码块 ===== */
+  .codeblock{
+    background:#14171a;border-radius:var(--radius);padding:16px 18px;margin-top:14px;
+    overflow-x:auto;
+  }
+  .codeblock pre{margin:0;}
+  .codeblock code{
+    font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#e6e2d9;
+  }
+  .codeblock .cm{color:#7c8794;}
+  .codeblock .kw{color:#e8a36b;}
+  code.inline{
+    font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--copper);
+    background:var(--copper-soft);border-radius:4px;padding:1px 5px;
+  }
+
+  /* ===== 总结 ===== */
+  .summary{
+    background:linear-gradient(135deg,#fffdfa,#f7efe6);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 28px;
+  }
+  .summary ul{list-style:none;padding:0;margin:0;}
+  .summary li{
+    position:relative;padding-left:20px;margin-bottom:9px;font-size:15px;
+  }
+  .summary li:last-child{margin-bottom:0;}
+  .summary li::before{
+    content:"";position:absolute;left:0;top:.72em;
+    width:7px;height:7px;border-radius:2px;background:var(--copper);
+  }
+  .quote{margin:14px 0 0;padding:16px 20px;border-left:3px solid var(--copper);background:var(--card);border-radius:0 var(--radius) var(--radius) 0;color:var(--ink-soft);font-size:15px;}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:26px clamp(16px,4vw,48px) 50px;
+    max-width:1120px;margin:0 auto;
+    font-size:12.5px;color:#9aa4ad;
+    display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;
+    font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;
+  }
+
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;}
+    .toc{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="badge">JD2026</span>
+  <span class="course">从代码到实物 · DIY 半导体设备</span>
+  <span class="spacer"></span>
+  <a href="../index.html">← 返回课程日志</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Log 13 / 期末创新项目</div>
+  <h1>芯片定位<span>吸附转运器</span></h1>
+  <p class="sub">把芯片从一个位置吸起来，水平搬到另一个位置再放下去。要让机器「每次都一样」，需要机械、电气、气动、软件四件事同时成立：机构走得准、电路供得上、气路吸得住、程序按顺序跑。</p>
+  <ul class="meta">
+    <li><span>状态</span><span class="status-tag">半成品 · 结构成型，执行件待调试</span></li>
+    <li><span>团队</span>唐鹏峰 · 从宇宸 · 韩培豪 · 杨胜宇</li>
+    <li><span>主控</span>ESP32-S2 Mini</li>
+    <li><span>地点</span>成都 · 2026.12</li>
+  </ul>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <a href="#team">团队分工</a>
+    <a href="#intro">项目需求与参数</a>
+    <a href="#bom">物料清单</a>
+    <a href="#state">动作逻辑 · 状态机</a>
+    <a href="#model">结构建模与草图</a>
+    <a href="#wiring">接线与气路</a>
+    <a href="#driver">驱动与执行件</a>
+    <a href="#code">代码与固件</a>
+    <a href="#process">设计时间轴与调试过程</a>
+    <a href="#demo">演示视频</a>
+    <a href="#progress">进度与待办</a>
+    <a href="#review">调试问题与下一步</a>
+    <a href="#notes">心路历程</a>
+    <a href="#summary">总结</a>
+  </aside>
+
+  <main>
+
+    <!-- ===== 团队分工 ===== -->
+    <section id="team">
+      <h2><em>01</em>团队分工</h2>
+      <div class="team">
+        <div class="person">
+          <small>CAPTAIN · 代码与接线电路</small>
+          <b>唐鹏峰</b>
+          <p>队长，负责主控程序、引脚分配、接线与电路调试，把各执行件按状态机流程调度起来。</p>
+        </div>
+        <div class="person">
+          <small>STRUCTURE · 建模与打印</small>
+          <b>从宇宸</b>
+          <p>负责结构建模与 3D 打印：底板、立柱、升降滑台与水平臂等零件的建模和打印安排。</p>
+        </div>
+        <div class="person">
+          <small>STRUCTURE · 建模与打印</small>
+          <b>韩培豪</b>
+          <p>负责结构建模、3D 打印与装配配合：零件公差、导轨齿条配合与整机组装。</p>
+        </div>
+        <div class="person">
+          <small>LOG · HTMLlog 记录与更新</small>
+          <b>杨胜宇</b>
+          <p>负责 HTML log 记录与更新：整理制作过程、归类素材并维护本课程日志页面。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 项目需求与参数 ===== -->
+    <section id="intro">
+      <h2><em>02</em>项目需求与参数</h2>
+      <p class="lead">项目目标是做一台桌面级芯片搬运机构：吸头把芯片从取料位吸起，水平转运到放料位，再泄压落下。机构由底板立柱、回转水平臂、升降滑台、真空吸头和气泵组成，主控按固定状态机依次驱动步进电机、舵机、气泵与泄压阀。</p>
+      <div class="note" style="margin-top:14px;">
+        <b>一句话产品定义（POV）：</b>用真空吸附代替人手取放，让一片芯片在取料位被吸起、水平搬到放料位后自动落下，每次动作都走同一套固定流程。
+      </div>
+      <ul class="chips">
+        <li><b>吸头回转半径</b>约 100 mm</li>
+        <li><b>垂直有效行程</b>约 40 mm</li>
+        <li><b>动作流程</b>8 步状态机</li>
+        <li><b>主控</b>ESP32-S2 Mini</li>
+        <li><b>拾取方式</b>真空吸附</li>
+        <li><b>定位</b>治具限定取放料位</li>
+      </ul>
+    </section>
+
+    <!-- ===== 物料清单 ===== -->
+    <section id="bom">
+      <h2><em>03</em>物料清单</h2>
+      <table class="bom">
+        <thead>
+          <tr><th>类别</th><th>物料</th><th>规格建议</th><th>数量</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>主控</td><td>ESP32-S2 Mini</td><td>WEMOS / LOLIN S2 Mini，4 MB（规格以实物为准）</td><td>1</td></tr>
+          <tr><td>传感器</td><td>测距模块</td><td>VL53L0X 模块（带稳压与电平转换板）；实物接线采用夏普红外 GP2Y0A41（4–30 cm），二者按实物二选一</td><td>1</td></tr>
+          <tr><td>传感器</td><td>机械限位开关</td><td>KW11 / SS 型</td><td>1–2</td></tr>
+          <tr><td>执行器</td><td>舵机</td><td>SG90</td><td>1</td></tr>
+          <tr><td>执行器</td><td>微型真空泵</td><td>5 V 或 6 V，带气嘴</td><td>1</td></tr>
+          <tr><td>气路</td><td>硅胶吸盘</td><td>波纹 / 风箱型，规格以实物为准</td><td>1</td></tr>
+          <tr><td>气路</td><td>硅胶软管</td><td>内径 3–4 mm</td><td>若干</td></tr>
+          <tr><td>驱动</td><td>MOS 管模块</td><td>AO3400，电平型</td><td>1</td></tr>
+          <tr><td>保护</td><td>1N4007</td><td>直插续流二极管</td><td>若干</td></tr>
+          <tr><td>保护</td><td>电解电容</td><td>100 µF / 16 V</td><td>1</td></tr>
+          <tr><td>结构</td><td>亚克力板</td><td>底板 5 mm</td><td>1 块</td></tr>
+          <tr><td>结构</td><td>M3 螺丝铜柱套装</td><td>M3×8 / 12 / 20 / 30 mm</td><td>1 套</td></tr>
+          <tr><td>电气</td><td>面包板 + 杜邦线</td><td>400 孔 + 公母头杜邦线</td><td>1 套</td></tr>
+          <tr><td>电源</td><td>5 V / 2 A 适配器</td><td>DC 头或接线</td><td>1</td></tr>
+          <tr><td>工具</td><td>万用表、扎带、热缩管、卡尺</td><td>—</td><td>若干</td></tr>
+          <tr><td>可选</td><td>0.96" OLED</td><td>SSD1306，I²C</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <p class="note">清单截图右缘有裁切，被截到的型号、尺寸标注均以实际采购实物为准；步进电机与 TB6600 驱动板按实物配置补充。</p>
+      <figure style="margin-top:14px;">
+        <div class="bom-shot"><img src="assets/bom.jpg" alt="物料清单 BOM 原始手机截图：类别、物料、规格建议三列"></div>
+        <figcaption><b>物料清单原始截图</b>　按类别、物料、规格建议整理；右侧规格列在截图中被裁切，以实际采购实物为准；图过长可在框内上下滚动查看。</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== 动作逻辑 ===== -->
+    <section id="state">
+      <h2><em>04</em>动作逻辑 · 8 步状态机</h2>
+      <p class="lead">一片芯片从取料到放料，程序按固定顺序走 8 个状态：每一步动作完成、条件满足后再进入下一步，不并行乱跳。</p>
+      <ol class="steps">
+        <li>
+          <span class="dot">01</span>
+          <h3>待机 · 红外检测</h3>
+          <p>机构停在初始位，测距 / 红外传感器判断取料位上有没有芯片。</p>
+        </li>
+        <li>
+          <span class="dot">02</span>
+          <h3>转到取料位</h3>
+          <p>水平臂回转到芯片上方（取料位约 35°）。</p>
+        </li>
+        <li>
+          <span class="dot">03</span>
+          <h3>下降接触</h3>
+          <p>垂直方向向下，吸头接触芯片表面，弹簧缓冲吸收高度误差。</p>
+        </li>
+        <li>
+          <span class="dot">04</span>
+          <h3>开泵 · 建立真空</h3>
+          <p>启动微型真空泵，吸盘内建立负压，把芯片吸住。</p>
+        </li>
+        <li>
+          <span class="dot">05</span>
+          <h3>垂直抬升至高位</h3>
+          <p>确认吸住后，滑台把芯片抬升到高位，避免搬运途中刮蹭。</p>
+        </li>
+        <li>
+          <span class="dot">06</span>
+          <h3>转到放料位</h3>
+          <p>水平臂回转到指定放料位（约 155°）。</p>
+        </li>
+        <li>
+          <span class="dot">07</span>
+          <h3>停泵泄压 · 芯片落下</h3>
+          <p>关闭真空泵，泄压阀打开通大气，吸盘失压，芯片落到放料位。</p>
+        </li>
+        <li>
+          <span class="dot">08</span>
+          <h3>复位</h3>
+          <p>臂回到 0° 待机位，等待下一片芯片。</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== 结构建模与草图 ===== -->
+    <section id="model">
+      <h2><em>05</em>结构建模与草图</h2>
+      <div class="figure-pair">
+        <figure>
+          <img src="assets/sketch.jpg" alt="纸面手绘草图：立柱、水平臂、齿轮齿条、吸头与泵体的初步构思">
+          <figcaption><b>图 1 · 手绘草图</b>　在纸上先画出立柱、水平臂、齿轮齿条、末端吸头与泵体的初步布局，确定各部分相对位置。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/model-3d.png" alt="Fusion 等轴测建模：底板、立柱、导轨齿条、水平臂、吸头与泵体布置">
+          <figcaption><b>图 2 · Fusion 三维建模</b>　草图细化后在 Fusion 中建出装配体：底板、立柱、升降导轨、水平臂、真空吸头与泵体布置。</figcaption>
+        </figure>
+      </div>
+      <ul class="point-list" style="margin-top:14px;">
+        <li>
+          <b>水平回转</b>
+          <p>底部回转机构带动水平臂绕立柱回转，吸头回转半径约 100 mm，取料位与放料位由治具和角度限定。</p>
+        </li>
+        <li>
+          <b>垂直升降</b>
+          <p>立柱上的升降滑台沿直线导轨上下运动，垂直有效行程约 40 mm；导轨承担侧向力，传动件只负责升降。</p>
+        </li>
+        <li>
+          <b>吸头缓冲</b>
+          <p>末端为弹簧缓冲冲杆加硅胶吸盘，接触芯片时压缩约 2 mm，吸收高度误差，避免硬压伤芯片。</p>
+        </li>
+        <li>
+          <b>自重平衡</b>
+          <p>用拉伸弹簧抵消移动件自重，减小执行件保持电流，也避免滑台自行下坠。</p>
+        </li>
+        <li>
+          <b>齿轮齿条与挡块</b>
+          <p>传动齿轮与齿条配合，机构本身不自锁，行程上下设置机械挡块；断电前先卸料，防止臂意外下滑。</p>
+        </li>
+      </ul>
+      <div class="downloads">
+        <a class="download" href="assets/chip_transfer_robot_assembly.3mf" download>⬇ 下载装配体模型（.3mf）</a>
+        <a class="download" href="assets/chip_transfer_robot_parts.3mf" download>⬇ 下载零件包模型（.3mf）</a>
+      </div>
+    </section>
+
+    <!-- ===== 接线与气路 ===== -->
+    <section id="wiring">
+      <h2><em>06</em>接线与气路</h2>
+      <figure>
+        <img src="assets/wiring-tb6600.png" alt="芯片搬运机构 TB6600 接线图（LOLIN S2 Mini）：OLED、红外分压、TB6600 步进驱动、SG90 舵机、继电器气泵的引脚分配与供电共地">
+        <figcaption><b>图 3 · 接线图（LOLIN S2 Mini + TB6600）</b>　主控与 OLED、红外测距、TB6600 步进驱动、SG90 舵机、继电器 + 气泵的引脚分配与供电共地关系。</figcaption>
+      </figure>
+      <div class="pins" style="margin-top:14px;">
+        <div class="pin"><b>GPIO 33 / 35</b><span>OLED SDA / SCL（I²C，0x3C，VCC 3V3）</span></div>
+        <div class="pin"><b>GPIO 4</b><span>红外 Vo（10kΩ → GPIO4 节点 → 20kΩ → GND 分压输入 ADC）</span></div>
+        <div class="pin"><b>GPIO 3</b><span>TB6600 PUL+（STEP 脉冲），PUL− 接 GND</span></div>
+        <div class="pin"><b>GPIO 2</b><span>TB6600 DIR+（方向），DIR− 接 GND；ENA 悬空不接</span></div>
+        <div class="pin"><b>GPIO 18</b><span>SG90 舵机 PWM 信号线</span></div>
+        <div class="pin"><b>GPIO 21</b><span>经 1 kΩ → S8050 基极（继电器 / 气泵）</span></div>
+      </div>
+      <div class="note">
+        <b>电气注意：</b>供电分三路——电脑 USB 只给 S2 Mini；舵机、红外、继电器走外部 5 V / ≥2 A；TB6600 走 12 V（经原有保护与断电开关）；气泵电源按铭牌 5 V 或 12 V。TB6600 拨码设为 400 脉冲/圈、0.5 A 保守限流，ENA 悬空不接。所有 GND 单点共地，<b>禁止用 S2 的 3V3 给舵机、继电器线圈或气泵供电</b>。上电顺序：先共地 → 逻辑电 / USB 与外部 5 V → 最后加 12 V；上电前先把机构放到 0° 抬起位。泵与继电器属于感性负载，两端反并联 1N4007 续流二极管，色环 / 阴极朝泵 + 端。
+      </div>
+      <div class="note">
+        <b>气路走向：</b>真空泵 → 过滤器 → 三通 → 吸盘；三通另一路接常闭泄压阀。释放芯片时先停泵，泄压阀打开约 1.5 s 通大气破真空；只关泵会残留负压，芯片容易粘在吸盘上不落料。
+      </div>
+    </section>
+
+    <!-- ===== 驱动与执行件 ===== -->
+    <section id="driver">
+      <h2><em>07</em>驱动与执行件</h2>
+      <div class="figure-pair">
+        <figure>
+          <img src="assets/motor-wire.jpg" alt="手持 42 步进电机与彩色排线，两组线圈分组">
+          <figcaption><b>图 4 · 42 步进电机（NEMA17，4 线）</b>　先用万用表量出两组线圈，有电阻的两根为一组，分别接 TB6600 的 A+/A− 与 B+/B−。</figcaption>
+        </figure>
+      </div>
+      <ul class="point-list" style="margin-top:14px;">
+        <li>
+          <b>TB6600 步进驱动</b>
+          <p>PUL+ 接 GPIO3、DIR+ 接 GPIO2，PUL− / DIR− 共接 S2 GND，ENA+ / ENA− 悬空不接；12 V 经保护开关供电，电机 A± / B± 接两组线圈。拨码设为 400 脉冲/圈（2/A）、0.5 A 保守限流；曾误设 3.5 A 大档导致电机过热并出现轻微焦味，现已降流，不要再调回大电流档。转向相反时在程序里取反方向即可。</p>
+        </li>
+        <li>
+          <b>SG90 升降舵机</b>
+          <p>信号线接 GPIO18，红线接外部 5 V ≥2 A（不接 S2 的 3V3），棕 / 黑线接公共地，50 Hz PWM；标定保存抬起 U=105°、下降 D=90°。先小角度试机，防止顶死机械限位。</p>
+        </li>
+        <li>
+          <b>HW-803 继电器 + S8050 + 气泵</b>
+          <p>GPIO21 经 1 kΩ 接 S8050 基极，发射极接 GND，集电极接继电器 IN；建议基极与 GND 之间并 10 kΩ 下拉，防止复位 / 高阻态误导通。继电器选低电平触发（H/L 跳线置 L），COM 接气泵电源 +，NO 接气泵 +；1N4007 反并联在气泵两端，阴极朝泵 +。</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===== 代码与固件 ===== -->
+    <section id="code">
+      <h2><em>08</em>代码与固件</h2>
+      <p class="lead">固件基于 LOLIN S2 Mini（ESP32-S2），Arduino ESP32 Core 3.3.12 编译。步进驱动采用现有 TB6600：PUL+ 接 GPIO3、DIR+ 接 GPIO2，ENA 悬空，12 V 供电，拨码设为 400 脉冲/圈、0.5 A 保守限流。代码包内分最终运行固件与分项测试固件两部分。</p>
+      <ul class="point-list">
+        <li>
+          <b>最终运行固件 · TB6600Transfer</b>
+          <p>上电自动布防、红外检测、约 20 秒真空保持、步进 180° 往返搬运、OLED 状态页与急停；标定值保存在 NVS。Arduino IDE 打开 <code>TB6600Transfer/TB6600Transfer.ino</code> 上传。</p>
+        </li>
+        <li>
+          <b>分项测试固件 · TB6600BringupTest</b>
+          <p>台架逐项排查用：OLED、红外 <code>i</code>、继电器 / 泵点动 <code>p</code>、舵机 <code>c/+/-</code>、步进 <code>m/n</code>；不自动跑搬运流程，与最终固件使用相同引脚，上传会互相覆盖。</p>
+        </li>
+        <li>
+          <b>配套资料</b>
+          <p>最新接线示意图 PNG、接线与操作说明、测试使用说明、接线图生成脚本（Pillow），以及历史试转程序（仅作基线参考，勿与最终固件混用）。</p>
+        </li>
+      </ul>
+      <p class="lead" style="margin:18px 0 0;font-size:14px;">核心固件片段（摘自 <code class="inline">TB6600Transfer/TB6600Transfer.ino</code>）：</p>
+      <div class="codeblock">
+        <pre><code><span class="cm">// 现有 TB6600 接线：GPIO3=PUL+，GPIO2=DIR+，ENA 悬空不接</span>
+<span class="kw">constexpr</span> uint8_t STEP_PIN  = 3;
+<span class="kw">constexpr</span> uint8_t DIR_PIN   = 2;
+<span class="kw">constexpr</span> uint8_t IR_PIN    = 4;
+<span class="kw">constexpr</span> uint8_t SERVO_PIN = 18;
+<span class="kw">constexpr</span> uint8_t PUMP_PIN  = 21;
+
+<span class="kw">constexpr</span> uint32_t PULSES_PER_REV   = 400;                  <span class="cm">// 400 脉冲/圈</span>
+<span class="kw">constexpr</span> uint32_t HALF_TURN_PULSES = PULSES_PER_REV / 2;  <span class="cm">// 200 脉冲 = 180°</span>
+<span class="kw">constexpr</span> uint32_t CHIP_HOLD_MS = 20000;                   <span class="cm">// 真空保持约 20 s</span>
+<span class="kw">constexpr</span> uint32_t VENT_MS      = 1500;                    <span class="cm">// 泄压约 1.5 s</span>
+
+<span class="cm">// 精确转半圈：先定方向，再按梯形速度发脉冲</span>
+<span class="kw">bool</span> moveHalfTurn(<span class="kw">bool</span> towardChip) {
+  setDirection(towardChip);
+  <span class="kw">for</span> (uint32_t i = 0; i &lt; HALF_TURN_PULSES; ++i) {
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(STEP_PULSE_US);
+    digitalWrite(STEP_PIN, LOW);
+    <span class="cm">// 启停段加减速，其余保持巡航频率</span>
+  }
+  <span class="kw">return</span> <span class="kw">true</span>;
+}</code></pre>
+      </div>
+      <div class="downloads">
+        <a class="download" href="code/TB6600_ChipTransfer_v1.0_2026-12-20.zip" download>⬇ 下载完整代码包（zip，含源码与说明）</a>
+      </div>
+      <div class="note">
+        <b>接线口径：</b>最终方案保留现有 TB6600 步进接线；早期 A4988 改线方案（VMOT 限流、ENABLE、1/16 细分）未采用，请勿照接。
+      </div>
+    </section>
+
+    <!-- ===== 设计时间轴与调试过程 ===== -->
+    <section id="process">
+      <h2><em>09</em>设计时间轴与调试过程</h2>
+      <p class="lead">按两天半的现场节奏记录迭代：周六上午定方案、搭初代模型，周六下午首版底座打印受挫，周日早晨返工打印并把结构成型。</p>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>周六上午 · 立项与初代建模</h3>
+          <p>纸上草图确定立柱、水平臂、吸头与泵体的相对位置后，在 Fusion 里搭出初代装配体，把顶板、立柱、水平臂、升降滑块、底座、限位件和吸头座逐个编号排布；当时最初的设想是只靠一个电机转动机械臂完成整段搬运。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>周六下午 · 首版底座打印失败</h3>
+          <p>底座长条件第一次上平台就出现翘边、脱层和拉丝，首层粘不住、局部刮到平台。现场判断是平台粘附、首层挤出量和零件自身刚度都不足，于是清理平台、调整首层参数并加厚底板筋位，安排返工重打。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>周日早晨 · 返工打印与结构成型</h3>
+          <p>周日早晨重新打印底座、立柱与夹块，守在打印机旁观察成型情况，逐件核对配合尺寸，赶在软硬件联调之前把结构件装到一起。</p>
+        </li>
+      </ol>
+      <div class="figure-pair" style="margin-top:14px;">
+        <figure>
+          <img src="assets/early-model.jpg" alt="Fusion 初代装配模型，1 到 8 编号标注顶板、立柱、水平臂、滑块、底座、限位件与吸头座">
+          <figcaption><b>图 5 · 初代装配模型（周六上午）</b>　早期方案的等轴测模型，各零件按编号初步排布；此时仍是单电机转臂的设想。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/failed-base-1.jpg" alt="打印机平台上首版底座长条件翘边、脱层、拉丝，首层粘不住">
+          <figcaption><b>图 6 · 首版失败底座打印（周六下午）</b>　长条底座翘边脱层、拉丝严重，局部刮到平台，首层粘附失效。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/failed-base-2.jpg" alt="Bambu Lab 打印机上返工打印的米色底座结构件，边缘仍在观察调整">
+          <figcaption><b>图 7 · 返工打印的底座结构件（周日早晨）</b>　清理平台、调整首层与筋位后重新打印，现场观察成型并核对配合。</figcaption>
+        </figure>
+      </div>
+      <div class="figure-pair">
+        <figure>
+          <img src="assets/team-work.jpg" alt="项目组三人在教室工位协作调试，桌上摆着驱动板、电机、线束与气泵">
+          <figcaption><b>图 8 · 工位协作调试</b>　项目组三人在教室工位一起调试，桌上摆着驱动板、步进电机、线束与气泵。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/wiring-desk.jpg" alt="桌面接线：面包板、步进驱动板、继电器模块与主控板，杜邦线分色连接">
+          <figcaption><b>图 9 · 桌面接线</b>　面包板、步进驱动板、继电器模块与主控板分色走线，逐路核对引脚与共地。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/model-printed.jpg" alt="屏幕上是 Fusion 零件排布，桌面放着已打印的蓝、粉色结构件">
+          <figcaption><b>图 10 · 模型与打印件对照</b>　电脑屏幕上是 Fusion 零件排布，桌面放着已打印的蓝、粉色结构件，逐一核对配合尺寸。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/printer-pink.jpg" alt="在 3D 打印机旁观察粉色耗材打印件">
+          <figcaption><b>图 11 · 打印观察</b>　在 3D 打印机旁观察粉色耗材打印件的成型情况。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/printer-blue.jpg" alt="Bambu Lab A1 打印蓝色结构件：电机座、夹块、法兰等">
+          <figcaption><b>图 12 · 蓝色结构件打印</b>　Bambu Lab A1 打出电机座、夹块、法兰等蓝色结构件。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/soldering.jpg" alt="焊接与接线特写：在主控板上焊线，SG90 舵机三色线置于一旁">
+          <figcaption><b>图 13 · 焊接与接线特写</b>　在主控板上焊线整理，SG90 舵机橙、黄、白三色线置于一旁待接。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/assembly-bench.jpg" alt="工作台总成：底板、回转臂、立柱与微型真空泵已就位，气管与线束整理中">
+          <figcaption><b>图 14 · 工作台总成</b>　底板、回转臂、立柱与微型真空泵已就位，气管与线束还在整理、联调阶段。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/printer-base-plate.jpg" alt="Bambu Lab 打印机上正在打印米色底板与立柱结构件">
+          <figcaption><b>图 15 · 底板与立柱打印</b>　Bambu Lab 打印机打出米色底板、立柱与夹块等结构件，等待后续装配。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/servo-debug.jpg" alt="同学坐在工位前，对照笔记本上的代码与串口界面调试 SG90 舵机">
+          <figcaption><b>图 16 · 舵机单独调试</b>　对照笔记本上的代码与串口界面，单独调试 SG90 舵机的转动角度与信号线连接。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/wiring-harness.jpg" alt="整机接线全貌：多色线束汇集，主控板、OLED、继电器与舵机电机就位，手持热熔胶枪固定线束">
+          <figcaption><b>图 17 · 整机线束总成</b>　多色线束汇集到主控板、OLED、继电器与舵机电机，手持热熔胶枪对线束做固定与整理。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== 演示视频 ===== -->
+    <section id="demo">
+      <h2><em>10</em>演示视频</h2>
+      <p class="lead">下面两段分别是三维仿真模拟与真机实拍：仿真片按状态机跑通了完整的取料 → 搬运 → 放料流程；实拍片记录当前整机的装配与手动调试状态。受舵机转轴卡顿影响，齿轮升降暂未实现自动动作，目前靠手动拧螺丝带动齿轮上下移动；整机仍是半成品，但结构方案本身没有大问题。</p>
+      <div class="figure-pair">
+        <figure>
+          <video controls preload="metadata" src="assets/demo-simulation.mp4">
+            您的浏览器不支持视频播放，可下载 demo-simulation.mp4 查看仿真演示。
+          </video>
+          <figcaption><b>演示 1 · 三维仿真模拟（约 10 秒）</b>　软件三维模型按状态机走完一遍：红外确认 → 齿条带动吸盘下降 → 真空吸取 → 抬升 → 步进电机转 180° → 下降到放料台 → 泄压释放 → 复位。</figcaption>
+        </figure>
+        <figure>
+          <video controls preload="metadata" src="assets/demo-real.mp4">
+            您的浏览器不支持视频播放，可下载 demo-real.mp4 查看真机实拍。
+          </video>
+          <figcaption><b>演示 2 · 真机实拍（约 28 秒）</b>　木质底板上的自制装置、接线、舵机与 3D 打印件；末端完成抓取 / 放置动作，齿轮升降由手动拧螺丝带动，结构在调试中。</figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <b>当前局限：</b>舵机转轴卡顿导致升降无法自动完成；电机发烫已通过降低驱动板限流与功率解决。仿真片展示的是目标流程，真机尚未达到同等自动化程度，后续调试进展会补充到本页。
+      </div>
+    </section>
+
+    <!-- ===== 进度与待办 ===== -->
+    <section id="progress">
+      <h2><em>11</em>进度与待办</h2>
+      <p class="lead">项目目前仍在调试完善中，下面如实记录已经完成的部分、正在推进的部分和接下来要做的方向。</p>
+      <div class="boards">
+        <div class="board done">
+          <h3>已完成 <span class="tag">DONE</span></h3>
+          <ul>
+            <li>手绘草图与 Fusion 结构建模，导出装配体与零件 3mf 模型</li>
+            <li>结构件 3D 打印：底板支座、水平臂、升降滑台夹块、电机座、回转托盘等</li>
+            <li>主控、驱动板、舵机、步进电机、气泵与吸盘的接线与焊接</li>
+            <li>状态机动作流程梳理，引脚分配与接线图整理</li>
+            <li>三维仿真演示跑通完整搬运流程；真机结构件装配成型</li>
+            <li>电机发烫经 TB6600 降限流（3.5 A → 0.5 A）、减小驱动板功率解决，电机不再发热</li>
+          </ul>
+        </div>
+        <div class="board doing">
+          <h3>进行中 <span class="tag">DOING</span></h3>
+          <ul>
+            <li>整机装配联调，验证取料 → 搬运 → 放料动作连贯</li>
+            <li>传感器测距与吸头位置配合标定</li>
+            <li>气路密封性与泄压释放效果检查</li>
+            <li>舵机转轴卡顿排查（判断为舵机本体卡顿）；齿轮升降暂由手动拧螺丝带动，待实现自动升降</li>
+          </ul>
+        </div>
+        <div class="board todo">
+          <h3>待做 <span class="tag">TODO</span></h3>
+          <ul>
+            <li>加真空压力开关，判断是否真的吸到芯片</li>
+            <li>把角度 / 脉宽标定表写进固件，保存实测值</li>
+            <li>主控底板做成正式 PCB，收掉杜邦线，加电源与故障指示灯</li>
+            <li>长期方向：视觉定位 + 闭环控制</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 调试中遇到的问题 ===== -->
+    <section id="review">
+      <h2><em>12</em>调试中遇到的问题</h2>
+      <div class="problems">
+        <div class="problem">
+          <small>BUG 01 · 组装</small>
+          <b>气管塞不进泵头</b>
+          <p>刚开始测试真空泵时，管子始终塞不进泵头，一开始以为是管径不合适；请教老师后发现是气管与泵头位置装反了，纠正后一次装好，让人哭笑不得。</p>
+        </div>
+        <div class="problem">
+          <small>BUG 02 · 方案</small>
+          <b>只能接触吸取，单电机转臂走不通</b>
+          <p>吸取泵只能接触芯片吸取、无法隔空吸取；最初设想只用一个电机转动机械臂，受摩擦影响无法实现。头脑风暴后改为：电机转动整体机械臂，舵机控制泵头上下移动完成接触吸取。</p>
+        </div>
+        <div class="problem">
+          <small>BUG 03 · 装配</small>
+          <b>接错线与打印配合问题</b>
+          <p>第二天分工推进时，接线出现接错线，打印件也有配合问题；逐路核对接线、对打印件返工调整后继续推进。</p>
+        </div>
+        <div class="problem">
+          <small>BUG 04 · 执行件</small>
+          <b>舵机转轴卡顿</b>
+          <p>真空泵吸取调试成功后，舵机动作不顺；判断为舵机本身转轴卡顿，待进一步排查或更换。当前升降只能手动拧螺丝带动齿轮上下，暂未实现舵机自动升降。</p>
+        </div>
+        <div class="problem">
+          <small>BUG 05 · 执行件 · 已解决</small>
+          <b>电机发烫（降流降功率）</b>
+          <p>调试中电机明显发烫，还闻到轻微焦味。原因是 TB6600 拨码误设在 3.5 A 大电流档，驱动板持续输出电流过大。最终把限流降到 0.5 A 保守档、减小驱动板输出功率与电流后，电机不再发热；代价是出力余量变小，需要在结构上尽量减轻移动件自重，属于在发热与带载能力之间做的妥协。</p>
+        </div>
+      </div>
+      <div class="note" style="margin-top:14px;">
+        <b>下一步方向：</b>① 用真空压力开关确认吸附状态；② 把标定表做进固件，存实测脉宽与角度；③ 主控底板正式 PCB 化，整理线束并加状态指示；④ 长期引入视觉定位与闭环控制。
+      </div>
+    </section>
+
+    <!-- ===== 心路历程 ===== -->
+    <section id="notes">
+      <h2><em>13</em>心路历程</h2>
+      <ol class="steps">
+        <li>
+          <span class="dot">1</span>
+          <h3>立项：兴奋，以为挑战不大</h3>
+          <p>刚开始确定做这个项目时，大家都比较兴奋，觉得难度不大，准备很快把机构做出来。</p>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <h3>第一个坎：气管装反了</h3>
+          <p>拿到物料测试真空泵，管子始终塞不进泵头，我们以为是管子大小的问题，都比较沮丧；无奈之下求助老师，才发现是管子与泵头位置装反了，问题瞬间解决，哭笑不得。</p>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <h3>方案改道：电机转臂 + 舵机上下</h3>
+          <p>结构设想和建模时发现，吸取泵只能接触芯片吸取、无法隔空吸取；最初设想只用一个电机转动机械臂，受摩擦影响无法实现。大家一起头脑风暴后，定出「电机转动整体机械臂、舵机控制泵头上下移动接触吸取」的方案。</p>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <h3>第一天晚上：建模完成，却有点沮丧</h3>
+          <p>第一天晚上终于建模完成并开始打印；但一下午只完成了建模，软硬件调试还没开始，大家心情都比较沮丧。</p>
+        </li>
+        <li>
+          <span class="dot">5</span>
+          <h3>第二天：重新攒起热情，分工追赶</h3>
+          <p>第二天大家满怀热情再次投入，齐心追赶进度：从宇宸、韩培豪负责打印与组装结构，唐鹏峰负责接线与软件测试；过程中同样碰到接错线、打印等问题，逐一处理。</p>
+        </li>
+        <li>
+          <span class="dot">6</span>
+          <h3>联合调试：气泵成功，两个问题待解</h3>
+          <p>最后大家一起做硬件调试，真空吸取泵调试成功；随后发现舵机存在转轴卡顿问题（判断为舵机本体），电机也出现发烫，后来通过降低驱动板限流和功率解决，舵机卡顿仍在处理。</p>
+        </li>
+        <li>
+          <span class="dot">7</span>
+          <h3>走到现在：虽然还是半成品，但我们非常激动</h3>
+          <p>看着自己建模、打印、接线、一点点调试出来的整机摆在桌上，仿真流程跑通了，真机也能完成抓取和放置动作。昨晚才开始打印，到现在已经实现成这样，大家都很高兴。电机发烫已经通过降低驱动板限流和功率解决，只剩舵机卡顿还在处理，目前仍是半成品，但心里都非常激动——这是我们第一次完整地把一个想法从图纸做到实物，这份成就感比预想的更强烈。</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== 团队合影（收尾） ===== -->
+    <figure style="margin-bottom:34px;">
+      <img src="assets/team-photo.jpg" alt="项目组四人在实验室工位窗边合影，背景为红砖教学楼">
+      <figcaption><b>图 18 · 项目组合影</b>　2026.12.20 11:58 · 成都 · 9203 教室；唐鹏峰、从宇宸、韩培豪、杨胜宇在教室窗边合影。</figcaption>
+    </figure>
+
+    <!-- ===== 总结 ===== -->
+    <section id="summary">
+      <h2><em>14</em>总结</h2>
+      <div class="summary">
+        <ul>
+          <li>结构、电气、气路、软件四路配合，每一路的问题都会在整机上暴露，团队分工把各自部分拼到一起。</li>
+          <li>整机目前为半成品：结构装配成型、三维仿真流程跑通，真空吸取泵调试成功，电机发烫已通过降流降功率解决；受舵机转轴卡顿影响，升降暂靠手动拧螺丝带动齿轮上下，舵机自动升降仍待排查，整机联调与标定继续推进，后续进展会补充到本页。</li>
+          <li>个人体会：硬件问题往往不是改代码能兜住的——电流大小、平台粘附、机械配合这些物理层面的问题，只能靠一次次打印、接线、测量去排除；先把每个模块单独调通再整体联调，比整机一起试错高效得多，也更容易定位到底是机械、电路还是程序的问题。</li>
+        </ul>
+        <div class="quote">「这台机器不快，精度也只是『治具级』。但它完整地走了一遍从需求、建模、打印、焊接到固件调试的闭环。对我来说，这比做出一个漂亮的东西更重要。」</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>韩培豪 · 大功率半导体科学与工程 · 2026112752</span>
+  <span>JD2026 从代码到实物：DIY 半导体设备</span>
+</footer>
+
+<script>
+  // 目录高亮
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if(el) map[id] = a;
+    });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(a){ a.classList.remove('active'); });
+          if(map[en.target.id]) map[en.target.id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  })();
+</script>
+
+</body>
+</html>

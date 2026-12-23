@@ -7,6 +7,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -30,8 +31,12 @@ HTML_NAME = 'index.html'
 
 
 def run(cmd, cwd=None, timeout=120):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
-                          encoding='utf-8', errors='replace', timeout=timeout)
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                              encoding='utf-8', errors='replace', timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(
+            cmd, 124, stdout='', stderr=f'命令超过 {timeout} 秒超时')
 
 
 def force_remove(path: Path) -> bool:
@@ -53,7 +58,7 @@ def force_remove(path: Path) -> bool:
     return not path.exists()
 
 
-def ensure_clone(url: str, sid: str, pull: bool):
+def ensure_clone(url: str, sid: str, pull: bool, branch: str = ''):
     """返回 (Path|None, 错误信息|None)。pull 失败时保留旧缓存，不删除。"""
     dest = CACHE / sid
     # 必须验证 .git/HEAD：残缺克隆（超时中断）只有 .git/objects，
@@ -64,12 +69,28 @@ def ensure_clone(url: str, sid: str, pull: bool):
         # 学生仓库可能含 Windows 非法文件名（如 "index.html " 末尾空格），
         # 默认 protectNTFS=true 会让 checkout/reset 整体失败
         run(['git', '-C', str(dest), 'config', 'core.protectNTFS', 'false'], timeout=60)
+        # 花名册中的仓库地址可能变更，缓存必须同步切换 origin
+        remote = run(['git', '-C', str(dest), 'remote', 'set-url', 'origin', url], timeout=60)
+        if remote.returncode != 0:
+            run(['git', '-C', str(dest), 'remote', 'add', 'origin', url], timeout=60)
         if pull:
             # 浅克隆的历史边界不构成共同祖先，git pull --ff-only 会报
             # "Not possible to fast-forward"，改用 fetch --depth 1 + reset --hard
-            br = run(['git', '-C', str(dest), 'rev-parse', '--abbrev-ref', 'HEAD'], timeout=60)
-            branch = (br.stdout or '').strip() or 'HEAD'
-            r = run(['git', '-C', str(dest), 'fetch', '--depth', '1', 'origin', branch], timeout=180)
+            br = branch.strip()
+            if not br:
+                br = run(['git', '-C', str(dest), 'rev-parse', '--abbrev-ref', 'HEAD'], timeout=60)
+                br = (br.stdout or '').strip() or 'HEAD'
+            r = run(['git', '-C', str(dest), 'fetch', '--depth', '1', 'origin', br], timeout=180)
+            if r.returncode != 0 and not branch.strip():
+                # 仓库地址变更后，旧缓存的当前分支可能在新仓库中不存在；
+                # 读取远端 HEAD 指向的默认分支并重试。
+                head = run(['git', '-C', str(dest), 'ls-remote', '--symref', 'origin', 'HEAD'], timeout=120)
+                m = re.search(r'ref: refs/heads/([^\s]+)\s+HEAD', head.stdout or '')
+                if m:
+                    default_br = m.group(1)
+                    if default_br and default_br != br:
+                        br = default_br
+                        r = run(['git', '-C', str(dest), 'fetch', '--depth', '1', 'origin', br], timeout=180)
             if r.returncode == 0:
                 r2 = run(['git', '-C', str(dest), 'reset', '--hard', 'FETCH_HEAD'], timeout=120)
                 if r2.returncode == 0:
@@ -85,7 +106,11 @@ def ensure_clone(url: str, sid: str, pull: bool):
         dest.parent.mkdir(parents=True, exist_ok=True)
         last_err = ''
         for attempt in range(3):
-            r = run(['git', 'clone', '--depth', '1', url, str(dest)], timeout=600)
+            cmd = ['git', 'clone', '--depth', '1']
+            if branch.strip():
+                cmd += ['--branch', branch.strip()]
+            cmd += [url, str(dest)]
+            r = run(cmd, timeout=600)
             if r.returncode == 0:
                 run(['git', '-C', str(dest), 'config', 'core.protectNTFS', 'false'], timeout=60)
                 return dest, None
@@ -177,7 +202,7 @@ def sync_one(student: dict, pull: bool) -> dict:
         result['link'] = url if student['url_kind'] == 'external' else None
         return result
 
-    repo, err = ensure_clone(url, sid, pull)
+    repo, err = ensure_clone(url, sid, pull, student.get('branch', ''))
     if repo is None:
         # 克隆失败：若上次已同步过，沿用旧内容，不让目录页掉链子
         old_idx = find_index(dest) if dest.exists() else None
@@ -238,7 +263,7 @@ def write_index(roster, results):
         '<body>',
         '<h1>从代码到实物 课程个人日志网站（HTMLLog）</h1>',
     ]
-    order = [('COM2026', '交通天下'), ('COM2026', '软件班'),
+    order = [('COM2026', '通识选修'), ('COM2026', '软件班'),
              ('JD2026', '半导体'), ('JD2026', '集成')]
     for group, cls in order:
         course = next(s['course'] for s in roster if s['group'] == group)

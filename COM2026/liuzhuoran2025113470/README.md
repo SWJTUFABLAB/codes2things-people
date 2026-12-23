@@ -13,6 +13,7 @@
 - 根目录：`index.html` 日志首页 + `style.css` + 10 篇课程日志（`week1.html` … `week11.html`、`midterm.html`、`final.html`）+ 工具页 `materials.html`
 - `code/`：Arduino / ESP32 源码与接线说明
 - `images/`：实物照片、建模截图、演示视频与封面
+- `roadshow/`：12.20 期末路演离线资料（一屏式展示页 + 队友谢金珠的个人日志实物展示版），媒体在 `roadshow/media/` 按内容去重，来源与署名见 `roadshow/index.html`
 - 补充资料：`项目开发日志.html`（中期详细版）、`期末项目日志.html`（小组研发记录）、`summary.html`（总览）、`weekly/`（早期周日志归档）
 
 #### 安装教程

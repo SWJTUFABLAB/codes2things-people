@@ -4,6 +4,7 @@
 > 团队：5 人小组（按 A–E 五个角色并行，见《5 人分工表》）
 > 个人日志页：[JD2026/tangmiaomiao2026112788/13.html](../../JD2026/tangmiaomiao2026112788/13.html)
 > 关键词：RCA 湿法清洗 · DI 水冲洗 · 水位闭环 · TDS 水质监测 · 零打孔 · 3D 打印
+> 最终结果：**A 等级**（2026-12-21 期末展示，成品装置 + BF-14 展板）
 
 ---
 
@@ -288,5 +289,7 @@ homework/final-wet-bench/
     ├── wet-ide-1.jpg                 Arduino IDE 实拍（ESP32S2 Dev Module / COM4 / LEVEL=4095 TD=4095）
     ├── wet-oled-1~2.jpg              OLED 点亮实拍（WET BENCH / LEVEL= / TD= / Press START）
     ├── wet-video-1~2.jpg             两段联调视频的封面图
-    └── wet-team.jpg                  小组制作现场
+    ├── wet-final.jpg                 最终成品与 BF-14 展板（2026-12-21 展示，A 等级）
+    ├── wet-group-photo.jpg           5 人团队合照（2026-12-19 20:03）
+    └── wet-team-work.jpg             小组制作现场（焊接/接线）
 ```

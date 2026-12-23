@@ -1,4 +1,7 @@
-# SpinCoat Mini · S2 Mini 简版开工包（2026-12-19 13:00 最新）
+# SpinCoat Mini · S2 Mini 简版开工包（2026-12-19 13:00 版）
+
+> ⚠️ **已被 12/19 晚最新版取代：硬件改为 5 键 + TFT SCK9/MOSI10/CS12/DC11 + 急停分压 GPIO14。**
+> 最新全部程序在 `firmware/Task4_Programs/`（见 `README_Task4_Programs.md`）。本文件里的摇杆、TFT 12/11/10/9、无急停检测的 `SpinCoatMini_S2` 已停用。
 
 > **硬件已改为 ESP32-S2 Mini（Wemos/Lolin S2 Mini）+ 1.8" TFT 128×160。**
 > 旧的 S3 DevKit / 2.4" TFT / N20 / 限位 / 急停 NO 方案已作废；旧 `README.md`、旧任务 2/4 文档里的引脚表不要再用。

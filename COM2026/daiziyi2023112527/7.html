@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7：中期创客项目 — 从代码到实物：造你所想</title>
-<meta name="description" content="中期创客项目：和谷志强合作完成白色 PLA 手机支架，经历讨论、建模、打印和试用。">
+<meta name="description" content="中期创客项目设计：按键式自动翻盖收纳盒。个人项目，完成结构、接线、程序和浏览器端功能仿真；目前为设计 + 仿真验证阶段，实物待制作。">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -32,44 +32,132 @@
     <header class="article-head">
       <p class="crumbs"><a href="index.html">日志目录</a> / 第 7 周</p>
       <p class="week-flag">WEEK 07 · 2026-10-28</p>
-      <h1>中期创客项目</h1>
+      <h1>中期创客项目：按键式自动翻盖收纳盒</h1>
       <div class="article-meta">
         <span>第 7 周</span><span class="dot">·</span>
-        <span class="tag">中期项目</span> <span class="tag team-badge">组队</span>
+        <span class="tag">中期项目</span> <span class="tag">仿真验证</span> <span class="tag">3D 打印</span>
       </div>
     </header>
 
     <dl class="facts">
-      <dt>日期</dt><dd>2026 年 10 月 28 日</dd>
-      <dt>项目</dt><dd>一体式手机支架</dd>
-      <dt>类型</dt><dd>中期创客项目（组队）</dd>
-      <dt>合作者</dt><dd>谷志强</dd>
-      <dt>材料</dt><dd>白色 PLA</dd>
-      <dt>作品</dt><dd>L 形背板 + 弧形卡槽的手机支架</dd>
+      <dt>日期</dt><dd>2026 年 10 月 28 日（第 7 周）</dd>
+      <dt>项目</dt><dd>按键式自动翻盖收纳盒（也可当桌面小垃圾桶）</dd>
+      <dt>项目性质</dt><dd>个人项目 · 设计 + 仿真验证</dd>
+      <dt>当前状态</dt><dd>结构图、接线方案、程序方案和浏览器端仿真已完成；实物、过程照片和演示视频待制作</dd>
+      <dt>核心元件</dt><dd>ESP32-S2 Mini、SG90 舵机 ×1、轻触按键 ×1、LED ×1、330Ω 电阻、面包板、外部 5V 电源</dd>
+      <dt>结构尺寸</dt><dd>盒体 100 × 80 × 50 mm；盒盖 100 × 80 × 3 mm；后侧铰链</dd>
     </dl>
 
     <div class="prose">
 
-<h2>项目：做一件能用的东西</h2>
-<p>中期创客项目要求做一件有结构、有基本功能的小物。我和谷志强一组，商量后决定做手机支架——这是每天都会用到的东西，结构不至于太复杂，又能把 3D 建模和打印真正用起来。</p>
+<h2>项目目标</h2>
+<p>中期项目做一个按键控制的翻盖收纳盒：按一下按键，SG90 舵机把盒盖打开约 90°；再按一下，盖子合上。LED 指示开 / 关状态，串口每切换一次打印 OPEN 或 CLOSE，方便演示和调试。</p>
+<p>这个项目不使用光敏电阻，也不是追光装置；输入是按键，输出是舵机和 LED，重点是把“按键—控制逻辑—舵机—翻盖结构”这条链路做完整。</p>
 
-<h2>结构</h2>
-<p>最后打印出来的支架是白色的，主体由 L 形背板和底座组成，前面有一个圆弧形的卡槽，手机放上去可以斜靠着；底座和背板之间的角度、卡槽的宽度，都是我们在建模时反复调的地方。</p>
-<figure class="photo">
-  <img src="assets/phone-stand.jpg" alt="白色 PLA 3D 打印的一体式手机支架" loading="lazy">
-  <figcaption>中期项目：与谷志强合作完成的白色 PLA 手机支架。</figcaption>
+<h2>结构设计</h2>
+<p>盒体设计为 100 × 80 × 50 mm，盒盖 100 × 80 × 3 mm，后侧用铰链连接。SG90 舵机固定在盒内靠近铰链的位置，舵盘通过一根小连杆带动盒盖；按键装在正面，LED 装在顶部，ESP32、面包板和电源放在盒内。</p>
+<p>计划用 PLA 3D 打印：盒体和盒盖分开打印，先打印小件试装，确认舵机连杆和铰链不干涉，再打印完整尺寸。盖子关闭时贴合盒口，打开时不会碰到舵机和连线。</p>
+<figure class="photo design">
+  <img src="assets/midterm-design-structure.svg" alt="按键式自动翻盖收纳盒结构概念图：正面和侧面，盒体 100×80×50 mm，盒盖 100×80×3 mm，标出舵机、连杆、按键和 LED" loading="lazy">
+  <figcaption>结构概念图：正面剖开示意 + 侧面盒盖打开 90°。尺寸为设计值，实物制作时会根据舵机连杆再调整。</figcaption>
 </figure>
 
-<h2>我们怎么做的</h2>
+<h2>电路设计</h2>
+<p>接线用面包板完成：按键一端接 GPIO1，另一端接 GND，程序使用内部上拉，按下为 LOW；SG90 信号线接 GPIO4，红线接外部 5V，棕线接 GND；LED 串 330Ω 电阻接 GPIO5。外部 5V 与 ESP32 必须共地。</p>
 <ul>
-  <li>一起讨论使用场景：手机横放、竖放，以及数据线怎么走；</li>
-  <li>在建模软件里调整背板角度和卡槽宽度；</li>
-  <li>打印出来后实际放手机试用，再改模型；</li>
-  <li>最后确定一版结构简单、一次打印成型的方案。</li>
+  <li><strong>按键</strong>：GPIO1 与 GND，<code>INPUT_PULLUP</code>，按下为 LOW；</li>
+  <li><strong>SG90 信号</strong>：GPIO4；红线接外部 5V；棕线接 GND；</li>
+  <li><strong>LED</strong>：GPIO5 → 330Ω → LED → GND；</li>
+  <li><strong>供电</strong>：舵机用外部 5V，外部电源 GND 与 ESP32 GND 共地。</li>
 </ul>
+<figure class="photo design">
+  <img src="assets/midterm-design-wiring.svg" alt="按键式自动翻盖收纳盒接线示意图：ESP32-S2 Mini、按键、SG90 舵机、LED、330Ω 电阻和外部 5V 电源" loading="lazy">
+  <figcaption>接线示意图：GPIO1 按键、GPIO4 舵机信号、GPIO5 LED；舵机用外部 5V，所有 GND 共地。</figcaption>
+</figure>
 
-<h2>团队与收获</h2>
-<p>项目由我和同班同学谷志强共同完成，从结构讨论、建模调整到打印和试用都是一起做的。合作的好处是有人可以马上给反馈：我觉得好看的角度，对方可能觉得手机放不稳；一个方案被否掉后，再改一版就行。中期项目让我第一次把“设计—打印—试用—修改”完整走了一遍。</p>
+<h2>程序设计</h2>
+<p>程序逻辑：一个按键做开关切换，按下后目标角度在 0°（关）和 90°（开）之间切换；舵机每 20 ms 改变 2°，让盖子慢慢转动；LED 在开盖时亮，串口打印状态。按键用 300 ms 消抖，并在松开前等待，避免长按反复触发。</p>
+<pre><code>const int BTN = 1;
+const int SERVO_PIN = 4;
+const int LED = 5;
+
+bool opened = false;
+int angle = 0;
+unsigned long lastPress = 0;
+
+void setServo(int deg) {
+  deg = constrain(deg, 0, 180);
+  long pulse = map(deg, 0, 180, 500, 2500);
+  long duty = (pulse * 16383L) / 20000L;
+  ledcWrite(SERVO_PIN, duty);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BTN, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+  ledcAttach(SERVO_PIN, 50, 14);
+  setServo(0);
+  digitalWrite(LED, LOW);
+}
+
+void loop() {
+  if (digitalRead(BTN) == LOW &amp;&amp; millis() - lastPress &gt; 300) {
+    lastPress = millis();
+    opened = !opened;
+
+    int target = opened ? 90 : 0;
+    while (angle != target) {
+      angle += (target &gt; angle) ? 2 : -2;
+      setServo(angle);
+      delay(20);
+    }
+
+    digitalWrite(LED, opened ? HIGH : LOW);
+    Serial.println(opened ? "OPEN" : "CLOSE");
+    while (digitalRead(BTN) == LOW) delay(10);
+  }
+}</code></pre>
+<p>舵机用 50 Hz、14 位 LEDC；如果实际机械结构需要，90° 可以改成 80°～100° 之间的值。</p>
+
+<h2>功能仿真（浏览器端）</h2>
+<p>在实物制作之前，先用浏览器端仿真验证这段逻辑：点击下面的“按下按键”，舵机角度在 0° 和 90° 之间切换，盒盖、LED 和串口状态同步变化。</p>
+<div class="sim" role="group" aria-label="按键式自动翻盖收纳盒功能仿真">
+  <div class="sim-stage">
+    <span class="sim-tag">浏览器端功能仿真</span>
+    <div class="sim-box" aria-hidden="true">
+      <div class="sim-lid" id="simLid"></div>
+      <div class="sim-body">
+        <span class="sim-servo">SG90</span>
+        <span class="sim-button"></span>
+        <span class="sim-led" id="simLed"></span>
+      </div>
+    </div>
+  </div>
+  <div class="sim-controls">
+    <p class="sim-hint">点击按键：盖子打开或关闭，观察角度、LED 和串口状态。</p>
+    <button class="sim-btn" id="simToggle" type="button">按下按键</button>
+    <dl class="sim-readout">
+      <dt>状态</dt><dd><span id="simState" aria-live="polite">CLOSE</span></dd>
+      <dt>舵机角度</dt><dd><span id="simAngle">0°</span></dd>
+    </dl>
+    <pre class="sim-serial" id="simSerial" aria-live="polite">serial · 按键切换</pre>
+    <p class="sim-note">这是用网页实现的逻辑仿真，用来验证按键、舵机角度和 LED 的状态变化；不是实物照片。</p>
+  </div>
+</div>
+
+<h2>制作计划</h2>
+<ol>
+  <li>在 Bambu Studio 里建盒体、盒盖和舵机支架，打印小件试装；</li>
+  <li>装 SG90，调整舵盘连杆，让盖子关闭时贴合、打开时不卡；</li>
+  <li>按接线图接按键、LED、舵机，外部 5V 与 ESP32 共地；</li>
+  <li>上传程序，调开关角度，测按键消抖和串口输出；</li>
+  <li>拍过程照片和开 / 关演示视频，补到这一页。</li>
+</ol>
+
+<h2>当前进度</h2>
+<p>现在完成的是设计 + 仿真部分：结构图、接线图、程序方案和浏览器端功能仿真已经可以运行；实物、3D 打印照片、接线照片和演示视频还没有完成，这一页先如实记录为“设计 + 仿真验证”，等制作后再补上过程记录。</p>
+<p>下一步：打印盒体和盒盖 → 装舵机连杆 → 接电路 → 调角度 → 拍视频。</p>
 
     </div>
 
@@ -86,5 +174,6 @@
   </div>
 </footer>
 <script src="assets/app.js" defer></script>
+<script src="assets/midterm-sim.js" defer></script>
 </body>
 </html>

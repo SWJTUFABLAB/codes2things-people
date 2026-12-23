@@ -28,8 +28,14 @@ PAGES = ["index.html", "lab1.html", "lab2.html", "lab3.html", "lab4.html", "lab5
          "project-mid.html", "project-final.html"]
 LAB_PAGES = ["lab1.html", "lab2.html", "lab3.html", "lab4.html", "lab5.html"]
 PROJECT_PAGES = {
-    "project-mid.html": {"name": "中期创客项目", "video": True},
-    "project-final.html": {"name": "期末创新项目", "video": False},
+    "project-mid.html": {
+        "name": "中期创客项目", "video": True,
+        "sections": ["项目概览", "制作记录", "遇到的问题和解决过程", "当前进度"],
+    },
+    "project-final.html": {
+        "name": "期末创新项目", "video": True,
+        "sections": ["项目概览", "制作记录", "遇到的问题和解决过程", "结果与反思"],
+    },
 }
 REQUIRED_ASSETS = [
     "assets/css/style.css",
@@ -88,6 +94,13 @@ REQUIRED_ASSETS = [
     "assets/end/11-printing-parts.jpg",
     "assets/end/12-printed-parts.jpg",
     "assets/end/Lift255.blend",
+    "assets/end/13-sliding-structure.jpg",
+    "assets/end/14-assembled-structure.jpg",
+    "assets/end/15-software-ui.jpg",
+    "assets/end/16-heartbreak.jpg",
+    "assets/end/mech-test-1.mp4",
+    "assets/end/mech-test-2.mp4",
+    "assets/end/electric-success.mp4",
 ]
 
 VOID = {
@@ -294,7 +307,7 @@ def main():
             problems.append("缺少项目页：" + page)
             continue
         html = read_page(page)
-        need = ["项目概览", "制作记录", "遇到的问题和解决过程", "当前进度"]
+        need = meta["sections"]
         missing = [s for s in need if s not in html]
         if missing:
             problems.append("%s：缺少板块 %s" % (page, "、".join(missing)))

@@ -36,14 +36,14 @@
 
 ### 3. 期末创新项目（第 11 节）
 
-第 11 节已经更新为期末项目：**共享单车车筐遗忘物品提示器**，包含：
+第 11 节已经更新为期末项目：**实验室化学品转运安全提示器**，包含：
 
 - `Project Profile`：项目名称、团队成员、一句话 POV、个人贡献、目标用户与场景、预期成果
-- `Design Log`：周六上午 / 周六下午 / 周日早晨三个时间点的制作记录
-- 一张制作现场工作照：`assets/final-work.jpg`
-- 方案与判断逻辑、目前进度和下一步说明
+- `Design Log`：周六上午 / 周六下午 / 12月20日（9318教室）三个时间点的制作记录
+- 制作过程、实验室现场和原型照片，以及一段制作过程视频
+- 方案与判断逻辑、心情和 bug、目前进度说明
 
-### 4. 照片/草图（已放入六张）
+### 4. 照片/草图
 
 已按提供的顺序放入以下照片：
 
@@ -52,9 +52,11 @@
 - 电子焊接：`assets/soldering.jpg`
 - PCB 设计：`assets/pcb-design.jpg`
 - 中期项目：`assets/spiderman-3dprint.jpg`
-- 期末项目：`assets/final-work.jpg`
+- 中期项目现场：`assets/midterm-work.jpg`
+- 期末项目照片：`assets/final-work.jpg`、`assets/final-wiring.jpg`、`assets/final-soldering.jpg`、`assets/final-3dprint.jpg`、`assets/final-debug.jpg`、`assets/final-lab.jpg`、`assets/final-prototype-1.jpg`、`assets/final-prototype-2.jpg`、`assets/final-design-card.jpg`、`assets/final-reflection.jpg`、`assets/final-review.jpg`
+- 期末项目视频：`assets/final-demo-1.mp4`
 
-嵌入式章节的照片已移到 PCB 设计章节；其他章节不再放照片。第 7 节已更新为蜘蛛侠旋转展示装置；第 11 节已更新为共享单车车筐遗忘物品提示器。
+嵌入式章节的照片已移到 PCB 设计章节；其他章节不再放照片。第 7 节已更新为蜘蛛侠旋转展示装置；第 11 节已更新为实验室化学品转运安全提示器。
 
 以后如果还要加图，把图片放进 `assets/`，再按下面的格式替换对应 HTML 块：
 

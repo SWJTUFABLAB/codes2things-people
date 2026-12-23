@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日志⑨ 电机与驱动 | 蒋星怡</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>蒋星怡 · 创客学习日志</h1>
+    <div class="sub">日志 ⑨ 执行：直流电机、驱动模块与 PWM 调速</div>
+    <nav class="nav">
+      <a href="../index.html">← 返回首页</a>
+      <a href="09-c-language.html">← 上一篇</a>
+      <a href="11-semiconductor-visit.html">下一篇 →</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <a class="back" href="../index.html">← 返回首页</a>
+
+  <section class="card">
+    <h2>⑨ 电机项目：让它转起来、还能调速</h2>
+    <div class="meta">分类：电子 · 执行机构　|　器件：TT 直流减速电机 + 驱动模块 + ESP32</div>
+    <p class="lead">
+      让电机"转起来"不难，难的是让它按想要的转速转、还能立刻反方向转。这一篇记录我踩过的供电、使能和调速三个问题，
+      也是中期小车能跑起来的基础。
+    </p>
+
+    <h3>一、为什么不能直接用单片机引脚驱动电机</h3>
+    <p>
+      单片机 IO 口能给的电流只有几十毫安，而直流电机启动瞬间要几百毫安甚至更多，直接接上去要么不转，要么把引脚烧了。
+      所以中间必须加一级<b>驱动模块</b>：由外部电源给电机供电，单片机只负责给"控制信号"。
+    </p>
+
+    <h3>二、接线与信号</h3>
+    <table>
+      <tr><th>模块引脚</th><th>接到哪</th><th>作用</th></tr>
+      <tr><td>VCC / GND</td><td>电机电源（独立电池组）</td><td>给电机供电，<b>必须与主控共地</b></td></tr>
+      <tr><td>IN1 / IN2</td><td>ESP32 两个 GPIO</td><td>一组电机：一高一低正转，反过来反转</td></tr>
+      <tr><td>ENA</td><td>带 PWM 的 GPIO</td><td>调速：占空比决定转速</td></tr>
+      <tr><td>OUT1 / OUT2</td><td>电机两根线</td><td>输出到电机；接反了只是转向相反，不烧</td></tr>
+    </table>
+
+    <h3>三、核心代码</h3>
+<pre><code>const int IN1 = 25, IN2 = 26, ENA = 27;
+
+void setup() {
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(ENA, OUTPUT);
+}
+
+// speed: 0~255，方向由 dir 决定
+void motorForward(int speed) {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  analogWrite(ENA, speed);
+}
+
+void motorBackward(int speed) {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  analogWrite(ENA, speed);
+}
+
+void motorStop() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  analogWrite(ENA, 0);
+}
+
+void loop() {
+  motorForward(180); delay(1500);
+  motorStop();        delay(500);
+  motorBackward(180); delay(1500);
+  motorStop();        delay(1000);
+}</code></pre>
+
+    <h3>四、三个真实的问题</h3>
+    <ul>
+      <li><b>只抖不转</b>：电池电压不够。电机启动电流大，电池内阻一压降，主控也跟着复位。换成容量更大的电池组、并把主控与电机分开供电后解决。</li>
+      <li><b>速度不受控</b>：ENA 接到了普通 GPIO 上，输出只有高／低，等于没调速。改接到支持 PWM 的引脚才有效果。</li>
+      <li><b>一开机就自己转</b>：上电时 IO 处于浮空状态，驱动模块误判成高电平。在 <code>setup()</code> 里先把 IN1／IN2／ENA 全部置低再初始化其他外设，就正常了。</li>
+    </ul>
+
+    <h3>五、从"能转"到"能走"</h3>
+    <p>
+      两个电机一左一右，同速就是直行，一快一慢就是转弯——这就是差速转向。中期那台表情小车能沿路线走，
+      靠的就是在这两个函数外面再套一层"左右轮速度"的判断，把传感器的结果翻译成两个 0–255 的数字。
+    </p>
+
+    <h3>六、收获</h3>
+    <ul>
+      <li>分清了"信号电"和"功率电"：单片机只管发指令，力气活交给驱动和电池。</li>
+      <li>共地是所有怪问题的第一嫌疑，遇到无法解释的复位先查它。</li>
+      <li>PWM 占空比和转速不是严格线性，低速段会有死区，实际调速要靠试。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 蒋星怡 · 集成电路科学与工程 2 班 ·
+      <a href="../index.html">返回首页</a></p>
+  </footer>
+</main>
+</body>
+</html>

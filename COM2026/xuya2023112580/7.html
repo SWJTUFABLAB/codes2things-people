@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 章节：中期创客项目 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -32,39 +33,78 @@
 
         <li class="filled"><span class="field-label">日期：</span><span class="field-value">2026-10-13</span></li>
 
-        <li class="filled"><span class="field-label">团队介绍：</span><span class="field-value">徐娅、虎一铭</span></li>
+        <li class="filled">
+          <span class="field-label">团队介绍和分工：</span>
+          <div class="field-value">
+            <p>徐娅、虎一铭。两人一起搭电路、写程序、调效果：一个人接面包板、核引脚，一个人盯着程序改参数，遇到不对的地方互相复述一遍接线，常常一眼就看出插错的行。</p>
+          </div>
+        </li>
 
         <li class="filled">
-          <span class="field-label">项目介绍：</span>
+          <span class="field-label">项目介绍和创意过程：</span>
           <div class="field-value">
-            <p>「萤火虫呼吸灯」是一个用 LED 模拟萤火虫明暗呼吸效果的小作品：灯珠像萤火虫一样缓缓亮起、再渐渐熄灭，配合光敏元件感知环境，让光亮的变化更自然。</p>
+            <p>萤火虫在夜色里一明一暗，不是"开 / 关"两档，而是缓缓亮起、再渐渐熄灭。我们想把这个节奏搬到一个小装置上：用 LED 模拟萤火虫的呼吸，再让光敏电阻感知环境明暗，天越暗、呼吸越明显。</p>
+            <p>选它做中期项目，是因为它刚好把前几章学的东西串起来——LED 输出、模拟量读取、PWM 调光和一点点程序里的"节奏感"，而且材料便宜、当天就能看到效果。</p>
           </div>
         </li>
 
         <li class="filled">
           <span class="field-label">物料清单：</span>
           <div class="field-value">
-            <p>面包板、若干彩色 LED 灯珠、电阻、光敏电阻、单片机开发板，以及连接用的杜邦线。</p>
+            <p>面包板、若干彩色 LED 灯珠（红 / 蓝 / 绿等）、限流电阻、光敏电阻、单片机开发板，以及连接用的杜邦线。</p>
           </div>
         </li>
 
         <li class="filled">
           <span class="field-label">制作的过程：</span>
           <div class="field-value">
-            <p>先在面包板上搭好电路：把 LED 和光敏电阻接到单片机对应的引脚，再用程序控制灯珠亮度随时间渐变，做出一呼一吸的明暗节奏，最后接上电源调试效果。</p>
+            <p><strong>第一步 · 搭电路。</strong>先在面包板上把 LED 和光敏电阻接到开发板对应引脚：LED 经限流电阻接到输出脚，光敏电阻和固定电阻组成分压，中点接模拟输入脚。面包板中间几列同一行内部连通，一个支路的两只脚要插在不同行，再用杜邦线跨过去。</p>
+            <p><strong>第二步 · 让灯亮起来。</strong>先不管呼吸，写最简单的程序把 LED 点亮，确认引脚号和极性都对——这一步能亮，后面调呼吸才有底。</p>
+            <p><strong>第三步 · 做出呼吸节奏。</strong>用 PWM 改变亮度，让占空比按时间一点点升高、再一点点降下来，循环往复。一开始分级太粗，看起来是一档一档跳；把分级加密、每次变化的间隔调短之后，才有了连续渐变的柔和感。</p>
+            <p><strong>第四步 · 加环境感知。</strong>读光敏电阻的模拟值，环境越暗，呼吸的亮度上限越高、节奏越明显。光敏读数会跳，加了多次采样求平均才稳定。</p>
+            <p><strong>第五步 · 联调。</strong>插上电源，用手遮住 / 放开光敏电阻，观察 LED 呼吸的变化；反复改参数直到明暗过渡自然，最后录下演示视频。</p>
+            <div class="media-stack two">
+              <figure class="media-item">
+                <img src="assets/firefly-process-1.jpg" alt="面包板上的 LED 呼吸灯电路，手正在调试接线">
+                <figcaption>过程图 1 · 面包板搭好后的电路，杜邦线连着开发板，正在逐个检查引脚。</figcaption>
+              </figure>
+              <figure class="media-item">
+                <img src="assets/firefly-process-2.jpg" alt="手指在面包板上调试，红蓝 LED 与光敏电阻清晰可见">
+                <figcaption>过程图 2 · 联调中：手挡住光敏电阻，观察 LED 亮度是否跟着环境变化。</figcaption>
+              </figure>
+            </div>
           </div>
         </li>
 
-        <li class="filled"><span class="field-label">遇到的问题和解决过程：</span><span class="field-value">LED 呼吸效果一开始不够平滑，是亮度分级太少，改成更多级的 PWM 渐变后就自然了。光敏元件的读数会跳，加了简单的平均取值才稳定下来。</span></li>
+        <li class="filled">
+          <span class="field-label">遇到的问题和解决过程（bug 记录）：</span>
+          <div class="field-value">
+            <p><strong>LED 呼吸不够平滑，一档一档跳。</strong>现象：亮度分级太少，每级停得太久，看起来像在跳而非渐变。解决：把 PWM 亮度分级加密、缩短每级间隔，过渡就自然了。</p>
+            <p><strong>光敏读数乱跳，灯光跟着抖。</strong>现象：模拟值每次读都不一样，LED 亮度忽明忽暗。解决：连续采样多次求平均，用平滑后的值控制亮度。</p>
+            <p><strong>LED 一开始完全不亮。</strong>现象：接好线后灯没反应。解决：逐个排查——先是 LED 极性接反（长脚要接输出侧），换向后又发现限流电阻插在了同一行被短接，重新跨行插好才亮。</p>
+          </div>
+        </li>
+
+        <li class="filled">
+          <span class="field-label">心情记录：</span>
+          <div class="field-value">
+            <p>第一次看到 LED 按自己写的节奏慢慢亮起来的时候，真的有点小激动——明明只是几行改占空比的代码，屏幕上却像有了一只小虫子在那儿呼吸。</p>
+            <p>最崩溃的是灯死活不亮的那半小时，两个人把线拔了插、插了拔，最后发现是极性接反加电阻插错行，那一刻又想笑又想叹气。调完呼吸效果之后，我们盯着那盏灯看了好一会儿，有种"原来代码真的能让东西活起来"的感觉。</p>
+          </div>
+        </li>
 
         <li class="filled">
           <span class="field-label">成果演示：</span>
           <div class="field-value">
-            <p>下面是萤火虫呼吸灯的演示视频。</p>
+            <p>面包板上的 LED 随程序明暗渐变，模拟萤火虫一呼一吸；用手遮挡光敏电阻，亮度跟着环境变化。</p>
             <div class="media-stack">
               <figure class="media-item">
+                <img src="assets/firefly-process-3.jpg" alt="面包板上的呼吸灯成品，红蓝 LED 点亮">
+                <figcaption>图 · 成品状态：LED 点亮、光敏电阻就位，呼吸效果运行中。</figcaption>
+              </figure>
+              <figure class="media-item">
                 <video src="assets/firefly-breathing-light.mp4" poster="assets/firefly-breathing-light-poster.jpg" controls preload="metadata" playsinline>你的浏览器不支持视频播放，请直接打开 assets/firefly-breathing-light.mp4 查看。</video>
-                <figcaption>视频 · 面包板上的 LED 呼吸灯演示：灯珠随程序明暗渐变，模拟萤火虫的呼吸效果。</figcaption>
+                <figcaption>视频 · 萤火虫呼吸灯演示：灯珠随程序明暗渐变，手挡住光敏电阻时亮度随之变化。</figcaption>
               </figure>
             </div>
           </div>

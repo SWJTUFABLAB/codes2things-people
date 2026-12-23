@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="晶圆划片机原型的项目历程：从四轴湿切设想，最终 S2 Mini 双轴 XY 运动演示平台。">
+<title>从“切晶圆”到 XY 演示台 · 晶圆划片机项目历程</title>
+<link rel="stylesheet" href="style3.css">
+<style>
+
+</style>
+</head>
+<body id="top">
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Project Logbook · 2026.12.19 — 12.20</div>
+    <h1>从“切晶圆”<span>到 XY 演示台</span></h1>
+    <p class="lede">这是我们的一次项目日志：不断缩小范围、换主控板、改引脚、反复烧录、重新学习。最后我们只做成了一台能走 X/Y 轨迹的桌面运动台，而不是切割机。</p>
+    <div class="hero-tags" aria-label="项目概况">
+      <span>ESP32-S2 · S2 Mini</span>
+      <span>X/Y 两轴</span>
+      <span>1/16 细分 · 缓启缓停</span>
+      <span>手动上料</span>
+      <span>真实切料：0 次</span>
+      <span>团队现场 · 7 张照片</span>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="页面目录">
+  <div class="inner">
+    <a href="#summary">概要</a>
+    <a href="#scope">最终范围</a>
+    <a href="#final">最终引脚与代码</a>
+    <a href="#timeline">时间线</a>
+    <a href="#photos">现场照片</a>
+    <a href="#trouble">踩坑与修正</a>
+    <a href="#files"></a>
+    <a href="#next"></a>
+    <a href="#files"></a>
+    <a href="#next"></a>
+    <a href="11.html">期末项目半程概况</a>
+    <a href="index.html">返回首页</a>
+  </div>
+</nav>
+
+<main id="main">
+
+<section class="panel" id="summary">
+  <div class="section-head"><span class="num">00</span><h2>最终成品</h2></div>
+  <p class="big">我们的最终成品：<strong>一块 S2 Mini 控制的 X、Y 两轴运动台</strong>；手动上料，不送料至左侧切舱，不烘干，不做 θ 转盘，也不做水泵；无刷 B3040M 最后取消。</p>
+  <div class="alert red">
+    <p><strong>实物更正：</strong>最后只做了 <strong>X/Y 两轴台子</strong>，竖直方向连立柱、横梁或笔架都没有制作。
+  </div>
+  <div class="alert red">
+    <p><strong>实际边界：</strong>42 步进在本项目中只驱动 X/Y 平台，未能实现作高速切割主轴；B3040M（约 12V、1–20W、3mm 轴的小型泵用无刷电机），未能装 1.5mm 切割片切料。整个过程中<strong>没有真实切过晶圆等物品</strong></p>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="n">2</span><span class="t">最终实物：X、Y 两轴台子</span></div>
+    <div class="stat"><span class="n">3</span><span class="t">主控路线：S2 Mini → STM32 → 回到 S2 Mini</span></div>
+    <div class="stat"><span class="n">1/16</span><span class="t">最终步进细分，配 200 步缓启/缓停</span></div>
+    <div class="stat"><span class="n">0</span><span class="t">真实切割、自动送料、烘干、水泵演示</span></div>
+  </div>
+  <div class="chips" aria-label="历程关键词">
+    <span class="chip">参考视频：BV1a84y1M7Yc</span>
+    <span class="chip">参考视频：BV1dMWM6GEkR</span>
+    <span class="chip">使用3×42步进</span>
+    <span class="chip">3×DRV8825</span>
+    <span class="chip good">X 轴单轴空跑测试成功</span>
+    <span class="chip warn"></span>
+    <span class="chip bad">B3040M 未实现切割</span>
+  </div>
+</section>
+
+<section class="panel" id="scope">
+  <div class="section-head"><span class="num">01</span><h2>最终的保留与删掉</h2></div>
+  <div class="grid2">
+    <div class="scope do">
+      <h3>保留 （当前方案）</h3>
+      <ul>
+        <li><strong>X 轴</strong>：横向运动轴，由 42 步进 + DRV8825 驱动。</li>
+        <li><strong>Y 轴</strong>：滑轨工作台由第二个 42 步进 + DRV8825 驱动。</li>
+       
+        <li><strong>手动上料</strong>：直接把纸/工件放上 Y 滑车。</li>
+        <li><strong>控制</strong>：一块 S2 Mini（ESP32-S2），两轴均 1/16 细分。</li>
+        <li><strong>目标演示形式</strong>：原计划夹记号笔在纸上画方框和蛇形轨迹；现在仅保留 X/Y 台子和电控，没有笔架，也没有真切割。</li>
+      </ul>
+    </div>
+    <div class="scope dont">
+      <h3>取消 （暂不做）</h3>
+      <ul>
+        <li>真实晶圆切割、湿切、切割片试验；</li>
+        <li>左侧切舱、自动送料、推杆、自动上下料；</li>
+        <li>θ 转盘和十字槽；</li>
+        <li><strong>Z 轴上下运动</strong>：原计划做成固定高度，但实际没有立柱、横梁或笔架。</li>
+        <li>水泵、水管、水槽、继电器、XL1509；</li>
+        <li>4040 风扇和烘干流程；</li>
+        <li>真空泵、吸嘴、真空吸附搬运；</li>
+        <li>无刷 B3040M 空转演示；</li>
+        <li>限位回零、摇杆、TFT 界面。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">逐步简化的过程：四轴设想 → 两轴 XY（原计划 Z 固定，手动上料，不送左舱，不烘干）→ 不做水泵 → 不做无刷。实际最后只搭出 X/Y 两轴台子，且Z 方向没有制作结构。</p>
+</section>
+
+<section class="panel" id="final">
+  <div class="section-head"><span class="num">02</span><h2>最终引脚与代码状态</h2></div>
+  <p>最后一次修改并编译通过的 S2 Mini 版程序 ，是在“地火创客”工作坊的平滑步进例程上加入 X 轴、再根据实际调整得到的结果。</p>
+
+  <h3>当前接线：两轴各用 8 个 GPIO</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>S2 Mini · 背面丝印按“同一排左孔/右孔”标注，这要求我们按孔位核对</caption>
+    <thead><tr><th>DRV8825 引脚</th><th>Y 轴（GPIO）</th><th>X 轴（GPIO）</th></tr></thead>
+    <tbody>
+      <tr><td>DIR</td><td>2</td><td>10</td></tr>
+      <tr><td>STEP（板印 STP）</td><td>3</td><td>11</td></tr>
+      <tr><td>SLP</td><td>4</td><td>12</td></tr>
+      <tr><td>RST</td><td>5</td><td>13</td></tr>
+      <tr><td>M2</td><td>6</td><td>14</td></tr>
+      <tr><td>M1</td><td>7</td><td>16</td></tr>
+      <tr><td>M0</td><td>8</td><td>17</td></tr>
+      <tr><td>EN</td><td>9</td><td>18</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="alert">
+    <p><strong>丝印上发现的易混点：</strong>S2 Mini 1.0.0 把每排两个脚写在一起，例如右侧的 <code>10/11</code> 表示“左孔 GPIO10、右孔 GPIO11”；<code>13/12</code> 是“左 13、右 12”，<code>14/3V3</code> 是“左 14、右 3.3V”。“10/11”不是一个编号，自然也不能把 14 与 3.3V 混接。</p>
+  </div>
+
+  <div class="grid2">
+    <div class="scope">
+      <h3>运动参数</h3>
+      <ul>
+        <li><code>STEPS_PER_REV = 3200</code>（1/16 细分，200×16）</li>
+        <li><code>RAMP_STEPS = 200</code>（起步/停止各 200 步缓坡）</li>
+        <li><code>X_HALF_US_MIN = 600</code>（X 约 10.4 mm/s，回到此前 X 能转的速度）</li>
+        <li><code>Y_HALF_US_MIN = 2000</code>（Y 约 4.7 rpm）</li>
+        <li>20T GT2、40 mm/圈；1/16 时 <strong>80 步/mm</strong></li>
+        <li>每次转完都会把该轴 EN 拉高；停顿时两轴都断电，以避免长时间通电过热</li>
+      </ul>
+    </div>
+    <div class="scope">
+      <h3>循环顺序</h3>
+      <pre><code>X CW ×2 → 停
+X CCW ×2 → 停
+Y CW → 停
+Y CCW → 停
+→ 循环</code></pre>
+      <p class="small muted">X 轴：先连续正转 2 圈，停一下，再反转 2 圈。Y 轴仍做正反转。X/Y 各自只在自己转动时使能（即EN 拉低）。</p>
+    </div>
+  </div>
+
+  <h3>当前的平滑算法</h3>
+  <pre><code>#define STEPS_PER_REV 3200
+#define X_HALF_US_MIN 600
+#define Y_HALF_US_MIN 2000
+#define RAMP_STEPS    200
+
+// 1/16 细分: M2=HIGH, M1=LOW, M0=LOW
+// 每个轴单独控制 DIR/STEP/SLP/RST/M2/M1/M0/EN
+// 起步/停止 200 步渐变，移动完成后 EN=HIGH 断电</code></pre>
+  <p class="small"><strong></strong>——</p>
+</section>
+
+<section class="panel">
+  <div class="section-head"><span class="num">03</span><h2>换过的几套主控和接线</h2></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>阶段</th><th>主控</th><th>X 轴</th><th>Y 轴</th><th>EN</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>最初的 S2 Mini 省脚方案</td><td>S2 Mini</td><td>STEP GPIO1 / DIR GPIO8</td><td>STEP GPIO2 / DIR GPIO10</td><td>GPIO21</td><td>RST/SLP 硬接 3.3V；M0/M1 接 GND；M2 接 3.3V </td></tr>
+      <tr><td>旧程序原例</td><td>S2 Mini</td><td>单轴示例，DIR 2 / STEP 3 / SLP 4 / RST 5 / M2 6 / M1 7 / M0 8 / EN 9</td><td>—</td><td>GPIO9</td><td>8 个脚全由程序控制；</td></tr>
+      <tr><td>STM32尝试</td><td>STM32F103C8T6 + ST-Link</td><td>STEP PB12 / DIR PB13</td><td>STEP PB14 / DIR PB15</td><td>GPIO PB7</td><td>PlatformIO 或 OpenOCD 烧录 Verified OK；</td></tr>
+      <tr><td>当前的程序</td><td>S2 Mini</td><td>DIR 10 / STEP 11 / SLP 12 / RST 13 / M2 14 / M1 16 / M0 17 / EN 18</td><td>DIR 2 / STEP 3 / SLP 4 / RST 5 / M2 6 / M1 7 / M0 8 / EN 9</td><td>Y 9、X 18（独立）</td><td>缓启缓停，每轴转完 EN 断电</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="alert">
+    <p><strong>小组踩过的坑：</strong>同一块驱动板依次烧入两套程序，但所接一个电机接线未依次变动，导致所接一个电机能转、另一个不转，可见<strong>程序与接线需要注意对应</strong>，这也有操作规程的问题。</p>
+  </div>
+</section>
+
+<section class="panel" id="timeline">
+  <div class="section-head"><span class="num">04</span><h2>项目时间线</h2></div>
+  <p class="muted">这是我时间顺序整理的记录，时间采用（Asia/Shanghai）。（早期若干问题只记了日期/时段，没有精确到分钟。）</p>
+
+  <ol class="timeline">
+    <li class="event">
+      <div class="when">12.19<br>下午</div>
+      <div class="card">
+        <h3>选题：从 AD832i 原型转向晶圆划片机</h3>
+        <p>最初想做的是 AD832i 流程演示原型，后来改为<strong>晶圆划片机</strong>。参考了 B 站《解密一片晶圆切割的全流程》和《划片：刀片、激光与隐形切割》等视频，最终认为<strong>可做低速湿切代工件演示</strong>。</p>
+        <ul>
+          <li>所持物料：4 个 42 步进、4 块 DRV8825、4 块 S2 Mini、若干 STM32F103C6T6/C8T6、TFT、摇杆、4 套滑轨、3 套 GT2 轮、约 1.2m 带、4 个 12V 2A 适配器、1.5mm 切割片等。</li>
+          <li>确认没有 N20 / AT8236；自动推杆、真空摆臂暂不做，只能先开始手动上下料与轴运动。</li>
+          <li>B3040M 带“100W 有霍尔”驱动板；查公开资料后确认 B3040M 本体约 1–20W、3mm 轴。</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event warn">
+      <div class="when">12.19<br>16:30–17:20</div>
+      <div class="card">
+        <h3>供电与接线方案：先做“四轴”，后来只留“两轴”</h3>
+        <p>四只 12V 2A 适配器<strong>不并联</strong>。初版分工：A1 给 B3040M，A2 给 X/Y 两块 DRV，A3 给 Z/θ，A4 给水泵/风扇及 XL1509。S2 Mini 由 USB-C 供电。</p>
+        <p>一开始计划 X/Y/Z/θ 四轴：X 走刀、Y 滑轨、Z 升降、θ 转盘以切十字槽。后来逐步缩减为：<strong>只做 X/Y 两轴；计划 Z 手动固定；不送往左舱；手动上料；不烘干</strong>，之后又取消了水泵、继电器和 θ轴。最终实物中取消Z 的竖直支架。</p>
+      </div>
+    </li>
+
+    <li class="event">
+      <div class="when">12.19<br>16:53–18:24</div>
+      <div class="card">
+        <h3> DRV8825、步进线序</h3>
+        <p>发现一块 STM32 引脚不够，查知用 4 块 S2 Mini 可行，但得知不推荐把四个电机拆给四块 MCU；最后用一块 S2 Mini 为主控，其余备用。</p>
+        <ul>
+          <li>42 步进四根线用万用表找两组低阻线圈；一组接 1A/1B，另一组接 2A/2B。</li>
+          <li> 确认DRV8825 板上写的是 <strong>M0 / M1 / M2</strong>，而非MS1/MS2/MS3；M2=MS3。STP 即为 STEP。右侧是 2A、1A、1B、2B。</li>
+          <li>RST、SLP 低电平有效，悬空默认下拉会让驱动复位/睡眠；EN 低电平使能。DRV8825 内部有 Vref 稳压逻辑。</li>
+          <li>滑轨机械：MGN9 导轨、滑车托板、20T 主/惰轮、GT2 皮带、皮带夹、电机座和惰轮座。</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event warn">
+      <div class="when">12.19<br>19:17–20:12</div>
+      <div class="card">
+        <h3>连续“减法”：真空、烘干、水泵、θ、Z 全部退出</h3>
+        <p>改为手动上料，真空泵、吸嘴、4mm 管弃用。之后整机缩为 XY 两轴、计划 Z 固定；后来确认取消水泵，于是水泵、7mm 管、接水盒、继电器、A4 适配器都弃用。最后实际做出的 X/Y 两轴台子和电控，取消竖直支架。</p>
+        <p> 故限位开关、备用滑轨、备用步进/DRV8825/A4988、所有 STM32 列为备用。</p>
+      </div>
+    </li>
+
+    <li class="event good">
+      <div class="when">12.19<br>20:24</div>
+      <div class="card">
+        <h3>第一次烧录：S2 Mini 单轴空跑成功</h3>
+        <p>用 Arduino CLI 烧录测试程序于 S2 Mini（ESP32-S2FNR2），串口实测循环输出。随后确认<strong>X 轴电机空跑成功</strong>。</p>
+        <p>同一晚又进行20×20mm 方框测试，第一次打通了“烧录→串口→电机”。</p>
+      </div>
+    </li>
+
+    <li class="event problem">
+      <div class="when">12.19<br>20:36–23:24</div>
+      <div class="card">
+        <h3>电机不转排查：换板、COM 口、旧代码与双接法</h3>
+        <ul>
+          <li>换过一块 S2 Mini，多次重烧 X 轴单轴程序；有时端口在 <strong>COM8（正常）</strong>，有时变成 <strong>COM7（下载模式）</strong>，后者时程序不运行。</li>
+
+          <li>后来发现接线按原先程序使用 <strong>程序与接线是不符，混用导致不转。</strong></li>
+          <li>试过“双接法兼容”诊断固件，结果电机抖颤；又改用旧接法、上传原版程序。</li>
+          <li> <a href=""></a>；测到“Vref 12V”/“1.2V”，纠正为正常Vref （只有 0.3–0.5V），12V 是 VMOT；1.2V 太高、会过流发热。</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event purple">
+      <div class="when">12.20<br>00:28–00:50</div>
+      <div class="card">
+        <h3>改换 STM32F103C8T6（Blue Pill）+ ST-Link</h3>
+        <p>宿舍快断电前，把主控改为 Blue Pill。用 PlatformIO 安装 STM32 工具链，通过已识别的 ST-Link烧录：</p>
+        <ul>
+          <li><code>stm32_x_axis_test</code>：PB12=STEP、PB13=DIR、PB7=EN；OpenOCD <code>Verified OK</code>。</li>
+          <li><code>stm32_xy_demo</code>：X 往返 → Y 往返 → 20×20mm 方框；同样 Verified OK。</li>
+          <li>建立 <code>firmware/stm32_firmwares</code> 备份；此阶段取消水泵。</li>
+          <li>尝试无刷 B3040M 的 PWM 接到 PA8、DIR 接到 PB1，但未完成。</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event warn">
+      <div class="when">12.20<br>07:14–08:55</div>
+      <div class="card">
+        <h3>共地、Vref 与抖动：问题在“真实信号”而不是 GND</h3>
+        <p>发现“先拔 GND 抖，接上 GND 反而完全不动”。后来明白：断开时的抖是悬空噪声；接上后驱动看真实信号，若 RST/SLP 悬空或 STEP未接入 电机静默。</p>
+        <ul>
+          <li>确认USB 5V 适配器供电的 S2/STM32 和 12V 驱动电源的负极<strong>必须用导线相连</strong>，插在同一插排不等于共地。</li>
+          <li>RST、SLP 必须高（可由 GPIO 拉高）；EN 低使能。</li>
+          <li>整步 250Hz 容易共振。改用 1/16 细分并做缓启缓停；中途尝试过把 Y 单独降到约 5mm/s，实测仍抖。</li>
+          <li>Vref 调成 1.2V 时电机抖颤、发烫；最终改回 <strong>约 0.5V（≈1.0A）</strong></li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event purple">
+      <div class="when">12.20<br>09:14–10:03</div>
+      <div class="card">
+        <h3>换回 S2 Mini，并找到“平滑”参考资料</h3>
+        <p>决定“改成 ESP32”，于是把 XY 平滑程序移植回 S2。</p>
+        <p>参考地火创客的<a href="https://dihuolab.github.io/weblog/workshops/drv8825-stepmotor.html" target="_blank" rel="noopener">《让电机转起来 · ESP32 + DRV8825 步进电机入门工作坊》</a>。关键点：</p>
+        <ul>
+          <li>1/16 细分 + 200 步缓启缓停 + 停顿时拉高 EN 断电；</li>
+          <li><code>HALF_US_MIN=200</code>、<code>RAMP_STEPS=200</code>；</li>
+          <li>Vref 教学默认 0.5V ≈ 1.0A；1.5A 电机满额为 0.75V，先按额定约 70% 起步；</li>
+          <li>RST/SLP 不可悬空；两个 GND 内部相通；通电时不可插拔 VMOT；</li>
+          <li></li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event">
+      <div class="when">12.20<br>10:14–10:54</div>
+      <div class="card">
+        <h3>把 X 轴加入主程序，以及引脚丝印的纠错</h3>
+        <p>在 原 Y 轴程序上增加了 X 轴程序：X 用 GPIO10–14、16–18；Y 保持 2–9。X 起初用原速 200，Y 保持慢速 2000；循环顺序从“Y正、X正、Y反、X反”改成“Y正、X正、Y反、<strong>X 再正转</strong>”。</p>
+        <p>确认S2 Mini板上标注是“<strong>同排左孔/右孔</strong>”：<code>10/11</code>=左10右11、<code>13/12</code>=左13右12、<code>14/3V3</code>=左14右3.3。排查了“X 不动但驱动发热”的两个可能：线插错列，以及转动 X 前要先等 Y 慢速转完 12.8 秒。</p>
+        <ul>
+          <li>随后修复“驱动太烫”：原先 <code>idle()</code> 结束后会把两个 EN 都重新拉低，导致另一轴转动时空闲轴通电。改为<strong>每个轴只在自转时 EN 低，转完马上 EN 高断电</strong>。</li>
+          <li>短暂加入无刷 PWM（GPIO21）和 DIR（GPIO33），最终弃用，在 11:20 左右弃用无刷代码；GPIO21、33 空出。</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="event good">
+      <div class="when">12.20<br>11:20–12:00</div>
+      <div class="card">
+        <h3>收尾：最终代码编译通过，最后一次实机验证</h3>
+        <p>最终程序：S2 Mini 控制 X/Y；Y 正反转；每个轴单独EN；1/16 细分、缓启缓停。X 的循环两次改动（先改为“只正转”，最后改为“正转2圈再反转2圈”）。</p>
+        <p><strong></strong></p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section class="panel" id="photos">
+  <div class="section-head"><span class="num">照片</span><h2>我们和 XY 台子的现场</h2></div>
+  <p>这七张是我们在实验室留下的记录：从早上七点多对着电脑查接线，到十点多把纸板底座、绿色 3D 打印件和导轨搭起来，再到中午整张台子接上线。它们不只是“效果图”，也是这个项目最后实际做到的东西。</p>
+  <div class="photo-gallery">
+    <figure>
+      <a href="picture/_20261220213849_100_2.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220213849_100_2.jpg" loading="lazy" alt="清晨的桌面：笔记本电脑、排线、转接板和电子元件">
+      </a>
+      <figcaption><span class="time">07:46 · 清晨的桌面</span>电脑上还开着调试页面，桌上全是杜邦线、转接板、驱动小板和电源。那天从一开始就是在这张桌子上摸线和查程序。</figcaption>
+    </figure>
+    <figure>
+      <a href="picture/_20261220213850_101_2.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220213850_101_2.jpg" loading="lazy" alt="俯视 XY 台子：纸板底座、绿色 3D 打印四角支座、顶部横轨和两侧纵轨">
+      </a>
+      <figcaption><span class="time">10:08 · XY 台子的样子</span>俯看这个台子：纸板做底座，四角是绿色 3D 打印支座，顶部有一条横轨、两侧各一条纵轨；桌面上还散着还没装上的白色皮带夹、同步轮、螺钉和同步带。</figcaption>
+    </figure>
+    <figure class="wide">
+      <a href="picture/_20261220101933_41_52.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220101933_41_52.jpg" loading="lazy" alt="实验室里几位同学坐在桌前调试电子制作">
+      </a>
+      <figcaption><span class="time">10:18 · 实验室工位</span>这是我们在实验室里的工位。几个人围着一张桌子，各做各的，也会互相搭把手；前面这一排就是我们一起折腾台子的那天。</figcaption>
+    </figure>
+    <figure>
+      <a href="picture/_20261220114342_44_52.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220114342_44_52.jpg" loading="lazy" alt="两只手在 XY 台子上调整同步轮和皮带张紧">
+      </a>
+      <figcaption><span class="time">调试中 · 装同步轮和皮带</span>队友伸手去调同步轮、皮带和电机座。皮带太紧会拖得电机丢步、发热，这一段我们反反复复试了好几次。</figcaption>
+    </figure>
+    <figure>
+      <a href="picture/_20261220114343_45_52.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220114343_45_52.jpg" loading="lazy" alt="几位队友围着 XY 台子安装导轨、滑车和电机">
+      </a>
+      <figcaption><span class="time">调试中 · 一起装台子</span>几个人围着台子，调整导轨、滑车、电机座和带轮。最后能摆到桌上的成品，是一步一步这么装出来的。</figcaption>
+    </figure>
+    <figure>
+      <a href="picture/_20261220114344_46_52.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220114344_46_52.jpg" loading="lazy" alt="两位队友在调电机座、皮带和接线">
+      </a>
+      <figcaption><span class="time">调试中 · 电机、皮带、接线</span>两个队友凑在一起调电机座和皮带。桌面上还能看到面包板、驱动小板、电源线以及那一整把杜邦线。</figcaption>
+    </figure>
+    <figure>
+      <a href="picture/_20261220121255_48_52.jpg" target="_blank" rel="noopener">
+        <img src="picture/_20261220121255_48_52.jpg" loading="lazy" alt="中午的完整 XY 台子：导轨、两个步进电机、驱动板、电源和面包板接线">
+      </a>
+      <figcaption><span class="time">12:02 · 整台摆开</span>中午的台子：滑轨、步进电机、DRV8825 驱动小板、12V 适配器、USB 转接和面包板接线都摊在桌上。最后做出来的就是它——一个 XY 两轴运动台。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="panel" id="trouble">
+  <div class="section-head"><span class="num">05</span><h2>踩坑与修正记录</h2></div>
+  <div class="lessons">
+    <div class="lesson red">
+      <h4><span class="tag">功率</span>B3040M 不能作切割主轴</h4>
+      <p>驱动板商品名里的“100W”不代表电机性能。B3040M 本体约 1–20W、3mm 轴，只能空转。不能装 1.5mm 切割片；42 步进也不能直接当高速切割主轴。</p>
+    </div>
+    <div class="lesson red">
+      <h4><span class="tag">电流</span>Vref 不能乱调</h4>
+      <p>Vref 不是 VMOT，1.2V 会过流发热。过烫先断电降温。</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">共地</span>USB 适配器的 GND 与另一个电源的GND需一致</h4>
+      <p>USB 5V 适配器负极只接到 S2/STM32；12V 适配器负极只接到 DRV8825。故需导线直接相连，否则 没有统一的参考电平。</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">接线</span>程序与接线需匹配</h4>
+      <p>程序的输出匹配一套接线，否则可能冲突。</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">丝印</span>斜杠分隔两接孔</h4>
+      <p>S2 Mini 1.0.0 的 <code>39/40</code>、<code>13/12</code>、<code>14/3V3</code> 等是一个横排两个孔</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">发热</span>空闲轴不要一直使能</h4>
+      <p>Y 慢速转 12.8 秒时，X轴电机如果一直使能，就在一直通电保持、发热。</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">平顺</span>只减速不够，要 1/16细分加缓启缓停</h4>
+      <p>整步 250Hz 左右会共振；把速度降低也可能有低速共振。工作坊例程使用 1/16 细分、200 步缓启缓停和 HALF_US_MIN=200。</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">烧录</span>COM7 / COM8、BOOT、串口占用</h4>
+      <p>S2 Mini 下载模式通常表现为 COM7，正常固件是 COM8；COM8 被 Arduino IDE 的串口监视器占用时，CLI 上传会报“port busy”。</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">电源</span>两个 42 步进最好分开 12V 适配器</h4>
+      <p>工作坊用 12V 2.5A 带一个电机。项目有 4 只 12V 2A（不能并联）</p>
+    </div>
+    <div class="lesson">
+      <h4><span class="tag">流程</span>先空跑测试</h4>
+      <p>程序没有限位回零、没有摇杆和屏幕，也没有保护逻辑。上电前要让 X 会去的方向有足够余量；一旦发生撞端，立刻断电。</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="files">
+  <div class="section-head"><span class="num"></span><h2></h2></div>
+  <p></p>
+  <ul class="filelist">
+    <li><a href=""></a><small></small></li>
+    <li><a href=""></a><small></small></li>
+    <li><a href=""></a><small></small></li>
+    <li><a href=""></a><small></small></li>
+    <li><a href=""></a><small></small></li>
+    <li><a href=""></a><small></small></li>
+    <li><a href=""></a><small></small></li>
+  </ul>
+
+  <div class="figure-pair">
+    <figure>
+      <img src="" alt="">
+      <figcaption></figcaption>
+    </figure>
+    <figure>
+      <img src="" alt="">
+      <figcaption></figcaption>
+    </figure>
+  </div>
+
+  <h3>工作坊参考资料</h3>
+  <p><a href="https://dihuolab.github.io/weblog/workshops/drv8825-stepmotor.html" target="_blank" rel="noopener">地火创客 ·《让电机转起来 · ESP32 + DRV8825 步进电机入门工作坊》</a>。</p>
+
+  <h3></h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th></th><th></th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="panel" id="next">
+  <div class="section-head"><span class="num"></span><h2></h2></div>
+  <h3 class="kv"></h3>
+  <ul class="checklist todo">
+    <li></li>
+  </ul>
+
+  <h3 class="kv"></h3>
+  <ul class="checklist done">
+    <li></li>
+  </ul>
+
+  <div class="quote">
+   </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>按 2026-12-19 至 2026-12-20 小组的记录、文件、串口整理的项目日志。最后更新：2026-12-20 13:20。</p>
+  <p><a class="toplink" href="#top">↑ 回到顶部</a>　·</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+//学生生活费管理需要一种更好的方式去追踪开销，因为零散记录不能直观展示支出占比，不方便控制预算。
+use std::collections::HashMap;
+
+#[derive(Debug, Clone)]
+struct Record {
+    id: u64,
+    date: String,
+    is_income: bool,
+    category: String,
+    amount: f64,
+    remark: String,
+}
+
+#[derive(Debug, Clone, Default)]
+struct Book {
+    records: Vec<Record>,
+    monthly_budget: f64,
+}
+
+fn main() {
+    let mut book = Book::default();
+    book.monthly_budget = 1500.0;
+
+    // 测试数据，可以自己增删
+    book.records.push(Record{
+        id: 1,
+        date: "2026-12-02".to_string(),
+        is_income: true,
+        category: "生活费".to_string(),
+        amount: 1500.0,
+        remark: "爸妈转账".to_string(),
+    });
+    book.records.push(Record{
+        id: 2,
+        date: "2026-12-02".to_string(),
+        is_income: false,
+        category: "餐饮".to_string(),
+        amount: 12.0,
+        remark: "食堂午饭".to_string(),
+    });
+    book.records.push(Record{
+        id: 3,
+        date: "2026-12-02".to_string(),
+        is_income: false,
+        category: "交通".to_string(),
+        amount: 8.0,
+        remark: "公交".to_string(),
+    });
+    book.records.push(Record{
+        id: 4,
+        date: "2026-12-02".to_string(),
+        is_income: false,
+        category: "购物".to_string(),
+        amount: 120.0,
+        remark: "文具".to_string(),
+    });
+
+    // 打印账单明细
+    println!("===== 账单明细 =====");
+    for r in &book.records {
+        let type_str = if r.is_income { "收入" } else { "支出" };
+        println!("id:{} | {} | {} | {} | {:.2}元 | 备注：{}",
+            r.id, r.date, type_str, r.category, r.amount, r.remark);
+    }
+
+    let mut total_in = 0.0;
+    let mut total_out = 0.0;
+    let mut cat_map: HashMap<String, f64> = HashMap::new();
+    for r in &book.records {
+        if r.is_income {
+            total_in += r.amount;
+        } else {
+            total_out += r.amount;
+            *cat_map.entry(r.category.clone()).or_insert(0.0) += r.amount;
+        }
+    }
+    let remain = total_in - total_out;
+    println!("\n===== 月度统计 =====");
+    println!("总收入：{:.2} 元", total_in);
+    println!("总支出：{:.2} 元", total_out);
+    println!("剩余：  {:.2} 元", remain);
+    println!("预算：  {:.2} 元", book.monthly_budget);
+    println!("预算使用率：{:.2}%", total_out / book.monthly_budget * 100.0);
+    if total_out > book.monthly_budget && book.monthly_budget > 0.0 {
+        println!("⚠️ 警告：本月已经超支！");
+    }
+
+    println!("\n【各类支出详情】");
+    println!("{:<10}{:<12}{:<10}", "分类", "金额(元)", "占总支出比例");
+    println!("---------------------------");
+    for (cat, val) in cat_map {
+        let ratio = if total_out > 0.0 { val / total_out * 100.0 } else { 0.0 };
+        println!("{:<10}{:<12.2}{:<10.2}%", cat, val, ratio);
+    }
+}

@@ -4,17 +4,15 @@
 
 ## 克隆失败（链接无效或仓库不存在）（1 人）
 
-- 李彦成 2023112509（软件班） — https://github.com/lunaairo271-jpg/notes.git | fatal: unable to access 'https://github.com/lunaairo271-jpg/notes.git/': Failed to connect to github.com:443 after 21044 ms: Could not connect to server
+- 李彦成 2023112509（软件班） — https://github.com/lunaairo271-jpg/notes.git | fatal: repository 'https://github.com/lunaairo271-jpg/notes.git/' not found
 
-## 仓库中未找到 index.html（11 人）
+## 仓库中未找到 index.html（9 人）
 
 - 王颖 2023112463（软件班） — https://github.com/yuhan-null/coding-to-entity.git
-- 潘禹奇 2023112503（软件班） — https://gitee.com/pjwdylsq/2503_pyq.git
 - 李天雄 2024115587（半导体） — https://gitee.com/litianxiong_ltx/from-code-to-reality.git
 - 陈天雷 2026112703（半导体） — https://gitee.com/ctl_ll/swjtu-maker.git
 - 陈睿康 2026112705（半导体） — https://gitee.com/chen-rui-kang/chen-ruikang---htmllog.git
 - 李睿航 2026112737（半导体） — https://gitee.com/liruih/megumi.git
-- 谭登志 2026112744（半导体） — https://gitee.com/xxzz9999/tan-dengzhi.git
 - 万昊羽 2026112759（半导体） — https://gitee.com/hyhaoshuai/whydiy-experiment-class-log.git
 - 王振宇 2026112760（半导体） — https://gitee.com/joy-first/homework.git
 - 靳华文 2026112823（集成） — https://gitee.com/jin-huawen/git-jinhuawen.git
@@ -29,51 +27,52 @@
 
 ## 未提交 Git 链接（5 人）
 
-- 江瑞 2023115115（交通天下）
-- 陈震宇 2024116980（交通天下）
-- 曾柏涵 2025113126（交通天下）
+- 江瑞 2023115115（通识选修）
+- 陈震宇 2024116980（通识选修）
+- 曾柏涵 2025113126（通识选修）
 - 付辛格 2022112354（软件班）
 - 旦增格列 2023112492（软件班）
 
 ## 已同步成功（进入目录页）
 
-- 廖仁川 2023112417（交通天下）-> COM2026/liaorenchuan2023112417/HTMLLog/index.html — 入口在子目录 HTMLLog/index.html
-- 娜菲沙·艾山 2023112429（交通天下）-> COM2026/nafeishaaishan2023112429/index.html
-- 赵璟心 2023112556（交通天下）-> COM2026/zhaojingxin2023112556/index.html
-- 武祥 2024113003（交通天下）-> COM2026/wuxiang2024113003/html/index.html — 入口在子目录 html/index.html
-- 姚东旭 2024113949（交通天下）-> COM2026/yaodongxu2024113949/index.html
-- 邵巧琳 2025112443（交通天下）-> COM2026/shaoqiaolin2025112443/index.html
-- 杨丽 2025112457（交通天下）-> COM2026/yangli2025112457/index.html
-- 陈亦乐 2025112472（交通天下）-> COM2026/chenyile2025112472/陈亦乐2025112472.html — 入口在子目录 陈亦乐2025112472.html
-- 马睿欣 2025112481（交通天下）-> COM2026/maruixin2025112481/index.html
-- 陶志国 2025112483（交通天下）-> COM2026/taozhiguo2025112483/index.html
-- 吴亦城 2025112502（交通天下）-> COM2026/wuyicheng2025112502/study-log.html — 入口在子目录 study-log.html
-- 吴昊东 2025112507（交通天下）-> COM2026/wuhaodong2025112507/index.html
-- 易柏函 2025112511（交通天下）-> COM2026/yibaihan2025112511/index.html
-- 李沛航 2025112521（交通天下）-> COM2026/lipeihang2025112521/index.html
-- 李林澤 2025112528（交通天下）-> COM2026/lilinze2025112528/index.html
-- 朱天铭 2025112530（交通天下）-> COM2026/zhutianming2025112530/index.html
-- 李若水 2025112538（交通天下）-> COM2026/liruoshui2025112538/index.html
-- 李秋瑛琦 2025112554（交通天下）-> COM2026/liqiuyingqi2025112554/index.html
-- 李顺凯 2025112555（交通天下）-> COM2026/lishunkai2025112555/index.html
-- 刘卓然 2025113470（交通天下）-> COM2026/liuzhuoran2025113470/index.html
-- 谢金珠 2025114461（交通天下）-> COM2026/xiejinzhu2025114461/index.html
-- 李萌 2025114495（交通天下）-> COM2026/limeng2025114495/index.html
-- 王玮瑄 2025114497（交通天下）-> COM2026/wangweixuan2025114497/index.html
-- 骆骑铮 2025114499（交通天下）-> COM2026/luoqizheng2025114499/index.html
-- 汪鑫 2025114797（交通天下）-> COM2026/wangxin2025114797/index.html
-- 桑旭 2025114798（交通天下）-> COM2026/sangxu2025114798/index.html
-- 白嘉树 2025114938（交通天下）-> COM2026/baijiashu2025114938/新建 文本文档.index.html — 入口在子目录 新建 文本文档.index.html
-- 张云龙 2025115261（交通天下）-> COM2026/zhangyunlong2025115261/index.html
-- 罗子易 2025115270（交通天下）-> COM2026/luoziyi2025115270/index.html
-- 包俊杰 2025115273（交通天下）-> COM2026/baojunjie2025115273/index.html
-- 郭芯彤 2025115556（交通天下）-> COM2026/guoxintong2025115556/index.html
+- 廖仁川 2023112417（通识选修）-> COM2026/liaorenchuan2023112417/HTMLLog/index.html — 入口在子目录 HTMLLog/index.html
+- 娜菲沙·艾山 2023112429（通识选修）-> COM2026/nafeishaaishan2023112429/index.html
+- 赵璟心 2023112556（通识选修）-> COM2026/zhaojingxin2023112556/index.html
+- 武祥 2024113003（通识选修）-> COM2026/wuxiang2024113003/html/index.html — 入口在子目录 html/index.html
+- 姚东旭 2024113949（通识选修）-> COM2026/yaodongxu2024113949/index.html
+- 邵巧琳 2025112443（通识选修）-> COM2026/shaoqiaolin2025112443/index.html
+- 杨丽 2025112457（通识选修）-> COM2026/yangli2025112457/index.html
+- 陈亦乐 2025112472（通识选修）-> COM2026/chenyile2025112472/陈亦乐2025112472.html — 入口在子目录 陈亦乐2025112472.html
+- 马睿欣 2025112481（通识选修）-> COM2026/maruixin2025112481/index.html
+- 陶志国 2025112483（通识选修）-> COM2026/taozhiguo2025112483/myindex.html — 入口在子目录 myindex.html
+- 吴亦城 2025112502（通识选修）-> COM2026/wuyicheng2025112502/study-log.html — 入口在子目录 study-log.html
+- 吴昊东 2025112507（通识选修）-> COM2026/wuhaodong2025112507/index.html
+- 易柏函 2025112511（通识选修）-> COM2026/yibaihan2025112511/index.html
+- 李沛航 2025112521（通识选修）-> COM2026/lipeihang2025112521/index.html
+- 李林澤 2025112528（通识选修）-> COM2026/lilinze2025112528/index.html
+- 朱天铭 2025112530（通识选修）-> COM2026/zhutianming2025112530/index.html
+- 李若水 2025112538（通识选修）-> COM2026/liruoshui2025112538/index.html
+- 李秋瑛琦 2025112554（通识选修）-> COM2026/liqiuyingqi2025112554/index.html
+- 李顺凯 2025112555（通识选修）-> COM2026/lishunkai2025112555/index.html
+- 刘卓然 2025113470（通识选修）-> COM2026/liuzhuoran2025113470/index.html
+- 谢金珠 2025114461（通识选修）-> COM2026/xiejinzhu2025114461/index.html
+- 李萌 2025114495（通识选修）-> COM2026/limeng2025114495/index.html
+- 王玮瑄 2025114497（通识选修）-> COM2026/wangweixuan2025114497/index.html
+- 骆骑铮 2025114499（通识选修）-> COM2026/luoqizheng2025114499/index.html
+- 汪鑫 2025114797（通识选修）-> COM2026/wangxin2025114797/index.html
+- 桑旭 2025114798（通识选修）-> COM2026/sangxu2025114798/index.html
+- 白嘉树 2025114938（通识选修）-> COM2026/baijiashu2025114938/新建 文本文档.index.html — 入口在子目录 新建 文本文档.index.html
+- 张云龙 2025115261（通识选修）-> COM2026/zhangyunlong2025115261/index.html
+- 罗子易 2025115270（通识选修）-> COM2026/luoziyi2025115270/index.html
+- 包俊杰 2025115273（通识选修）-> COM2026/baojunjie2025115273/index.html
+- 郭芯彤 2025115556（通识选修）-> COM2026/guoxintong2025115556/index.html
 - 张涛 2023112419（软件班）-> COM2026/zhangtao2023112419/index.html
 - 潘星宇 2023112425（软件班）-> COM2026/panxingyu2023112425/index.html
 - 邹豫翔 2023112445（软件班）-> COM2026/zouyuxiang2023112445/html/index.html — 入口在子目录 html/index.html
 - 张田欣 2023112450（软件班）-> COM2026/zhangtianxin2023112450/index.html
 - 袁桢 2023112496（软件班）-> COM2026/yuanzhen2023112496/index.html
 - 冯昊 2023112502（软件班）-> COM2026/fenghao2023112502/index.html
+- 潘禹奇 2023112503（软件班）-> COM2026/panyuqi2023112503/index.html
 - 陈旭宇 2023112513（软件班）-> COM2026/chenxuyu2023112513/LAB1/index.html — 入口在子目录 LAB1/index.html
 - 熊聃 2023112515（软件班）-> COM2026/xiongdan2023112515/index.html
 - 刘根雨 2023112517（软件班）-> COM2026/liugenyu2023112517/index.html
@@ -85,7 +84,7 @@
 - 甘昌全 2023112555（软件班）-> COM2026/ganchangquan2023112555/index.html
 - 徐娅 2023112580（软件班）-> COM2026/xuya2023112580/index.html
 - 虎一铭 2023112588（软件班）-> COM2026/huyiming2023112588/index.html
-- 熊皓宇 2023112599（软件班）-> COM2026/xionghaoyu2023112599/index.html
+- 熊皓宇 2023112599（软件班）-> COM2026/xionghaoyu2023112599/index.html — Git 网络超时，已按远端提交 1bb437b 下载变更源码补齐
 - 黄瑀 2023112602（软件班）-> COM2026/huangyu2023112602/index.html
 - 乔鹏博 2023112605（软件班）-> COM2026/qiaopengbo2023112605/HTMLLog/index.html — 入口在子目录 HTMLLog/index.html
 - 赵美婷 2023112618（软件班）-> COM2026/zhaomeiting2023112618/index.html
@@ -112,7 +111,7 @@
 - 熊柯旭 2026112713（半导体）-> JD2026/xiongkexu2026112713/index.html
 - 唐小涛 2026112714（半导体）-> JD2026/tangxiaotao2026112714/final-task/index.html — 入口在子目录 final-task/index.html
 - 李永熙 2026112715（半导体）-> JD2026/liyongxi2026112715/index.html
-- 王悠然 2026112716（半导体）-> JD2026/wangyouran2026112716/mini tank/index.html — 沿用上次同步（本次更新失败: fatal: repository 'https://gitee.com/KOMMISATO/kommisato-midproject.githttps:/gitee.com/KOMMISATO/kommisatos-endproject.githttps:/gitee.com/KOMMISATO/my-project）
+- 王悠然 2026112716（半导体）-> JD2026/wangyouran2026112716/index.html
 - 李怡萱 2026112717（半导体）-> JD2026/liyixuan2026112717/日志/index.html — 入口在子目录 日志/index.html
 - 唐楠 2026112718（半导体）-> JD2026/tangnan2026112718/index.html
 - 龚治淳 2026112719（半导体）-> JD2026/gongzhichun2026112719/index.html
@@ -139,8 +138,9 @@
 - 陈思甫 2026112741（半导体）-> JD2026/chensifu2026112741/diy半导体设备课程记录/index.html — 入口在子目录 diy半导体设备课程记录/index.html
 - 郭奕涵 2026112742（半导体）-> JD2026/guoyihan2026112742/index.html
 - 李俊霆 2026112743（半导体）-> JD2026/lijunting2026112743/index.html
+- 谭登志 2026112744（半导体）-> JD2026/tandengzhi2026112744/index.html
 - 叶学敏 2026112745（半导体）-> JD2026/yexuemin2026112745/html/index.html — 入口在子目录 html/index.html
-- 闫泽涵 2026112746（半导体）-> JD2026/yanzehan2026112746/html/index.html — 入口在子目录 html/index.html
+- 闫泽涵 2026112746（半导体）-> JD2026/yanzehan2026112746/index.html
 - 谢秋语 2026112747（半导体）-> JD2026/xieqiuyu2026112747/index.html
 - 李文众 2026112748（半导体）-> JD2026/liwenzhong2026112748/site/index.html — 入口在子目录 site/index.html
 - 戴梓晨 2026112749（半导体）-> JD2026/daizichen2026112749/个人日志index.html — 入口在子目录 个人日志index.html
@@ -169,7 +169,7 @@
 - 王袁杏 2026112776（半导体）-> JD2026/wangyuanxing2026112776/htmllog/index.html — 入口在子目录 htmllog/index.html
 - 王悦牟 2026112777（半导体）-> JD2026/wangyuemou2026112777/index (2).html — 入口在子目录 index (2).html
 - 沈紫尧 2026112778（半导体）-> JD2026/shenziyao2026112778/个人日志网站/index.html — 入口在子目录 个人日志网站/index.html
-- 聂芳 2026112779（半导体）-> JD2026/niefang2026112779/index.html
+- 聂芳 2026112779（半导体）-> JD2026/niefang2026112779/HTML-LOG/index.html — 入口在子目录 HTML-LOG/index.html
 - 郑鑫 2026112780（半导体）-> JD2026/zhengxin2026112780/index.html
 - 李舒钰 2026112781（半导体）-> JD2026/lishuyu2026112781/README-personal.html — 入口在子目录 README-personal.html
 - 沈中源 2026112782（半导体）-> JD2026/shenzhongyuan2026112782/html/index.html — 入口在子目录 html/index.html
@@ -243,7 +243,7 @@
 - 周智豪 2026112850（集成）-> JD2026/zhouzhihao2026112850/index.html
 - 曹志凯 2026112851（集成）-> JD2026/caozhikai2026112851/html/index.html — 入口在子目录 html/index.html
 - 陈雪梅 2026112852（集成）-> JD2026/chenxuemei2026112852/index.html
-- 王苏 2026112853（集成）-> JD2026/wangsu2026112853/王苏2026112853/index.html — 入口在子目录 王苏2026112853/index.html
+- 王苏 2026112853（集成）-> JD2026/wangsu2026112853/index.html
 - 张子宽 2026112854（集成）-> JD2026/zhangzikuan2026112854/html/index.html — 入口在子目录 html/index.html
 - 田野 2026112855（集成）-> JD2026/tianye2026112855/index.html
 - 周宇翰 2026112856（集成）-> JD2026/zhouyuhan2026112856/html/index.html — 入口在子目录 html/index.html

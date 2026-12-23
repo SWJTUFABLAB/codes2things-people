@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日志⑦ Git 学习记录 | 蒋星怡</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>蒋星怡 · 创客学习日志</h1>
+    <div class="sub">日志 ⑦ 工具：用 Git 管住每一次修改</div>
+    <nav class="nav">
+      <a href="../index.html">← 返回首页</a>
+      <a href="06-midterm-project.html">← 上一篇</a>
+      <a href="09-c-language.html">下一篇 →</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <a class="back" href="../index.html">← 返回首页</a>
+
+  <section class="card">
+    <h2>⑦ Git 学习记录</h2>
+    <div class="meta">分类：工具与协作　|　平台：Git + Gitee　|　用途：管理本站</div>
+    <p class="lead">
+      这个网站本身就是用 Git 管起来的：本地改 HTML，提交一次，推到 Gitee，远端就有了一份带历史的备份。
+      这一篇记录我从"只会点保存"到能看懂提交记录的过程。
+    </p>
+
+    <h3>一、为什么日志网站要用 Git</h3>
+    <p>
+      写代码和写文档最大的区别是"会改坏"。改错一行样式、删掉一段话，如果只靠 Ctrl+S，是回不去的；
+      而 Git 每次提交都留了一个可以回去的点。<b>提交信息写清楚</b>，几个月后还能知道当时为什么改。
+    </p>
+
+    <h3>二、最常用的五条命令</h3>
+    <table>
+      <tr><th>命令</th><th>作用</th><th>我在什么时候用</th></tr>
+      <tr><td><code>git status</code></td><td>看当前有哪些改动、哪些已暂存</td><td>每次提交前先看一眼，确认没有多带文件</td></tr>
+      <tr><td><code>git add &lt;文件&gt;</code></td><td>把改动放进暂存区</td><td>按文件逐个加，避免把临时文件一起提交</td></tr>
+      <tr><td><code>git commit -m "说明"</code></td><td>生成一次提交</td><td>写完一篇日志、改完一次样式</td></tr>
+      <tr><td><code>git push</code></td><td>把本地提交推到远端仓库</td><td>确认本地没问题后同步到 Gitee</td></tr>
+      <tr><td><code>git log --oneline</code></td><td>看提交历史</td><td>想知道"哪次改动把页面改坏了"</td></tr>
+    </table>
+
+    <h3>三、完整的一次更新流程</h3>
+<pre><code># 1. 先看状态，确认改了什么
+git status
+
+# 2. 逐个加入要提交的文件（不要用 -A 一把梭）
+git add html/index.html html/style.css
+
+# 3. 提交，写清楚这次做了什么
+git commit -m "docs: 补全中期项目页，新增小组合影"
+
+# 4. 推到远端
+git push origin master</code></pre>
+    <p style="font-size:13px;color:var(--muted)">
+      注：本站的默认分支叫 <code>master</code>，所以推送时要写 <code>git push origin master</code>；
+      如果远端分支叫 <code>main</code>，对应改成 main 即可。
+    </p>
+
+    <h3>四、踩过的三个坑</h3>
+    <ul>
+      <li><b>分支搞混</b>：一开始在本地新建了 <code>main</code> 分支推上去，结果远端多出一条和 <code>master</code> 平行的历史，仓库里出现两份页面。后来把多余分支删掉、只留 <code>master</code> 才清爽。</li>
+      <li><b>换行符警告</b>：提交时提示 <code>LF will be replaced by CRLF</code>。这是 Windows 与 Unix 换行符不同导致的，不影响内容，可以忽略；想彻底消掉可以设置 <code>core.autocrlf</code>。</li>
+      <li><b>提交范围失控</b>：用 <code>git add -A</code> 把编辑器配置、临时文件一起提交了。后来改成按文件 <code>add</code>，并在 <code>.gitignore</code> 里排除无关目录。</li>
+    </ul>
+
+    <h3>五、收获</h3>
+    <ul>
+      <li>把"改完就发"改成"改完先看 diff、再提交"，出错率明显下降。</li>
+      <li>提交信息写成"动词 + 对象 + 原因"，回头看历史能当进度表用。</li>
+      <li>远端仓库相当于一次自动备份——本地误删也能从历史里找回来。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 蒋星怡 · 集成电路科学与工程 2 班 ·
+      <a href="../index.html">返回首页</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -3,42 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#031013">
   <title>电机项目 · 江智翔的创客日志</title>
+  <meta name="description" content="电机项目是从“会亮”走向“会动”的一步，也是控制思想开始出现的地方。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body class="chapter-page">
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="index.html"><span class="brand-mark">江</span>江智翔的创客日志</a>
-      <span class="header-note"><a href="index.html">← 返回目录</a></span>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="chapter-hero" data-num="08">
-      <span class="tag">动手练习</span>
-      <h1>电机项目</h1>
-      <p class="lead">用电机驱动板控制小电机的正反转和速度。</p>
-    </section>
-
-    <article class="content-card">
-      <h2>这一章记了什么</h2>
-      <ul class="points">
-          <li>接线时特别注意电源和信号线，怕接错烧坏板子。</li>
-          <li>调了几次 PWM 后，小电机能比较稳地转起来。</li>
-          <li>后来还用两个电机做了一个简单的小车底盘。</li>
-      </ul>
-    </article>
-
-    <nav class="chapter-nav" aria-label="章节导航">
-      <a href="7.html">← 上一章</a>
-      <a class="center" href="index.html">返回目录</a>
-      <a href="9.html">下一章 →</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">江</span>
+      <span class="brand-text">江智翔<small>集成电路二班 · HTMLLOG</small></span>
+    </a>
+    <nav class="nav" aria-label="站点导航">
+      <a href="index.html" class="">目录</a>
+      <a href="9.html" class="">中期项目</a>
+      <a href="13.html" class="">期末项目</a>
+      <a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee ↗</a>
     </nav>
-  </main>
-
-  <footer>
-    <p>江智翔 · 从代码到实物 · 2026 秋</p>
-  </footer>
+  </div>
+</header>
+<main class="wrap">
+  <section class="chapter-hero">
+    <div class="chapter-hero-copy">
+      <p class="kicker">CHAPTER 08 · MOTORS</p>
+      <h1>电机项目</h1>
+      <p class="lead">电机项目是从“会亮”走向“会动”的一步，也是控制思想开始出现的地方。</p>
+      <div class="tags"><span>PWM</span><span>驱动</span><span>编码器</span><span>差速</span><span>闭环</span></div>
+    </div>
+    <div class="chapter-no" aria-hidden="true">08</div>
+  </section>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+      <article class="panel module-card">
+  <div class="module-head">
+    <span class="module-id">01</span>
+    <h2>PWM 与驱动</h2>
+    <span class="chip">原理 / PWM</span>
+  </div>
+  <p class="module-summary">PWM 改变平均电压，驱动芯片提供电机需要的电流。</p>
+  <div class="module-pair">
+    <div class="info-block">
+      <span class="label">原理 / PRINCIPLE</span>
+      <p>单片机引脚不能直接驱动电机。PWM 通过快速开关把电压变成可调的平均值，占空比越高，电机平均输入越大。H 桥驱动芯片负责改变电流方向，从而实现正转和反转。</p>
+    </div>
+    <div class="info-block">
+      <span class="label">运行模式 / RUN MODE</span>
+      <ol class="steps"><li>确认电机和驱动供电</li><li>设置 PWM 频率</li><li>小占空比试转</li><li>逐步增加速度</li></ol>
+    </div>
+  </div>
+  <pre class="terminal">if (cmd == &#x27;F&#x27;) {
+    motor_speed(left, 0, right, 0);
+}</pre>
+</article>
+<article class="panel module-card">
+  <div class="module-head">
+    <span class="module-id">02</span>
+    <h2>差速与反馈</h2>
+    <span class="chip">模式 / FEEDBACK</span>
+  </div>
+  <p class="module-summary">左右轮速度不同就会转向；编码器让速度可以被测出来。</p>
+  <div class="module-pair">
+    <div class="info-block">
+      <span class="label">原理 / PRINCIPLE</span>
+      <p>小车转弯时，两边轮子的速度不一样，速度快的一侧会带着车身转向。电机运行时会受到地面、负载和电压影响，加上编码器反馈后，控制系统可以根据实际转速调整输出。</p>
+    </div>
+    <div class="info-block">
+      <span class="label">运行模式 / RUN MODE</span>
+      <ol class="steps"><li>设定左右轮目标速度</li><li>读取编码器脉冲</li><li>计算速度误差</li><li>调整 PWM 输出</li></ol>
+    </div>
+  </div>
+  
+</article>
+    </div>
+    <aside class="chapter-side">
+      <div class="panel side-card">
+        <span class="label">关键词 / KEY TERMS</span>
+        <div class="tags"><span>PWM</span><span>驱动</span><span>编码器</span><span>差速</span><span>闭环</span></div>
+      </div>
+      <div class="panel side-card">
+        <span class="label">我的理解 / TAKEAWAY</span>
+        <p>电机控制要先保证供电和接线正确，再谈速度与算法。</p>
+      </div>
+      <div class="panel side-card">
+        <span class="label">日志状态 / LOG</span>
+        <div class="meter">
+          <div class="bar"><span style="--v:100%"></span></div>
+          <small><span>已整理</span><span>100%</span></small>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <nav class="chapter-pager" aria-label="章节导航"><a href="7.html">← 上一章 · 嵌入式计算</a><a class="center" href="index.html">返回目录</a><a href="9.html">中期创客项目 · 蓝牙手机遥控小车 · 下一章 →</a></nav>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>江智翔 · 集成电路二班 · 从代码到实物 · 2026 秋</p>
+    <p><a href="https://gitee.com/peng-yuyanshuaiqi/codes2thingstest" target="_blank" rel="noopener">Gitee 仓库</a> · <a href="index.html">返回目录</a> · 更新于 2026.12.20</p>
+  </div>
+</footer>
 </body>
 </html>

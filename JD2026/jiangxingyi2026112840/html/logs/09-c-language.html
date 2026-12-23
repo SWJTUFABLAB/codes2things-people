@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日志⑧ C 语言入门 | 蒋星怡</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>蒋星怡 · 创客学习日志</h1>
+    <div class="sub">日志 ⑧ 编程：C 语言基础与单片机里的用法</div>
+    <nav class="nav">
+      <a href="../index.html">← 返回首页</a>
+      <a href="08-git.html">← 上一篇</a>
+      <a href="10-motor.html">下一篇 →</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <a class="back" href="../index.html">← 返回首页</a>
+
+  <section class="card">
+    <h2>⑧ C 语言入门</h2>
+    <div class="meta">分类：编程基础　|　环境：Arduino IDE　|　目标：能读懂并改写单片机程序</div>
+    <p class="lead">
+      单片机里的程序基本都是 C／C++ 写的。这一篇把我从"照着例子抄"到"能自己改逻辑"用到的那部分 C 语言整理出来，
+      只挑嵌入式真的会用到的：变量类型、判断与循环、函数、数组与指针。
+    </p>
+
+    <h3>一、为什么单片机不用 Python</h3>
+    <p>
+      C 直接编译成机器码，运行时几乎不占额外内存，也没有解释器；对只有几十 KB 内存的 ESP32 来说这是必需的。
+      代价是类型要自己写清楚、内存要自己管——也正好逼我把"一个数到底占几个字节"想明白。
+    </p>
+
+    <h3>二、最常用的语法</h3>
+    <table>
+      <tr><th>知识点</th><th>写法</th><th>在单片机里的用途</th></tr>
+      <tr><td>变量与类型</td><td><code>int a = 0; unsigned char flag;</code></td><td>存引脚号、计数、状态标志</td></tr>
+      <tr><td>常量</td><td><code>#define LED 2</code> / <code>const int LED = 2;</code></td><td>引脚号只写一处，改板子不用全局替换</td></tr>
+      <tr><td>判断</td><td><code>if / else if / else</code>、<code>switch</code></td><td>按传感器读数分支执行</td></tr>
+      <tr><td>循环</td><td><code>for</code>、<code>while</code></td><td>渐亮渐暗、等待某个状态</td></tr>
+      <tr><td>函数</td><td><code>void setMotor(int l, int r)</code></td><td>把重复动作收成一处</td></tr>
+      <tr><td>数组</td><td><code>int pins[] = {A, B, C};</code></td><td>多个传感器／多组表情帧</td></tr>
+      <tr><td>指针</td><td><code>digitalRead(*p)</code> 一类传址</td><td>让函数直接改调用者的变量</td></tr>
+    </table>
+
+    <h3>三、从"判断"开始的第一个程序</h3>
+    <p>下面是我最早写顺的一段：读一个传感器，超过阈值就点亮 LED。逻辑很小，但"读 → 判 → 输出"的骨架和后面所有项目一样。</p>
+<pre><code>#define SENSOR 34
+#define LED    2
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(115200);   // 串口用来观察读数
+}
+
+void loop() {
+  int v = analogRead(SENSOR);      // 读模拟量 0~4095
+  Serial.println(v);               // 打到串口监视器
+  if (v &gt; 3000) {                  // 超过阈值
+    digitalWrite(LED, HIGH);
+  } else {
+    digitalWrite(LED, LOW);
+  }
+  delay(100);
+}</code></pre>
+
+    <h3>四、把重复动作写成函数</h3>
+    <p>呼吸灯一开始我写了两段几乎一样的 for 循环，后来把它抽成函数，改亮度范围只需要改一处：</p>
+<pre><code>const int LED = 2;
+
+void fade(int from, int to, int step, int wait) {
+  for (int v = from; (step &gt; 0) ? (v &lt;= to) : (v &gt;= to); v += step) {
+    analogWrite(LED, v);
+    delay(wait);
+  }
+}
+
+void setup() { pinMode(LED, OUTPUT); }
+
+void loop() {
+  fade(0, 255, 5, 5);      // 渐亮
+  fade(255, 0, -5, 5);     // 渐暗
+}</code></pre>
+
+    <h3>五、一个真实踩到的坑：整数除法</h3>
+    <p>
+      算占空比时我写了 <code>int duty = value / 255 * 100;</code>，结果永远是 0。原因是 <code>value / 255</code>
+      是整数除法，除了 255 以外全得 0。改成先乘后除 <code>value * 100 / 255</code> 就对了——
+      这类"类型不对但程序不报错"的问题，是 C 语言最容易吃亏的地方。
+    </p>
+
+    <h3>六、收获</h3>
+    <ul>
+      <li>能读懂示例程序的结构：<code>setup()</code> 做初始化、<code>loop()</code> 做循环，其余都是自己写的函数。</li>
+      <li>学会用串口打印观察变量，比盯着板子猜要快得多。</li>
+      <li>整数除法、数组越界、未初始化变量——这三个是后面调试时反复出现的原因。</li>
+      <li>下一步想系统补一下结构体与指针，写状态机时会清爽很多。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 蒋星怡 · 集成电路科学与工程 2 班 ·
+      <a href="../index.html">返回首页</a></p>
+  </footer>
+</main>
+</body>
+</html>
